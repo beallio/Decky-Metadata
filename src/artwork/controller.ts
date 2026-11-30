@@ -11,6 +11,7 @@ import {
   setArtworkLocked,
   setArtworkSettings,
   sgdbFetchAsset,
+  recordAppliedArtwork,
 } from "../backend";
 import { t, translateBackendError } from "../i18n";
 import * as log from "../log";
@@ -242,6 +243,13 @@ export type ArtworkControllerDeps = {
     slot: ArtworkSlot,
     url: string,
   ) => Promise<FetchedArtworkAsset>;
+  recordAppliedArtwork: (
+    appId: number,
+    slot: ArtworkSlot,
+    source: "sgdb" | "official",
+    sgdbId: number | null,
+    sha256: string,
+  ) => Promise<boolean>;
   readLocalArtworkFile?: (
     appId: number,
     slot: ArtworkSlot,
@@ -440,14 +448,16 @@ export class ArtworkController {
   async applySingleSlot(appId: number, steamAppId: number, slot: ArtworkSlot): Promise<void> {
     const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
     await this.deps.applySteamArtworkSlot(appId, slot, asset);
+    await this.recordApplied(appId, slot, "official", null, asset.sha256);
     this.bumpRevision();
     if (this.lastGames.length > 0) void this.refreshSummary(this.lastGames);
   }
 
-  async applySgdbAsset(appId: number, slot: ArtworkSlot, url: string): Promise<void> {
+  async applySgdbAsset(appId: number, slot: ArtworkSlot, id: number, url: string): Promise<void> {
     if (!this.deps.sgdbFetchAsset) throw new Error("artwork_download_failed");
     const asset = await this.deps.sgdbFetchAsset(appId, slot, url);
     await this.deps.applySteamArtworkSlot(appId, slot, asset);
+    await this.recordApplied(appId, slot, "sgdb", id, asset.sha256);
     this.bumpRevision();
     if (this.lastGames.length > 0) void this.refreshSummary(this.lastGames);
   }
@@ -502,6 +512,7 @@ export class ArtworkController {
       try {
         const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.recordApplied(appId, slot, "official", null, asset.sha256);
         applied += 1;
       } catch (error) {
         failed += 1;
@@ -627,6 +638,20 @@ export class ArtworkController {
     this.snapshot = { ...this.snapshot, ...update };
     for (const listener of this.listeners) listener();
   }
+  private async recordApplied(
+    appId: number,
+    slot: ArtworkSlot,
+    source: "sgdb" | "official",
+    sgdbId: number | null,
+    sha256: string,
+  ): Promise<void> {
+    try {
+      const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, sha256);
+      if (!saved) log.warn("artwork", `failed recording applied ${slot} for ${appId}`);
+    } catch (error) {
+      log.warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
+    }
+  }
 }
 
 export const artworkController = new ArtworkController({
@@ -639,6 +664,7 @@ export const artworkController = new ArtworkController({
   getGameArtworkState,
   fetchSteamArtworkAsset,
   sgdbFetchAsset,
+  recordAppliedArtwork,
   readLocalArtworkFile,
   getTransparentArtworkAsset,
   clearLocalArtworkFile,

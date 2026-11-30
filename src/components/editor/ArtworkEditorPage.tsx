@@ -347,7 +347,7 @@ export function ArtworkEditorPage({
     if (busy) return;
     setActionBusy(true);
     try {
-      await artworkController.applySgdbAsset(appId, slot, asset.url);
+      await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
       toastSuccess(
         t("artwork.toast.appliedTitle"),
         t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey(slot)), game: gameName }),
@@ -498,6 +498,28 @@ export function ArtworkEditorPage({
     activeSlot !== null &&
     savedSteamAppId !== null &&
     Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+  const applied = officialSlotState?.applied ?? null;
+  const officialApplied =
+    Boolean(showOfficialCard) &&
+    (applied?.source === "official" ||
+      (applied === null &&
+        savedSteamAppId !== null &&
+        officialSlotState?.present === false &&
+        Boolean(officialSlotState.steam_url)));
+  const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+  const appliedAssetLoaded =
+    appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
+  const currentArtworkNotInList =
+    officialSlotState?.present === true &&
+    !officialApplied &&
+    !appliedAssetLoaded &&
+    Boolean(sgdbGame) &&
+    !resolvingGame &&
+    !loadingAssets &&
+    !hasMore &&
+    !assetError &&
+    !missingKey &&
+    !officialOnly;
   const officialUrl = officialSlotState?.steam_url;
   const officialSizeLabel =
     officialImageSize &&
@@ -663,6 +685,11 @@ export function ArtworkEditorPage({
               {t("editor.artwork.sourceOverride")}
             </span>
           ) : null}
+          {currentArtworkNotInList ? (
+            <span className={`${artworkBrowserClass}__pill`}>
+              {t("editor.artwork.currentNotInList")}
+            </span>
+          ) : null}
           {!officialOnly && !resolvingGame && activeFilterCount > 0 ? (
             <span className={`${artworkBrowserClass}__pill`}>
               {t("editor.artwork.filtersActiveCount", { count: activeFilterCount })}
@@ -744,7 +771,7 @@ export function ArtworkEditorPage({
                   <div
                     className={`${artworkBrowserClass}__card-media${
                       activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
-                    }`}
+                    }${officialApplied ? " is-applied" : ""}`}
                     style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
                   >
                     <img
@@ -764,6 +791,11 @@ export function ArtworkEditorPage({
                       }}
                     />
                     <div className={`${artworkBrowserClass}__badges`}>
+                      {officialApplied ? (
+                        <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
+                          {t("editor.artwork.badgeApplied")}
+                        </span>
+                      ) : null}
                       <span
                         className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`}
                       >
@@ -814,7 +846,7 @@ export function ArtworkEditorPage({
                         <div
                           className={`${artworkBrowserClass}__card-media${
                             activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
-                          }`}
+                          }${asset.id === appliedAssetId ? " is-applied" : ""}`}
                           style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
                         >
                           <img
@@ -828,6 +860,11 @@ export function ArtworkEditorPage({
                             }}
                           />
                           <div className={`${artworkBrowserClass}__badges`}>
+                            {asset.id === appliedAssetId ? (
+                              <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
+                                {t("editor.artwork.badgeApplied")}
+                              </span>
+                            ) : null}
                             {asset.animated ? (
                               <span
                                 className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`}
@@ -836,6 +873,19 @@ export function ArtworkEditorPage({
                               </span>
                             ) : null}
                           </div>
+                          {asset.notes?.trim() ? (
+                            <span
+                              className={`${artworkBrowserClass}__notes`}
+                              title={t("editor.artwork.hasNotes")}
+                              aria-label={t("editor.artwork.hasNotes")}
+                              role="img"
+                            >
+                              <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+                                <path d="M5 2.5h7l3 3v12H5z" stroke="white" strokeWidth="1.5" />
+                                <path d="M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5" stroke="white" strokeWidth="1.3" />
+                              </svg>
+                            </span>
+                          ) : null}
                           {showOverlay ? (
                             <div className={`${artworkBrowserClass}__overlay`} aria-hidden="true">
                               {snapshot.settings.showAssetAuthor ? (

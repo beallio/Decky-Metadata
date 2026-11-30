@@ -186,6 +186,43 @@ const setArtworkOverlaySettings = (showAuthor: boolean, showSize: boolean) => {
   settings.showAssetAuthor = showAuthor;
   settings.showAssetSize = showSize;
 };
+const artworkPageProps = {
+  appId: 1091500,
+  gameName: "Cyberpunk 2077",
+  isSteamGame: true,
+  savedSteamAppId: 1091500,
+  unsavedSteamAppId: 1091500,
+  entryBusy: false,
+  onGoToSteamMatch: vi.fn(),
+  onSaveMatch: vi.fn(),
+};
+const coverArtworkState = (present: boolean, applied: unknown = null) => ({
+  slots: {
+    cover: {
+      present,
+      preview_data_url: null,
+      steam_url: "official-artwork",
+      available: true,
+      applied,
+    },
+  },
+});
+const sgdbAsset = (id: number, notes: string | null = null) => ({
+  id,
+  url: "asset",
+  thumb: "thumbnail",
+  width: 600,
+  height: 900,
+  mime: "image/png",
+  style: "alternate",
+  animated: false,
+  nsfw: false,
+  humor: false,
+  epilepsy: false,
+  notes,
+  author: { name: "Artist", steam64: "", avatar: "" },
+});
+
 
 describe("ArtworkEditorPage", () => {
   it("computes visible tabs respecting tabOrder, hiddenTabs, and keeping manage visible", () => {
@@ -343,6 +380,67 @@ describe("ArtworkEditorPage", () => {
       overlayNodes.find((n) => n.props?.className?.endsWith("__overlay-size"))?.props?.children,
     ).toBe("600x900");
   });
+  it("marks the matching SteamGridDB card as applied", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 42 });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42)];
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find(
+      (n) =>
+        n.props?.className?.endsWith("__card") &&
+        nodes(n).some((child) => child.props?.className?.includes("__card-media is-applied")),
+    )!;
+    const tree = nodes(card);
+    expect(tree.some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+
+  it("marks Official artwork when Steam has no custom image", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+
+  it("marks Official artwork from an applied record", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "official", sgdb_id: null });
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+
+  it("shows a notes chip only for SGDB assets with notes", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42, "Has notes"), sgdbAsset(43, "  ")];
+    const root = rerenderPage(artworkPageProps);
+
+    const chips = nodes(root).filter((n) => n.props?.className?.endsWith("__notes"));
+    expect(chips).toHaveLength(1);
+    expect(chips[0].props).toMatchObject({
+      title: "editor.artwork.hasNotes",
+      "aria-label": "editor.artwork.hasNotes",
+    });
+  });
+
+  it("shows the current-image pill when a custom image matches no loaded card", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
+  });
+
 
   it("shows official artwork size from the loaded image dimensions", () => {
     const props = {
@@ -358,7 +456,15 @@ describe("ArtworkEditorPage", () => {
     renderPage(props);
     setArtworkOverlaySettings(false, true);
     hookState.slots[2] = {
-      slots: { cover: { available: true, steam_url: "official-artwork" } },
+      slots: {
+        cover: {
+          present: false,
+          available: true,
+          steam_url: "official-artwork",
+          preview_data_url: null,
+          applied: null,
+        },
+      },
     };
     let root = rerenderPage(props);
     const image = nodes(root).find((n) => n.props?.className?.endsWith("__card-img"))!;

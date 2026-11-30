@@ -3698,6 +3698,9 @@ var editor$o = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ مُطبَّق",
+		hasNotes: "تحتوي على ملاحظات",
+		currentNotInList: "الصورة الحالية ليست في هذه القائمة",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -3729,9 +3732,6 @@ var editor$o = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -3741,6 +3741,18 @@ var editor$o = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "تحريك",
+		logoModeResize: "تغيير الحجم",
+		logoResetAction: "إعادة ضبط",
+		logoMoveHint: "حرّك الشعار. سينتقل إلى أحد المواضع الخمسة التي يدعمها Steam.",
+		logoResizeHint: "←/→ العرض، ↑/↓ الارتفاع (10–100 %، بخطوات 5)",
+		logoChipMove: "تحريك · {{anchor}}",
+		logoChipResize: "تغيير الحجم · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "أعلى اليسار",
+		logoAnchorUpperCenter: "أعلى الوسط",
+		logoAnchorCenterCenter: "الوسط",
+		logoAnchorBottomLeft: "أسفل اليسار",
+		logoAnchorBottomCenter: "أسفل الوسط",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -4661,6 +4673,9 @@ var editor$n = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ПРИЛОЖЕНО",
+		hasNotes: "Има бележки",
+		currentNotInList: "Текущото изображение не е в този списък",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -4692,9 +4707,6 @@ var editor$n = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -4704,6 +4716,18 @@ var editor$n = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Преместване",
+		logoModeResize: "Преоразмеряване",
+		logoResetAction: "Нулиране",
+		logoMoveHint: "Преместете логото. То се фиксира към 5-те позиции, поддържани от Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ височина (10–100 %, стъпка 5)",
+		logoChipMove: "Преместване · {{anchor}}",
+		logoChipResize: "Преоразмеряване · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Горе вляво",
+		logoAnchorUpperCenter: "Горе по средата",
+		logoAnchorCenterCenter: "По средата",
+		logoAnchorBottomLeft: "Долу вляво",
+		logoAnchorBottomCenter: "Долу по средата",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -5626,6 +5650,9 @@ var editor$m = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ POUŽITO",
+		hasNotes: "Má poznámky",
+		currentNotInList: "Aktuální obrázek není v tomto seznamu",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -5657,9 +5684,6 @@ var editor$m = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -5669,6 +5693,18 @@ var editor$m = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Přesunout",
+		logoModeResize: "Změnit velikost",
+		logoResetAction: "Obnovit",
+		logoMoveHint: "Přesuňte logo. Přichytí se k 5 pozicím, které Steam podporuje.",
+		logoResizeHint: "←/→ šířka, ↑/↓ výška (10–100 %, krok 5)",
+		logoChipMove: "Přesunout · {{anchor}}",
+		logoChipResize: "Změnit velikost · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Vlevo nahoře",
+		logoAnchorUpperCenter: "Nahoře uprostřed",
+		logoAnchorCenterCenter: "Uprostřed",
+		logoAnchorBottomLeft: "Vlevo dole",
+		logoAnchorBottomCenter: "Dole uprostřed",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -6589,6 +6625,9 @@ var editor$l = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ANGEWENDET",
+		hasNotes: "Hat Notizen",
+		currentNotInList: "Das aktuelle Bild ist nicht in dieser Liste",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -6620,9 +6659,6 @@ var editor$l = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -6632,6 +6668,18 @@ var editor$l = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Bewegen",
+		logoModeResize: "Größe ändern",
+		logoResetAction: "Zurücksetzen",
+		logoMoveHint: "Bewege das Logo. Es rastet an den 5 von Steam unterstützten Positionen ein.",
+		logoResizeHint: "←/→ Breite, ↑/↓ Höhe (10–100 %, in 5er-Schritten)",
+		logoChipMove: "Bewegen · {{anchor}}",
+		logoChipResize: "Größe ändern · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Oben links",
+		logoAnchorUpperCenter: "Oben mittig",
+		logoAnchorCenterCenter: "Mitte",
+		logoAnchorBottomLeft: "Unten links",
+		logoAnchorBottomCenter: "Unten mittig",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -7552,6 +7600,9 @@ var editor$k = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ΕΦΑΡΜΟΣΤΗΚΕ",
+		hasNotes: "Περιέχει σημειώσεις",
+		currentNotInList: "Η τρέχουσα εικόνα δεν βρίσκεται σε αυτήν τη λίστα",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -7583,9 +7634,6 @@ var editor$k = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -7595,6 +7643,18 @@ var editor$k = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Μετακίνηση",
+		logoModeResize: "Αλλαγή μεγέθους",
+		logoResetAction: "Επαναφορά",
+		logoMoveHint: "Μετακινήστε το λογότυπο. Κουμπώνει στις 5 θέσεις που υποστηρίζει το Steam.",
+		logoResizeHint: "←/→ πλάτος, ↑/↓ ύψος (10–100 %, βήματα των 5)",
+		logoChipMove: "Μετακίνηση · {{anchor}}",
+		logoChipResize: "Αλλαγή μεγέθους · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Πάνω αριστερά",
+		logoAnchorUpperCenter: "Πάνω στο κέντρο",
+		logoAnchorCenterCenter: "Κέντρο",
+		logoAnchorBottomLeft: "Κάτω αριστερά",
+		logoAnchorBottomCenter: "Κάτω στο κέντρο",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -8515,6 +8575,9 @@ var editor$j = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLIED",
+		hasNotes: "Has notes",
+		currentNotInList: "Current image not in this list",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -8546,9 +8609,6 @@ var editor$j = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -8558,6 +8618,18 @@ var editor$j = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Move",
+		logoModeResize: "Resize",
+		logoResetAction: "Reset",
+		logoMoveHint: "Move the logo. It snaps to the 5 positions Steam supports.",
+		logoResizeHint: "←/→ width, ↑/↓ height (10–100 %, steps of 5)",
+		logoChipMove: "Move · {{anchor}}",
+		logoChipResize: "Resize · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Upper left",
+		logoAnchorUpperCenter: "Upper center",
+		logoAnchorCenterCenter: "Center",
+		logoAnchorBottomLeft: "Bottom left",
+		logoAnchorBottomCenter: "Bottom center",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -9479,6 +9551,9 @@ var editor$i = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tiene notas",
+		currentNotInList: "La imagen actual no está en esta lista",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -9510,9 +9585,6 @@ var editor$i = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -9522,6 +9594,18 @@ var editor$i = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Cambiar tamaño",
+		logoResetAction: "Restablecer",
+		logoMoveHint: "Mueve el logotipo. Se ajusta a las 5 posiciones compatibles con Steam.",
+		logoResizeHint: "←/→ ancho, ↑/↓ alto (10–100 %, en pasos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Cambiar tamaño · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Arriba a la izquierda",
+		logoAnchorUpperCenter: "Arriba al centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Abajo a la izquierda",
+		logoAnchorBottomCenter: "Abajo al centro",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -10442,6 +10526,9 @@ var editor$h = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ KÄYTÖSSÄ",
+		hasNotes: "Sisältää muistiinpanoja",
+		currentNotInList: "Nykyistä kuvaa ei ole tässä luettelossa",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -10473,9 +10560,6 @@ var editor$h = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -10485,6 +10569,18 @@ var editor$h = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Siirrä",
+		logoModeResize: "Muuta kokoa",
+		logoResetAction: "Palauta",
+		logoMoveHint: "Siirrä logoa. Se napsahtaa johonkin Steamin tukemista viidestä sijainnista.",
+		logoResizeHint: "←/→ leveys, ↑/↓ korkeus (10–100 %, 5:n välein)",
+		logoChipMove: "Siirrä · {{anchor}}",
+		logoChipResize: "Muuta kokoa · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Ylävasen",
+		logoAnchorUpperCenter: "Yläkeskellä",
+		logoAnchorCenterCenter: "Keskellä",
+		logoAnchorBottomLeft: "Alavasen",
+		logoAnchorBottomCenter: "Alakeskellä",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -11406,6 +11502,9 @@ var editor$g = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLIQUÉ",
+		hasNotes: "Contient des notes",
+		currentNotInList: "L’image actuelle ne figure pas dans cette liste",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -11437,9 +11536,6 @@ var editor$g = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -11449,6 +11545,18 @@ var editor$g = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Déplacer",
+		logoModeResize: "Redimensionner",
+		logoResetAction: "Réinitialiser",
+		logoMoveHint: "Déplacez le logo. Il se cale sur l’une des 5 positions prises en charge par Steam.",
+		logoResizeHint: "←/→ largeur, ↑/↓ hauteur (10–100 %, par pas de 5)",
+		logoChipMove: "Déplacer · {{anchor}}",
+		logoChipResize: "Redimensionner · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "En haut à gauche",
+		logoAnchorUpperCenter: "En haut au centre",
+		logoAnchorCenterCenter: "Centre",
+		logoAnchorBottomLeft: "En bas à gauche",
+		logoAnchorBottomCenter: "En bas au centre",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -12370,6 +12478,9 @@ var editor$f = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLICATO",
+		hasNotes: "Ha note",
+		currentNotInList: "L’immagine attuale non è in questo elenco",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -12401,9 +12512,6 @@ var editor$f = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -12413,6 +12521,18 @@ var editor$f = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Sposta",
+		logoModeResize: "Ridimensiona",
+		logoResetAction: "Reimposta",
+		logoMoveHint: "Sposta il logo. Si aggancia a una delle 5 posizioni supportate da Steam.",
+		logoResizeHint: "←/→ larghezza, ↑/↓ altezza (10–100 %, incrementi di 5)",
+		logoChipMove: "Sposta · {{anchor}}",
+		logoChipResize: "Ridimensiona · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "In alto a sinistra",
+		logoAnchorUpperCenter: "In alto al centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "In basso a sinistra",
+		logoAnchorBottomCenter: "In basso al centro",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -13332,6 +13452,9 @@ var editor$e = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ 適用済み",
+		hasNotes: "メモあり",
+		currentNotInList: "現在の画像はこのリストにありません",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -13363,9 +13486,6 @@ var editor$e = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -13375,6 +13495,18 @@ var editor$e = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移動",
+		logoModeResize: "サイズ変更",
+		logoResetAction: "リセット",
+		logoMoveHint: "ロゴを移動します。Steam が対応する 5 つの位置にスナップします。",
+		logoResizeHint: "←/→ 幅、↑/↓ 高さ（10～100%、5刻み）",
+		logoChipMove: "移動 · {{anchor}}",
+		logoChipResize: "サイズ変更 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上中央",
+		logoAnchorCenterCenter: "中央",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下中央",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -14295,6 +14427,9 @@ var editor$d = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ გამოყენებულია",
+		hasNotes: "აქვს შენიშვნები",
+		currentNotInList: "მიმდინარე სურათი ამ სიაში არ არის",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -14326,9 +14461,6 @@ var editor$d = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -14338,6 +14470,18 @@ var editor$d = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "გადაადგილება",
+		logoModeResize: "ზომის შეცვლა",
+		logoResetAction: "განულება",
+		logoMoveHint: "გადააადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
+		logoResizeHint: "←/→ სიგანე, ↑/↓ სიმაღლე (10–100 %, 5-იანი ნაბიჯებით)",
+		logoChipMove: "გადაადგილება · {{anchor}}",
+		logoChipResize: "ზომის შეცვლა · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "ზედა მარცხენა",
+		logoAnchorUpperCenter: "ზედა ცენტრი",
+		logoAnchorCenterCenter: "ცენტრი",
+		logoAnchorBottomLeft: "ქვედა მარცხენა",
+		logoAnchorBottomCenter: "ქვედა ცენტრი",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -15257,6 +15401,9 @@ var editor$c = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ 적용됨",
+		hasNotes: "메모 있음",
+		currentNotInList: "현재 이미지가 목록에 없습니다",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -15288,9 +15435,6 @@ var editor$c = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -15300,6 +15444,18 @@ var editor$c = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "이동",
+		logoModeResize: "크기 조정",
+		logoResetAction: "초기화",
+		logoMoveHint: "로고를 이동합니다. Steam이 지원하는 5개 위치에 맞춰집니다.",
+		logoResizeHint: "←/→ 너비, ↑/↓ 높이 (10–100%, 5 단위)",
+		logoChipMove: "이동 · {{anchor}}",
+		logoChipResize: "크기 조정 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "왼쪽 위",
+		logoAnchorUpperCenter: "위쪽 가운데",
+		logoAnchorCenterCenter: "가운데",
+		logoAnchorBottomLeft: "왼쪽 아래",
+		logoAnchorBottomCenter: "아래쪽 가운데",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -16220,6 +16376,9 @@ var editor$b = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ TOEGEPAST",
+		hasNotes: "Heeft notities",
+		currentNotInList: "Huidige afbeelding staat niet in deze lijst",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -16251,9 +16410,6 @@ var editor$b = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -16263,6 +16419,18 @@ var editor$b = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Verplaatsen",
+		logoModeResize: "Formaat wijzigen",
+		logoResetAction: "Herstellen",
+		logoMoveHint: "Verplaats het logo. Het springt naar een van de 5 posities die Steam ondersteunt.",
+		logoResizeHint: "←/→ breedte, ↑/↓ hoogte (10–100%, stappen van 5)",
+		logoChipMove: "Verplaatsen · {{anchor}}",
+		logoChipResize: "Formaat wijzigen · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Linksboven",
+		logoAnchorUpperCenter: "Boven midden",
+		logoAnchorCenterCenter: "Midden",
+		logoAnchorBottomLeft: "Linksonder",
+		logoAnchorBottomCenter: "Onder midden",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -17185,6 +17353,9 @@ var editor$a = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ZASTOSOWANO",
+		hasNotes: "Zawiera uwagi",
+		currentNotInList: "Bieżącego obrazu nie ma na tej liście",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -17216,9 +17387,6 @@ var editor$a = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -17228,6 +17396,18 @@ var editor$a = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Przenieś",
+		logoModeResize: "Zmień rozmiar",
+		logoResetAction: "Resetuj",
+		logoMoveHint: "Przesuń logo. Zatrzaskuje się w 5 pozycjach obsługiwanych przez Steam.",
+		logoResizeHint: "←/→ szerokość, ↑/↓ wysokość (10–100%, co 5)",
+		logoChipMove: "Przenieś · {{anchor}}",
+		logoChipResize: "Zmień rozmiar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Lewy górny róg",
+		logoAnchorUpperCenter: "Góra pośrodku",
+		logoAnchorCenterCenter: "Środek",
+		logoAnchorBottomLeft: "Lewy dolny róg",
+		logoAnchorBottomCenter: "Dół pośrodku",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -18149,6 +18329,9 @@ var editor$9 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tem observações",
+		currentNotInList: "A imagem atual não está nesta lista",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -18180,9 +18363,6 @@ var editor$9 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -18192,6 +18372,18 @@ var editor$9 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Redimensionar",
+		logoResetAction: "Redefinir",
+		logoMoveHint: "Mova o logotipo. Ele se encaixa nas 5 posições compatíveis com o Steam.",
+		logoResizeHint: "←/→ largura, ↑/↓ altura (10–100%, em passos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Redimensionar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Superior esquerdo",
+		logoAnchorUpperCenter: "Superior central",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Inferior esquerdo",
+		logoAnchorBottomCenter: "Inferior central",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -19113,6 +19305,9 @@ var editor$8 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tem notas",
+		currentNotInList: "A imagem atual não está nesta lista",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -19144,9 +19339,6 @@ var editor$8 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -19156,6 +19348,18 @@ var editor$8 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Redimensionar",
+		logoResetAction: "Repor",
+		logoMoveHint: "Mova o logótipo. Ajusta-se às 5 posições suportadas pelo Steam.",
+		logoResizeHint: "←/→ largura, ↑/↓ altura (10–100%, em passos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Redimensionar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Canto superior esquerdo",
+		logoAnchorUpperCenter: "Superior ao centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Canto inferior esquerdo",
+		logoAnchorBottomCenter: "Inferior ao centro",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -20077,6 +20281,9 @@ var editor$7 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICAT",
+		hasNotes: "Are note",
+		currentNotInList: "Imaginea curentă nu este în această listă",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -20108,9 +20315,6 @@ var editor$7 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -20120,6 +20324,18 @@ var editor$7 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mută",
+		logoModeResize: "Redimensionează",
+		logoResetAction: "Resetează",
+		logoMoveHint: "Mută sigla. Aceasta se fixează în cele 5 poziții acceptate de Steam.",
+		logoResizeHint: "←/→ lățime, ↑/↓ înălțime (10–100 %, în pași de 5)",
+		logoChipMove: "Mută · {{anchor}}",
+		logoChipResize: "Redimensionează · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Stânga sus",
+		logoAnchorUpperCenter: "Sus la mijloc",
+		logoAnchorCenterCenter: "Centru",
+		logoAnchorBottomLeft: "Stânga jos",
+		logoAnchorBottomCenter: "Jos la mijloc",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -21042,6 +21258,9 @@ var editor$6 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ПРИМЕНЕНО",
+		hasNotes: "Есть примечания",
+		currentNotInList: "Текущего изображения нет в этом списке",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -21073,9 +21292,6 @@ var editor$6 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -21085,6 +21301,18 @@ var editor$6 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Переместить",
+		logoModeResize: "Изменить размер",
+		logoResetAction: "Сбросить",
+		logoMoveHint: "Перемещайте логотип. Он фиксируется в одной из 5 позиций, поддерживаемых Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ высота (10–100 %, шаг 5)",
+		logoChipMove: "Переместить · {{anchor}}",
+		logoChipResize: "Изменить размер · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Сверху слева",
+		logoAnchorUpperCenter: "Сверху по центру",
+		logoAnchorCenterCenter: "По центру",
+		logoAnchorBottomLeft: "Снизу слева",
+		logoAnchorBottomCenter: "Снизу по центру",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -22005,6 +22233,9 @@ var editor$5 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ APLIKUAR",
+		hasNotes: "Ka shënime",
+		currentNotInList: "Imazhi aktual nuk është në këtë listë",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -22036,9 +22267,6 @@ var editor$5 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -22048,6 +22276,18 @@ var editor$5 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Lëviz",
+		logoModeResize: "Ndrysho madhësinë",
+		logoResetAction: "Rivendos",
+		logoMoveHint: "Lëvize logon. Ajo kalon te 5 pozicionet që mbështet Steam.",
+		logoResizeHint: "←/→ gjerësia, ↑/↓ lartësia (10–100 %, me hapa prej 5)",
+		logoChipMove: "Lëviz · {{anchor}}",
+		logoChipResize: "Ndrysho madhësinë · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Sipër majtas",
+		logoAnchorUpperCenter: "Sipër në qendër",
+		logoAnchorCenterCenter: "Qendër",
+		logoAnchorBottomLeft: "Poshtë majtas",
+		logoAnchorBottomCenter: "Poshtë në qendër",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -22968,6 +23208,9 @@ var editor$4 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ TILLÄMPAD",
+		hasNotes: "Har anteckningar",
+		currentNotInList: "Den aktuella bilden finns inte i den här listan",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -22999,9 +23242,6 @@ var editor$4 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -23011,6 +23251,18 @@ var editor$4 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Flytta",
+		logoModeResize: "Ändra storlek",
+		logoResetAction: "Återställ",
+		logoMoveHint: "Flytta logotypen. Den fäster vid de 5 positioner som Steam stöder.",
+		logoResizeHint: "←/→ bredd, ↑/↓ höjd (10–100 %, i steg om 5)",
+		logoChipMove: "Flytta · {{anchor}}",
+		logoChipResize: "Ändra storlek · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Övre vänster",
+		logoAnchorUpperCenter: "Övre mitten",
+		logoAnchorCenterCenter: "Mitten",
+		logoAnchorBottomLeft: "Nedre vänster",
+		logoAnchorBottomCenter: "Nedre mitten",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -23931,6 +24183,9 @@ var editor$3 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ UYGULANDI",
+		hasNotes: "Notları var",
+		currentNotInList: "Mevcut görsel bu listede yok",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -23962,9 +24217,6 @@ var editor$3 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -23974,6 +24226,18 @@ var editor$3 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Taşı",
+		logoModeResize: "Yeniden boyutlandır",
+		logoResetAction: "Sıfırla",
+		logoMoveHint: "Logoyu taşı. Steam'in desteklediği 5 konuma oturur.",
+		logoResizeHint: "←/→ genişlik, ↑/↓ yükseklik (10–100 %, 5'er adım)",
+		logoChipMove: "Taşı · {{anchor}}",
+		logoChipResize: "Yeniden boyutlandır · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Sol üst",
+		logoAnchorUpperCenter: "Üst orta",
+		logoAnchorCenterCenter: "Orta",
+		logoAnchorBottomLeft: "Sol alt",
+		logoAnchorBottomCenter: "Alt orta",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -24896,6 +25160,9 @@ var editor$2 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ ЗАСТОСОВАНО",
+		hasNotes: "Є примітки",
+		currentNotInList: "Поточного зображення немає у цьому списку",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -24927,9 +25194,6 @@ var editor$2 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -24939,6 +25203,18 @@ var editor$2 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Перемістити",
+		logoModeResize: "Змінити розмір",
+		logoResetAction: "Скинути",
+		logoMoveHint: "Переміщуйте логотип. Він прив’язується до 5 позицій, які підтримує Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ висота (10–100 %, крок 5)",
+		logoChipMove: "Перемістити · {{anchor}}",
+		logoChipResize: "Змінити розмір · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Вгорі ліворуч",
+		logoAnchorUpperCenter: "Вгорі по центру",
+		logoAnchorCenterCenter: "По центру",
+		logoAnchorBottomLeft: "Внизу ліворуч",
+		logoAnchorBottomCenter: "Внизу по центру",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -25858,6 +26134,9 @@ var editor$1 = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ 已应用",
+		hasNotes: "有备注",
+		currentNotInList: "当前图片不在此列表中",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -25889,9 +26168,6 @@ var editor$1 = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -25901,6 +26177,18 @@ var editor$1 = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移动",
+		logoModeResize: "调整大小",
+		logoResetAction: "重置",
+		logoMoveHint: "移动标志。它会吸附到 Steam 支持的 5 个位置。",
+		logoResizeHint: "←/→ 宽度，↑/↓ 高度（10–100%，步长为 5）",
+		logoChipMove: "移动 · {{anchor}}",
+		logoChipResize: "调整大小 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上方居中",
+		logoAnchorCenterCenter: "居中",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下方居中",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -26820,6 +27108,9 @@ var editor = {
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
+		badgeApplied: "✓ 已套用",
+		hasNotes: "有備註",
+		currentNotInList: "目前圖片不在此清單中",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
@@ -26851,9 +27142,6 @@ var editor = {
 		filePickerUnavailable: "File picker is unavailable in this environment.",
 		logoPositionHeading: "Logo position",
 		logoPositionTitle: "Adjust game logo position",
-		logoAnchorLabel: "Anchor position",
-		logoWidthLabel: "Logo width",
-		logoHeightLabel: "Logo height",
 		adjustLogoPositionLabel: "Adjust logo position",
 		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
 		adjustLogoPositionAction: "Adjust",
@@ -26863,6 +27151,18 @@ var editor = {
 		resetLogoPositionAction: "Reset",
 		logoPositionSaved: "Saved custom logo position.",
 		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移動",
+		logoModeResize: "調整大小",
+		logoResetAction: "重設",
+		logoMoveHint: "移動標誌。它會吸附至 Steam 支援的 5 個位置。",
+		logoResizeHint: "←/→ 寬度，↑/↓ 高度（10–100%，每次 5）",
+		logoChipMove: "移動 · {{anchor}}",
+		logoChipResize: "調整大小 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上方置中",
+		logoAnchorCenterCenter: "中央",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下方置中",
 		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
@@ -27322,6 +27622,7 @@ const setArtworkLocked = callable("set_artwork_locked");
 const getAllArtworkLocks = callable("get_all_artwork_locks");
 const getArtworkSummary = callable("get_artwork_summary");
 const getGameArtworkState = callable("get_game_artwork_state");
+const recordAppliedArtwork = callable("record_applied_artwork");
 const fetchSteamArtworkAsset = callable("fetch_steam_artwork_asset");
 const clearLocalArtworkFile = callable("clear_local_artwork_file");
 const getSgdbKeyStatus = callable("get_sgdb_key_status");
@@ -27406,6 +27707,7 @@ var backend = /*#__PURE__*/Object.freeze({
     previewSteamMetadata: previewSteamMetadata,
     putProtonDbCache: putProtonDbCache,
     readLocalArtworkFile: readLocalArtworkFile,
+    recordAppliedArtwork: recordAppliedArtwork,
     recordUpdateInstallRequested: recordUpdateInstallRequested,
     refreshDelistedIndex: refreshDelistedIndex,
     refreshSteamActivityForApp: refreshSteamActivityForApp,
@@ -30168,15 +30470,17 @@ class ArtworkController {
     async applySingleSlot(appId, steamAppId, slot) {
         const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.recordApplied(appId, slot, "official", null, asset.sha256);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
     }
-    async applySgdbAsset(appId, slot, url) {
+    async applySgdbAsset(appId, slot, id, url) {
         if (!this.deps.sgdbFetchAsset)
             throw new Error("artwork_download_failed");
         const asset = await this.deps.sgdbFetchAsset(appId, slot, url);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.recordApplied(appId, slot, "sgdb", id, asset.sha256);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
@@ -30230,6 +30534,7 @@ class ArtworkController {
             try {
                 const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
                 await this.deps.applySteamArtworkSlot(appId, slot, asset);
+                await this.recordApplied(appId, slot, "official", null, asset.sha256);
                 applied += 1;
             }
             catch (error) {
@@ -30351,6 +30656,16 @@ class ArtworkController {
         for (const listener of this.listeners)
             listener();
     }
+    async recordApplied(appId, slot, source, sgdbId, sha256) {
+        try {
+            const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, sha256);
+            if (!saved)
+                warn("artwork", `failed recording applied ${slot} for ${appId}`);
+        }
+        catch (error) {
+            warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
+        }
+    }
 }
 const artworkController = new ArtworkController({
     getArtworkSettings,
@@ -30362,6 +30677,7 @@ const artworkController = new ArtworkController({
     getGameArtworkState,
     fetchSteamArtworkAsset,
     sgdbFetchAsset,
+    recordAppliedArtwork,
     readLocalArtworkFile,
     getTransparentArtworkAsset,
     clearLocalArtworkFile,
@@ -39433,6 +39749,31 @@ const artworkBrowserCss = `
   height: 100%;
   display: block;
 }
+.${artworkBrowserClass}__card-media.is-applied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px #5ba32b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes svg {
+  display: block;
+}
+
 
 .${artworkBrowserClass}__badges {
   position: absolute;
@@ -39446,6 +39787,8 @@ const artworkBrowserCss = `
 }
 
 .${artworkBrowserClass}__badge {
+  position: relative;
+  z-index: 3;
   padding: 2px 6px;
   border-radius: 3px;
   font-size: 10px;
@@ -39459,6 +39802,10 @@ const artworkBrowserCss = `
 .${artworkBrowserClass}__badge--official {
   background: rgba(26, 159, 255, 0.92);
   color: #06131f;
+}
+.${artworkBrowserClass}__badge--applied {
+  background: #5ba32b;
+  color: #ffffff;
 }
 
 .${artworkBrowserClass}__badge--animated {
@@ -39556,6 +39903,12 @@ const artworkBrowserCss = `
   align-items: center;
 }
 
+.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
+.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+}
+
 .${artworkBrowserClass}__logo-stage {
   position: relative;
   width: 100%;
@@ -39566,10 +39919,93 @@ const artworkBrowserCss = `
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.${artworkBrowserClass}__anchor-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+.${artworkBrowserClass}__logo-box {
+  z-index: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.${artworkBrowserClass}__logo-anchor-dot {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot--active {
+  border-color: #ffffff;
+  background: #1a9fff;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
+  left: 14px;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
+  left: 50%;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
+  left: 50%;
+  top: 50%;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
+  left: 14px;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
+  left: 50%;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-mode-chip {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-instruction {
+  color: var(--gp-body, #dcdedf);
+  font-size: 13px;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-x {
+  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-y {
+  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-y {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
 }
 `;
 
@@ -39732,14 +40168,23 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
                                 : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
-// Steam supports only these five anchors; the picker places each where it pins the logo (row, column).
-const ANCHOR_CELLS = {
-    UpperLeft: { label: "UL", gridRow: 1, gridColumn: 1 },
-    UpperCenter: { label: "UC", gridRow: 1, gridColumn: 2 },
-    CenterCenter: { label: "CC", gridRow: 2, gridColumn: 2 },
-    BottomLeft: { label: "BL", gridRow: 3, gridColumn: 1 },
-    BottomCenter: { label: "BC", gridRow: 3, gridColumn: 2 },
+const ANCHOR_MOVES = {
+    UpperLeft: { down: "BottomLeft", right: "UpperCenter" },
+    UpperCenter: { down: "CenterCenter", left: "UpperLeft" },
+    CenterCenter: { up: "UpperCenter", down: "BottomCenter" },
+    BottomLeft: { up: "UpperLeft", right: "BottomCenter" },
+    BottomCenter: { up: "CenterCenter", left: "BottomLeft" },
 };
+const moveLogoAnchor = (anchor, direction) => ANCHOR_MOVES[anchor][direction] ?? null;
+function resizeLogo(position, direction) {
+    if (direction === "left" || direction === "right") {
+        const nWidthPct = Math.min(100, Math.max(10, position.nWidthPct + (direction === "right" ? 5 : -5)));
+        return nWidthPct === position.nWidthPct ? null : { ...position, nWidthPct };
+    }
+    const nHeightPct = Math.min(100, Math.max(10, position.nHeightPct + (direction === "up" ? 5 : -5)));
+    return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
+}
+
 function logoPreviewBoxStyle(position) {
     const style = {
         position: "absolute",
@@ -39774,11 +40219,72 @@ function logoPreviewBoxStyle(position) {
     }
     return style;
 }
+const ANCHOR_LABEL_KEYS = {
+    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
 function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
     const t = useT();
     const [position, setPosition] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const [mode, setMode] = SP_REACT.useState("move");
     const [busy, setBusy] = SP_REACT.useState(false);
+    const stageRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => () => {
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    }, []);
+    const triggerShake = (direction) => {
+        const stage = stageRef.current;
+        if (!stage)
+            return;
+        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
+        stage.classList.remove(shakeX, shakeY);
+        stage.classList.add(shakeClass);
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+        shakeTimeoutRef.current = window.setTimeout(() => {
+            stage.classList.remove(shakeClass);
+            shakeTimeoutRef.current = null;
+        }, 150);
+    };
+    const handleDirection = (evt) => {
+        if (busy)
+            return;
+        const button = evt.detail.button;
+        const direction = button === DFL.GamepadButton.DIR_UP
+            ? "up"
+            : button === DFL.GamepadButton.DIR_DOWN
+                ? "down"
+                : button === DFL.GamepadButton.DIR_LEFT
+                    ? "left"
+                    : button === DFL.GamepadButton.DIR_RIGHT
+                        ? "right"
+                        : null;
+        if (!direction)
+            return;
+        if (mode === "move") {
+            const anchor = moveLogoAnchor(position.pinnedPosition, direction);
+            if (!anchor) {
+                triggerShake(direction);
+                return;
+            }
+            setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+            return;
+        }
+        const resized = resizeLogo(position, direction);
+        if (!resized) {
+            triggerShake(direction);
+            return;
+        }
+        setPosition(resized);
+    };
     const handleSave = async () => {
+        if (busy)
+            return;
         setBusy(true);
         try {
             await saveCustomLogoPosition(appId, position);
@@ -39794,6 +40300,8 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         }
     };
     const handleReset = async () => {
+        if (busy)
+            return;
         setBusy(true);
         try {
             await clearCustomLogoPosition(appId);
@@ -39808,26 +40316,36 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
             setBusy(false);
         }
     };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-stage`, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
-                                    width: "100%",
-                                    height: "100%",
-                                    border: "2px dashed rgba(143, 210, 255, 0.85)",
-                                    background: "rgba(26, 159, 255, 0.16)",
-                                    borderRadius: 4,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    color: "#ffffff",
-                                    fontSize: 12,
-                                    fontWeight: 700,
-                                }, children: t("qam.artwork.slot.logo.label") })) })] }), SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.logoAnchorLabel"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__anchor-grid`, children: STEAM_LOGO_ANCHORS.map((anchor) => {
-                            const selected = position.pinnedPosition === anchor;
-                            return (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, style: {
-                                    gridRow: ANCHOR_CELLS[anchor].gridRow,
-                                    gridColumn: ANCHOR_CELLS[anchor].gridColumn,
-                                    ...(selected ? { background: "rgba(26, 159, 255, 0.35)", border: "1px solid #66c0f4" } : {}),
-                                }, onClick: () => setPosition((prev) => ({ ...prev, pinnedPosition: anchor })), children: ANCHOR_CELLS[anchor].label }, anchor));
-                        }) }) }), SP_JSX.jsx(DFL.SliderField, { label: t("editor.artwork.logoWidthLabel"), value: position.nWidthPct, min: 10, max: 100, step: 5, showValue: true, valueSuffix: "%", onChange: (nWidthPct) => setPosition((prev) => ({ ...prev, nWidthPct })) }), SP_JSX.jsx(DFL.SliderField, { label: t("editor.artwork.logoHeightLabel"), value: position.nHeightPct, min: 10, max: 100, step: 5, showValue: true, valueSuffix: "%", onChange: (nHeightPct) => setPosition((prev) => ({ ...prev, nHeightPct })) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleReset(), children: t("editor.artwork.resetLogoPosition") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleSave(), children: t("editor.artwork.saveLogoPosition") })] })] })] }) }));
+    const handleCancel = () => {
+        if (!busy)
+            closeModal?.();
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, onGamepadDirection: handleDirection, onSecondaryButton: () => {
+                        if (!busy)
+                            setMode((previous) => (previous === "move" ? "resize" : "move"));
+                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
+                                        width: "100%",
+                                        height: "100%",
+                                        border: "2px dashed rgba(143, 210, 255, 0.85)",
+                                        background: "rgba(26, 159, 255, 0.16)",
+                                        borderRadius: 4,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        color: "#ffffff",
+                                        fontSize: 12,
+                                        fontWeight: 700,
+                                    }, children: t("qam.artwork.slot.logo.label") })) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
+                                    if (!busy)
+                                        setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+                                } }, anchor))), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
+                                    ? t("editor.artwork.logoChipMove", {
+                                        anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
+                                    })
+                                    : t("editor.artwork.logoChipResize", {
+                                        width: position.nWidthPct,
+                                        height: position.nHeightPct,
+                                    }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
 }
 
 const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
@@ -40201,7 +40719,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             return;
         setActionBusy(true);
         try {
-            await artworkController.applySgdbAsset(appId, slot, asset.url);
+            await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
             toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
         }
         catch (error) {
@@ -40301,6 +40819,25 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const showOfficialCard = activeSlot !== null &&
         savedSteamAppId !== null &&
         Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+    const applied = officialSlotState?.applied ?? null;
+    const officialApplied = Boolean(showOfficialCard) &&
+        (applied?.source === "official" ||
+            (applied === null &&
+                savedSteamAppId !== null &&
+                officialSlotState?.present === false &&
+                Boolean(officialSlotState.steam_url)));
+    const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+    const appliedAssetLoaded = appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
+    const currentArtworkNotInList = officialSlotState?.present === true &&
+        !officialApplied &&
+        !appliedAssetLoaded &&
+        Boolean(sgdbGame) &&
+        !resolvingGame &&
+        !loadingAssets &&
+        !hasMore &&
+        !assetError &&
+        !missingKey &&
+        !officialOnly;
     const officialUrl = officialSlotState?.steam_url;
     const officialSizeLabel = officialImageSize &&
         officialImageSize.url === officialUrl &&
@@ -40403,15 +40940,15 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                             ? t("editor.artwork.sourceOfficial")
                             : resolvingGame
                                 ? t("editor.artwork.resolvingGame")
-                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
+                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, currentArtworkNotInList ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.currentNotInList") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
                             gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
-                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
+                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
                                                 url: officialUrl,
                                                 width: event.currentTarget.naturalWidth,
                                                 height: event.currentTarget.naturalHeight,
                                             }), style: {
                                                 objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                            } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") }) }), snapshot.settings.showAssetAuthor ||
+                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: t("editor.artwork.badgeApplied") })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
                                             (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
                                 ? assets.map((asset, idx) => {
                                     const author = asset.author.name || t("editor.artwork.unknownAuthor");
@@ -40420,9 +40957,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                         : null;
                                     const showOverlay = snapshot.settings.showAssetAuthor ||
                                         (snapshot.settings.showAssetSize && sizeLabel !== null);
-                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
+                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
                                                         objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                                    } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null }), showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
+                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: t("editor.artwork.badgeApplied") })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: t("editor.artwork.hasNotes"), "aria-label": t("editor.artwork.hasNotes"), role: "img", children: SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }) })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
                                 })
                                 : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
                                     ? t("editor.artwork.noGameMatched")

@@ -272,6 +272,7 @@ export type GameArtworkSlotState = {
   preview_data_url: string | null;
   steam_url: string | null;
   available: boolean;
+  applied: { source: "sgdb" | "official"; sgdb_id: number | null } | null;
 };
 
 export type GameArtworkState = {
@@ -287,7 +288,9 @@ export type FetchedArtworkAsset = {
   ext: string;
   mime: string;
   file_path: string | null;
+  sha256: string;
 };
+
 
 export type UpdateRpcStatus = {
   status: "failed" | "skipped";

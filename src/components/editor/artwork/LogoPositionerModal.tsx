@@ -1,11 +1,10 @@
 import {
-  DialogButton,
-  Field,
   Focusable,
+  GamepadButton,
   ModalRoot,
-  SliderField,
+  type GamepadEvent,
 } from "@decky/ui";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { translateBackendError, useT } from "../../../i18n";
 import {
   clearCustomLogoPosition,
@@ -16,6 +15,7 @@ import {
 import { toastError, toastSuccess } from "../../../toast";
 import type { SteamLogoAnchor, SteamLogoPosition } from "../../../types";
 import { artworkBrowserClass } from "./artworkStyles";
+import { moveLogoAnchor, resizeLogo, type LogoDirection } from "./logoPositionNav";
 
 export type LogoPositionerModalProps = {
   appId: number;
@@ -25,14 +25,6 @@ export type LogoPositionerModalProps = {
   closeModal?: () => void;
 };
 
-// Steam supports only these five anchors; the picker places each where it pins the logo (row, column).
-const ANCHOR_CELLS: Record<SteamLogoAnchor, { label: string; gridRow: number; gridColumn: number }> = {
-  UpperLeft: { label: "UL", gridRow: 1, gridColumn: 1 },
-  UpperCenter: { label: "UC", gridRow: 1, gridColumn: 2 },
-  CenterCenter: { label: "CC", gridRow: 2, gridColumn: 2 },
-  BottomLeft: { label: "BL", gridRow: 3, gridColumn: 1 },
-  BottomCenter: { label: "BC", gridRow: 3, gridColumn: 2 },
-};
 
 export function logoPreviewBoxStyle(position: SteamLogoPosition): CSSProperties {
   const style: CSSProperties = {
@@ -67,6 +59,14 @@ export function logoPreviewBoxStyle(position: SteamLogoPosition): CSSProperties 
   return style;
 }
 
+const ANCHOR_LABEL_KEYS: Record<SteamLogoAnchor, string> = {
+  UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+  UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+  CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+  BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+  BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+
 export function LogoPositionerModal({
   appId,
   heroPreviewUrl,
@@ -76,9 +76,69 @@ export function LogoPositionerModal({
 }: LogoPositionerModalProps) {
   const t = useT();
   const [position, setPosition] = useState<SteamLogoPosition>(() => getCustomLogoPosition(appId));
+  const [mode, setMode] = useState<"move" | "resize">("move");
   const [busy, setBusy] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const shakeTimeoutRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    },
+    [],
+  );
+
+  const triggerShake = (direction: LogoDirection) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+    const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+    const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
+    stage.classList.remove(shakeX, shakeY);
+    void stage.offsetWidth;
+    stage.classList.add(shakeClass);
+    window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    shakeTimeoutRef.current = window.setTimeout(() => {
+      stage.classList.remove(shakeClass);
+      shakeTimeoutRef.current = null;
+    }, 150);
+  };
+
+  const handleDirection = (evt: GamepadEvent) => {
+    if (busy) return;
+    const button = evt.detail.button;
+    const direction =
+      button === GamepadButton.DIR_UP
+        ? "up"
+        : button === GamepadButton.DIR_DOWN
+          ? "down"
+          : button === GamepadButton.DIR_LEFT
+            ? "left"
+            : button === GamepadButton.DIR_RIGHT
+              ? "right"
+              : null;
+    if (!direction) return;
+
+    if (mode === "move") {
+      const anchor = moveLogoAnchor(position.pinnedPosition, direction);
+      if (!anchor) {
+        triggerShake(direction);
+        return;
+      }
+      setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+      return;
+    }
+
+    const resized = resizeLogo(position, direction);
+    if (!resized) {
+      triggerShake(direction);
+      return;
+    }
+    setPosition(resized);
+  };
 
   const handleSave = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       await saveCustomLogoPosition(appId, position);
@@ -93,6 +153,7 @@ export function LogoPositionerModal({
   };
 
   const handleReset = async () => {
+    if (busy) return;
     setBusy(true);
     try {
       await clearCustomLogoPosition(appId);
@@ -106,122 +167,98 @@ export function LogoPositionerModal({
     }
   };
 
+  const handleCancel = () => {
+    if (!busy) closeModal?.();
+  };
+
   return (
-    <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
+    <ModalRoot onCancel={handleCancel} onEscKeypress={handleCancel}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>
           {t("editor.artwork.logoPositionTitle")}
         </div>
 
-        <div className={`${artworkBrowserClass}__logo-stage`}>
-          {heroPreviewUrl ? (
-            <img
-              src={heroPreviewUrl}
-              alt=""
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-            />
-          ) : null}
-          <div style={logoPreviewBoxStyle(position)}>
-            {logoPreviewUrl ? (
-              <img
-                src={logoPreviewUrl}
-                alt=""
-                style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  border: "2px dashed rgba(143, 210, 255, 0.85)",
-                  background: "rgba(26, 159, 255, 0.16)",
-                  borderRadius: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#ffffff",
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                {t("qam.artwork.slot.logo.label")}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <Field label={t("editor.artwork.logoAnchorLabel")} childrenLayout="below" childrenContainerWidth="max">
-          <Focusable className={`${artworkBrowserClass}__anchor-grid`}>
-            {STEAM_LOGO_ANCHORS.map((anchor) => {
-              const selected = position.pinnedPosition === anchor;
-              return (
-                <DialogButton
-                  key={anchor}
-                  className={`${artworkBrowserClass}__action-btn`}
-                  style={{
-                    gridRow: ANCHOR_CELLS[anchor].gridRow,
-                    gridColumn: ANCHOR_CELLS[anchor].gridColumn,
-                    ...(selected ? { background: "rgba(26, 159, 255, 0.35)", border: "1px solid #66c0f4" } : {}),
-                  }}
-                  onClick={() => setPosition((prev) => ({ ...prev, pinnedPosition: anchor }))}
-                >
-                  {ANCHOR_CELLS[anchor].label}
-                </DialogButton>
-              );
-            })}
-          </Focusable>
-        </Field>
-
-        <SliderField
-          label={t("editor.artwork.logoWidthLabel")}
-          value={position.nWidthPct}
-          min={10}
-          max={100}
-          step={5}
-          showValue={true}
-          valueSuffix="%"
-          onChange={(nWidthPct) => setPosition((prev) => ({ ...prev, nWidthPct }))}
-        />
-
-        <SliderField
-          label={t("editor.artwork.logoHeightLabel")}
-          value={position.nHeightPct}
-          min={10}
-          max={100}
-          step={5}
-          showValue={true}
-          valueSuffix="%"
-          onChange={(nHeightPct) => setPosition((prev) => ({ ...prev, nHeightPct }))}
-        />
-
         <Focusable
-          flow-children="horizontal"
-          style={{ display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }}
+          className={`${artworkBrowserClass}__logo-focusable`}
+          onGamepadDirection={handleDirection}
+          onSecondaryButton={() => {
+            if (!busy) setMode((previous) => (previous === "move" ? "resize" : "move"));
+          }}
+          onSecondaryActionDescription={t(
+            mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove",
+          )}
+          onActivate={() => void handleSave()}
+          onOKActionDescription={t("editor.artwork.saveLogoPosition")}
+          onCancelButton={handleCancel}
+          onCancelActionDescription={t("editor.artwork.cancelAction")}
+          onMenuButton={() => void handleReset()}
+          onMenuActionDescription={t("editor.artwork.logoResetAction")}
+          onClick={(evt) => evt.preventDefault()}
         >
-          <DialogButton
-            className={`${artworkBrowserClass}__action-btn`}
-            disabled={busy}
-            onClick={() => void handleReset()}
-          >
-            {t("editor.artwork.resetLogoPosition")}
-          </DialogButton>
-          <div style={{ display: "flex", gap: 8 }}>
-            <DialogButton
-              className={`${artworkBrowserClass}__action-btn`}
-              disabled={busy}
-              onClick={closeModal}
+          <div ref={stageRef} className={`${artworkBrowserClass}__logo-stage`}>
+            {heroPreviewUrl ? (
+              <img
+                src={heroPreviewUrl}
+                alt=""
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            ) : null}
+            <div
+              className={`${artworkBrowserClass}__logo-box`}
+              style={logoPreviewBoxStyle(position)}
             >
-              {t("editor.artwork.cancelAction")}
-            </DialogButton>
-            <DialogButton
-              className={`${artworkBrowserClass}__action-btn`}
-              disabled={busy}
-              onClick={() => void handleSave()}
-            >
-              {t("editor.artwork.saveLogoPosition")}
-            </DialogButton>
+              {logoPreviewUrl ? (
+                <img
+                  src={logoPreviewUrl}
+                  alt=""
+                  style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    border: "2px dashed rgba(143, 210, 255, 0.85)",
+                    background: "rgba(26, 159, 255, 0.16)",
+                    borderRadius: 4,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#ffffff",
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {t("qam.artwork.slot.logo.label")}
+                </div>
+              )}
+            </div>
+            {STEAM_LOGO_ANCHORS.map((anchor) => (
+              <span
+                key={anchor}
+                className={`${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`}
+                data-anchor={anchor}
+                onClick={() => {
+                  if (!busy) setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+                }}
+              />
+            ))}
+            <div className={`${artworkBrowserClass}__logo-mode-chip`}>
+              {mode === "move"
+                ? t("editor.artwork.logoChipMove", {
+                    anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
+                  })
+                : t("editor.artwork.logoChipResize", {
+                    width: position.nWidthPct,
+                    height: position.nHeightPct,
+                  })}
+            </div>
           </div>
         </Focusable>
+
+        <div className={`${artworkBrowserClass}__logo-instruction`}>
+          {t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint")}
+        </div>
       </div>
     </ModalRoot>
   );
