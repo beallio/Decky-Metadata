@@ -585,10 +585,12 @@ describe("ArtworkEditorPage", () => {
     });
 
     it("puts Steam focus back into the new tab when L1/R1 replaces the content that held it", () => {
+      vi.useFakeTimers();
       nav.takeNativeFocus.mockClear();
       const marker = { id: "new-tab-entry" };
       const newTab = { id: "wide-tab" };
-      const card = { id: "old-card" };
+      const card = { id: "old-card", isConnected: true };
+      const removedCard = { id: "old-card", isConnected: false };
       const outside = { id: "sidebar" };
       const browser = {
         ownerDocument: { activeElement: null, body: {} },
@@ -602,17 +604,27 @@ describe("ArtworkEditorPage", () => {
 
       nav.nativeFocusedElement.mockReturnValue(card);
       root.props.onButtonDown({ detail: { button: 6 } }); // R1 while a card has focus
-      // Focus moves to the new tab before the focused card is removed, so Steam never loses focus.
+      // Focus leaves the card before it unmounts.
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(newTab);
       nav.takeNativeFocus.mockClear();
+      // Steam drops focus when the old card unmounts; the entry target gets focus, again if needed.
+      nav.nativeFocusedElement.mockReturnValue(removedCard);
       tabRefocus();
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(marker);
+      nav.nativeFocusedElement.mockReturnValue(null);
+      vi.advanceTimersByTime(100);
+      expect(nav.takeNativeFocus).toHaveBeenCalledTimes(2);
+      nav.nativeFocusedElement.mockReturnValue(marker);
+      vi.advanceTimersByTime(500);
+      expect(nav.takeNativeFocus).toHaveBeenCalledTimes(2);
 
       nav.takeNativeFocus.mockClear();
       nav.nativeFocusedElement.mockReturnValue(outside);
       root.props.onButtonDown({ detail: { button: 6 } }); // focus outside the browser: leave it alone
       tabRefocus();
+      vi.advanceTimersByTime(600);
       expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+      vi.useRealTimers();
     });
 
     it("drops the old slot's cards in the same render as an L1/R1 tab change", () => {

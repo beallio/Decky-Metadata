@@ -40148,7 +40148,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const browser = browserRef.current;
         const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
         tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
-        // Removing the focused card leaves Steam with no focus at all; park focus on the new tab first.
+        // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
         if (tabRefocusRef.current)
             takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
         requestSeqRef.current += 1;
@@ -40323,12 +40323,43 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                     : "game"
                 : null;
     const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
+    // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
+    // page root holds DOM focus), or somewhere the user put it (leave that alone).
+    const focusState = (browser) => {
+        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
+        if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
+            return "nowhere";
+        }
+        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
+        return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
+    };
+    // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
+    // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
+    const focusEntry = (selector) => {
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        const attempt = () => {
+            if (browserRef.current !== browser)
+                return;
+            const target = browser.querySelector(selector);
+            if (!target || focusState(browser) === "elsewhere")
+                return;
+            const focused = nativeFocusedElement();
+            if (focused === target)
+                return;
+            takeNativeFocus(target);
+        };
+        attempt();
+        for (const delay of [80, 250, 500])
+            setTimeout(attempt, delay);
+    };
     SP_REACT.useEffect(() => {
         if (!tabRefocusRef.current)
             return;
         tabRefocusRef.current = false;
         cardFocusPendingRef.current = activeSlot !== null;
-        takeNativeFocus(browserRef.current?.querySelector("[data-artwork-initial-focus]") ?? null);
+        focusEntry("[data-artwork-initial-focus]");
     }, [activeTab]);
     SP_REACT.useEffect(() => {
         if (!cardFocusPendingRef.current)
@@ -40337,24 +40368,20 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             cardFocusPendingRef.current = false;
             return;
         }
-        if (!browserRef.current)
-            return;
         const browser = browserRef.current;
-        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
-        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTab}"]`);
-        const focusIsOnActiveTab = focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused));
-        const focusIsNowhere = !focused || focused === browser.ownerDocument.body || focused.isConnected === false;
+        if (!browser)
+            return;
         if (hasArtworkCards) {
             cardFocusPendingRef.current = false;
-            if (!focusIsOnActiveTab && !focusIsNowhere)
+            if (focusState(browser) === "elsewhere")
                 return;
-            takeNativeFocus(browser.querySelector(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`));
+            focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
         }
         else if (noticeFocusTarget) {
             cardFocusPendingRef.current = false;
-            if (focusIsOnActiveTab || focusIsNowhere) {
-                takeNativeFocus(browser.querySelector("[data-artwork-initial-focus]"));
-            }
+            if (focusState(browser) === "elsewhere")
+                return;
+            focusEntry("[data-artwork-initial-focus]");
         }
     }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
     return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
