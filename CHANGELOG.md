@@ -14,12 +14,16 @@ All notable changes to this project are documented here in Keep a Changelog form
   and works like the Steam library: pill tabs with Steam's own `L1`/`R1`
   button images (they match the controller in use) and D-pad tab switching,
   library-style image focus, automatic loading of more images as you scroll,
-  `OFFICIAL` and `ANIMATED` badges, **X** Filters (global per-slot filters plus
+  `OFFICIAL` and `ANIMATED` badges, an `APPLIED` badge and green frame on the
+  image the slot uses now, a notes icon on SteamGridDB images with notes,
+  **X** Filters (global per-slot filters plus
   **Official Steam only**), **Y** Change game (per-game SteamGridDB override),
   an **Options** menu on each image (Apply, View details, Filter, Change game,
   Official Steam only), optional author and image-size labels on each image
-  (two **Settings → Artwork** toggles, off by default), native **Logo
-  Positioner**, local file picker, transparent placeholder, and
+  (two **Settings → Artwork** toggles, off by default), a native **Logo
+  Positioner** driven by the D-pad or left stick (snaps to Steam's five logo
+  positions; **X** switches to resize, **A** saves, **B** cancels, **Menu**
+  resets), local file picker, transparent placeholder, and
   an Artwork-only auto-collapsing editor sidebar (`240px → 64px` icon rail
   that shows the game icon).
   Also supports Official Steam automatic artwork on metadata scans and saved
