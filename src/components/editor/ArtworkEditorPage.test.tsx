@@ -406,6 +406,16 @@ describe("ArtworkEditorPage", () => {
     expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
   });
 
+  it("does not mark Official artwork on a shortcut without a custom image", () => {
+    const shortcutProps = { ...artworkPageProps, appId: 2292724879 };
+    renderPage(shortcutProps);
+    hookState.slots[2] = coverArtworkState(false);
+    const root = rerenderPage(shortcutProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(false);
+  });
+
   it("marks Official artwork from an applied record", () => {
     renderPage(artworkPageProps);
     hookState.slots[2] = coverArtworkState(true, { source: "official", sgdb_id: null });

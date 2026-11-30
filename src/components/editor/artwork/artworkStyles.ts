@@ -368,6 +368,8 @@ export const artworkBrowserCss = `
   border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
   background: transparent;
+  /* Dark halo keeps the ring visible on bright hero art. */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
   transform: translate(-50%, -50%);
   cursor: pointer;
 }
