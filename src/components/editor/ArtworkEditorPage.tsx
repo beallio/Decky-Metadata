@@ -143,6 +143,8 @@ export function ArtworkEditorPage({
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+  // Bumped by every new focus intent (L1/R1, touch, D-pad on the tabs) so older delayed retries stop.
+  const focusIntentRef = useRef(0);
 
   useEffect(() => {
     const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
@@ -283,6 +285,7 @@ export function ArtworkEditorPage({
   // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
   const noteManualTabChange = (tab: ArtworkTabId) => {
     cardFocusPendingRef.current = false;
+    focusIntentRef.current += 1;
     const browser = browserRef.current;
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
     tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
@@ -324,6 +327,7 @@ export function ArtworkEditorPage({
     if (tab === activeTabRef.current) return;
     activeTabRef.current = tab;
     cardFocusPendingRef.current = false;
+    focusIntentRef.current += 1;
     tabRefocusRef.current = false;
     requestSeqRef.current += 1;
     setAssets([]);
@@ -541,16 +545,24 @@ export function ArtworkEditorPage({
   const focusEntry = (selector: string) => {
     const browser = browserRef.current;
     if (!browser) return;
-    const attempt = () => {
-      if (browserRef.current !== browser) return;
+    const intent = focusIntentRef.current;
+    let settled = false;
+    const attempt = (first: boolean) => {
+      if (settled || browserRef.current !== browser || focusIntentRef.current !== intent) return;
       const target = browser.querySelector(selector);
-      if (!target || focusState(browser) === "elsewhere") return;
-      const focused = nativeFocusedElement();
-      if (focused === target) return;
+      if (!target || focusState(browser) === "elsewhere") {
+        settled = true;
+        return;
+      }
+      // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
+      if (!first && nativeFocusedElement() === target) {
+        settled = true;
+        return;
+      }
       takeNativeFocus(target);
     };
-    attempt();
-    for (const delay of [80, 250, 500]) setTimeout(attempt, delay);
+    attempt(true);
+    for (const delay of [80, 250, 500]) setTimeout(() => attempt(false), delay);
   };
 
   useEffect(() => {
