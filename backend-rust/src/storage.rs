@@ -392,6 +392,7 @@ pub fn default_data() -> Value {
         "shortcut_names": {},
         "artwork_locks": {},
         "sgdb_game_overrides": {},
+        "artwork_applied": {},
         "settings": default_settings(),
         "update_settings": {},
         "update_check_cache": {},
@@ -1396,6 +1397,10 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
         ),
         _ => Value::Object(Map::new()),
     };
+    let artwork_applied = match source.remove("artwork_applied") {
+        Some(Value::Object(records)) => Value::Object(records),
+        _ => Value::Object(Map::new()),
+    };
     let sgdb_game_overrides = normalize_sgdb_game_overrides(source.remove("sgdb_game_overrides"));
     let settings = normalize_settings_owned(source.remove("settings"));
     let update_settings = truthy_object(source.remove("update_settings"), "update_settings")?;
@@ -1408,6 +1413,7 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     merged.insert("shortcut_names".to_owned(), shortcut_names);
     merged.insert("artwork_locks".to_owned(), artwork_locks);
     merged.insert("sgdb_game_overrides".to_owned(), sgdb_game_overrides);
+    merged.insert("artwork_applied".to_owned(), artwork_applied);
     merged.insert("settings".to_owned(), settings);
     merged.insert("update_settings".to_owned(), update_settings);
     merged.insert("update_check_cache".to_owned(), update_check_cache);
@@ -1942,6 +1948,28 @@ mod tests {
         object.insert("metadata".to_owned(), Value::Object(records));
         data
     }
+    #[tokio::test]
+    async fn artwork_applied_defaults_normalizes_and_survives_reload() {
+        assert_eq!(default_data()["artwork_applied"], json!({}));
+        let normalized = normalize_loaded_data(json!({
+            "artwork_applied": {"123": {"cover": {
+                "source": "sgdb", "sgdb_id": 77, "sha256": "a".repeat(64)
+            }}}
+        }))
+        .unwrap();
+        assert_eq!(normalized["artwork_applied"]["123"]["cover"]["sgdb_id"], 77);
+
+        let dir = TempDir::new();
+        let mut store = Storage::open(dir.0.clone()).await.unwrap();
+        let record = json!({"source": "official", "sgdb_id": null, "sha256": "b".repeat(64)});
+        store
+            .transaction(|tx| tx.set(&["artwork_applied", "123", "cover"], record.clone()))
+            .await
+            .unwrap();
+        let reopened = Storage::open(dir.0.clone()).await.unwrap();
+        assert_eq!(reopened.data()["artwork_applied"]["123"]["cover"], record);
+    }
+
 
     #[test]
     fn settings_normalize_per_field_and_validate_strictly() {
