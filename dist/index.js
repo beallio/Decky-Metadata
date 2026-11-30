@@ -40077,9 +40077,10 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         };
     }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
     const activeSlot = activeTab === "manage" ? null : activeTab;
-    const activeFilter = activeSlot
-        ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot)
-        : null;
+    const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+    const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+    // Settings saves publish new objects; refetch only when the filter values change.
+    const activeFilter = SP_REACT.useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
     const fetchAssetsPage = SP_REACT.useCallback(async (targetPage, append) => {
         if (!activeSlot || !activeFilter || !sgdbGame || officialOnly)
             return;

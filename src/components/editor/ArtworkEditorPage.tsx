@@ -215,9 +215,10 @@ export function ArtworkEditorPage({
   }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
 
   const activeSlot: ArtworkSlot | null = activeTab === "manage" ? null : activeTab;
-  const activeFilter: SgdbSlotFilter | null = activeSlot
-    ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot)
-    : null;
+  const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+  const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+  // Settings saves publish new objects; refetch only when the filter values change.
+  const activeFilter: SgdbSlotFilter | null = useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
 
   const fetchAssetsPage = useCallback(
     async (targetPage: number, append: boolean) => {
