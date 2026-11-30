@@ -230,7 +230,11 @@ export function ArtworkEditorPage({
       const seq = ++requestSeqRef.current;
       setLoadingAssets(true);
       setAppendingAssets(append);
-      if (!append) setAppendError(false);
+      // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
+      if (!append) {
+        setAppendError(false);
+        setAssetError("");
+      }
       // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
       if (!append) setAssets([]);
       try {
