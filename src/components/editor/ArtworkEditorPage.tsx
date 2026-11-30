@@ -3,8 +3,14 @@ import {
   Field,
   Focusable,
   GamepadButton,
+  Menu,
+  MenuItem,
+  NavEntryPositionPreferences,
+  showContextMenu,
   showModal,
 } from "@decky/ui";
+import type { GamepadEvent } from "@decky/ui";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ARTWORK_TAB_ORDER,
@@ -31,6 +37,7 @@ import type {
 } from "../../types";
 import { ArtworkDetailsModal } from "./artwork/ArtworkDetailsModal";
 import { ArtworkFilterModal } from "./artwork/ArtworkFilterModal";
+import { ArtworkGameModal } from "./artwork/ArtworkGameModal";
 import { ArtworkManageTab } from "./artwork/ArtworkManageTab";
 import {
   artworkBrowserClass,
@@ -109,7 +116,7 @@ export function ArtworkEditorPage({
   const [artworkState, setArtworkState] = useState<GameArtworkState | null>(null);
   const [sgdbGame, setSgdbGame] = useState<SgdbGame | null>(null);
   const [sgdbIsOverride, setSgdbIsOverride] = useState(false);
-  const [resolvingGame, setResolvingGame] = useState(false);
+  const [resolvingGame, setResolvingGame] = useState(true);
   const [missingKey, setMissingKey] = useState(false);
   const [assets, setAssets] = useState<SgdbAsset[]>([]);
   const [page, setPage] = useState(0);
@@ -119,13 +126,23 @@ export function ArtworkEditorPage({
   const [officialOnly, setOfficialOnly] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [gameReloadTick, setGameReloadTick] = useState(0);
+  const [appendingAssets, setAppendingAssets] = useState(false);
+  const [officialImageSize, setOfficialImageSize] = useState<{
+    url: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [appendError, setAppendError] = useState(false);
   const requestSeqRef = useRef(0);
   const browserRef = useRef<HTMLDivElement | null>(null);
-  // Entry focus starts on the toolbar; move it into the artwork once the first cards render.
+  // Entry focus waits on the active tab until the first card or notice action is available.
   const cardFocusPendingRef = useRef(true);
   const stateSeqRef = useRef(0);
   // Set when a manual tab switch replaces the content that held focus.
   const tabRefocusRef = useRef(false);
+  // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
 
   useEffect(() => {
     const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
@@ -149,8 +166,8 @@ export function ArtworkEditorPage({
     setAssets([]);
     setPage(0);
     setHasMore(false);
-    setAssetError("");
-    setMissingKey(false);
+    setResolvingGame(true);
+    setAppendError(false);
     setOfficialOnly(false);
     setArtworkState(null);
   }, [appId]);
@@ -202,16 +219,22 @@ export function ArtworkEditorPage({
   }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
 
   const activeSlot: ArtworkSlot | null = activeTab === "manage" ? null : activeTab;
-  const activeFilter: SgdbSlotFilter | null = activeSlot
-    ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot)
-    : null;
+  const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+  const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+  // Settings saves publish new objects; refetch only when the filter values change.
+  const activeFilter: SgdbSlotFilter | null = useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
 
   const fetchAssetsPage = useCallback(
     async (targetPage: number, append: boolean) => {
       if (!activeSlot || !activeFilter || !sgdbGame || officialOnly) return;
       const seq = ++requestSeqRef.current;
       setLoadingAssets(true);
-      setAssetError("");
+      setAppendingAssets(append);
+      // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
+      if (!append) {
+        setAppendError(false);
+        setAssetError("");
+      }
       // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
       if (!append) setAssets([]);
       try {
@@ -226,6 +249,7 @@ export function ArtworkEditorPage({
         if (raw.includes("sgdb_missing_api_key")) {
           setMissingKey(true);
         } else {
+          if (append) setAppendError(true);
           setAssetError(translateBackendError(error));
         }
         if (!append) {
@@ -233,7 +257,10 @@ export function ArtworkEditorPage({
           setHasMore(false);
         }
       } finally {
-        if (seq === requestSeqRef.current) setLoadingAssets(false);
+        if (seq === requestSeqRef.current) {
+          setLoadingAssets(false);
+          setAppendingAssets(false);
+        }
       }
     },
     [activeSlot, activeFilter, sgdbGame, officialOnly],
@@ -244,7 +271,8 @@ export function ArtworkEditorPage({
       // Drop any in-flight page so it cannot land on this game or this mode.
       requestSeqRef.current += 1;
       setLoadingAssets(false);
-      setAssetError("");
+      setAppendingAssets(false);
+      if (sgdbGame) setAssetError("");
       setAssets([]);
       setHasMore(false);
       return;
@@ -253,32 +281,58 @@ export function ArtworkEditorPage({
   }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
 
   // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
-  const noteManualTabChange = () => {
+  const noteManualTabChange = (tab: ArtworkTabId) => {
     cardFocusPendingRef.current = false;
     const browser = browserRef.current;
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
     tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
-    // Drop the old slot's cards in the same render as the tab change, so the new tab's entry
-    // target is never one of them.
+    // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
+    if (tabRefocusRef.current) takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+    requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
+    setLoadingAssets(
+      tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly,
+    );
+    setAppendingAssets(false);
+    setAppendError(false);
   };
 
   const cycleTab = useCallback(
     (delta: number) => {
       if (visibleTabs.length <= 1) return;
-      noteManualTabChange();
-      setActiveTab((current) => {
-        const idx = visibleTabs.indexOf(current);
-        const nextIdx = (idx + delta + visibleTabs.length) % visibleTabs.length;
-        return visibleTabs[nextIdx];
-      });
+      const index = visibleTabs.indexOf(activeTabRef.current);
+      const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+      activeTabRef.current = next;
+      noteManualTabChange(next);
+      setActiveTab(next);
     },
     [visibleTabs],
   );
 
   const selectTab = (tab: ArtworkTabId) => {
-    if (tab !== activeTab) noteManualTabChange();
+    if (tab !== activeTabRef.current) {
+      activeTabRef.current = tab;
+      noteManualTabChange(tab);
+    }
+    setActiveTab(tab);
+  };
+
+  // D-pad focus changes the slot immediately without moving focus away from its tab.
+  // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
+  const focusTab = (tab: ArtworkTabId) => {
+    if (tab === activeTabRef.current) return;
+    activeTabRef.current = tab;
+    cardFocusPendingRef.current = false;
+    tabRefocusRef.current = false;
+    requestSeqRef.current += 1;
+    setAssets([]);
+    setHasMore(false);
+    setLoadingAssets(
+      tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly,
+    );
+    setAppendingAssets(false);
+    setAppendError(false);
     setActiveTab(tab);
   };
 
@@ -321,26 +375,38 @@ export function ArtworkEditorPage({
     if (!activeSlot || !activeFilter) return;
     showModal(
       <ArtworkFilterModal
-        appId={appId}
         slot={activeSlot}
-        currentGame={sgdbGame}
-        isOverride={sgdbIsOverride}
-        initialQuery={gameName}
         initialFilter={activeFilter}
-        onApplyFilter={async (nextFilter) => {
-          const saved = await artworkController.updateSlotFilter(activeSlot, nextFilter);
+        officialAvailable={savedSteamAppId !== null}
+        initialOfficialOnly={officialOnly}
+        onApply={async (filter, nextOfficialOnly) => {
+          const saved = await artworkController.updateSlotFilter(activeSlot, filter);
           if (!saved) toastError(t("artwork.toast.failedTitle"), artworkController.getSnapshot().settingsError);
+          else setOfficialOnly(nextOfficialOnly);
           return saved;
         }}
-        onGameChanged={(game, isOverride) => {
-          if (game) {
-            setSgdbGame(game);
-            setSgdbIsOverride(isOverride);
-          } else {
-            setSgdbIsOverride(false);
-            setGameReloadTick((tick) => tick + 1);
-          }
-        }}
+      />,
+    );
+  };
+
+  const handleGameChanged = (game: SgdbGame | null, isOverride: boolean) => {
+    if (game) {
+      setSgdbGame(game);
+      setSgdbIsOverride(isOverride);
+    } else {
+      setSgdbIsOverride(false);
+      setGameReloadTick((tick) => tick + 1);
+    }
+  };
+
+  const openGameModal = () => {
+    showModal(
+      <ArtworkGameModal
+        appId={appId}
+        gameName={gameName}
+        currentGame={sgdbGame}
+        isOverride={sgdbIsOverride}
+        onGameChanged={handleGameChanged}
       />,
     );
   };
@@ -356,12 +422,70 @@ export function ArtworkEditorPage({
     );
   };
 
-  const handleBrowserButtonDown = (evt: { detail?: { button?: number } }) => {
-    const button = evt?.detail?.button;
+  const openCardMenu = (
+    slot: ArtworkSlot,
+    asset: SgdbAsset | null,
+    target: EventTarget | null,
+  ) => {
+    const title = asset
+      ? t("editor.artwork.menuTitleCommunity", {
+          slot: t(slotLabelKey(slot)),
+          author: asset.author.name || t("editor.artwork.unknownAuthor"),
+        })
+      : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey(slot)) });
+    showContextMenu(
+      <Menu label={title}>
+        <MenuItem
+          tone="emphasis"
+          onSelected={() => {
+            if (asset) void applySgdb(slot, asset);
+            else void applyOfficial(slot);
+          }}
+        >
+          {t("editor.artwork.menuApply")}
+        </MenuItem>
+        {asset ? (
+          <MenuItem onSelected={() => openDetailsModal(slot, asset)}>
+            {t("editor.artwork.menuViewDetails")}
+          </MenuItem>
+        ) : null}
+        <MenuItem onSelected={openFilterModal}>{t("editor.artwork.menuFilter")}</MenuItem>
+        <MenuItem onSelected={openGameModal}>{t("editor.artwork.menuChangeGame")}</MenuItem>
+        {savedSteamAppId !== null ? (
+          <MenuItem onSelected={() => setOfficialOnly((previous) => !previous)}>
+            {t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton")}
+          </MenuItem>
+        ) : null}
+      </Menu>,
+      target ?? window,
+    );
+  };
+
+  const handleBrowserButtonDown = (evt: GamepadEvent) => {
+    const button = evt.detail.button;
     if (button === GamepadButton.BUMPER_LEFT) {
       cycleTab(-1);
     } else if (button === GamepadButton.BUMPER_RIGHT) {
       cycleTab(1);
+    }
+  };
+
+  const maybeFetchNextPage = (evt: GamepadEvent) => {
+    if (!hasMore || loadingAssets || appendError) return;
+    const card = evt.currentTarget as HTMLElement | null;
+    if (!card) return;
+    const grid = card.closest(`.${artworkBrowserClass}__grid`);
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
+    const columns =
+      grid.ownerDocument.defaultView
+        ?.getComputedStyle(grid)
+        .gridTemplateColumns.trim()
+        .split(/\s+/)
+        .filter(Boolean).length ?? 0;
+    const index = cards.indexOf(card);
+    if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
+      void fetchAssetsPage(page + 1, true);
     }
   };
 
@@ -370,19 +494,70 @@ export function ArtworkEditorPage({
     activeSlot !== null &&
     savedSteamAppId !== null &&
     Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+  const officialUrl = officialSlotState?.steam_url;
+  const officialSizeLabel =
+    officialImageSize &&
+    officialImageSize.url === officialUrl &&
+    officialImageSize.width > 0 &&
+    officialImageSize.height > 0
+      ? `${officialImageSize.width}x${officialImageSize.height}`
+      : null;
   const activeFilterCount =
     activeSlot && activeFilter ? countActiveSlotFilters(activeSlot, activeFilter) : 0;
   const showAssetCards = !officialOnly && !missingKey && assets.length > 0;
-  // The editor's entry focus targets this marker: the first artwork card, or the first toolbar button until cards exist.
-  const cardsFocusTarget = showOfficialCard || showAssetCards;
+  const hasArtworkCards = showOfficialCard || showAssetCards;
+  const showEmptyNotice =
+    !resolvingGame &&
+    !loadingAssets &&
+    !missingKey &&
+    !assetError &&
+    !showOfficialCard &&
+    assets.length === 0;
+  const noticeFocusTarget =
+    !hasArtworkCards && hasUnsavedSteamMatch
+      ? "match"
+      : !hasArtworkCards && missingKey && onOpenArtworkSettings
+        ? "settings"
+        : showEmptyNotice
+          ? sgdbGame
+            ? "filter"
+            : "game"
+          : null;
+  const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
 
-  // After a manual switch, focus the new tab's entry target: the official card, the first toolbar
-  // button, or the Manage panel. SteamGridDB cards that arrive later may take it from the toolbar.
+  // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
+  // page root holds DOM focus), or somewhere the user put it (leave that alone).
+  const focusState = (browser: HTMLDivElement): "tab" | "nowhere" | "elsewhere" => {
+    const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
+    if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
+      return "nowhere";
+    }
+    const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
+    return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
+  };
+
+  // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
+  // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
+  const focusEntry = (selector: string) => {
+    const browser = browserRef.current;
+    if (!browser) return;
+    const attempt = () => {
+      if (browserRef.current !== browser) return;
+      const target = browser.querySelector(selector);
+      if (!target || focusState(browser) === "elsewhere") return;
+      const focused = nativeFocusedElement();
+      if (focused === target) return;
+      takeNativeFocus(target);
+    };
+    attempt();
+    for (const delay of [80, 250, 500]) setTimeout(attempt, delay);
+  };
+
   useEffect(() => {
     if (!tabRefocusRef.current) return;
     tabRefocusRef.current = false;
     cardFocusPendingRef.current = activeSlot !== null;
-    takeNativeFocus(browserRef.current?.querySelector("[data-artwork-initial-focus]") ?? null);
+    focusEntry("[data-artwork-initial-focus]");
   }, [activeTab]);
 
   useEffect(() => {
@@ -392,46 +567,97 @@ export function ArtworkEditorPage({
       return;
     }
     const browser = browserRef.current;
-    if (!cardsFocusTarget || !browser) return;
-    cardFocusPendingRef.current = false;
-    // Steam's gamepad focus, else DOM focus in the editor's own window (plugin code runs in another window).
-    const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
-    // Never take focus the user already moved off the toolbar where entry focus starts.
-    if (focused && focused !== browser.ownerDocument.body && !focused.closest(`.${artworkBrowserClass}__toolbar`)) return;
-    takeNativeFocus(browser.querySelector(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`));
-  }, [activeSlot, cardsFocusTarget]);
+    if (!browser) return;
+    if (hasArtworkCards) {
+      cardFocusPendingRef.current = false;
+      if (focusState(browser) === "elsewhere") return;
+      focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
+    } else if (noticeFocusTarget) {
+      cardFocusPendingRef.current = false;
+      if (focusState(browser) === "elsewhere") return;
+      focusEntry("[data-artwork-initial-focus]");
+    }
+  }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
+
 
   return (
     <Focusable
       ref={browserRef}
       className={artworkBrowserClass}
-      onButtonDown={handleBrowserButtonDown as never}
+      onButtonDown={handleBrowserButtonDown}
       onSecondaryButton={activeSlot ? openFilterModal : undefined}
       onSecondaryActionDescription={activeSlot ? t("editor.artwork.filterActionHint") : undefined}
+      onOptionsButton={activeSlot ? openGameModal : undefined}
+      onOptionsActionDescription={activeSlot ? t("editor.artwork.changeGameActionHint") : undefined}
     >
       <style>{artworkBrowserCss}</style>
 
-      {/* Slot tabs switch only with L1/R1 (or touch), like Steam's library tabs, so they are not focus targets. */}
       <div className={`${artworkBrowserClass}__tabs`}>
-        <span className={`${artworkBrowserClass}__bumper`} aria-hidden="true">
-          {t("editor.artwork.bumperLeft")}
+        <span
+          className={`${artworkBrowserClass}__bumper`}
+          aria-label={t("editor.artwork.bumperLeft")}
+          onClick={() => cycleTab(-1)}
+        >
+          <SteamActionGlyph button={SteamActionButton.LeftBumper} />
         </span>
-        <div className={`${artworkBrowserClass}__tab-list`}>
+        <Focusable
+          flow-children="horizontal"
+          className={`${artworkBrowserClass}__tab-list`}
+          navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+        >
           {visibleTabs.map((tab) => (
-            <div
+            <Focusable
               key={tab}
               data-artwork-tab={tab}
+              data-artwork-initial-focus={focusActiveTab && tab === activeTab ? "" : undefined}
               className={`${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`}
+              preferredFocus={tab === activeTab}
+              noFocusRing
+              onGamepadFocus={() => focusTab(tab)}
+              onActivate={() => selectTab(tab)}
               onClick={() => selectTab(tab)}
             >
               {t(tabLabelKey(tab))}
-            </div>
+            </Focusable>
           ))}
-        </div>
-        <span className={`${artworkBrowserClass}__bumper`} aria-hidden="true">
-          {t("editor.artwork.bumperRight")}
+        </Focusable>
+        <span
+          className={`${artworkBrowserClass}__bumper`}
+          aria-label={t("editor.artwork.bumperRight")}
+          onClick={() => cycleTab(1)}
+        >
+          <SteamActionGlyph button={SteamActionButton.RightBumper} />
         </span>
       </div>
+
+      {activeSlot !== null ? (
+        <div className={`${artworkBrowserClass}__status`}>
+          <span
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              minWidth: 0,
+            }}
+          >
+            {officialOnly
+              ? t("editor.artwork.sourceOfficial")
+              : resolvingGame
+                ? t("editor.artwork.resolvingGame")
+                : `SteamGridDB · ${sgdbGame?.name ?? gameName}`}
+          </span>
+          {!officialOnly && !resolvingGame && sgdbIsOverride ? (
+            <span className={`${artworkBrowserClass}__pill`}>
+              {t("editor.artwork.sourceOverride")}
+            </span>
+          ) : null}
+          {!officialOnly && !resolvingGame && activeFilterCount > 0 ? (
+            <span className={`${artworkBrowserClass}__pill`}>
+              {t("editor.artwork.filtersActiveCount", { count: activeFilterCount })}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {activeSlot !== null ? (
         <>
@@ -443,6 +669,7 @@ export function ArtworkEditorPage({
               <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8 }}>
                 <DialogButton
                   className={`${artworkBrowserClass}__action-btn`}
+                  data-artwork-initial-focus={noticeFocusTarget === "match" ? "" : undefined}
                   disabled={busy}
                   onClick={onSaveMatch}
                 >
@@ -451,53 +678,6 @@ export function ArtworkEditorPage({
               </Focusable>
             </div>
           ) : null}
-
-          {/* Toolbar: active SGDB game + Change Game/Filter (Y) + Official toggle */}
-          <div className={`${artworkBrowserClass}__toolbar`}>
-            <div className={`${artworkBrowserClass}__game-meta`}>
-              <span className={`${artworkBrowserClass}__game-title`}>
-                {resolvingGame
-                  ? t("editor.artwork.resolvingGame")
-                  : sgdbGame
-                    ? sgdbGame.name
-                    : gameName}
-              </span>
-              {sgdbIsOverride ? (
-                <span className={`${artworkBrowserClass}__pill`}>
-                  {t("editor.artwork.sourceOverride")}
-                </span>
-              ) : null}
-              {activeFilterCount > 0 ? (
-                <span className={`${artworkBrowserClass}__pill`}>
-                  {t("editor.artwork.filtersActiveCount", { count: activeFilterCount })}
-                </span>
-              ) : null}
-            </div>
-            <Focusable flow-children="horizontal" className={`${artworkBrowserClass}__toolbar-actions`}>
-              {!missingKey ? (
-                <DialogButton
-                  className={`${artworkBrowserClass}__action-btn`}
-                  data-artwork-initial-focus={cardsFocusTarget ? undefined : ""}
-                  disabled={busy}
-                  onClick={openFilterModal}
-                >
-                  {t("editor.artwork.filterButton")}
-                </DialogButton>
-              ) : null}
-              {savedSteamAppId !== null ? (
-                <DialogButton
-                  className={`${artworkBrowserClass}__action-btn`}
-                  data-artwork-initial-focus={!cardsFocusTarget && missingKey ? "" : undefined}
-                  disabled={busy}
-                  onClick={() => setOfficialOnly((prev) => !prev)}
-                >
-                  {officialOnly
-                    ? t("editor.artwork.showAllSources")
-                    : t("editor.artwork.officialOnlyButton")}
-                </DialogButton>
-              ) : null}
-            </Focusable>
-          </div>
 
           {/* Missing API key notice (Official Steam card still renders below when available) */}
           {missingKey ? (
@@ -512,7 +692,7 @@ export function ArtworkEditorPage({
                 <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8 }}>
                   <DialogButton
                     className={`${artworkBrowserClass}__action-btn`}
-                    data-artwork-initial-focus={!cardsFocusTarget && savedSteamAppId === null ? "" : undefined}
+                    data-artwork-initial-focus={noticeFocusTarget === "settings" ? "" : undefined}
                     onClick={onOpenArtworkSettings}
                   >
                     {t("editor.artwork.openSettingsAction")}
@@ -530,22 +710,24 @@ export function ArtworkEditorPage({
             />
           ) : null}
 
-          {/* Responsive aspect-ratio artwork grid */}
-          {showOfficialCard || assets.length > 0 ? (
+          {hasArtworkCards ? (
             <Focusable
               className={`${artworkBrowserClass}__grid`}
               style={{
                 gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
               }}
             >
-              {showOfficialCard && officialSlotState?.steam_url ? (
+              {showOfficialCard && officialUrl ? (
                 <Focusable
                   key="official-steam"
                   data-artwork-initial-focus=""
                   className={`${artworkBrowserClass}__card`}
                   onActivate={() => void applyOfficial(activeSlot)}
                   onClick={() => void applyOfficial(activeSlot)}
+                  onGamepadFocus={maybeFetchNextPage}
                   onOKActionDescription={t("editor.artwork.applyAction")}
+                  onMenuButton={(evt) => openCardMenu(activeSlot, null, evt.currentTarget)}
+                  onMenuActionDescription={t("editor.artwork.optionsActionHint")}
                 >
                   <div
                     className={`${artworkBrowserClass}__card-media${
@@ -555,8 +737,15 @@ export function ArtworkEditorPage({
                   >
                     <img
                       className={`${artworkBrowserClass}__card-img`}
-                      src={officialSlotState.steam_url}
+                      src={officialUrl}
                       alt=""
+                      onLoad={(event) =>
+                        setOfficialImageSize({
+                          url: officialUrl,
+                          width: event.currentTarget.naturalWidth,
+                          height: event.currentTarget.naturalHeight,
+                        })
+                      }
                       style={{
                         objectFit:
                           activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
@@ -569,68 +758,95 @@ export function ArtworkEditorPage({
                         {t("editor.artwork.badgeOfficial")}
                       </span>
                     </div>
-                  </div>
-                  <div className={`${artworkBrowserClass}__card-meta`}>
-                    <span className={`${artworkBrowserClass}__card-author`}>
-                      {t("editor.artwork.officialSourceLabel")}
-                    </span>
+                    {snapshot.settings.showAssetAuthor ||
+                    (snapshot.settings.showAssetSize && officialSizeLabel) ? (
+                      <div className={`${artworkBrowserClass}__overlay`} aria-hidden="true">
+                        {snapshot.settings.showAssetAuthor ? (
+                          <span className={`${artworkBrowserClass}__overlay-author`}>
+                            {t("editor.artwork.officialSourceLabel")}
+                          </span>
+                        ) : null}
+                        {snapshot.settings.showAssetSize && officialSizeLabel ? (
+                          <span className={`${artworkBrowserClass}__overlay-size`}>
+                            {officialSizeLabel}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </Focusable>
               ) : null}
 
               {!officialOnly && !missingKey
-                ? assets.map((asset, idx) => (
-                    <Focusable
-                      key={asset.id}
-                      data-artwork-initial-focus={idx === 0 && !showOfficialCard ? "" : undefined}
-                      className={`${artworkBrowserClass}__card`}
-                      onActivate={() => void applySgdb(activeSlot, asset)}
-                      onClick={() => void applySgdb(activeSlot, asset)}
-                      onOKActionDescription={t("editor.artwork.applyAction")}
-                      onSecondaryButton={openFilterModal}
-                      onSecondaryActionDescription={t("editor.artwork.filterActionHint")}
-                      onOptionsButton={() => openDetailsModal(activeSlot, asset)}
-                      onOptionsActionDescription={t("editor.artwork.detailsActionHint")}
-                    >
-                      <div
-                        className={`${artworkBrowserClass}__card-media${
-                          activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
-                        }`}
-                        style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
+                ? assets.map((asset, idx) => {
+                    const author = asset.author.name || t("editor.artwork.unknownAuthor");
+                    const sizeLabel =
+                      asset.width > 0 && asset.height > 0
+                        ? `${asset.width}x${asset.height}`
+                        : null;
+                    const showOverlay =
+                      snapshot.settings.showAssetAuthor ||
+                      (snapshot.settings.showAssetSize && sizeLabel !== null);
+                    return (
+                      <Focusable
+                        key={asset.id}
+                        data-artwork-initial-focus={idx === 0 && !showOfficialCard ? "" : undefined}
+                        className={`${artworkBrowserClass}__card`}
+                        onActivate={() => void applySgdb(activeSlot, asset)}
+                        onClick={() => void applySgdb(activeSlot, asset)}
+                        onGamepadFocus={maybeFetchNextPage}
+                        onOKActionDescription={t("editor.artwork.applyAction")}
+                        onMenuButton={(evt) => openCardMenu(activeSlot, asset, evt.currentTarget)}
+                        onMenuActionDescription={t("editor.artwork.optionsActionHint")}
                       >
-                        <img
-                          className={`${artworkBrowserClass}__card-img`}
-                          src={asset.thumb}
-                          alt=""
-                          loading="lazy"
-                          style={{
-                            objectFit:
-                              activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                          }}
-                        />
-                        <div className={`${artworkBrowserClass}__badges`}>
-                          {asset.animated ? (
-                            <span
-                              className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`}
-                            >
-                              {t("editor.artwork.badgeAnimated")}
-                            </span>
+                        <div
+                          className={`${artworkBrowserClass}__card-media${
+                            activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
+                          }`}
+                          style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
+                        >
+                          <img
+                            className={`${artworkBrowserClass}__card-img`}
+                            src={asset.thumb}
+                            alt=""
+                            loading="lazy"
+                            style={{
+                              objectFit:
+                                activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                            }}
+                          />
+                          <div className={`${artworkBrowserClass}__badges`}>
+                            {asset.animated ? (
+                              <span
+                                className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`}
+                              >
+                                {t("editor.artwork.badgeAnimated")}
+                              </span>
+                            ) : null}
+                          </div>
+                          {showOverlay ? (
+                            <div className={`${artworkBrowserClass}__overlay`} aria-hidden="true">
+                              {snapshot.settings.showAssetAuthor ? (
+                                <span className={`${artworkBrowserClass}__overlay-author`}>
+                                  {author}
+                                </span>
+                              ) : null}
+                              {snapshot.settings.showAssetSize && sizeLabel ? (
+                                <span className={`${artworkBrowserClass}__overlay-size`}>
+                                  {sizeLabel}
+                                </span>
+                              ) : null}
+                            </div>
                           ) : null}
                         </div>
-                      </div>
-                      <div className={`${artworkBrowserClass}__card-meta`}>
-                        <span className={`${artworkBrowserClass}__card-author`}>
-                          {asset.author.name || t("editor.artwork.unknownAuthor")}
-                        </span>
-                        {asset.width > 0 && asset.height > 0 ? (
-                          <span>{`${asset.width}x${asset.height}`}</span>
-                        ) : null}
-                      </div>
-                    </Focusable>
-                  ))
+                      </Focusable>
+                    );
+                  })
                 : null}
             </Focusable>
-          ) : !resolvingGame && !loadingAssets && !missingKey ? (
+          ) : null}
+
+          {showEmptyNotice ? (
             <div className={`${artworkBrowserClass}__notice`}>
               <div style={{ fontSize: 13, color: colors.textSecondary }}>
                 {!sgdbGame
@@ -640,28 +856,31 @@ export function ArtworkEditorPage({
               <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8 }}>
                 <DialogButton
                   className={`${artworkBrowserClass}__action-btn`}
-                  onClick={openFilterModal}
+                  data-artwork-initial-focus={noticeFocusTarget === (sgdbGame ? "filter" : "game") ? "" : undefined}
+                  onClick={sgdbGame ? openFilterModal : openGameModal}
                 >
-                  {t("editor.artwork.filterButton")}
+                  {t(
+                    sgdbGame
+                      ? "editor.artwork.filterButton"
+                      : "editor.artwork.changeGameButton",
+                  )}
                 </DialogButton>
               </Focusable>
             </div>
           ) : null}
 
           {loadingAssets ? (
-            <Field focusable={false} description={t("editor.artwork.loading")} bottomSeparator="none" />
-          ) : null}
-
-          {!officialOnly && !missingKey && hasMore && !loadingAssets ? (
-            <Focusable flow-children="horizontal" style={{ display: "flex", justifyContent: "center" }}>
-              <DialogButton
-                className={`${artworkBrowserClass}__action-btn`}
-                disabled={busy}
-                onClick={() => void fetchAssetsPage(page + 1, true)}
-              >
-                {t("editor.artwork.loadMore")}
-              </DialogButton>
-            </Focusable>
+            appendingAssets ? (
+              <div className={`${artworkBrowserClass}__loading-more`}>
+                {t("editor.artwork.loadingMore")}
+              </div>
+            ) : (
+              <Field
+                focusable={false}
+                description={t("editor.artwork.loading")}
+                bottomSeparator="none"
+              />
+            )
           ) : null}
         </>
       ) : (

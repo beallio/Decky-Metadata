@@ -241,6 +241,24 @@ export function ArtworkBody({
         >
           {t("qam.artwork.resetFiltersAction")}
         </ButtonItem>
+        <ToggleField
+          label={t("qam.artwork.showAssetAuthorLabel")}
+          description={t("qam.artwork.showAssetAuthorDescription")}
+          checked={settings.showAssetAuthor}
+          disabled={controlsDisabled}
+          onChange={(value) =>
+            onSettingsChange((current) => ({ ...current, showAssetAuthor: value }))
+          }
+        />
+        <ToggleField
+          label={t("qam.artwork.showAssetSizeLabel")}
+          description={t("qam.artwork.showAssetSizeDescription")}
+          checked={settings.showAssetSize}
+          disabled={controlsDisabled}
+          onChange={(value) =>
+            onSettingsChange((current) => ({ ...current, showAssetSize: value }))
+          }
+        />
       </DialogControlsSection>
 
       <DialogControlsSection>

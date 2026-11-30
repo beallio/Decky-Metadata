@@ -98,6 +98,8 @@ export const defaultArtworkFilters = (): SgdbFiltersBySlot => ({
 export const DEFAULT_ARTWORK_SETTINGS: ArtworkSettings = {
   autoApply: false,
   preserveExisting: true,
+  showAssetAuthor: false,
+  showAssetSize: false,
   slots: {
     cover: true,
     wide: true,
@@ -160,6 +162,8 @@ export function normalizeArtworkSettings(raw?: Partial<ArtworkSettings> | null):
     autoApply: typeof raw.autoApply === "boolean" ? raw.autoApply : defaults.autoApply,
     preserveExisting:
       typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
+    showAssetAuthor: raw.showAssetAuthor === true,
+    showAssetSize: raw.showAssetSize === true,
     slots: {
       cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
       wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,

@@ -3344,7 +3344,11 @@ var qam$o = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$o = {
@@ -3666,17 +3670,15 @@ var editor$o = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -3690,25 +3692,23 @@ var editor$o = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -3745,7 +3745,26 @@ var editor$o = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$o = {
@@ -4288,7 +4307,11 @@ var qam$n = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$n = {
@@ -4610,17 +4633,15 @@ var editor$n = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -4634,25 +4655,23 @@ var editor$n = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -4689,7 +4708,26 @@ var editor$n = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$n = {
@@ -5234,7 +5272,11 @@ var qam$m = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$m = {
@@ -5556,17 +5598,15 @@ var editor$m = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -5580,25 +5620,23 @@ var editor$m = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -5635,7 +5673,26 @@ var editor$m = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$m = {
@@ -6178,7 +6235,11 @@ var qam$l = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$l = {
@@ -6500,17 +6561,15 @@ var editor$l = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -6524,25 +6583,23 @@ var editor$l = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -6579,7 +6636,26 @@ var editor$l = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$l = {
@@ -7122,7 +7198,11 @@ var qam$k = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$k = {
@@ -7444,17 +7524,15 @@ var editor$k = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -7468,25 +7546,23 @@ var editor$k = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -7523,7 +7599,26 @@ var editor$k = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$k = {
@@ -8066,7 +8161,11 @@ var qam$j = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$j = {
@@ -8388,17 +8487,15 @@ var editor$j = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -8412,25 +8509,23 @@ var editor$j = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -8467,7 +8562,26 @@ var editor$j = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$j = {
@@ -9011,7 +9125,11 @@ var qam$i = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$i = {
@@ -9333,17 +9451,15 @@ var editor$i = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -9357,25 +9473,23 @@ var editor$i = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -9412,7 +9526,26 @@ var editor$i = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$i = {
@@ -9955,7 +10088,11 @@ var qam$h = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$h = {
@@ -10277,17 +10414,15 @@ var editor$h = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -10301,25 +10436,23 @@ var editor$h = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -10356,7 +10489,26 @@ var editor$h = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$h = {
@@ -10900,7 +11052,11 @@ var qam$g = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$g = {
@@ -11222,17 +11378,15 @@ var editor$g = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -11246,25 +11400,23 @@ var editor$g = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -11301,7 +11453,26 @@ var editor$g = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$g = {
@@ -11845,7 +12016,11 @@ var qam$f = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$f = {
@@ -12167,17 +12342,15 @@ var editor$f = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -12191,25 +12364,23 @@ var editor$f = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -12246,7 +12417,26 @@ var editor$f = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$f = {
@@ -12788,7 +12978,11 @@ var qam$e = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$e = {
@@ -13110,17 +13304,15 @@ var editor$e = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -13134,25 +13326,23 @@ var editor$e = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -13189,7 +13379,26 @@ var editor$e = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$e = {
@@ -13732,7 +13941,11 @@ var qam$d = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$d = {
@@ -14054,17 +14267,15 @@ var editor$d = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -14078,25 +14289,23 @@ var editor$d = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -14133,7 +14342,26 @@ var editor$d = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$d = {
@@ -14675,7 +14903,11 @@ var qam$c = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$c = {
@@ -14997,17 +15229,15 @@ var editor$c = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -15021,25 +15251,23 @@ var editor$c = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -15076,7 +15304,26 @@ var editor$c = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$c = {
@@ -15619,7 +15866,11 @@ var qam$b = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$b = {
@@ -15941,17 +16192,15 @@ var editor$b = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -15965,25 +16214,23 @@ var editor$b = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -16020,7 +16267,26 @@ var editor$b = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$b = {
@@ -16565,7 +16831,11 @@ var qam$a = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$a = {
@@ -16887,17 +17157,15 @@ var editor$a = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -16911,25 +17179,23 @@ var editor$a = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -16966,7 +17232,26 @@ var editor$a = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$a = {
@@ -17510,7 +17795,11 @@ var qam$9 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$9 = {
@@ -17832,17 +18121,15 @@ var editor$9 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -17856,25 +18143,23 @@ var editor$9 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -17911,7 +18196,26 @@ var editor$9 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$9 = {
@@ -18455,7 +18759,11 @@ var qam$8 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$8 = {
@@ -18777,17 +19085,15 @@ var editor$8 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -18801,25 +19107,23 @@ var editor$8 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -18856,7 +19160,26 @@ var editor$8 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$8 = {
@@ -19400,7 +19723,11 @@ var qam$7 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$7 = {
@@ -19722,17 +20049,15 @@ var editor$7 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -19746,25 +20071,23 @@ var editor$7 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -19801,7 +20124,26 @@ var editor$7 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$7 = {
@@ -20346,7 +20688,11 @@ var qam$6 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$6 = {
@@ -20668,17 +21014,15 @@ var editor$6 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -20692,25 +21036,23 @@ var editor$6 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -20747,7 +21089,26 @@ var editor$6 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$6 = {
@@ -21290,7 +21651,11 @@ var qam$5 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$5 = {
@@ -21612,17 +21977,15 @@ var editor$5 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -21636,25 +21999,23 @@ var editor$5 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -21691,7 +22052,26 @@ var editor$5 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$5 = {
@@ -22234,7 +22614,11 @@ var qam$4 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$4 = {
@@ -22556,17 +22940,15 @@ var editor$4 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -22580,25 +22962,23 @@ var editor$4 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -22635,7 +23015,26 @@ var editor$4 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$4 = {
@@ -23178,7 +23577,11 @@ var qam$3 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$3 = {
@@ -23500,17 +23903,15 @@ var editor$3 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -23524,25 +23925,23 @@ var editor$3 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -23579,7 +23978,26 @@ var editor$3 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$3 = {
@@ -24124,7 +24542,11 @@ var qam$2 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$2 = {
@@ -24446,17 +24868,15 @@ var editor$2 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -24470,25 +24890,23 @@ var editor$2 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -24525,7 +24943,26 @@ var editor$2 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$2 = {
@@ -25067,7 +25504,11 @@ var qam$1 = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow$1 = {
@@ -25389,17 +25830,15 @@ var editor$1 = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -25413,25 +25852,23 @@ var editor$1 = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -25468,7 +25905,26 @@ var editor$1 = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker$1 = {
@@ -26010,7 +26466,11 @@ var qam = {
 		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
 		resetFiltersLabel: "Reset browser filters",
 		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
-		resetFiltersAction: "Reset filters"
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
 	}
 };
 var storeRow = {
@@ -26332,17 +26792,15 @@ var editor = {
 		tab: {
 			manage: "Manage"
 		},
-		filterModalTitle: "{{slot}} — Filter & Game",
-		changeGameHeading: "SteamGridDB game",
+		filterModalTitle: "{{slot}} Filters",
 		searchGameLabel: "Search SteamGridDB",
 		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
 		sourceOverride: "Custom",
 		sourceAuto: "Auto",
-		noGameMatched: "No SteamGridDB game matched automatically. Use Filter / Game to search.",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
 		resetGameButton: "Reset to Auto",
 		noSearchResults: "No SteamGridDB games matched your search.",
 		gameChangedBody: "Switched artwork source to {{game}}.",
-		filtersHeading: "Filters (saved globally for this slot)",
 		filterDimensions: "Dimensions",
 		filterStyles: "Styles",
 		filterFormats: "File format",
@@ -26356,25 +26814,23 @@ var editor = {
 		filterEpilepsy: "Include epilepsy / flashing",
 		resetFilters: "Reset defaults",
 		applyFilters: "Apply filters",
-		filterActionHint: "Filter / Game",
-		filterButton: "Filter / Game",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
 		filtersActiveCount: "{{count}} filter(s)",
 		detailsTitle: "Artwork details",
 		detailsAuthor: "Author",
 		detailsNotes: "Notes",
-		detailsActionHint: "Details",
 		unknownAuthor: "Community",
 		badgeOfficial: "OFFICIAL",
 		badgeAnimated: "ANIMATED",
 		officialSourceLabel: "Official Steam",
-		officialOnlyButton: "Official only",
-		showAllSources: "Show SteamGridDB",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
 		resolvingGame: "Finding game on SteamGridDB...",
 		missingKeyTitle: "SteamGridDB API key required",
 		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
 		openSettingsAction: "Open Settings",
 		noAssetsForFilter: "No artwork matched the active filters for this slot.",
-		loadMore: "Load more",
 		manageControlsHeading: "Artwork controls",
 		slotsHeading: "Current artwork",
 		fillMissingLabel: "Fill missing from Steam",
@@ -26411,7 +26867,26 @@ var editor = {
 		cancelAction: "Cancel",
 		bumperLeft: "L1",
 		bumperRight: "R1",
-		sgdbIdLabel: "SteamGridDB #{{id}}"
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
 	}
 };
 var matchPicker = {
@@ -29376,6 +29851,8 @@ const defaultArtworkFilters = () => ({
 const DEFAULT_ARTWORK_SETTINGS = {
     autoApply: false,
     preserveExisting: true,
+    showAssetAuthor: false,
+    showAssetSize: false,
     slots: {
         cover: true,
         wide: true,
@@ -29436,6 +29913,8 @@ function normalizeArtworkSettings(raw) {
     return {
         autoApply: typeof raw.autoApply === "boolean" ? raw.autoApply : defaults.autoApply,
         preserveExisting: typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
+        showAssetAuthor: raw.showAssetAuthor === true,
+        showAssetSize: raw.showAssetSize === true,
         slots: {
             cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
             wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
@@ -38664,6 +39143,114 @@ function SiSteamdeck (props) {
   return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M8.999 0v4.309c4.242 0 7.694 3.45 7.694 7.691s-3.452 7.691-7.694 7.691V24c6.617 0 12-5.383 12-12s-5.383-12-12-12Zm0 6.011c-3.313 0-6 2.687-5.998 6a5.999 5.999 0 1 0 5.998-6z"},"child":[]}]})(props);
 }
 
+const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
+let mapper;
+let glyphLookup;
+let helpersMissedAt;
+const GLYPH_RETRY_INTERVAL = 2000;
+const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
+const isMapper = (value) => {
+    const source = sourceOf(value);
+    return source.includes("eControllerModeInput") && source.includes("RearRightLower");
+};
+const isGlyphLookup = (value) => {
+    const source = sourceOf(value);
+    return source.includes("bKnockout") && source.includes("eControllerStyle");
+};
+const findGlyphHelpers = () => {
+    if (mapper && glyphLookup)
+        return true;
+    // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
+    if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
+        return false;
+    let foundMapper;
+    let foundLookup;
+    try {
+        const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
+        if (module && typeof module === "object") {
+            const exports = Object.values(module);
+            foundMapper = exports.find(isMapper);
+            foundLookup = exports.find(isGlyphLookup);
+        }
+    }
+    catch {
+        // Continue to the ESM variable finder if webpack lookup is unavailable.
+    }
+    if (!foundMapper) {
+        try {
+            foundMapper = findSteamVar(isMapper);
+        }
+        catch {
+            foundMapper = undefined;
+        }
+    }
+    if (!foundLookup) {
+        try {
+            foundLookup = findSteamVar(isGlyphLookup);
+        }
+        catch {
+            foundLookup = undefined;
+        }
+    }
+    if (foundMapper && foundLookup) {
+        mapper = foundMapper;
+        glyphLookup = foundLookup;
+        helpersMissedAt = undefined;
+        return true;
+    }
+    helpersMissedAt = Date.now();
+    return false;
+};
+function SteamActionGlyph({ button, className }) {
+    const [, rerender] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        let info;
+        try {
+            const host = steamUiWindow();
+            info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
+            const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
+            return () => {
+                try {
+                    subscription?.Unsubscribe?.();
+                }
+                catch { /* Steam windows may close before the glyph unmounts. */ }
+            };
+        }
+        catch {
+            return undefined;
+        }
+    }, []);
+    SP_REACT.useEffect(() => {
+        if (findGlyphHelpers())
+            return undefined;
+        let attempts = 0;
+        const timer = setInterval(() => {
+            attempts += 1;
+            if (findGlyphHelpers())
+                rerender((revision) => revision + 1);
+            if ((mapper && glyphLookup) || attempts >= 10)
+                clearInterval(timer);
+        }, GLYPH_RETRY_INTERVAL);
+        return () => clearInterval(timer);
+    }, []);
+    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    let strPath;
+    try {
+        if (findGlyphHelpers()) {
+            const host = steamUiWindow();
+            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
+            if (info) {
+                const m = mapper(button);
+                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
+            }
+        }
+    }
+    catch {
+        strPath = undefined;
+    }
+    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
+}
+
 const artworkBrowserClass = "decky-metadata-artwork-browser";
 const SLOT_ASPECT_RATIO = {
     cover: "2 / 3",
@@ -38701,25 +39288,25 @@ const artworkBrowserCss = `
 .${artworkBrowserClass}__tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(14, 20, 27, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 8px;
+  min-width: 0;
 }
 
 .${artworkBrowserClass}__bumper {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
-  color: ${colors.textSecondary};
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
   flex: 0 0 auto;
+  width: 28px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__bumper img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
 .${artworkBrowserClass}__tab-list {
@@ -38732,70 +39319,59 @@ const artworkBrowserCss = `
 }
 
 .${artworkBrowserClass}__tab {
-  padding: 5px 9px;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
   font-size: 12px;
-  font-weight: 600;
-  color: ${colors.textSecondary};
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
   background: transparent;
   white-space: nowrap;
   cursor: pointer;
-  border: 2px solid transparent;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
 
 .${artworkBrowserClass}__tab.is-active {
-  background: rgba(26, 159, 255, 0.24);
+  background: rgba(255, 255, 255, 0.15);
   color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.65);
 }
 
-.${artworkBrowserClass}__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+.${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
 }
 
-.${artworkBrowserClass}__game-meta {
+.${artworkBrowserClass}__status {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 220px;
-}
-
-.${artworkBrowserClass}__game-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: ${colors.text};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 6px;
+  min-height: 14px;
+  margin-top: -6px;
+  color: #8b929a;
+  font-size: 12px;
 }
 
 .${artworkBrowserClass}__pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  background: rgba(26, 159, 255, 0.22);
-  color: #8fd2ff;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
   flex: 0 0 auto;
-}
-
-.${artworkBrowserClass}__toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .${artworkBrowserClass}__action-btn.DialogButton {
@@ -38814,22 +39390,21 @@ const artworkBrowserCss = `
 
 .${artworkBrowserClass}__card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
   border-radius: 6px;
   overflow: hidden;
   background: rgba(16, 22, 30, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .${artworkBrowserClass}__card.gpfocus,
 .${artworkBrowserClass}__card:focus {
-  transform: scale(1.03);
-  border-color: #ffffff;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-  outline: none;
+  transform: scale(1.08);
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
   z-index: 2;
 }
 
@@ -38891,21 +39466,42 @@ const artworkBrowserCss = `
   color: #ffffff;
 }
 
-.${artworkBrowserClass}__card-meta {
+.${artworkBrowserClass}__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 14px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+  color: #ffffff;
   font-size: 11px;
-  color: ${colors.textSecondary};
-  background: rgba(12, 17, 24, 0.92);
+  pointer-events: none;
+  z-index: 1;
 }
 
-.${artworkBrowserClass}__card-author {
+.${artworkBrowserClass}__overlay-author {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.${artworkBrowserClass}__overlay-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.${artworkBrowserClass}__loading-more {
+  align-self: center;
+  color: #8b929a;
+  font-size: 12px;
+  padding: 2px 0;
 }
 
 .${artworkBrowserClass}__notice {
@@ -38918,34 +39514,6 @@ const artworkBrowserCss = `
   gap: 10px;
 }
 
-.${artworkBrowserClass}__chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${artworkBrowserClass}__chip {
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
-  color: ${colors.textSecondary};
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__chip.is-selected {
-  background: rgba(26, 159, 255, 0.28);
-  color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.8);
-}
-
-.${artworkBrowserClass}__chip.gpfocus,
-.${artworkBrowserClass}__chip:focus {
-  border-color: #ffffff;
-  outline: none;
-}
 
 .${artworkBrowserClass}__manage-grid {
   display: flex;
@@ -39015,13 +39583,9 @@ function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
 }
 
 const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
-function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery, initialFilter, onApplyFilter, onGameChanged, closeModal, }) {
+function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
     const t = useT();
-    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name || initialQuery);
-    const [searching, setSearching] = SP_REACT.useState(false);
-    const [searchResults, setSearchResults] = SP_REACT.useState(null);
-    const [searchError, setSearchError] = SP_REACT.useState("");
-    const [draft, setDraft] = SP_REACT.useState(() => ({
+    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
         dimensions: [...initialFilter.dimensions],
         styles: [...initialFilter.styles],
         mimes: [...initialFilter.mimes],
@@ -39030,10 +39594,83 @@ function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery
         humor: initialFilter.humor,
         epilepsy: initialFilter.epilepsy,
     }));
+    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
     const [saving, setSaving] = SP_REACT.useState(false);
+    const lastRowActivation = SP_REACT.useRef({});
     const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
     const styleOptions = SGDB_STYLE_OPTIONS[slot];
     const mimeOptions = SGDB_MIME_OPTIONS[slot];
+    const apply = async () => {
+        setSaving(true);
+        try {
+            if (await onApply(draftFilter, draftOfficialOnly))
+                closeModal?.();
+        }
+        finally {
+            setSaving(false);
+        }
+    };
+    const reset = () => {
+        setDraftFilter(defaultSlotFilter(slot));
+        setDraftOfficialOnly(false);
+    };
+    const sections = [
+        {
+            label: t("editor.artwork.filterDimensions"),
+            options: dimensionOptions,
+            selected: draftFilter.dimensions,
+            format: (value) => value,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
+        },
+        {
+            label: t("editor.artwork.filterStyles"),
+            options: styleOptions,
+            selected: draftFilter.styles,
+            format: (value) => value.replace("_", " "),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
+        },
+        {
+            label: t("editor.artwork.filterFormats"),
+            options: mimeOptions,
+            selected: draftFilter.mimes,
+            format: mimeLabel,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
+        },
+        {
+            label: t("editor.artwork.filterTypes"),
+            options: ["static", "animated"],
+            selected: draftFilter.types,
+            format: (value) => t(`editor.artwork.type.${value}`),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
+        },
+    ];
+    const rowStyle = {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: "100%",
+    };
+    const row = (value, label, description, checked, activate, radio = false) => {
+        const activateOnce = () => {
+            const now = Date.now();
+            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
+                return;
+            lastRowActivation.current[label] = now;
+            activate();
+        };
+        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+}
+
+function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
+    const t = useT();
+    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
+    const [searching, setSearching] = SP_REACT.useState(false);
+    const [searchResults, setSearchResults] = SP_REACT.useState(null);
+    const [searchError, setSearchError] = SP_REACT.useState("");
+    const savingRef = SP_REACT.useRef(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
     const runSearch = async () => {
         const trimmed = searchQuery.trim();
         if (!trimmed)
@@ -39041,8 +39678,7 @@ function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery
         setSearching(true);
         setSearchError("");
         try {
-            const results = await sgdbSearchGames(trimmed);
-            setSearchResults(results);
+            setSearchResults(await sgdbSearchGames(trimmed));
         }
         catch (error) {
             setSearchError(translateBackendError(error));
@@ -39052,6 +39688,9 @@ function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery
         }
     };
     const selectGame = async (game) => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
         setSaving(true);
         try {
             await setSgdbGameOverride(appId, game.id, game.name);
@@ -39063,10 +39702,14 @@ function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
+            savingRef.current = false;
             setSaving(false);
         }
     };
     const resetGameOverride = async () => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
         setSaving(true);
         try {
             await clearSgdbGameOverride(appId);
@@ -39077,61 +39720,16 @@ function ArtworkFilterModal({ appId, slot, currentGame, isOverride, initialQuery
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
+            savingRef.current = false;
             setSaving(false);
         }
     };
-    const applyFilters = async () => {
-        setSaving(true);
-        try {
-            if (await onApplyFilter(draft))
-                closeModal?.();
-        }
-        finally {
-            setSaving(false);
-        }
-    };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.changeGameHeading") }), SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
                                 ? t("editor.artwork.currentGameDesc", {
                                     game: currentGame.name,
                                     source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
                                 })
-                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (e) => setSearchQuery(e.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" })) : null, searchResults !== null ? (searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : (searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id))))) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.filtersHeading") }), [
-                            {
-                                label: t("editor.artwork.filterDimensions"),
-                                visible: dimensionOptions.length > 0,
-                                options: dimensionOptions,
-                                selected: draft.dimensions,
-                                toggle: (value) => setDraft((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
-                            },
-                            {
-                                label: t("editor.artwork.filterStyles"),
-                                visible: styleOptions.length > 0,
-                                options: styleOptions,
-                                selected: draft.styles,
-                                format: (value) => value.replace("_", " "),
-                                toggle: (value) => setDraft((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
-                            },
-                            {
-                                label: t("editor.artwork.filterFormats"),
-                                visible: true,
-                                options: mimeOptions,
-                                selected: draft.mimes,
-                                format: mimeLabel,
-                                toggle: (value) => setDraft((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
-                            },
-                            {
-                                label: t("editor.artwork.filterTypes"),
-                                visible: true,
-                                options: ["static", "animated"],
-                                selected: draft.types,
-                                format: (value) => t(`editor.artwork.type.${value}`),
-                                toggle: (value) => setDraft((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
-                            },
-                        ].map(({ label, options, selected, format, toggle, visible }) => visible ? (SP_JSX.jsx(DFL.Field, { label: label, childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__chip-row`, children: options.map((value) => {
-                                    const isSelected = selected.includes(value);
-                                    const onToggle = () => toggle(value);
-                                    return (SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__chip${isSelected ? " is-selected" : ""}`, onActivate: onToggle, onClick: onToggle, children: format ? format(value) : value }, value));
-                                }) }) }, label)) : null), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draft.humor, onChange: (humor) => setDraft((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draft.nsfw, onChange: (nsfw) => setDraft((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draft.epilepsy, onChange: (epilepsy) => setDraft((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => setDraft(defaultSlotFilter(slot)), children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void applyFilters(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
 // Steam supports only these five anchors; the picker places each where it pins the logo (row, column).
@@ -39382,7 +39980,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const [artworkState, setArtworkState] = SP_REACT.useState(null);
     const [sgdbGame, setSgdbGame] = SP_REACT.useState(null);
     const [sgdbIsOverride, setSgdbIsOverride] = SP_REACT.useState(false);
-    const [resolvingGame, setResolvingGame] = SP_REACT.useState(false);
+    const [resolvingGame, setResolvingGame] = SP_REACT.useState(true);
     const [missingKey, setMissingKey] = SP_REACT.useState(false);
     const [assets, setAssets] = SP_REACT.useState([]);
     const [page, setPage] = SP_REACT.useState(0);
@@ -39392,13 +39990,19 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const [officialOnly, setOfficialOnly] = SP_REACT.useState(false);
     const [actionBusy, setActionBusy] = SP_REACT.useState(false);
     const [gameReloadTick, setGameReloadTick] = SP_REACT.useState(0);
+    const [appendingAssets, setAppendingAssets] = SP_REACT.useState(false);
+    const [officialImageSize, setOfficialImageSize] = SP_REACT.useState(null);
+    const [appendError, setAppendError] = SP_REACT.useState(false);
     const requestSeqRef = SP_REACT.useRef(0);
     const browserRef = SP_REACT.useRef(null);
-    // Entry focus starts on the toolbar; move it into the artwork once the first cards render.
+    // Entry focus waits on the active tab until the first card or notice action is available.
     const cardFocusPendingRef = SP_REACT.useRef(true);
     const stateSeqRef = SP_REACT.useRef(0);
     // Set when a manual tab switch replaces the content that held focus.
     const tabRefocusRef = SP_REACT.useRef(false);
+    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+    const activeTabRef = SP_REACT.useRef(activeTab);
+    activeTabRef.current = activeTab;
     SP_REACT.useEffect(() => {
         const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
         void artworkController.ensureSettingsLoaded();
@@ -39419,8 +40023,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         setAssets([]);
         setPage(0);
         setHasMore(false);
-        setAssetError("");
-        setMissingKey(false);
+        setResolvingGame(true);
+        setAppendError(false);
         setOfficialOnly(false);
         setArtworkState(null);
     }, [appId]);
@@ -39474,15 +40078,21 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         };
     }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
     const activeSlot = activeTab === "manage" ? null : activeTab;
-    const activeFilter = activeSlot
-        ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot)
-        : null;
+    const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+    const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+    // Settings saves publish new objects; refetch only when the filter values change.
+    const activeFilter = SP_REACT.useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
     const fetchAssetsPage = SP_REACT.useCallback(async (targetPage, append) => {
         if (!activeSlot || !activeFilter || !sgdbGame || officialOnly)
             return;
         const seq = ++requestSeqRef.current;
         setLoadingAssets(true);
-        setAssetError("");
+        setAppendingAssets(append);
+        // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
+        if (!append) {
+            setAppendError(false);
+            setAssetError("");
+        }
         // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
         if (!append)
             setAssets([]);
@@ -39502,6 +40112,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 setMissingKey(true);
             }
             else {
+                if (append)
+                    setAppendError(true);
                 setAssetError(translateBackendError(error));
             }
             if (!append) {
@@ -39510,8 +40122,10 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             }
         }
         finally {
-            if (seq === requestSeqRef.current)
+            if (seq === requestSeqRef.current) {
                 setLoadingAssets(false);
+                setAppendingAssets(false);
+            }
         }
     }, [activeSlot, activeFilter, sgdbGame, officialOnly]);
     SP_REACT.useEffect(() => {
@@ -39519,7 +40133,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             // Drop any in-flight page so it cannot land on this game or this mode.
             requestSeqRef.current += 1;
             setLoadingAssets(false);
-            setAssetError("");
+            setAppendingAssets(false);
+            if (sgdbGame)
+                setAssetError("");
             setAssets([]);
             setHasMore(false);
             return;
@@ -39527,29 +40143,51 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         void fetchAssetsPage(0, false);
     }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
     // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
-    const noteManualTabChange = () => {
+    const noteManualTabChange = (tab) => {
         cardFocusPendingRef.current = false;
         const browser = browserRef.current;
         const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
         tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
-        // Drop the old slot's cards in the same render as the tab change, so the new tab's entry
-        // target is never one of them.
+        // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
+        if (tabRefocusRef.current)
+            takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+        requestSeqRef.current += 1;
         setAssets([]);
         setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
     };
     const cycleTab = SP_REACT.useCallback((delta) => {
         if (visibleTabs.length <= 1)
             return;
-        noteManualTabChange();
-        setActiveTab((current) => {
-            const idx = visibleTabs.indexOf(current);
-            const nextIdx = (idx + delta + visibleTabs.length) % visibleTabs.length;
-            return visibleTabs[nextIdx];
-        });
+        const index = visibleTabs.indexOf(activeTabRef.current);
+        const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+        activeTabRef.current = next;
+        noteManualTabChange(next);
+        setActiveTab(next);
     }, [visibleTabs]);
     const selectTab = (tab) => {
-        if (tab !== activeTab)
-            noteManualTabChange();
+        if (tab !== activeTabRef.current) {
+            activeTabRef.current = tab;
+            noteManualTabChange(tab);
+        }
+        setActiveTab(tab);
+    };
+    // D-pad focus changes the slot immediately without moving focus away from its tab.
+    // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
+    const focusTab = (tab) => {
+        if (tab === activeTabRef.current)
+            return;
+        activeTabRef.current = tab;
+        cardFocusPendingRef.current = false;
+        tabRefocusRef.current = false;
+        requestSeqRef.current += 1;
+        setAssets([]);
+        setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
         setActiveTab(tab);
     };
     const busy = entryBusy || snapshot.busy || actionBusy;
@@ -39587,27 +40225,47 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const openFilterModal = () => {
         if (!activeSlot || !activeFilter)
             return;
-        DFL.showModal(SP_JSX.jsx(ArtworkFilterModal, { appId: appId, slot: activeSlot, currentGame: sgdbGame, isOverride: sgdbIsOverride, initialQuery: gameName, initialFilter: activeFilter, onApplyFilter: async (nextFilter) => {
-                const saved = await artworkController.updateSlotFilter(activeSlot, nextFilter);
+        DFL.showModal(SP_JSX.jsx(ArtworkFilterModal, { slot: activeSlot, initialFilter: activeFilter, officialAvailable: savedSteamAppId !== null, initialOfficialOnly: officialOnly, onApply: async (filter, nextOfficialOnly) => {
+                const saved = await artworkController.updateSlotFilter(activeSlot, filter);
                 if (!saved)
                     toastError(t("artwork.toast.failedTitle"), artworkController.getSnapshot().settingsError);
+                else
+                    setOfficialOnly(nextOfficialOnly);
                 return saved;
-            }, onGameChanged: (game, isOverride) => {
-                if (game) {
-                    setSgdbGame(game);
-                    setSgdbIsOverride(isOverride);
-                }
-                else {
-                    setSgdbIsOverride(false);
-                    setGameReloadTick((tick) => tick + 1);
-                }
             } }));
+    };
+    const handleGameChanged = (game, isOverride) => {
+        if (game) {
+            setSgdbGame(game);
+            setSgdbIsOverride(isOverride);
+        }
+        else {
+            setSgdbIsOverride(false);
+            setGameReloadTick((tick) => tick + 1);
+        }
+    };
+    const openGameModal = () => {
+        DFL.showModal(SP_JSX.jsx(ArtworkGameModal, { appId: appId, gameName: gameName, currentGame: sgdbGame, isOverride: sgdbIsOverride, onGameChanged: handleGameChanged }));
     };
     const openDetailsModal = (slot, asset) => {
         DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
     };
+    const openCardMenu = (slot, asset, target) => {
+        const title = asset
+            ? t("editor.artwork.menuTitleCommunity", {
+                slot: t(slotLabelKey$1(slot)),
+                author: asset.author.name || t("editor.artwork.unknownAuthor"),
+            })
+            : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
+                        if (asset)
+                            void applySgdb(slot, asset);
+                        else
+                            void applyOfficial(slot);
+                    }, children: t("editor.artwork.menuApply") }), asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
+    };
     const handleBrowserButtonDown = (evt) => {
-        const button = evt?.detail?.button;
+        const button = evt.detail.button;
         if (button === DFL.GamepadButton.BUMPER_LEFT) {
             cycleTab(-1);
         }
@@ -39615,22 +40273,93 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             cycleTab(1);
         }
     };
+    const maybeFetchNextPage = (evt) => {
+        if (!hasMore || loadingAssets || appendError)
+            return;
+        const card = evt.currentTarget;
+        if (!card)
+            return;
+        const grid = card.closest(`.${artworkBrowserClass}__grid`);
+        if (!grid)
+            return;
+        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
+        const columns = grid.ownerDocument.defaultView
+            ?.getComputedStyle(grid)
+            .gridTemplateColumns.trim()
+            .split(/\s+/)
+            .filter(Boolean).length ?? 0;
+        const index = cards.indexOf(card);
+        if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
+            void fetchAssetsPage(page + 1, true);
+        }
+    };
     const officialSlotState = activeSlot ? artworkState?.slots[activeSlot] ?? null : null;
     const showOfficialCard = activeSlot !== null &&
         savedSteamAppId !== null &&
         Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+    const officialUrl = officialSlotState?.steam_url;
+    const officialSizeLabel = officialImageSize &&
+        officialImageSize.url === officialUrl &&
+        officialImageSize.width > 0 &&
+        officialImageSize.height > 0
+        ? `${officialImageSize.width}x${officialImageSize.height}`
+        : null;
     const activeFilterCount = activeSlot && activeFilter ? countActiveSlotFilters(activeSlot, activeFilter) : 0;
     const showAssetCards = !officialOnly && !missingKey && assets.length > 0;
-    // The editor's entry focus targets this marker: the first artwork card, or the first toolbar button until cards exist.
-    const cardsFocusTarget = showOfficialCard || showAssetCards;
-    // After a manual switch, focus the new tab's entry target: the official card, the first toolbar
-    // button, or the Manage panel. SteamGridDB cards that arrive later may take it from the toolbar.
+    const hasArtworkCards = showOfficialCard || showAssetCards;
+    const showEmptyNotice = !resolvingGame &&
+        !loadingAssets &&
+        !missingKey &&
+        !assetError &&
+        !showOfficialCard &&
+        assets.length === 0;
+    const noticeFocusTarget = !hasArtworkCards && hasUnsavedSteamMatch
+        ? "match"
+        : !hasArtworkCards && missingKey && onOpenArtworkSettings
+            ? "settings"
+            : showEmptyNotice
+                ? sgdbGame
+                    ? "filter"
+                    : "game"
+                : null;
+    const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
+    // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
+    // page root holds DOM focus), or somewhere the user put it (leave that alone).
+    const focusState = (browser) => {
+        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
+        if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
+            return "nowhere";
+        }
+        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
+        return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
+    };
+    // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
+    // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
+    const focusEntry = (selector) => {
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        const attempt = () => {
+            if (browserRef.current !== browser)
+                return;
+            const target = browser.querySelector(selector);
+            if (!target || focusState(browser) === "elsewhere")
+                return;
+            const focused = nativeFocusedElement();
+            if (focused === target)
+                return;
+            takeNativeFocus(target);
+        };
+        attempt();
+        for (const delay of [80, 250, 500])
+            setTimeout(attempt, delay);
+    };
     SP_REACT.useEffect(() => {
         if (!tabRefocusRef.current)
             return;
         tabRefocusRef.current = false;
         cardFocusPendingRef.current = activeSlot !== null;
-        takeNativeFocus(browserRef.current?.querySelector("[data-artwork-initial-focus]") ?? null);
+        focusEntry("[data-artwork-initial-focus]");
     }, [activeTab]);
     SP_REACT.useEffect(() => {
         if (!cardFocusPendingRef.current)
@@ -39640,33 +40369,56 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             return;
         }
         const browser = browserRef.current;
-        if (!cardsFocusTarget || !browser)
+        if (!browser)
             return;
-        cardFocusPendingRef.current = false;
-        // Steam's gamepad focus, else DOM focus in the editor's own window (plugin code runs in another window).
-        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
-        // Never take focus the user already moved off the toolbar where entry focus starts.
-        if (focused && focused !== browser.ownerDocument.body && !focused.closest(`.${artworkBrowserClass}__toolbar`))
-            return;
-        takeNativeFocus(browser.querySelector(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`));
-    }, [activeSlot, cardsFocusTarget]);
-    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-hidden": "true", children: t("editor.artwork.bumperLeft") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__tab-list`, children: visibleTabs.map((tab) => (SP_JSX.jsx("div", { "data-artwork-tab": tab, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-hidden": "true", children: t("editor.artwork.bumperRight") })] }), activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__toolbar`, children: [SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__game-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__game-title`, children: resolvingGame
-                                            ? t("editor.artwork.resolvingGame")
-                                            : sgdbGame
-                                                ? sgdbGame.name
-                                                : gameName }), sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__toolbar-actions`, children: [!missingKey ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": cardsFocusTarget ? undefined : "", disabled: busy, onClick: openFilterModal, children: t("editor.artwork.filterButton") })) : null, savedSteamAppId !== null ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": !cardsFocusTarget && missingKey ? "" : undefined, disabled: busy, onClick: () => setOfficialOnly((prev) => !prev), children: officialOnly
-                                            ? t("editor.artwork.showAllSources")
-                                            : t("editor.artwork.officialOnlyButton") })) : null] })] }), missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": !cardsFocusTarget && savedSteamAppId === null ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, showOfficialCard || assets.length > 0 ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
+        if (hasArtworkCards) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere")
+                return;
+            focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
+        }
+        else if (noticeFocusTarget) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere")
+                return;
+            focusEntry("[data-artwork-initial-focus]");
+        }
+    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            minWidth: 0,
+                        }, children: officialOnly
+                            ? t("editor.artwork.sourceOfficial")
+                            : resolvingGame
+                                ? t("editor.artwork.resolvingGame")
+                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
                             gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
-                        }, children: [showOfficialCard && officialSlotState?.steam_url ? (SP_JSX.jsxs(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onOKActionDescription: t("editor.artwork.applyAction"), children: [SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialSlotState.steam_url, alt: "", style: {
-                                                    objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                                } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") }) })] }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-meta`, children: SP_JSX.jsx("span", { className: `${artworkBrowserClass}__card-author`, children: t("editor.artwork.officialSourceLabel") }) })] }, "official-steam")) : null, !officialOnly && !missingKey
-                                ? assets.map((asset, idx) => (SP_JSX.jsxs(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onOKActionDescription: t("editor.artwork.applyAction"), onSecondaryButton: openFilterModal, onSecondaryActionDescription: t("editor.artwork.filterActionHint"), onOptionsButton: () => openDetailsModal(activeSlot, asset), onOptionsActionDescription: t("editor.artwork.detailsActionHint"), children: [SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
+                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
+                                                url: officialUrl,
+                                                width: event.currentTarget.naturalWidth,
+                                                height: event.currentTarget.naturalHeight,
+                                            }), style: {
+                                                objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                                            } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") }) }), snapshot.settings.showAssetAuthor ||
+                                            (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
+                                ? assets.map((asset, idx) => {
+                                    const author = asset.author.name || t("editor.artwork.unknownAuthor");
+                                    const sizeLabel = asset.width > 0 && asset.height > 0
+                                        ? `${asset.width}x${asset.height}`
+                                        : null;
+                                    const showOverlay = snapshot.settings.showAssetAuthor ||
+                                        (snapshot.settings.showAssetSize && sizeLabel !== null);
+                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
                                                         objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                                    } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__card-author`, children: asset.author.name || t("editor.artwork.unknownAuthor") }), asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { children: `${asset.width}x${asset.height}` })) : null] })] }, asset.id)))
-                                : null] })) : !resolvingGame && !loadingAssets && !missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
+                                                    } }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__badges`, children: asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null }), showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
+                                })
+                                : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
                                     ? t("editor.artwork.noGameMatched")
-                                    : t("editor.artwork.noAssetsForFilter") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, onClick: openFilterModal, children: t("editor.artwork.filterButton") }) })] })) : null, loadingAssets ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" })) : null, !officialOnly && !missingKey && hasMore && !loadingAssets ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "center" }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void fetchAssetsPage(page + 1, true), children: t("editor.artwork.loadMore") }) })) : null] })) : (
+                                    : t("editor.artwork.noAssetsForFilter") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === (sgdbGame ? "filter" : "game") ? "" : undefined, onClick: sgdbGame ? openFilterModal : openGameModal, children: t(sgdbGame
+                                        ? "editor.artwork.filterButton"
+                                        : "editor.artwork.changeGameButton") }) })] })) : null, loadingAssets ? (appendingAssets ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__loading-more`, children: t("editor.artwork.loadingMore") })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" }))) : null] })) : (
             // A container target, so entry and tab switches can land focus inside the Manage panel.
             SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
 }
@@ -43537,7 +44289,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
                                     }, children: t("qam.artwork.clearApiKeyAction") })) : null] }) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: keyStatusMessage, bottomSeparator: "standard" }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.resetFiltersLabel"), description: t("qam.artwork.resetFiltersDescription"), disabled: controlsDisabled, onClick: () => onSettingsChange((current) => ({
                             ...current,
                             filters: defaultArtworkFilters(),
-                        })), children: t("qam.artwork.resetFiltersAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
+                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
                             ...current,
                             defaultTab: option.data,
                         })) }), SP_JSX.jsx(DFL.Field, { description: t("qam.artwork.tabOrderDescription"), focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(TabVisibilityContext.Provider, { value: { hidden: hiddenTabs, disabled: controlsDisabled, toggle: toggleTabHidden }, children: SP_JSX.jsx(DFL.ReorderableList, { entries: tabEntries, interactables: TabVisibilityToggle, onSave: (entries) => {

@@ -31,6 +31,7 @@ vi.mock("../pluginConflicts", () => ({
 import {
   ArtworkController,
   DEFAULT_ARTWORK_SETTINGS,
+  normalizeArtworkSettings,
   type ArtworkControllerDeps,
 } from "./controller";
 
@@ -138,6 +139,16 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
 });
 
 describe("ArtworkController", () => {
+  it("normalizes missing artwork overlay settings to false and preserves true values", () => {
+    expect(DEFAULT_ARTWORK_SETTINGS.showAssetAuthor).toBe(false);
+    expect(DEFAULT_ARTWORK_SETTINGS.showAssetSize).toBe(false);
+    expect(normalizeArtworkSettings({}).showAssetAuthor).toBe(false);
+    expect(normalizeArtworkSettings({}).showAssetSize).toBe(false);
+    expect(normalizeArtworkSettings({ showAssetAuthor: "yes" as never, showAssetSize: 1 as never }))
+      .toMatchObject({ showAssetAuthor: false, showAssetSize: false });
+    expect(normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true }))
+      .toMatchObject({ showAssetAuthor: true, showAssetSize: true });
+  });
   it("preserves existing slots and skips unavailable or disabled slots in fill-missing mode", async () => {
     const deps = makeDeps({
       autoApply: true,

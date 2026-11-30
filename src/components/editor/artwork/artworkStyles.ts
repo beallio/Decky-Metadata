@@ -38,25 +38,25 @@ export const artworkBrowserCss = `
 .${artworkBrowserClass}__tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(14, 20, 27, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 8px;
+  min-width: 0;
 }
 
 .${artworkBrowserClass}__bumper {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
-  color: ${colors.textSecondary};
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
   flex: 0 0 auto;
+  width: 28px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__bumper img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
 .${artworkBrowserClass}__tab-list {
@@ -69,70 +69,59 @@ export const artworkBrowserCss = `
 }
 
 .${artworkBrowserClass}__tab {
-  padding: 5px 9px;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
   font-size: 12px;
-  font-weight: 600;
-  color: ${colors.textSecondary};
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
   background: transparent;
   white-space: nowrap;
   cursor: pointer;
-  border: 2px solid transparent;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
 
 .${artworkBrowserClass}__tab.is-active {
-  background: rgba(26, 159, 255, 0.24);
+  background: rgba(255, 255, 255, 0.15);
   color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.65);
 }
 
-.${artworkBrowserClass}__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+.${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
 }
 
-.${artworkBrowserClass}__game-meta {
+.${artworkBrowserClass}__status {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 220px;
-}
-
-.${artworkBrowserClass}__game-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: ${colors.text};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 6px;
+  min-height: 14px;
+  margin-top: -6px;
+  color: #8b929a;
+  font-size: 12px;
 }
 
 .${artworkBrowserClass}__pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  background: rgba(26, 159, 255, 0.22);
-  color: #8fd2ff;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
   flex: 0 0 auto;
-}
-
-.${artworkBrowserClass}__toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .${artworkBrowserClass}__action-btn.DialogButton {
@@ -151,22 +140,21 @@ export const artworkBrowserCss = `
 
 .${artworkBrowserClass}__card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
   border-radius: 6px;
   overflow: hidden;
   background: rgba(16, 22, 30, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .${artworkBrowserClass}__card.gpfocus,
 .${artworkBrowserClass}__card:focus {
-  transform: scale(1.03);
-  border-color: #ffffff;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-  outline: none;
+  transform: scale(1.08);
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
   z-index: 2;
 }
 
@@ -228,21 +216,42 @@ export const artworkBrowserCss = `
   color: #ffffff;
 }
 
-.${artworkBrowserClass}__card-meta {
+.${artworkBrowserClass}__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 14px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+  color: #ffffff;
   font-size: 11px;
-  color: ${colors.textSecondary};
-  background: rgba(12, 17, 24, 0.92);
+  pointer-events: none;
+  z-index: 1;
 }
 
-.${artworkBrowserClass}__card-author {
+.${artworkBrowserClass}__overlay-author {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.${artworkBrowserClass}__overlay-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.${artworkBrowserClass}__loading-more {
+  align-self: center;
+  color: #8b929a;
+  font-size: 12px;
+  padding: 2px 0;
 }
 
 .${artworkBrowserClass}__notice {
@@ -255,34 +264,6 @@ export const artworkBrowserCss = `
   gap: 10px;
 }
 
-.${artworkBrowserClass}__chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${artworkBrowserClass}__chip {
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
-  color: ${colors.textSecondary};
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__chip.is-selected {
-  background: rgba(26, 159, 255, 0.28);
-  color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.8);
-}
-
-.${artworkBrowserClass}__chip.gpfocus,
-.${artworkBrowserClass}__chip:focus {
-  border-color: #ffffff;
-  outline: none;
-}
 
 .${artworkBrowserClass}__manage-grid {
   display: flex;

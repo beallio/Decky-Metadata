@@ -103,8 +103,9 @@ const renderBody = (props: Parameters<typeof ArtworkBody>[0]) => {
 describe("ArtworkBody", () => {
   it("disables Preserve existing while Auto-apply is off and renders all 5 slot toggles plus unmasked API key", () => {
     const onSettingsChange = vi.fn();
+    const settings = structuredClone(DEFAULT_ARTWORK_SETTINGS);
     const root = renderBody({
-      snapshot: makeSnapshot(),
+      snapshot: makeSnapshot({ settings }),
       listReady: true,
       onSettingsChange,
       onFillMissing: vi.fn(),
@@ -113,11 +114,21 @@ describe("ArtworkBody", () => {
 
     const tree = nodes(root);
     const toggles = tree.filter((n) => n.type === "ToggleField");
-    // 2 automation toggles + 5 slot toggles = 7
-    expect(toggles).toHaveLength(7);
+    // 2 automation toggles + 5 slot toggles + 2 display toggles = 9
+    expect(toggles).toHaveLength(9);
     const preserve = toggles.find((t) => t.props?.label === "qam.artwork.preserveExistingLabel")!;
     expect(preserve.props?.disabled).toBe(true);
     expect(preserve.props?.checked).toBe(true);
+    for (const [label, setting] of [
+      ["qam.artwork.showAssetAuthorLabel", "showAssetAuthor"],
+      ["qam.artwork.showAssetSizeLabel", "showAssetSize"],
+    ] as const) {
+      const toggle = toggles.find((item) => item.props?.label === label)!;
+      expect(toggle.props?.checked).toBe(false);
+      toggle.props?.onChange(true);
+      const calls = onSettingsChange.mock.calls;
+      expect(calls[calls.length - 1]![0](settings)).toMatchObject({ [setting]: true });
+    }
 
     // Unmasked SteamGridDB API key TextField (not password-masked).
     const keyField = tree.find((n) => n.type === "TextField")!;
