@@ -627,6 +627,47 @@ describe("ArtworkEditorPage", () => {
       vi.useRealTimers();
     });
 
+    it("stops delayed focus retries when the user moves on", () => {
+      vi.useFakeTimers();
+      const marker = { id: "new-tab-entry" };
+      const card = { id: "old-card", isConnected: true };
+      const browser = {
+        ownerDocument: { activeElement: null, body: {} },
+        contains: (el: unknown) => el === card,
+        querySelector: (s: string) => (s === "[data-artwork-initial-focus]" ? marker : null),
+      };
+      const root = renderPage(props);
+      hookState.refs[1].current = browser;
+      const tabRefocus = hookState.effects[hookState.effects.length - 2];
+      const tab = (id: string) => nodes(root).find((n) => n.props?.["data-artwork-tab"] === id)!;
+
+      // L1/R1 starts retries, then the user D-pads to another tab before they finish.
+      nav.nativeFocusedElement.mockReturnValue(card);
+      root.props.onButtonDown({ detail: { button: 6 } });
+      nav.nativeFocusedElement.mockReturnValue(null);
+      tabRefocus();
+      tab("hero").props!.onGamepadFocus({});
+      nav.takeNativeFocus.mockClear();
+      vi.advanceTimersByTime(600);
+      expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+
+      // Once focus has settled on the target, a later move up to the tab is kept.
+      const root2 = renderPage(props);
+      hookState.refs[1].current = browser;
+      const tabRefocus2 = hookState.effects[hookState.effects.length - 2];
+      nav.nativeFocusedElement.mockReturnValue(card);
+      root2.props.onButtonDown({ detail: { button: 6 } });
+      nav.nativeFocusedElement.mockReturnValue(null);
+      tabRefocus2();
+      nav.nativeFocusedElement.mockReturnValue(marker);
+      vi.advanceTimersByTime(100); // settled on the target
+      nav.takeNativeFocus.mockClear();
+      nav.nativeFocusedElement.mockReturnValue(null); // user leaves it; nothing pulls focus back
+      vi.advanceTimersByTime(600);
+      expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    });
+
     it("drops the old slot's cards in the same render as an L1/R1 tab change", () => {
       const root = renderPage(props);
       hookState.slots[7] = [{ id: 1, url: "u", thumb: "t", animated: false, author: { name: "a" }, width: 1, height: 1 }];

@@ -40003,6 +40003,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
     const activeTabRef = SP_REACT.useRef(activeTab);
     activeTabRef.current = activeTab;
+    // Bumped by every new focus intent (L1/R1, touch, D-pad on the tabs) so older delayed retries stop.
+    const focusIntentRef = SP_REACT.useRef(0);
     SP_REACT.useEffect(() => {
         const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
         void artworkController.ensureSettingsLoaded();
@@ -40145,6 +40147,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
     const noteManualTabChange = (tab) => {
         cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
         const browser = browserRef.current;
         const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
         tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
@@ -40181,6 +40184,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             return;
         activeTabRef.current = tab;
         cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
         tabRefocusRef.current = false;
         requestSeqRef.current += 1;
         setAssets([]);
@@ -40339,20 +40343,26 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const browser = browserRef.current;
         if (!browser)
             return;
-        const attempt = () => {
-            if (browserRef.current !== browser)
+        const intent = focusIntentRef.current;
+        let settled = false;
+        const attempt = (first) => {
+            if (settled || browserRef.current !== browser || focusIntentRef.current !== intent)
                 return;
             const target = browser.querySelector(selector);
-            if (!target || focusState(browser) === "elsewhere")
+            if (!target || focusState(browser) === "elsewhere") {
+                settled = true;
                 return;
-            const focused = nativeFocusedElement();
-            if (focused === target)
+            }
+            // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
+            if (!first && nativeFocusedElement() === target) {
+                settled = true;
                 return;
+            }
             takeNativeFocus(target);
         };
-        attempt();
+        attempt(true);
         for (const delay of [80, 250, 500])
-            setTimeout(attempt, delay);
+            setTimeout(() => attempt(false), delay);
     };
     SP_REACT.useEffect(() => {
         if (!tabRefocusRef.current)
