@@ -40,6 +40,38 @@ export const artworkBrowserCss = `
   align-items: center;
   gap: 8px;
   min-width: 0;
+  position: sticky;
+  top: var(--dm-artwork-tabs-top, 0px);
+  z-index: 4;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+/* The page title stays put with the tabs, as Steam's library header does. Sticky offsets start below the
+   scroller's top padding, so ::before paints that strip and ::after the gap above the tabs. */
+[data-dm-artwork-sticky-header] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+[data-dm-artwork-sticky-header]::before,
+[data-dm-artwork-sticky-header]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+[data-dm-artwork-sticky-header]::before {
+  bottom: 100%;
+  height: var(--dm-artwork-pad, 0px);
+}
+
+[data-dm-artwork-sticky-header]::after {
+  top: 100%;
+  height: var(--dm-artwork-head-gap, 0px);
 }
 
 .${artworkBrowserClass}__bumper {

@@ -39621,6 +39621,38 @@ const artworkBrowserCss = `
   align-items: center;
   gap: 8px;
   min-width: 0;
+  position: sticky;
+  top: var(--dm-artwork-tabs-top, 0px);
+  z-index: 4;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+/* The page title stays put with the tabs, as Steam's library header does. Sticky offsets start below the
+   scroller's top padding, so ::before paints that strip and ::after the gap above the tabs. */
+[data-dm-artwork-sticky-header] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+[data-dm-artwork-sticky-header]::before,
+[data-dm-artwork-sticky-header]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--dm-artwork-bg, transparent);
+}
+
+[data-dm-artwork-sticky-header]::before {
+  bottom: 100%;
+  height: var(--dm-artwork-pad, 0px);
+}
+
+[data-dm-artwork-sticky-header]::after {
+  top: 100%;
+  height: var(--dm-artwork-head-gap, 0px);
 }
 
 .${artworkBrowserClass}__bumper {
@@ -40522,6 +40554,50 @@ function countActiveSlotFilters(slot, filter) {
 const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
 const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
 const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
+const STICKY_VARS = ["--dm-artwork-pad", "--dm-artwork-tabs-top", "--dm-artwork-bg", "--dm-artwork-head-gap"];
+// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
+// scroll container. Returns a cleanup that restores the shared scroller and header.
+// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
+function pinArtworkHeader(browser) {
+    const view = browser.ownerDocument.defaultView;
+    const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
+    // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
+    const previous = browser.parentElement?.previousElementSibling;
+    const header = previous?.classList.contains("DialogHeader") ? previous : null;
+    let found = browser.parentElement;
+    while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
+        found = found.parentElement;
+    }
+    if (!view || !tabs || !found)
+        return () => undefined;
+    const scroller = found;
+    let bg = "";
+    for (let el = scroller; el && !bg; el = el.parentElement) {
+        const color = view.getComputedStyle(el).backgroundColor;
+        if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)")
+            bg = color;
+    }
+    const scrollerRect = scroller.getBoundingClientRect();
+    const padding = view.getComputedStyle(scroller).paddingTop;
+    const tabsTop = tabs.getBoundingClientRect().top - scrollerRect.top + scroller.scrollTop;
+    scroller.style.setProperty("--dm-artwork-pad", padding);
+    // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
+    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsTop - (parseFloat(padding) || 0)}px`);
+    scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
+    // Focus moves scroll items into view below the pinned strip rather than under it; the extra 16 px
+    // leaves room for the focused card's scale-up.
+    scroller.style.scrollPaddingTop = `${tabsTop + tabs.offsetHeight + 16}px`;
+    if (header) {
+        scroller.style.setProperty("--dm-artwork-head-gap", view.getComputedStyle(header).marginBottom);
+        header.setAttribute("data-dm-artwork-sticky-header", "");
+    }
+    return () => {
+        for (const name of STICKY_VARS)
+            scroller.style.removeProperty(name);
+        scroller.style.scrollPaddingTop = "";
+        header?.removeAttribute("data-dm-artwork-sticky-header");
+    };
+}
 function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamAppId, unsavedSteamAppId, entryBusy, onGoToSteamMatch, onSaveMatch, onOpenArtworkSettings, }) {
     const t = useT();
     const [snapshot, setSnapshot] = SP_REACT.useState(() => artworkController.getSnapshot());
@@ -40935,6 +41011,11 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         for (const delay of [80, 250, 500])
             setTimeout(() => attempt(false), delay);
     };
+    // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
+    SP_REACT.useEffect(() => {
+        const browser = browserRef.current;
+        return browser ? pinArtworkHeader(browser) : undefined;
+    }, []);
     SP_REACT.useEffect(() => {
         if (!tabRefocusRef.current)
             return;

@@ -144,6 +144,7 @@ import {
   ArtworkEditorPage,
   computeVisibleArtworkTabs,
   countActiveSlotFilters,
+  pinArtworkHeader,
   resolveInitialArtworkTab,
 } from "./ArtworkEditorPage";
 import { logoPreviewBoxStyle } from "./artwork/LogoPositionerModal";
@@ -931,5 +932,78 @@ describe("ArtworkEditorPage", () => {
     expect(
       logoPreviewBoxStyle({ pinnedPosition: "BottomCenter", nWidthPct: 60, nHeightPct: 25 }),
     ).toMatchObject({ bottom: 0, left: "50%", width: "60%", height: "25%" });
+  });
+});
+
+describe("pinArtworkHeader", () => {
+  type Fake = {
+    parentElement: Fake | null;
+    previousElementSibling?: Fake | null;
+    classList: { contains: (name: string) => boolean };
+    style: Record<string, string> & { setProperty: (k: string, v: string) => void; removeProperty: (k: string) => void };
+    attrs: Record<string, string>;
+    setAttribute: (k: string, v: string) => void;
+    removeAttribute: (k: string) => void;
+    getBoundingClientRect: () => { top: number };
+    scrollTop: number;
+    offsetHeight: number;
+    computed: Record<string, string>;
+    querySelector?: (selector: string) => Fake | null;
+    ownerDocument?: unknown;
+  };
+  const fake = (parent: Fake | null, computed: Record<string, string> = {}, top = 0, cls = ""): Fake => {
+    const style = {} as Fake["style"];
+    style.setProperty = (k, v) => { style[k] = v; };
+    style.removeProperty = (k) => { delete style[k]; };
+    const el: Fake = {
+      parentElement: parent,
+      classList: { contains: (name) => name === cls },
+      style,
+      attrs: {},
+      setAttribute: (k, v) => { el.attrs[k] = v; },
+      removeAttribute: (k) => { delete el.attrs[k]; },
+      getBoundingClientRect: () => ({ top }),
+      scrollTop: 0,
+      offsetHeight: 34,
+      computed: { overflowY: "visible", backgroundColor: "rgba(0, 0, 0, 0)", ...computed },
+    };
+    return el;
+  };
+  const view = { getComputedStyle: (el: Fake) => el.computed };
+  const build = (withScroller: boolean) => {
+    const panel = fake(null, { backgroundColor: "rgb(26, 28, 33)" });
+    const scroller = fake(panel, withScroller ? { overflowY: "auto", paddingTop: "64px" } : {}, 0);
+    scroller.scrollTop = 20;
+    const inner = fake(scroller);
+    const header = fake(inner, { marginBottom: "10px" }, 44, "DialogHeader");
+    const body = fake(inner);
+    body.previousElementSibling = header;
+    const browser = fake(body);
+    const tabs = fake(browser, {}, 82);
+    browser.querySelector = () => tabs;
+    browser.ownerDocument = { defaultView: view };
+    return { scroller, header, browser };
+  };
+
+  it("pins the header and tabs, then restores the shared scroller", () => {
+    const { scroller, header, browser } = build(true);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement);
+
+    expect(header.attrs["data-dm-artwork-sticky-header"]).toBe("");
+    expect(scroller.style["--dm-artwork-tabs-top"]).toBe("38px");
+    expect(scroller.style["--dm-artwork-pad"]).toBe("64px");
+    expect(scroller.style["--dm-artwork-bg"]).toBe("rgb(26, 28, 33)");
+    expect(scroller.style.scrollPaddingTop).toBe("152px");
+
+    cleanup();
+    expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
+    expect(Object.keys(scroller.style).filter((k) => k.startsWith("--"))).toEqual([]);
+    expect(scroller.style.scrollPaddingTop).toBe("");
+  });
+
+  it("does nothing without a scroll container", () => {
+    const { header, browser } = build(false);
+    pinArtworkHeader(browser as unknown as HTMLElement)();
+    expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
   });
 });

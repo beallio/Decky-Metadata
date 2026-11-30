@@ -99,6 +99,49 @@ const notesIcon = (
   </svg>
 );
 
+const STICKY_VARS = ["--dm-artwork-pad", "--dm-artwork-tabs-top", "--dm-artwork-bg", "--dm-artwork-head-gap"];
+
+// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
+// scroll container. Returns a cleanup that restores the shared scroller and header.
+// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
+export function pinArtworkHeader(browser: HTMLElement): () => void {
+  const view = browser.ownerDocument.defaultView;
+  const tabs = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tabs`);
+  // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
+  const previous = browser.parentElement?.previousElementSibling as HTMLElement | null | undefined;
+  const header = previous?.classList.contains("DialogHeader") ? previous : null;
+  let found = browser.parentElement;
+  while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
+    found = found.parentElement;
+  }
+  if (!view || !tabs || !found) return () => undefined;
+  const scroller = found;
+  let bg = "";
+  for (let el: HTMLElement | null = scroller; el && !bg; el = el.parentElement) {
+    const color = view.getComputedStyle(el).backgroundColor;
+    if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)") bg = color;
+  }
+  const scrollerRect = scroller.getBoundingClientRect();
+  const padding = view.getComputedStyle(scroller).paddingTop;
+  const tabsTop = tabs.getBoundingClientRect().top - scrollerRect.top + scroller.scrollTop;
+  scroller.style.setProperty("--dm-artwork-pad", padding);
+  // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
+  scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsTop - (parseFloat(padding) || 0)}px`);
+  scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
+  // Focus moves scroll items into view below the pinned strip rather than under it; the extra 16 px
+  // leaves room for the focused card's scale-up.
+  scroller.style.scrollPaddingTop = `${tabsTop + tabs.offsetHeight + 16}px`;
+  if (header) {
+    scroller.style.setProperty("--dm-artwork-head-gap", view.getComputedStyle(header).marginBottom);
+    header.setAttribute("data-dm-artwork-sticky-header", "");
+  }
+  return () => {
+    for (const name of STICKY_VARS) scroller.style.removeProperty(name);
+    scroller.style.scrollPaddingTop = "";
+    header?.removeAttribute("data-dm-artwork-sticky-header");
+  };
+}
+
 export function ArtworkEditorPage({
   appId,
   gameName,
@@ -594,6 +637,12 @@ export function ArtworkEditorPage({
     attempt(true);
     for (const delay of [80, 250, 500]) setTimeout(() => attempt(false), delay);
   };
+
+  // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
+  useEffect(() => {
+    const browser = browserRef.current;
+    return browser ? pinArtworkHeader(browser) : undefined;
+  }, []);
 
   useEffect(() => {
     if (!tabRefocusRef.current) return;
