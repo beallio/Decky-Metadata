@@ -587,12 +587,14 @@ describe("ArtworkEditorPage", () => {
     it("puts Steam focus back into the new tab when L1/R1 replaces the content that held it", () => {
       nav.takeNativeFocus.mockClear();
       const marker = { id: "new-tab-entry" };
+      const newTab = { id: "wide-tab" };
       const card = { id: "old-card" };
       const outside = { id: "sidebar" };
       const browser = {
         ownerDocument: { activeElement: null, body: {} },
         contains: (el: unknown) => el === card,
-        querySelector: (s: string) => (s === "[data-artwork-initial-focus]" ? marker : null),
+        querySelector: (s: string) =>
+          s === "[data-artwork-initial-focus]" ? marker : s === '[data-artwork-tab="wide"]' ? newTab : null,
       };
       const root = renderPage(props);
       hookState.refs[1].current = browser;
@@ -600,6 +602,9 @@ describe("ArtworkEditorPage", () => {
 
       nav.nativeFocusedElement.mockReturnValue(card);
       root.props.onButtonDown({ detail: { button: 6 } }); // R1 while a card has focus
+      // Focus moves to the new tab before the focused card is removed, so Steam never loses focus.
+      expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(newTab);
+      nav.takeNativeFocus.mockClear();
       tabRefocus();
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(marker);
 

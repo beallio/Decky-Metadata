@@ -282,6 +282,8 @@ export function ArtworkEditorPage({
     const browser = browserRef.current;
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
     tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
+    // Removing the focused card leaves Steam with no focus at all; park focus on the new tab first.
+    if (tabRefocusRef.current) takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
     requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
@@ -305,13 +307,18 @@ export function ArtworkEditorPage({
   );
 
   const selectTab = (tab: ArtworkTabId) => {
-    if (tab !== activeTab) noteManualTabChange(tab);
+    if (tab !== activeTabRef.current) {
+      activeTabRef.current = tab;
+      noteManualTabChange(tab);
+    }
     setActiveTab(tab);
   };
 
   // D-pad focus changes the slot immediately without moving focus away from its tab.
+  // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
   const focusTab = (tab: ArtworkTabId) => {
-    if (tab === activeTab) return;
+    if (tab === activeTabRef.current) return;
+    activeTabRef.current = tab;
     cardFocusPendingRef.current = false;
     tabRefocusRef.current = false;
     requestSeqRef.current += 1;
