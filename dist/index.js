@@ -39297,15 +39297,15 @@ const artworkBrowserCss = `
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 28px;
+  width: 32px;
   height: 34px;
   cursor: pointer;
 }
 
 .${artworkBrowserClass}__bumper img {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
