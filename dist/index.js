@@ -39144,52 +39144,63 @@ function SiSteamdeck (props) {
 }
 
 const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
-let nativeGlyph;
-let nativeGlyphMissedAt;
-const NATIVE_GLYPH_RETRY_INTERVAL = 2000;
-const isGlyph = (value) => typeof value === "function" && Function.prototype.toString.call(value).includes("Couldn't generate controller glyph");
-const findNativeGlyph = (force = false) => {
-    if (nativeGlyph)
-        return nativeGlyph;
-    // The retry timer is already spaced; renders are throttled so a miss costs one lookup per interval.
-    if (!force && nativeGlyphMissedAt !== undefined && Date.now() - nativeGlyphMissedAt < NATIVE_GLYPH_RETRY_INTERVAL)
-        return undefined;
+let mapper;
+let glyphLookup;
+let helpersMissedAt;
+const GLYPH_RETRY_INTERVAL = 2000;
+const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
+const isMapper = (value) => {
+    const source = sourceOf(value);
+    return source.includes("eControllerModeInput") && source.includes("RearRightLower");
+};
+const isGlyphLookup = (value) => {
+    const source = sourceOf(value);
+    return source.includes("bKnockout") && source.includes("eControllerStyle");
+};
+const findGlyphHelpers = (force = false) => {
+    if (mapper && glyphLookup)
+        return true;
+    if (!force && helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL)
+        return false;
+    let foundMapper;
+    let foundLookup;
     try {
         const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
         if (module && typeof module === "object") {
-            const found = Object.values(module).find(isGlyph);
-            if (found)
-                return (nativeGlyph = found);
+            const exports = Object.values(module);
+            foundMapper = exports.find(isMapper);
+            foundLookup = exports.find(isGlyphLookup);
         }
     }
     catch {
         // Continue to the ESM variable finder if webpack lookup is unavailable.
     }
-    try {
-        nativeGlyph = findSteamVar(isGlyph);
+    if (!foundMapper) {
+        try {
+            foundMapper = findSteamVar(isMapper);
+        }
+        catch {
+            foundMapper = undefined;
+        }
     }
-    catch {
-        nativeGlyph = undefined;
+    if (!foundLookup) {
+        try {
+            foundLookup = findSteamVar(isGlyphLookup);
+        }
+        catch {
+            foundLookup = undefined;
+        }
     }
-    if (!nativeGlyph)
-        nativeGlyphMissedAt = Date.now();
-    return nativeGlyph;
+    if (foundMapper && foundLookup) {
+        mapper = foundMapper;
+        glyphLookup = foundLookup;
+        helpersMissedAt = undefined;
+        return true;
+    }
+    helpersMissedAt = Date.now();
+    return false;
 };
-const ControllerGlyphFallback = ({ button, className }) => (SP_JSX.jsx("img", { src: button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg", className: className, alt: "", "aria-hidden": true }));
-class GlyphErrorBoundary extends SP_REACT.Component {
-    constructor() {
-        super(...arguments);
-        Object.defineProperty(this, "state", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: { failed: false }
-        });
-    }
-    static getDerivedStateFromError() { return { failed: true }; }
-    render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
-function SteamActionGlyph(props) {
+function SteamActionGlyph({ button, className }) {
     const [, rerender] = SP_REACT.useState(0);
     SP_REACT.useEffect(() => {
         let info;
@@ -39204,23 +39215,34 @@ function SteamActionGlyph(props) {
         }
     }, []);
     SP_REACT.useEffect(() => {
-        if (findNativeGlyph())
+        if (findGlyphHelpers())
             return undefined;
         let attempts = 0;
         const timer = setInterval(() => {
             attempts += 1;
-            if (findNativeGlyph(true))
+            if (findGlyphHelpers(true))
                 rerender((revision) => revision + 1);
-            if (nativeGlyph || attempts >= 10)
+            if ((mapper && glyphLookup) || attempts >= 10)
                 clearInterval(timer);
-        }, NATIVE_GLYPH_RETRY_INTERVAL);
+        }, GLYPH_RETRY_INTERVAL);
         return () => clearInterval(timer);
     }, []);
-    const Native = findNativeGlyph();
-    const fallback = SP_JSX.jsx(ControllerGlyphFallback, { button: props.button, className: props.className });
-    if (!Native)
-        return fallback;
-    return (SP_JSX.jsx(GlyphErrorBoundary, { fallback: fallback, children: SP_JSX.jsx(Native, { actionButton: props.button, className: props.className }) }));
+    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    let strPath;
+    try {
+        if (findGlyphHelpers()) {
+            const host = steamUiWindow();
+            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
+            if (info) {
+                const m = mapper(button);
+                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
+            }
+        }
+    }
+    catch {
+        strPath = undefined;
+    }
+    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
 }
 
 const artworkBrowserClass = "decky-metadata-artwork-browser";
@@ -40218,7 +40240,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 author: asset.author.name || t("editor.artwork.unknownAuthor"),
             })
             : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
-        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "positive", onSelected: () => {
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
                         if (asset)
                             void applySgdb(slot, asset);
                         else

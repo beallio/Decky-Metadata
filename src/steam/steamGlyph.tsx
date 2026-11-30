@@ -1,66 +1,78 @@
-import React, { Component, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { findSteamModuleBySource, findSteamVar } from "./steamUiModules";
 import { steamUiWindow } from "./steamUiHost";
 
 export const SteamActionButton = { LeftBumper: 12, RightBumper: 13 } as const;
 export type SteamActionButtonValue = (typeof SteamActionButton)[keyof typeof SteamActionButton];
 
-type NativeGlyph = React.ComponentType<{ actionButton: SteamActionButtonValue; className?: string }>;
-type GlyphInfo = { Subscribe?: (callback: () => void) => { Unsubscribe?: () => void } };
+type Mapper = (button: SteamActionButtonValue) => { eControllerSource: number; eControllerModeInput: number };
+type GlyphLookup = (
+  source: number,
+  input: number,
+  controllerType: number,
+  controllerStyle: number,
+  knockout: boolean,
+) => { strPath: string; bPillShapedIcon: boolean } | undefined;
+type GlyphInfo = {
+  nControllerType?: number;
+  nControllerStyle?: number;
+  GetValue?: () => { nControllerType: number; nControllerStyle: number };
+  Subscribe?: (callback: () => void) => { Unsubscribe?: () => void };
+};
 
-let nativeGlyph: NativeGlyph | undefined;
-let nativeGlyphMissedAt: number | undefined;
+let mapper: Mapper | undefined;
+let glyphLookup: GlyphLookup | undefined;
+let helpersMissedAt: number | undefined;
+const GLYPH_RETRY_INTERVAL = 2000;
 
-const NATIVE_GLYPH_RETRY_INTERVAL = 2000;
+const sourceOf = (value: unknown): string => typeof value === "function" ? Function.prototype.toString.call(value) : "";
+const isMapper = (value: unknown): value is Mapper => {
+  const source = sourceOf(value);
+  return source.includes("eControllerModeInput") && source.includes("RearRightLower");
+};
+const isGlyphLookup = (value: unknown): value is GlyphLookup => {
+  const source = sourceOf(value);
+  return source.includes("bKnockout") && source.includes("eControllerStyle");
+};
 
-const isGlyph = (value: unknown): value is NativeGlyph =>
-  typeof value === "function" && Function.prototype.toString.call(value).includes("Couldn't generate controller glyph");
-
-const findNativeGlyph = (force = false): NativeGlyph | undefined => {
-  if (nativeGlyph) return nativeGlyph;
-  // The retry timer is already spaced; renders are throttled so a miss costs one lookup per interval.
-  if (!force && nativeGlyphMissedAt !== undefined && Date.now() - nativeGlyphMissedAt < NATIVE_GLYPH_RETRY_INTERVAL) return undefined;
+const findGlyphHelpers = (force = false): boolean => {
+  if (mapper && glyphLookup) return true;
+  if (!force && helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL) return false;
+  let foundMapper: Mapper | undefined;
+  let foundLookup: GlyphLookup | undefined;
   try {
     const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
     if (module && typeof module === "object") {
-      const found = Object.values(module).find(isGlyph);
-      if (found) return (nativeGlyph = found);
+      const exports = Object.values(module);
+      foundMapper = exports.find(isMapper);
+      foundLookup = exports.find(isGlyphLookup);
     }
   } catch {
     // Continue to the ESM variable finder if webpack lookup is unavailable.
   }
-  try {
-    nativeGlyph = findSteamVar(isGlyph) as NativeGlyph | undefined;
-  } catch {
-    nativeGlyph = undefined;
+  if (!foundMapper) {
+    try { foundMapper = findSteamVar(isMapper) as Mapper | undefined; } catch { foundMapper = undefined; }
   }
-  if (!nativeGlyph) nativeGlyphMissedAt = Date.now();
-  return nativeGlyph;
+  if (!foundLookup) {
+    try { foundLookup = findSteamVar(isGlyphLookup) as GlyphLookup | undefined; } catch { foundLookup = undefined; }
+  }
+  if (foundMapper && foundLookup) {
+    mapper = foundMapper;
+    glyphLookup = foundLookup;
+    helpersMissedAt = undefined;
+    return true;
+  }
+  helpersMissedAt = Date.now();
+  return false;
 };
 
-export const resetSteamGlyphCacheForTests = () => { nativeGlyph = undefined; nativeGlyphMissedAt = undefined; };
+export const resetSteamGlyphCacheForTests = () => {
+  mapper = undefined;
+  glyphLookup = undefined;
+  helpersMissedAt = undefined;
+};
 
-const ControllerGlyphFallback = ({ button, className }: { button: SteamActionButtonValue; className?: string }) => (
-  <img
-    src={button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg"}
-    className={className}
-    alt=""
-    aria-hidden
-  />
-);
-
-class GlyphErrorBoundary extends Component<{
-  fallback: React.ReactNode;
-  children: React.ReactNode;
-}, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError(): { failed: boolean } { return { failed: true }; }
-
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
-
-export function SteamActionGlyph(props: { button: SteamActionButtonValue; className?: string }): JSX.Element {
+export function SteamActionGlyph({ button, className }: { button: SteamActionButtonValue; className?: string }): JSX.Element {
   const [, rerender] = useState(0);
   useEffect(() => {
     let info: GlyphInfo | undefined;
@@ -76,22 +88,31 @@ export function SteamActionGlyph(props: { button: SteamActionButtonValue; classN
     }
   }, []);
   useEffect(() => {
-    if (findNativeGlyph()) return undefined;
+    if (findGlyphHelpers()) return undefined;
     let attempts = 0;
     const timer = setInterval(() => {
       attempts += 1;
-      if (findNativeGlyph(true)) rerender((revision) => revision + 1);
-      if (nativeGlyph || attempts >= 10) clearInterval(timer);
-    }, NATIVE_GLYPH_RETRY_INTERVAL);
+      if (findGlyphHelpers(true)) rerender((revision) => revision + 1);
+      if ((mapper && glyphLookup) || attempts >= 10) clearInterval(timer);
+    }, GLYPH_RETRY_INTERVAL);
     return () => clearInterval(timer);
   }, []);
 
-  const Native = findNativeGlyph();
-  const fallback = <ControllerGlyphFallback button={props.button} className={props.className} />;
-  if (!Native) return fallback;
-  return (
-    <GlyphErrorBoundary fallback={fallback}>
-      <Native actionButton={props.button} className={props.className} />
-    </GlyphErrorBoundary>
-  );
+  const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+  let strPath: string | undefined;
+  try {
+    if (findGlyphHelpers()) {
+      const host = steamUiWindow() as typeof globalThis & { FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo } };
+      const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? (globalThis as typeof globalThis & {
+        FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo };
+      }).FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
+      if (info) {
+        const m = mapper!(button);
+        strPath = glyphLookup!(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
+      }
+    }
+  } catch {
+    strPath = undefined;
+  }
+  return <img src={strPath || fallback} className={className} alt="" aria-hidden />;
 }

@@ -9,11 +9,7 @@ const finder = vi.hoisted(() => ({
 }));
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
-  return {
-    ...actual,
-    useEffect: finder.effect,
-    useState: () => [0, finder.setState],
-  };
+  return { ...actual, useEffect: finder.effect, useState: () => [0, finder.setState] };
 });
 vi.mock("./steamUiModules", () => ({
   findSteamModuleBySource: finder.module,
@@ -24,30 +20,21 @@ vi.mock("./steamUiHost", () => ({ steamUiWindow: () => globalThis }));
 import { findSteamModuleBySource, findSteamVar } from "./steamUiModules";
 import { resetSteamGlyphCacheForTests, SteamActionButton, SteamActionGlyph } from "./steamGlyph";
 
-type ElementNode = { type?: any; props?: Record<string, any> };
-const fallbackImage = (node: unknown): ElementNode | undefined => {
-  if (node == null || typeof node !== "object") return undefined;
-  const element = node as ElementNode;
-  if (typeof element.type === "function") {
-    try {
-      return fallbackImage(element.type(element.props));
-    } catch {
-      return undefined;
-    }
-  }
-  if (element.type === "img") return element;
-  const children = element.props?.children;
-  return Array.isArray(children)
-    ? children.map(fallbackImage).find(Boolean)
-    : fallbackImage(children);
-};
-
-const makeNative = (render: (props: { actionButton: number; className?: string }) => React.ReactNode) => {
-  const Native = (props: { actionButton: number; className?: string }) => {
-    const marker = "Couldn't generate controller glyph";
-    return render({ ...props, className: props.className ?? marker });
+type ElementNode = { type?: unknown; props?: Record<string, unknown> };
+const mapper = (button: number) => ({ eControllerSource: button + 100, eControllerModeInput: button + 200, RearRightLower: 1 });
+const lookup = (source: number, input: number, controllerType: number, eControllerStyle: number, bKnockout: boolean) => ({
+  strPath: `/glyph/${source}-${input}-${controllerType}-${eControllerStyle}-${bKnockout}.svg`,
+  bPillShapedIcon: false,
+});
+const helpers = { mapper, lookup };
+const setControllerInfo = (
+  GetValue: () => { nControllerType: number; nControllerStyle: number },
+  Subscribe: (callback: () => void) => { Unsubscribe: () => void } = vi.fn(() => ({ Unsubscribe: vi.fn() })),
+) => {
+  (globalThis as Record<string, any>).FocusNavController = {
+    NavigationSourceGlyphInfo: { GetValue, Subscribe },
   };
-  return Native;
+  return Subscribe;
 };
 
 afterEach(() => {
@@ -59,79 +46,80 @@ afterEach(() => {
 
 describe("SteamActionGlyph", () => {
   it.each([
-    [SteamActionButton.LeftBumper],
-    [SteamActionButton.RightBumper],
-  ] as const)("renders native action button %i", (button) => {
-    const Native = makeNative((props) => React.createElement("span", props));
-    vi.mocked(findSteamModuleBySource).mockReturnValue({ Glyph: Native });
-    const element = SteamActionGlyph({ button, className: "test-glyph" }) as unknown as ElementNode;
-    const native = element.props?.children as ElementNode;
-    expect(native.type).toBe(Native);
-    expect(native.props).toMatchObject({ actionButton: button, className: "test-glyph" });
-    expect(element.type).not.toBe(Native);
-    expect(element.props).toHaveProperty("fallback");
+    [SteamActionButton.LeftBumper, 112, 212],
+    [SteamActionButton.RightBumper, 113, 213],
+  ] as const)("uses the looked-up glyph for button %i with current controller info", (button, source, input) => {
+    const controller = { nControllerType: 31, nControllerStyle: 2 };
+    setControllerInfo(() => controller);
+    vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);
+    const image = SteamActionGlyph({ button, className: "test-glyph" }) as unknown as ElementNode;
+    expect(image.type).toBe("img");
+    expect(image.props).toMatchObject({
+      src: `/glyph/${source}-${input}-31-2-false.svg`,
+      className: "test-glyph",
+      alt: "",
+      "aria-hidden": true,
+    });
   });
 
   it.each([
     [SteamActionButton.LeftBumper, "/steaminputglyphs/sd_l1.svg"],
     [SteamActionButton.RightBumper, "/steaminputglyphs/sd_r1.svg"],
-  ] as const)("uses fallback for button %i when unavailable", (button, src) => {
+  ] as const)("uses fallback for button %i when helpers are unavailable", (button, src) => {
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
     vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
     vi.mocked(findSteamVar).mockReturnValue(undefined);
-    const node = SteamActionGlyph({ button, className: "test-glyph" });
-    expect(fallbackImage(node)).toMatchObject({ type: "img", props: { src, className: "test-glyph", alt: "", "aria-hidden": true } });
+    expect(SteamActionGlyph({ button }).props).toMatchObject({ src });
   });
 
-  it("renders the fallback from its error boundary when native rendering throws", () => {
-    const Native = makeNative(() => { throw new Error("render failed"); });
-    vi.mocked(findSteamModuleBySource).mockReturnValue({ Glyph: Native });
-    const boundary = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
-    const native = boundary.props?.children as ElementNode;
-    expect(native.type).toBe(Native);
-    expect(() => native.type(native.props)).toThrow("render failed");
-    const errorState = boundary.type.getDerivedStateFromError(new Error("render failed"));
-    const instance = new boundary.type(boundary.props);
-    instance.state = errorState;
-    expect(fallbackImage(instance.render())).toMatchObject({
-      props: { src: "/steaminputglyphs/sd_l1.svg", alt: "", "aria-hidden": true },
+  it("uses fallback when lookup has no glyph", () => {
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    vi.mocked(findSteamModuleBySource).mockReturnValue({
+      mapper,
+      lookup: (source: number, input: number, controllerType: number, controllerStyle: number, bKnockout: boolean) => {
+        void source; void input; void controllerType; void controllerStyle; void bKnockout;
+        return undefined;
+      },
+    });
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
+      src: "/steaminputglyphs/sd_l1.svg",
     });
   });
 
-  it("refreshes on controller changes and unsubscribes on unmount", () => {
+  it("re-renders on controller changes and unsubscribes on unmount", () => {
+    const controller = { nControllerType: 31, nControllerStyle: 2 };
+    const GetValue = vi.fn(() => controller);
     const Unsubscribe = vi.fn();
     const Subscribe = vi.fn((_callback: () => void) => ({ Unsubscribe }));
-    (globalThis as Record<string, unknown>).FocusNavController = {
-      NavigationSourceGlyphInfo: { Subscribe },
-    };
-    vi.mocked(findSteamModuleBySource).mockReturnValue({ Glyph: makeNative(() => null) });
+    setControllerInfo(GetValue, Subscribe);
+    vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);
     const first = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
-    const effect = finder.effect.mock.calls[0][0] as () => (() => void) | undefined;
+    const effect = finder.effect.mock.calls[0]![0] as () => (() => void) | undefined;
     const cleanup = effect() as () => void;
-    const notify = Subscribe.mock.calls[0]![0];
-    const firstNative = first.props?.children as ElementNode;
-    notify();
+    controller.nControllerType = 32;
+    Subscribe.mock.calls[0]![0]();
     expect(finder.setState).toHaveBeenCalledWith(expect.any(Function));
     const second = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
-    expect(second.type).toBe(first.type);
-    expect(second.props?.children).not.toBe(firstNative);
+    expect(first.props?.src).not.toBe(second.props?.src);
     cleanup();
     expect(Unsubscribe).toHaveBeenCalledOnce();
   });
-  it("finds a late-loaded native glyph after the retry interval", () => {
+
+  it("finds helpers loaded during the bounded retry effect", () => {
     vi.useFakeTimers();
-    const Native = makeNative(() => React.createElement("span"));
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
     vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
     vi.mocked(findSteamVar).mockReturnValue(undefined);
     const first = SteamActionGlyph({ button: SteamActionButton.LeftBumper });
-    expect(fallbackImage(first)).toBeDefined();
-    const retryEffect = finder.effect.mock.calls[1][0] as () => (() => void) | undefined;
+    expect(first.props).toMatchObject({ src: "/steaminputglyphs/sd_l1.svg" });
+    const retryEffect = finder.effect.mock.calls[1]![0] as () => (() => void) | undefined;
     const cleanup = retryEffect() as () => void;
-    vi.mocked(findSteamModuleBySource).mockReturnValue({ Glyph: Native });
+    vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);
     vi.advanceTimersByTime(2000);
     expect(finder.setState).toHaveBeenCalledWith(expect.any(Function));
-    const second = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
-    expect((second.props?.children as ElementNode).type).toBe(Native);
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
+      src: "/glyph/112-212-31-2-false.svg",
+    });
     cleanup();
-    vi.useRealTimers();
   });
 });

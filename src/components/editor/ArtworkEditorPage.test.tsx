@@ -382,7 +382,7 @@ describe("ArtworkEditorPage", () => {
       "editor.artwork.menuFilter",
       "editor.artwork.menuChangeGame",
     ]);
-    expect(menuItems[0].props?.tone).toBe("positive");
+    expect(menuItems[0].props?.tone).toBe("emphasis");
   });
 
   it("fetches the next artwork page when a tile in the last grid row receives focus", () => {

@@ -414,7 +414,7 @@ export function ArtworkEditorPage({
     showContextMenu(
       <Menu label={title}>
         <MenuItem
-          tone="positive"
+          tone="emphasis"
           onSelected={() => {
             if (asset) void applySgdb(slot, asset);
             else void applyOfficial(slot);
