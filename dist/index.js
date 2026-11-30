@@ -39157,10 +39157,11 @@ const isGlyphLookup = (value) => {
     const source = sourceOf(value);
     return source.includes("bKnockout") && source.includes("eControllerStyle");
 };
-const findGlyphHelpers = (force = false) => {
+const findGlyphHelpers = () => {
     if (mapper && glyphLookup)
         return true;
-    if (!force && helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL)
+    // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
+    if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
         return false;
     let foundMapper;
     let foundLookup;
@@ -39208,7 +39209,12 @@ function SteamActionGlyph({ button, className }) {
             const host = steamUiWindow();
             info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
             const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
-            return () => subscription?.Unsubscribe?.();
+            return () => {
+                try {
+                    subscription?.Unsubscribe?.();
+                }
+                catch { /* Steam windows may close before the glyph unmounts. */ }
+            };
         }
         catch {
             return undefined;
@@ -39220,7 +39226,7 @@ function SteamActionGlyph({ button, className }) {
         let attempts = 0;
         const timer = setInterval(() => {
             attempts += 1;
-            if (findGlyphHelpers(true))
+            if (findGlyphHelpers())
                 rerender((revision) => revision + 1);
             if ((mapper && glyphLookup) || attempts >= 10)
                 clearInterval(timer);
@@ -39488,9 +39494,9 @@ const artworkBrowserCss = `
 
 .${artworkBrowserClass}__overlay-size {
   flex: 0 0 auto;
+  margin-left: auto;
   white-space: nowrap;
 }
-
 .${artworkBrowserClass}__loading-more {
   align-self: center;
   color: #8b929a;
@@ -39508,34 +39514,6 @@ const artworkBrowserCss = `
   gap: 10px;
 }
 
-.${artworkBrowserClass}__chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${artworkBrowserClass}__chip {
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
-  color: ${colors.textSecondary};
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__chip.is-selected {
-  background: rgba(26, 159, 255, 0.28);
-  color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.8);
-}
-
-.${artworkBrowserClass}__chip.gpfocus,
-.${artworkBrowserClass}__chip:focus {
-  border-color: #ffffff;
-  outline: none;
-}
 
 .${artworkBrowserClass}__manage-grid {
   display: flex;
@@ -39618,6 +39596,7 @@ function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOff
     }));
     const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
     const [saving, setSaving] = SP_REACT.useState(false);
+    const lastRowActivation = SP_REACT.useRef({});
     const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
     const styleOptions = SGDB_STYLE_OPTIONS[slot];
     const mimeOptions = SGDB_MIME_OPTIONS[slot];
@@ -39671,8 +39650,17 @@ function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOff
         alignItems: "center",
         width: "100%",
     };
-    const row = (label, description, checked, activate) => (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activate, onActivate: activate, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: checked ? "✓" : "" }) }, label));
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row(t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false)), row(t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true))] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+    const row = (value, label, description, checked, activate, radio = false) => {
+        const activateOnce = () => {
+            const now = Date.now();
+            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
+                return;
+            lastRowActivation.current[label] = now;
+            activate();
+        };
+        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
 }
 
 function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
@@ -39681,6 +39669,7 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
     const [searching, setSearching] = SP_REACT.useState(false);
     const [searchResults, setSearchResults] = SP_REACT.useState(null);
     const [searchError, setSearchError] = SP_REACT.useState("");
+    const savingRef = SP_REACT.useRef(false);
     const [saving, setSaving] = SP_REACT.useState(false);
     const runSearch = async () => {
         const trimmed = searchQuery.trim();
@@ -39699,6 +39688,9 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
         }
     };
     const selectGame = async (game) => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
         setSaving(true);
         try {
             await setSgdbGameOverride(appId, game.id, game.name);
@@ -39710,10 +39702,14 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
+            savingRef.current = false;
             setSaving(false);
         }
     };
     const resetGameOverride = async () => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
         setSaving(true);
         try {
             await clearSgdbGameOverride(appId);
@@ -39724,6 +39720,7 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
+            savingRef.current = false;
             setSaving(false);
         }
     };
@@ -39732,7 +39729,7 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
                                     game: currentGame.name,
                                     source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
                                 })
-                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
 // Steam supports only these five anchors; the picker places each where it pins the logo (row, column).
@@ -39983,7 +39980,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const [artworkState, setArtworkState] = SP_REACT.useState(null);
     const [sgdbGame, setSgdbGame] = SP_REACT.useState(null);
     const [sgdbIsOverride, setSgdbIsOverride] = SP_REACT.useState(false);
-    const [resolvingGame, setResolvingGame] = SP_REACT.useState(false);
+    const [resolvingGame, setResolvingGame] = SP_REACT.useState(true);
     const [missingKey, setMissingKey] = SP_REACT.useState(false);
     const [assets, setAssets] = SP_REACT.useState([]);
     const [page, setPage] = SP_REACT.useState(0);
@@ -39995,6 +39992,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const [gameReloadTick, setGameReloadTick] = SP_REACT.useState(0);
     const [appendingAssets, setAppendingAssets] = SP_REACT.useState(false);
     const [officialImageSize, setOfficialImageSize] = SP_REACT.useState(null);
+    const [appendError, setAppendError] = SP_REACT.useState(false);
     const requestSeqRef = SP_REACT.useRef(0);
     const browserRef = SP_REACT.useRef(null);
     // Entry focus waits on the active tab until the first card or notice action is available.
@@ -40002,6 +40000,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const stateSeqRef = SP_REACT.useRef(0);
     // Set when a manual tab switch replaces the content that held focus.
     const tabRefocusRef = SP_REACT.useRef(false);
+    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+    const activeTabRef = SP_REACT.useRef(activeTab);
+    activeTabRef.current = activeTab;
     SP_REACT.useEffect(() => {
         const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
         void artworkController.ensureSettingsLoaded();
@@ -40022,8 +40023,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         setAssets([]);
         setPage(0);
         setHasMore(false);
-        setAssetError("");
-        setMissingKey(false);
+        setResolvingGame(true);
+        setAppendError(false);
         setOfficialOnly(false);
         setArtworkState(null);
     }, [appId]);
@@ -40087,7 +40088,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const seq = ++requestSeqRef.current;
         setLoadingAssets(true);
         setAppendingAssets(append);
-        setAssetError("");
+        if (!append)
+            setAppendError(false);
         // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
         if (!append)
             setAssets([]);
@@ -40107,6 +40109,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 setMissingKey(true);
             }
             else {
+                if (append)
+                    setAppendError(true);
                 setAssetError(translateBackendError(error));
             }
             if (!append) {
@@ -40127,7 +40131,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             requestSeqRef.current += 1;
             setLoadingAssets(false);
             setAppendingAssets(false);
-            setAssetError("");
+            if (sgdbGame)
+                setAssetError("");
             setAssets([]);
             setHasMore(false);
             return;
@@ -40135,7 +40140,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         void fetchAssetsPage(0, false);
     }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
     // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
-    const noteManualTabChange = () => {
+    const noteManualTabChange = (tab) => {
         cardFocusPendingRef.current = false;
         const browser = browserRef.current;
         const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
@@ -40143,22 +40148,22 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         requestSeqRef.current += 1;
         setAssets([]);
         setHasMore(false);
-        setLoadingAssets(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
         setAppendingAssets(false);
+        setAppendError(false);
     };
     const cycleTab = SP_REACT.useCallback((delta) => {
         if (visibleTabs.length <= 1)
             return;
-        noteManualTabChange();
-        setActiveTab((current) => {
-            const idx = visibleTabs.indexOf(current);
-            const nextIdx = (idx + delta + visibleTabs.length) % visibleTabs.length;
-            return visibleTabs[nextIdx];
-        });
+        const index = visibleTabs.indexOf(activeTabRef.current);
+        const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+        activeTabRef.current = next;
+        noteManualTabChange(next);
+        setActiveTab(next);
     }, [visibleTabs]);
     const selectTab = (tab) => {
         if (tab !== activeTab)
-            noteManualTabChange();
+            noteManualTabChange(tab);
         setActiveTab(tab);
     };
     // D-pad focus changes the slot immediately without moving focus away from its tab.
@@ -40170,8 +40175,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         requestSeqRef.current += 1;
         setAssets([]);
         setHasMore(false);
-        setLoadingAssets(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
         setAppendingAssets(false);
+        setAppendError(false);
         setActiveTab(tab);
     };
     const busy = entryBusy || snapshot.busy || actionBusy;
@@ -40258,7 +40264,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         }
     };
     const maybeFetchNextPage = (evt) => {
-        if (!hasMore || loadingAssets)
+        if (!hasMore || loadingAssets || appendError)
             return;
         const card = evt.currentTarget;
         if (!card)
@@ -40266,12 +40272,12 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const grid = card.closest(`.${artworkBrowserClass}__grid`);
         if (!grid)
             return;
+        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
         const columns = grid.ownerDocument.defaultView
             ?.getComputedStyle(grid)
             .gridTemplateColumns.trim()
             .split(/\s+/)
             .filter(Boolean).length ?? 0;
-        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
         const index = cards.indexOf(card);
         if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
             void fetchAssetsPage(page + 1, true);
@@ -40327,7 +40333,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
         const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTab}"]`);
         const focusIsOnActiveTab = focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused));
-        const focusIsNowhere = !focused || focused === browser.ownerDocument.body;
+        const focusIsNowhere = !focused || focused === browser.ownerDocument.body || focused.isConnected === false;
         if (hasArtworkCards) {
             cardFocusPendingRef.current = false;
             if (!focusIsOnActiveTab && !focusIsNowhere)
@@ -40341,7 +40347,12 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             }
         }
     }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
-    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { children: officialOnly
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            minWidth: 0,
+                        }, children: officialOnly
                             ? t("editor.artwork.sourceOfficial")
                             : resolvingGame
                                 ? t("editor.artwork.resolvingGame")

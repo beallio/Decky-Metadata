@@ -7,7 +7,7 @@ import {
   ModalRoot,
   ToggleField,
 } from "@decky/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   defaultSlotFilter,
   SGDB_DIMENSION_OPTIONS,
@@ -16,7 +16,7 @@ import {
 } from "../../../artwork/controller";
 import { useT } from "../../../i18n";
 import type { ArtworkSlot, SgdbSlotFilter } from "../../../types";
-import { mimeLabel } from "./artworkStyles";
+import { artworkBrowserClass, mimeLabel } from "./artworkStyles";
 
 export type ArtworkFilterModalProps = {
   slot: ArtworkSlot;
@@ -50,6 +50,7 @@ export function ArtworkFilterModal({
   }));
   const [draftOfficialOnly, setDraftOfficialOnly] = useState(initialOfficialOnly);
   const [saving, setSaving] = useState(false);
+  const lastRowActivation = useRef<Record<string, number>>({});
   const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
   const styleOptions = SGDB_STYLE_OPTIONS[slot];
   const mimeOptions = SGDB_MIME_OPTIONS[slot];
@@ -108,19 +109,27 @@ export function ArtworkFilterModal({
     alignItems: "center",
     width: "100%",
   };
-  const row = (label: string, description: string | undefined, checked: boolean, activate: () => void) => (
-    <Field
-      key={label}
-      label={label}
-      description={description}
-      focusable={true}
-      highlightOnFocus={true}
-      onClick={activate}
-      onActivate={activate}
-    >
-      <div style={rowStyle} aria-hidden="true">{checked ? "✓" : ""}</div>
-    </Field>
-  );
+  const row = (value: string, label: string, description: string | undefined, checked: boolean, activate: () => void, radio = false) => {
+    const activateOnce = () => {
+      const now = Date.now();
+      if (now - (lastRowActivation.current[label] ?? -Infinity) < 100) return;
+      lastRowActivation.current[label] = now;
+      activate();
+    };
+    return (
+      <Field
+        key={value}
+        label={label}
+        description={description}
+        focusable={true}
+        highlightOnFocus={true}
+        onClick={activateOnce}
+        onActivate={activateOnce}
+      >
+        <div style={rowStyle} aria-hidden="true">{radio ? (checked ? "●" : "○") : checked ? "✓" : ""}</div>
+      </Field>
+    );
+  };
 
   return (
     <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
@@ -134,19 +143,14 @@ export function ArtworkFilterModal({
         {officialAvailable ? (
           <DialogControlsSection>
             <DialogControlsSectionHeader>{t("editor.artwork.sourceHeading")}</DialogControlsSectionHeader>
-            {row(
-              t("editor.artwork.sourceAll"),
-              t("editor.artwork.sourceAllDescription"),
-              !draftOfficialOnly,
-              () => setDraftOfficialOnly(false),
-            )}
-            {row(t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true))}
+            {row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true)}
+            {row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)}
           </DialogControlsSection>
         ) : null}
         {sections.map(({ label, options, selected, format, toggle }) => options.length ? (
           <DialogControlsSection key={label}>
             <DialogControlsSectionHeader>{label}</DialogControlsSectionHeader>
-            {options.map((value) => row(format(value), undefined, selected.includes(value), () => toggle(value)))}
+            {options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))}
           </DialogControlsSection>
         ) : null)}
         <DialogControlsSection>
@@ -168,10 +172,10 @@ export function ArtworkFilterModal({
           />
         </DialogControlsSection>
         <Focusable flow-children="horizontal" style={{ display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }}>
-          <DialogButton disabled={saving} onClick={reset}>{t("editor.artwork.resetFilters")}</DialogButton>
+          <DialogButton className={`${artworkBrowserClass}__action-btn`} disabled={saving} onClick={reset}>{t("editor.artwork.resetFilters")}</DialogButton>
           <div style={{ display: "flex", gap: 8 }}>
-            <DialogButton disabled={saving} onClick={closeModal}>{t("editor.artwork.cancelAction")}</DialogButton>
-            <DialogButton disabled={saving} onClick={() => void apply()}>{t("editor.artwork.applyFilters")}</DialogButton>
+            <DialogButton className={`${artworkBrowserClass}__action-btn`} disabled={saving} onClick={closeModal}>{t("editor.artwork.cancelAction")}</DialogButton>
+            <DialogButton className={`${artworkBrowserClass}__action-btn`} disabled={saving} onClick={() => void apply()}>{t("editor.artwork.applyFilters")}</DialogButton>
           </div>
         </Focusable>
       </div>

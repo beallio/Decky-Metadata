@@ -2009,7 +2009,20 @@ mod tests {
             "slots": {"cover": true, "wide": true, "hero": true, "logo": true, "icon": true, "extra": true}
         })).is_err());
     }
+    #[test]
+    fn artwork_settings_accept_legacy_fields_and_reject_non_boolean_display_settings() {
+        let mut legacy = default_artwork_settings();
+        let legacy_object = legacy.as_object_mut().unwrap();
+        legacy_object.remove("showAssetAuthor");
+        legacy_object.remove("showAssetSize");
+        let normalized = validate_artwork_settings(&legacy).unwrap();
+        assert_eq!(normalized["showAssetAuthor"], false);
+        assert_eq!(normalized["showAssetSize"], false);
 
+        let mut invalid = default_artwork_settings();
+        invalid["showAssetSize"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid).is_err());
+    }
     #[test]
     fn legacy_scopes_and_unknown_settings_follow_loaded_key_presence() {
         let legacy = normalize_settings(Some(&json!({

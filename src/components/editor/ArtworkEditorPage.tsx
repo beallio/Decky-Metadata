@@ -116,7 +116,7 @@ export function ArtworkEditorPage({
   const [artworkState, setArtworkState] = useState<GameArtworkState | null>(null);
   const [sgdbGame, setSgdbGame] = useState<SgdbGame | null>(null);
   const [sgdbIsOverride, setSgdbIsOverride] = useState(false);
-  const [resolvingGame, setResolvingGame] = useState(false);
+  const [resolvingGame, setResolvingGame] = useState(true);
   const [missingKey, setMissingKey] = useState(false);
   const [assets, setAssets] = useState<SgdbAsset[]>([]);
   const [page, setPage] = useState(0);
@@ -132,6 +132,7 @@ export function ArtworkEditorPage({
     width: number;
     height: number;
   } | null>(null);
+  const [appendError, setAppendError] = useState(false);
   const requestSeqRef = useRef(0);
   const browserRef = useRef<HTMLDivElement | null>(null);
   // Entry focus waits on the active tab until the first card or notice action is available.
@@ -139,6 +140,9 @@ export function ArtworkEditorPage({
   const stateSeqRef = useRef(0);
   // Set when a manual tab switch replaces the content that held focus.
   const tabRefocusRef = useRef(false);
+  // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
 
   useEffect(() => {
     const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
@@ -162,8 +166,8 @@ export function ArtworkEditorPage({
     setAssets([]);
     setPage(0);
     setHasMore(false);
-    setAssetError("");
-    setMissingKey(false);
+    setResolvingGame(true);
+    setAppendError(false);
     setOfficialOnly(false);
     setArtworkState(null);
   }, [appId]);
@@ -226,7 +230,7 @@ export function ArtworkEditorPage({
       const seq = ++requestSeqRef.current;
       setLoadingAssets(true);
       setAppendingAssets(append);
-      setAssetError("");
+      if (!append) setAppendError(false);
       // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
       if (!append) setAssets([]);
       try {
@@ -241,6 +245,7 @@ export function ArtworkEditorPage({
         if (raw.includes("sgdb_missing_api_key")) {
           setMissingKey(true);
         } else {
+          if (append) setAppendError(true);
           setAssetError(translateBackendError(error));
         }
         if (!append) {
@@ -263,7 +268,7 @@ export function ArtworkEditorPage({
       requestSeqRef.current += 1;
       setLoadingAssets(false);
       setAppendingAssets(false);
-      setAssetError("");
+      if (sgdbGame) setAssetError("");
       setAssets([]);
       setHasMore(false);
       return;
@@ -272,7 +277,7 @@ export function ArtworkEditorPage({
   }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
 
   // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
-  const noteManualTabChange = () => {
+  const noteManualTabChange = (tab: ArtworkTabId) => {
     cardFocusPendingRef.current = false;
     const browser = browserRef.current;
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
@@ -280,25 +285,27 @@ export function ArtworkEditorPage({
     requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
-    setLoadingAssets(false);
+    setLoadingAssets(
+      tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly,
+    );
     setAppendingAssets(false);
+    setAppendError(false);
   };
 
   const cycleTab = useCallback(
     (delta: number) => {
       if (visibleTabs.length <= 1) return;
-      noteManualTabChange();
-      setActiveTab((current) => {
-        const idx = visibleTabs.indexOf(current);
-        const nextIdx = (idx + delta + visibleTabs.length) % visibleTabs.length;
-        return visibleTabs[nextIdx];
-      });
+      const index = visibleTabs.indexOf(activeTabRef.current);
+      const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+      activeTabRef.current = next;
+      noteManualTabChange(next);
+      setActiveTab(next);
     },
     [visibleTabs],
   );
 
   const selectTab = (tab: ArtworkTabId) => {
-    if (tab !== activeTab) noteManualTabChange();
+    if (tab !== activeTab) noteManualTabChange(tab);
     setActiveTab(tab);
   };
 
@@ -310,8 +317,11 @@ export function ArtworkEditorPage({
     requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
-    setLoadingAssets(false);
+    setLoadingAssets(
+      tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly,
+    );
     setAppendingAssets(false);
+    setAppendError(false);
     setActiveTab(tab);
   };
 
@@ -450,18 +460,18 @@ export function ArtworkEditorPage({
   };
 
   const maybeFetchNextPage = (evt: GamepadEvent) => {
-    if (!hasMore || loadingAssets) return;
+    if (!hasMore || loadingAssets || appendError) return;
     const card = evt.currentTarget as HTMLElement | null;
     if (!card) return;
     const grid = card.closest(`.${artworkBrowserClass}__grid`);
     if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
     const columns =
       grid.ownerDocument.defaultView
         ?.getComputedStyle(grid)
         .gridTemplateColumns.trim()
         .split(/\s+/)
         .filter(Boolean).length ?? 0;
-    const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
     const index = cards.indexOf(card);
     if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
       void fetchAssetsPage(page + 1, true);
@@ -523,7 +533,8 @@ export function ArtworkEditorPage({
     const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTab}"]`);
     const focusIsOnActiveTab =
       focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused));
-    const focusIsNowhere = !focused || focused === browser.ownerDocument.body;
+    const focusIsNowhere =
+      !focused || focused === browser.ownerDocument.body || focused.isConnected === false;
     if (hasArtworkCards) {
       cardFocusPendingRef.current = false;
       if (!focusIsOnActiveTab && !focusIsNowhere) return;
@@ -589,7 +600,14 @@ export function ArtworkEditorPage({
 
       {activeSlot !== null ? (
         <div className={`${artworkBrowserClass}__status`}>
-          <span>
+          <span
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              minWidth: 0,
+            }}
+          >
             {officialOnly
               ? t("editor.artwork.sourceOfficial")
               : resolvingGame

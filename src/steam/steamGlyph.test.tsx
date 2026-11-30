@@ -73,17 +73,46 @@ describe("SteamActionGlyph", () => {
   });
 
   it("uses fallback when lookup has no glyph", () => {
+    let lookupCalls = 0;
     setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
     vi.mocked(findSteamModuleBySource).mockReturnValue({
       mapper,
-      lookup: (source: number, input: number, controllerType: number, controllerStyle: number, bKnockout: boolean) => {
-        void source; void input; void controllerType; void controllerStyle; void bKnockout;
+      lookup: (source: number, input: number, controllerType: number, eControllerStyle: number, bKnockout: boolean) => {
+        void source; void input; void controllerType; void eControllerStyle; void bKnockout;
+        lookupCalls += 1;
         return undefined;
       },
     });
     expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
       src: "/steaminputglyphs/sd_l1.svg",
     });
+    expect(findSteamModuleBySource).toHaveBeenCalledOnce();
+    expect(lookupCalls).toBe(1);
+  });
+
+  it("uses the variable finder when webpack search finds no glyph helpers", () => {
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValueOnce(mapper).mockReturnValueOnce(lookup);
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
+      src: "/glyph/112-212-31-2-false.svg",
+    });
+    expect(findSteamVar).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares helper scans between mounted glyph retry timers", () => {
+    vi.useFakeTimers();
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+    SteamActionGlyph({ button: SteamActionButton.LeftBumper });
+    SteamActionGlyph({ button: SteamActionButton.RightBumper });
+    const effects = finder.effect.mock.calls.map(([effect]) => effect as () => (() => void) | undefined);
+    const cleanups = [effects[1]!(), effects[3]!()];
+    expect(findSteamModuleBySource).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(2000);
+    expect(findSteamModuleBySource).toHaveBeenCalledTimes(2);
+    cleanups.forEach((cleanup) => cleanup?.());
   });
 
   it("re-renders on controller changes and unsubscribes on unmount", () => {
@@ -122,4 +151,24 @@ describe("SteamActionGlyph", () => {
     });
     cleanup();
   });
+
+  it("re-renders on controller changes and unsubscribes on unmount", () => {
+    const controller = { nControllerType: 31, nControllerStyle: 2 };
+    const GetValue = vi.fn(() => controller);
+    const Unsubscribe = vi.fn();
+    const Subscribe = vi.fn((_callback: () => void) => ({ Unsubscribe }));
+    setControllerInfo(GetValue, Subscribe);
+    vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);
+    const first = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
+    const effect = finder.effect.mock.calls[0]![0] as () => (() => void) | undefined;
+    const cleanup = effect() as () => void;
+    controller.nControllerType = 32;
+    Subscribe.mock.calls[0]![0]();
+    expect(finder.setState).toHaveBeenCalledWith(expect.any(Function));
+    const second = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
+    expect(first.props?.src).not.toBe(second.props?.src);
+    cleanup();
+    expect(Unsubscribe).toHaveBeenCalledOnce();
+  });
+
 });

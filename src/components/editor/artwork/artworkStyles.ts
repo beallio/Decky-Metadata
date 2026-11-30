@@ -244,9 +244,9 @@ export const artworkBrowserCss = `
 
 .${artworkBrowserClass}__overlay-size {
   flex: 0 0 auto;
+  margin-left: auto;
   white-space: nowrap;
 }
-
 .${artworkBrowserClass}__loading-more {
   align-self: center;
   color: #8b929a;
@@ -264,34 +264,6 @@ export const artworkBrowserCss = `
   gap: 10px;
 }
 
-.${artworkBrowserClass}__chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${artworkBrowserClass}__chip {
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
-  color: ${colors.textSecondary};
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__chip.is-selected {
-  background: rgba(26, 159, 255, 0.28);
-  color: #ffffff;
-  border-color: rgba(26, 159, 255, 0.8);
-}
-
-.${artworkBrowserClass}__chip.gpfocus,
-.${artworkBrowserClass}__chip:focus {
-  border-color: #ffffff;
-  outline: none;
-}
 
 .${artworkBrowserClass}__manage-grid {
   display: flex;

@@ -10,6 +10,11 @@ vi.mock("react", () => ({
       hooks.slots[index] = typeof value === "function" ? (value as (previous: unknown) => unknown)(hooks.slots[index]) : value;
     }];
   },
+  useRef: (initial: unknown) => {
+    const index = hooks.cursor++;
+    if (index >= hooks.slots.length) hooks.slots.push({ current: initial });
+    return hooks.slots[index];
+  },
 }));
 vi.mock("@decky/ui", () => ({
   DialogButton: "DialogButton",
@@ -101,5 +106,22 @@ describe("ArtworkGameModal", () => {
     expect(clearSgdbGameOverride).toHaveBeenCalledWith(1);
     expect(onGameChanged).toHaveBeenCalledWith(null, false);
     expect(closeModal).toHaveBeenCalledOnce();
+  });
+  it("ignores a second game selection while the first save is pending", async () => {
+    let resolveSave!: () => void;
+    vi.mocked(setSgdbGameOverride).mockReturnValue(new Promise((resolve) => { resolveSave = () => resolve({ sgdb_game_id: game.id, name: game.name }); }));
+    vi.mocked(sgdbSearchGames).mockResolvedValue([game]);
+    const closeModal = vi.fn();
+    const onGameChanged = vi.fn();
+    let modal = renderModal(closeModal, onGameChanged);
+    await nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")?.props?.onClick();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    const result = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "A Game");
+    const firstSave = result?.props?.onActivate();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    await nodes(modal).find((node) => node.type === "Field" && node.props?.label === "A Game")?.props?.onActivate();
+    expect(setSgdbGameOverride).toHaveBeenCalledOnce();
+    resolveSave();
+    await firstSave;
   });
 });

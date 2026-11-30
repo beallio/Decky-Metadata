@@ -54,6 +54,8 @@ const ctrl = vi.hoisted(() => ({
 const hookState = vi.hoisted(() => ({
   cursor: 0,
   slots: [] as unknown[],
+  memoCursor: 0,
+  memos: [] as { deps: unknown[]; value: unknown }[],
   refs: [] as { current: unknown }[],
   effects: [] as (() => void)[],
 }));
@@ -70,7 +72,16 @@ vi.mock("react", () => ({
     }];
   },
   useCallback: <T,>(fn: T) => fn,
-  useMemo: <T,>(fn: () => T) => fn(),
+  useMemo: <T,>(fn: () => T, deps: unknown[]) => {
+    const idx = hookState.memoCursor++;
+    const prev = hookState.memos[idx];
+    if (prev && prev.deps.length === deps.length && prev.deps.every((dep, i) => Object.is(dep, deps[i]))) {
+      return prev.value as T;
+    }
+    const value = fn();
+    hookState.memos[idx] = { deps, value };
+    return value;
+  },
   useRef: <T,>(initial: T) => {
     const ref = { current: initial };
     hookState.refs.push(ref);
@@ -147,6 +158,7 @@ const nodes = (node: unknown): Node[] => {
 
 const rerenderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
   hookState.cursor = 0;
+  hookState.memoCursor = 0;
   hookState.refs = [];
   hookState.effects = [];
   return ArtworkEditorPage(props) as ReactElement;
@@ -154,6 +166,7 @@ const rerenderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
 
 const renderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
   hookState.slots = [];
+  hookState.memos = [];
   return rerenderPage(props);
 };
 const setArtworkOverlaySettings = (showAuthor: boolean, showSize: boolean) => {
@@ -202,6 +215,20 @@ describe("ArtworkEditorPage", () => {
         styles: ["alternate"],
       }),
     ).toBe(2);
+  });
+
+  it("does not show the empty notice before the game resolves", () => {
+    const root = renderPage({
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: null,
+      unsavedSteamAppId: null,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    });
+    expect(nodes(root).some((n) => n.props?.className?.endsWith("__notice"))).toBe(false);
   });
 
   it("shows non-blocking Save Steam Match banner when unsaved preview exists while keeping artwork tabs interactive", () => {
@@ -442,6 +469,50 @@ describe("ArtworkEditorPage", () => {
     expect(nodes(loadingRoot).some((n) => n.props?.className?.endsWith("__loading-more"))).toBe(true);
     expect(nav.takeNativeFocus).not.toHaveBeenCalled();
   });
+  it("does not retry a failed append when a last-row tile receives focus again", async () => {
+    vi.mocked(sgdbListAssets).mockClear().mockRejectedValueOnce(new Error("append failed"));
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: null,
+      unsavedSteamAppId: null,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    renderPage(props);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[7] = [1, 2, 3].map((id) => ({
+      id,
+      url: `asset-${id}`,
+      thumb: `thumbnail-${id}`,
+      animated: false,
+      author: { name: "Artist" },
+      width: 600,
+      height: 900,
+    }));
+    hookState.slots[8] = 1;
+    hookState.slots[9] = true;
+    const root = rerenderPage(props);
+    const cards = nodes(root).filter((n) => n.props?.className?.endsWith("__card"));
+    const tileElements: { closest: () => unknown }[] = [];
+    const grid = {
+      ownerDocument: {
+        defaultView: { getComputedStyle: () => ({ gridTemplateColumns: "200px 200px" }) },
+      },
+      querySelectorAll: () => tileElements,
+    };
+    tileElements.push(...Array.from({ length: 3 }, () => ({ closest: () => grid })));
+    const focusLastCard = () => cards[2].props!.onGamepadFocus({ currentTarget: tileElements[2] });
+    focusLastCard();
+    expect(sgdbListAssets).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    const failedRoot = rerenderPage(props);
+    const failedCards = nodes(failedRoot).filter((n) => n.props?.className?.endsWith("__card"));
+    failedCards[2].props!.onGamepadFocus({ currentTarget: tileElements[2] });
+    expect(sgdbListAssets).toHaveBeenCalledTimes(1);
+  });
 
   describe("focus effects", () => {
     const props = {
@@ -584,6 +655,33 @@ describe("ArtworkEditorPage", () => {
       currentGame: null,
       isOverride: false,
     });
+  });
+
+  it("keeps the active filter object when a settings save leaves the filter values unchanged", () => {
+    ui.showModal.mockClear();
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: 1091500,
+      unsavedSteamAppId: 1091500,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    let root = renderPage(props);
+    root.props.onSecondaryButton();
+    const first = (ui.showModal.mock.calls[0][0] as ReactElement<{ initialFilter: unknown }>).props.initialFilter;
+    // A save of an unrelated setting publishes freshly cloned settings, including filters.
+    const snapshot = hookState.slots[0] as { settings: Record<string, unknown> };
+    hookState.slots[0] = {
+      ...snapshot,
+      settings: { ...structuredClone(snapshot.settings), showAssetAuthor: true },
+    };
+    root = rerenderPage(props);
+    root.props.onSecondaryButton();
+    const second = (ui.showModal.mock.calls[1][0] as ReactElement<{ initialFilter: unknown }>).props.initialFilter;
+    expect(second).toBe(first);
   });
 
   it("keeps the filter modal open and shows an error when saving the filter fails", async () => {

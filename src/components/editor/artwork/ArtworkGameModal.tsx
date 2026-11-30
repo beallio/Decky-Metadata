@@ -7,7 +7,7 @@ import {
   ModalRoot,
   TextField,
 } from "@decky/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { clearSgdbGameOverride, setSgdbGameOverride, sgdbSearchGames } from "../../../backend";
 import { translateBackendError, useT } from "../../../i18n";
 import { toastError, toastSuccess } from "../../../toast";
@@ -36,6 +36,7 @@ export function ArtworkGameModal({
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<SgdbGame[] | null>(null);
   const [searchError, setSearchError] = useState("");
+  const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
 
   const runSearch = async () => {
@@ -53,6 +54,8 @@ export function ArtworkGameModal({
   };
 
   const selectGame = async (game: SgdbGame) => {
+    if (saving || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       await setSgdbGameOverride(appId, game.id, game.name);
@@ -65,11 +68,14 @@ export function ArtworkGameModal({
     } catch (error) {
       toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const resetGameOverride = async () => {
+    if (saving || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       await clearSgdbGameOverride(appId);
@@ -78,6 +84,7 @@ export function ArtworkGameModal({
     } catch (error) {
       toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -136,6 +143,7 @@ export function ArtworkGameModal({
                   description={t("editor.artwork.sgdbIdLabel", { id: game.id })}
                   focusable={true}
                   highlightOnFocus={true}
+                  disabled={saving}
                   onActivate={() => void selectGame(game)}
                   onClick={() => void selectGame(game)}
                 />

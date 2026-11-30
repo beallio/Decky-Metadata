@@ -35,9 +35,10 @@ const isGlyphLookup = (value: unknown): value is GlyphLookup => {
   return source.includes("bKnockout") && source.includes("eControllerStyle");
 };
 
-const findGlyphHelpers = (force = false): boolean => {
+const findGlyphHelpers = (): boolean => {
   if (mapper && glyphLookup) return true;
-  if (!force && helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL) return false;
+  // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
+  if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100) return false;
   let foundMapper: Mapper | undefined;
   let foundLookup: GlyphLookup | undefined;
   try {
@@ -82,7 +83,9 @@ export function SteamActionGlyph({ button, className }: { button: SteamActionBut
         FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo };
       }).FocusNavController?.NavigationSourceGlyphInfo;
       const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
-      return () => subscription?.Unsubscribe?.();
+      return () => {
+        try { subscription?.Unsubscribe?.(); } catch { /* Steam windows may close before the glyph unmounts. */ }
+      };
     } catch {
       return undefined;
     }
@@ -92,7 +95,7 @@ export function SteamActionGlyph({ button, className }: { button: SteamActionBut
     let attempts = 0;
     const timer = setInterval(() => {
       attempts += 1;
-      if (findGlyphHelpers(true)) rerender((revision) => revision + 1);
+      if (findGlyphHelpers()) rerender((revision) => revision + 1);
       if ((mapper && glyphLookup) || attempts >= 10) clearInterval(timer);
     }, GLYPH_RETRY_INTERVAL);
     return () => clearInterval(timer);
