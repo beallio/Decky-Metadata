@@ -278,6 +278,10 @@ export const recordAppliedArtwork = callable<
   ],
   boolean
 >("record_applied_artwork");
+export const forgetAppliedArtwork = callable<
+  [appId: number, slot: ArtworkSlot],
+  boolean
+>("forget_applied_artwork");
 export const fetchSteamArtworkAsset = callable<
   [appId: number, steamAppId: number, slot: ArtworkSlot],
   FetchedArtworkAsset

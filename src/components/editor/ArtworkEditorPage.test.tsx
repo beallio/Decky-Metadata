@@ -439,13 +439,39 @@ describe("ArtworkEditorPage", () => {
       title: "editor.artwork.hasNotes",
       "aria-label": "editor.artwork.hasNotes",
     });
+    expect(
+      nodes(root).some((n) => n.props?.className?.includes("__badges--has-notes")),
+    ).toBe(true);
   });
 
-  it("shows the current-image pill when a custom image matches no loaded card", () => {
+  it("shows the current-image pill with more pages when there is no applied record", () => {
     renderPage(artworkPageProps);
     hookState.slots[2] = coverArtworkState(true);
     hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
     hookState.slots[5] = false;
+    hookState.slots[9] = true;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
+  });
+
+  it("waits for later pages before showing the current-image pill for an applied SGDB asset", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 99 });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[9] = true;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(false);
+  });
+
+  it("shows the current-image pill in Official-only mode for a custom image", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[12] = true;
     const root = rerenderPage(artworkPageProps);
 
     expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);

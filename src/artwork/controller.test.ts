@@ -15,6 +15,7 @@ vi.mock("../backend", () => ({
   setArtworkSettings: vi.fn(),
   sgdbFetchAsset: vi.fn(),
   recordAppliedArtwork: vi.fn().mockResolvedValue(true),
+  forgetAppliedArtwork: vi.fn().mockResolvedValue(true),
 }));
 vi.mock("../steam/core", () => ({ metadataCache: {} }));
 vi.mock("../toast", () => ({ toastSuccess: vi.fn(), toastError: vi.fn() }));
@@ -120,6 +121,7 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
     sha256: "b".repeat(64),
   })),
   recordAppliedArtwork: vi.fn().mockResolvedValue(true),
+  forgetAppliedArtwork: vi.fn().mockResolvedValue(true),
   readLocalArtworkFile: vi.fn().mockImplementation(async (_appId, slot) => ({
     slot,
     base64: "LOCAL==",
@@ -264,7 +266,7 @@ describe("ArtworkController", () => {
     expect(deps.clearLocalArtworkFile).toHaveBeenCalledWith(1001, "cover");
   });
 
-  it("records SGDB and Official applies but not local or transparent assets", async () => {
+  it("records SGDB and Official applies, and forgets identity for local or transparent assets", async () => {
     const deps = makeDeps();
     const ctrl = new ArtworkController(deps);
 
@@ -288,6 +290,8 @@ describe("ArtworkController", () => {
 
     await ctrl.applyLocalFile(1091500, "cover", "/home/deck/Downloads/poster.png");
     await ctrl.applyTransparentSlot(1091500, "logo");
+    expect(deps.forgetAppliedArtwork).toHaveBeenNthCalledWith(1, 1091500, "cover");
+    expect(deps.forgetAppliedArtwork).toHaveBeenNthCalledWith(2, 1091500, "logo");
     expect(deps.recordAppliedArtwork).toHaveBeenCalledTimes(2);
     expect(deps.sgdbFetchAsset).toHaveBeenCalledWith(
       1091500,
@@ -311,6 +315,18 @@ describe("ArtworkController", () => {
       ctrl.applySgdbAsset(1091500, "hero", 35, "https://cdn2.steamgriddb.com/hero/1.png"),
     ).resolves.toBeUndefined();
     expect(deps.applySteamArtworkSlot).toHaveBeenCalled();
+  });
+  it("does not fail local or transparent applies when forgetting their identity fails", async () => {
+    const deps = makeDeps();
+    vi.mocked(deps.forgetAppliedArtwork).mockRejectedValue(new Error("disk full"));
+    const ctrl = new ArtworkController(deps);
+
+    await expect(
+      ctrl.applyLocalFile(1091500, "cover", "/home/deck/Downloads/poster.png"),
+    ).resolves.toBeUndefined();
+    await expect(ctrl.applyTransparentSlot(1091500, "logo")).resolves.toBeUndefined();
+    expect(deps.applySteamArtworkSlot).toHaveBeenCalledTimes(2);
+    expect(deps.forgetAppliedArtwork).toHaveBeenCalledTimes(2);
   });
 
   it("saves overlapping settings changes in order so the newest change wins", async () => {

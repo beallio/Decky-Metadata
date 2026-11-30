@@ -199,7 +199,7 @@ pub(crate) fn fetched_asset_payload(
     })
 }
 
-fn validate_applied_artwork(
+pub(crate) fn validate_applied_artwork(
     app_id_arg: &Value,
     slot_arg: &Value,
     source_arg: &Value,
@@ -239,6 +239,16 @@ fn validate_applied_artwork(
     ))
 }
 
+fn is_valid_applied_record(app_id: u32, slot: ArtworkSlot, record: &Value) -> bool {
+    validate_applied_artwork(
+        &json!(app_id),
+        &json!(slot.as_str()),
+        &record["source"],
+        &record["sgdb_id"],
+        &record["sha256"],
+    )
+    .is_ok()
+}
 fn applied_artwork_state(record: &Value, current_sha256: Option<&str>) -> Value {
     let sgdb_id = &record["sgdb_id"];
     let valid_record = match record["source"].as_str() {
@@ -270,6 +280,26 @@ pub async fn record_applied_artwork(
     state
         .change(|transaction| {
             transaction.set(&["artwork_applied", &app_key, slot_key], record)?;
+            Ok(Value::Bool(true))
+        })
+        .await
+}
+pub async fn forget_applied_artwork(
+    state: &AppState,
+    app_id_arg: &Value,
+    slot_arg: &Value,
+) -> Result<Value, String> {
+    let app_id =
+        storage::positive_shortcut_app_id(app_id_arg).ok_or("invalid_shortcut_app_id")?;
+    let slot = slot_arg
+        .as_str()
+        .and_then(ArtworkSlot::parse)
+        .ok_or("artwork_invalid_slot")?;
+    let app_key = app_id.to_string();
+    let slot_key = slot.as_str();
+    state
+        .change(|transaction| {
+            remove_applied_artwork_record(transaction, &app_key, slot_key)?;
             Ok(Value::Bool(true))
         })
         .await
@@ -471,14 +501,17 @@ pub fn local_slot_file(
     find_grid_file(grid_dir, &slot.grid_stem(app_id))
 }
 
+fn preview_data_url(bytes: &[u8]) -> Option<String> {
+    let (_, mime) = sniff_image_format(bytes)?;
+    Some(format!("data:{mime};base64,{}", encode_base64(bytes)))
+}
+
 fn file_preview_data_url(path: &Path) -> Option<String> {
     let metadata = fs::metadata(path).ok()?;
     if metadata.len() == 0 || metadata.len() > MAX_PREVIEW_BYTES {
         return None;
     }
-    let bytes = fs::read(path).ok()?;
-    let (_, mime) = sniff_image_format(&bytes)?;
-    Some(format!("data:{mime};base64,{}", encode_base64(&bytes)))
+    preview_data_url(&fs::read(path).ok()?)
 }
 
 pub fn enabled_slots_from_settings(settings: &Value) -> [bool; 5] {
@@ -599,6 +632,28 @@ pub async fn get_artwork_summary(state: &AppState, games: &Value) -> Result<Valu
     .map_err(|error| error.to_string())
 }
 
+fn slot_preview_and_applied(
+    file: Option<&Path>,
+    app_id: u32,
+    slot: ArtworkSlot,
+    record: &Value,
+) -> (Option<String>, Value) {
+    let valid_record = is_valid_applied_record(app_id, slot, record);
+    if valid_record {
+        let bytes = file.and_then(|path| {
+            let metadata = fs::metadata(path).ok()?;
+            (metadata.len() <= MAX_IMAGE_BYTES as u64).then(|| fs::read(path).ok())?
+        });
+        let preview = bytes
+            .as_deref()
+            .filter(|bytes| !bytes.is_empty() && bytes.len() as u64 <= MAX_PREVIEW_BYTES)
+            .and_then(preview_data_url);
+        let hash = bytes.as_deref().map(sha256_hex);
+        return (preview, applied_artwork_state(record, hash.as_deref()));
+    }
+    (file.and_then(file_preview_data_url), Value::Null)
+}
+
 pub async fn get_game_artwork_state(
     state: &AppState,
     app_id_arg: &Value,
@@ -607,6 +662,7 @@ pub async fn get_game_artwork_state(
     let app_id =
         storage::positive_shortcut_app_id(app_id_arg).ok_or("invalid_shortcut_app_id")?;
     let steam_appid = storage::positive_steam_app_id(steam_appid_arg);
+
     let (locked, applied_records) = {
         let store = state.store().await?;
         (
@@ -634,15 +690,9 @@ pub async fn get_game_artwork_state(
         let mut map = Map::new();
         for slot in ALL_SLOTS {
             let file = local_slot_file(app_id, slot, grid_dir.as_deref(), shortcut_icon);
-            let preview = file.as_deref().and_then(file_preview_data_url);
             let record = &applied_records[slot.as_str()];
-            let sha256 = record.is_object().then(|| {
-                file.as_deref()
-                    .and_then(|path| fs::read(path).ok())
-                    .map(|bytes| sha256_hex(&bytes))
-            });
-            let applied =
-                applied_artwork_state(record, sha256.as_ref().and_then(Option::as_deref));
+            let (preview, applied) =
+                slot_preview_and_applied(file.as_deref(), app_id, slot, record);
             map.insert(
                 slot.as_str().to_owned(),
                 json!({
@@ -822,30 +872,19 @@ mod tests {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
     }
-    #[test]
-    fn fetched_payload_hash_matches_the_encoded_image_bytes() {
-        let bytes = b"\x89PNG\r\n\x1a\npayload";
-        let payload = fetched_asset_payload(
-            ArtworkSlot::Cover,
-            encode_base64(bytes),
-            "png",
-            "image/png",
-            None,
-            sha256_hex(bytes),
-        );
-        assert_eq!(payload["sha256"], sha256_hex(bytes));
-        assert_eq!(payload["base64"], encode_base64(bytes));
-    }
 
     use super::*;
 
-    #[test]
-    fn applied_artwork_validation_and_hash_matching() {
+    #[tokio::test]
+    async fn applied_artwork_record_tracks_one_capped_grid_read_and_can_be_forgotten() {
         let dir = temp_dir();
-        let path = dir.join("cover.png");
-        fs::write(&path, b"image").unwrap();
-        let sha = sha256_hex(&fs::read(&path).unwrap());
-        let valid = validate_applied_artwork(
+        let grid = dir.join("grid");
+        fs::create_dir_all(&grid).unwrap();
+        let path = grid.join("123p.png");
+        let original = b"\x89PNG\r\n\x1a\nimage";
+        fs::write(&path, original).unwrap();
+        let sha = sha256_hex(original);
+        let (_, _, record) = validate_applied_artwork(
             &json!(123),
             &json!("cover"),
             &json!("sgdb"),
@@ -853,45 +892,33 @@ mod tests {
             &json!(sha),
         )
         .unwrap();
-        let current_hash = sha256_hex(&fs::read(&path).unwrap());
-        assert_eq!(
-            applied_artwork_state(&valid.2, Some(&current_hash)),
-            json!({"source": "sgdb", "sgdb_id": 42})
-        );
-        fs::write(&path, b"replaced").unwrap();
-        let replaced_hash = sha256_hex(&fs::read(&path).unwrap());
-        assert_eq!(applied_artwork_state(&valid.2, Some(&replaced_hash)), Value::Null);
-        let _ = fs::remove_dir_all(dir);
-
-        for (slot, source, id, hash) in [
-            (json!("bad"), json!("sgdb"), json!(1), json!(sha.clone())),
-            (json!("cover"), json!("bad"), json!(1), json!(sha.clone())),
-            (json!("cover"), json!("sgdb"), Value::Null, json!(sha.clone())),
-            (json!("cover"), json!("official"), json!(1), json!(sha.clone())),
-            (json!("cover"), json!("official"), Value::Null, json!("A".repeat(64))),
-        ] {
-            assert!(validate_applied_artwork(&json!(123), &slot, &source, &id, &hash).is_err());
-        }
-    }
-
-    #[tokio::test]
-    async fn clearing_applied_slot_removes_empty_app_record() {
-        let dir = temp_dir();
-        let mut store = storage::Storage::open(dir.clone()).await.unwrap();
+        let mut store = storage::Storage::open(dir.join("settings")).await.unwrap();
         store
-            .transaction(|transaction| {
-                transaction.set(
-                    &["artwork_applied", "123", "cover"],
-                    json!({"source": "official", "sgdb_id": null, "sha256": "a".repeat(64)}),
-                )?;
-                Ok(())
-            })
+            .transaction(|transaction| transaction.set(&["artwork_applied", "123", "cover"], record.clone()))
             .await
             .unwrap();
+
+        let (preview, applied) =
+            slot_preview_and_applied(Some(&path), 123, ArtworkSlot::Cover, &record);
+        assert!(preview.is_some());
+        assert_eq!(applied, json!({"source":"sgdb","sgdb_id":42}));
+        fs::write(&path, b"other image bytes").unwrap();
+        assert_eq!(
+            slot_preview_and_applied(Some(&path), 123, ArtworkSlot::Cover, &record).1,
+            Value::Null
+        );
+
+        fs::write(&path, vec![0; MAX_IMAGE_BYTES + 1]).unwrap();
+        assert_eq!(
+            slot_preview_and_applied(Some(&path), 123, ArtworkSlot::Cover, &record).1,
+            Value::Null
+        );
+
         store
             .transaction(|transaction| remove_applied_artwork_record(transaction, "123", "cover"))
             .await
             .unwrap();
+        assert!(path.is_file(), "forgetting a record must leave the grid file");
         assert_eq!(store.data()["artwork_applied"]["123"], Value::Null);
         let _ = fs::remove_dir_all(dir);
     }

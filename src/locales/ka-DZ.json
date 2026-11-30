@@ -874,7 +874,7 @@
       "logoModeMove": "გადაადგილება",
       "logoModeResize": "ზომის შეცვლა",
       "logoResetAction": "განულება",
-      "logoMoveHint": "გადააადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
+      "logoMoveHint": "გადაადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
       "logoResizeHint": "←/→ სიგანე, ↑/↓ სიმაღლე (10–100 %, 5-იანი ნაბიჯებით)",
       "logoChipMove": "გადაადგილება · {{anchor}}",
       "logoChipResize": "ზომის შეცვლა · {{width}}% × {{height}}%",

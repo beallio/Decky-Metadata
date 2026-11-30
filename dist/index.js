@@ -14473,7 +14473,7 @@ var editor$d = {
 		logoModeMove: "გადაადგილება",
 		logoModeResize: "ზომის შეცვლა",
 		logoResetAction: "განულება",
-		logoMoveHint: "გადააადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
+		logoMoveHint: "გადაადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
 		logoResizeHint: "←/→ სიგანე, ↑/↓ სიმაღლე (10–100 %, 5-იანი ნაბიჯებით)",
 		logoChipMove: "გადაადგილება · {{anchor}}",
 		logoChipResize: "ზომის შეცვლა · {{width}}% × {{height}}%",
@@ -27623,6 +27623,7 @@ const getAllArtworkLocks = callable("get_all_artwork_locks");
 const getArtworkSummary = callable("get_artwork_summary");
 const getGameArtworkState = callable("get_game_artwork_state");
 const recordAppliedArtwork = callable("record_applied_artwork");
+const forgetAppliedArtwork = callable("forget_applied_artwork");
 const fetchSteamArtworkAsset = callable("fetch_steam_artwork_asset");
 const clearLocalArtworkFile = callable("clear_local_artwork_file");
 const getSgdbKeyStatus = callable("get_sgdb_key_status");
@@ -27666,6 +27667,7 @@ var backend = /*#__PURE__*/Object.freeze({
     fetchMetadata: fetchMetadata,
     fetchSteamArtworkAsset: fetchSteamArtworkAsset,
     findIgnTrailer: findIgnTrailer,
+    forgetAppliedArtwork: forgetAppliedArtwork,
     frontendLog: frontendLog,
     getActivityRefreshProgress: getActivityRefreshProgress,
     getAllArtworkLocks: getAllArtworkLocks,
@@ -30490,6 +30492,7 @@ class ArtworkController {
             throw new Error("artwork_file_unreadable");
         const asset = await this.deps.readLocalArtworkFile(appId, slot, filePath);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.forgetApplied(appId, slot);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
@@ -30499,6 +30502,7 @@ class ArtworkController {
             throw new Error("artwork_apply_failed");
         const asset = await this.deps.getTransparentArtworkAsset(appId, slot);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.forgetApplied(appId, slot);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
@@ -30666,6 +30670,16 @@ class ArtworkController {
             warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
         }
     }
+    async forgetApplied(appId, slot) {
+        try {
+            const forgotten = await this.deps.forgetAppliedArtwork(appId, slot);
+            if (!forgotten)
+                warn("artwork", `failed forgetting applied ${slot} for ${appId}`);
+        }
+        catch (error) {
+            warn("artwork", `failed forgetting applied ${slot} for ${appId}`, error);
+        }
+    }
 }
 const artworkController = new ArtworkController({
     getArtworkSettings,
@@ -30678,6 +30692,7 @@ const artworkController = new ArtworkController({
     fetchSteamArtworkAsset,
     sgdbFetchAsset,
     recordAppliedArtwork,
+    forgetAppliedArtwork,
     readLocalArtworkFile,
     getTransparentArtworkAsset,
     clearLocalArtworkFile,
@@ -39786,6 +39801,10 @@ const artworkBrowserCss = `
   pointer-events: none;
 }
 
+.${artworkBrowserClass}__badges--has-notes {
+  right: 30px;
+}
+
 .${artworkBrowserClass}__badge {
   position: relative;
   z-index: 3;
@@ -40230,11 +40249,20 @@ const ANCHOR_LABEL_KEYS = {
 };
 function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
     const t = useT();
-    const [position, setPosition] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const positionRef = SP_REACT.useRef(position);
     const [mode, setMode] = SP_REACT.useState("move");
-    const [busy, setBusy] = SP_REACT.useState(false);
+    const busyRef = SP_REACT.useRef(false);
     const stageRef = SP_REACT.useRef(null);
     const shakeTimeoutRef = SP_REACT.useRef(null);
+    const updatePosition = (next) => {
+        const updated = typeof next === "function" ? next(positionRef.current) : next;
+        positionRef.current = updated;
+        setPositionState(updated);
+    };
+    const setBusyState = (next) => {
+        busyRef.current = next;
+    };
     SP_REACT.useEffect(() => () => {
         window.clearTimeout(shakeTimeoutRef.current ?? undefined);
     }, []);
@@ -40254,7 +40282,7 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         }, 150);
     };
     const handleDirection = (evt) => {
-        if (busy)
+        if (busyRef.current)
             return;
         const button = evt.detail.button;
         const direction = button === DFL.GamepadButton.DIR_UP
@@ -40268,28 +40296,29 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                         : null;
         if (!direction)
             return;
+        const current = positionRef.current;
         if (mode === "move") {
-            const anchor = moveLogoAnchor(position.pinnedPosition, direction);
+            const anchor = moveLogoAnchor(current.pinnedPosition, direction);
             if (!anchor) {
                 triggerShake(direction);
                 return;
             }
-            setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+            updatePosition({ ...current, pinnedPosition: anchor });
             return;
         }
-        const resized = resizeLogo(position, direction);
+        const resized = resizeLogo(current, direction);
         if (!resized) {
             triggerShake(direction);
             return;
         }
-        setPosition(resized);
+        updatePosition(resized);
     };
     const handleSave = async () => {
-        if (busy)
+        if (busyRef.current)
             return;
-        setBusy(true);
+        setBusyState(true);
         try {
-            await saveCustomLogoPosition(appId, position);
+            await saveCustomLogoPosition(appId, positionRef.current);
             toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.logoPositionSaved"));
             onSaved?.();
             closeModal?.();
@@ -40298,13 +40327,13 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
-            setBusy(false);
+            setBusyState(false);
         }
     };
     const handleReset = async () => {
-        if (busy)
+        if (busyRef.current)
             return;
-        setBusy(true);
+        setBusyState(true);
         try {
             await clearCustomLogoPosition(appId);
             toastSuccess(t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
@@ -40315,15 +40344,15 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
             toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
         finally {
-            setBusy(false);
+            setBusyState(false);
         }
     };
     const handleCancel = () => {
-        if (!busy)
+        if (!busyRef.current)
             closeModal?.();
     };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, onGamepadDirection: handleDirection, onSecondaryButton: () => {
-                        if (!busy)
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
+                        if (!busyRef.current)
                             setMode((previous) => (previous === "move" ? "resize" : "move"));
                     }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
                                         width: "100%",
@@ -40338,8 +40367,8 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                                         fontSize: 12,
                                         fontWeight: 700,
                                     }, children: t("qam.artwork.slot.logo.label") })) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
-                                    if (!busy)
-                                        setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+                                    if (!busyRef.current)
+                                        updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                                 } }, anchor))), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
                                     ? t("editor.artwork.logoChipMove", {
                                         anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
@@ -40492,6 +40521,7 @@ function countActiveSlotFilters(slot, filter) {
 }
 const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
 const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
+const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
 function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamAppId, unsavedSteamAppId, entryBusy, onGoToSteamMatch, onSaveMatch, onOpenArtworkSettings, }) {
     const t = useT();
     const [snapshot, setSnapshot] = SP_REACT.useState(() => artworkController.getSnapshot());
@@ -40830,6 +40860,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 officialSlotState?.present === false &&
                 Boolean(officialSlotState.steam_url)));
     const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+    const hasNotesLabel = t("editor.artwork.hasNotes");
+    const badgeAppliedLabel = t("editor.artwork.badgeApplied");
     const appliedAssetLoaded = appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
     const currentArtworkNotInList = officialSlotState?.present === true &&
         !officialApplied &&
@@ -40837,10 +40869,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         Boolean(sgdbGame) &&
         !resolvingGame &&
         !loadingAssets &&
-        !hasMore &&
+        (appliedAssetId === null || !hasMore) &&
         !assetError &&
-        !missingKey &&
-        !officialOnly;
+        !missingKey;
     const officialUrl = officialSlotState?.steam_url;
     const officialSizeLabel = officialImageSize &&
         officialImageSize.url === officialUrl &&
@@ -40951,7 +40982,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                                 height: event.currentTarget.naturalHeight,
                                             }), style: {
                                                 objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: t("editor.artwork.badgeApplied") })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
+                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
                                             (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
                                 ? assets.map((asset, idx) => {
                                     const author = asset.author.name || t("editor.artwork.unknownAuthor");
@@ -40962,7 +40993,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                         (snapshot.settings.showAssetSize && sizeLabel !== null);
                                     return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
                                                         objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: t("editor.artwork.badgeApplied") })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: t("editor.artwork.hasNotes"), "aria-label": t("editor.artwork.hasNotes"), role: "img", children: SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }) })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
+                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: hasNotesLabel, "aria-label": hasNotesLabel, role: "img", children: notesIcon })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
                                 })
                                 : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
                                     ? t("editor.artwork.noGameMatched")

@@ -220,6 +220,10 @@ export const artworkBrowserCss = `
   pointer-events: none;
 }
 
+.${artworkBrowserClass}__badges--has-notes {
+  right: 30px;
+}
+
 .${artworkBrowserClass}__badge {
   position: relative;
   z-index: 3;

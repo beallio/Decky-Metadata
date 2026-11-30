@@ -92,6 +92,12 @@ const tabLabelKey = (tab: ArtworkTabId): string =>
   tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
 
 const slotLabelKey = (slot: ArtworkSlot): string => `qam.artwork.slot.${slot}.label`;
+const notesIcon = (
+  <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+    <path d="M5 2.5h7l3 3v12H5z" stroke="white" strokeWidth="1.5" />
+    <path d="M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5" stroke="white" strokeWidth="1.3" />
+  </svg>
+);
 
 export function ArtworkEditorPage({
   appId,
@@ -508,6 +514,8 @@ export function ArtworkEditorPage({
         officialSlotState?.present === false &&
         Boolean(officialSlotState.steam_url)));
   const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+  const hasNotesLabel = t("editor.artwork.hasNotes");
+  const badgeAppliedLabel = t("editor.artwork.badgeApplied");
   const appliedAssetLoaded =
     appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
   const currentArtworkNotInList =
@@ -517,10 +525,9 @@ export function ArtworkEditorPage({
     Boolean(sgdbGame) &&
     !resolvingGame &&
     !loadingAssets &&
-    !hasMore &&
+    (appliedAssetId === null || !hasMore) &&
     !assetError &&
-    !missingKey &&
-    !officialOnly;
+    !missingKey;
   const officialUrl = officialSlotState?.steam_url;
   const officialSizeLabel =
     officialImageSize &&
@@ -794,7 +801,7 @@ export function ArtworkEditorPage({
                     <div className={`${artworkBrowserClass}__badges`}>
                       {officialApplied ? (
                         <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
-                          {t("editor.artwork.badgeApplied")}
+                          {badgeAppliedLabel}
                         </span>
                       ) : null}
                       <span
@@ -860,10 +867,10 @@ export function ArtworkEditorPage({
                                 activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
                             }}
                           />
-                          <div className={`${artworkBrowserClass}__badges`}>
+                          <div className={`${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`}>
                             {asset.id === appliedAssetId ? (
                               <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
-                                {t("editor.artwork.badgeApplied")}
+                                {badgeAppliedLabel}
                               </span>
                             ) : null}
                             {asset.animated ? (
@@ -877,14 +884,11 @@ export function ArtworkEditorPage({
                           {asset.notes?.trim() ? (
                             <span
                               className={`${artworkBrowserClass}__notes`}
-                              title={t("editor.artwork.hasNotes")}
-                              aria-label={t("editor.artwork.hasNotes")}
+                              title={hasNotesLabel}
+                              aria-label={hasNotesLabel}
                               role="img"
                             >
-                              <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
-                                <path d="M5 2.5h7l3 3v12H5z" stroke="white" strokeWidth="1.5" />
-                                <path d="M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5" stroke="white" strokeWidth="1.3" />
-                              </svg>
+                              {notesIcon}
                             </span>
                           ) : null}
                           {showOverlay ? (

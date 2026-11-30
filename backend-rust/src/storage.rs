@@ -1372,6 +1372,40 @@ pub fn migrate_release_dates(payload: &mut Value) -> Result<bool, String> {
     Ok(true)
 }
 
+fn normalize_artwork_applied(value: Option<Value>) -> Value {
+    let Some(Value::Object(apps)) = value else {
+        return Value::Object(Map::new());
+    };
+    Value::Object(
+        apps.into_iter()
+            .filter_map(|(app_key, slots)| {
+                let app_id = app_key.parse::<u32>().ok().filter(|id| {
+                    *id > 0 && id.to_string() == app_key
+                })?;
+                let Value::Object(slots) = slots else {
+                    return None;
+                };
+                let records: Map<String, Value> = slots
+                    .into_iter()
+                    .filter_map(|(slot_key, record)| {
+                        let slot = crate::artwork::ArtworkSlot::parse(&slot_key)?;
+                        crate::artwork::validate_applied_artwork(
+                            &json!(app_id),
+                            &json!(slot_key),
+                            &record["source"],
+                            &record["sgdb_id"],
+                            &record["sha256"],
+                        )
+                        .ok()
+                        .map(|(_, _, normalized)| (slot.as_str().to_owned(), normalized))
+                    })
+                    .collect();
+                (!records.is_empty()).then_some((app_key, Value::Object(records)))
+            })
+            .collect(),
+    )
+}
+
 fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     let Value::Object(mut source) = payload else {
         return Err("metadata settings must be a JSON object".to_owned());
@@ -1397,10 +1431,8 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
         ),
         _ => Value::Object(Map::new()),
     };
-    let artwork_applied = match source.remove("artwork_applied") {
-        Some(Value::Object(records)) => Value::Object(records),
-        _ => Value::Object(Map::new()),
-    };
+    let artwork_applied = normalize_artwork_applied(source.remove("artwork_applied"));
+
     let sgdb_game_overrides = normalize_sgdb_game_overrides(source.remove("sgdb_game_overrides"));
     let settings = normalize_settings_owned(source.remove("settings"));
     let update_settings = truthy_object(source.remove("update_settings"), "update_settings")?;
@@ -1949,15 +1981,28 @@ mod tests {
         data
     }
     #[tokio::test]
-    async fn artwork_applied_defaults_normalizes_and_survives_reload() {
+    async fn artwork_applied_normalizes_malformed_records_and_survives_reload() {
         assert_eq!(default_data()["artwork_applied"], json!({}));
+        let valid = json!({"source": "sgdb", "sgdb_id": 77, "sha256": "a".repeat(64)});
         let normalized = normalize_loaded_data(json!({
-            "artwork_applied": {"123": {"cover": {
-                "source": "sgdb", "sgdb_id": 77, "sha256": "a".repeat(64)
-            }}}
+            "artwork_applied": {
+                "123": {
+                    "cover": valid,
+                    "unknown": {"source":"official","sgdb_id":null,"sha256":"a".repeat(64)},
+                    "wide": {"source":"bad","sgdb_id":null,"sha256":"a".repeat(64)},
+                    "hero": {"source":"sgdb","sgdb_id":null,"sha256":"a".repeat(64)},
+                    "logo": {"source":"official","sgdb_id":1,"sha256":"a".repeat(64)},
+                    "icon": {"source":"official","sgdb_id":null,"sha256":"A".repeat(64)}
+                },
+                "bad": {"cover": valid},
+                "0": {"cover": valid},
+                "01": {"cover": valid},
+                "4294967296": {"cover": valid},
+                "456": [valid]
+            }
         }))
         .unwrap();
-        assert_eq!(normalized["artwork_applied"]["123"]["cover"]["sgdb_id"], 77);
+        assert_eq!(normalized["artwork_applied"], json!({"123":{"cover":valid}}));
 
         let dir = TempDir::new();
         let mut store = Storage::open(dir.0.clone()).await.unwrap();

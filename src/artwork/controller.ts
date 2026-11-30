@@ -12,6 +12,7 @@ import {
   setArtworkSettings,
   sgdbFetchAsset,
   recordAppliedArtwork,
+  forgetAppliedArtwork,
 } from "../backend";
 import { t, translateBackendError } from "../i18n";
 import * as log from "../log";
@@ -250,6 +251,7 @@ export type ArtworkControllerDeps = {
     sgdbId: number | null,
     sha256: string,
   ) => Promise<boolean>;
+  forgetAppliedArtwork: (appId: number, slot: ArtworkSlot) => Promise<boolean>;
   readLocalArtworkFile?: (
     appId: number,
     slot: ArtworkSlot,
@@ -466,6 +468,7 @@ export class ArtworkController {
     if (!this.deps.readLocalArtworkFile) throw new Error("artwork_file_unreadable");
     const asset = await this.deps.readLocalArtworkFile(appId, slot, filePath);
     await this.deps.applySteamArtworkSlot(appId, slot, asset);
+    await this.forgetApplied(appId, slot);
     this.bumpRevision();
     if (this.lastGames.length > 0) void this.refreshSummary(this.lastGames);
   }
@@ -474,6 +477,7 @@ export class ArtworkController {
     if (!this.deps.getTransparentArtworkAsset) throw new Error("artwork_apply_failed");
     const asset = await this.deps.getTransparentArtworkAsset(appId, slot);
     await this.deps.applySteamArtworkSlot(appId, slot, asset);
+    await this.forgetApplied(appId, slot);
     this.bumpRevision();
     if (this.lastGames.length > 0) void this.refreshSummary(this.lastGames);
   }
@@ -652,6 +656,14 @@ export class ArtworkController {
       log.warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
     }
   }
+  private async forgetApplied(appId: number, slot: ArtworkSlot): Promise<void> {
+    try {
+      const forgotten = await this.deps.forgetAppliedArtwork(appId, slot);
+      if (!forgotten) log.warn("artwork", `failed forgetting applied ${slot} for ${appId}`);
+    } catch (error) {
+      log.warn("artwork", `failed forgetting applied ${slot} for ${appId}`, error);
+    }
+  }
 }
 
 export const artworkController = new ArtworkController({
@@ -665,6 +677,7 @@ export const artworkController = new ArtworkController({
   fetchSteamArtworkAsset,
   sgdbFetchAsset,
   recordAppliedArtwork,
+  forgetAppliedArtwork,
   readLocalArtworkFile,
   getTransparentArtworkAsset,
   clearLocalArtworkFile,

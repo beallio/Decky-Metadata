@@ -75,11 +75,22 @@ export function LogoPositionerModal({
   closeModal,
 }: LogoPositionerModalProps) {
   const t = useT();
-  const [position, setPosition] = useState<SteamLogoPosition>(() => getCustomLogoPosition(appId));
+  const [position, setPositionState] = useState<SteamLogoPosition>(() => getCustomLogoPosition(appId));
+  const positionRef = useRef(position);
   const [mode, setMode] = useState<"move" | "resize">("move");
-  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const shakeTimeoutRef = useRef<number | null>(null);
+
+  const updatePosition = (next: SteamLogoPosition | ((previous: SteamLogoPosition) => SteamLogoPosition)) => {
+    const updated = typeof next === "function" ? next(positionRef.current) : next;
+    positionRef.current = updated;
+    setPositionState(updated);
+  };
+
+  const setBusyState = (next: boolean) => {
+    busyRef.current = next;
+  };
 
   useEffect(
     () => () => {
@@ -105,7 +116,7 @@ export function LogoPositionerModal({
   };
 
   const handleDirection = (evt: GamepadEvent) => {
-    if (busy) return;
+    if (busyRef.current) return;
     const button = evt.detail.button;
     const direction =
       button === GamepadButton.DIR_UP
@@ -119,42 +130,43 @@ export function LogoPositionerModal({
               : null;
     if (!direction) return;
 
+    const current = positionRef.current;
     if (mode === "move") {
-      const anchor = moveLogoAnchor(position.pinnedPosition, direction);
+      const anchor = moveLogoAnchor(current.pinnedPosition, direction);
       if (!anchor) {
         triggerShake(direction);
         return;
       }
-      setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+      updatePosition({ ...current, pinnedPosition: anchor });
       return;
     }
 
-    const resized = resizeLogo(position, direction);
+    const resized = resizeLogo(current, direction);
     if (!resized) {
       triggerShake(direction);
       return;
     }
-    setPosition(resized);
+    updatePosition(resized);
   };
 
   const handleSave = async () => {
-    if (busy) return;
-    setBusy(true);
+    if (busyRef.current) return;
+    setBusyState(true);
     try {
-      await saveCustomLogoPosition(appId, position);
+      await saveCustomLogoPosition(appId, positionRef.current);
       toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.logoPositionSaved"));
       onSaved?.();
       closeModal?.();
     } catch (error) {
       toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
     } finally {
-      setBusy(false);
+      setBusyState(false);
     }
   };
 
   const handleReset = async () => {
-    if (busy) return;
-    setBusy(true);
+    if (busyRef.current) return;
+    setBusyState(true);
     try {
       await clearCustomLogoPosition(appId);
       toastSuccess(t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
@@ -163,12 +175,12 @@ export function LogoPositionerModal({
     } catch (error) {
       toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
     } finally {
-      setBusy(false);
+      setBusyState(false);
     }
   };
 
   const handleCancel = () => {
-    if (!busy) closeModal?.();
+    if (!busyRef.current) closeModal?.();
   };
 
   return (
@@ -180,9 +192,10 @@ export function LogoPositionerModal({
 
         <Focusable
           className={`${artworkBrowserClass}__logo-focusable`}
+          noFocusRing
           onGamepadDirection={handleDirection}
           onSecondaryButton={() => {
-            if (!busy) setMode((previous) => (previous === "move" ? "resize" : "move"));
+            if (!busyRef.current) setMode((previous) => (previous === "move" ? "resize" : "move"));
           }}
           onSecondaryActionDescription={t(
             mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove",
@@ -239,7 +252,7 @@ export function LogoPositionerModal({
                 className={`${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`}
                 data-anchor={anchor}
                 onClick={() => {
-                  if (!busy) setPosition((previous) => ({ ...previous, pinnedPosition: anchor }));
+                  if (!busyRef.current) updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                 }}
               />
             ))}
