@@ -467,9 +467,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             crate::artwork::get_game_artwork_state(&state, &args[0], &args[1]).await
         }
         "record_applied_artwork" => {
-            arity(&args, 5, 5)?;
+            arity(&args, 6, 6)?;
             crate::artwork::record_applied_artwork(
-                &state, &args[0], &args[1], &args[2], &args[3], &args[4],
+                &state, &args[0], &args[1], &args[2], &args[3], &args[4], &args[5],
             )
             .await
         }
@@ -881,7 +881,7 @@ mod tests {
             dispatch(
                 Arc::clone(&state),
                 "record_applied_artwork",
-                vec![json!(123), json!("cover"), json!("sgdb"), json!(42), json!(sha)],
+                vec![json!(123), json!("cover"), json!("sgdb"), json!(42), Value::Null, json!(sha)],
             )
             .await
             .unwrap(),

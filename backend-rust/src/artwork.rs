@@ -204,6 +204,7 @@ pub(crate) fn validate_applied_artwork(
     slot_arg: &Value,
     source_arg: &Value,
     sgdb_id_arg: &Value,
+    steam_appid_arg: &Value,
     sha256_arg: &Value,
 ) -> Result<(u32, ArtworkSlot, Value), String> {
     let app_id = storage::positive_shortcut_app_id(app_id_arg)
@@ -213,14 +214,24 @@ pub(crate) fn validate_applied_artwork(
         .and_then(ArtworkSlot::parse)
         .ok_or("artwork_invalid_slot")?;
     let source = source_arg.as_str().ok_or("artwork_invalid_source")?;
-    let sgdb_id = match source {
-        "sgdb" => Some(
-            sgdb_id_arg
-                .as_u64()
-                .filter(|id| *id > 0)
-                .ok_or("artwork_invalid_sgdb_id")?,
+    let (sgdb_id, steam_appid) = match source {
+        "sgdb" if steam_appid_arg.is_null() => (
+            Some(
+                sgdb_id_arg
+                    .as_u64()
+                    .filter(|id| *id > 0)
+                    .ok_or("artwork_invalid_sgdb_id")?,
+            ),
+            None,
         ),
-        "official" if sgdb_id_arg.is_null() => None,
+        "sgdb" => return Err("artwork_invalid_steam_appid".to_owned()),
+        "official" if sgdb_id_arg.is_null() => (
+            None,
+            Some(
+                storage::positive_steam_app_id(steam_appid_arg)
+                    .ok_or("artwork_invalid_steam_appid")?,
+            ),
+        ),
         "official" => return Err("artwork_invalid_sgdb_id".to_owned()),
         _ => return Err("artwork_invalid_source".to_owned()),
     };
@@ -235,7 +246,7 @@ pub(crate) fn validate_applied_artwork(
     Ok((
         app_id,
         slot,
-        json!({"source": source, "sgdb_id": sgdb_id, "sha256": sha256}),
+        json!({"source": source, "sgdb_id": sgdb_id, "steam_appid": steam_appid, "sha256": sha256}),
     ))
 }
 
@@ -245,25 +256,32 @@ fn is_valid_applied_record(app_id: u32, slot: ArtworkSlot, record: &Value) -> bo
         &json!(slot.as_str()),
         &record["source"],
         &record["sgdb_id"],
+        &record["steam_appid"],
         &record["sha256"],
     )
     .is_ok()
 }
 fn applied_artwork_state(record: &Value, current_sha256: Option<&str>) -> Value {
-    let sgdb_id = &record["sgdb_id"];
     let valid_record = match record["source"].as_str() {
-        Some("sgdb") => sgdb_id.as_u64().is_some_and(|id| id > 0),
-        Some("official") => sgdb_id.is_null(),
+        Some("sgdb") => {
+            record["sgdb_id"].as_u64().is_some_and(|id| id > 0)
+                && record["steam_appid"].is_null()
+        }
+        Some("official") => {
+            record["sgdb_id"].is_null()
+                && storage::positive_steam_app_id(&record["steam_appid"]).is_some()
+        }
         _ => false,
     };
     if valid_record
         && current_sha256.is_some_and(|sha| record["sha256"].as_str() == Some(sha))
     {
-        json!({"source": record["source"], "sgdb_id": record["sgdb_id"]})
+        json!({"source": record["source"], "sgdb_id": record["sgdb_id"], "steam_appid": record["steam_appid"]})
     } else {
         Value::Null
     }
 }
+
 
 pub async fn record_applied_artwork(
     state: &AppState,
@@ -271,10 +289,17 @@ pub async fn record_applied_artwork(
     slot_arg: &Value,
     source_arg: &Value,
     sgdb_id_arg: &Value,
+    steam_appid_arg: &Value,
     sha256_arg: &Value,
 ) -> Result<Value, String> {
-    let (app_id, slot, record) =
-        validate_applied_artwork(app_id_arg, slot_arg, source_arg, sgdb_id_arg, sha256_arg)?;
+    let (app_id, slot, record) = validate_applied_artwork(
+        app_id_arg,
+        slot_arg,
+        source_arg,
+        sgdb_id_arg,
+        steam_appid_arg,
+        sha256_arg,
+    )?;
     let app_key = app_id.to_string();
     let slot_key = slot.as_str();
     state
@@ -889,6 +914,7 @@ mod tests {
             &json!("cover"),
             &json!("sgdb"),
             &json!(42),
+            &Value::Null,
             &json!(sha),
         )
         .unwrap();
@@ -901,7 +927,7 @@ mod tests {
         let (preview, applied) =
             slot_preview_and_applied(Some(&path), 123, ArtworkSlot::Cover, &record);
         assert!(preview.is_some());
-        assert_eq!(applied, json!({"source":"sgdb","sgdb_id":42}));
+        assert_eq!(applied, json!({"source":"sgdb","sgdb_id":42,"steam_appid":null}));
         fs::write(&path, b"other image bytes").unwrap();
         assert_eq!(
             slot_preview_and_applied(Some(&path), 123, ArtworkSlot::Cover, &record).1,
@@ -921,6 +947,38 @@ mod tests {
         assert!(path.is_file(), "forgetting a record must leave the grid file");
         assert_eq!(store.data()["artwork_applied"]["123"], Value::Null);
         let _ = fs::remove_dir_all(dir);
+    }
+    #[test]
+    fn applied_artwork_validation_requires_source_identity() {
+        let sha = json!("a".repeat(64));
+        let validate = |source: &str, sgdb_id: &Value, steam_appid: &Value| {
+            validate_applied_artwork(
+                &json!(123),
+                &json!("cover"),
+                &json!(source),
+                sgdb_id,
+                steam_appid,
+                &sha,
+            )
+        };
+        assert!(validate("official", &Value::Null, &Value::Null).is_err());
+        assert!(validate("official", &Value::Null, &json!(0x8000_0000_u64)).is_err());
+        assert!(validate("sgdb", &json!(42), &json!(123)).is_err());
+        assert!(validate("official", &Value::Null, &json!(123)).is_ok());
+    }
+
+    #[test]
+    fn applied_artwork_state_includes_official_steam_appid() {
+        let record = json!({
+            "source": "official",
+            "sgdb_id": null,
+            "steam_appid": 123,
+            "sha256": "a".repeat(64)
+        });
+        assert_eq!(
+            applied_artwork_state(&record, Some(&"a".repeat(64))),
+            json!({"source":"official","sgdb_id":null,"steam_appid":123})
+        );
     }
 
     #[test]

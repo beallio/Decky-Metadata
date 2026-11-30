@@ -272,7 +272,7 @@ export type GameArtworkSlotState = {
   preview_data_url: string | null;
   steam_url: string | null;
   available: boolean;
-  applied: { source: "sgdb" | "official"; sgdb_id: number | null } | null;
+  applied: { source: "sgdb" | "official"; sgdb_id: number | null; steam_appid: number | null } | null;
 };
 
 export type GameArtworkState = {

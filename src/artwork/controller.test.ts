@@ -182,6 +182,7 @@ describe("ArtworkController", () => {
       "hero",
       "official",
       null,
+      1145350,
       "a".repeat(64),
     );
     expect(deps.recordAppliedArtwork).toHaveBeenCalledWith(
@@ -189,6 +190,7 @@ describe("ArtworkController", () => {
       "icon",
       "official",
       null,
+      1145350,
       "a".repeat(64),
     );
   });
@@ -276,6 +278,7 @@ describe("ArtworkController", () => {
       "hero",
       "sgdb",
       35,
+      null,
       "b".repeat(64),
     );
 
@@ -285,6 +288,7 @@ describe("ArtworkController", () => {
       "cover",
       "official",
       null,
+      1145350,
       "a".repeat(64),
     );
 

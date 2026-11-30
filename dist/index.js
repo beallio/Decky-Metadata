@@ -30472,7 +30472,7 @@ class ArtworkController {
     async applySingleSlot(appId, steamAppId, slot) {
         const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
-        await this.recordApplied(appId, slot, "official", null, asset.sha256);
+        await this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
@@ -30482,7 +30482,7 @@ class ArtworkController {
             throw new Error("artwork_download_failed");
         const asset = await this.deps.sgdbFetchAsset(appId, slot, url);
         await this.deps.applySteamArtworkSlot(appId, slot, asset);
-        await this.recordApplied(appId, slot, "sgdb", id, asset.sha256);
+        await this.recordApplied(appId, slot, "sgdb", id, null, asset.sha256);
         this.bumpRevision();
         if (this.lastGames.length > 0)
             void this.refreshSummary(this.lastGames);
@@ -30538,7 +30538,7 @@ class ArtworkController {
             try {
                 const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
                 await this.deps.applySteamArtworkSlot(appId, slot, asset);
-                await this.recordApplied(appId, slot, "official", null, asset.sha256);
+                await this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256);
                 applied += 1;
             }
             catch (error) {
@@ -30660,9 +30660,9 @@ class ArtworkController {
         for (const listener of this.listeners)
             listener();
     }
-    async recordApplied(appId, slot, source, sgdbId, sha256) {
+    async recordApplied(appId, slot, source, sgdbId, steamAppId, sha256) {
         try {
-            const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, sha256);
+            const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, steamAppId, sha256);
             if (!saved)
                 warn("artwork", `failed recording applied ${slot} for ${appId}`);
         }
@@ -40853,7 +40853,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         Boolean(officialSlotState?.available && officialSlotState?.steam_url);
     const applied = officialSlotState?.applied ?? null;
     const officialApplied = Boolean(showOfficialCard) &&
-        (applied?.source === "official" ||
+        ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
             (applied === null &&
                 // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
                 appId < 0x80000000 &&

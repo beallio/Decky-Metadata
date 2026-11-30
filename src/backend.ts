@@ -274,6 +274,7 @@ export const recordAppliedArtwork = callable<
     slot: ArtworkSlot,
     source: "sgdb" | "official",
     sgdbId: number | null,
+    steamAppId: number | null,
     sha256: string,
   ],
   boolean

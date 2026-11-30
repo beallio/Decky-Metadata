@@ -507,7 +507,7 @@ export function ArtworkEditorPage({
   const applied = officialSlotState?.applied ?? null;
   const officialApplied =
     Boolean(showOfficialCard) &&
-    (applied?.source === "official" ||
+    ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
       (applied === null &&
         // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
         appId < 0x80000000 &&

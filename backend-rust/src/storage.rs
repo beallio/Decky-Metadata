@@ -1394,6 +1394,7 @@ fn normalize_artwork_applied(value: Option<Value>) -> Value {
                             &json!(slot_key),
                             &record["source"],
                             &record["sgdb_id"],
+                            &record["steam_appid"],
                             &record["sha256"],
                         )
                         .ok()
@@ -1983,16 +1984,16 @@ mod tests {
     #[tokio::test]
     async fn artwork_applied_normalizes_malformed_records_and_survives_reload() {
         assert_eq!(default_data()["artwork_applied"], json!({}));
-        let valid = json!({"source": "sgdb", "sgdb_id": 77, "sha256": "a".repeat(64)});
+        let valid = json!({"source": "sgdb", "sgdb_id": 77, "steam_appid": null, "sha256": "a".repeat(64)});
         let normalized = normalize_loaded_data(json!({
             "artwork_applied": {
                 "123": {
                     "cover": valid,
-                    "unknown": {"source":"official","sgdb_id":null,"sha256":"a".repeat(64)},
-                    "wide": {"source":"bad","sgdb_id":null,"sha256":"a".repeat(64)},
-                    "hero": {"source":"sgdb","sgdb_id":null,"sha256":"a".repeat(64)},
-                    "logo": {"source":"official","sgdb_id":1,"sha256":"a".repeat(64)},
-                    "icon": {"source":"official","sgdb_id":null,"sha256":"A".repeat(64)}
+                    "unknown": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "wide": {"source":"bad","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "hero": {"source":"sgdb","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "logo": {"source":"official","sgdb_id":1,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "icon": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"A".repeat(64)}
                 },
                 "bad": {"cover": valid},
                 "0": {"cover": valid},
@@ -2005,8 +2006,14 @@ mod tests {
         assert_eq!(normalized["artwork_applied"], json!({"123":{"cover":valid}}));
 
         let dir = TempDir::new();
+        let old_official = json!({"source": "official", "sgdb_id": null, "sha256": "b".repeat(64)});
+        let normalized_old = normalize_loaded_data(json!({
+            "artwork_applied": {"123": {"cover": old_official}}
+        }))
+        .unwrap();
+        assert_eq!(normalized_old["artwork_applied"], json!({}));
         let mut store = Storage::open(dir.0.clone()).await.unwrap();
-        let record = json!({"source": "official", "sgdb_id": null, "sha256": "b".repeat(64)});
+        let record = json!({"source": "official", "sgdb_id": null, "steam_appid": 123, "sha256": "b".repeat(64)});
         store
             .transaction(|tx| tx.set(&["artwork_applied", "123", "cover"], record.clone()))
             .await

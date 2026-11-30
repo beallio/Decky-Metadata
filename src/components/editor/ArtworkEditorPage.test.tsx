@@ -382,7 +382,7 @@ describe("ArtworkEditorPage", () => {
   });
   it("marks the matching SteamGridDB card as applied", () => {
     renderPage(artworkPageProps);
-    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 42 });
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 42, steam_appid: null });
     hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
     hookState.slots[5] = false;
     hookState.slots[7] = [sgdbAsset(42)];
@@ -418,11 +418,26 @@ describe("ArtworkEditorPage", () => {
 
   it("marks Official artwork from an applied record", () => {
     renderPage(artworkPageProps);
-    hookState.slots[2] = coverArtworkState(true, { source: "official", sgdb_id: null });
+    hookState.slots[2] = coverArtworkState(true, { source: "official", sgdb_id: null, steam_appid: artworkPageProps.savedSteamAppId });
     const root = rerenderPage(artworkPageProps);
 
     const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
     expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+  it("does not mark Official after the shortcut is rematched", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, {
+      source: "official",
+      sgdb_id: null,
+      steam_appid: artworkPageProps.savedSteamAppId + 1,
+    });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(false);
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
   });
 
   it("shows a notes chip only for SGDB assets with notes", () => {
@@ -457,7 +472,7 @@ describe("ArtworkEditorPage", () => {
 
   it("waits for later pages before showing the current-image pill for an applied SGDB asset", () => {
     renderPage(artworkPageProps);
-    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 99 });
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 99, steam_appid: null });
     hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
     hookState.slots[5] = false;
     hookState.slots[9] = true;
