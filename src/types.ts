@@ -181,6 +181,8 @@ export type SgdbFiltersBySlot = Record<ArtworkSlot, SgdbSlotFilter>;
 export type ArtworkSettings = {
   autoApply: boolean;
   preserveExisting: boolean;
+  showAssetAuthor: boolean;
+  showAssetSize: boolean;
   slots: ArtworkSlotFlags;
   sgdbApiKey: string;
   defaultTab: ArtworkTabId;

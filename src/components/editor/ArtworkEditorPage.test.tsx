@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
-const ui = vi.hoisted(() => ({ showModal: vi.fn() }));
+const ui = vi.hoisted(() => ({ showModal: vi.fn(), showContextMenu: vi.fn() }));
 const defaultSettings = vi.hoisted(() => ({
   autoApply: false,
   preserveExisting: true,
   slots: { cover: true, wide: true, hero: true, logo: true, icon: true },
   sgdbApiKey: "",
+  showAssetAuthor: false,
+  showAssetSize: false,
   defaultTab: "cover" as const,
   tabOrder: ["cover", "wide", "hero", "logo", "icon", "manage"] as const,
   hiddenTabs: [] as ("cover" | "wide" | "hero" | "logo" | "icon")[],
@@ -89,10 +91,14 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   Focusable: "Focusable",
   GamepadButton: { BUMPER_LEFT: 5, BUMPER_RIGHT: 6 },
+  Menu: "Menu",
+  MenuItem: "MenuItem",
   ModalRoot: "ModalRoot",
+  NavEntryPositionPreferences: { PREFERRED_CHILD: "preferred-child" },
   SliderField: "SliderField",
   TextField: "TextField",
   ToggleField: "ToggleField",
+  showContextMenu: ui.showContextMenu,
   showModal: ui.showModal,
 }));
 vi.mock("../../artwork/controller", async (importOriginal) => ({
@@ -114,8 +120,13 @@ vi.mock("../../i18n", () => ({
 }));
 vi.mock("../../toast", () => ({ toastSuccess: vi.fn(), toastError: vi.fn() }));
 vi.mock("../../steam/nativeFocus", () => nav);
+vi.mock("../../steam/steamGlyph", () => ({
+  SteamActionButton: { LeftBumper: 12, RightBumper: 13 },
+  SteamActionGlyph: "SteamActionGlyph",
+}));
 
 import { DEFAULT_ARTWORK_SETTINGS, defaultSlotFilter } from "../../artwork/controller";
+import { sgdbListAssets } from "../../backend";
 import { toastError } from "../../toast";
 
 import {
@@ -134,12 +145,33 @@ const nodes = (node: unknown): Node[] => {
   return [el, ...nodes(el.props?.children)];
 };
 
-const renderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
+const rerenderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
   hookState.cursor = 0;
-  hookState.slots = [];
   hookState.refs = [];
   hookState.effects = [];
   return ArtworkEditorPage(props) as ReactElement;
+};
+
+const renderPage = (props: Parameters<typeof ArtworkEditorPage>[0]) => {
+  hookState.slots = [];
+  return rerenderPage(props);
+};
+const setArtworkOverlaySettings = (showAuthor: boolean, showSize: boolean) => {
+  const snapshot = hookState.slots[0];
+  if (!snapshot || typeof snapshot !== "object" || !("settings" in snapshot)) {
+    throw new Error("Artwork settings state is unavailable");
+  }
+  const settings = snapshot.settings;
+  if (
+    !settings ||
+    typeof settings !== "object" ||
+    !("showAssetAuthor" in settings) ||
+    !("showAssetSize" in settings)
+  ) {
+    throw new Error("Artwork overlay settings are unavailable");
+  }
+  settings.showAssetAuthor = showAuthor;
+  settings.showAssetSize = showSize;
 };
 
 describe("ArtworkEditorPage", () => {
@@ -199,7 +231,7 @@ describe("ArtworkEditorPage", () => {
     expect(tabLabels).toHaveLength(6);
   });
 
-  it("switches slot tabs only with L1/R1 or touch, and tabs are not gamepad focus targets", () => {
+  it("switches focusable slot tabs with L1/R1, D-pad focus, or touch", () => {
     const root = renderPage({
       appId: 1091500,
       gameName: "Cyberpunk 2077",
@@ -211,11 +243,14 @@ describe("ArtworkEditorPage", () => {
       onSaveMatch: vi.fn(),
     });
     const tab = (id: string) => nodes(root).find((n) => n.props?.["data-artwork-tab"] === id)!;
-    // Initial tab is "cover" (slot 1 of hookState is activeTab).
     expect(hookState.slots[1]).toBe("cover");
-    // Plain elements: the D-pad and stick cannot land on them, so only one tab is ever highlighted.
-    expect(tab("cover").type).toBe("div");
-    expect(nodes(root).find((n) => n.type === "Focusable" && n.props?.className?.endsWith("__tabs"))).toBeUndefined();
+    expect(tab("cover").type).toBe("Focusable");
+    expect(tab("cover").props?.preferredFocus).toBe(true);
+    expect(
+      nodes(root).find(
+        (n) => n.type === "Focusable" && n.props?.className?.endsWith("__tab-list"),
+      )?.props?.navEntryPreferPosition,
+    ).toBe("preferred-child");
 
     root.props.onButtonDown({ detail: { button: 6 } }); // R1 -> wide
     expect(hookState.slots[1]).toBe("wide");
@@ -223,6 +258,9 @@ describe("ArtworkEditorPage", () => {
     expect(hookState.slots[1]).toBe("cover");
     tab("hero").props!.onClick(); // touch
     expect(hookState.slots[1]).toBe("hero");
+    tab("wide").props!.onGamepadFocus({});
+    expect(hookState.slots[1]).toBe("wide");
+    expect(hookState.refs[2].current).toBe(false);
   });
 
   it("cancels the entry card jump when L1/R1 changes the tab", () => {
@@ -241,6 +279,170 @@ describe("ArtworkEditorPage", () => {
     expect(hookState.refs[2].current).toBe(false);
   });
 
+  it("hides artwork overlays by default and shows configured author and size", () => {
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: null,
+      unsavedSteamAppId: null,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    const asset = {
+      id: 1,
+      url: "asset",
+      thumb: "thumbnail",
+      animated: false,
+      author: { name: "Artist" },
+      width: 600,
+      height: 900,
+    };
+    renderPage(props);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[7] = [asset];
+    let root = rerenderPage(props);
+    expect(nodes(root).some((n) => n.props?.className?.includes("__overlay"))).toBe(false);
+
+    setArtworkOverlaySettings(true, true);
+    root = rerenderPage(props);
+    const overlay = nodes(root).find((n) => n.props?.className?.endsWith("__overlay"))!;
+    const overlayNodes = nodes(overlay);
+    expect(
+      overlayNodes.find((n) => n.props?.className?.endsWith("__overlay-author"))?.props?.children,
+    ).toBe("Artist");
+    expect(
+      overlayNodes.find((n) => n.props?.className?.endsWith("__overlay-size"))?.props?.children,
+    ).toBe("600x900");
+  });
+
+  it("shows official artwork size from the loaded image dimensions", () => {
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: 1091500,
+      unsavedSteamAppId: 1091500,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    renderPage(props);
+    setArtworkOverlaySettings(false, true);
+    hookState.slots[2] = {
+      slots: { cover: { available: true, steam_url: "official-artwork" } },
+    };
+    let root = rerenderPage(props);
+    const image = nodes(root).find((n) => n.props?.className?.endsWith("__card-img"))!;
+    image.props!.onLoad({ currentTarget: { naturalWidth: 1920, naturalHeight: 1080 } });
+    root = rerenderPage(props);
+    const overlay = nodes(root).find((n) => n.props?.className?.endsWith("__overlay"))!;
+    expect(
+      nodes(overlay).find((n) => n.props?.className?.endsWith("__overlay-size"))?.props?.children,
+    ).toBe("1920x1080");
+  });
+
+  it("opens a tile context menu from the menu-button handler", () => {
+    ui.showContextMenu.mockClear();
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: null,
+      unsavedSteamAppId: null,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    renderPage(props);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[7] = [{
+      id: 1,
+      url: "asset",
+      thumb: "thumbnail",
+      animated: false,
+      author: { name: "Artist" },
+      width: 600,
+      height: 900,
+    }];
+    const root = rerenderPage(props);
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    const target = {};
+    card.props!.onMenuButton({ currentTarget: target });
+    const [menu, menuTarget] = ui.showContextMenu.mock.calls[0];
+    expect(menuTarget).toBe(target);
+    expect((menu as ReactElement<{ label: string }>).props.label).toBe(
+      "editor.artwork.menuTitleCommunity",
+    );
+    const menuItems = nodes(menu).filter((n) => n.type === "MenuItem");
+    expect(menuItems.map((item) => item.props?.children)).toEqual([
+      "editor.artwork.menuApply",
+      "editor.artwork.menuViewDetails",
+      "editor.artwork.menuFilter",
+      "editor.artwork.menuChangeGame",
+    ]);
+    expect(menuItems[0].props?.tone).toBe("positive");
+  });
+
+  it("fetches the next artwork page when a tile in the last grid row receives focus", () => {
+    vi.mocked(sgdbListAssets).mockResolvedValueOnce({
+      items: [],
+      page: 2,
+      total: 3,
+      has_more: false,
+    });
+    const props = {
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: null,
+      unsavedSteamAppId: null,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    };
+    renderPage(props);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[7] = [1, 2, 3].map((id) => ({
+      id,
+      url: `asset-${id}`,
+      thumb: `thumbnail-${id}`,
+      animated: false,
+      author: { name: "Artist" },
+      width: 600,
+      height: 900,
+    }));
+    hookState.slots[8] = 1;
+    hookState.slots[9] = true;
+    const root = rerenderPage(props);
+    const cards = nodes(root).filter((n) => n.props?.className?.endsWith("__card"));
+    const tileElements: { closest: () => unknown }[] = [];
+    const grid = {
+      ownerDocument: {
+        defaultView: {
+          getComputedStyle: () => ({ gridTemplateColumns: "200px 200px" }),
+        },
+      },
+      querySelectorAll: () => tileElements,
+    };
+    tileElements.push(...Array.from({ length: 3 }, () => ({ closest: () => grid })));
+    cards[0].props!.onGamepadFocus({ currentTarget: tileElements[0] });
+    expect(sgdbListAssets).not.toHaveBeenCalled();
+    nav.takeNativeFocus.mockClear();
+    cards[2].props!.onGamepadFocus({ currentTarget: tileElements[2] });
+    expect(sgdbListAssets).toHaveBeenCalledWith(
+      42,
+      "cover",
+      expect.any(Object),
+      2,
+    );
+    expect(hookState.slots[15]).toBe(true);
+    const loadingRoot = rerenderPage(props);
+    expect(nodes(loadingRoot).some((n) => n.props?.className?.endsWith("__loading-more"))).toBe(true);
+    expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+  });
+
   describe("focus effects", () => {
     const props = {
       appId: 1091500,
@@ -252,19 +454,23 @@ describe("ArtworkEditorPage", () => {
       onGoToSteamMatch: vi.fn(),
       onSaveMatch: vi.fn(),
     };
-    // Minimal stand-ins for Big Picture's DOM: a toolbar button (entry focus), a grid card, and the sidebar.
+    // Minimal stand-ins for Big Picture's DOM: the active tab, a grid card, and the sidebar.
     const makeDom = () => {
       const body = { id: "body" };
       const doc = { activeElement: body as unknown, body };
-      const toolbar = { id: "toolbar" };
-      const toolbarButton = { id: "filter", closest: (s: string) => (s.includes("__toolbar") ? toolbar : null) };
+      const activeTab = { id: "active-tab" };
       const card = { id: "card", closest: () => null };
       const sidebar = { id: "sidebar", closest: () => null };
       const browser = {
         ownerDocument: doc,
-        querySelector: (s: string) => (s.includes("__grid") ? card : null),
+        querySelector: (selector: string) =>
+          selector.includes("__grid")
+            ? card
+            : selector.includes("data-artwork-tab")
+              ? activeTab
+              : null,
       };
-      return { doc, toolbarButton, card, sidebar, browser };
+      return { doc, activeTab, card, sidebar, browser };
     };
     // Render with artwork cards present, attach the fake DOM, and return the entry-jump effect.
     const renderWithCards = (browser: unknown) => {
@@ -278,24 +484,24 @@ describe("ArtworkEditorPage", () => {
       return hookState.effects[hookState.effects.length - 1];
     };
 
-    it("moves Steam focus to the first card when the user is still on the toolbar entry spot", () => {
+    it("moves Steam focus from the active tab to the first card while entry focus is pending", () => {
       nav.takeNativeFocus.mockClear();
       const dom = makeDom();
-      nav.nativeFocusedElement.mockReturnValue(dom.toolbarButton);
+      nav.nativeFocusedElement.mockReturnValue(dom.activeTab);
       renderWithCards(dom.browser)();
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(dom.card);
     });
 
-    it("leaves Steam focus in the sidebar even when DOM focus is still on the toolbar", () => {
+    it("leaves Steam focus in the sidebar rather than stealing it for the grid", () => {
       nav.takeNativeFocus.mockClear();
       const dom = makeDom();
-      dom.doc.activeElement = dom.toolbarButton;
+      dom.doc.activeElement = dom.activeTab;
       nav.nativeFocusedElement.mockReturnValue(dom.sidebar);
       renderWithCards(dom.browser)();
       expect(nav.takeNativeFocus).not.toHaveBeenCalled();
     });
 
-    it("falls back to the editor window's DOM focus without an active Steam context", () => {
+    it("uses DOM focus when no Steam context is active", () => {
       nav.takeNativeFocus.mockClear();
       const dom = makeDom();
       nav.nativeFocusedElement.mockReturnValue(null);
@@ -343,6 +549,43 @@ describe("ArtworkEditorPage", () => {
     });
   });
 
+  it("opens the Filter modal with X and the Change game modal with Y", () => {
+    ui.showModal.mockClear();
+    const root = renderPage({
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      isSteamGame: true,
+      savedSteamAppId: 1091500,
+      unsavedSteamAppId: 1091500,
+      entryBusy: false,
+      onGoToSteamMatch: vi.fn(),
+      onSaveMatch: vi.fn(),
+    });
+    root.props.onSecondaryButton();
+    const filterModal = ui.showModal.mock.calls[0][0] as ReactElement<{
+      initialFilter: unknown;
+      officialAvailable: boolean;
+      initialOfficialOnly: boolean;
+    }>;
+    expect(filterModal.props.initialFilter).toEqual(defaultSlotFilter("cover"));
+    expect(filterModal.props.officialAvailable).toBe(true);
+    expect(filterModal.props.initialOfficialOnly).toBe(false);
+
+    root.props.onOptionsButton();
+    const gameModal = ui.showModal.mock.calls[1][0] as ReactElement<{
+      appId: number;
+      gameName: string;
+      currentGame: unknown;
+      isOverride: boolean;
+    }>;
+    expect(gameModal.props).toMatchObject({
+      appId: 1091500,
+      gameName: "Cyberpunk 2077",
+      currentGame: null,
+      isOverride: false,
+    });
+  });
+
   it("keeps the filter modal open and shows an error when saving the filter fails", async () => {
     ui.showModal.mockClear();
     vi.mocked(toastError).mockClear();
@@ -357,9 +600,11 @@ describe("ArtworkEditorPage", () => {
       onGoToSteamMatch: vi.fn(),
       onSaveMatch: vi.fn(),
     });
-    root.props.onSecondaryButton(); // Y opens Filter & Change Game
-    const modal = ui.showModal.mock.calls[0][0] as ReactElement<{ onApplyFilter: (f: unknown) => Promise<boolean> }>;
-    await expect(modal.props.onApplyFilter(defaultSlotFilter("cover"))).resolves.toBe(false);
+    root.props.onSecondaryButton(); // X opens Filter
+    const modal = ui.showModal.mock.calls[0][0] as ReactElement<{
+      onApply: (filter: unknown, officialOnly: boolean) => Promise<boolean>;
+    }>;
+    await expect(modal.props.onApply(defaultSlotFilter("cover"), false)).resolves.toBe(false);
     expect(toastError).toHaveBeenCalledTimes(1);
   });
 

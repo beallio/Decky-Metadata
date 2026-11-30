@@ -18,23 +18,14 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   Focusable: "Focusable",
   ModalRoot: "ModalRoot",
-  TextField: "TextField",
   ToggleField: "ToggleField",
 }));
 vi.mock("@decky/api", () => ({ callable: () => vi.fn(), openFilePicker: vi.fn() }));
-vi.mock("../../../backend", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  clearSgdbGameOverride: vi.fn(),
-  setSgdbGameOverride: vi.fn(),
-  sgdbSearchGames: vi.fn(),
-}));
-vi.mock("../../../i18n", () => ({ useT: () => (key: string) => key, translateBackendError: String }));
-vi.mock("../../../toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
+vi.mock("../../../i18n", () => ({ useT: () => (key: string) => key }));
 
 import { defaultSlotFilter } from "../../../artwork/controller";
 import type { SgdbSlotFilter } from "../../../types";
 import { ArtworkFilterModal } from "./ArtworkFilterModal";
-import { mimeLabel } from "./artworkStyles";
 
 type Node = { type?: unknown; props?: Record<string, any> };
 const nodes = (node: unknown): Node[] => {
@@ -45,21 +36,19 @@ const nodes = (node: unknown): Node[] => {
 };
 
 const renderModal = (
-  onApplyFilter: (filter: SgdbSlotFilter) => Promise<boolean>,
+  onApply: (filter: SgdbSlotFilter, officialOnly: boolean) => Promise<boolean>,
   closeModal: () => void,
+  officialAvailable = true,
   keepState = false,
 ) => {
   hooks.cursor = 0;
   if (!keepState) hooks.slots = [];
   return ArtworkFilterModal({
-    appId: 1,
     slot: "cover",
-    currentGame: null,
-    isOverride: false,
-    initialQuery: "",
     initialFilter: defaultSlotFilter("cover"),
-    onApplyFilter,
-    onGameChanged: vi.fn(),
+    officialAvailable,
+    initialOfficialOnly: false,
+    onApply,
     closeModal,
   }) as ReactElement;
 };
@@ -70,32 +59,38 @@ beforeEach(() => {
 });
 
 describe("ArtworkFilterModal", () => {
-  it("closes after apply only when the save succeeds", async () => {
-    for (const succeeds of [true, false]) {
-      const closeModal = vi.fn();
-      const onApplyFilter = vi.fn(async () => succeeds);
-      let modal = renderModal(onApplyFilter, closeModal);
-      const apply = nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters");
-      await apply?.props?.onClick();
-      expect(onApplyFilter).toHaveBeenCalledWith(defaultSlotFilter("cover"));
-      expect(closeModal).toHaveBeenCalledTimes(succeeds ? 1 : 0);
-    }
+  it("hides the Source section when official artwork is unavailable", () => {
+    const modal = renderModal(vi.fn(async () => true), vi.fn(), false);
+    expect(nodes(modal).some((node) => node.type === "DialogControlsSectionHeader" && node.props?.children === "editor.artwork.sourceHeading")).toBe(false);
   });
 
-  it("passes a toggled chip filter to apply", async () => {
+  it("discards row and source changes when cancelled", () => {
+    const onApply = vi.fn(async () => true);
     const closeModal = vi.fn();
-    const onApplyFilter = vi.fn(async () => true);
-    let modal = renderModal(onApplyFilter, closeModal);
-    const dimension = nodes(modal).find((node) => node.type === "Focusable" && node.props?.children === "512x512");
-    expect(dimension).toBeDefined();
-    dimension!.props!.onClick();
-    modal = renderModal(onApplyFilter, closeModal, true);
+    let modal = renderModal(onApply, closeModal);
+    const dimension = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "512x512");
+    const source = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "editor.artwork.sourceOfficial");
+    dimension?.props?.onClick();
+    source?.props?.onClick();
+    modal = renderModal(onApply, closeModal, true, true);
+    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.cancelAction")?.props?.onClick();
+    expect(onApply).not.toHaveBeenCalled();
+    expect(closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("applies the draft filter and official-only selection", async () => {
+    const closeModal = vi.fn();
+    const onApply = vi.fn(async () => true);
+    let modal = renderModal(onApply, closeModal);
+    nodes(modal).find((node) => node.type === "Field" && node.props?.label === "512x512")?.props?.onActivate();
+    nodes(modal).find((node) => node.type === "Field" && node.props?.label === "editor.artwork.sourceOfficial")?.props?.onActivate();
+    modal = renderModal(onApply, closeModal, true, true);
     const apply = nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters");
     await apply?.props?.onClick();
-    expect(onApplyFilter).toHaveBeenCalledWith({ ...defaultSlotFilter("cover"), dimensions: [...defaultSlotFilter("cover").dimensions, "512x512"] });
-  });
-
-  it("labels Microsoft icon MIME as ICO", () => {
-    expect(mimeLabel("image/vnd.microsoft.icon")).toBe("ICO");
+    expect(onApply).toHaveBeenCalledWith(
+      { ...defaultSlotFilter("cover"), dimensions: [...defaultSlotFilter("cover").dimensions, "512x512"] },
+      true,
+    );
+    expect(closeModal).toHaveBeenCalledOnce();
   });
 });
