@@ -39145,10 +39145,15 @@ function SiSteamdeck (props) {
 
 const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
 let nativeGlyph;
+let nativeGlyphMissedAt;
+const NATIVE_GLYPH_RETRY_INTERVAL = 2000;
 const isGlyph = (value) => typeof value === "function" && Function.prototype.toString.call(value).includes("Couldn't generate controller glyph");
-const findNativeGlyph = () => {
-    if (nativeGlyph !== undefined)
-        return nativeGlyph ?? undefined;
+const findNativeGlyph = (force = false) => {
+    if (nativeGlyph)
+        return nativeGlyph;
+    // The retry timer is already spaced; renders are throttled so a miss costs one lookup per interval.
+    if (!force && nativeGlyphMissedAt !== undefined && Date.now() - nativeGlyphMissedAt < NATIVE_GLYPH_RETRY_INTERVAL)
+        return undefined;
     try {
         const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
         if (module && typeof module === "object") {
@@ -39161,12 +39166,14 @@ const findNativeGlyph = () => {
         // Continue to the ESM variable finder if webpack lookup is unavailable.
     }
     try {
-        nativeGlyph = findSteamVar(isGlyph) ?? null;
+        nativeGlyph = findSteamVar(isGlyph);
     }
     catch {
-        nativeGlyph = null;
+        nativeGlyph = undefined;
     }
-    return nativeGlyph ?? undefined;
+    if (!nativeGlyph)
+        nativeGlyphMissedAt = Date.now();
+    return nativeGlyph;
 };
 const ControllerGlyphFallback = ({ button, className }) => (SP_JSX.jsx("img", { src: button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg", className: className, alt: "", "aria-hidden": true }));
 class GlyphErrorBoundary extends SP_REACT.Component {
@@ -39195,6 +39202,19 @@ function SteamActionGlyph(props) {
         catch {
             return undefined;
         }
+    }, []);
+    SP_REACT.useEffect(() => {
+        if (findNativeGlyph())
+            return undefined;
+        let attempts = 0;
+        const timer = setInterval(() => {
+            attempts += 1;
+            if (findNativeGlyph(true))
+                rerender((revision) => revision + 1);
+            if (nativeGlyph || attempts >= 10)
+                clearInterval(timer);
+        }, NATIVE_GLYPH_RETRY_INTERVAL);
+        return () => clearInterval(timer);
     }, []);
     const Native = findNativeGlyph();
     const fallback = SP_JSX.jsx(ControllerGlyphFallback, { button: props.button, className: props.className });
@@ -40298,7 +40318,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             }
         }
     }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
-    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { children: officialOnly
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { children: officialOnly
                             ? t("editor.artwork.sourceOfficial")
                             : resolvingGame
                                 ? t("editor.artwork.resolvingGame")

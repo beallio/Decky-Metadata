@@ -8,13 +8,18 @@ export type SteamActionButtonValue = (typeof SteamActionButton)[keyof typeof Ste
 type NativeGlyph = React.ComponentType<{ actionButton: SteamActionButtonValue; className?: string }>;
 type GlyphInfo = { Subscribe?: (callback: () => void) => { Unsubscribe?: () => void } };
 
-let nativeGlyph: NativeGlyph | null | undefined;
+let nativeGlyph: NativeGlyph | undefined;
+let nativeGlyphMissedAt: number | undefined;
+
+const NATIVE_GLYPH_RETRY_INTERVAL = 2000;
 
 const isGlyph = (value: unknown): value is NativeGlyph =>
   typeof value === "function" && Function.prototype.toString.call(value).includes("Couldn't generate controller glyph");
 
-const findNativeGlyph = (): NativeGlyph | undefined => {
-  if (nativeGlyph !== undefined) return nativeGlyph ?? undefined;
+const findNativeGlyph = (force = false): NativeGlyph | undefined => {
+  if (nativeGlyph) return nativeGlyph;
+  // The retry timer is already spaced; renders are throttled so a miss costs one lookup per interval.
+  if (!force && nativeGlyphMissedAt !== undefined && Date.now() - nativeGlyphMissedAt < NATIVE_GLYPH_RETRY_INTERVAL) return undefined;
   try {
     const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
     if (module && typeof module === "object") {
@@ -25,14 +30,15 @@ const findNativeGlyph = (): NativeGlyph | undefined => {
     // Continue to the ESM variable finder if webpack lookup is unavailable.
   }
   try {
-    nativeGlyph = (findSteamVar(isGlyph) as NativeGlyph | undefined) ?? null;
+    nativeGlyph = findSteamVar(isGlyph) as NativeGlyph | undefined;
   } catch {
-    nativeGlyph = null;
+    nativeGlyph = undefined;
   }
-  return nativeGlyph ?? undefined;
+  if (!nativeGlyph) nativeGlyphMissedAt = Date.now();
+  return nativeGlyph;
 };
 
-export const resetSteamGlyphCacheForTests = () => { nativeGlyph = undefined; };
+export const resetSteamGlyphCacheForTests = () => { nativeGlyph = undefined; nativeGlyphMissedAt = undefined; };
 
 const ControllerGlyphFallback = ({ button, className }: { button: SteamActionButtonValue; className?: string }) => (
   <img
@@ -68,6 +74,16 @@ export function SteamActionGlyph(props: { button: SteamActionButtonValue; classN
     } catch {
       return undefined;
     }
+  }, []);
+  useEffect(() => {
+    if (findNativeGlyph()) return undefined;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      if (findNativeGlyph(true)) rerender((revision) => revision + 1);
+      if (nativeGlyph || attempts >= 10) clearInterval(timer);
+    }, NATIVE_GLYPH_RETRY_INTERVAL);
+    return () => clearInterval(timer);
   }, []);
 
   const Native = findNativeGlyph();

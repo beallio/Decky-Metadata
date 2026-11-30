@@ -53,6 +53,7 @@ const makeNative = (render: (props: { actionButton: number; className?: string }
 afterEach(() => {
   resetSteamGlyphCacheForTests();
   vi.clearAllMocks();
+  vi.useRealTimers();
   delete (globalThis as Record<string, unknown>).FocusNavController;
 });
 
@@ -115,5 +116,22 @@ describe("SteamActionGlyph", () => {
     expect(second.props?.children).not.toBe(firstNative);
     cleanup();
     expect(Unsubscribe).toHaveBeenCalledOnce();
-});
+  });
+  it("finds a late-loaded native glyph after the retry interval", () => {
+    vi.useFakeTimers();
+    const Native = makeNative(() => React.createElement("span"));
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+    const first = SteamActionGlyph({ button: SteamActionButton.LeftBumper });
+    expect(fallbackImage(first)).toBeDefined();
+    const retryEffect = finder.effect.mock.calls[1][0] as () => (() => void) | undefined;
+    const cleanup = retryEffect() as () => void;
+    vi.mocked(findSteamModuleBySource).mockReturnValue({ Glyph: Native });
+    vi.advanceTimersByTime(2000);
+    expect(finder.setState).toHaveBeenCalledWith(expect.any(Function));
+    const second = SteamActionGlyph({ button: SteamActionButton.LeftBumper }) as unknown as ElementNode;
+    expect((second.props?.children as ElementNode).type).toBe(Native);
+    cleanup();
+    vi.useRealTimers();
+  });
 });

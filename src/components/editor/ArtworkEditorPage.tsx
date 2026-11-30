@@ -568,6 +568,7 @@ export function ArtworkEditorPage({
               data-artwork-initial-focus={focusActiveTab && tab === activeTab ? "" : undefined}
               className={`${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`}
               preferredFocus={tab === activeTab}
+              noFocusRing
               onGamepadFocus={() => focusTab(tab)}
               onActivate={() => selectTab(tab)}
               onClick={() => selectTab(tab)}
