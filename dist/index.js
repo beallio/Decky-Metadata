@@ -39805,6 +39805,13 @@ const artworkBrowserCss = `
   outline: none;
 }
 
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
 .${artworkBrowserClass}__status {
   display: flex;
   align-items: center;
@@ -40053,9 +40060,8 @@ const artworkBrowserCss = `
 
 .${artworkBrowserClass}__logo-stage {
   position: relative;
-  width: min(100%, calc(52vh * var(--dm-logo-aspect, 3.0968)));
-  margin: 0 auto;
-  aspect-ratio: var(--dm-logo-aspect, 1920 / 620);
+  width: 100%;
+  aspect-ratio: 1920 / 620;
   border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
@@ -40330,90 +40336,6 @@ function resizeLogo(position, direction) {
     return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
 }
 
-const DEFAULT_HERO_STAGE_METRICS = {
-    aspectRatio: 1920 / 620,
-    heroHeightPct: 100,
-    objectFit: "cover",
-    objectPosition: "50% 50%",
-    insetTopPct: 0,
-    insetRightPct: 0,
-    insetBottomPct: 0,
-    insetLeftPct: 0,
-};
-const VALID_OBJECT_FITS = new Set(["cover", "contain", "fill", "none", "scale-down"]);
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-// Probes Steam's live Game View hero/title styles (including any CSS Loader overrides) using a
-// temporary hidden DOM node inside `.BasicUI`, then removes the node immediately.
-function probeHeroStageMetrics(doc) {
-    const view = doc?.defaultView;
-    const host = doc?.querySelector?.(".BasicUI") ?? doc?.body;
-    const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
-    if (!doc || !view || !host || !topCapsuleClass)
-        return DEFAULT_HERO_STAGE_METRICS;
-    const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
-    const imgContainerClass = DFL.appDetailsHeaderClasses?.ImgContainer ?? "";
-    const imgSrcClass = DFL.appDetailsHeaderClasses?.ImgSrc ?? "";
-    const titleSectionClass = DFL.appDetailsHeaderClasses?.TitleSection ?? "";
-    const probe = doc.createElement("div");
-    if (!doc.querySelector?.(".BasicUI"))
-        probe.className = "BasicUI GamepadMode";
-    probe.style.position = "fixed";
-    probe.style.left = "0";
-    probe.style.top = "0";
-    probe.style.width = "100vw";
-    probe.style.visibility = "hidden";
-    probe.style.pointerEvents = "none";
-    probe.style.zIndex = "-1";
-    const topCapsule = doc.createElement("div");
-    topCapsule.className = topCapsuleClass;
-    const headerBg = doc.createElement("div");
-    if (headerBgClass)
-        headerBg.className = headerBgClass;
-    const imgContainer = doc.createElement("div");
-    if (imgContainerClass)
-        imgContainer.className = imgContainerClass;
-    const img = doc.createElement("img");
-    if (imgSrcClass)
-        img.className = imgSrcClass;
-    const titleSection = doc.createElement("div");
-    if (titleSectionClass)
-        titleSection.className = titleSectionClass;
-    imgContainer.appendChild(img);
-    headerBg.appendChild(imgContainer);
-    topCapsule.appendChild(headerBg);
-    topCapsule.appendChild(titleSection);
-    probe.appendChild(topCapsule);
-    host.appendChild(probe);
-    try {
-        const capsuleStyle = view.getComputedStyle(topCapsule);
-        const capsuleWidth = topCapsule.offsetWidth || view.innerWidth || 0;
-        const capsuleHeight = topCapsule.offsetHeight || parseFloat(capsuleStyle.height) || 0;
-        if (!Number.isFinite(capsuleWidth) || !Number.isFinite(capsuleHeight) || capsuleWidth <= 0 || capsuleHeight <= 0) {
-            return DEFAULT_HERO_STAGE_METRICS;
-        }
-        const bgStyle = view.getComputedStyle(headerBg);
-        const bgHeight = headerBg.offsetHeight || parseFloat(bgStyle.height) || capsuleHeight;
-        const imgStyle = view.getComputedStyle(img);
-        const titleStyle = view.getComputedStyle(titleSection);
-        const rawFit = imgStyle.objectFit;
-        return {
-            aspectRatio: clamp(capsuleWidth / capsuleHeight, 1, 4.5),
-            heroHeightPct: bgHeight > capsuleHeight ? clamp((bgHeight / capsuleHeight) * 100, 100, 200) : 100,
-            objectFit: VALID_OBJECT_FITS.has(rawFit) ? rawFit : DEFAULT_HERO_STAGE_METRICS.objectFit,
-            objectPosition: imgStyle.objectPosition?.trim() || DEFAULT_HERO_STAGE_METRICS.objectPosition,
-            insetTopPct: clamp(((parseFloat(titleStyle.paddingTop) || 0) / capsuleHeight) * 100, 0, 25),
-            insetRightPct: clamp(((parseFloat(titleStyle.paddingRight) || 0) / capsuleWidth) * 100, 0, 25),
-            insetBottomPct: clamp(((parseFloat(titleStyle.paddingBottom) || 0) / capsuleHeight) * 100, 0, 25),
-            insetLeftPct: clamp(((parseFloat(titleStyle.paddingLeft) || 0) / capsuleWidth) * 100, 0, 25),
-        };
-    }
-    catch {
-        return DEFAULT_HERO_STAGE_METRICS;
-    }
-    finally {
-        probe.remove();
-    }
-}
 function logoPreviewBoxStyle(position) {
     const style = {
         position: "absolute",
@@ -40460,15 +40382,9 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
     const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
     const positionRef = SP_REACT.useRef(position);
     const [mode, setMode] = SP_REACT.useState("move");
-    const [stageMetrics, setStageMetrics] = SP_REACT.useState(DEFAULT_HERO_STAGE_METRICS);
     const busyRef = SP_REACT.useRef(false);
     const stageRef = SP_REACT.useRef(null);
     const shakeTimeoutRef = SP_REACT.useRef(null);
-    SP_REACT.useEffect(() => {
-        const doc = stageRef.current?.ownerDocument;
-        if (doc)
-            setStageMetrics(probeHeroStageMetrics(doc));
-    }, []);
     const updatePosition = (next) => {
         const updated = typeof next === "function" ? next(positionRef.current) : next;
         positionRef.current = updated;
@@ -40568,32 +40484,19 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
     return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
                         if (!busyRef.current)
                             setMode((previous) => (previous === "move" ? "resize" : "move"));
-                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: { "--dm-logo-aspect": stageMetrics.aspectRatio }, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: {
-                                    width: "100%",
-                                    height: `${stageMetrics.heroHeightPct}%`,
-                                    objectFit: stageMetrics.objectFit,
-                                    objectPosition: stageMetrics.objectPosition,
-                                    display: "block",
-                                } })) : null, SP_JSX.jsx("div", { style: {
-                                    position: "absolute",
-                                    top: `${stageMetrics.insetTopPct}%`,
-                                    right: `${stageMetrics.insetRightPct}%`,
-                                    bottom: `${stageMetrics.insetBottomPct}%`,
-                                    left: `${stageMetrics.insetLeftPct}%`,
-                                    pointerEvents: "none",
-                                }, children: SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
-                                            width: "100%",
-                                            height: "100%",
-                                            border: "2px dashed rgba(143, 210, 255, 0.85)",
-                                            background: "rgba(26, 159, 255, 0.16)",
-                                            borderRadius: 4,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            color: "#ffffff",
-                                            fontSize: 12,
-                                            fontWeight: 700,
-                                        }, children: t("qam.artwork.slot.logo.label") })) }) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
+                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
+                                        width: "100%",
+                                        height: "100%",
+                                        border: "2px dashed rgba(143, 210, 255, 0.85)",
+                                        background: "rgba(26, 159, 255, 0.16)",
+                                        borderRadius: 4,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        color: "#ffffff",
+                                        fontSize: 12,
+                                        fontWeight: 700,
+                                    }, children: t("qam.artwork.slot.logo.label") })) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
                                     if (!busyRef.current)
                                         updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                                 } }, anchor))), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
@@ -41037,8 +40940,15 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
         tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
         // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
-        if (tabRefocusRef.current)
+        // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
+        // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
+        if (tabRefocusRef.current) {
+            browser?.setAttribute?.("data-artwork-tab-handoff", "");
             takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+        }
+        else {
+            browser?.removeAttribute?.("data-artwork-tab-handoff");
+        }
         requestSeqRef.current += 1;
         setAssets([]);
         setHasMore(false);
@@ -41067,6 +40977,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const focusTab = (tab) => {
         if (tab === activeTabRef.current)
             return;
+        browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
         activeTabRef.current = tab;
         cardFocusPendingRef.current = false;
         focusIntentRef.current += 1;
@@ -41243,6 +41154,15 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
         return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
     };
+    const hasFocusedTab = (browser) => Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
+    const focusLandedOffTabs = (browser) => {
+        if (hasFocusedTab(browser))
+            return false;
+        const docQuery = browser.ownerDocument?.querySelector;
+        if (typeof docQuery !== "function")
+            return true;
+        return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
+    };
     // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
     // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
     const focusEntry = (selector) => {
@@ -41257,14 +41177,22 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             const target = browser.querySelector(selector);
             if (!target || focusState(browser) === "elsewhere") {
                 settled = true;
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
                 return;
             }
             // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
             if (!first && nativeFocusedElement() === target) {
                 settled = true;
+                if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                }
                 return;
             }
-            takeNativeFocus(target);
+            const moved = takeNativeFocus(target);
+            if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                browser.removeAttribute?.("data-artwork-tab-handoff");
+            }
         };
         attempt(true);
         for (const delay of [80, 250, 500])
@@ -41294,18 +41222,34 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             return;
         if (hasArtworkCards) {
             cardFocusPendingRef.current = false;
-            if (focusState(browser) === "elsewhere")
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
                 return;
+            }
             focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
         }
         else if (noticeFocusTarget) {
             cardFocusPendingRef.current = false;
-            if (focusState(browser) === "elsewhere")
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
                 return;
+            }
             focusEntry("[data-artwork-initial-focus]");
         }
-    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
-    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
+        else if (!loadingAssets && !resolvingGame) {
+            browser.removeAttribute?.("data-artwork-tab-handoff");
+        }
+    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onGamepadBlur: () => {
+                                requestAnimationFrame(() => {
+                                    const browser = browserRef.current;
+                                    if (browser && focusLandedOffTabs(browser)) {
+                                        browser.removeAttribute?.("data-artwork-tab-handoff");
+                                    }
+                                });
+                            }, onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",

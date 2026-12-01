@@ -401,7 +401,14 @@ export function ArtworkEditorPage({
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
     tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
     // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
-    if (tabRefocusRef.current) takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+    // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
+    // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
+    if (tabRefocusRef.current) {
+      browser?.setAttribute?.("data-artwork-tab-handoff", "");
+      takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+    } else {
+      browser?.removeAttribute?.("data-artwork-tab-handoff");
+    }
     requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
@@ -436,6 +443,7 @@ export function ArtworkEditorPage({
   // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
   const focusTab = (tab: ArtworkTabId) => {
     if (tab === activeTabRef.current) return;
+    browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
     activeTabRef.current = tab;
     cardFocusPendingRef.current = false;
     focusIntentRef.current += 1;
@@ -675,6 +683,16 @@ export function ArtworkEditorPage({
     return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
   };
 
+  const hasFocusedTab = (browser: HTMLDivElement): boolean =>
+    Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
+
+  const focusLandedOffTabs = (browser: HTMLDivElement): boolean => {
+    if (hasFocusedTab(browser)) return false;
+    const docQuery = browser.ownerDocument?.querySelector;
+    if (typeof docQuery !== "function") return true;
+    return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
+  };
+
   // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
   // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
   const focusEntry = (selector: string) => {
@@ -687,14 +705,21 @@ export function ArtworkEditorPage({
       const target = browser.querySelector(selector);
       if (!target || focusState(browser) === "elsewhere") {
         settled = true;
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
         return;
       }
       // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
       if (!first && nativeFocusedElement() === target) {
         settled = true;
+        if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+          browser.removeAttribute?.("data-artwork-tab-handoff");
+        }
         return;
       }
-      takeNativeFocus(target);
+      const moved = takeNativeFocus(target);
+      if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+        browser.removeAttribute?.("data-artwork-tab-handoff");
+      }
     };
     attempt(true);
     for (const delay of [80, 250, 500]) setTimeout(() => attempt(false), delay);
@@ -723,14 +748,22 @@ export function ArtworkEditorPage({
     if (!browser) return;
     if (hasArtworkCards) {
       cardFocusPendingRef.current = false;
-      if (focusState(browser) === "elsewhere") return;
+      if (focusState(browser) === "elsewhere") {
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
+        return;
+      }
       focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
     } else if (noticeFocusTarget) {
       cardFocusPendingRef.current = false;
-      if (focusState(browser) === "elsewhere") return;
+      if (focusState(browser) === "elsewhere") {
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
+        return;
+      }
       focusEntry("[data-artwork-initial-focus]");
+    } else if (!loadingAssets && !resolvingGame) {
+      browser.removeAttribute?.("data-artwork-tab-handoff");
     }
-  }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
+  }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
 
 
   return (
@@ -767,6 +800,14 @@ export function ArtworkEditorPage({
               preferredFocus={tab === activeTab}
               noFocusRing
               onGamepadFocus={() => focusTab(tab)}
+              onGamepadBlur={() => {
+                requestAnimationFrame(() => {
+                  const browser = browserRef.current;
+                  if (browser && focusLandedOffTabs(browser)) {
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                  }
+                });
+              }}
               onActivate={() => selectTab(tab)}
               onClick={() => selectTab(tab)}
             >

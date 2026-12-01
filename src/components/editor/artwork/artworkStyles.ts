@@ -170,6 +170,13 @@ export const artworkBrowserCss = `
   outline: none;
 }
 
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
 .${artworkBrowserClass}__status {
   display: flex;
   align-items: center;
@@ -418,9 +425,8 @@ export const artworkBrowserCss = `
 
 .${artworkBrowserClass}__logo-stage {
   position: relative;
-  width: min(100%, calc(52vh * var(--dm-logo-aspect, 3.0968)));
-  margin: 0 auto;
-  aspect-ratio: var(--dm-logo-aspect, 1920 / 620);
+  width: 100%;
+  aspect-ratio: 1920 / 620;
   border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(135deg, #162231 0%, #0d141d 100%);

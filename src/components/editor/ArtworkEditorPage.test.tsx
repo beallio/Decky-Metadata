@@ -751,9 +751,13 @@ describe("ArtworkEditorPage", () => {
       const card = { id: "old-card", isConnected: true };
       const removedCard = { id: "old-card", isConnected: false };
       const outside = { id: "sidebar" };
+      const attrs: Record<string, string> = {};
       const browser = {
         ownerDocument: { activeElement: null, body: {} },
         contains: (el: unknown) => el === card,
+        hasAttribute: (k: string) => k in attrs,
+        setAttribute: (k: string, v: string) => { attrs[k] = v; },
+        removeAttribute: (k: string) => { delete attrs[k]; },
         querySelector: (s: string) =>
           s === "[data-artwork-initial-focus]" ? marker : s === '[data-artwork-tab="wide"]' ? newTab : null,
       };
@@ -763,13 +767,15 @@ describe("ArtworkEditorPage", () => {
 
       nav.nativeFocusedElement.mockReturnValue(card);
       root.props.onButtonDown({ detail: { button: 6 } }); // R1 while a card has focus
-      // Focus leaves the card before it unmounts.
+      // Focus leaves the card before it unmounts, with handoff suppression active so the tab does not flash white.
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(newTab);
       nav.takeNativeFocus.mockClear();
       // Steam drops focus when the old card unmounts; the entry target gets focus, again if needed.
       nav.nativeFocusedElement.mockReturnValue(removedCard);
       tabRefocus();
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(marker);
+      expect(attrs["data-artwork-tab-handoff"]).toBeUndefined();
       nav.nativeFocusedElement.mockReturnValue(null);
       vi.advanceTimersByTime(100);
       expect(nav.takeNativeFocus).toHaveBeenCalledTimes(2);
@@ -783,6 +789,34 @@ describe("ArtworkEditorPage", () => {
       tabRefocus();
       vi.advanceTimersByTime(600);
       expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+
+      // Keeps handoff suppression active if Steam focus is still parked on a tab pill
+      // or temporarily dropped to null during unmount before landing on a non-tab element.
+      let focusedTabStillActive = true;
+      let docGpFocus: unknown = newTab;
+      const origQuery = browser.querySelector;
+      (browser.ownerDocument as { querySelector?: (s: string) => unknown }).querySelector = (s: string) =>
+        s === ".gpfocus" ? docGpFocus : null;
+      browser.querySelector = (s: string) =>
+        s === "[data-artwork-tab].gpfocus" ? (focusedTabStillActive ? newTab : null) : origQuery(s);
+      nav.nativeFocusedElement.mockReturnValue(card);
+      nav.takeNativeFocus.mockReturnValue(false);
+      root.props.onButtonDown({ detail: { button: 6 } });
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      nav.nativeFocusedElement.mockReturnValue(removedCard);
+      tabRefocus();
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      // Transient null-focus gap (no .gpfocus anywhere) must keep handoff suppression active.
+      focusedTabStillActive = false;
+      docGpFocus = null;
+      nav.takeNativeFocus.mockReturnValue(true);
+      vi.advanceTimersByTime(100);
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      // Once Steam .gpfocus lands on the non-tab entry target, handoff clears cleanly.
+      docGpFocus = marker;
+      vi.advanceTimersByTime(200);
+      expect(attrs["data-artwork-tab-handoff"]).toBeUndefined();
+      nav.takeNativeFocus.mockReset();
       vi.useRealTimers();
     });
 
