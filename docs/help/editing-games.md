@@ -41,7 +41,9 @@ Pages in the sidebar:
   (including **Official Steam only**), **Y** changes the SteamGridDB game, and
   **Options** opens a menu for the image. More images load as you scroll. To
   show each image's author or size, turn on **Show author on artwork** or
-  **Show image size on artwork** under **Settings → Artwork**. For a
+  **Show image size on artwork** under **Settings → Artwork**. You can also
+  switch between the Library-style blurred header and a solid header with
+  **Translucent artwork header** under **Settings → Artwork**. For a
   Steam game, the editor opens on Artwork; when the default tab has artwork,
   focus starts on the first one. The **Manage** tab shows the current artwork
   for each slot (for a Steam game, Steam's official art when no custom art is

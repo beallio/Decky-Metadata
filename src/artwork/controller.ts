@@ -102,6 +102,7 @@ export const DEFAULT_ARTWORK_SETTINGS: ArtworkSettings = {
   preserveExisting: true,
   showAssetAuthor: false,
   showAssetSize: false,
+  translucentHeader: true,
   slots: {
     cover: true,
     wide: true,
@@ -166,6 +167,10 @@ export function normalizeArtworkSettings(raw?: Partial<ArtworkSettings> | null):
       typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
     showAssetAuthor: raw.showAssetAuthor === true,
     showAssetSize: raw.showAssetSize === true,
+    translucentHeader:
+      typeof raw.translucentHeader === "boolean"
+        ? raw.translucentHeader
+        : defaults.translucentHeader,
     slots: {
       cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
       wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,

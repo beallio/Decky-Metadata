@@ -478,7 +478,9 @@
       "showAssetAuthorLabel": "Show author on artwork",
       "showAssetAuthorDescription": "Show the artist's name on each image in Edit Metadata → Artwork.",
       "showAssetSizeLabel": "Show image size on artwork",
-      "showAssetSizeDescription": "Show the width and height on each image in Edit Metadata → Artwork."
+      "showAssetSizeDescription": "Show the width and height on each image in Edit Metadata → Artwork.",
+      "translucentHeaderLabel": "Translucent artwork header",
+      "translucentHeaderDescription": "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
     }
   },
   "storeRow": {

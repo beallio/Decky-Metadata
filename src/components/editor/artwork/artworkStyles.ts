@@ -42,36 +42,53 @@ export const artworkBrowserCss = `
   min-width: 0;
   position: sticky;
   top: var(--dm-artwork-tabs-top, 0px);
-  z-index: 4;
+  z-index: 5;
+  background: transparent;
+}
+
+/* Fallback backdrop when no DialogHeader sibling hosts the unified header surface. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs {
+  margin-left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  margin-right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  padding-left: var(--dm-artwork-pad-l, 0px);
+  padding-right: var(--dm-artwork-pad-r, 0px);
   background: var(--dm-artwork-bg, transparent);
 }
 
-/* The page title stays put with the tabs, as Steam's library header does. Sticky offsets start below the
-   scroller's top padding, so ::before paints that strip and ::after the gap above the tabs. */
+/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
+   is no seam between them and focused cards cannot poke past the side gutters. */
 [data-dm-artwork-sticky-header] {
   position: sticky;
   top: 0;
-  z-index: 5;
-  background: var(--dm-artwork-bg, transparent);
-}
-
-[data-dm-artwork-sticky-header]::before,
-[data-dm-artwork-sticky-header]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: var(--dm-artwork-bg, transparent);
+  z-index: 4;
+  background: transparent;
 }
 
 [data-dm-artwork-sticky-header]::before {
-  bottom: 100%;
-  height: var(--dm-artwork-pad, 0px);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 
-[data-dm-artwork-sticky-header]::after {
-  top: 100%;
-  height: var(--dm-artwork-head-gap, 0px);
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
+   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
+[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
+  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 .${artworkBrowserClass}__bumper {
@@ -97,7 +114,9 @@ export const artworkBrowserCss = `
   gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
+  padding: 8px 0;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .${artworkBrowserClass}__tab {

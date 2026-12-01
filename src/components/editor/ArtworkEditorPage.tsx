@@ -99,12 +99,44 @@ const notesIcon = (
   </svg>
 );
 
-const STICKY_VARS = ["--dm-artwork-pad", "--dm-artwork-tabs-top", "--dm-artwork-bg", "--dm-artwork-head-gap"];
+const STICKY_VARS = [
+  "--dm-artwork-pad",
+  "--dm-artwork-pad-l",
+  "--dm-artwork-pad-r",
+  "--dm-artwork-tabs-top",
+  "--dm-artwork-band-h",
+  "--dm-artwork-bg",
+];
+const STICKY_SCROLLER_ATTRS = [
+  "data-dm-artwork-header-style",
+  "data-dm-artwork-scrolled",
+];
+
+const isOpaqueColor = (color: string): boolean => {
+  const trimmed = color.trim();
+  if (!trimmed || trimmed === "transparent") return false;
+  const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
+  if (rgbaMatch) {
+    const raw = rgbaMatch[1];
+    const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+    return Number.isFinite(alpha) && alpha >= 1;
+  }
+  const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
+  if (slashMatch) {
+    const raw = slashMatch[1];
+    const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+    return Number.isFinite(alpha) && alpha >= 1;
+  }
+  return true;
+};
 
 // Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
 // scroll container. Returns a cleanup that restores the shared scroller and header.
 // shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
-export function pinArtworkHeader(browser: HTMLElement): () => void {
+export function pinArtworkHeader(
+  browser: HTMLElement,
+  translucentHeader = true,
+): () => void {
   const view = browser.ownerDocument.defaultView;
   const tabs = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tabs`);
   // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
@@ -119,25 +151,46 @@ export function pinArtworkHeader(browser: HTMLElement): () => void {
   let bg = "";
   for (let el: HTMLElement | null = scroller; el && !bg; el = el.parentElement) {
     const color = view.getComputedStyle(el).backgroundColor;
-    if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)") bg = color;
+    if (isOpaqueColor(color)) bg = color;
   }
-  const scrollerRect = scroller.getBoundingClientRect();
-  const padding = view.getComputedStyle(scroller).paddingTop;
-  const tabsTop = tabs.getBoundingClientRect().top - scrollerRect.top + scroller.scrollTop;
-  scroller.style.setProperty("--dm-artwork-pad", padding);
+  const scrollerStyle = view.getComputedStyle(scroller);
+  const padTop = parseFloat(scrollerStyle.paddingTop) || 0;
+  const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
+  const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+  // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
+  // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
+  const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
+  const tabsOffset = header ? header.offsetHeight + headerGap : 0;
+  const bandHeight = tabsOffset + tabs.offsetHeight;
+  scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
+  scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
+  scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
   // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
-  scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsTop - (parseFloat(padding) || 0)}px`);
+  scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
+  scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
   scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
-  // Focus moves scroll items into view below the pinned strip rather than under it; the extra 16 px
-  // leaves room for the focused card's scale-up.
-  scroller.style.scrollPaddingTop = `${tabsTop + tabs.offsetHeight + 16}px`;
+  // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
+  // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
+  scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
+  scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
   if (header) {
-    scroller.style.setProperty("--dm-artwork-head-gap", view.getComputedStyle(header).marginBottom);
+    browser.removeAttribute("data-dm-artwork-no-header");
     header.setAttribute("data-dm-artwork-sticky-header", "");
+  } else {
+    browser.setAttribute("data-dm-artwork-no-header", "");
   }
+  const syncScrolled = () => {
+    if (scroller.scrollTop > 0) scroller.setAttribute("data-dm-artwork-scrolled", "");
+    else scroller.removeAttribute("data-dm-artwork-scrolled");
+  };
+  syncScrolled();
+  scroller.addEventListener("scroll", syncScrolled, { passive: true });
   return () => {
+    scroller.removeEventListener("scroll", syncScrolled);
     for (const name of STICKY_VARS) scroller.style.removeProperty(name);
+    for (const attr of STICKY_SCROLLER_ATTRS) scroller.removeAttribute(attr);
     scroller.style.scrollPaddingTop = "";
+    browser.removeAttribute("data-dm-artwork-no-header");
     header?.removeAttribute("data-dm-artwork-sticky-header");
   };
 }
@@ -641,8 +694,8 @@ export function ArtworkEditorPage({
   // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
   useEffect(() => {
     const browser = browserRef.current;
-    return browser ? pinArtworkHeader(browser) : undefined;
-  }, []);
+    return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
+  }, [snapshot.settings.translucentHeader]);
 
   useEffect(() => {
     if (!tabRefocusRef.current) return;
@@ -818,6 +871,7 @@ export function ArtworkEditorPage({
                   key="official-steam"
                   data-artwork-initial-focus=""
                   className={`${artworkBrowserClass}__card`}
+                  noFocusRing
                   onActivate={() => void applyOfficial(activeSlot)}
                   onClick={() => void applyOfficial(activeSlot)}
                   onGamepadFocus={maybeFetchNextPage}
@@ -893,6 +947,7 @@ export function ArtworkEditorPage({
                         key={asset.id}
                         data-artwork-initial-focus={idx === 0 && !showOfficialCard ? "" : undefined}
                         className={`${artworkBrowserClass}__card`}
+                        noFocusRing
                         onActivate={() => void applySgdb(activeSlot, asset)}
                         onClick={() => void applySgdb(activeSlot, asset)}
                         onGamepadFocus={maybeFetchNextPage}

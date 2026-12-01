@@ -9,6 +9,7 @@ const defaultSettings = vi.hoisted(() => ({
   sgdbApiKey: "",
   showAssetAuthor: false,
   showAssetSize: false,
+  translucentHeader: true,
   defaultTab: "cover" as const,
   tabOrder: ["cover", "wide", "hero", "logo", "icon", "manage"] as const,
   hiddenTabs: [] as ("cover" | "wide" | "hero" | "logo" | "icon")[],
@@ -933,6 +934,19 @@ describe("ArtworkEditorPage", () => {
       logoPreviewBoxStyle({ pinnedPosition: "BottomCenter", nWidthPct: 60, nHeightPct: 25 }),
     ).toMatchObject({ bottom: 0, left: "50%", width: "60%", height: "25%" });
   });
+  it("suppresses Steam's global FocusRing overlay on official and community artwork cards", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42)];
+    const root = rerenderPage(artworkPageProps);
+    const cards = nodes(root).filter((n) => n.props?.className?.endsWith("__card"));
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.props?.noFocusRing).toBe(true);
+    }
+  });
 });
 
 describe("pinArtworkHeader", () => {
@@ -944,6 +958,10 @@ describe("pinArtworkHeader", () => {
     attrs: Record<string, string>;
     setAttribute: (k: string, v: string) => void;
     removeAttribute: (k: string) => void;
+    listeners: Record<string, Array<() => void>>;
+    addEventListener: (type: string, fn: () => void) => void;
+    removeEventListener: (type: string, fn: () => void) => void;
+    dispatchScroll: () => void;
     getBoundingClientRect: () => { top: number };
     scrollTop: number;
     offsetHeight: number;
@@ -951,10 +969,17 @@ describe("pinArtworkHeader", () => {
     querySelector?: (selector: string) => Fake | null;
     ownerDocument?: unknown;
   };
-  const fake = (parent: Fake | null, computed: Record<string, string> = {}, top = 0, cls = ""): Fake => {
+  const fake = (
+    parent: Fake | null,
+    computed: Record<string, string> = {},
+    top = 0,
+    cls = "",
+    offsetHeight = 50,
+  ): Fake => {
     const style = {} as Fake["style"];
     style.setProperty = (k, v) => { style[k] = v; };
     style.removeProperty = (k) => { delete style[k]; };
+    const listeners: Record<string, Array<() => void>> = {};
     const el: Fake = {
       parentElement: parent,
       classList: { contains: (name) => name === cls },
@@ -962,48 +987,100 @@ describe("pinArtworkHeader", () => {
       attrs: {},
       setAttribute: (k, v) => { el.attrs[k] = v; },
       removeAttribute: (k) => { delete el.attrs[k]; },
+      listeners,
+      addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+      removeEventListener: (type, fn) => {
+        listeners[type] = (listeners[type] ?? []).filter((item) => item !== fn);
+      },
+      dispatchScroll: () => {
+        for (const fn of listeners.scroll ?? []) fn();
+      },
       getBoundingClientRect: () => ({ top }),
       scrollTop: 0,
-      offsetHeight: 34,
-      computed: { overflowY: "visible", backgroundColor: "rgba(0, 0, 0, 0)", ...computed },
+      offsetHeight,
+      computed: {
+        overflowY: "visible",
+        backgroundColor: "rgba(0, 0, 0, 0)",
+        paddingTop: "0px",
+        paddingLeft: "0px",
+        paddingRight: "0px",
+        marginBottom: "0px",
+        ...computed,
+      },
     };
     return el;
   };
   const view = { getComputedStyle: (el: Fake) => el.computed };
-  const build = (withScroller: boolean) => {
-    const panel = fake(null, { backgroundColor: "rgb(26, 28, 33)" });
-    const scroller = fake(panel, withScroller ? { overflowY: "auto", paddingTop: "64px" } : {}, 0);
-    scroller.scrollTop = 20;
+  const build = (withScroller: boolean, panelBg = "rgb(26, 28, 33)") => {
+    const root = fake(null, { backgroundColor: "rgb(14, 20, 27)" });
+    const panel = fake(root, { backgroundColor: panelBg });
+    const scroller = fake(
+      panel,
+      withScroller
+        ? { overflowY: "auto", paddingTop: "64px", paddingLeft: "24px", paddingRight: "24px" }
+        : {},
+      0,
+    );
     const inner = fake(scroller);
-    const header = fake(inner, { marginBottom: "10px" }, 44, "DialogHeader");
+    // Deliberately pass 0.95x-scaled bounding-rect coordinates (like Steam's route-enter animation)
+    // to verify pinArtworkHeader uses untransformed layout metrics instead of getBoundingClientRect().
+    const header = fake(inner, { marginBottom: "10px" }, 60.8, "DialogHeader", 28);
     const body = fake(inner);
     body.previousElementSibling = header;
     const browser = fake(body);
-    const tabs = fake(browser, {}, 82);
+    const tabs = fake(browser, {}, 96.9, "", 50);
     browser.querySelector = () => tabs;
     browser.ownerDocument = { defaultView: view };
     return { scroller, header, browser };
   };
 
-  it("pins the header and tabs, then restores the shared scroller", () => {
+  it("pins the header and tabs using untransformed layout metrics, tracks scroll, and cleans up", () => {
     const { scroller, header, browser } = build(true);
-    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, true);
 
     expect(header.attrs["data-dm-artwork-sticky-header"]).toBe("");
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("translucent");
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
     expect(scroller.style["--dm-artwork-tabs-top"]).toBe("38px");
     expect(scroller.style["--dm-artwork-pad"]).toBe("64px");
+    expect(scroller.style["--dm-artwork-pad-l"]).toBe("24px");
+    expect(scroller.style["--dm-artwork-pad-r"]).toBe("24px");
+    expect(scroller.style["--dm-artwork-band-h"]).toBe("88px");
     expect(scroller.style["--dm-artwork-bg"]).toBe("rgb(26, 28, 33)");
-    expect(scroller.style.scrollPaddingTop).toBe("152px");
+    expect(scroller.style.scrollPaddingTop).toBe("180px");
+
+    scroller.scrollTop = 40;
+    scroller.dispatchScroll();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBe("");
+
+    scroller.scrollTop = 0;
+    scroller.dispatchScroll();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
 
     cleanup();
     expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
     expect(Object.keys(scroller.style).filter((k) => k.startsWith("--"))).toEqual([]);
     expect(scroller.style.scrollPaddingTop).toBe("");
+    expect(scroller.listeners.scroll ?? []).toHaveLength(0);
+  });
+
+  it("uses solid mode and skips semi-transparent theme backgrounds for --dm-artwork-bg", () => {
+    const { scroller, browser } = build(true, "rgba(26, 28, 33, 0.5)");
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, false);
+
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("solid");
+    // Skipped translucent panel bg and fell through to the next opaque ancestor.
+    expect(scroller.style["--dm-artwork-bg"]).toBe("rgb(14, 20, 27)");
+    cleanup();
   });
 
   it("does nothing without a scroll container", () => {
     const { header, browser } = build(false);
-    pinArtworkHeader(browser as unknown as HTMLElement)();
+    pinArtworkHeader(browser as unknown as HTMLElement, true)();
     expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
   });
 });

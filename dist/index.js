@@ -3348,7 +3348,9 @@ var qam$o = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$o = {
@@ -4323,7 +4325,9 @@ var qam$n = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$n = {
@@ -5300,7 +5304,9 @@ var qam$m = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$m = {
@@ -6275,7 +6281,9 @@ var qam$l = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$l = {
@@ -7250,7 +7258,9 @@ var qam$k = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$k = {
@@ -8225,7 +8235,9 @@ var qam$j = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$j = {
@@ -9201,7 +9213,9 @@ var qam$i = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$i = {
@@ -10176,7 +10190,9 @@ var qam$h = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$h = {
@@ -11152,7 +11168,9 @@ var qam$g = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$g = {
@@ -12128,7 +12146,9 @@ var qam$f = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$f = {
@@ -13102,7 +13122,9 @@ var qam$e = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$e = {
@@ -14077,7 +14099,9 @@ var qam$d = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$d = {
@@ -15051,7 +15075,9 @@ var qam$c = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$c = {
@@ -16026,7 +16052,9 @@ var qam$b = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$b = {
@@ -17003,7 +17031,9 @@ var qam$a = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$a = {
@@ -17979,7 +18009,9 @@ var qam$9 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$9 = {
@@ -18955,7 +18987,9 @@ var qam$8 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$8 = {
@@ -19931,7 +19965,9 @@ var qam$7 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$7 = {
@@ -20908,7 +20944,9 @@ var qam$6 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$6 = {
@@ -21883,7 +21921,9 @@ var qam$5 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$5 = {
@@ -22858,7 +22898,9 @@ var qam$4 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$4 = {
@@ -23833,7 +23875,9 @@ var qam$3 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$3 = {
@@ -24810,7 +24854,9 @@ var qam$2 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$2 = {
@@ -25784,7 +25830,9 @@ var qam$1 = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$1 = {
@@ -26758,7 +26806,9 @@ var qam = {
 		showAssetAuthorLabel: "Show author on artwork",
 		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
 		showAssetSizeLabel: "Show image size on artwork",
-		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork."
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow = {
@@ -30157,6 +30207,7 @@ const DEFAULT_ARTWORK_SETTINGS = {
     preserveExisting: true,
     showAssetAuthor: false,
     showAssetSize: false,
+    translucentHeader: true,
     slots: {
         cover: true,
         wide: true,
@@ -30219,6 +30270,9 @@ function normalizeArtworkSettings(raw) {
         preserveExisting: typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
         showAssetAuthor: raw.showAssetAuthor === true,
         showAssetSize: raw.showAssetSize === true,
+        translucentHeader: typeof raw.translucentHeader === "boolean"
+            ? raw.translucentHeader
+            : defaults.translucentHeader,
         slots: {
             cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
             wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
@@ -39623,36 +39677,53 @@ const artworkBrowserCss = `
   min-width: 0;
   position: sticky;
   top: var(--dm-artwork-tabs-top, 0px);
-  z-index: 4;
+  z-index: 5;
+  background: transparent;
+}
+
+/* Fallback backdrop when no DialogHeader sibling hosts the unified header surface. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs {
+  margin-left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  margin-right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  padding-left: var(--dm-artwork-pad-l, 0px);
+  padding-right: var(--dm-artwork-pad-r, 0px);
   background: var(--dm-artwork-bg, transparent);
 }
 
-/* The page title stays put with the tabs, as Steam's library header does. Sticky offsets start below the
-   scroller's top padding, so ::before paints that strip and ::after the gap above the tabs. */
+/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
+   is no seam between them and focused cards cannot poke past the side gutters. */
 [data-dm-artwork-sticky-header] {
   position: sticky;
   top: 0;
-  z-index: 5;
-  background: var(--dm-artwork-bg, transparent);
-}
-
-[data-dm-artwork-sticky-header]::before,
-[data-dm-artwork-sticky-header]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: var(--dm-artwork-bg, transparent);
+  z-index: 4;
+  background: transparent;
 }
 
 [data-dm-artwork-sticky-header]::before {
-  bottom: 100%;
-  height: var(--dm-artwork-pad, 0px);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 
-[data-dm-artwork-sticky-header]::after {
-  top: 100%;
-  height: var(--dm-artwork-head-gap, 0px);
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
+   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
+[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
+  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 .${artworkBrowserClass}__bumper {
@@ -39678,7 +39749,9 @@ const artworkBrowserCss = `
   gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
+  padding: 8px 0;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .${artworkBrowserClass}__tab {
@@ -40554,11 +40627,40 @@ function countActiveSlotFilters(slot, filter) {
 const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
 const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
 const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
-const STICKY_VARS = ["--dm-artwork-pad", "--dm-artwork-tabs-top", "--dm-artwork-bg", "--dm-artwork-head-gap"];
+const STICKY_VARS = [
+    "--dm-artwork-pad",
+    "--dm-artwork-pad-l",
+    "--dm-artwork-pad-r",
+    "--dm-artwork-tabs-top",
+    "--dm-artwork-band-h",
+    "--dm-artwork-bg",
+];
+const STICKY_SCROLLER_ATTRS = [
+    "data-dm-artwork-header-style",
+    "data-dm-artwork-scrolled",
+];
+const isOpaqueColor = (color) => {
+    const trimmed = color.trim();
+    if (!trimmed || trimmed === "transparent")
+        return false;
+    const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
+    if (rgbaMatch) {
+        const raw = rgbaMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
+    if (slashMatch) {
+        const raw = slashMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    return true;
+};
 // Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
 // scroll container. Returns a cleanup that restores the shared scroller and header.
 // shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
-function pinArtworkHeader(browser) {
+function pinArtworkHeader(browser, translucentHeader = true) {
     const view = browser.ownerDocument.defaultView;
     const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
     // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
@@ -40574,27 +40676,52 @@ function pinArtworkHeader(browser) {
     let bg = "";
     for (let el = scroller; el && !bg; el = el.parentElement) {
         const color = view.getComputedStyle(el).backgroundColor;
-        if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)")
+        if (isOpaqueColor(color))
             bg = color;
     }
-    const scrollerRect = scroller.getBoundingClientRect();
-    const padding = view.getComputedStyle(scroller).paddingTop;
-    const tabsTop = tabs.getBoundingClientRect().top - scrollerRect.top + scroller.scrollTop;
-    scroller.style.setProperty("--dm-artwork-pad", padding);
+    const scrollerStyle = view.getComputedStyle(scroller);
+    const padTop = parseFloat(scrollerStyle.paddingTop) || 0;
+    const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
+    const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+    // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
+    // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
+    const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
+    const tabsOffset = header ? header.offsetHeight + headerGap : 0;
+    const bandHeight = tabsOffset + tabs.offsetHeight;
+    scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
+    scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
+    scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
     // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
-    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsTop - (parseFloat(padding) || 0)}px`);
+    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
+    scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
     scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
-    // Focus moves scroll items into view below the pinned strip rather than under it; the extra 16 px
-    // leaves room for the focused card's scale-up.
-    scroller.style.scrollPaddingTop = `${tabsTop + tabs.offsetHeight + 16}px`;
+    // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
+    // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
+    scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
+    scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
     if (header) {
-        scroller.style.setProperty("--dm-artwork-head-gap", view.getComputedStyle(header).marginBottom);
+        browser.removeAttribute("data-dm-artwork-no-header");
         header.setAttribute("data-dm-artwork-sticky-header", "");
     }
+    else {
+        browser.setAttribute("data-dm-artwork-no-header", "");
+    }
+    const syncScrolled = () => {
+        if (scroller.scrollTop > 0)
+            scroller.setAttribute("data-dm-artwork-scrolled", "");
+        else
+            scroller.removeAttribute("data-dm-artwork-scrolled");
+    };
+    syncScrolled();
+    scroller.addEventListener("scroll", syncScrolled, { passive: true });
     return () => {
+        scroller.removeEventListener("scroll", syncScrolled);
         for (const name of STICKY_VARS)
             scroller.style.removeProperty(name);
+        for (const attr of STICKY_SCROLLER_ATTRS)
+            scroller.removeAttribute(attr);
         scroller.style.scrollPaddingTop = "";
+        browser.removeAttribute("data-dm-artwork-no-header");
         header?.removeAttribute("data-dm-artwork-sticky-header");
     };
 }
@@ -41014,8 +41141,8 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
     SP_REACT.useEffect(() => {
         const browser = browserRef.current;
-        return browser ? pinArtworkHeader(browser) : undefined;
-    }, []);
+        return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
+    }, [snapshot.settings.translucentHeader]);
     SP_REACT.useEffect(() => {
         if (!tabRefocusRef.current)
             return;
@@ -41057,7 +41184,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                 ? t("editor.artwork.resolvingGame")
                                 : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, currentArtworkNotInList ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.currentNotInList") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
                             gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
-                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
+                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
                                                 url: officialUrl,
                                                 width: event.currentTarget.naturalWidth,
                                                 height: event.currentTarget.naturalHeight,
@@ -41072,7 +41199,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                         : null;
                                     const showOverlay = snapshot.settings.showAssetAuthor ||
                                         (snapshot.settings.showAssetSize && sizeLabel !== null);
-                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
+                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
                                                         objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
                                                     } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: hasNotesLabel, "aria-label": hasNotesLabel, role: "img", children: notesIcon })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
                                 })
@@ -44951,7 +45078,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
                                     }, children: t("qam.artwork.clearApiKeyAction") })) : null] }) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: keyStatusMessage, bottomSeparator: "standard" }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.resetFiltersLabel"), description: t("qam.artwork.resetFiltersDescription"), disabled: controlsDisabled, onClick: () => onSettingsChange((current) => ({
                             ...current,
                             filters: defaultArtworkFilters(),
-                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
+                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.translucentHeaderLabel"), description: t("qam.artwork.translucentHeaderDescription"), checked: settings.translucentHeader, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, translucentHeader: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
                             ...current,
                             defaultTab: option.data,
                         })) }), SP_JSX.jsx(DFL.Field, { description: t("qam.artwork.tabOrderDescription"), focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(TabVisibilityContext.Provider, { value: { hidden: hiddenTabs, disabled: controlsDisabled, toggle: toggleTabHidden }, children: SP_JSX.jsx(DFL.ReorderableList, { entries: tabEntries, interactables: TabVisibilityToggle, onSave: (entries) => {

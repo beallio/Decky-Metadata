@@ -183,6 +183,7 @@ export type ArtworkSettings = {
   preserveExisting: boolean;
   showAssetAuthor: boolean;
   showAssetSize: boolean;
+  translucentHeader: boolean;
   slots: ArtworkSlotFlags;
   sgdbApiKey: string;
   defaultTab: ArtworkTabId;

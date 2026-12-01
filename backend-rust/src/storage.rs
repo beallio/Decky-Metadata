@@ -511,6 +511,7 @@ pub fn default_artwork_settings() -> Value {
         "preserveExisting": true,
         "showAssetAuthor": false,
         "showAssetSize": false,
+        "translucentHeader": true,
         "slots": {
             "cover": true,
             "wide": true,
@@ -785,7 +786,13 @@ pub fn normalize_artwork_settings(value: &Value) -> Value {
         .cloned()
         .unwrap_or_default();
     if let Some(source) = value.as_object() {
-        for key in ["autoApply", "preserveExisting", "showAssetAuthor", "showAssetSize"] {
+        for key in [
+            "autoApply",
+            "preserveExisting",
+            "showAssetAuthor",
+            "showAssetSize",
+            "translucentHeader",
+        ] {
             if let Some(flag) = source.get(key).and_then(Value::as_bool) {
                 normalized.insert(key.to_owned(), Value::Bool(flag));
             }
@@ -1054,6 +1061,9 @@ pub fn validate_artwork_settings(value: &Value) -> Result<Value, String> {
             .is_some_and(|value| !value.is_boolean())
         || source
             .get("showAssetSize")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("translucentHeader")
             .is_some_and(|value| !value.is_boolean())
     {
         return Err(invalid());
@@ -2072,15 +2082,18 @@ mod tests {
         assert_eq!(artwork["preserveExisting"], true);
         assert_eq!(artwork["showAssetAuthor"], false);
         assert_eq!(artwork["showAssetSize"], false);
+        assert_eq!(artwork["translucentHeader"], true);
         assert_eq!(artwork["slots"]["cover"], false);
         assert_eq!(artwork["slots"]["logo"], true);
         assert_eq!(validate_artwork_settings(&artwork).unwrap(), artwork);
         let enabled = normalize_artwork_settings(&json!({
             "showAssetAuthor": true,
-            "showAssetSize": true
+            "showAssetSize": true,
+            "translucentHeader": false
         }));
         assert_eq!(enabled["showAssetAuthor"], true);
         assert_eq!(enabled["showAssetSize"], true);
+        assert_eq!(enabled["translucentHeader"], false);
         assert_eq!(validate_artwork_settings(&enabled).unwrap(), enabled);
         assert!(validate_artwork_settings(&json!({"autoApply": true})).is_err());
         assert!(validate_artwork_settings(&json!({
@@ -2095,13 +2108,19 @@ mod tests {
         let legacy_object = legacy.as_object_mut().unwrap();
         legacy_object.remove("showAssetAuthor");
         legacy_object.remove("showAssetSize");
+        legacy_object.remove("translucentHeader");
         let normalized = validate_artwork_settings(&legacy).unwrap();
         assert_eq!(normalized["showAssetAuthor"], false);
         assert_eq!(normalized["showAssetSize"], false);
+        assert_eq!(normalized["translucentHeader"], true);
 
         let mut invalid = default_artwork_settings();
         invalid["showAssetSize"] = json!("yes");
         assert!(validate_artwork_settings(&invalid).is_err());
+
+        let mut invalid_header = default_artwork_settings();
+        invalid_header["translucentHeader"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid_header).is_err());
     }
     #[test]
     fn legacy_scopes_and_unknown_settings_follow_loaded_key_presence() {

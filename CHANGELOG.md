@@ -20,7 +20,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   **Official Steam only**), **Y** Change game (per-game SteamGridDB override),
   an **Options** menu on each image (Apply, View details, Filter, Change game,
   Official Steam only), optional author and image-size labels on each image
-  (two **Settings → Artwork** toggles, off by default), a native **Logo
+  (two **Settings → Artwork** toggles, off by default), a **Translucent artwork
+  header** toggle (on by default for a Steam Library-style frosted header, off
+  for a solid header), a native **Logo
   Positioner** driven by the D-pad or left stick (snaps to Steam's five logo
   positions; **X** switches to resize, **A** saves, **B** cancels, **Menu**
   resets), local file picker, transparent placeholder, and

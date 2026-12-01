@@ -114,20 +114,21 @@ describe("ArtworkBody", () => {
 
     const tree = nodes(root);
     const toggles = tree.filter((n) => n.type === "ToggleField");
-    // 2 automation toggles + 5 slot toggles + 2 display toggles = 9
-    expect(toggles).toHaveLength(9);
+    // 2 automation toggles + 5 slot toggles + 3 display toggles = 10
+    expect(toggles).toHaveLength(10);
     const preserve = toggles.find((t) => t.props?.label === "qam.artwork.preserveExistingLabel")!;
     expect(preserve.props?.disabled).toBe(true);
     expect(preserve.props?.checked).toBe(true);
-    for (const [label, setting] of [
-      ["qam.artwork.showAssetAuthorLabel", "showAssetAuthor"],
-      ["qam.artwork.showAssetSizeLabel", "showAssetSize"],
+    for (const [label, setting, initial, next] of [
+      ["qam.artwork.showAssetAuthorLabel", "showAssetAuthor", false, true],
+      ["qam.artwork.showAssetSizeLabel", "showAssetSize", false, true],
+      ["qam.artwork.translucentHeaderLabel", "translucentHeader", true, false],
     ] as const) {
       const toggle = toggles.find((item) => item.props?.label === label)!;
-      expect(toggle.props?.checked).toBe(false);
-      toggle.props?.onChange(true);
+      expect(toggle.props?.checked).toBe(initial);
+      toggle.props?.onChange(next);
       const calls = onSettingsChange.mock.calls;
-      expect(calls[calls.length - 1]![0](settings)).toMatchObject({ [setting]: true });
+      expect(calls[calls.length - 1]![0](settings)).toMatchObject({ [setting]: next });
     }
 
     // Unmasked SteamGridDB API key TextField (not password-masked).
