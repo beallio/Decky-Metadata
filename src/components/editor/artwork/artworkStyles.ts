@@ -418,8 +418,9 @@ export const artworkBrowserCss = `
 
 .${artworkBrowserClass}__logo-stage {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1920 / 620;
+  width: min(100%, calc(52vh * var(--dm-logo-aspect, 3.0968)));
+  margin: 0 auto;
+  aspect-ratio: var(--dm-logo-aspect, 1920 / 620);
   border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(135deg, #162231 0%, #0d141d 100%);

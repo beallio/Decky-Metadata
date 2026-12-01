@@ -23,9 +23,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   (two **Settings → Artwork** toggles, off by default), a **Translucent artwork
   header** toggle (off by default for a solid header, on for a Steam
   Library-style frosted header), a native **Logo
-  Positioner** driven by the D-pad or left stick (snaps to Steam's five logo
-  positions; **X** switches to resize, **A** saves, **B** cancels, **Menu**
-  resets), local file picker, transparent placeholder, and
+  Positioner** driven by the D-pad or left stick (matches the live game-view
+  hero aspect ratio, framing, and title padding including CSS Loader themes;
+  snaps to Steam's five logo positions; **X** switches to resize, **A** saves,
+  **B** cancels, **Menu** resets), local file picker, transparent placeholder, and
   an Artwork-only auto-collapsing editor sidebar (`240px → 64px` icon rail
   that shows the game icon).
   Also supports Official Steam automatic artwork on metadata scans and saved

@@ -40053,8 +40053,9 @@ const artworkBrowserCss = `
 
 .${artworkBrowserClass}__logo-stage {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1920 / 620;
+  width: min(100%, calc(52vh * var(--dm-logo-aspect, 3.0968)));
+  margin: 0 auto;
+  aspect-ratio: var(--dm-logo-aspect, 1920 / 620);
   border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
@@ -40329,6 +40330,90 @@ function resizeLogo(position, direction) {
     return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
 }
 
+const DEFAULT_HERO_STAGE_METRICS = {
+    aspectRatio: 1920 / 620,
+    heroHeightPct: 100,
+    objectFit: "cover",
+    objectPosition: "50% 50%",
+    insetTopPct: 0,
+    insetRightPct: 0,
+    insetBottomPct: 0,
+    insetLeftPct: 0,
+};
+const VALID_OBJECT_FITS = new Set(["cover", "contain", "fill", "none", "scale-down"]);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+// Probes Steam's live Game View hero/title styles (including any CSS Loader overrides) using a
+// temporary hidden DOM node inside `.BasicUI`, then removes the node immediately.
+function probeHeroStageMetrics(doc) {
+    const view = doc?.defaultView;
+    const host = doc?.querySelector?.(".BasicUI") ?? doc?.body;
+    const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
+    if (!doc || !view || !host || !topCapsuleClass)
+        return DEFAULT_HERO_STAGE_METRICS;
+    const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
+    const imgContainerClass = DFL.appDetailsHeaderClasses?.ImgContainer ?? "";
+    const imgSrcClass = DFL.appDetailsHeaderClasses?.ImgSrc ?? "";
+    const titleSectionClass = DFL.appDetailsHeaderClasses?.TitleSection ?? "";
+    const probe = doc.createElement("div");
+    if (!doc.querySelector?.(".BasicUI"))
+        probe.className = "BasicUI GamepadMode";
+    probe.style.position = "fixed";
+    probe.style.left = "0";
+    probe.style.top = "0";
+    probe.style.width = "100vw";
+    probe.style.visibility = "hidden";
+    probe.style.pointerEvents = "none";
+    probe.style.zIndex = "-1";
+    const topCapsule = doc.createElement("div");
+    topCapsule.className = topCapsuleClass;
+    const headerBg = doc.createElement("div");
+    if (headerBgClass)
+        headerBg.className = headerBgClass;
+    const imgContainer = doc.createElement("div");
+    if (imgContainerClass)
+        imgContainer.className = imgContainerClass;
+    const img = doc.createElement("img");
+    if (imgSrcClass)
+        img.className = imgSrcClass;
+    const titleSection = doc.createElement("div");
+    if (titleSectionClass)
+        titleSection.className = titleSectionClass;
+    imgContainer.appendChild(img);
+    headerBg.appendChild(imgContainer);
+    topCapsule.appendChild(headerBg);
+    topCapsule.appendChild(titleSection);
+    probe.appendChild(topCapsule);
+    host.appendChild(probe);
+    try {
+        const capsuleStyle = view.getComputedStyle(topCapsule);
+        const capsuleWidth = topCapsule.offsetWidth || view.innerWidth || 0;
+        const capsuleHeight = topCapsule.offsetHeight || parseFloat(capsuleStyle.height) || 0;
+        if (!Number.isFinite(capsuleWidth) || !Number.isFinite(capsuleHeight) || capsuleWidth <= 0 || capsuleHeight <= 0) {
+            return DEFAULT_HERO_STAGE_METRICS;
+        }
+        const bgStyle = view.getComputedStyle(headerBg);
+        const bgHeight = headerBg.offsetHeight || parseFloat(bgStyle.height) || capsuleHeight;
+        const imgStyle = view.getComputedStyle(img);
+        const titleStyle = view.getComputedStyle(titleSection);
+        const rawFit = imgStyle.objectFit;
+        return {
+            aspectRatio: clamp(capsuleWidth / capsuleHeight, 1, 4.5),
+            heroHeightPct: bgHeight > capsuleHeight ? clamp((bgHeight / capsuleHeight) * 100, 100, 200) : 100,
+            objectFit: VALID_OBJECT_FITS.has(rawFit) ? rawFit : DEFAULT_HERO_STAGE_METRICS.objectFit,
+            objectPosition: imgStyle.objectPosition?.trim() || DEFAULT_HERO_STAGE_METRICS.objectPosition,
+            insetTopPct: clamp(((parseFloat(titleStyle.paddingTop) || 0) / capsuleHeight) * 100, 0, 25),
+            insetRightPct: clamp(((parseFloat(titleStyle.paddingRight) || 0) / capsuleWidth) * 100, 0, 25),
+            insetBottomPct: clamp(((parseFloat(titleStyle.paddingBottom) || 0) / capsuleHeight) * 100, 0, 25),
+            insetLeftPct: clamp(((parseFloat(titleStyle.paddingLeft) || 0) / capsuleWidth) * 100, 0, 25),
+        };
+    }
+    catch {
+        return DEFAULT_HERO_STAGE_METRICS;
+    }
+    finally {
+        probe.remove();
+    }
+}
 function logoPreviewBoxStyle(position) {
     const style = {
         position: "absolute",
@@ -40375,9 +40460,15 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
     const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
     const positionRef = SP_REACT.useRef(position);
     const [mode, setMode] = SP_REACT.useState("move");
+    const [stageMetrics, setStageMetrics] = SP_REACT.useState(DEFAULT_HERO_STAGE_METRICS);
     const busyRef = SP_REACT.useRef(false);
     const stageRef = SP_REACT.useRef(null);
     const shakeTimeoutRef = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => {
+        const doc = stageRef.current?.ownerDocument;
+        if (doc)
+            setStageMetrics(probeHeroStageMetrics(doc));
+    }, []);
     const updatePosition = (next) => {
         const updated = typeof next === "function" ? next(positionRef.current) : next;
         positionRef.current = updated;
@@ -40477,19 +40568,32 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
     return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
                         if (!busyRef.current)
                             setMode((previous) => (previous === "move" ? "resize" : "move"));
-                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
-                                        width: "100%",
-                                        height: "100%",
-                                        border: "2px dashed rgba(143, 210, 255, 0.85)",
-                                        background: "rgba(26, 159, 255, 0.16)",
-                                        borderRadius: 4,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        color: "#ffffff",
-                                        fontSize: 12,
-                                        fontWeight: 700,
-                                    }, children: t("qam.artwork.slot.logo.label") })) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
+                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: { "--dm-logo-aspect": stageMetrics.aspectRatio }, children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: {
+                                    width: "100%",
+                                    height: `${stageMetrics.heroHeightPct}%`,
+                                    objectFit: stageMetrics.objectFit,
+                                    objectPosition: stageMetrics.objectPosition,
+                                    display: "block",
+                                } })) : null, SP_JSX.jsx("div", { style: {
+                                    position: "absolute",
+                                    top: `${stageMetrics.insetTopPct}%`,
+                                    right: `${stageMetrics.insetRightPct}%`,
+                                    bottom: `${stageMetrics.insetBottomPct}%`,
+                                    left: `${stageMetrics.insetLeftPct}%`,
+                                    pointerEvents: "none",
+                                }, children: SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (SP_JSX.jsx("div", { style: {
+                                            width: "100%",
+                                            height: "100%",
+                                            border: "2px dashed rgba(143, 210, 255, 0.85)",
+                                            background: "rgba(26, 159, 255, 0.16)",
+                                            borderRadius: 4,
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            color: "#ffffff",
+                                            fontSize: 12,
+                                            fontWeight: 700,
+                                        }, children: t("qam.artwork.slot.logo.label") })) }) }), STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, onClick: () => {
                                     if (!busyRef.current)
                                         updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                                 } }, anchor))), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
