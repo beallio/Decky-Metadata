@@ -122,7 +122,7 @@ describe("ArtworkBody", () => {
     for (const [label, setting, initial, next] of [
       ["qam.artwork.showAssetAuthorLabel", "showAssetAuthor", false, true],
       ["qam.artwork.showAssetSizeLabel", "showAssetSize", false, true],
-      ["qam.artwork.translucentHeaderLabel", "translucentHeader", true, false],
+      ["qam.artwork.translucentHeaderLabel", "translucentHeader", false, true],
     ] as const) {
       const toggle = toggles.find((item) => item.props?.label === label)!;
       expect(toggle.props?.checked).toBe(initial);

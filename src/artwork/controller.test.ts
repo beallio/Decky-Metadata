@@ -155,20 +155,20 @@ describe("ArtworkController", () => {
   it("normalizes missing artwork display settings to defaults and preserves explicit booleans", () => {
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetAuthor).toBe(false);
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetSize).toBe(false);
-    expect(DEFAULT_ARTWORK_SETTINGS.translucentHeader).toBe(true);
+    expect(DEFAULT_ARTWORK_SETTINGS.translucentHeader).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetAuthor).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetSize).toBe(false);
-    expect(normalizeArtworkSettings({}).translucentHeader).toBe(true);
+    expect(normalizeArtworkSettings({}).translucentHeader).toBe(false);
     expect(
       normalizeArtworkSettings({
         showAssetAuthor: "yes" as never,
         showAssetSize: 1 as never,
-        translucentHeader: "no" as never,
+        translucentHeader: "yes" as never,
       }),
-    ).toMatchObject({ showAssetAuthor: false, showAssetSize: false, translucentHeader: true });
+    ).toMatchObject({ showAssetAuthor: false, showAssetSize: false, translucentHeader: false });
     expect(
-      normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true, translucentHeader: false }),
-    ).toMatchObject({ showAssetAuthor: true, showAssetSize: true, translucentHeader: false });
+      normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true }),
+    ).toMatchObject({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true });
   });
   it("preserves existing slots and skips unavailable or disabled slots in fill-missing mode", async () => {
     const deps = makeDeps({

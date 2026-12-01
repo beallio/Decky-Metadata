@@ -135,7 +135,7 @@ const isOpaqueColor = (color: string): boolean => {
 // shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
 export function pinArtworkHeader(
   browser: HTMLElement,
-  translucentHeader = true,
+  translucentHeader = false,
 ): () => void {
   const view = browser.ownerDocument.defaultView;
   const tabs = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tabs`);
@@ -154,9 +154,17 @@ export function pinArtworkHeader(
     if (isOpaqueColor(color)) bg = color;
   }
   const scrollerStyle = view.getComputedStyle(scroller);
-  const padTop = parseFloat(scrollerStyle.paddingTop) || 0;
+  const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
   const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
   const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+  const tabList = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tab-list`);
+  const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
+  // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
+  // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
+  const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
+  if (!header && tabPadTop > 0) {
+    scroller.style.paddingTop = `${padTop}px`;
+  }
   // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
   // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
   const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
@@ -189,6 +197,7 @@ export function pinArtworkHeader(
     scroller.removeEventListener("scroll", syncScrolled);
     for (const name of STICKY_VARS) scroller.style.removeProperty(name);
     for (const attr of STICKY_SCROLLER_ATTRS) scroller.removeAttribute(attr);
+    if (!header && tabPadTop > 0) scroller.style.paddingTop = "";
     scroller.style.scrollPaddingTop = "";
     browser.removeAttribute("data-dm-artwork-no-header");
     header?.removeAttribute("data-dm-artwork-sticky-header");

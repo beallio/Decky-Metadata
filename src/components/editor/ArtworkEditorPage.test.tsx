@@ -9,7 +9,7 @@ const defaultSettings = vi.hoisted(() => ({
   sgdbApiKey: "",
   showAssetAuthor: false,
   showAssetSize: false,
-  translucentHeader: true,
+  translucentHeader: false,
   defaultTab: "cover" as const,
   tabOrder: ["cover", "wide", "hero", "logo", "icon", "manage"] as const,
   hiddenTabs: [] as ("cover" | "wide" | "hero" | "logo" | "icon")[],
@@ -1011,7 +1011,7 @@ describe("pinArtworkHeader", () => {
     return el;
   };
   const view = { getComputedStyle: (el: Fake) => el.computed };
-  const build = (withScroller: boolean, panelBg = "rgb(26, 28, 33)") => {
+  const build = (withScroller: boolean, panelBg = "rgb(26, 28, 33)", withHeader = true) => {
     const root = fake(null, { backgroundColor: "rgb(14, 20, 27)" });
     const panel = fake(root, { backgroundColor: panelBg });
     const scroller = fake(
@@ -1024,12 +1024,14 @@ describe("pinArtworkHeader", () => {
     const inner = fake(scroller);
     // Deliberately pass 0.95x-scaled bounding-rect coordinates (like Steam's route-enter animation)
     // to verify pinArtworkHeader uses untransformed layout metrics instead of getBoundingClientRect().
-    const header = fake(inner, { marginBottom: "10px" }, 60.8, "DialogHeader", 28);
+    const header = withHeader ? fake(inner, { marginBottom: "10px" }, 60.8, "DialogHeader", 28) : null;
     const body = fake(inner);
     body.previousElementSibling = header;
     const browser = fake(body);
     const tabs = fake(browser, {}, 96.9, "", 50);
-    browser.querySelector = () => tabs;
+    const tabList = fake(tabs, { paddingTop: "8px" }, 96.9, "", 50);
+    browser.querySelector = (selector: string) =>
+      selector.includes("__tab-list") ? tabList : tabs;
     browser.ownerDocument = { defaultView: view };
     return { scroller, header, browser };
   };
@@ -1038,7 +1040,7 @@ describe("pinArtworkHeader", () => {
     const { scroller, header, browser } = build(true);
     const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, true);
 
-    expect(header.attrs["data-dm-artwork-sticky-header"]).toBe("");
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBe("");
     expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
     expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("translucent");
     expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
@@ -1059,7 +1061,7 @@ describe("pinArtworkHeader", () => {
     expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
 
     cleanup();
-    expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
     expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
     expect(scroller.attrs["data-dm-artwork-header-style"]).toBeUndefined();
     expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
@@ -1068,9 +1070,9 @@ describe("pinArtworkHeader", () => {
     expect(scroller.listeners.scroll ?? []).toHaveLength(0);
   });
 
-  it("uses solid mode and skips semi-transparent theme backgrounds for --dm-artwork-bg", () => {
+  it("uses solid mode by default and skips semi-transparent theme backgrounds for --dm-artwork-bg", () => {
     const { scroller, browser } = build(true, "rgba(26, 28, 33, 0.5)");
-    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, false);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement);
 
     expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("solid");
     // Skipped translucent panel bg and fell through to the next opaque ancestor.
@@ -1078,9 +1080,26 @@ describe("pinArtworkHeader", () => {
     cleanup();
   });
 
+  it("aligns headerless artwork tabs where DialogHeader sat and restores scroller padding on cleanup", () => {
+    const { scroller, browser } = build(true, "rgb(26, 28, 33)", false);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, false);
+
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBe("");
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("solid");
+    expect(scroller.style.paddingTop).toBe("56px");
+    expect(scroller.style["--dm-artwork-pad"]).toBe("56px");
+    expect(scroller.style["--dm-artwork-tabs-top"]).toBe("0px");
+    expect(scroller.style.scrollPaddingTop).toBe("134px");
+
+    cleanup();
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.style.paddingTop).toBe("");
+    expect(scroller.style.scrollPaddingTop).toBe("");
+  });
+
   it("does nothing without a scroll container", () => {
     const { header, browser } = build(false);
     pinArtworkHeader(browser as unknown as HTMLElement, true)();
-    expect(header.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
   });
 });

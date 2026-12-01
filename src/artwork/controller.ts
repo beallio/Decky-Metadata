@@ -102,7 +102,7 @@ export const DEFAULT_ARTWORK_SETTINGS: ArtworkSettings = {
   preserveExisting: true,
   showAssetAuthor: false,
   showAssetSize: false,
-  translucentHeader: true,
+  translucentHeader: false,
   slots: {
     cover: true,
     wide: true,

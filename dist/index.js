@@ -30207,7 +30207,7 @@ const DEFAULT_ARTWORK_SETTINGS = {
     preserveExisting: true,
     showAssetAuthor: false,
     showAssetSize: false,
-    translucentHeader: true,
+    translucentHeader: false,
     slots: {
         cover: true,
         wide: true,
@@ -39681,13 +39681,31 @@ const artworkBrowserCss = `
   background: transparent;
 }
 
-/* Fallback backdrop when no DialogHeader sibling hosts the unified header surface. */
-.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs {
-  margin-left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  margin-right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  padding-left: var(--dm-artwork-pad-l, 0px);
-  padding-right: var(--dm-artwork-pad-r, 0px);
-  background: var(--dm-artwork-bg, transparent);
+/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
+   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
+   bottom of the tabs. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  bottom: 0;
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
@@ -40660,7 +40678,7 @@ const isOpaqueColor = (color) => {
 // Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
 // scroll container. Returns a cleanup that restores the shared scroller and header.
 // shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
-function pinArtworkHeader(browser, translucentHeader = true) {
+function pinArtworkHeader(browser, translucentHeader = false) {
     const view = browser.ownerDocument.defaultView;
     const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
     // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
@@ -40680,9 +40698,17 @@ function pinArtworkHeader(browser, translucentHeader = true) {
             bg = color;
     }
     const scrollerStyle = view.getComputedStyle(scroller);
-    const padTop = parseFloat(scrollerStyle.paddingTop) || 0;
+    const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
     const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
     const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+    const tabList = browser.querySelector(`.${artworkBrowserClass}__tab-list`);
+    const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
+    // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
+    // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
+    const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
+    if (!header && tabPadTop > 0) {
+        scroller.style.paddingTop = `${padTop}px`;
+    }
     // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
     // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
     const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
@@ -40720,6 +40746,8 @@ function pinArtworkHeader(browser, translucentHeader = true) {
             scroller.style.removeProperty(name);
         for (const attr of STICKY_SCROLLER_ATTRS)
             scroller.removeAttribute(attr);
+        if (!header && tabPadTop > 0)
+            scroller.style.paddingTop = "";
         scroller.style.scrollPaddingTop = "";
         browser.removeAttribute("data-dm-artwork-no-header");
         header?.removeAttribute("data-dm-artwork-sticky-header");
@@ -43234,7 +43262,7 @@ function CollapsibleSidebarShell({ collapsible, children, }) {
 }
 function NativeEditorLayout({ title, appId, steamAppId, pages, page, onPageRequested, saveLabel, saveDisabled, onSave, collapsibleSidebar = false, }) {
     // Keep descriptors stable as fields edit; context supplies the latest content nodes.
-    const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore }) => [id, label, icon, dirty, visible, separatorBefore]);
+    const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore, hideHeader }) => [id, label, icon, dirty, visible, separatorBefore, hideHeader]);
     const nativePages = SP_REACT.useMemo(() => {
         const mapped = [];
         for (const editorPage of pages) {
@@ -43247,7 +43275,7 @@ function NativeEditorLayout({ title, appId, steamAppId, pages, page, onPageReque
                 visible: editorPage.visible,
                 hideTitle: true,
                 // Steam's settings pages use DialogHeader + DialogBody; native CSS supplies their spacing.
-                content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogHeader, { children: editorPage.label }), SP_JSX.jsx(DFL.DialogBody, { children: SP_JSX.jsx(CurrentPageContent$1, { id: editorPage.id }, editorPage.id) })] })),
+                content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [editorPage.hideHeader ? null : SP_JSX.jsx(DFL.DialogHeader, { children: editorPage.label }), SP_JSX.jsx(DFL.DialogBody, { children: SP_JSX.jsx(CurrentPageContent$1, { id: editorPage.id }, editorPage.id) })] })),
             });
         }
         return mapped;
@@ -44983,6 +45011,7 @@ const MetadataPage = () => {
             dirty: dirty.has(id),
             visible,
             separatorBefore: nonSteam && id === "advanced",
+            hideHeader: id === "artwork",
             content: visible ? renderPageContent[id]() : null,
         };
     });

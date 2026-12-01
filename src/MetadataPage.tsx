@@ -2287,6 +2287,7 @@ export const MetadataPage = () => {
       dirty: dirty.has(id),
       visible,
       separatorBefore: nonSteam && id === "advanced",
+      hideHeader: id === "artwork",
       content: visible ? renderPageContent[id]() : null,
     };
   });

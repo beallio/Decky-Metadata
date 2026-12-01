@@ -511,7 +511,7 @@ pub fn default_artwork_settings() -> Value {
         "preserveExisting": true,
         "showAssetAuthor": false,
         "showAssetSize": false,
-        "translucentHeader": true,
+        "translucentHeader": false,
         "slots": {
             "cover": true,
             "wide": true,
@@ -2082,18 +2082,18 @@ mod tests {
         assert_eq!(artwork["preserveExisting"], true);
         assert_eq!(artwork["showAssetAuthor"], false);
         assert_eq!(artwork["showAssetSize"], false);
-        assert_eq!(artwork["translucentHeader"], true);
+        assert_eq!(artwork["translucentHeader"], false);
         assert_eq!(artwork["slots"]["cover"], false);
         assert_eq!(artwork["slots"]["logo"], true);
         assert_eq!(validate_artwork_settings(&artwork).unwrap(), artwork);
         let enabled = normalize_artwork_settings(&json!({
             "showAssetAuthor": true,
             "showAssetSize": true,
-            "translucentHeader": false
+            "translucentHeader": true
         }));
         assert_eq!(enabled["showAssetAuthor"], true);
         assert_eq!(enabled["showAssetSize"], true);
-        assert_eq!(enabled["translucentHeader"], false);
+        assert_eq!(enabled["translucentHeader"], true);
         assert_eq!(validate_artwork_settings(&enabled).unwrap(), enabled);
         assert!(validate_artwork_settings(&json!({"autoApply": true})).is_err());
         assert!(validate_artwork_settings(&json!({
@@ -2112,7 +2112,7 @@ mod tests {
         let normalized = validate_artwork_settings(&legacy).unwrap();
         assert_eq!(normalized["showAssetAuthor"], false);
         assert_eq!(normalized["showAssetSize"], false);
-        assert_eq!(normalized["translucentHeader"], true);
+        assert_eq!(normalized["translucentHeader"], false);
 
         let mut invalid = default_artwork_settings();
         invalid["showAssetSize"] = json!("yes");

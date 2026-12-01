@@ -46,13 +46,31 @@ export const artworkBrowserCss = `
   background: transparent;
 }
 
-/* Fallback backdrop when no DialogHeader sibling hosts the unified header surface. */
-.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs {
-  margin-left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  margin-right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  padding-left: var(--dm-artwork-pad-l, 0px);
-  padding-right: var(--dm-artwork-pad-r, 0px);
-  background: var(--dm-artwork-bg, transparent);
+/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
+   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
+   bottom of the tabs. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  bottom: 0;
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
