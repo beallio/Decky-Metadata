@@ -12,6 +12,8 @@ import {
   setArtworkLocked,
   setArtworkSettings,
   sgdbFetchAsset,
+  recordAppliedArtwork,
+  forgetAppliedArtwork,
 } from "../backend";
 import { t, translateBackendError } from "../i18n";
 import * as log from "../log";
@@ -99,6 +101,9 @@ export const defaultArtworkFilters = (): SgdbFiltersBySlot => ({
 export const DEFAULT_ARTWORK_SETTINGS: ArtworkSettings = {
   autoApply: false,
   preserveExisting: true,
+  showAssetAuthor: false,
+  showAssetSize: false,
+  translucentHeader: false,
   slots: {
     cover: true,
     wide: true,
@@ -161,6 +166,12 @@ export function normalizeArtworkSettings(raw?: Partial<ArtworkSettings> | null):
     autoApply: typeof raw.autoApply === "boolean" ? raw.autoApply : defaults.autoApply,
     preserveExisting:
       typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
+    showAssetAuthor: raw.showAssetAuthor === true,
+    showAssetSize: raw.showAssetSize === true,
+    translucentHeader:
+      typeof raw.translucentHeader === "boolean"
+        ? raw.translucentHeader
+        : defaults.translucentHeader,
     slots: {
       cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
       wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
@@ -240,6 +251,15 @@ export type ArtworkControllerDeps = {
     slot: ArtworkSlot,
     url: string,
   ) => Promise<FetchedArtworkAsset>;
+  recordAppliedArtwork: (
+    appId: number,
+    slot: ArtworkSlot,
+    source: "sgdb" | "official",
+    sgdbId: number | null,
+    steamAppId: number | null,
+    sha256: string,
+  ) => Promise<boolean>;
+  forgetAppliedArtwork: (appId: number, slot: ArtworkSlot) => Promise<boolean>;
   readLocalArtworkFile?: (
     appId: number,
     slot: ArtworkSlot,
@@ -455,39 +475,58 @@ export class ArtworkController {
   }
 
   async applySingleSlot(appId: number, steamAppId: number, slot: ArtworkSlot): Promise<void> {
-    return this.applyManualSlot(appId, slot, () =>
-      this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot),
+    return this.applyManualSlot(
+      appId,
+      slot,
+      () => this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot),
+      (asset) => this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256),
     );
   }
 
-  async applySgdbAsset(appId: number, slot: ArtworkSlot, url: string): Promise<void> {
-    return this.applyManualSlot(appId, slot, () => {
-      const fetchAsset = this.deps.sgdbFetchAsset;
-      if (!fetchAsset) throw new Error("artwork_download_failed");
-      return fetchAsset(appId, slot, url);
-    });
+  async applySgdbAsset(appId: number, slot: ArtworkSlot, id: number, url: string): Promise<void> {
+    return this.applyManualSlot(
+      appId,
+      slot,
+      () => {
+        const fetchAsset = this.deps.sgdbFetchAsset;
+        if (!fetchAsset) throw new Error("artwork_download_failed");
+        return fetchAsset(appId, slot, url);
+      },
+      (asset) => this.recordApplied(appId, slot, "sgdb", id, null, asset.sha256),
+    );
   }
 
   async applyLocalFile(appId: number, slot: ArtworkSlot, filePath: string): Promise<void> {
-    return this.applyManualSlot(appId, slot, () => {
-      const readFile = this.deps.readLocalArtworkFile;
-      if (!readFile) throw new Error("artwork_file_unreadable");
-      return readFile(appId, slot, filePath);
-    });
+    return this.applyManualSlot(
+      appId,
+      slot,
+      () => {
+        const readFile = this.deps.readLocalArtworkFile;
+        if (!readFile) throw new Error("artwork_file_unreadable");
+        return readFile(appId, slot, filePath);
+      },
+      () => this.forgetApplied(appId, slot),
+    );
   }
 
   async applyTransparentSlot(appId: number, slot: ArtworkSlot): Promise<void> {
-    return this.applyManualSlot(appId, slot, () => {
-      const getAsset = this.deps.getTransparentArtworkAsset;
-      if (!getAsset) throw new Error("artwork_apply_failed");
-      return getAsset(appId, slot);
-    });
+    return this.applyManualSlot(
+      appId,
+      slot,
+      () => {
+        const getAsset = this.deps.getTransparentArtworkAsset;
+        if (!getAsset) throw new Error("artwork_apply_failed");
+        return getAsset(appId, slot);
+      },
+      () => this.forgetApplied(appId, slot),
+    );
   }
 
   private async applyManualSlot(
     appId: number,
     slot: ArtworkSlot,
     fetchAsset: () => Promise<FetchedArtworkAsset>,
+    afterApply: (asset: FetchedArtworkAsset) => Promise<void>,
   ): Promise<void> {
     this.invalidateAutomaticSlot(appId, slot);
     const generation = this.slotGeneration(appId, slot);
@@ -495,6 +534,7 @@ export class ArtworkController {
     const didApply = await this.queueSlotCommit(appId, slot, async () => {
       if (this.slotGeneration(appId, slot) !== generation) return false;
       await this.applyFetchedSteamAsset(appId, slot, asset);
+      await afterApply(asset);
       return true;
     });
     if (!didApply) return;
@@ -589,6 +629,7 @@ export class ArtworkController {
         const didApply = await this.queueSlotCommit(appId, slot, async () => {
           if (this.slotGeneration(appId, slot) !== slotGenerations[slot]) return false;
           await this.applyFetchedSteamAsset(appId, slot, asset);
+          await this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256);
           return true;
         });
         if (!didApply) continue;
@@ -724,6 +765,29 @@ export class ArtworkController {
     this.snapshot = { ...this.snapshot, ...update };
     for (const listener of this.listeners) listener();
   }
+  private async recordApplied(
+    appId: number,
+    slot: ArtworkSlot,
+    source: "sgdb" | "official",
+    sgdbId: number | null,
+    steamAppId: number | null,
+    sha256: string,
+  ): Promise<void> {
+    try {
+      const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, steamAppId, sha256);
+      if (!saved) log.warn("artwork", `failed recording applied ${slot} for ${appId}`);
+    } catch (error) {
+      log.warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
+    }
+  }
+  private async forgetApplied(appId: number, slot: ArtworkSlot): Promise<void> {
+    try {
+      const forgotten = await this.deps.forgetAppliedArtwork(appId, slot);
+      if (!forgotten) log.warn("artwork", `failed forgetting applied ${slot} for ${appId}`);
+    } catch (error) {
+      log.warn("artwork", `failed forgetting applied ${slot} for ${appId}`, error);
+    }
+  }
 }
 
 export const artworkController = new ArtworkController({
@@ -737,6 +801,8 @@ export const artworkController = new ArtworkController({
   fetchSteamArtworkAsset,
   saveLocalArtworkIcon,
   sgdbFetchAsset,
+  recordAppliedArtwork,
+  forgetAppliedArtwork,
   readLocalArtworkFile,
   getTransparentArtworkAsset,
   clearLocalArtworkFile,

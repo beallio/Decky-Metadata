@@ -1,12 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
-const hooks = vi.hoisted(() => ({
-  cursor: 0,
-  slots: [] as unknown[],
-  refCursor: 0,
-  refs: [] as { current: unknown }[],
-}));
+const hooks = vi.hoisted(() => ({ cursor: 0, slots: [] as unknown[] }));
 vi.mock("react", () => ({
   useState: (initial: unknown) => {
     const index = hooks.cursor++;
@@ -16,9 +11,9 @@ vi.mock("react", () => ({
     }];
   },
   useRef: (initial: unknown) => {
-    const index = hooks.refCursor++;
-    if (!hooks.refs[index]) hooks.refs[index] = { current: initial };
-    return hooks.refs[index];
+    const index = hooks.cursor++;
+    if (index >= hooks.slots.length) hooks.slots.push({ current: initial });
+    return hooks.slots[index];
   },
 }));
 vi.mock("@decky/ui", () => ({
@@ -28,22 +23,14 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   Focusable: "Focusable",
   ModalRoot: "ModalRoot",
-  TextField: "TextField",
   ToggleField: "ToggleField",
 }));
 vi.mock("@decky/api", () => ({ callable: () => vi.fn(), openFilePicker: vi.fn() }));
-vi.mock("../../../backend", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  clearSgdbGameOverride: vi.fn(),
-  setSgdbGameOverride: vi.fn(),
-  sgdbSearchGames: vi.fn(),
-}));
-vi.mock("../../../i18n", () => ({ useT: () => (key: string) => key, translateBackendError: String }));
+vi.mock("../../../i18n", () => ({ useT: () => (key: string) => key }));
 vi.mock("../../../toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
 
-import { sgdbSearchGames } from "../../../backend";
 import { defaultSlotFilter } from "../../../artwork/controller";
-import type { SgdbGame, SgdbSlotFilter } from "../../../types";
+import type { SgdbSlotFilter } from "../../../types";
 import { ArtworkFilterModal } from "./ArtworkFilterModal";
 import { mimeLabel } from "./artworkStyles";
 
@@ -56,25 +43,19 @@ const nodes = (node: unknown): Node[] => {
 };
 
 const renderModal = (
-  onApplyFilter: (filter: SgdbSlotFilter) => Promise<boolean>,
+  onApply: (filter: SgdbSlotFilter, officialOnly: boolean) => Promise<boolean>,
   closeModal: () => void,
+  officialAvailable = true,
   keepState = false,
 ) => {
   hooks.cursor = 0;
-  hooks.refCursor = 0;
-  if (!keepState) {
-    hooks.slots = [];
-    hooks.refs = [];
-  }
+  if (!keepState) hooks.slots = [];
   return ArtworkFilterModal({
-    appId: 1,
     slot: "cover",
-    currentGame: null,
-    isOverride: false,
-    initialQuery: "",
     initialFilter: defaultSlotFilter("cover"),
-    onApplyFilter,
-    onGameChanged: vi.fn(),
+    officialAvailable,
+    initialOfficialOnly: false,
+    onApply,
     closeModal,
   }) as ReactElement;
 };
@@ -82,93 +63,65 @@ const renderModal = (
 beforeEach(() => {
   hooks.cursor = 0;
   hooks.slots = [];
-  hooks.refCursor = 0;
-  hooks.refs = [];
-  vi.mocked(sgdbSearchGames).mockReset();
 });
 
 describe("ArtworkFilterModal", () => {
-  it("closes after apply only when the save succeeds", async () => {
-    for (const succeeds of [true, false]) {
-      const closeModal = vi.fn();
-      const onApplyFilter = vi.fn(async () => succeeds);
-      let modal = renderModal(onApplyFilter, closeModal);
-      const apply = nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters");
-      await apply?.props?.onClick();
-      expect(onApplyFilter).toHaveBeenCalledWith(defaultSlotFilter("cover"));
-      expect(closeModal).toHaveBeenCalledTimes(succeeds ? 1 : 0);
-    }
+  it("hides the Source section when official artwork is unavailable", () => {
+    const modal = renderModal(vi.fn(async () => true), vi.fn(), false);
+    expect(nodes(modal).some((node) => node.type === "DialogControlsSectionHeader" && node.props?.children === "editor.artwork.sourceHeading")).toBe(false);
   });
 
-  it("passes a toggled chip filter to apply", async () => {
+  it("discards row and source changes when cancelled", () => {
+    const onApply = vi.fn(async () => true);
     const closeModal = vi.fn();
-    const onApplyFilter = vi.fn(async () => true);
-    let modal = renderModal(onApplyFilter, closeModal);
-    const dimension = nodes(modal).find((node) => node.type === "Focusable" && node.props?.children === "512x512");
-    expect(dimension).toBeDefined();
-    dimension!.props!.onClick();
-    modal = renderModal(onApplyFilter, closeModal, true);
+    let modal = renderModal(onApply, closeModal);
+    const dimension = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "512x512");
+    const source = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "editor.artwork.sourceOfficial");
+    dimension?.props?.onClick();
+    source?.props?.onClick();
+    modal = renderModal(onApply, closeModal, true, true);
+    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.cancelAction")?.props?.onClick();
+    expect(onApply).not.toHaveBeenCalled();
+    expect(closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("applies the draft filter and official-only selection", async () => {
+    const closeModal = vi.fn();
+    const onApply = vi.fn(async () => true);
+    let modal = renderModal(onApply, closeModal);
+    nodes(modal).find((node) => node.type === "Field" && node.props?.label === "512x512")?.props?.onActivate();
+    nodes(modal).find((node) => node.type === "Field" && node.props?.label === "editor.artwork.sourceOfficial")?.props?.onActivate();
+    modal = renderModal(onApply, closeModal, true, true);
     const apply = nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters");
     await apply?.props?.onClick();
-    expect(onApplyFilter).toHaveBeenCalledWith({ ...defaultSlotFilter("cover"), dimensions: [...defaultSlotFilter("cover").dimensions, "512x512"] });
+    expect(onApply).toHaveBeenCalledWith(
+      { ...defaultSlotFilter("cover"), dimensions: [...defaultSlotFilter("cover").dimensions, "512x512"] },
+      true,
+    );
+    expect(closeModal).toHaveBeenCalledOnce();
   });
-
-  it("clears previous results when a search starts and leaves them cleared on failure", async () => {
-    vi.mocked(sgdbSearchGames)
-      .mockResolvedValueOnce([{ id: 1, name: "Old result" }])
-      .mockRejectedValueOnce(new Error("search failed"));
+  it("keeps the modal open when applying returns false", async () => {
     const closeModal = vi.fn();
-    let modal = renderModal(vi.fn(async () => true), closeModal);
-    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "first" } });
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
-    await Promise.resolve();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(true);
-
-    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "second" } });
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(false);
-
-    await Promise.resolve();
-    await Promise.resolve();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(false);
-    expect(nodes(modal).some((node) => node.props?.description === "Error: search failed")).toBe(true);
+    const onApply = vi.fn(async () => false);
+    const modal = renderModal(onApply, closeModal);
+    await nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters")?.props?.onClick();
+    expect(onApply).toHaveBeenCalledOnce();
+    expect(closeModal).not.toHaveBeenCalled();
   });
 
-  it("ignores results from superseded searches", async () => {
-    const first = Promise.withResolvers<SgdbGame[]>();
-    const second = Promise.withResolvers<SgdbGame[]>();
-    vi.mocked(sgdbSearchGames).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
-    const closeModal = vi.fn();
-    let modal = renderModal(vi.fn(async () => true), closeModal);
-    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "first" } });
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "second" } });
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    nodes(modal).find(
-      (node) =>
-        node.type === "DialogButton" &&
-        (node.props?.children === "editor.search" || node.props?.children === "editor.searching"),
-    )!.props!.onClick();
-
-    second.resolve([{ id: 2, name: "Current result" }]);
-    await second.promise;
-    await Promise.resolve();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    first.resolve([{ id: 1, name: "Stale result" }]);
-    await first.promise;
-    await Promise.resolve();
-    modal = renderModal(vi.fn(async () => true), closeModal, true);
-    expect(nodes(modal).some((node) => node.props?.label === "Current result")).toBe(true);
-    expect(nodes(modal).some((node) => node.props?.label === "Stale result")).toBe(false);
-  });
   it("labels Microsoft icon MIME as ICO", () => {
     expect(mimeLabel("image/vnd.microsoft.icon")).toBe("ICO");
+  });
+
+  it("toggles a row only once when activation and click fire together", async () => {
+    const closeModal = vi.fn();
+    const onApply = vi.fn(async () => true);
+    let modal = renderModal(onApply, closeModal);
+    const source = nodes(modal).find((node) => node.type === "Field" && node.props?.label === "editor.artwork.sourceOfficial");
+    source?.props?.onActivate();
+    source?.props?.onClick();
+    modal = renderModal(onApply, closeModal, true, true);
+    await nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.artwork.applyFilters")?.props?.onClick();
+    expect(onApply).toHaveBeenCalledWith(defaultSlotFilter("cover"), true);
   });
 });

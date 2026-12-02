@@ -92,12 +92,18 @@ See [editing games](docs/help/editing-games.md).
 Open **Edit Metadata...** on any Steam or non-Steam game and select **Artwork**
 to browse community artwork from SteamGridDB or apply official Steam artwork
 across **Cover**, **Wide cover**, **Hero background**, **Game logo**, and
-**Game icon** slots. Use **L1**/**R1** to switch tabs, **Y** for filters and
-game search, **Menu** for asset details, and **Manage** for local files,
+**Game icon** slots. It works like the Steam library: **L1**/**R1** (or the
+D-pad on the tabs) switch tabs, **A** applies an image, **X** opens filters,
+**Y** changes which SteamGridDB game is used, and **Options** opens a menu
+for the image (apply, details, filters, change game, Official Steam only).
+More images load as you scroll down. Use **Manage** for local files,
 transparent placeholders, per-game artwork locks, and **Logo position**
 adjustment. Configure your optional SteamGridDB API key (it saves when you
-leave the field), default tab, tab order (press X on a tab, move it, press X to save) and visibility
-(toggles), and automatic Official Steam artwork under **Settings → Artwork**.
+leave the field), whether images show their author and size (both off by
+default), whether the scrolling Artwork header uses a Library-style translucent
+blur or a solid background (solid by default), default tab, tab order (press X on a tab, move it, press X to save)
+and visibility (toggles), and automatic Official Steam artwork under
+**Settings → Artwork**.
 
 ### Compatibility status
 

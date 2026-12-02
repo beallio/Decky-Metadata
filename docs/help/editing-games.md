@@ -36,8 +36,14 @@ Pages in the sidebar:
   a Steam App ID, load Steam text in your language, or search IGN for details.
 - **Artwork**: Browse community artwork from SteamGridDB or apply official Steam
   artwork across **Cover**, **Wide cover**, **Hero background**, **Game logo**,
-  and **Game icon** slots (`L1`/`R1` switches tabs, **Y** opens Filter & Change
-  Game, **Menu** opens Asset Details). For a
+  and **Game icon** slots. It works like the Steam library: `L1`/`R1` or the
+  D-pad on the tabs switch tabs, **A** applies an image, **X** opens filters
+  (including **Official Steam only**), **Y** changes the SteamGridDB game, and
+  **Options** opens a menu for the image. More images load as you scroll. To
+  show each image's author or size, turn on **Show author on artwork** or
+  **Show image size on artwork** under **Settings → Artwork**. You can also
+  switch between the Library-style blurred header and a solid header with
+  **Translucent artwork header** under **Settings → Artwork**. For a
   Steam game, the editor opens on Artwork; when the default tab has artwork,
   focus starts on the first one. The **Manage** tab shows the current artwork
   for each slot (for a Steam game, Steam's official art when no custom art is

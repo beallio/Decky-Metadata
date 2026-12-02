@@ -407,6 +407,7 @@ pub fn default_data() -> Value {
         "shortcut_names": {},
         "artwork_locks": {},
         "sgdb_game_overrides": {},
+        "artwork_applied": {},
         "settings": default_settings(),
         "update_settings": {},
         "update_check_cache": {},
@@ -523,6 +524,9 @@ pub fn default_artwork_settings() -> Value {
     json!({
         "autoApply": false,
         "preserveExisting": true,
+        "showAssetAuthor": false,
+        "showAssetSize": false,
+        "translucentHeader": false,
         "slots": {
             "cover": true,
             "wide": true,
@@ -797,7 +801,13 @@ pub fn normalize_artwork_settings(value: &Value) -> Value {
         .cloned()
         .unwrap_or_default();
     if let Some(source) = value.as_object() {
-        for key in ["autoApply", "preserveExisting"] {
+        for key in [
+            "autoApply",
+            "preserveExisting",
+            "showAssetAuthor",
+            "showAssetSize",
+            "translucentHeader",
+        ] {
             if let Some(flag) = source.get(key).and_then(Value::as_bool) {
                 normalized.insert(key.to_owned(), Value::Bool(flag));
             }
@@ -1061,6 +1071,15 @@ pub fn validate_artwork_settings(value: &Value) -> Result<Value, String> {
     if source.keys().any(|key| !expected.contains_key(key))
         || !source.get("autoApply").is_some_and(Value::is_boolean)
         || !source.get("preserveExisting").is_some_and(Value::is_boolean)
+        || source
+            .get("showAssetAuthor")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("showAssetSize")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("translucentHeader")
+            .is_some_and(|value| !value.is_boolean())
     {
         return Err(invalid());
     }
@@ -1404,6 +1423,41 @@ fn normalize_store_categories(metadata: &mut Value) {
     }
 }
 
+fn normalize_artwork_applied(value: Option<Value>) -> Value {
+    let Some(Value::Object(apps)) = value else {
+        return Value::Object(Map::new());
+    };
+    Value::Object(
+        apps.into_iter()
+            .filter_map(|(app_key, slots)| {
+                let app_id = app_key.parse::<u32>().ok().filter(|id| {
+                    *id > 0 && id.to_string() == app_key
+                })?;
+                let Value::Object(slots) = slots else {
+                    return None;
+                };
+                let records: Map<String, Value> = slots
+                    .into_iter()
+                    .filter_map(|(slot_key, record)| {
+                        let slot = crate::artwork::ArtworkSlot::parse(&slot_key)?;
+                        crate::artwork::validate_applied_artwork(
+                            &json!(app_id),
+                            &json!(slot_key),
+                            &record["source"],
+                            &record["sgdb_id"],
+                            &record["steam_appid"],
+                            &record["sha256"],
+                        )
+                        .ok()
+                        .map(|(_, _, normalized)| (slot.as_str().to_owned(), normalized))
+                    })
+                    .collect();
+                (!records.is_empty()).then_some((app_key, Value::Object(records)))
+            })
+            .collect(),
+    )
+}
+
 fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     let Value::Object(mut source) = payload else {
         return Err("metadata settings must be a JSON object".to_owned());
@@ -1430,6 +1484,8 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
         ),
         _ => Value::Object(Map::new()),
     };
+    let artwork_applied = normalize_artwork_applied(source.remove("artwork_applied"));
+
     let sgdb_game_overrides = normalize_sgdb_game_overrides(source.remove("sgdb_game_overrides"));
     let settings = normalize_settings_owned(source.remove("settings"));
     let update_settings = truthy_object(source.remove("update_settings"), "update_settings")?;
@@ -1442,6 +1498,7 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     merged.insert("shortcut_names".to_owned(), shortcut_names);
     merged.insert("artwork_locks".to_owned(), artwork_locks);
     merged.insert("sgdb_game_overrides".to_owned(), sgdb_game_overrides);
+    merged.insert("artwork_applied".to_owned(), artwork_applied);
     merged.insert("settings".to_owned(), settings);
     merged.insert("update_settings".to_owned(), update_settings);
     merged.insert("update_check_cache".to_owned(), update_check_cache);
@@ -2070,6 +2127,47 @@ mod tests {
         object.insert("metadata".to_owned(), Value::Object(records));
         data
     }
+    #[tokio::test]
+    async fn artwork_applied_normalizes_malformed_records_and_survives_reload() {
+        assert_eq!(default_data()["artwork_applied"], json!({}));
+        let valid = json!({"source": "sgdb", "sgdb_id": 77, "steam_appid": null, "sha256": "a".repeat(64)});
+        let normalized = normalize_loaded_data(json!({
+            "artwork_applied": {
+                "123": {
+                    "cover": valid,
+                    "unknown": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "wide": {"source":"bad","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "hero": {"source":"sgdb","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "logo": {"source":"official","sgdb_id":1,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "icon": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"A".repeat(64)}
+                },
+                "bad": {"cover": valid},
+                "0": {"cover": valid},
+                "01": {"cover": valid},
+                "4294967296": {"cover": valid},
+                "456": [valid]
+            }
+        }))
+        .unwrap();
+        assert_eq!(normalized["artwork_applied"], json!({"123":{"cover":valid}}));
+
+        let dir = TempDir::new();
+        let old_official = json!({"source": "official", "sgdb_id": null, "sha256": "b".repeat(64)});
+        let normalized_old = normalize_loaded_data(json!({
+            "artwork_applied": {"123": {"cover": old_official}}
+        }))
+        .unwrap();
+        assert_eq!(normalized_old["artwork_applied"], json!({}));
+        let mut store = Storage::open(dir.0.clone()).await.unwrap();
+        let record = json!({"source": "official", "sgdb_id": null, "steam_appid": 123, "sha256": "b".repeat(64)});
+        store
+            .transaction(|tx| tx.set(&["artwork_applied", "123", "cover"], record.clone()))
+            .await
+            .unwrap();
+        let reopened = Storage::open(dir.0.clone()).await.unwrap();
+        assert_eq!(reopened.data()["artwork_applied"]["123"]["cover"], record);
+    }
+
 
     #[tokio::test]
     async fn loaded_records_normalize_legacy_local_coop_categories() {
@@ -2148,9 +2246,21 @@ mod tests {
         }));
         assert_eq!(artwork["autoApply"], true);
         assert_eq!(artwork["preserveExisting"], true);
+        assert_eq!(artwork["showAssetAuthor"], false);
+        assert_eq!(artwork["showAssetSize"], false);
+        assert_eq!(artwork["translucentHeader"], false);
         assert_eq!(artwork["slots"]["cover"], false);
         assert_eq!(artwork["slots"]["logo"], true);
         assert_eq!(validate_artwork_settings(&artwork).unwrap(), artwork);
+        let enabled = normalize_artwork_settings(&json!({
+            "showAssetAuthor": true,
+            "showAssetSize": true,
+            "translucentHeader": true
+        }));
+        assert_eq!(enabled["showAssetAuthor"], true);
+        assert_eq!(enabled["showAssetSize"], true);
+        assert_eq!(enabled["translucentHeader"], true);
+        assert_eq!(validate_artwork_settings(&enabled).unwrap(), enabled);
         assert!(validate_artwork_settings(&json!({"autoApply": true})).is_err());
         assert!(validate_artwork_settings(&json!({
             "autoApply": true,
@@ -2158,7 +2268,26 @@ mod tests {
             "slots": {"cover": true, "wide": true, "hero": true, "logo": true, "icon": true, "extra": true}
         })).is_err());
     }
+    #[test]
+    fn artwork_settings_accept_legacy_fields_and_reject_non_boolean_display_settings() {
+        let mut legacy = default_artwork_settings();
+        let legacy_object = legacy.as_object_mut().unwrap();
+        legacy_object.remove("showAssetAuthor");
+        legacy_object.remove("showAssetSize");
+        legacy_object.remove("translucentHeader");
+        let normalized = validate_artwork_settings(&legacy).unwrap();
+        assert_eq!(normalized["showAssetAuthor"], false);
+        assert_eq!(normalized["showAssetSize"], false);
+        assert_eq!(normalized["translucentHeader"], false);
 
+        let mut invalid = default_artwork_settings();
+        invalid["showAssetSize"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid).is_err());
+
+        let mut invalid_header = default_artwork_settings();
+        invalid_header["translucentHeader"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid_header).is_err());
+    }
     #[test]
     fn legacy_scopes_and_unknown_settings_follow_loaded_key_presence() {
         let legacy = normalize_settings(Some(&json!({

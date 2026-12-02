@@ -41,6 +41,8 @@ pub const METHODS: &[&str] = &[
     "get_game_artwork_state",
     "fetch_steam_artwork_asset",
     "save_local_icon_asset",
+    "record_applied_artwork",
+    "forget_applied_artwork",
     "clear_local_artwork_file",
     "get_sgdb_key_status",
     "sgdb_search_games",
@@ -465,6 +467,17 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             arity(&args, 2, 2)?;
             crate::artwork::get_game_artwork_state(&state, &args[0], &args[1]).await
         }
+        "record_applied_artwork" => {
+            arity(&args, 6, 6)?;
+            crate::artwork::record_applied_artwork(
+                &state, &args[0], &args[1], &args[2], &args[3], &args[4], &args[5],
+            )
+            .await
+        }
+        "forget_applied_artwork" => {
+            arity(&args, 2, 2)?;
+            crate::artwork::forget_applied_artwork(&state, &args[0], &args[1]).await
+        }
         "fetch_steam_artwork_asset" => {
             arity(&args, 3, 3)?;
             crate::artwork::fetch_steam_artwork_asset(&state, &args[0], &args[1], &args[2]).await
@@ -863,6 +876,45 @@ mod tests {
         .unwrap();
         state.initialize().await.unwrap();
         (root, state)
+    }
+
+    #[tokio::test]
+    async fn forget_applied_artwork_rpc_removes_the_record() {
+        let (root, state) = test_state(None).await;
+        let bytes = b"art";
+        let sha = crate::artwork::sha256_hex(bytes);
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "record_applied_artwork",
+                vec![json!(123), json!("cover"), json!("sgdb"), json!(42), Value::Null, json!(sha)],
+            )
+            .await
+            .unwrap(),
+            Value::Bool(true)
+        );
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "forget_applied_artwork",
+                vec![json!(123), json!("cover")],
+            )
+            .await
+            .unwrap(),
+            Value::Bool(true)
+        );
+        assert_eq!(state.store().await.unwrap().data()["artwork_applied"], json!({}));
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "forget_applied_artwork",
+                vec![json!(123), json!("cover")],
+            )
+            .await
+            .unwrap(),
+            Value::Bool(true)
+        );
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[tokio::test]

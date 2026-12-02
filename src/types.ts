@@ -181,6 +181,9 @@ export type SgdbFiltersBySlot = Record<ArtworkSlot, SgdbSlotFilter>;
 export type ArtworkSettings = {
   autoApply: boolean;
   preserveExisting: boolean;
+  showAssetAuthor: boolean;
+  showAssetSize: boolean;
+  translucentHeader: boolean;
   slots: ArtworkSlotFlags;
   sgdbApiKey: string;
   defaultTab: ArtworkTabId;
@@ -270,6 +273,7 @@ export type GameArtworkSlotState = {
   preview_data_url: string | null;
   steam_url: string | null;
   available: boolean;
+  applied: { source: "sgdb" | "official"; sgdb_id: number | null; steam_appid: number | null } | null;
 };
 
 export type GameArtworkState = {
@@ -285,7 +289,9 @@ export type FetchedArtworkAsset = {
   ext: string;
   mime: string;
   file_path: string | null;
+  sha256: string;
 };
+
 
 export type UpdateRpcStatus = {
   status: "failed" | "skipped";

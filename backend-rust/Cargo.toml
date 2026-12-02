@@ -20,6 +20,7 @@ unicode-casefold = "0.2"
 web_atoms = "0.3"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 crc32fast = "1"
+ring = "=0.17.14"
 log = "0.4"
 
 [profile.release]
