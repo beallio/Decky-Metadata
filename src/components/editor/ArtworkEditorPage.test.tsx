@@ -145,8 +145,8 @@ vi.mock("../../steam/steamGlyph", () => ({
 }));
 
 import { DEFAULT_ARTWORK_SETTINGS, defaultSlotFilter } from "../../artwork/controller";
-import { sgdbListAssets, sgdbResolveGame } from "../../backend";
-import { toastError } from "../../toast";
+import { getGameArtworkState, sgdbListAssets, sgdbResolveGame } from "../../backend";
+import { toastError, toastSuccess } from "../../toast";
 
 import {
   ArtworkEditorPage,
@@ -638,10 +638,20 @@ describe("ArtworkEditorPage", () => {
       slot: string;
       logoPreviewUrl: string | null;
       source: { kind: string };
+      onApplied?: () => void;
     }>;
     expect(openedModal.props.slot).toBe("hero");
     expect(openedModal.props.logoPreviewUrl).toBe("data:image/png;base64,LOGO");
     expect(openedModal.props.source.kind).toBe("sgdb");
+    // Applying shows the applied toast without redundantly reloading artwork state (revision effect handles reload).
+    vi.mocked(toastSuccess).mockClear();
+    vi.mocked(getGameArtworkState).mockClear();
+    openedModal.props.onApplied?.();
+    expect(toastSuccess).toHaveBeenCalledWith(
+      "artwork.toast.appliedTitle",
+      "editor.artwork.appliedSlotBody",
+    );
+    expect(getGameArtworkState).not.toHaveBeenCalled();
 
     // Animated SGDB hero card -> hides Crop & fit
     cards[2].props!.onMenuButton({ currentTarget: {} });

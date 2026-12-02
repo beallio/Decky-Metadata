@@ -6,7 +6,7 @@ import {
   ModalRoot,
   type GamepadEvent,
 } from "@decky/ui";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useHltbSnapshot } from "../../../hltb/gameView";
 import { translateBackendError, useT } from "../../../i18n";
 import {
@@ -169,48 +169,44 @@ export function logoPreviewBoxStyle(
   return style;
 }
 
-const ANCHOR_LABEL_KEYS: Record<SteamLogoAnchor, string> = {
-  UpperLeft: "editor.artwork.logoAnchorUpperLeft",
-  UpperCenter: "editor.artwork.logoAnchorUpperCenter",
-  CenterCenter: "editor.artwork.logoAnchorCenterCenter",
-  BottomLeft: "editor.artwork.logoAnchorBottomLeft",
-  BottomCenter: "editor.artwork.logoAnchorBottomCenter",
-};
+export function gamepadEventDirection(evt: GamepadEvent): LogoDirection | null {
+  const button = evt.detail.button;
+  if (button === GamepadButton.DIR_UP) return "up";
+  if (button === GamepadButton.DIR_DOWN) return "down";
+  if (button === GamepadButton.DIR_LEFT) return "left";
+  if (button === GamepadButton.DIR_RIGHT) return "right";
+  return null;
+}
 
-export function LogoPositionerModal({
-  appId,
-  heroPreviewUrl,
-  logoPreviewUrl,
-  onSaved,
-  closeModal,
-}: LogoPositionerModalProps) {
-  const t = useT();
-  const [position, setPositionState] = useState<SteamLogoPosition>(() => getCustomLogoPosition(appId));
-  const positionRef = useRef(position);
-  const [mode, setMode] = useState<"move" | "resize">("move");
+export function triggerStageShake(
+  stage: HTMLElement | null,
+  axis: "x" | "y",
+  timeoutRef: { current: number | null },
+): void {
+  if (!stage) return;
+  const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+  const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+  const shakeClass = axis === "x" ? shakeX : shakeY;
+  stage.classList.remove(shakeX, shakeY);
+  void stage.offsetWidth;
+  stage.classList.add(shakeClass);
+  window.clearTimeout(timeoutRef.current ?? undefined);
+  timeoutRef.current = window.setTimeout(() => {
+    stage.classList.remove(shakeClass);
+    timeoutRef.current = null;
+  }, 150);
+}
+
+export function useGameViewMiniature(
+  stageRef: RefObject<HTMLDivElement | null>,
+  capsuleRef: RefObject<HTMLDivElement | null>,
+  headerBgRef: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+): LogoMiniatureLayout | null {
   const [miniature, setMiniature] = useState<LogoMiniatureLayout | null>(null);
-  const busyRef = useRef(false);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const capsuleRef = useRef<HTMLDivElement | null>(null);
-  const headerBgRef = useRef<HTMLDivElement | null>(null);
-  const shakeTimeoutRef = useRef<number | null>(null);
-  const steamClasses = getSteamHeaderClasses();
-  const playSectionClass =
-    (basicAppDetailsSectionStylerClasses as { PlaySection?: string } | undefined)?.PlaySection;
-  const hltbSnapshot = useHltbSnapshot();
-
-  const updatePosition = (next: SteamLogoPosition | ((previous: SteamLogoPosition) => SteamLogoPosition)) => {
-    const updated = typeof next === "function" ? next(positionRef.current) : next;
-    positionRef.current = updated;
-    setPositionState(updated);
-  };
-
-  const setBusyState = (next: boolean) => {
-    busyRef.current = next;
-  };
 
   useEffect(() => {
-    if (!steamClasses) return;
+    if (!enabled) return;
     const measure = () => {
       const stage = stageRef.current;
       const capsule = capsuleRef.current;
@@ -245,7 +241,103 @@ export function LogoPositionerModal({
       if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
       win?.removeEventListener?.("resize", measure);
     };
-  }, [Boolean(steamClasses)]);
+  }, [enabled]);
+
+  return miniature;
+}
+
+export function renderGameViewGuides(
+  miniature: LogoMiniatureLayout | null,
+  hltbSnapshot: ReturnType<typeof useHltbSnapshot>,
+) {
+  const playSectionClass =
+    (basicAppDetailsSectionStylerClasses as { PlaySection?: string } | undefined)?.PlaySection;
+  if (!miniature) return null;
+  const playBarHeight = miniature.playBarHeight;
+  const showHltbGuide = Boolean(
+    hltbSnapshot.effectiveEnabled &&
+      (hltbSnapshot.settings.style === "default" ||
+        hltbSnapshot.settings.style === "clean-default") &&
+      (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0),
+  );
+  return (
+    <>
+      {showHltbGuide ? (
+        <div
+          className={`${artworkBrowserClass}__logo-hltb-guide`}
+          style={{
+            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+          }}
+        >
+          <span>HLTB</span>
+          <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+          <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+          <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+        </div>
+      ) : null}
+      {playBarHeight > 0 ? (
+        <div
+          className={[playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+            .filter(Boolean)
+            .join(" ")}
+          style={{
+            top: `${miniature.capsuleHeight}px`,
+            height: `${playBarHeight}px`,
+          }}
+        >
+          <div className={`${artworkBrowserClass}__logo-play-pill`}>▶</div>
+          <div className={`${artworkBrowserClass}__logo-play-meta`}>
+            <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+            <span className={`${artworkBrowserClass}__logo-guide-bar is-short`} />
+          </div>
+          <div className={`${artworkBrowserClass}__logo-play-actions`}>
+            <span className={`${artworkBrowserClass}__logo-play-icon`} />
+            <span className={`${artworkBrowserClass}__logo-play-icon`} />
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+const ANCHOR_LABEL_KEYS: Record<SteamLogoAnchor, string> = {
+  UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+  UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+  CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+  BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+  BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+
+export function LogoPositionerModal({
+  appId,
+  heroPreviewUrl,
+  logoPreviewUrl,
+  onSaved,
+  closeModal,
+}: LogoPositionerModalProps) {
+  const t = useT();
+  const [position, setPositionState] = useState<SteamLogoPosition>(() => getCustomLogoPosition(appId));
+  const positionRef = useRef(position);
+  const [mode, setMode] = useState<"move" | "resize">("move");
+  const busyRef = useRef(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const capsuleRef = useRef<HTMLDivElement | null>(null);
+  const headerBgRef = useRef<HTMLDivElement | null>(null);
+  const shakeTimeoutRef = useRef<number | null>(null);
+  const steamClasses = getSteamHeaderClasses();
+  const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, Boolean(steamClasses));
+  const hltbSnapshot = useHltbSnapshot();
+
+  const updatePosition = (next: SteamLogoPosition | ((previous: SteamLogoPosition) => SteamLogoPosition)) => {
+    const updated = typeof next === "function" ? next(positionRef.current) : next;
+    positionRef.current = updated;
+    setPositionState(updated);
+  };
+
+  const setBusyState = (next: boolean) => {
+    busyRef.current = next;
+  };
 
   useEffect(
     () => () => {
@@ -254,42 +346,17 @@ export function LogoPositionerModal({
     [],
   );
 
-  const triggerShake = (direction: LogoDirection) => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-    const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-    const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
-    stage.classList.remove(shakeX, shakeY);
-    void stage.offsetWidth;
-    stage.classList.add(shakeClass);
-    window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-    shakeTimeoutRef.current = window.setTimeout(() => {
-      stage.classList.remove(shakeClass);
-      shakeTimeoutRef.current = null;
-    }, 150);
-  };
-
   const handleDirection = (evt: GamepadEvent) => {
     if (busyRef.current) return;
-    const button = evt.detail.button;
-    const direction =
-      button === GamepadButton.DIR_UP
-        ? "up"
-        : button === GamepadButton.DIR_DOWN
-          ? "down"
-          : button === GamepadButton.DIR_LEFT
-            ? "left"
-            : button === GamepadButton.DIR_RIGHT
-              ? "right"
-              : null;
+    const direction = gamepadEventDirection(evt);
     if (!direction) return;
+    const axis = direction === "left" || direction === "right" ? "x" : "y";
 
     const current = positionRef.current;
     if (mode === "move") {
       const anchor = moveLogoAnchor(current.pinnedPosition, direction);
       if (!anchor) {
-        triggerShake(direction);
+        triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
         return;
       }
       updatePosition({ ...current, pinnedPosition: anchor });
@@ -298,7 +365,7 @@ export function LogoPositionerModal({
 
     const resized = resizeLogo(current, direction);
     if (!resized) {
-      triggerShake(direction);
+      triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
       return;
     }
     updatePosition(resized);
@@ -357,15 +424,6 @@ export function LogoPositionerModal({
     : {
         width: "100vw",
       };
-
-  const playBarHeight = miniature?.playBarHeight ?? 0;
-  const showHltbGuide = Boolean(
-    miniature &&
-      hltbSnapshot.effectiveEnabled &&
-      (hltbSnapshot.settings.style === "default" ||
-        hltbSnapshot.settings.style === "clean-default") &&
-      (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0),
-  );
 
   const anchorLayerStyle: CSSProperties = miniature
     ? {
@@ -490,41 +548,7 @@ export function LogoPositionerModal({
                     <div className={steamClasses.TopGradient} />
                   ) : null}
                 </div>
-                {showHltbGuide && miniature ? (
-                  <div
-                    className={`${artworkBrowserClass}__logo-hltb-guide`}
-                    style={{
-                      top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
-                      height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
-                    }}
-                  >
-                    <span>HLTB</span>
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                  </div>
-                ) : null}
-                {playBarHeight > 0 && miniature ? (
-                  <div
-                    className={[playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                      .filter(Boolean)
-                      .join(" ")}
-                    style={{
-                      top: `${miniature.capsuleHeight}px`,
-                      height: `${playBarHeight}px`,
-                    }}
-                  >
-                    <div className={`${artworkBrowserClass}__logo-play-pill`}>▶</div>
-                    <div className={`${artworkBrowserClass}__logo-play-meta`}>
-                      <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                      <span className={`${artworkBrowserClass}__logo-guide-bar is-short`} />
-                    </div>
-                    <div className={`${artworkBrowserClass}__logo-play-actions`}>
-                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
-                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
-                    </div>
-                  </div>
-                ) : null}
+                {renderGameViewGuides(miniature, hltbSnapshot)}
               </div>
             ) : (
               <>

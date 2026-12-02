@@ -39,7 +39,11 @@ Pages in the sidebar:
   and **Game icon** slots. It works like the Steam library: `L1`/`R1` or the
   D-pad on the tabs switch tabs, **A** applies an image, **X** opens filters
   (including **Official Steam only**), **Y** changes the SteamGridDB game, and
-  **Options** opens a menu for the image. More images load as you scroll. To
+  **Options** opens a menu for the image (including **Crop & fit…** on static
+  Cover, Wide cover, and Hero background images, where you can move with the
+  D-pad or stick, zoom with `L1`/`R1`, cycle Fill/Blur/Dark edge modes with
+  **X**, reset with **Menu**, and press **A** to crop and apply). More images
+  load as you scroll. To
   show each image's author or size, turn on **Show author on artwork** or
   **Show image size on artwork** under **Settings → Artwork**. You can also
   switch between the Library-style blurred header and a solid header with

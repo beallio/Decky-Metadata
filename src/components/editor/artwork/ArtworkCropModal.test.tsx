@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
 const mocks = vi.hoisted(() => ({
@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({
     effectiveEnabled: true,
     settings: { style: "clean-default", pushPlayDown: true },
   })),
-  toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
 
@@ -106,8 +105,8 @@ vi.mock("../../../steam/customArtwork", () => ({
 }));
 
 vi.mock("../../../toast", () => ({
-  toastSuccess: mocks.toastSuccess,
   toastError: mocks.toastError,
+  toastSuccess: vi.fn(),
 }));
 
 vi.mock("../../../hltb/gameView", () => ({
@@ -141,6 +140,26 @@ const sampleSgdbAsset: SgdbAsset = {
   author: { name: "Artist", steam64: "", avatar: "" },
 };
 
+let imageMode: "ok" | "error" = "ok";
+let imageSize = { width: 1920, height: 1080 };
+const originalImage = globalThis.Image;
+
+class FakeImage {
+  naturalWidth = 0;
+  naturalHeight = 0;
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  set src(_value: string) {
+    if (imageMode === "error") {
+      this.onerror?.();
+      return;
+    }
+    this.naturalWidth = imageSize.width;
+    this.naturalHeight = imageSize.height;
+    this.onload?.();
+  }
+}
+
 const renderModal = (props: Partial<ArtworkCropModalProps> = {}) => {
   hooks.stateCursor = 0;
   hooks.refCursor = 0;
@@ -170,6 +189,9 @@ beforeEach(() => {
   hooks.refCursor = 0;
   hooks.refs = [];
   hooks.effects = [];
+  imageMode = "ok";
+  imageSize = { width: 1920, height: 1080 };
+  (globalThis as unknown as { Image: typeof FakeImage }).Image = FakeImage;
   mocks.fetchSteam.mockReset();
   mocks.sgdbFetch.mockReset().mockResolvedValue({
     slot: "hero",
@@ -180,15 +202,22 @@ beforeEach(() => {
     sha256: "a".repeat(64),
   });
   mocks.applyCropped.mockReset().mockResolvedValue(undefined);
-  mocks.toastSuccess.mockReset();
   mocks.toastError.mockReset();
 });
 
+afterEach(() => {
+  if (originalImage === undefined) {
+    delete (globalThis as unknown as { Image?: unknown }).Image;
+  } else {
+    globalThis.Image = originalImage;
+  }
+});
+
 describe("ArtworkCropModal", () => {
-  it("loads SGDB artwork, cycles edge fill modes, zooms with L1/R1, pans, and resets", async () => {
+  it("decodes SGDB artwork via Image, cycles edge fill modes with scaled blur, zooms, pans, and resets", async () => {
     renderModal();
-    // Run the image-fetch effect (index 0)
-    hooks.effects[0]();
+    // Run the image-fetch effect (index 1, after useGameViewMiniature's effect at index 0)
+    hooks.effects[1]();
     await Promise.resolve();
     await Promise.resolve();
 
@@ -204,17 +233,17 @@ describe("ArtworkCropModal", () => {
     tree = renderModal();
     expect(statusChip(tree)).toContain('"zoom":100');
 
-    // X cycles to Blur mode, which renders a blurred backdrop and allows zooming out
+    // X cycles to Blur mode, rendering a blurred backdrop with scaled inline filter
     invoke(focusable(tree), "onSecondaryButton");
     tree = renderModal();
     expect(statusChip(tree)).toContain("editor.artwork.cropModeBlur");
-    expect(
-      tree.some(
-        (node) =>
-          typeof node.props?.className === "string" &&
-          node.props.className.includes("crop-img--blur"),
-      ),
-    ).toBe(true);
+    const blurImg = tree.find(
+      (node) =>
+        typeof node.props?.className === "string" &&
+        node.props.className.includes("crop-img--blur"),
+    );
+    expect(blurImg).toBeDefined();
+    expect((blurImg?.props?.style as { filter?: string })?.filter).toContain("blur(28px)");
 
     // L1 zooms out in Blur mode
     invoke(focusable(tree), "onButtonDown", { detail: { button: 5 }, stopPropagation });
@@ -251,12 +280,12 @@ describe("ArtworkCropModal", () => {
 
   it("renders the live Steam Game View overlay guides and current logo for hero crops", async () => {
     renderModal();
-    hooks.effects[0]();
+    hooks.effects[1]();
     await Promise.resolve();
     await Promise.resolve();
 
-    // Populate measured hero miniature layout (state index 6: miniature)
-    hooks.states[6] = {
+    // State index 7: useGameViewMiniature's miniature state
+    hooks.states[7] = {
       viewportWidth: 1280,
       capsuleHeight: 414,
       previewHeight: 494,
@@ -313,7 +342,7 @@ describe("ArtworkCropModal", () => {
     };
 
     renderModal({ slot: "cover", closeModal, onApplied });
-    hooks.effects[0]();
+    hooks.effects[1]();
     await Promise.resolve();
     await Promise.resolve();
 
@@ -336,14 +365,14 @@ describe("ArtworkCropModal", () => {
     expect(closeModal).toHaveBeenCalledOnce();
   });
 
-  it("fetches Official Steam artwork when source.kind is official and surfaces fetch errors", async () => {
+  it("surfaces both backend download errors and Image decode errors", async () => {
     mocks.fetchSteam.mockRejectedValueOnce(new Error("artwork_download_failed"));
     renderModal({ slot: "wide", source: { kind: "official", steamAppId: 1091500 } });
-    hooks.effects[0]();
+    hooks.effects[1]();
     await Promise.resolve();
     await Promise.resolve();
 
-    const tree = renderModal({ slot: "wide", source: { kind: "official", steamAppId: 1091500 } });
+    let tree = renderModal({ slot: "wide", source: { kind: "official", steamAppId: 1091500 } });
     expect(mocks.fetchSteam).toHaveBeenCalledWith(1091500, 1091500, "wide");
     expect(
       tree.some(
@@ -351,6 +380,26 @@ describe("ArtworkCropModal", () => {
           typeof node.props?.className === "string" &&
           node.props.className.includes("crop-status-overlay") &&
           String(node.props?.children).includes("artwork_download_failed"),
+      ),
+    ).toBe(true);
+
+    // Also verify Image.onerror shows cropLoadFailed
+    hooks.stateCursor = 0;
+    hooks.states = [];
+    hooks.refCursor = 0;
+    hooks.refs = [];
+    imageMode = "error";
+    renderModal({ slot: "hero" });
+    hooks.effects[1]();
+    await Promise.resolve();
+    await Promise.resolve();
+    tree = renderModal({ slot: "hero" });
+    expect(
+      tree.some(
+        (node) =>
+          typeof node.props?.className === "string" &&
+          node.props.className.includes("crop-status-overlay") &&
+          String(node.props?.children).includes("editor.artwork.cropLoadFailed"),
       ),
     ).toBe(true);
   });

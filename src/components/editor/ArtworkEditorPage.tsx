@@ -564,7 +564,12 @@ export function ArtworkEditorPage({
         slot={slot}
         source={source}
         logoPreviewUrl={logoPreviewUrl}
-        onApplied={() => void loadArtworkState()}
+        onApplied={() =>
+          toastSuccess(
+            t("artwork.toast.appliedTitle"),
+            t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey(slot)), game: gameName }),
+          )
+        }
       />,
     );
   };
@@ -580,8 +585,7 @@ export function ArtworkEditorPage({
           author: asset.author.name || t("editor.artwork.unknownAuthor"),
         })
       : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey(slot)) });
-    const showCrop =
-      canCropArtworkCard(slot, asset) && (asset !== null || savedSteamAppId !== null);
+    const showCrop = canCropArtworkCard(slot, asset);
     showContextMenu(
       <Menu label={title}>
         <MenuItem

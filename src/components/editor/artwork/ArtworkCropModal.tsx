@@ -1,17 +1,11 @@
-import {
-  basicAppDetailsSectionStylerClasses,
-  Focusable,
-  GamepadButton,
-  ModalRoot,
-  type GamepadEvent,
-} from "@decky/ui";
+import { Focusable, GamepadButton, ModalRoot, type GamepadEvent } from "@decky/ui";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { artworkController } from "../../../artwork/controller";
 import { fetchSteamArtworkAsset, sgdbFetchAsset } from "../../../backend";
 import { useHltbSnapshot } from "../../../hltb/gameView";
 import { translateBackendError, useT } from "../../../i18n";
 import { getCustomLogoPosition } from "../../../steam/customArtwork";
-import { toastError, toastSuccess } from "../../../toast";
+import { toastError } from "../../../toast";
 import type { FetchedArtworkAsset, SgdbAsset } from "../../../types";
 import {
   clampCropTransform,
@@ -20,22 +14,24 @@ import {
   computeDrawRect,
   computeSlotStageSize,
   CROP_DARK_BACKGROUND,
+  cropPreviewBlurPx,
   cycleCropFillMode,
   DEFAULT_CROP_TRANSFORM,
   renderCroppedArtworkToCanvas,
   stepCropPan,
   stepCropZoom,
-  type CropDirection,
   type CropFillMode,
   type CroppableArtworkSlot,
   type CropTransform,
 } from "./artworkCropMath";
 import { artworkBrowserClass } from "./artworkStyles";
 import {
-  computeLogoMiniatureLayout,
+  gamepadEventDirection,
   getSteamHeaderClasses,
   logoPreviewBoxStyle,
-  type LogoMiniatureLayout,
+  renderGameViewGuides,
+  triggerStageShake,
+  useGameViewMiniature,
 } from "./LogoPositionerModal";
 
 export type ArtworkCropSource =
@@ -57,18 +53,10 @@ type LoadedCropImage = {
   height: number;
 };
 
-const HLTB_OVERLAY_HEIGHT_PX = 48;
-
 const FILL_MODE_LABEL_KEYS: Record<CropFillMode, string> = {
   fill: "editor.artwork.cropModeFill",
   blur: "editor.artwork.cropModeBlur",
   dark: "editor.artwork.cropModeDark",
-};
-
-const SLOT_LABEL_KEYS: Record<CroppableArtworkSlot, string> = {
-  cover: "qam.artwork.slot.cover.label",
-  wide: "qam.artwork.slot.wide.label",
-  hero: "qam.artwork.slot.hero.label",
 };
 
 const rectToPercentStyle = (
@@ -99,7 +87,6 @@ export function ArtworkCropModal({
   const [transform, setTransformState] = useState<CropTransform>(() => ({
     ...DEFAULT_CROP_TRANSFORM,
   }));
-  const [miniature, setMiniature] = useState<LogoMiniatureLayout | null>(null);
   const [slotStage, setSlotStage] = useState<{ stageWidth: number; stageHeight: number } | null>(
     null,
   );
@@ -115,8 +102,8 @@ export function ArtworkCropModal({
   const shakeTimeoutRef = useRef<number | null>(null);
 
   const steamClasses = slot === "hero" ? getSteamHeaderClasses() : null;
-  const playSectionClass =
-    (basicAppDetailsSectionStylerClasses as { PlaySection?: string } | undefined)?.PlaySection;
+  const isHeroMiniature = slot === "hero" && Boolean(steamClasses);
+  const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, isHeroMiniature);
   const hltbSnapshot = useHltbSnapshot();
   const logoPosition = slot === "hero" ? getCustomLogoPosition(appId) : null;
 
@@ -134,19 +121,20 @@ export function ArtworkCropModal({
     setFillModeState(next);
     const img = loadedImageRef.current;
     if (img) {
-      const clamped = clampCropTransform(
-        transformRef.current,
-        next,
-        img.width,
-        img.height,
-        outputSizeRef.current.width,
-        outputSizeRef.current.height,
+      updateTransform(
+        clampCropTransform(
+          transformRef.current,
+          next,
+          img.width,
+          img.height,
+          outputSizeRef.current.width,
+          outputSizeRef.current.height,
+        ),
       );
-      updateTransform(clamped);
     }
   };
 
-  // Download full-resolution image via backend (no CORS tainting on canvas export).
+  // Download full-resolution image via backend (avoids CORS tainting on canvas export).
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -164,23 +152,15 @@ export function ArtworkCropModal({
       .then((fetched) => {
         if (cancelled) return;
         const dataUrl = `data:${fetched.mime};base64,${fetched.base64}`;
-        const fallbackWidth = source.kind === "sgdb" && source.asset.width > 0 ? source.asset.width : 0;
-        const fallbackHeight = source.kind === "sgdb" && source.asset.height > 0 ? source.asset.height : 0;
-        if (typeof Image === "undefined") {
-          const width = fallbackWidth || outputSizeRef.current.width;
-          const height = fallbackHeight || outputSizeRef.current.height;
-          const ready = { dataUrl, width, height };
-          loadedImageRef.current = ready;
-          setLoadedImage(ready);
-          setLoading(false);
-          return;
-        }
         const probe = new Image();
         probe.onload = () => {
           if (cancelled) return;
-          const width = probe.naturalWidth || fallbackWidth || outputSizeRef.current.width;
-          const height = probe.naturalHeight || fallbackHeight || outputSizeRef.current.height;
-          const ready = { dataUrl, width, height };
+          if (probe.naturalWidth <= 0 || probe.naturalHeight <= 0) {
+            setLoadError(t("editor.artwork.cropLoadFailed"));
+            setLoading(false);
+            return;
+          }
+          const ready = { dataUrl, width: probe.naturalWidth, height: probe.naturalHeight };
           loadedImageRef.current = ready;
           setLoadedImage(ready);
           setLoading(false);
@@ -203,43 +183,20 @@ export function ArtworkCropModal({
     };
   }, [appId, slot, source.kind === "official" ? source.steamAppId : source.asset.url]);
 
-  // Measure live Steam Game View header for hero, or responsive container size for cover/wide.
+  // Measure responsive stage size for cover and wide slots.
   useEffect(() => {
+    if (slot === "hero") return;
     const measure = () => {
       const stage = stageRef.current;
       const win = stage?.ownerDocument?.defaultView;
       if (!stage || !win) return;
       const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
-      if (slot === "hero" && steamClasses) {
-        const capsule = capsuleRef.current;
-        if (!capsule) return;
-        const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
-        const next = computeLogoMiniatureLayout(
-          win.innerWidth,
-          win.innerHeight,
-          availableWidth,
-          capsule.offsetHeight,
-          headerBgHeight,
-        );
-        setMiniature((prev) =>
-          prev &&
-          next &&
-          prev.viewportWidth === next.viewportWidth &&
-          prev.capsuleHeight === next.capsuleHeight &&
-          prev.previewHeight === next.previewHeight &&
-          prev.stageWidth === next.stageWidth &&
-          prev.stageHeight === next.stageHeight
-            ? prev
-            : next,
-        );
-      } else if (slot !== "hero") {
-        const next = computeSlotStageSize(slot, availableWidth, win.innerHeight);
-        setSlotStage((prev) =>
-          prev && prev.stageWidth === next.stageWidth && prev.stageHeight === next.stageHeight
-            ? prev
-            : next,
-        );
-      }
+      const next = computeSlotStageSize(slot, availableWidth, win.innerHeight);
+      setSlotStage((prev) =>
+        prev && prev.stageWidth === next.stageWidth && prev.stageHeight === next.stageHeight
+          ? prev
+          : next,
+      );
     };
     measure();
     const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
@@ -249,7 +206,7 @@ export function ArtworkCropModal({
       if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
       win?.removeEventListener?.("resize", measure);
     };
-  }, [slot, Boolean(steamClasses)]);
+  }, [slot]);
 
   // Re-clamp transform if the measured hero aspect ratio settles after image load.
   useEffect(() => {
@@ -279,22 +236,6 @@ export function ArtworkCropModal({
     [],
   );
 
-  const triggerShake = (axis: "x" | "y") => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-    const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-    const shakeClass = axis === "x" ? shakeX : shakeY;
-    stage.classList.remove(shakeX, shakeY);
-    void stage.offsetWidth;
-    stage.classList.add(shakeClass);
-    window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-    shakeTimeoutRef.current = window.setTimeout(() => {
-      stage.classList.remove(shakeClass);
-      shakeTimeoutRef.current = null;
-    }, 150);
-  };
-
   const applyZoomStep = (direction: "in" | "out") => {
     const img = loadedImageRef.current;
     if (busyRef.current || !img) return;
@@ -308,7 +249,7 @@ export function ArtworkCropModal({
       outputSizeRef.current.height,
     );
     if (!next) {
-      triggerShake("y");
+      triggerStageShake(stageRef.current, "y", shakeTimeoutRef);
       return;
     }
     updateTransform(next);
@@ -317,17 +258,7 @@ export function ArtworkCropModal({
   const handleDirection = (evt: GamepadEvent) => {
     const img = loadedImageRef.current;
     if (busyRef.current || !img) return;
-    const button = evt.detail.button;
-    const direction: CropDirection | null =
-      button === GamepadButton.DIR_UP
-        ? "up"
-        : button === GamepadButton.DIR_DOWN
-          ? "down"
-          : button === GamepadButton.DIR_LEFT
-            ? "left"
-            : button === GamepadButton.DIR_RIGHT
-              ? "right"
-              : null;
+    const direction = gamepadEventDirection(evt);
     if (!direction) return;
     const next = stepCropPan(
       transformRef.current,
@@ -339,7 +270,11 @@ export function ArtworkCropModal({
       outputSizeRef.current.height,
     );
     if (!next) {
-      triggerShake(direction === "left" || direction === "right" ? "x" : "y");
+      triggerStageShake(
+        stageRef.current,
+        direction === "left" || direction === "right" ? "x" : "y",
+        shakeTimeoutRef,
+      );
       return;
     }
     updateTransform(next);
@@ -391,10 +326,6 @@ export function ArtworkCropModal({
         rendered.ext,
         rendered.mime,
       );
-      toastSuccess(
-        t("artwork.toast.appliedTitle"),
-        t("editor.artwork.appliedSlotBody", { slot: t(SLOT_LABEL_KEYS[slot]) }),
-      );
       onApplied?.();
       closeModal?.();
     } catch (error) {
@@ -409,7 +340,6 @@ export function ArtworkCropModal({
     if (!busyRef.current) closeModal?.();
   };
 
-  const isHeroMiniature = slot === "hero" && Boolean(steamClasses);
   const stageStyle: CSSProperties =
     slot === "hero"
       ? miniature
@@ -445,15 +375,9 @@ export function ArtworkCropModal({
       }
     : { width: "100vw" };
 
-  const playBarHeight = slot === "hero" ? miniature?.playBarHeight ?? 0 : 0;
-  const showHltbGuide = Boolean(
-    slot === "hero" &&
-      miniature &&
-      hltbSnapshot.effectiveEnabled &&
-      (hltbSnapshot.settings.style === "default" ||
-        hltbSnapshot.settings.style === "clean-default") &&
-      (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0),
-  );
+  const previewWidth =
+    (slot === "hero" ? miniature?.stageWidth : slotStage?.stageWidth) ??
+    Math.round(outputSize.width / 2);
 
   const fgStyle = loadedImage
     ? rectToPercentStyle(
@@ -469,50 +393,31 @@ export function ArtworkCropModal({
       )
     : undefined;
 
-  const blurStyle =
+  const blurStyle: CSSProperties | undefined =
     loadedImage && fillMode === "blur"
-      ? rectToPercentStyle(
-          computeBackdropCoverRect(
-            loadedImage.width,
-            loadedImage.height,
+      ? {
+          ...rectToPercentStyle(
+            computeBackdropCoverRect(
+              loadedImage.width,
+              loadedImage.height,
+              outputSize.width,
+              outputSize.height,
+            ),
             outputSize.width,
             outputSize.height,
           ),
-          outputSize.width,
-          outputSize.height,
-        )
+          filter: `blur(${cropPreviewBlurPx(outputSize.width, previewWidth)}px) brightness(0.65)`,
+        }
       : undefined;
 
   const zoomPercent = Math.round(transform.zoom * 100);
   const modeLabel = t(FILL_MODE_LABEL_KEYS[fillMode]);
 
-  const renderArtworkLayers = () => (
-    <div className={`${artworkBrowserClass}__crop-canvas`}>
-      {loadedImage && blurStyle ? (
-        <img
-          src={loadedImage.dataUrl}
-          alt=""
-          className={`${artworkBrowserClass}__crop-img ${artworkBrowserClass}__crop-img--blur`}
-          style={blurStyle}
-        />
-      ) : null}
-      {loadedImage && fgStyle ? (
-        <img
-          ref={imageElRef}
-          src={loadedImage.dataUrl}
-          alt=""
-          className={`${artworkBrowserClass}__crop-img`}
-          style={fgStyle}
-        />
-      ) : null}
-    </div>
-  );
-
   return (
     <ModalRoot onCancel={handleCancel} onEscKeypress={handleCancel}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>
-          {t("editor.artwork.cropModalTitle", { slot: t(SLOT_LABEL_KEYS[slot]) })}
+          {t("editor.artwork.cropModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) })}
         </div>
 
         <Focusable
@@ -535,7 +440,25 @@ export function ArtworkCropModal({
             className={`${artworkBrowserClass}__logo-stage`}
             style={stageStyle}
           >
-            {renderArtworkLayers()}
+            <div className={`${artworkBrowserClass}__crop-canvas`}>
+              {loadedImage && blurStyle ? (
+                <img
+                  src={loadedImage.dataUrl}
+                  alt=""
+                  className={`${artworkBrowserClass}__crop-img ${artworkBrowserClass}__crop-img--blur`}
+                  style={blurStyle}
+                />
+              ) : null}
+              {loadedImage && fgStyle ? (
+                <img
+                  ref={imageElRef}
+                  src={loadedImage.dataUrl}
+                  alt=""
+                  className={`${artworkBrowserClass}__crop-img`}
+                  style={fgStyle}
+                />
+              ) : null}
+            </div>
 
             {isHeroMiniature && steamClasses ? (
               <div className={`${artworkBrowserClass}__logo-viewport`} style={viewportStyle}>
@@ -551,12 +474,23 @@ export function ArtworkCropModal({
                     transition: "none",
                   }}
                 >
+                  {/* Keep Steam's ImgContainer/ImgSrc structure invisibly so theme-driven height never collapses. */}
                   <div
                     ref={headerBgRef}
                     className={steamClasses.HeaderBackgroundImage}
-                    style={{ background: "transparent", transition: "none", opacity: 0 }}
+                    style={{ visibility: "hidden", transition: "none" }}
                     aria-hidden="true"
-                  />
+                  >
+                    <div className={steamClasses.ImgContainer}>
+                      {loadedImage ? (
+                        <img
+                          src={loadedImage.dataUrl}
+                          alt=""
+                          className={steamClasses.ImgSrc}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
                   {logoPosition && logoPreviewUrl ? (
                     <div className={steamClasses.BoxSizerContainer}>
                       <div className={steamClasses.BoxSizerValidRegion}>
@@ -584,43 +518,7 @@ export function ArtworkCropModal({
                     <div className={steamClasses.TopGradient} />
                   ) : null}
                 </div>
-
-                {showHltbGuide && miniature ? (
-                  <div
-                    className={`${artworkBrowserClass}__logo-hltb-guide`}
-                    style={{
-                      top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
-                      height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
-                    }}
-                  >
-                    <span>HLTB</span>
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                  </div>
-                ) : null}
-
-                {playBarHeight > 0 && miniature ? (
-                  <div
-                    className={[playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                      .filter(Boolean)
-                      .join(" ")}
-                    style={{
-                      top: `${miniature.capsuleHeight}px`,
-                      height: `${playBarHeight}px`,
-                    }}
-                  >
-                    <div className={`${artworkBrowserClass}__logo-play-pill`}>▶</div>
-                    <div className={`${artworkBrowserClass}__logo-play-meta`}>
-                      <span className={`${artworkBrowserClass}__logo-guide-bar`} />
-                      <span className={`${artworkBrowserClass}__logo-guide-bar is-short`} />
-                    </div>
-                    <div className={`${artworkBrowserClass}__logo-play-actions`}>
-                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
-                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
-                    </div>
-                  </div>
-                ) : null}
+                {renderGameViewGuides(miniature, hltbSnapshot)}
               </div>
             ) : slot === "hero" && logoPosition && logoPreviewUrl ? (
               <div style={{ ...logoPreviewBoxStyle(logoPosition), opacity: 0.9 }}>
@@ -645,41 +543,6 @@ export function ArtworkCropModal({
                 height: outputSize.height,
               })}
             </div>
-
-            {loadedImage && !applying ? (
-              <div className={`${artworkBrowserClass}__crop-hud`}>
-                <span
-                  className={`${artworkBrowserClass}__crop-hud-btn`}
-                  data-crop-action="zoom-out"
-                  onClick={(evt) => {
-                    evt.stopPropagation();
-                    applyZoomStep("out");
-                  }}
-                >
-                  −
-                </span>
-                <span
-                  className={`${artworkBrowserClass}__crop-hud-btn`}
-                  data-crop-action="zoom-in"
-                  onClick={(evt) => {
-                    evt.stopPropagation();
-                    applyZoomStep("in");
-                  }}
-                >
-                  +
-                </span>
-                <span
-                  className={`${artworkBrowserClass}__crop-hud-btn`}
-                  data-crop-action="cycle-mode"
-                  onClick={(evt) => {
-                    evt.stopPropagation();
-                    handleCycleFillMode();
-                  }}
-                >
-                  {modeLabel}
-                </span>
-              </div>
-            ) : null}
 
             {loading ? (
               <div className={`${artworkBrowserClass}__crop-status-overlay`}>

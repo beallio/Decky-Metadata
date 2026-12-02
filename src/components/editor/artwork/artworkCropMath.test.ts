@@ -9,6 +9,8 @@ import {
   computeSlotStageSize,
   computeZoomBounds,
   CROP_DARK_BACKGROUND,
+  cropBlurPx,
+  cropPreviewBlurPx,
   cycleCropFillMode,
   DEFAULT_CROP_TRANSFORM,
   isCroppableArtworkSlot,
@@ -132,6 +134,50 @@ describe("artworkCropMath", () => {
     const panned = stepCropPan(DEFAULT_CROP_TRANSFORM, "down", "fill", 1920, 1080, 1920, 620);
     expect(panned).not.toBeNull();
     expect(panned!.offsetY).toBeGreaterThan(0);
+  });
+
+  it("keeps the centred image pixel fixed during normal, capped-max, and capped-min zoom steps", () => {
+    const centerImageX = (t: { zoom: number; offsetX: number; offsetY: number }, imgW: number, imgH: number, frameW: number, frameH: number) => {
+      const rect = computeDrawRect(t, imgW, imgH, frameW, frameH);
+      return ((frameW / 2 - rect.dx) / rect.dw) * imgW;
+    };
+
+    // Normal step: 2 -> 2.24 on 3840x2160 in 1920x620 hero frame
+    const beforeNormal = { zoom: 2, offsetX: 0.3, offsetY: 0 };
+    const afterNormal = stepCropZoom(beforeNormal, "in", "fill", 3840, 2160, 1920, 620)!;
+    expect(afterNormal.zoom).toBeCloseTo(2.24, 4);
+    expect(centerImageX(afterNormal, 3840, 2160, 1920, 620)).toBeCloseTo(
+      centerImageX(beforeNormal, 3840, 2160, 1920, 620),
+      2,
+    );
+
+    // Step hitting 4x cap: 3.9 -> 4 on 3840x2160 in 1920x620 hero frame
+    const beforeCap = { zoom: 3.9, offsetX: 0.8, offsetY: 0 };
+    const afterCap = stepCropZoom(beforeCap, "in", "fill", 3840, 2160, 1920, 620)!;
+    expect(afterCap.zoom).toBe(4);
+    expect(centerImageX(afterCap, 3840, 2160, 1920, 620)).toBeCloseTo(
+      centerImageX(beforeCap, 3840, 2160, 1920, 620),
+      2,
+    );
+
+    // Step hitting minZoom in Blur mode keeps centred pixel fixed
+    const bounds = computeZoomBounds("blur", 1920, 620, 1920, 620);
+    const beforeMin = { zoom: bounds.minZoom * 1.05, offsetX: 0.1, offsetY: 0 };
+    const afterMin = stepCropZoom(beforeMin, "out", "blur", 1920, 620, 1920, 620)!;
+    expect(afterMin.zoom).toBe(bounds.minZoom);
+    expect(centerImageX(afterMin, 1920, 620, 1920, 620)).toBeCloseTo(
+      centerImageX(beforeMin, 1920, 620, 1920, 620),
+      2,
+    );
+  });
+
+  it("scales preview blur proportionally to the canvas export blur", () => {
+    // Cover output 600px -> canvas blur 18px; at 300px preview -> 9px
+    expect(cropBlurPx(600)).toBe(18);
+    expect(cropPreviewBlurPx(600, 300)).toBe(9);
+    // Hero output 1920px -> canvas blur 56px; at 960px preview -> 28px
+    expect(cropBlurPx(1920)).toBe(56);
+    expect(cropPreviewBlurPx(1920, 960)).toBe(28);
   });
 
   it("computes overscanned cover rect for blurred backdrop and proportional slot stages", () => {

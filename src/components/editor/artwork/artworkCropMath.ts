@@ -37,6 +37,9 @@ const ZOOM_STEP_FACTOR = 1.12;
 const DEFAULT_PAN_STEP = 0.04;
 const EPSILON = 1e-6;
 
+const validSize = (...values: number[]): boolean =>
+  values.every((value) => Number.isFinite(value) && value > 0);
+
 export function isCroppableArtworkSlot(slot: ArtworkSlot): slot is CroppableArtworkSlot {
   return slot === "cover" || slot === "wide" || slot === "hero";
 }
@@ -50,19 +53,22 @@ export function cycleCropFillMode(mode: CropFillMode): CropFillMode {
   return CROP_FILL_MODES[(index + 1) % CROP_FILL_MODES.length];
 }
 
+export function cropBlurPx(outputWidth: number): number {
+  return Math.max(12, Math.round((28 * outputWidth) / 960));
+}
+
+export function cropPreviewBlurPx(outputWidth: number, stageWidth: number): number {
+  if (!validSize(outputWidth, stageWidth)) return cropBlurPx(960);
+  return Number(((cropBlurPx(outputWidth) * stageWidth) / outputWidth).toFixed(2));
+}
+
 export function computeCropOutputSize(
   slot: CroppableArtworkSlot,
   miniature?: Pick<LogoMiniatureLayout, "viewportWidth" | "previewHeight"> | null,
 ): CropOutputSize {
   if (slot === "cover") return { width: 600, height: 900 };
   if (slot === "wide") return { width: 920, height: 430 };
-  if (
-    miniature &&
-    Number.isFinite(miniature.viewportWidth) &&
-    Number.isFinite(miniature.previewHeight) &&
-    miniature.viewportWidth > 0 &&
-    miniature.previewHeight > 0
-  ) {
+  if (miniature && validSize(miniature.viewportWidth, miniature.previewHeight)) {
     const height = Math.round((1920 * miniature.previewHeight) / miniature.viewportWidth);
     return { width: 1920, height: Math.max(320, Math.min(1440, height)) };
   }
@@ -76,16 +82,7 @@ export function computeZoomBounds(
   frameWidth: number,
   frameHeight: number,
 ): { minZoom: number; maxZoom: number; containZoom: number } {
-  if (
-    !Number.isFinite(imgWidth) ||
-    !Number.isFinite(imgHeight) ||
-    !Number.isFinite(frameWidth) ||
-    !Number.isFinite(frameHeight) ||
-    imgWidth <= 0 ||
-    imgHeight <= 0 ||
-    frameWidth <= 0 ||
-    frameHeight <= 0
-  ) {
+  if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
     return { minZoom: 1, maxZoom: MAX_CROP_ZOOM, containZoom: 1 };
   }
   const coverScale = Math.max(frameWidth / imgWidth, frameHeight / imgHeight);
@@ -106,16 +103,7 @@ export function clampCropTransform(
   frameWidth: number,
   frameHeight: number,
 ): CropTransform {
-  if (
-    !Number.isFinite(imgWidth) ||
-    !Number.isFinite(imgHeight) ||
-    !Number.isFinite(frameWidth) ||
-    !Number.isFinite(frameHeight) ||
-    imgWidth <= 0 ||
-    imgHeight <= 0 ||
-    frameWidth <= 0 ||
-    frameHeight <= 0
-  ) {
+  if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
     return { ...DEFAULT_CROP_TRANSFORM };
   }
   const { minZoom, maxZoom } = computeZoomBounds(
@@ -146,16 +134,7 @@ export function computeDrawRect(
   targetWidth: number,
   targetHeight: number,
 ): CropRect {
-  if (
-    !Number.isFinite(imgWidth) ||
-    !Number.isFinite(imgHeight) ||
-    !Number.isFinite(targetWidth) ||
-    !Number.isFinite(targetHeight) ||
-    imgWidth <= 0 ||
-    imgHeight <= 0 ||
-    targetWidth <= 0 ||
-    targetHeight <= 0
-  ) {
+  if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
     return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
   }
   const coverScale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight);
@@ -173,16 +152,7 @@ export function computeBackdropCoverRect(
   targetHeight: number,
   overscan = 1.12,
 ): CropRect {
-  if (
-    !Number.isFinite(imgWidth) ||
-    !Number.isFinite(imgHeight) ||
-    !Number.isFinite(targetWidth) ||
-    !Number.isFinite(targetHeight) ||
-    imgWidth <= 0 ||
-    imgHeight <= 0 ||
-    targetWidth <= 0 ||
-    targetHeight <= 0
-  ) {
+  if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
     return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
   }
   const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * overscan;
@@ -249,18 +219,31 @@ export function stepCropZoom(
   ) {
     nextZoom = 1;
   }
-  const clamped = clampCropTransform(
-    { ...transform, zoom: nextZoom },
+  const { minZoom, maxZoom } = computeZoomBounds(
     fillMode,
     imgWidth,
     imgHeight,
     frameWidth,
     frameHeight,
   );
-  if (Math.abs(clamped.zoom - transform.zoom) < EPSILON) {
+  const cappedZoom = Math.min(maxZoom, Math.max(minZoom, nextZoom));
+  if (Math.abs(cappedZoom - transform.zoom) < EPSILON) {
     return null;
   }
-  return clamped;
+  // Scale pan by the actual capped zoom ratio so the image point at the frame centre stays fixed.
+  const ratio = cappedZoom / transform.zoom;
+  return clampCropTransform(
+    {
+      zoom: cappedZoom,
+      offsetX: transform.offsetX * ratio,
+      offsetY: transform.offsetY * ratio,
+    },
+    fillMode,
+    imgWidth,
+    imgHeight,
+    frameWidth,
+    frameHeight,
+  );
 }
 
 export function computeSlotStageSize(
@@ -293,7 +276,7 @@ export type RenderedCropPayload = {
 
 export function renderCroppedArtworkToCanvas(
   doc: Document,
-  image: CanvasImageSource & { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number },
+  image: CanvasImageSource,
   imgWidth: number,
   imgHeight: number,
   transform: CropTransform,
@@ -326,10 +309,9 @@ export function renderCroppedArtworkToCanvas(
 
   if (fillMode === "blur") {
     const backdrop = computeBackdropCoverRect(imgWidth, imgHeight, outputWidth, outputHeight);
-    const blurPx = Math.max(12, Math.round((28 * outputWidth) / 960));
     ctx.save();
     if ("filter" in ctx) {
-      ctx.filter = `blur(${blurPx}px) brightness(0.65)`;
+      ctx.filter = `blur(${cropBlurPx(outputWidth)}px) brightness(0.65)`;
     }
     ctx.drawImage(image, backdrop.dx, backdrop.dy, backdrop.dw, backdrop.dh);
     ctx.restore();

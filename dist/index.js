@@ -41480,6 +41480,7 @@ const MIN_OUTER_ZOOM = 0.2;
 const ZOOM_STEP_FACTOR = 1.12;
 const DEFAULT_PAN_STEP = 0.04;
 const EPSILON = 1e-6;
+const validSize = (...values) => values.every((value) => Number.isFinite(value) && value > 0);
 function isCroppableArtworkSlot(slot) {
     return slot === "cover" || slot === "wide" || slot === "hero";
 }
@@ -41490,30 +41491,27 @@ function cycleCropFillMode(mode) {
     const index = CROP_FILL_MODES.indexOf(mode);
     return CROP_FILL_MODES[(index + 1) % CROP_FILL_MODES.length];
 }
+function cropBlurPx(outputWidth) {
+    return Math.max(12, Math.round((28 * outputWidth) / 960));
+}
+function cropPreviewBlurPx(outputWidth, stageWidth) {
+    if (!validSize(outputWidth, stageWidth))
+        return cropBlurPx(960);
+    return Number(((cropBlurPx(outputWidth) * stageWidth) / outputWidth).toFixed(2));
+}
 function computeCropOutputSize(slot, miniature) {
     if (slot === "cover")
         return { width: 600, height: 900 };
     if (slot === "wide")
         return { width: 920, height: 430 };
-    if (miniature &&
-        Number.isFinite(miniature.viewportWidth) &&
-        Number.isFinite(miniature.previewHeight) &&
-        miniature.viewportWidth > 0 &&
-        miniature.previewHeight > 0) {
+    if (miniature && validSize(miniature.viewportWidth, miniature.previewHeight)) {
         const height = Math.round((1920 * miniature.previewHeight) / miniature.viewportWidth);
         return { width: 1920, height: Math.max(320, Math.min(1440, height)) };
     }
     return { width: 1920, height: 620 };
 }
 function computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
-    if (!Number.isFinite(imgWidth) ||
-        !Number.isFinite(imgHeight) ||
-        !Number.isFinite(frameWidth) ||
-        !Number.isFinite(frameHeight) ||
-        imgWidth <= 0 ||
-        imgHeight <= 0 ||
-        frameWidth <= 0 ||
-        frameHeight <= 0) {
+    if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
         return { minZoom: 1, maxZoom: MAX_CROP_ZOOM, containZoom: 1 };
     }
     const coverScale = Math.max(frameWidth / imgWidth, frameHeight / imgHeight);
@@ -41525,14 +41523,7 @@ function computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeigh
     return { minZoom, maxZoom: MAX_CROP_ZOOM, containZoom };
 }
 function clampCropTransform(transform, fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
-    if (!Number.isFinite(imgWidth) ||
-        !Number.isFinite(imgHeight) ||
-        !Number.isFinite(frameWidth) ||
-        !Number.isFinite(frameHeight) ||
-        imgWidth <= 0 ||
-        imgHeight <= 0 ||
-        frameWidth <= 0 ||
-        frameHeight <= 0) {
+    if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
         return { ...DEFAULT_CROP_TRANSFORM };
     }
     const { minZoom, maxZoom } = computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
@@ -41550,14 +41541,7 @@ function clampCropTransform(transform, fillMode, imgWidth, imgHeight, frameWidth
     return { zoom, offsetX, offsetY };
 }
 function computeDrawRect(transform, imgWidth, imgHeight, targetWidth, targetHeight) {
-    if (!Number.isFinite(imgWidth) ||
-        !Number.isFinite(imgHeight) ||
-        !Number.isFinite(targetWidth) ||
-        !Number.isFinite(targetHeight) ||
-        imgWidth <= 0 ||
-        imgHeight <= 0 ||
-        targetWidth <= 0 ||
-        targetHeight <= 0) {
+    if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
         return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
     }
     const coverScale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight);
@@ -41568,14 +41552,7 @@ function computeDrawRect(transform, imgWidth, imgHeight, targetWidth, targetHeig
     return { dx, dy, dw, dh };
 }
 function computeBackdropCoverRect(imgWidth, imgHeight, targetWidth, targetHeight, overscan = 1.12) {
-    if (!Number.isFinite(imgWidth) ||
-        !Number.isFinite(imgHeight) ||
-        !Number.isFinite(targetWidth) ||
-        !Number.isFinite(targetHeight) ||
-        imgWidth <= 0 ||
-        imgHeight <= 0 ||
-        targetWidth <= 0 ||
-        targetHeight <= 0) {
+    if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
         return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
     }
     const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * overscan;
@@ -41610,11 +41587,18 @@ function stepCropZoom(transform, direction, fillMode, imgWidth, imgHeight, frame
         Math.abs(nextZoom - 1) < 0.025) {
         nextZoom = 1;
     }
-    const clamped = clampCropTransform({ ...transform, zoom: nextZoom }, fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
-    if (Math.abs(clamped.zoom - transform.zoom) < EPSILON) {
+    const { minZoom, maxZoom } = computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
+    const cappedZoom = Math.min(maxZoom, Math.max(minZoom, nextZoom));
+    if (Math.abs(cappedZoom - transform.zoom) < EPSILON) {
         return null;
     }
-    return clamped;
+    // Scale pan by the actual capped zoom ratio so the image point at the frame centre stays fixed.
+    const ratio = cappedZoom / transform.zoom;
+    return clampCropTransform({
+        zoom: cappedZoom,
+        offsetX: transform.offsetX * ratio,
+        offsetY: transform.offsetY * ratio,
+    }, fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
 }
 function computeSlotStageSize(slot, availableWidth, viewportHeight) {
     const output = computeCropOutputSize(slot);
@@ -41649,10 +41633,9 @@ function renderCroppedArtworkToCanvas(doc, image, imgWidth, imgHeight, transform
     }
     if (fillMode === "blur") {
         const backdrop = computeBackdropCoverRect(imgWidth, imgHeight, outputWidth, outputHeight);
-        const blurPx = Math.max(12, Math.round((28 * outputWidth) / 960));
         ctx.save();
         if ("filter" in ctx) {
-            ctx.filter = `blur(${blurPx}px) brightness(0.65)`;
+            ctx.filter = `blur(${cropBlurPx(outputWidth)}px) brightness(0.65)`;
         }
         ctx.drawImage(image, backdrop.dx, backdrop.dy, backdrop.dw, backdrop.dh);
         ctx.restore();
@@ -42301,10 +42284,6 @@ const artworkBrowserCss = `
   pointer-events: none;
 }
 
-.${artworkBrowserClass}__crop-img--blur {
-  filter: blur(18px) brightness(0.65);
-}
-
 .${artworkBrowserClass}__crop-status-overlay {
   position: absolute;
   inset: 0;
@@ -42318,40 +42297,6 @@ const artworkBrowserCss = `
   color: #dcdedf;
   font-size: 13px;
   font-weight: 600;
-}
-
-.${artworkBrowserClass}__crop-hud {
-  position: absolute;
-  z-index: 3;
-  left: 10px;
-  bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__crop-hud-btn {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  user-select: none;
-}
-
-.${artworkBrowserClass}__crop-hud-btn:hover {
-  background: rgba(26, 159, 255, 0.85);
-  border-color: #ffffff;
 }
 `;
 
@@ -42377,7 +42322,7 @@ const MIN_STAGE_MAX_HEIGHT_PX = 160;
 const MIN_PREVIEW_ASPECT = 0.5;
 const MAX_PREVIEW_ASPECT = 6.0;
 const MAX_PLAY_BAR_EXTRA_PX = 160;
-const HLTB_OVERLAY_HEIGHT_PX$1 = 48;
+const HLTB_OVERLAY_HEIGHT_PX = 48;
 function getSteamHeaderClasses() {
     const classes = DFL.appDetailsHeaderClasses;
     if (!classes?.TopCapsule ||
@@ -42465,37 +42410,36 @@ function logoPreviewBoxStyle(position, useSteamBoxSizer = false) {
     }
     return style;
 }
-const ANCHOR_LABEL_KEYS = {
-    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
-    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
-    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
-    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
-    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
-};
-function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
-    const t = useT();
-    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
-    const positionRef = SP_REACT.useRef(position);
-    const [mode, setMode] = SP_REACT.useState("move");
+function gamepadEventDirection(evt) {
+    const button = evt.detail.button;
+    if (button === DFL.GamepadButton.DIR_UP)
+        return "up";
+    if (button === DFL.GamepadButton.DIR_DOWN)
+        return "down";
+    if (button === DFL.GamepadButton.DIR_LEFT)
+        return "left";
+    if (button === DFL.GamepadButton.DIR_RIGHT)
+        return "right";
+    return null;
+}
+function triggerStageShake(stage, axis, timeoutRef) {
+    if (!stage)
+        return;
+    const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+    const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+    const shakeClass = axis === "x" ? shakeX : shakeY;
+    stage.classList.remove(shakeX, shakeY);
+    stage.classList.add(shakeClass);
+    window.clearTimeout(timeoutRef.current ?? undefined);
+    timeoutRef.current = window.setTimeout(() => {
+        stage.classList.remove(shakeClass);
+        timeoutRef.current = null;
+    }, 150);
+}
+function useGameViewMiniature(stageRef, capsuleRef, headerBgRef, enabled) {
     const [miniature, setMiniature] = SP_REACT.useState(null);
-    const busyRef = SP_REACT.useRef(false);
-    const stageRef = SP_REACT.useRef(null);
-    const capsuleRef = SP_REACT.useRef(null);
-    const headerBgRef = SP_REACT.useRef(null);
-    const shakeTimeoutRef = SP_REACT.useRef(null);
-    const steamClasses = getSteamHeaderClasses();
-    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
-    const hltbSnapshot = useHltbSnapshot();
-    const updatePosition = (next) => {
-        const updated = typeof next === "function" ? next(positionRef.current) : next;
-        positionRef.current = updated;
-        setPositionState(updated);
-    };
-    const setBusyState = (next) => {
-        busyRef.current = next;
-    };
     SP_REACT.useEffect(() => {
-        if (!steamClasses)
+        if (!enabled)
             return;
         const measure = () => {
             const stage = stageRef.current;
@@ -42525,45 +42469,71 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                 cancelAnimationFrame(raf);
             win?.removeEventListener?.("resize", measure);
         };
-    }, [Boolean(steamClasses)]);
+    }, [enabled]);
+    return miniature;
+}
+function renderGameViewGuides(miniature, hltbSnapshot) {
+    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
+    if (!miniature)
+        return null;
+    const playBarHeight = miniature.playBarHeight;
+    const showHltbGuide = Boolean(hltbSnapshot.effectiveEnabled &&
+        (hltbSnapshot.settings.style === "default" ||
+            hltbSnapshot.settings.style === "clean-default") &&
+        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [showHltbGuide ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
+                    top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+                    height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+                }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+                    .filter(Boolean)
+                    .join(" "), style: {
+                    top: `${miniature.capsuleHeight}px`,
+                    height: `${playBarHeight}px`,
+                }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] }));
+}
+const ANCHOR_LABEL_KEYS = {
+    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
+    const t = useT();
+    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const positionRef = SP_REACT.useRef(position);
+    const [mode, setMode] = SP_REACT.useState("move");
+    const busyRef = SP_REACT.useRef(false);
+    const stageRef = SP_REACT.useRef(null);
+    const capsuleRef = SP_REACT.useRef(null);
+    const headerBgRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    const steamClasses = getSteamHeaderClasses();
+    const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, Boolean(steamClasses));
+    const hltbSnapshot = useHltbSnapshot();
+    const updatePosition = (next) => {
+        const updated = typeof next === "function" ? next(positionRef.current) : next;
+        positionRef.current = updated;
+        setPositionState(updated);
+    };
+    const setBusyState = (next) => {
+        busyRef.current = next;
+    };
     SP_REACT.useEffect(() => () => {
         window.clearTimeout(shakeTimeoutRef.current ?? undefined);
     }, []);
-    const triggerShake = (direction) => {
-        const stage = stageRef.current;
-        if (!stage)
-            return;
-        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
-        stage.classList.remove(shakeX, shakeY);
-        stage.classList.add(shakeClass);
-        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-        shakeTimeoutRef.current = window.setTimeout(() => {
-            stage.classList.remove(shakeClass);
-            shakeTimeoutRef.current = null;
-        }, 150);
-    };
     const handleDirection = (evt) => {
         if (busyRef.current)
             return;
-        const button = evt.detail.button;
-        const direction = button === DFL.GamepadButton.DIR_UP
-            ? "up"
-            : button === DFL.GamepadButton.DIR_DOWN
-                ? "down"
-                : button === DFL.GamepadButton.DIR_LEFT
-                    ? "left"
-                    : button === DFL.GamepadButton.DIR_RIGHT
-                        ? "right"
-                        : null;
+        const direction = gamepadEventDirection(evt);
         if (!direction)
             return;
+        const axis = direction === "left" || direction === "right" ? "x" : "y";
         const current = positionRef.current;
         if (mode === "move") {
             const anchor = moveLogoAnchor(current.pinnedPosition, direction);
             if (!anchor) {
-                triggerShake(direction);
+                triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
                 return;
             }
             updatePosition({ ...current, pinnedPosition: anchor });
@@ -42571,7 +42541,7 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         }
         const resized = resizeLogo(current, direction);
         if (!resized) {
-            triggerShake(direction);
+            triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
             return;
         }
         updatePosition(resized);
@@ -42632,12 +42602,6 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         : {
             width: "100vw",
         };
-    const playBarHeight = miniature?.playBarHeight ?? 0;
-    const showHltbGuide = Boolean(miniature &&
-        hltbSnapshot.effectiveEnabled &&
-        (hltbSnapshot.settings.style === "default" ||
-            hltbSnapshot.settings.style === "clean-default") &&
-        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
     const anchorLayerStyle = miniature
         ? {
             position: "absolute",
@@ -42680,15 +42644,7 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                                                             `${artworkBrowserClass}__logo-box`,
                                                         ]
                                                             .filter(Boolean)
-                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
-                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX$1)}px`,
-                                            height: `${HLTB_OVERLAY_HEIGHT_PX$1}px`,
-                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                                            .filter(Boolean)
-                                            .join(" "), style: {
-                                            top: `${miniature.capsuleHeight}px`,
-                                            height: `${playBarHeight}px`,
-                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
+                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), renderGameViewGuides(miniature, hltbSnapshot)] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
                                         if (!busyRef.current)
                                             updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                                     } }, anchor))) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
@@ -42701,16 +42657,10 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                                     }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
 }
 
-const HLTB_OVERLAY_HEIGHT_PX = 48;
 const FILL_MODE_LABEL_KEYS = {
     fill: "editor.artwork.cropModeFill",
     blur: "editor.artwork.cropModeBlur",
     dark: "editor.artwork.cropModeDark",
-};
-const SLOT_LABEL_KEYS = {
-    cover: "qam.artwork.slot.cover.label",
-    wide: "qam.artwork.slot.wide.label",
-    hero: "qam.artwork.slot.hero.label",
 };
 const rectToPercentStyle = (rect, frameWidth, frameHeight) => ({
     left: `${(rect.dx / frameWidth) * 100}%`,
@@ -42728,7 +42678,6 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
     const [transform, setTransformState] = SP_REACT.useState(() => ({
         ...DEFAULT_CROP_TRANSFORM,
     }));
-    const [miniature, setMiniature] = SP_REACT.useState(null);
     const [slotStage, setSlotStage] = SP_REACT.useState(null);
     const transformRef = SP_REACT.useRef(transform);
     const fillModeRef = SP_REACT.useRef(fillMode);
@@ -42740,7 +42689,8 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
     const imageElRef = SP_REACT.useRef(null);
     const shakeTimeoutRef = SP_REACT.useRef(null);
     const steamClasses = slot === "hero" ? getSteamHeaderClasses() : null;
-    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
+    const isHeroMiniature = slot === "hero" && Boolean(steamClasses);
+    const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, isHeroMiniature);
     const hltbSnapshot = useHltbSnapshot();
     const logoPosition = slot === "hero" ? getCustomLogoPosition(appId) : null;
     const outputSize = computeCropOutputSize(slot, slot === "hero" ? miniature : null);
@@ -42755,11 +42705,10 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
         setFillModeState(next);
         const img = loadedImageRef.current;
         if (img) {
-            const clamped = clampCropTransform(transformRef.current, next, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height);
-            updateTransform(clamped);
+            updateTransform(clampCropTransform(transformRef.current, next, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height));
         }
     };
-    // Download full-resolution image via backend (no CORS tainting on canvas export).
+    // Download full-resolution image via backend (avoids CORS tainting on canvas export).
     SP_REACT.useEffect(() => {
         let cancelled = false;
         setLoading(true);
@@ -42775,24 +42724,16 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
             if (cancelled)
                 return;
             const dataUrl = `data:${fetched.mime};base64,${fetched.base64}`;
-            const fallbackWidth = source.kind === "sgdb" && source.asset.width > 0 ? source.asset.width : 0;
-            const fallbackHeight = source.kind === "sgdb" && source.asset.height > 0 ? source.asset.height : 0;
-            if (typeof Image === "undefined") {
-                const width = fallbackWidth || outputSizeRef.current.width;
-                const height = fallbackHeight || outputSizeRef.current.height;
-                const ready = { dataUrl, width, height };
-                loadedImageRef.current = ready;
-                setLoadedImage(ready);
-                setLoading(false);
-                return;
-            }
             const probe = new Image();
             probe.onload = () => {
                 if (cancelled)
                     return;
-                const width = probe.naturalWidth || fallbackWidth || outputSizeRef.current.width;
-                const height = probe.naturalHeight || fallbackHeight || outputSizeRef.current.height;
-                const ready = { dataUrl, width, height };
+                if (probe.naturalWidth <= 0 || probe.naturalHeight <= 0) {
+                    setLoadError(t("editor.artwork.cropLoadFailed"));
+                    setLoading(false);
+                    return;
+                }
+                const ready = { dataUrl, width: probe.naturalWidth, height: probe.naturalHeight };
                 loadedImageRef.current = ready;
                 setLoadedImage(ready);
                 setLoading(false);
@@ -42815,36 +42756,20 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
             cancelled = true;
         };
     }, [appId, slot, source.kind === "official" ? source.steamAppId : source.asset.url]);
-    // Measure live Steam Game View header for hero, or responsive container size for cover/wide.
+    // Measure responsive stage size for cover and wide slots.
     SP_REACT.useEffect(() => {
+        if (slot === "hero")
+            return;
         const measure = () => {
             const stage = stageRef.current;
             const win = stage?.ownerDocument?.defaultView;
             if (!stage || !win)
                 return;
             const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
-            if (slot === "hero" && steamClasses) {
-                const capsule = capsuleRef.current;
-                if (!capsule)
-                    return;
-                const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
-                const next = computeLogoMiniatureLayout(win.innerWidth, win.innerHeight, availableWidth, capsule.offsetHeight, headerBgHeight);
-                setMiniature((prev) => prev &&
-                    next &&
-                    prev.viewportWidth === next.viewportWidth &&
-                    prev.capsuleHeight === next.capsuleHeight &&
-                    prev.previewHeight === next.previewHeight &&
-                    prev.stageWidth === next.stageWidth &&
-                    prev.stageHeight === next.stageHeight
-                    ? prev
-                    : next);
-            }
-            else if (slot !== "hero") {
-                const next = computeSlotStageSize(slot, availableWidth, win.innerHeight);
-                setSlotStage((prev) => prev && prev.stageWidth === next.stageWidth && prev.stageHeight === next.stageHeight
-                    ? prev
-                    : next);
-            }
+            const next = computeSlotStageSize(slot, availableWidth, win.innerHeight);
+            setSlotStage((prev) => prev && prev.stageWidth === next.stageWidth && prev.stageHeight === next.stageHeight
+                ? prev
+                : next);
         };
         measure();
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
@@ -42855,7 +42780,7 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
                 cancelAnimationFrame(raf);
             win?.removeEventListener?.("resize", measure);
         };
-    }, [slot, Boolean(steamClasses)]);
+    }, [slot]);
     // Re-clamp transform if the measured hero aspect ratio settles after image load.
     SP_REACT.useEffect(() => {
         const img = loadedImageRef.current;
@@ -42871,28 +42796,13 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
     SP_REACT.useEffect(() => () => {
         window.clearTimeout(shakeTimeoutRef.current ?? undefined);
     }, []);
-    const triggerShake = (axis) => {
-        const stage = stageRef.current;
-        if (!stage)
-            return;
-        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-        const shakeClass = axis === "x" ? shakeX : shakeY;
-        stage.classList.remove(shakeX, shakeY);
-        stage.classList.add(shakeClass);
-        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-        shakeTimeoutRef.current = window.setTimeout(() => {
-            stage.classList.remove(shakeClass);
-            shakeTimeoutRef.current = null;
-        }, 150);
-    };
     const applyZoomStep = (direction) => {
         const img = loadedImageRef.current;
         if (busyRef.current || !img)
             return;
         const next = stepCropZoom(transformRef.current, direction, fillModeRef.current, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height);
         if (!next) {
-            triggerShake("y");
+            triggerStageShake(stageRef.current, "y", shakeTimeoutRef);
             return;
         }
         updateTransform(next);
@@ -42901,21 +42811,12 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
         const img = loadedImageRef.current;
         if (busyRef.current || !img)
             return;
-        const button = evt.detail.button;
-        const direction = button === DFL.GamepadButton.DIR_UP
-            ? "up"
-            : button === DFL.GamepadButton.DIR_DOWN
-                ? "down"
-                : button === DFL.GamepadButton.DIR_LEFT
-                    ? "left"
-                    : button === DFL.GamepadButton.DIR_RIGHT
-                        ? "right"
-                        : null;
+        const direction = gamepadEventDirection(evt);
         if (!direction)
             return;
         const next = stepCropPan(transformRef.current, direction, fillModeRef.current, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height);
         if (!next) {
-            triggerShake(direction === "left" || direction === "right" ? "x" : "y");
+            triggerStageShake(stageRef.current, direction === "left" || direction === "right" ? "x" : "y", shakeTimeoutRef);
             return;
         }
         updateTransform(next);
@@ -42952,7 +42853,6 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
         try {
             const rendered = renderCroppedArtworkToCanvas(doc, imgEl, img.width, img.height, transformRef.current, fillModeRef.current, outputSizeRef.current.width, outputSizeRef.current.height);
             await artworkController.applyCroppedAsset(appId, slot, rendered.base64, rendered.ext, rendered.mime);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(SLOT_LABEL_KEYS[slot]) }));
             onApplied?.();
             closeModal?.();
         }
@@ -42968,7 +42868,6 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
         if (!busyRef.current)
             closeModal?.();
     };
-    const isHeroMiniature = slot === "hero" && Boolean(steamClasses);
     const stageStyle = slot === "hero"
         ? miniature
             ? {
@@ -43001,43 +42900,32 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
             transformOrigin: "top left",
         }
         : { width: "100vw" };
-    const playBarHeight = slot === "hero" ? miniature?.playBarHeight ?? 0 : 0;
-    const showHltbGuide = Boolean(slot === "hero" &&
-        miniature &&
-        hltbSnapshot.effectiveEnabled &&
-        (hltbSnapshot.settings.style === "default" ||
-            hltbSnapshot.settings.style === "clean-default") &&
-        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
+    const previewWidth = (slot === "hero" ? miniature?.stageWidth : slotStage?.stageWidth) ??
+        Math.round(outputSize.width / 2);
     const fgStyle = loadedImage
         ? rectToPercentStyle(computeDrawRect(transform, loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height)
         : undefined;
     const blurStyle = loadedImage && fillMode === "blur"
-        ? rectToPercentStyle(computeBackdropCoverRect(loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height)
+        ? {
+            ...rectToPercentStyle(computeBackdropCoverRect(loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height),
+            filter: `blur(${cropPreviewBlurPx(outputSize.width, previewWidth)}px) brightness(0.65)`,
+        }
         : undefined;
     const zoomPercent = Math.round(transform.zoom * 100);
     const modeLabel = t(FILL_MODE_LABEL_KEYS[fillMode]);
-    const renderArtworkLayers = () => (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__crop-canvas`, children: [loadedImage && blurStyle ? (SP_JSX.jsx("img", { src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img ${artworkBrowserClass}__crop-img--blur`, style: blurStyle })) : null, loadedImage && fgStyle ? (SP_JSX.jsx("img", { ref: imageElRef, src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img`, style: fgStyle })) : null] }));
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.cropModalTitle", { slot: t(SLOT_LABEL_KEYS[slot]) }) }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onButtonDown: handleButtonDown, onSecondaryButton: handleCycleFillMode, onSecondaryActionDescription: t("editor.artwork.cropModeAction", { mode: modeLabel }), onActivate: () => void handleApply(), onOKActionDescription: t("editor.artwork.cropApplyAction"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: handleReset, onMenuActionDescription: t("editor.artwork.cropResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [renderArtworkLayers(), isHeroMiniature && steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.cropModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onButtonDown: handleButtonDown, onSecondaryButton: handleCycleFillMode, onSecondaryActionDescription: t("editor.artwork.cropModeAction", { mode: modeLabel }), onActivate: () => void handleApply(), onOKActionDescription: t("editor.artwork.cropApplyAction"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: handleReset, onMenuActionDescription: t("editor.artwork.cropResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__crop-canvas`, children: [loadedImage && blurStyle ? (SP_JSX.jsx("img", { src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img ${artworkBrowserClass}__crop-img--blur`, style: blurStyle })) : null, loadedImage && fgStyle ? (SP_JSX.jsx("img", { ref: imageElRef, src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img`, style: fgStyle })) : null] }), isHeroMiniature && steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
                                             position: "relative",
                                             zIndex: 0,
                                             width: "100%",
                                             background: "transparent",
                                             animation: "none",
                                             transition: "none",
-                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { background: "transparent", transition: "none", opacity: 0 }, "aria-hidden": "true" }), logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
+                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { visibility: "hidden", transition: "none" }, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: steamClasses.ImgContainer, children: loadedImage ? (SP_JSX.jsx("img", { src: loadedImage.dataUrl, alt: "", className: steamClasses.ImgSrc })) : null }) }), logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
                                                             steamClasses.BoxSizer,
                                                             steamClasses[logoPosition.pinnedPosition],
                                                         ]
                                                             .filter(Boolean)
-                                                            .join(" "), style: { ...logoPreviewBoxStyle(logoPosition, true), opacity: 0.9 }, children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` }) }) }) }) })) : null, steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
-                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
-                                            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
-                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                                            .filter(Boolean)
-                                            .join(" "), style: {
-                                            top: `${miniature.capsuleHeight}px`,
-                                            height: `${playBarHeight}px`,
-                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : slot === "hero" && logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { style: { ...logoPreviewBoxStyle(logoPosition), opacity: 0.9 }, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: {
+                                                            .join(" "), style: { ...logoPreviewBoxStyle(logoPosition, true), opacity: 0.9 }, children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` }) }) }) }) })) : null, steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), renderGameViewGuides(miniature, hltbSnapshot)] })) : slot === "hero" && logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { style: { ...logoPreviewBoxStyle(logoPosition), opacity: 0.9 }, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: {
                                         maxWidth: "100%",
                                         maxHeight: "100%",
                                         objectFit: "contain",
@@ -43047,16 +42935,7 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
                                     mode: modeLabel,
                                     width: outputSize.width,
                                     height: outputSize.height,
-                                }) }), loadedImage && !applying ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__crop-hud`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__crop-hud-btn`, "data-crop-action": "zoom-out", onClick: (evt) => {
-                                            evt.stopPropagation();
-                                            applyZoomStep("out");
-                                        }, children: "\u2212" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__crop-hud-btn`, "data-crop-action": "zoom-in", onClick: (evt) => {
-                                            evt.stopPropagation();
-                                            applyZoomStep("in");
-                                        }, children: "+" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__crop-hud-btn`, "data-crop-action": "cycle-mode", onClick: (evt) => {
-                                            evt.stopPropagation();
-                                            handleCycleFillMode();
-                                        }, children: modeLabel })] })) : null, loading ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropLoading") })) : loadError ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: loadError })) : applying ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropApplying") })) : null] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t("editor.artwork.cropHint") })] }) }));
+                                }) }), loading ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropLoading") })) : loadError ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: loadError })) : applying ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropApplying") })) : null] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t("editor.artwork.cropHint") })] }) }));
 }
 
 function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
@@ -43780,7 +43659,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             return;
         const logoSlot = artworkState?.slots.logo;
         const logoPreviewUrl = logoSlot?.preview_data_url ?? logoSlot?.steam_url ?? null;
-        DFL.showModal(SP_JSX.jsx(ArtworkCropModal, { appId: appId, slot: slot, source: source, logoPreviewUrl: logoPreviewUrl, onApplied: () => void loadArtworkState() }));
+        DFL.showModal(SP_JSX.jsx(ArtworkCropModal, { appId: appId, slot: slot, source: source, logoPreviewUrl: logoPreviewUrl, onApplied: () => toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName })) }));
     };
     const openCardMenu = (slot, asset, target) => {
         const title = asset
@@ -43789,7 +43668,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 author: asset.author.name || t("editor.artwork.unknownAuthor"),
             })
             : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
-        const showCrop = canCropArtworkCard(slot, asset) && (asset !== null || savedSteamAppId !== null);
+        const showCrop = canCropArtworkCard(slot, asset);
         DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
                         if (asset)
                             void applySgdb(slot, asset);
