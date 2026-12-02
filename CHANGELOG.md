@@ -4,6 +4,40 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- **Built-in SteamGridDB & Official Steam artwork browser.** Added an **Artwork**
+  tab to both **Settings** and **Edit Metadata** for both Steam games and
+  non-Steam shortcuts (including unmatched shortcuts via automatic name search).
+  Includes a SteamGridDB v2 browser across **Cover**, **Wide cover**, **Hero
+  background**, **Game logo**, **Game icon**, and **Manage** tabs that looks
+  and works like the Steam library: pill tabs with Steam's own `L1`/`R1`
+  button images (they match the controller in use) and D-pad tab switching,
+  library-style image focus, automatic loading of more images as you scroll,
+  `OFFICIAL` and `ANIMATED` badges, an `APPLIED` badge and green frame on the
+  image the slot uses now, a notes icon on SteamGridDB images with notes,
+  **X** Filters (global per-slot filters plus
+  **Official Steam only**), **Y** Change game (per-game SteamGridDB override),
+  an **Options** menu on each image (Apply, View details, Filter, Change game,
+  Official Steam only), optional author and image-size labels on each image
+  (two **Settings → Artwork** toggles, off by default), a **Translucent artwork
+  header** toggle (off by default for a solid header, on for a Steam
+  Library-style frosted header), a native **Logo
+  Positioner** driven by the D-pad or left stick (renders a scaled miniature of
+  Steam's live Game View header including active CSS Loader themes, translucent
+  Play bar, and HLTB overlay guides; snaps to Steam's five logo positions; **X**
+  switches to resize, **A** saves, **B** cancels, **Menu** resets), local file
+  picker, transparent placeholder, and
+  an Artwork-only auto-collapsing editor sidebar (`240px → 64px` icon rail
+  that shows the game icon).
+  Also supports Official Steam automatic artwork on metadata scans and saved
+  Steam matches, **Preserve existing artwork**, per-slot toggles, global **Fill
+  missing** / **Replace all** bulk actions, manual per-game **Lock artwork**,
+  tab order (Decky reorderable list) and visibility (toggles) settings, an unmasked
+  custom SteamGridDB API key input that saves when you leave it (redacted in
+  logs) with optional build-time fallback, and non-blocking
+  coexistence with the standalone SteamGridDB plugin.
+
 ## [0.6.8] - 2026-11-25
 
 Add Steam HLTB overrides, PR Testing tab, and Settings UI polish

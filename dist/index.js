@@ -18,6 +18,7 @@ if (api._version != API_VERSION) {
 const callable = api.callable;
 const routerHook = api.routerHook;
 const toaster = api.toaster;
+const openFilePicker = api.openFilePicker;
 const executeInTab = api.executeInTab;
 const fetchNoCors = api.fetchNoCors;
 
@@ -2943,7 +2944,30 @@ var backend$p = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$o = {
 	check: {
@@ -3257,6 +3281,76 @@ var qam$o = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$o = {
@@ -3388,7 +3482,8 @@ var editor$o = {
 		compatibility: "التوافق",
 		storeCategories: "فئات المتجر",
 		shortcutName: "اسم الاختصار",
-		advanced: "إعدادات متقدمة"
+		advanced: "إعدادات متقدمة",
+		artwork: "Artwork"
 	},
 	currentMatch: "المطابقة الحالية",
 	loadFromSteam: "تحميل من Steam",
@@ -3530,7 +3625,161 @@ var editor$o = {
 	steamTextLanguage: "لغة نص Steam: {{language}}",
 	fetchSteamText: "تحميل نص Steam باللغة {{language}}",
 	steamTextUnavailable: "لم يُرجع Steam أي نص لهذه اللعبة.",
-	hltbDisabledNotice: "أوقات HowLongToBeat متوقفة حالياً في الإعدادات."
+	hltbDisabledNotice: "أوقات HowLongToBeat متوقفة حالياً في الإعدادات.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ مُطبَّق",
+		hasNotes: "تحتوي على ملاحظات",
+		currentNotInList: "الصورة الحالية ليست في هذه القائمة",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "تحريك",
+		logoModeResize: "تغيير الحجم",
+		logoResetAction: "إعادة ضبط",
+		logoMoveHint: "حرّك الشعار. سينتقل إلى أحد المواضع الخمسة التي يدعمها Steam.",
+		logoResizeHint: "←/→ العرض، ↑/↓ الارتفاع (10–100 %، بخطوات 5)",
+		logoChipMove: "تحريك · {{anchor}}",
+		logoChipResize: "تغيير الحجم · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "أعلى اليسار",
+		logoAnchorUpperCenter: "أعلى الوسط",
+		logoAnchorCenterCenter: "الوسط",
+		logoAnchorBottomLeft: "أسفل اليسار",
+		logoAnchorBottomCenter: "أسفل الوسط",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$o = {
 	help: "ابحث في Steam، ثم اختر نتيجة لمراجعة تفاصيلها. يحمّل «تطبيق» تفاصيلها إلى هذا النموذج، ويحفظها زر «حفظ». لا يعيد تسمية اختصارك ولا يستبدل رسوماتك المخصصة.",
@@ -3559,6 +3808,19 @@ var controllerLayouts$o = {
 	disabledHeading: "تم تعطيل تخطيطات وحدة التحكم",
 	disabledBody: "تُستخدم واجهة تخطيطات وحدة التحكم القياسية في Steam حتى إعادة تحميل Decky Metadata."
 };
+var artwork$o = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var arAA = {
 	settings: settings$o,
 	common: common$o,
@@ -3580,7 +3842,8 @@ var arAA = {
 	editor: editor$o,
 	matchPicker: matchPicker$o,
 	categories: categories$o,
-	controllerLayouts: controllerLayouts$o
+	controllerLayouts: controllerLayouts$o,
+	artwork: artwork$o
 };
 
 var settings$n = {
@@ -3658,7 +3921,30 @@ var backend$o = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$n = {
 	check: {
@@ -3972,6 +4258,76 @@ var qam$n = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$n = {
@@ -4103,7 +4459,8 @@ var editor$n = {
 		compatibility: "Съвместимост",
 		storeCategories: "Категории в магазина",
 		shortcutName: "Име на прекия път",
-		advanced: "Разширени"
+		advanced: "Разширени",
+		artwork: "Artwork"
 	},
 	currentMatch: "Текущо съвпадение",
 	loadFromSteam: "Зареждане от Steam",
@@ -4245,7 +4602,161 @@ var editor$n = {
 	steamTextLanguage: "Език на текста в Steam: {{language}}",
 	fetchSteamText: "Зареждане на текст от Steam на {{language}}",
 	steamTextUnavailable: "Steam не върна текст за тази игра.",
-	hltbDisabledNotice: "Времената от HowLongToBeat в момента са изключени в Настройки."
+	hltbDisabledNotice: "Времената от HowLongToBeat в момента са изключени в Настройки.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ПРИЛОЖЕНО",
+		hasNotes: "Има бележки",
+		currentNotInList: "Текущото изображение не е в този списък",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Преместване",
+		logoModeResize: "Преоразмеряване",
+		logoResetAction: "Нулиране",
+		logoMoveHint: "Преместете логото. То се фиксира към 5-те позиции, поддържани от Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ височина (10–100 %, стъпка 5)",
+		logoChipMove: "Преместване · {{anchor}}",
+		logoChipResize: "Преоразмеряване · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Горе вляво",
+		logoAnchorUpperCenter: "Горе по средата",
+		logoAnchorCenterCenter: "По средата",
+		logoAnchorBottomLeft: "Долу вляво",
+		logoAnchorBottomCenter: "Долу по средата",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$n = {
 	help: "Потърсете в Steam, след което изберете резултат, за да прегледате подробностите му. „Прилагане“ ги зарежда в този формуляр, а „Запазване“ ги запазва. Това не преименува прекия път и не заменя персонализираното ви изображение.",
@@ -4274,6 +4785,19 @@ var controllerLayouts$n = {
 	disabledHeading: "Оформленията на контролера са изключени",
 	disabledBody: "Използва се стандартният интерфейс за оформления на контролера на Steam, докато Decky Metadata не бъде презаредена."
 };
+var artwork$n = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var bgBG = {
 	settings: settings$n,
 	common: common$n,
@@ -4295,7 +4819,8 @@ var bgBG = {
 	editor: editor$n,
 	matchPicker: matchPicker$n,
 	categories: categories$n,
-	controllerLayouts: controllerLayouts$n
+	controllerLayouts: controllerLayouts$n,
+	artwork: artwork$n
 };
 
 var settings$m = {
@@ -4375,7 +4900,30 @@ var backend$n = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$m = {
 	check: {
@@ -4689,6 +5237,76 @@ var qam$m = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$m = {
@@ -4820,7 +5438,8 @@ var editor$m = {
 		compatibility: "Kompatibilita",
 		storeCategories: "Kategorie v obchodu",
 		shortcutName: "Název zástupce",
-		advanced: "Pokročilé"
+		advanced: "Pokročilé",
+		artwork: "Artwork"
 	},
 	currentMatch: "Aktuální shoda",
 	loadFromSteam: "Načíst ze Steamu",
@@ -4962,7 +5581,161 @@ var editor$m = {
 	steamTextLanguage: "Jazyk textu ve Steamu: {{language}}",
 	fetchSteamText: "Načíst text ze Steamu v jazyce {{language}}",
 	steamTextUnavailable: "Steam pro tuto hru nevrátil žádný text.",
-	hltbDisabledNotice: "Časy HowLongToBeat jsou v nastavení momentálně vypnuté."
+	hltbDisabledNotice: "Časy HowLongToBeat jsou v nastavení momentálně vypnuté.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ POUŽITO",
+		hasNotes: "Má poznámky",
+		currentNotInList: "Aktuální obrázek není v tomto seznamu",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Přesunout",
+		logoModeResize: "Změnit velikost",
+		logoResetAction: "Obnovit",
+		logoMoveHint: "Přesuňte logo. Přichytí se k 5 pozicím, které Steam podporuje.",
+		logoResizeHint: "←/→ šířka, ↑/↓ výška (10–100 %, krok 5)",
+		logoChipMove: "Přesunout · {{anchor}}",
+		logoChipResize: "Změnit velikost · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Vlevo nahoře",
+		logoAnchorUpperCenter: "Nahoře uprostřed",
+		logoAnchorCenterCenter: "Uprostřed",
+		logoAnchorBottomLeft: "Vlevo dole",
+		logoAnchorBottomCenter: "Dole uprostřed",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$m = {
 	help: "Vyhledejte hru ve Steamu, poté vyberte výsledek pro kontrolu podrobností. „Použít“ je načte do tohoto formuláře a „Uložit“ je uloží. Nezmění název zástupce ani nenahradí vaši vlastní grafiku.",
@@ -4991,6 +5764,19 @@ var controllerLayouts$m = {
 	disabledHeading: "Rozvržení ovladače vypnuta",
 	disabledBody: "Používá se standardní rozhraní rozvržení ovladače Steam, dokud nebude Decky Metadata znovu načten."
 };
+var artwork$m = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var csCZ = {
 	settings: settings$m,
 	common: common$m,
@@ -5012,7 +5798,8 @@ var csCZ = {
 	editor: editor$m,
 	matchPicker: matchPicker$m,
 	categories: categories$m,
-	controllerLayouts: controllerLayouts$m
+	controllerLayouts: controllerLayouts$m,
+	artwork: artwork$m
 };
 
 var settings$l = {
@@ -5090,7 +5877,30 @@ var backend$m = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$l = {
 	check: {
@@ -5404,6 +6214,76 @@ var qam$l = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$l = {
@@ -5535,7 +6415,8 @@ var editor$l = {
 		compatibility: "Kompatibilität",
 		storeCategories: "Shop-Kategorien",
 		shortcutName: "Verknüpfungsname",
-		advanced: "Erweitert"
+		advanced: "Erweitert",
+		artwork: "Artwork"
 	},
 	currentMatch: "Aktuelle Zuordnung",
 	loadFromSteam: "Von Steam laden",
@@ -5677,7 +6558,161 @@ var editor$l = {
 	steamTextLanguage: "Sprache des Steam-Texts: {{language}}",
 	fetchSteamText: "Steam-Text auf {{language}} laden",
 	steamTextUnavailable: "Steam hat für dieses Spiel keinen Text zurückgegeben.",
-	hltbDisabledNotice: "HowLongToBeat-Zeiten sind derzeit in den Einstellungen deaktiviert."
+	hltbDisabledNotice: "HowLongToBeat-Zeiten sind derzeit in den Einstellungen deaktiviert.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ANGEWENDET",
+		hasNotes: "Hat Notizen",
+		currentNotInList: "Das aktuelle Bild ist nicht in dieser Liste",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Bewegen",
+		logoModeResize: "Größe ändern",
+		logoResetAction: "Zurücksetzen",
+		logoMoveHint: "Bewege das Logo. Es rastet an den 5 von Steam unterstützten Positionen ein.",
+		logoResizeHint: "←/→ Breite, ↑/↓ Höhe (10–100 %, in 5er-Schritten)",
+		logoChipMove: "Bewegen · {{anchor}}",
+		logoChipResize: "Größe ändern · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Oben links",
+		logoAnchorUpperCenter: "Oben mittig",
+		logoAnchorCenterCenter: "Mitte",
+		logoAnchorBottomLeft: "Unten links",
+		logoAnchorBottomCenter: "Unten mittig",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$l = {
 	help: "Durchsuche Steam und wähle dann ein Ergebnis, um die Details zu prüfen. Anwenden lädt sie in dieses Formular, Speichern übernimmt sie. Es benennt deine Verknüpfung nicht um und ersetzt dein eigenes Artwork nicht.",
@@ -5706,6 +6741,19 @@ var controllerLayouts$l = {
 	disabledHeading: "Controller-Layouts deaktiviert",
 	disabledBody: "Bis Decky Metadata neu geladen wird, wird Steams Standardoberfläche für Controller-Layouts verwendet."
 };
+var artwork$l = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var deDE = {
 	settings: settings$l,
 	common: common$l,
@@ -5727,7 +6775,8 @@ var deDE = {
 	editor: editor$l,
 	matchPicker: matchPicker$l,
 	categories: categories$l,
-	controllerLayouts: controllerLayouts$l
+	controllerLayouts: controllerLayouts$l,
+	artwork: artwork$l
 };
 
 var settings$k = {
@@ -5805,7 +6854,30 @@ var backend$l = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$k = {
 	check: {
@@ -6119,6 +7191,76 @@ var qam$k = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$k = {
@@ -6250,7 +7392,8 @@ var editor$k = {
 		compatibility: "Συμβατότητα",
 		storeCategories: "Κατηγορίες καταστήματος",
 		shortcutName: "Όνομα συντόμευσης",
-		advanced: "Για προχωρημένους"
+		advanced: "Για προχωρημένους",
+		artwork: "Artwork"
 	},
 	currentMatch: "Τρέχουσα αντιστοίχιση",
 	loadFromSteam: "Φόρτωση από το Steam",
@@ -6392,7 +7535,161 @@ var editor$k = {
 	steamTextLanguage: "Γλώσσα κειμένου Steam: {{language}}",
 	fetchSteamText: "Φόρτωση κειμένου από το Steam στα {{language}}",
 	steamTextUnavailable: "Το Steam δεν επέστρεψε κείμενο για αυτό το παιχνίδι.",
-	hltbDisabledNotice: "Οι χρόνοι HowLongToBeat είναι αυτήν τη στιγμή απενεργοποιημένοι στις Ρυθμίσεις."
+	hltbDisabledNotice: "Οι χρόνοι HowLongToBeat είναι αυτήν τη στιγμή απενεργοποιημένοι στις Ρυθμίσεις.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ΕΦΑΡΜΟΣΤΗΚΕ",
+		hasNotes: "Περιέχει σημειώσεις",
+		currentNotInList: "Η τρέχουσα εικόνα δεν βρίσκεται σε αυτήν τη λίστα",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Μετακίνηση",
+		logoModeResize: "Αλλαγή μεγέθους",
+		logoResetAction: "Επαναφορά",
+		logoMoveHint: "Μετακινήστε το λογότυπο. Κουμπώνει στις 5 θέσεις που υποστηρίζει το Steam.",
+		logoResizeHint: "←/→ πλάτος, ↑/↓ ύψος (10–100 %, βήματα των 5)",
+		logoChipMove: "Μετακίνηση · {{anchor}}",
+		logoChipResize: "Αλλαγή μεγέθους · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Πάνω αριστερά",
+		logoAnchorUpperCenter: "Πάνω στο κέντρο",
+		logoAnchorCenterCenter: "Κέντρο",
+		logoAnchorBottomLeft: "Κάτω αριστερά",
+		logoAnchorBottomCenter: "Κάτω στο κέντρο",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$k = {
 	help: "Αναζητήστε στο Steam και μετά επιλέξτε ένα αποτέλεσμα για να ελέγξετε τις λεπτομέρειες. Η «Εφαρμογή» τις φορτώνει σε αυτή τη φόρμα και η «Αποθήκευση» τις διατηρεί. Δεν μετονομάζει τη συντόμευση ούτε αντικαθιστά τα προσαρμοσμένα γραφικά σας.",
@@ -6421,6 +7718,19 @@ var controllerLayouts$k = {
 	disabledHeading: "Οι διατάξεις χειριστηρίου είναι ανενεργές",
 	disabledBody: "Χρησιμοποιείται η τυπική διεπαφή διατάξεων χειριστηρίου του Steam μέχρι να επαναφορτωθεί το Decky Metadata."
 };
+var artwork$k = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var elGR = {
 	settings: settings$k,
 	common: common$k,
@@ -6442,7 +7752,8 @@ var elGR = {
 	editor: editor$k,
 	matchPicker: matchPicker$k,
 	categories: categories$k,
-	controllerLayouts: controllerLayouts$k
+	controllerLayouts: controllerLayouts$k,
+	artwork: artwork$k
 };
 
 var settings$j = {
@@ -6520,7 +7831,30 @@ var backend$k = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$j = {
 	check: {
@@ -6834,6 +8168,76 @@ var qam$j = {
 		installModalDescription: "Verifies the pull request build from GitHub Releases, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$j = {
@@ -6965,7 +8369,8 @@ var editor$j = {
 		compatibility: "Compatibility",
 		storeCategories: "Store Categories",
 		shortcutName: "Shortcut Name",
-		advanced: "Advanced"
+		advanced: "Advanced",
+		artwork: "Artwork"
 	},
 	currentMatch: "Current match",
 	loadFromSteam: "Load from Steam",
@@ -7107,10 +8512,164 @@ var editor$j = {
 	steamTextLanguage: "Steam text language: {{language}}",
 	fetchSteamText: "Load Steam text in {{language}}",
 	steamTextUnavailable: "Steam did not return text for this game.",
-	hltbDisabledNotice: "HowLongToBeat times are currently turned off in Settings."
+	hltbDisabledNotice: "HowLongToBeat times are currently turned off in Settings.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLIED",
+		hasNotes: "Has notes",
+		currentNotInList: "Current image not in this list",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Move",
+		logoModeResize: "Resize",
+		logoResetAction: "Reset",
+		logoMoveHint: "Move the logo. It snaps to the 5 positions Steam supports.",
+		logoResizeHint: "←/→ width, ↑/↓ height (10–100 %, steps of 5)",
+		logoChipMove: "Move · {{anchor}}",
+		logoChipResize: "Resize · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Upper left",
+		logoAnchorUpperCenter: "Upper center",
+		logoAnchorCenterCenter: "Center",
+		logoAnchorBottomLeft: "Bottom left",
+		logoAnchorBottomCenter: "Bottom center",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$j = {
-	help: "Search Steam, then select a result to review its details. Apply loads them into this form and Save stores them. It does not rename your shortcut or replace your custom artwork.",
+	help: "Search Steam, then select a result to review its details. Apply loads them into this form and Save stores them. Save does not rename your shortcut. If Automatically apply Steam artwork is on, Save also applies Steam artwork.",
 	searchAriaLabel: "Steam game search",
 	search: "Search Steam",
 	searching: "Searching Steam...",
@@ -7136,6 +8695,19 @@ var controllerLayouts$j = {
 	disabledHeading: "Controller layouts disabled",
 	disabledBody: "Using Steam's standard controller layout UI until Decky Metadata is reloaded."
 };
+var artwork$j = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var enUS = {
 	settings: settings$j,
 	common: common$j,
@@ -7157,7 +8729,8 @@ var enUS = {
 	editor: editor$j,
 	matchPicker: matchPicker$j,
 	categories: categories$j,
-	controllerLayouts: controllerLayouts$j
+	controllerLayouts: controllerLayouts$j,
+	artwork: artwork$j
 };
 
 var settings$i = {
@@ -7236,7 +8809,30 @@ var backend$j = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$i = {
 	check: {
@@ -7550,6 +9146,76 @@ var qam$i = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$i = {
@@ -7681,7 +9347,8 @@ var editor$i = {
 		compatibility: "Compatibilidad",
 		storeCategories: "Categorías de la tienda",
 		shortcutName: "Nombre del acceso directo",
-		advanced: "Avanzado"
+		advanced: "Avanzado",
+		artwork: "Artwork"
 	},
 	currentMatch: "Coincidencia actual",
 	loadFromSteam: "Cargar desde Steam",
@@ -7823,7 +9490,161 @@ var editor$i = {
 	steamTextLanguage: "Idioma del texto de Steam: {{language}}",
 	fetchSteamText: "Cargar el texto de Steam en {{language}}",
 	steamTextUnavailable: "Steam no devolvió texto para este juego.",
-	hltbDisabledNotice: "Los tiempos de HowLongToBeat están desactivados actualmente en Ajustes."
+	hltbDisabledNotice: "Los tiempos de HowLongToBeat están desactivados actualmente en Ajustes.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tiene notas",
+		currentNotInList: "La imagen actual no está en esta lista",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Cambiar tamaño",
+		logoResetAction: "Restablecer",
+		logoMoveHint: "Mueve el logotipo. Se ajusta a las 5 posiciones compatibles con Steam.",
+		logoResizeHint: "←/→ ancho, ↑/↓ alto (10–100 %, en pasos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Cambiar tamaño · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Arriba a la izquierda",
+		logoAnchorUpperCenter: "Arriba al centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Abajo a la izquierda",
+		logoAnchorBottomCenter: "Abajo al centro",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$i = {
 	help: "Busca en Steam y luego selecciona un resultado para revisar sus detalles. Aplicar los carga en este formulario y Guardar los conserva. No cambia el nombre de tu acceso directo ni sustituye tu ilustración personalizada.",
@@ -7852,6 +9673,19 @@ var controllerLayouts$i = {
 	disabledHeading: "Disposiciones del mando desactivadas",
 	disabledBody: "Se usará la interfaz estándar de disposición del mando de Steam hasta que se recargue Decky Metadata."
 };
+var artwork$i = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var esES = {
 	settings: settings$i,
 	common: common$i,
@@ -7873,7 +9707,8 @@ var esES = {
 	editor: editor$i,
 	matchPicker: matchPicker$i,
 	categories: categories$i,
-	controllerLayouts: controllerLayouts$i
+	controllerLayouts: controllerLayouts$i,
+	artwork: artwork$i
 };
 
 var settings$h = {
@@ -7951,7 +9786,30 @@ var backend$i = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$h = {
 	check: {
@@ -8265,6 +10123,76 @@ var qam$h = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$h = {
@@ -8396,7 +10324,8 @@ var editor$h = {
 		compatibility: "Yhteensopivuus",
 		storeCategories: "Kaupan kategoriat",
 		shortcutName: "Pikakuvakkeen nimi",
-		advanced: "Lisäasetukset"
+		advanced: "Lisäasetukset",
+		artwork: "Artwork"
 	},
 	currentMatch: "Nykyinen vastaavuus",
 	loadFromSteam: "Lataa Steamistä",
@@ -8538,7 +10467,161 @@ var editor$h = {
 	steamTextLanguage: "Steamin tekstin kieli: {{language}}",
 	fetchSteamText: "Lataa Steamin teksti kielellä {{language}}",
 	steamTextUnavailable: "Steam ei palauttanut tekstiä tälle pelille.",
-	hltbDisabledNotice: "HowLongToBeat-ajat ovat tällä hetkellä pois päältä asetuksissa."
+	hltbDisabledNotice: "HowLongToBeat-ajat ovat tällä hetkellä pois päältä asetuksissa.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ KÄYTÖSSÄ",
+		hasNotes: "Sisältää muistiinpanoja",
+		currentNotInList: "Nykyistä kuvaa ei ole tässä luettelossa",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Siirrä",
+		logoModeResize: "Muuta kokoa",
+		logoResetAction: "Palauta",
+		logoMoveHint: "Siirrä logoa. Se napsahtaa johonkin Steamin tukemista viidestä sijainnista.",
+		logoResizeHint: "←/→ leveys, ↑/↓ korkeus (10–100 %, 5:n välein)",
+		logoChipMove: "Siirrä · {{anchor}}",
+		logoChipResize: "Muuta kokoa · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Ylävasen",
+		logoAnchorUpperCenter: "Yläkeskellä",
+		logoAnchorCenterCenter: "Keskellä",
+		logoAnchorBottomLeft: "Alavasen",
+		logoAnchorBottomCenter: "Alakeskellä",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$h = {
 	help: "Hae Steamista ja valitse sitten tulos tarkistaaksesi sen tiedot. Käytä lataa ne tähän lomakkeeseen ja Tallenna tallentaa ne. Se ei nimeä pikakuvakettasi uudelleen eikä korvaa omaa kuvitustasi.",
@@ -8567,6 +10650,19 @@ var controllerLayouts$h = {
 	disabledHeading: "Ohjainasettelut poissa käytöstä",
 	disabledBody: "Käytetään Steamin tavallista ohjainasettelujen käyttöliittymää, kunnes Decky Metadata ladataan uudelleen."
 };
+var artwork$h = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var fiFI = {
 	settings: settings$h,
 	common: common$h,
@@ -8588,7 +10684,8 @@ var fiFI = {
 	editor: editor$h,
 	matchPicker: matchPicker$h,
 	categories: categories$h,
-	controllerLayouts: controllerLayouts$h
+	controllerLayouts: controllerLayouts$h,
+	artwork: artwork$h
 };
 
 var settings$g = {
@@ -8667,7 +10764,30 @@ var backend$h = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$g = {
 	check: {
@@ -8981,6 +11101,76 @@ var qam$g = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$g = {
@@ -9112,7 +11302,8 @@ var editor$g = {
 		compatibility: "Compatibilité",
 		storeCategories: "Catégories du magasin",
 		shortcutName: "Nom du raccourci",
-		advanced: "Avancé"
+		advanced: "Avancé",
+		artwork: "Artwork"
 	},
 	currentMatch: "Correspondance actuelle",
 	loadFromSteam: "Charger depuis Steam",
@@ -9254,7 +11445,161 @@ var editor$g = {
 	steamTextLanguage: "Langue du texte Steam : {{language}}",
 	fetchSteamText: "Charger le texte de Steam en {{language}}",
 	steamTextUnavailable: "Steam n'a renvoyé aucun texte pour ce jeu.",
-	hltbDisabledNotice: "Les temps HowLongToBeat sont actuellement désactivés dans les paramètres."
+	hltbDisabledNotice: "Les temps HowLongToBeat sont actuellement désactivés dans les paramètres.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLIQUÉ",
+		hasNotes: "Contient des notes",
+		currentNotInList: "L’image actuelle ne figure pas dans cette liste",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Déplacer",
+		logoModeResize: "Redimensionner",
+		logoResetAction: "Réinitialiser",
+		logoMoveHint: "Déplacez le logo. Il se cale sur l’une des 5 positions prises en charge par Steam.",
+		logoResizeHint: "←/→ largeur, ↑/↓ hauteur (10–100 %, par pas de 5)",
+		logoChipMove: "Déplacer · {{anchor}}",
+		logoChipResize: "Redimensionner · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "En haut à gauche",
+		logoAnchorUpperCenter: "En haut au centre",
+		logoAnchorCenterCenter: "Centre",
+		logoAnchorBottomLeft: "En bas à gauche",
+		logoAnchorBottomCenter: "En bas au centre",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$g = {
 	help: "Recherchez sur Steam, puis sélectionnez un résultat pour vérifier ses détails. Appliquer les charge dans ce formulaire et Enregistrer les conserve. Cela ne renomme pas votre raccourci et ne remplace pas votre jaquette personnalisée.",
@@ -9283,6 +11628,19 @@ var controllerLayouts$g = {
 	disabledHeading: "Configurations de manette désactivées",
 	disabledBody: "Utilisation de l'interface standard des configurations de manette de Steam jusqu'au rechargement de Decky Metadata."
 };
+var artwork$g = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var frFR = {
 	settings: settings$g,
 	common: common$g,
@@ -9304,7 +11662,8 @@ var frFR = {
 	editor: editor$g,
 	matchPicker: matchPicker$g,
 	categories: categories$g,
-	controllerLayouts: controllerLayouts$g
+	controllerLayouts: controllerLayouts$g,
+	artwork: artwork$g
 };
 
 var settings$f = {
@@ -9383,7 +11742,30 @@ var backend$g = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$f = {
 	check: {
@@ -9697,6 +12079,76 @@ var qam$f = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$f = {
@@ -9828,7 +12280,8 @@ var editor$f = {
 		compatibility: "Compatibilità",
 		storeCategories: "Categorie del Negozio",
 		shortcutName: "Nome del collegamento",
-		advanced: "Avanzate"
+		advanced: "Avanzate",
+		artwork: "Artwork"
 	},
 	currentMatch: "Corrispondenza attuale",
 	loadFromSteam: "Carica da Steam",
@@ -9970,7 +12423,161 @@ var editor$f = {
 	steamTextLanguage: "Lingua del testo Steam: {{language}}",
 	fetchSteamText: "Carica il testo di Steam in {{language}}",
 	steamTextUnavailable: "Steam non ha restituito testo per questo gioco.",
-	hltbDisabledNotice: "I tempi di HowLongToBeat sono attualmente disattivati nelle Impostazioni."
+	hltbDisabledNotice: "I tempi di HowLongToBeat sono attualmente disattivati nelle Impostazioni.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APPLICATO",
+		hasNotes: "Ha note",
+		currentNotInList: "L’immagine attuale non è in questo elenco",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Sposta",
+		logoModeResize: "Ridimensiona",
+		logoResetAction: "Reimposta",
+		logoMoveHint: "Sposta il logo. Si aggancia a una delle 5 posizioni supportate da Steam.",
+		logoResizeHint: "←/→ larghezza, ↑/↓ altezza (10–100 %, incrementi di 5)",
+		logoChipMove: "Sposta · {{anchor}}",
+		logoChipResize: "Ridimensiona · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "In alto a sinistra",
+		logoAnchorUpperCenter: "In alto al centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "In basso a sinistra",
+		logoAnchorBottomCenter: "In basso al centro",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$f = {
 	help: "Cerca su Steam, poi seleziona un risultato per controllarne i dettagli. Applica li carica in questo modulo e Salva li conserva. Non rinomina il collegamento né sostituisce la tua immagine personalizzata.",
@@ -9999,6 +12606,19 @@ var controllerLayouts$f = {
 	disabledHeading: "Layout del controller disattivati",
 	disabledBody: "Viene usata l'interfaccia standard dei layout del controller di Steam fino al ricaricamento di Decky Metadata."
 };
+var artwork$f = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var itIT = {
 	settings: settings$f,
 	common: common$f,
@@ -10020,7 +12640,8 @@ var itIT = {
 	editor: editor$f,
 	matchPicker: matchPicker$f,
 	categories: categories$f,
-	controllerLayouts: controllerLayouts$f
+	controllerLayouts: controllerLayouts$f,
+	artwork: artwork$f
 };
 
 var settings$e = {
@@ -10097,7 +12718,30 @@ var backend$f = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$e = {
 	check: {
@@ -10411,6 +13055,76 @@ var qam$e = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$e = {
@@ -10542,7 +13256,8 @@ var editor$e = {
 		compatibility: "互換性",
 		storeCategories: "ストアカテゴリ",
 		shortcutName: "ショートカット名",
-		advanced: "詳細設定"
+		advanced: "詳細設定",
+		artwork: "Artwork"
 	},
 	currentMatch: "現在の一致",
 	loadFromSteam: "Steam から読み込む",
@@ -10684,7 +13399,161 @@ var editor$e = {
 	steamTextLanguage: "Steam テキストの言語: {{language}}",
 	fetchSteamText: "{{language}} で Steam のテキストを読み込む",
 	steamTextUnavailable: "Steam はこのゲームのテキストを返しませんでした。",
-	hltbDisabledNotice: "HowLongToBeat の時間は現在設定でオフになっています。"
+	hltbDisabledNotice: "HowLongToBeat の時間は現在設定でオフになっています。",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ 適用済み",
+		hasNotes: "メモあり",
+		currentNotInList: "現在の画像はこのリストにありません",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移動",
+		logoModeResize: "サイズ変更",
+		logoResetAction: "リセット",
+		logoMoveHint: "ロゴを移動します。Steam が対応する 5 つの位置にスナップします。",
+		logoResizeHint: "←/→ 幅、↑/↓ 高さ（10～100%、5刻み）",
+		logoChipMove: "移動 · {{anchor}}",
+		logoChipResize: "サイズ変更 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上中央",
+		logoAnchorCenterCenter: "中央",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下中央",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$e = {
 	help: "Steam を検索し、結果を選択して詳細を確認します。「適用」でこのフォームに読み込み、「保存」で保存します。ショートカット名の変更やカスタムアートワークの置き換えは行いません。",
@@ -10713,6 +13582,19 @@ var controllerLayouts$e = {
 	disabledHeading: "コントローラーレイアウトが無効です",
 	disabledBody: "Decky Metadata を再読み込みするまで、Steam 標準のコントローラーレイアウト UI を使用します。"
 };
+var artwork$e = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var jaJP = {
 	settings: settings$e,
 	common: common$e,
@@ -10734,7 +13616,8 @@ var jaJP = {
 	editor: editor$e,
 	matchPicker: matchPicker$e,
 	categories: categories$e,
-	controllerLayouts: controllerLayouts$e
+	controllerLayouts: controllerLayouts$e,
+	artwork: artwork$e
 };
 
 var settings$d = {
@@ -10812,7 +13695,30 @@ var backend$e = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$d = {
 	check: {
@@ -11126,6 +14032,76 @@ var qam$d = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$d = {
@@ -11257,7 +14233,8 @@ var editor$d = {
 		compatibility: "თავსებადობა",
 		storeCategories: "მაღაზიის კატეგორიები",
 		shortcutName: "მალსახმობის სახელი",
-		advanced: "დამატებითი პარამეტრები"
+		advanced: "დამატებითი პარამეტრები",
+		artwork: "Artwork"
 	},
 	currentMatch: "მიმდინარე შესატყვისი",
 	loadFromSteam: "Steam-იდან ჩატვირთვა",
@@ -11399,7 +14376,161 @@ var editor$d = {
 	steamTextLanguage: "Steam-ის ტექსტის ენა: {{language}}",
 	fetchSteamText: "Steam-ის ტექსტის ჩატვირთვა {{language}} ენაზე",
 	steamTextUnavailable: "Steam-მა ამ თამაშისთვის ტექსტი არ დააბრუნა.",
-	hltbDisabledNotice: "HowLongToBeat-ის დროები ამჟამად გამორთულია პარამეტრებში."
+	hltbDisabledNotice: "HowLongToBeat-ის დროები ამჟამად გამორთულია პარამეტრებში.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ გამოყენებულია",
+		hasNotes: "აქვს შენიშვნები",
+		currentNotInList: "მიმდინარე სურათი ამ სიაში არ არის",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "გადაადგილება",
+		logoModeResize: "ზომის შეცვლა",
+		logoResetAction: "განულება",
+		logoMoveHint: "გადაადგილეთ ლოგო. ის Steam-ის მიერ მხარდაჭერილ 5 პოზიციაზე გადადის.",
+		logoResizeHint: "←/→ სიგანე, ↑/↓ სიმაღლე (10–100 %, 5-იანი ნაბიჯებით)",
+		logoChipMove: "გადაადგილება · {{anchor}}",
+		logoChipResize: "ზომის შეცვლა · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "ზედა მარცხენა",
+		logoAnchorUpperCenter: "ზედა ცენტრი",
+		logoAnchorCenterCenter: "ცენტრი",
+		logoAnchorBottomLeft: "ქვედა მარცხენა",
+		logoAnchorBottomCenter: "ქვედა ცენტრი",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$d = {
 	help: "მოძებნეთ Steam-ში, შემდეგ აირჩიეთ შედეგი დეტალების გადასახედად. „გამოყენება“ ტვირთავს მათ ამ ფორმაში, ხოლო „შენახვა“ ინახავს. ის არ გადაარქმევს თქვენს მალსახმობს და არ ჩაანაცვლებს მორგებულ არტს.",
@@ -11428,6 +14559,19 @@ var controllerLayouts$d = {
 	disabledHeading: "კონტროლერის განლაგებები გამორთულია",
 	disabledBody: "Decky Metadata-ს გადატვირთვამდე გამოიყენება Steam-ის სტანდარტული კონტროლერის განლაგების ინტერფეისი."
 };
+var artwork$d = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var kaDZ = {
 	settings: settings$d,
 	common: common$d,
@@ -11449,7 +14593,8 @@ var kaDZ = {
 	editor: editor$d,
 	matchPicker: matchPicker$d,
 	categories: categories$d,
-	controllerLayouts: controllerLayouts$d
+	controllerLayouts: controllerLayouts$d,
+	artwork: artwork$d
 };
 
 var settings$c = {
@@ -11526,7 +14671,30 @@ var backend$d = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$c = {
 	check: {
@@ -11840,6 +15008,76 @@ var qam$c = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$c = {
@@ -11971,7 +15209,8 @@ var editor$c = {
 		compatibility: "호환성",
 		storeCategories: "상점 카테고리",
 		shortcutName: "바로가기 이름",
-		advanced: "고급"
+		advanced: "고급",
+		artwork: "Artwork"
 	},
 	currentMatch: "현재 일치 항목",
 	loadFromSteam: "Steam에서 불러오기",
@@ -12113,7 +15352,161 @@ var editor$c = {
 	steamTextLanguage: "Steam 텍스트 언어: {{language}}",
 	fetchSteamText: "Steam 텍스트 불러오기 ({{language}})",
 	steamTextUnavailable: "Steam이 이 게임의 텍스트를 반환하지 않았습니다.",
-	hltbDisabledNotice: "HowLongToBeat 시간은 현재 설정에서 꺼져 있습니다."
+	hltbDisabledNotice: "HowLongToBeat 시간은 현재 설정에서 꺼져 있습니다.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ 적용됨",
+		hasNotes: "메모 있음",
+		currentNotInList: "현재 이미지가 목록에 없습니다",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "이동",
+		logoModeResize: "크기 조정",
+		logoResetAction: "초기화",
+		logoMoveHint: "로고를 이동합니다. Steam이 지원하는 5개 위치에 맞춰집니다.",
+		logoResizeHint: "←/→ 너비, ↑/↓ 높이 (10–100%, 5 단위)",
+		logoChipMove: "이동 · {{anchor}}",
+		logoChipResize: "크기 조정 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "왼쪽 위",
+		logoAnchorUpperCenter: "위쪽 가운데",
+		logoAnchorCenterCenter: "가운데",
+		logoAnchorBottomLeft: "왼쪽 아래",
+		logoAnchorBottomCenter: "아래쪽 가운데",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$c = {
 	help: "Steam을 검색한 다음 결과를 선택해 세부 정보를 검토하세요. '적용'은 세부 정보를 이 양식에 로드하고, '저장'은 이를 저장합니다. 바로가기 이름을 바꾸거나 사용자 지정 아트워크를 교체하지는 않습니다.",
@@ -12142,6 +15535,19 @@ var controllerLayouts$c = {
 	disabledHeading: "컨트롤러 레이아웃 비활성화됨",
 	disabledBody: "Decky Metadata를 다시 로드할 때까지 Steam의 표준 컨트롤러 레이아웃 UI를 사용합니다."
 };
+var artwork$c = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var koKR = {
 	settings: settings$c,
 	common: common$c,
@@ -12163,7 +15569,8 @@ var koKR = {
 	editor: editor$c,
 	matchPicker: matchPicker$c,
 	categories: categories$c,
-	controllerLayouts: controllerLayouts$c
+	controllerLayouts: controllerLayouts$c,
+	artwork: artwork$c
 };
 
 var settings$b = {
@@ -12241,7 +15648,30 @@ var backend$c = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$b = {
 	check: {
@@ -12555,6 +15985,76 @@ var qam$b = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$b = {
@@ -12686,7 +16186,8 @@ var editor$b = {
 		compatibility: "Compatibiliteit",
 		storeCategories: "Winkelcategorieën",
 		shortcutName: "Naam van snelkoppeling",
-		advanced: "Geavanceerd"
+		advanced: "Geavanceerd",
+		artwork: "Artwork"
 	},
 	currentMatch: "Huidige match",
 	loadFromSteam: "Laden vanuit Steam",
@@ -12828,7 +16329,161 @@ var editor$b = {
 	steamTextLanguage: "Taal van Steam-tekst: {{language}}",
 	fetchSteamText: "Steam-tekst laden in {{language}}",
 	steamTextUnavailable: "Steam heeft geen tekst voor dit spel geretourneerd.",
-	hltbDisabledNotice: "HowLongToBeat-tijden staan momenteel uit in Instellingen."
+	hltbDisabledNotice: "HowLongToBeat-tijden staan momenteel uit in Instellingen.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ TOEGEPAST",
+		hasNotes: "Heeft notities",
+		currentNotInList: "Huidige afbeelding staat niet in deze lijst",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Verplaatsen",
+		logoModeResize: "Formaat wijzigen",
+		logoResetAction: "Herstellen",
+		logoMoveHint: "Verplaats het logo. Het springt naar een van de 5 posities die Steam ondersteunt.",
+		logoResizeHint: "←/→ breedte, ↑/↓ hoogte (10–100%, stappen van 5)",
+		logoChipMove: "Verplaatsen · {{anchor}}",
+		logoChipResize: "Formaat wijzigen · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Linksboven",
+		logoAnchorUpperCenter: "Boven midden",
+		logoAnchorCenterCenter: "Midden",
+		logoAnchorBottomLeft: "Linksonder",
+		logoAnchorBottomCenter: "Onder midden",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$b = {
 	help: "Doorzoek Steam en selecteer dan een resultaat om de details te bekijken. Toepassen laadt ze in dit formulier en Opslaan bewaart ze. Je snelkoppeling wordt niet hernoemd en je eigen illustratie wordt niet vervangen.",
@@ -12857,6 +16512,19 @@ var controllerLayouts$b = {
 	disabledHeading: "Controllerindelingen uitgeschakeld",
 	disabledBody: "Steams standaardinterface voor controllerindelingen wordt gebruikt totdat Decky Metadata opnieuw is geladen."
 };
+var artwork$b = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var nlNL = {
 	settings: settings$b,
 	common: common$b,
@@ -12878,7 +16546,8 @@ var nlNL = {
 	editor: editor$b,
 	matchPicker: matchPicker$b,
 	categories: categories$b,
-	controllerLayouts: controllerLayouts$b
+	controllerLayouts: controllerLayouts$b,
+	artwork: artwork$b
 };
 
 var settings$a = {
@@ -12958,7 +16627,30 @@ var backend$b = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$a = {
 	check: {
@@ -13272,6 +16964,76 @@ var qam$a = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$a = {
@@ -13403,7 +17165,8 @@ var editor$a = {
 		compatibility: "Kompatybilność",
 		storeCategories: "Kategorie sklepu",
 		shortcutName: "Nazwa skrótu",
-		advanced: "Zaawansowane"
+		advanced: "Zaawansowane",
+		artwork: "Artwork"
 	},
 	currentMatch: "Bieżące dopasowanie",
 	loadFromSteam: "Wczytaj ze Steam",
@@ -13545,7 +17308,161 @@ var editor$a = {
 	steamTextLanguage: "Język tekstu Steam: {{language}}",
 	fetchSteamText: "Wczytaj tekst ze Steam w języku: {{language}}",
 	steamTextUnavailable: "Steam nie zwrócił tekstu dla tej gry.",
-	hltbDisabledNotice: "Czasy HowLongToBeat są obecnie wyłączone w Ustawieniach."
+	hltbDisabledNotice: "Czasy HowLongToBeat są obecnie wyłączone w Ustawieniach.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ZASTOSOWANO",
+		hasNotes: "Zawiera uwagi",
+		currentNotInList: "Bieżącego obrazu nie ma na tej liście",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Przenieś",
+		logoModeResize: "Zmień rozmiar",
+		logoResetAction: "Resetuj",
+		logoMoveHint: "Przesuń logo. Zatrzaskuje się w 5 pozycjach obsługiwanych przez Steam.",
+		logoResizeHint: "←/→ szerokość, ↑/↓ wysokość (10–100%, co 5)",
+		logoChipMove: "Przenieś · {{anchor}}",
+		logoChipResize: "Zmień rozmiar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Lewy górny róg",
+		logoAnchorUpperCenter: "Góra pośrodku",
+		logoAnchorCenterCenter: "Środek",
+		logoAnchorBottomLeft: "Lewy dolny róg",
+		logoAnchorBottomCenter: "Dół pośrodku",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$a = {
 	help: "Wyszukaj grę w Steam, a następnie wybierz wynik, aby sprawdzić szczegóły. „Zastosuj” wczytuje je do tego formularza, a „Zapisz” zapisuje. Nie zmienia nazwy skrótu ani nie zastępuje własnej grafiki.",
@@ -13574,6 +17491,19 @@ var controllerLayouts$a = {
 	disabledHeading: "Układy kontrolera wyłączone",
 	disabledBody: "Używany jest standardowy interfejs układów kontrolera Steam, dopóki Decky Metadata nie zostanie przeładowana."
 };
+var artwork$a = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var plPL = {
 	settings: settings$a,
 	common: common$a,
@@ -13595,7 +17525,8 @@ var plPL = {
 	editor: editor$a,
 	matchPicker: matchPicker$a,
 	categories: categories$a,
-	controllerLayouts: controllerLayouts$a
+	controllerLayouts: controllerLayouts$a,
+	artwork: artwork$a
 };
 
 var settings$9 = {
@@ -13674,7 +17605,30 @@ var backend$a = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$9 = {
 	check: {
@@ -13988,6 +17942,76 @@ var qam$9 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$9 = {
@@ -14119,7 +18143,8 @@ var editor$9 = {
 		compatibility: "Compatibilidade",
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
-		advanced: "Avançado"
+		advanced: "Avançado",
+		artwork: "Artwork"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar da Steam",
@@ -14261,7 +18286,161 @@ var editor$9 = {
 	steamTextLanguage: "Idioma do texto da Steam: {{language}}",
 	fetchSteamText: "Carregar texto da Steam em {{language}}",
 	steamTextUnavailable: "A Steam não retornou texto para este jogo.",
-	hltbDisabledNotice: "Os tempos do HowLongToBeat estão desativados nas Configurações."
+	hltbDisabledNotice: "Os tempos do HowLongToBeat estão desativados nas Configurações.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tem observações",
+		currentNotInList: "A imagem atual não está nesta lista",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Redimensionar",
+		logoResetAction: "Redefinir",
+		logoMoveHint: "Mova o logotipo. Ele se encaixa nas 5 posições compatíveis com o Steam.",
+		logoResizeHint: "←/→ largura, ↑/↓ altura (10–100%, em passos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Redimensionar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Superior esquerdo",
+		logoAnchorUpperCenter: "Superior central",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Inferior esquerdo",
+		logoAnchorBottomCenter: "Inferior central",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$9 = {
 	help: "Pesquise na Steam e selecione um resultado para revisar seus detalhes. Aplicar os carrega neste formulário e Salvar os armazena. Isso não renomeia seu atalho nem substitui sua arte personalizada.",
@@ -14290,6 +18469,19 @@ var controllerLayouts$9 = {
 	disabledHeading: "Layouts de controle desativados",
 	disabledBody: "Usando a interface padrão de layouts de controle da Steam até o Decky Metadata ser recarregado."
 };
+var artwork$9 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var ptBR = {
 	settings: settings$9,
 	common: common$9,
@@ -14311,7 +18503,8 @@ var ptBR = {
 	editor: editor$9,
 	matchPicker: matchPicker$9,
 	categories: categories$9,
-	controllerLayouts: controllerLayouts$9
+	controllerLayouts: controllerLayouts$9,
+	artwork: artwork$9
 };
 
 var settings$8 = {
@@ -14390,7 +18583,30 @@ var backend$9 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$8 = {
 	check: {
@@ -14704,6 +18920,76 @@ var qam$8 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$8 = {
@@ -14835,7 +19121,8 @@ var editor$8 = {
 		compatibility: "Compatibilidade",
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
-		advanced: "Avançado"
+		advanced: "Avançado",
+		artwork: "Artwork"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar a partir da Steam",
@@ -14977,7 +19264,161 @@ var editor$8 = {
 	steamTextLanguage: "Idioma do texto da Steam: {{language}}",
 	fetchSteamText: "Carregar texto da Steam em {{language}}",
 	steamTextUnavailable: "A Steam não devolveu texto para este jogo.",
-	hltbDisabledNotice: "Os tempos do HowLongToBeat estão atualmente desativados nas Definições."
+	hltbDisabledNotice: "Os tempos do HowLongToBeat estão atualmente desativados nas Definições.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICADO",
+		hasNotes: "Tem notas",
+		currentNotInList: "A imagem atual não está nesta lista",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mover",
+		logoModeResize: "Redimensionar",
+		logoResetAction: "Repor",
+		logoMoveHint: "Mova o logótipo. Ajusta-se às 5 posições suportadas pelo Steam.",
+		logoResizeHint: "←/→ largura, ↑/↓ altura (10–100%, em passos de 5)",
+		logoChipMove: "Mover · {{anchor}}",
+		logoChipResize: "Redimensionar · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Canto superior esquerdo",
+		logoAnchorUpperCenter: "Superior ao centro",
+		logoAnchorCenterCenter: "Centro",
+		logoAnchorBottomLeft: "Canto inferior esquerdo",
+		logoAnchorBottomCenter: "Inferior ao centro",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$8 = {
 	help: "Pesquise na Steam e selecione um resultado para rever os detalhes. Aplicar carrega-os neste formulário e Guardar mantém-nos. Não renomeia o seu atalho nem substitui a sua arte personalizada.",
@@ -15006,6 +19447,19 @@ var controllerLayouts$8 = {
 	disabledHeading: "Esquemas de comando desativados",
 	disabledBody: "A usar a interface predefinida de esquemas de comando da Steam até o Decky Metadata ser recarregado."
 };
+var artwork$8 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var ptPT = {
 	settings: settings$8,
 	common: common$8,
@@ -15027,7 +19481,8 @@ var ptPT = {
 	editor: editor$8,
 	matchPicker: matchPicker$8,
 	categories: categories$8,
-	controllerLayouts: controllerLayouts$8
+	controllerLayouts: controllerLayouts$8,
+	artwork: artwork$8
 };
 
 var settings$7 = {
@@ -15106,7 +19561,30 @@ var backend$8 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$7 = {
 	check: {
@@ -15420,6 +19898,76 @@ var qam$7 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$7 = {
@@ -15551,7 +20099,8 @@ var editor$7 = {
 		compatibility: "Compatibilitate",
 		storeCategories: "Categorii din magazin",
 		shortcutName: "Numele scurtăturii",
-		advanced: "Avansat"
+		advanced: "Avansat",
+		artwork: "Artwork"
 	},
 	currentMatch: "Potrivirea curentă",
 	loadFromSteam: "Încarcă din Steam",
@@ -15693,7 +20242,161 @@ var editor$7 = {
 	steamTextLanguage: "Limba textului Steam: {{language}}",
 	fetchSteamText: "Încarcă textul Steam în {{language}}",
 	steamTextUnavailable: "Steam nu a returnat text pentru acest joc.",
-	hltbDisabledNotice: "Timpii HowLongToBeat sunt dezactivați în prezent în Setări."
+	hltbDisabledNotice: "Timpii HowLongToBeat sunt dezactivați în prezent în Setări.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APLICAT",
+		hasNotes: "Are note",
+		currentNotInList: "Imaginea curentă nu este în această listă",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Mută",
+		logoModeResize: "Redimensionează",
+		logoResetAction: "Resetează",
+		logoMoveHint: "Mută sigla. Aceasta se fixează în cele 5 poziții acceptate de Steam.",
+		logoResizeHint: "←/→ lățime, ↑/↓ înălțime (10–100 %, în pași de 5)",
+		logoChipMove: "Mută · {{anchor}}",
+		logoChipResize: "Redimensionează · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Stânga sus",
+		logoAnchorUpperCenter: "Sus la mijloc",
+		logoAnchorCenterCenter: "Centru",
+		logoAnchorBottomLeft: "Stânga jos",
+		logoAnchorBottomCenter: "Jos la mijloc",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$7 = {
 	help: "Caută pe Steam, apoi selectează un rezultat pentru a-i verifica detaliile. Aplică le încarcă în acest formular, iar Salvează le păstrează. Nu redenumește scurtătura și nu înlocuiește imaginea personalizată.",
@@ -15722,6 +20425,19 @@ var controllerLayouts$7 = {
 	disabledHeading: "Configurațiile controlerului sunt dezactivate",
 	disabledBody: "Se folosește interfața standard Steam pentru configurațiile controlerului până la reîncărcarea Decky Metadata."
 };
+var artwork$7 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var roRO = {
 	settings: settings$7,
 	common: common$7,
@@ -15743,7 +20459,8 @@ var roRO = {
 	editor: editor$7,
 	matchPicker: matchPicker$7,
 	categories: categories$7,
-	controllerLayouts: controllerLayouts$7
+	controllerLayouts: controllerLayouts$7,
+	artwork: artwork$7
 };
 
 var settings$6 = {
@@ -15823,7 +20540,30 @@ var backend$7 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$6 = {
 	check: {
@@ -16137,6 +20877,76 @@ var qam$6 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$6 = {
@@ -16268,7 +21078,8 @@ var editor$6 = {
 		compatibility: "Совместимость",
 		storeCategories: "Категории магазина",
 		shortcutName: "Название ярлыка",
-		advanced: "Дополнительно"
+		advanced: "Дополнительно",
+		artwork: "Artwork"
 	},
 	currentMatch: "Текущее совпадение",
 	loadFromSteam: "Загрузить из Steam",
@@ -16410,7 +21221,161 @@ var editor$6 = {
 	steamTextLanguage: "Язык текста Steam: {{language}}",
 	fetchSteamText: "Загрузить текст Steam на языке {{language}}",
 	steamTextUnavailable: "Steam не вернул текст для этой игры.",
-	hltbDisabledNotice: "Время HowLongToBeat сейчас отключено в настройках."
+	hltbDisabledNotice: "Время HowLongToBeat сейчас отключено в настройках.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ПРИМЕНЕНО",
+		hasNotes: "Есть примечания",
+		currentNotInList: "Текущего изображения нет в этом списке",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Переместить",
+		logoModeResize: "Изменить размер",
+		logoResetAction: "Сбросить",
+		logoMoveHint: "Перемещайте логотип. Он фиксируется в одной из 5 позиций, поддерживаемых Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ высота (10–100 %, шаг 5)",
+		logoChipMove: "Переместить · {{anchor}}",
+		logoChipResize: "Изменить размер · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Сверху слева",
+		logoAnchorUpperCenter: "Сверху по центру",
+		logoAnchorCenterCenter: "По центру",
+		logoAnchorBottomLeft: "Снизу слева",
+		logoAnchorBottomCenter: "Снизу по центру",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$6 = {
 	help: "Найдите игру в Steam, затем выберите результат, чтобы просмотреть сведения. «Применить» загружает их в эту форму, а «Сохранить» сохраняет. Оно не переименовывает ярлык и не заменяет ваш арт.",
@@ -16439,6 +21404,19 @@ var controllerLayouts$6 = {
 	disabledHeading: "Раскладки контроллера отключены",
 	disabledBody: "Используется стандартный интерфейс раскладок контроллера Steam, пока Decky Metadata не будет перезагружен."
 };
+var artwork$6 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var ruRU = {
 	settings: settings$6,
 	common: common$6,
@@ -16460,7 +21438,8 @@ var ruRU = {
 	editor: editor$6,
 	matchPicker: matchPicker$6,
 	categories: categories$6,
-	controllerLayouts: controllerLayouts$6
+	controllerLayouts: controllerLayouts$6,
+	artwork: artwork$6
 };
 
 var settings$5 = {
@@ -16538,7 +21517,30 @@ var backend$6 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$5 = {
 	check: {
@@ -16852,6 +21854,76 @@ var qam$5 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$5 = {
@@ -16983,7 +22055,8 @@ var editor$5 = {
 		compatibility: "Përputhshmëria",
 		storeCategories: "Kategoritë e dyqanit",
 		shortcutName: "Emri i shkurtores",
-		advanced: "Të avancuara"
+		advanced: "Të avancuara",
+		artwork: "Artwork"
 	},
 	currentMatch: "Përputhja aktuale",
 	loadFromSteam: "Ngarko nga Steam",
@@ -17125,7 +22198,161 @@ var editor$5 = {
 	steamTextLanguage: "Gjuha e tekstit të Steam: {{language}}",
 	fetchSteamText: "Ngarko tekstin e Steam në {{language}}",
 	steamTextUnavailable: "Steam nuk ktheu tekst për këtë lojë.",
-	hltbDisabledNotice: "Kohët e HowLongToBeat janë aktualisht të çaktivizuara në Cilësime."
+	hltbDisabledNotice: "Kohët e HowLongToBeat janë aktualisht të çaktivizuara në Cilësime.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ APLIKUAR",
+		hasNotes: "Ka shënime",
+		currentNotInList: "Imazhi aktual nuk është në këtë listë",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Lëviz",
+		logoModeResize: "Ndrysho madhësinë",
+		logoResetAction: "Rivendos",
+		logoMoveHint: "Lëvize logon. Ajo kalon te 5 pozicionet që mbështet Steam.",
+		logoResizeHint: "←/→ gjerësia, ↑/↓ lartësia (10–100 %, me hapa prej 5)",
+		logoChipMove: "Lëviz · {{anchor}}",
+		logoChipResize: "Ndrysho madhësinë · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Sipër majtas",
+		logoAnchorUpperCenter: "Sipër në qendër",
+		logoAnchorCenterCenter: "Qendër",
+		logoAnchorBottomLeft: "Poshtë majtas",
+		logoAnchorBottomCenter: "Poshtë në qendër",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$5 = {
 	help: "Kërko në Steam, pastaj zgjidh një rezultat për të shqyrtuar detajet e tij. Zbato i ngarkon ato në këtë formular dhe Ruaj i ruan. Nuk e riemërton shkurtoren dhe nuk e zëvendëson artin tënd të personalizuar.",
@@ -17154,6 +22381,19 @@ var controllerLayouts$5 = {
 	disabledHeading: "Paraqitjet e kontrolluesit u çaktivizuan",
 	disabledBody: "Po përdoret ndërfaqja standarde e paraqitjeve të kontrolluesit të Steam derisa Decky Metadata të ringarkohet."
 };
+var artwork$5 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var sqAL = {
 	settings: settings$5,
 	common: common$5,
@@ -17175,7 +22415,8 @@ var sqAL = {
 	editor: editor$5,
 	matchPicker: matchPicker$5,
 	categories: categories$5,
-	controllerLayouts: controllerLayouts$5
+	controllerLayouts: controllerLayouts$5,
+	artwork: artwork$5
 };
 
 var settings$4 = {
@@ -17253,7 +22494,30 @@ var backend$5 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$4 = {
 	check: {
@@ -17567,6 +22831,76 @@ var qam$4 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$4 = {
@@ -17698,7 +23032,8 @@ var editor$4 = {
 		compatibility: "Kompatibilitet",
 		storeCategories: "Butikskategorier",
 		shortcutName: "Genvägens namn",
-		advanced: "Avancerat"
+		advanced: "Avancerat",
+		artwork: "Artwork"
 	},
 	currentMatch: "Aktuell matchning",
 	loadFromSteam: "Läs in från Steam",
@@ -17840,7 +23175,161 @@ var editor$4 = {
 	steamTextLanguage: "Språk för Steam-text: {{language}}",
 	fetchSteamText: "Läs in Steam-text på {{language}}",
 	steamTextUnavailable: "Steam returnerade ingen text för det här spelet.",
-	hltbDisabledNotice: "HowLongToBeat-tider är för närvarande avstängda i Inställningar."
+	hltbDisabledNotice: "HowLongToBeat-tider är för närvarande avstängda i Inställningar.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ TILLÄMPAD",
+		hasNotes: "Har anteckningar",
+		currentNotInList: "Den aktuella bilden finns inte i den här listan",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Flytta",
+		logoModeResize: "Ändra storlek",
+		logoResetAction: "Återställ",
+		logoMoveHint: "Flytta logotypen. Den fäster vid de 5 positioner som Steam stöder.",
+		logoResizeHint: "←/→ bredd, ↑/↓ höjd (10–100 %, i steg om 5)",
+		logoChipMove: "Flytta · {{anchor}}",
+		logoChipResize: "Ändra storlek · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Övre vänster",
+		logoAnchorUpperCenter: "Övre mitten",
+		logoAnchorCenterCenter: "Mitten",
+		logoAnchorBottomLeft: "Nedre vänster",
+		logoAnchorBottomCenter: "Nedre mitten",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$4 = {
 	help: "Sök på Steam och välj sedan ett resultat för att granska detaljerna. Använd läser in dem i det här formuläret och Spara sparar dem. Det döper inte om din genväg och ersätter inte din egen grafik.",
@@ -17869,6 +23358,19 @@ var controllerLayouts$4 = {
 	disabledHeading: "Handkontrollslayouter inaktiverade",
 	disabledBody: "Steams vanliga gränssnitt för handkontrollslayouter används tills Decky Metadata läses in igen."
 };
+var artwork$4 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var svSE = {
 	settings: settings$4,
 	common: common$4,
@@ -17890,7 +23392,8 @@ var svSE = {
 	editor: editor$4,
 	matchPicker: matchPicker$4,
 	categories: categories$4,
-	controllerLayouts: controllerLayouts$4
+	controllerLayouts: controllerLayouts$4,
+	artwork: artwork$4
 };
 
 var settings$3 = {
@@ -17968,7 +23471,30 @@ var backend$4 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$3 = {
 	check: {
@@ -18282,6 +23808,76 @@ var qam$3 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$3 = {
@@ -18413,7 +24009,8 @@ var editor$3 = {
 		compatibility: "Uyumluluk",
 		storeCategories: "Mağaza Kategorileri",
 		shortcutName: "Kısayol Adı",
-		advanced: "Gelişmiş"
+		advanced: "Gelişmiş",
+		artwork: "Artwork"
 	},
 	currentMatch: "Geçerli eşleşme",
 	loadFromSteam: "Steam'den yükle",
@@ -18555,7 +24152,161 @@ var editor$3 = {
 	steamTextLanguage: "Steam metin dili: {{language}}",
 	fetchSteamText: "Steam metnini {{language}} dilinde yükle",
 	steamTextUnavailable: "Steam bu oyun için metin döndürmedi.",
-	hltbDisabledNotice: "HowLongToBeat süreleri şu anda Ayarlar'da kapalı."
+	hltbDisabledNotice: "HowLongToBeat süreleri şu anda Ayarlar'da kapalı.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ UYGULANDI",
+		hasNotes: "Notları var",
+		currentNotInList: "Mevcut görsel bu listede yok",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Taşı",
+		logoModeResize: "Yeniden boyutlandır",
+		logoResetAction: "Sıfırla",
+		logoMoveHint: "Logoyu taşı. Steam'in desteklediği 5 konuma oturur.",
+		logoResizeHint: "←/→ genişlik, ↑/↓ yükseklik (10–100 %, 5'er adım)",
+		logoChipMove: "Taşı · {{anchor}}",
+		logoChipResize: "Yeniden boyutlandır · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Sol üst",
+		logoAnchorUpperCenter: "Üst orta",
+		logoAnchorCenterCenter: "Orta",
+		logoAnchorBottomLeft: "Sol alt",
+		logoAnchorBottomCenter: "Alt orta",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$3 = {
 	help: "Steam'de arayın, ardından ayrıntılarını gözden geçirmek için bir sonuç seçin. Uygula bunları bu forma yükler ve Kaydet saklar. Kısayolunuzu yeniden adlandırmaz veya özel görselinizi değiştirmez.",
@@ -18584,6 +24335,19 @@ var controllerLayouts$3 = {
 	disabledHeading: "Kontrolcü düzenleri devre dışı",
 	disabledBody: "Decky Metadata yeniden yüklenene kadar Steam'in standart kontrolcü düzeni arayüzü kullanılıyor."
 };
+var artwork$3 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var trTR = {
 	settings: settings$3,
 	common: common$3,
@@ -18605,7 +24369,8 @@ var trTR = {
 	editor: editor$3,
 	matchPicker: matchPicker$3,
 	categories: categories$3,
-	controllerLayouts: controllerLayouts$3
+	controllerLayouts: controllerLayouts$3,
+	artwork: artwork$3
 };
 
 var settings$2 = {
@@ -18685,7 +24450,30 @@ var backend$3 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$2 = {
 	check: {
@@ -18999,6 +24787,76 @@ var qam$2 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$2 = {
@@ -19130,7 +24988,8 @@ var editor$2 = {
 		compatibility: "Сумісність",
 		storeCategories: "Категорії крамниці",
 		shortcutName: "Назва ярлика",
-		advanced: "Додатково"
+		advanced: "Додатково",
+		artwork: "Artwork"
 	},
 	currentMatch: "Поточний збіг",
 	loadFromSteam: "Завантажити зі Steam",
@@ -19272,7 +25131,161 @@ var editor$2 = {
 	steamTextLanguage: "Мова тексту Steam: {{language}}",
 	fetchSteamText: "Завантажити текст Steam мовою {{language}}",
 	steamTextUnavailable: "Steam не повернув текст для цієї гри.",
-	hltbDisabledNotice: "Час HowLongToBeat зараз вимкнено в налаштуваннях."
+	hltbDisabledNotice: "Час HowLongToBeat зараз вимкнено в налаштуваннях.",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ ЗАСТОСОВАНО",
+		hasNotes: "Є примітки",
+		currentNotInList: "Поточного зображення немає у цьому списку",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "Перемістити",
+		logoModeResize: "Змінити розмір",
+		logoResetAction: "Скинути",
+		logoMoveHint: "Переміщуйте логотип. Він прив’язується до 5 позицій, які підтримує Steam.",
+		logoResizeHint: "←/→ ширина, ↑/↓ висота (10–100 %, крок 5)",
+		logoChipMove: "Перемістити · {{anchor}}",
+		logoChipResize: "Змінити розмір · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "Вгорі ліворуч",
+		logoAnchorUpperCenter: "Вгорі по центру",
+		logoAnchorCenterCenter: "По центру",
+		logoAnchorBottomLeft: "Внизу ліворуч",
+		logoAnchorBottomCenter: "Внизу по центру",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$2 = {
 	help: "Знайдіть гру в Steam, потім виберіть результат, щоб переглянути відомості. «Застосувати» завантажує їх у цю форму, а «Зберегти» зберігає. Воно не перейменовує ярлик і не замінює ваш арт.",
@@ -19301,6 +25314,19 @@ var controllerLayouts$2 = {
 	disabledHeading: "Розкладки контролера вимкнено",
 	disabledBody: "Використовується стандартний інтерфейс розкладок контролера Steam, поки Decky Metadata не буде перезавантажено."
 };
+var artwork$2 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var ukUA = {
 	settings: settings$2,
 	common: common$2,
@@ -19322,7 +25348,8 @@ var ukUA = {
 	editor: editor$2,
 	matchPicker: matchPicker$2,
 	categories: categories$2,
-	controllerLayouts: controllerLayouts$2
+	controllerLayouts: controllerLayouts$2,
+	artwork: artwork$2
 };
 
 var settings$1 = {
@@ -19399,7 +25426,30 @@ var backend$2 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater$1 = {
 	check: {
@@ -19713,6 +25763,76 @@ var qam$1 = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow$1 = {
@@ -19844,7 +25964,8 @@ var editor$1 = {
 		compatibility: "兼容性",
 		storeCategories: "商店分类",
 		shortcutName: "快捷方式名称",
-		advanced: "高级"
+		advanced: "高级",
+		artwork: "Artwork"
 	},
 	currentMatch: "当前匹配",
 	loadFromSteam: "从 Steam 加载",
@@ -19986,7 +26107,161 @@ var editor$1 = {
 	steamTextLanguage: "Steam 文本语言：{{language}}",
 	fetchSteamText: "加载 Steam 文本（{{language}}）",
 	steamTextUnavailable: "Steam 未返回此游戏的文本。",
-	hltbDisabledNotice: "HowLongToBeat 时长目前已在设置中关闭。"
+	hltbDisabledNotice: "HowLongToBeat 时长目前已在设置中关闭。",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ 已应用",
+		hasNotes: "有备注",
+		currentNotInList: "当前图片不在此列表中",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移动",
+		logoModeResize: "调整大小",
+		logoResetAction: "重置",
+		logoMoveHint: "移动标志。它会吸附到 Steam 支持的 5 个位置。",
+		logoResizeHint: "←/→ 宽度，↑/↓ 高度（10–100%，步长为 5）",
+		logoChipMove: "移动 · {{anchor}}",
+		logoChipResize: "调整大小 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上方居中",
+		logoAnchorCenterCenter: "居中",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下方居中",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker$1 = {
 	help: "搜索 Steam，然后选择一个结果查看详情。应用会将其加载到此表单，保存会将其存储。它不会重命名你的快捷方式，也不会替换你的自定义艺术图。",
@@ -20015,6 +26290,19 @@ var controllerLayouts$1 = {
 	disabledHeading: "控制器布局已禁用",
 	disabledBody: "在重新加载 Decky Metadata 前，将使用 Steam 的标准控制器布局界面。"
 };
+var artwork$1 = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var zhCN = {
 	settings: settings$1,
 	common: common$1,
@@ -20036,7 +26324,8 @@ var zhCN = {
 	editor: editor$1,
 	matchPicker: matchPicker$1,
 	categories: categories$1,
-	controllerLayouts: controllerLayouts$1
+	controllerLayouts: controllerLayouts$1,
+	artwork: artwork$1
 };
 
 var settings = {
@@ -20113,7 +26402,30 @@ var backend$1 = {
 	testing_download_failed: "Failed to download the pull request build artifact.",
 	testing_artifact_invalid: "The pull request build artifact is invalid or incomplete.",
 	testing_artifact_sha_mismatch: "SHA-256 verification failed for the pull request build artifact.",
-	testing_staging_failed: "Failed to stage the verified pull request build on disk."
+	testing_staging_failed: "Failed to stage the verified pull request build on disk.",
+	artwork_settings_unavailable: "artwork settings could not be loaded",
+	artwork_invalid_slot: "Invalid artwork slot.",
+	artwork_asset_unavailable: "Steam does not publish official artwork for this slot.",
+	artwork_invalid_url: "Blocked non-Steam artwork URL.",
+	artwork_download_failed: "Failed to download Steam artwork.",
+	artwork_invalid_image: "Downloaded Steam artwork was not a valid image.",
+	artwork_write_failed: "Failed to save Steam icon file.",
+	artwork_api_unavailable: "Steam custom artwork API is unavailable.",
+	artwork_apply_failed: "Steam could not apply this artwork.",
+	artwork_clear_failed: "Steam could not clear this artwork.",
+	sgdb_missing_api_key: "SteamGridDB API key is not configured.",
+	sgdb_invalid_api_key: "SteamGridDB rejected the API key. Check it in Settings → Artwork.",
+	sgdb_rate_limited: "SteamGridDB rate limit reached. Try again in a moment.",
+	sgdb_request_failed: "Could not reach SteamGridDB.",
+	sgdb_invalid_response: "SteamGridDB returned an unexpected response.",
+	sgdb_invalid_url: "Blocked non-SteamGridDB artwork URL.",
+	sgdb_empty_query: "Enter a game name to search SteamGridDB.",
+	sgdb_invalid_game_id: "Invalid SteamGridDB game ID.",
+	sgdb_invalid_game_name: "Invalid SteamGridDB game name.",
+	artwork_invalid_file: "Selected artwork file is invalid.",
+	artwork_file_unreadable: "Could not read the selected artwork file.",
+	artwork_file_too_large: "Selected artwork file exceeds the 10 MB size limit.",
+	artwork_logo_position_unavailable: "Steam's custom logo position API is unavailable."
 };
 var updater = {
 	check: {
@@ -20427,6 +26739,76 @@ var qam = {
 		installModalDescription: "Downloads and verifies the CI build artifact, then hands it to Decky Loader to install.",
 		downloadingArtifact: "Downloading and verifying build for PR #{{id}}...",
 		prepareFailed: "Failed to prepare pull request build."
+	},
+	artwork: {
+		title: "Artwork",
+		matchedGames: "Matched non-Steam games",
+		completeArtwork: "Complete artwork",
+		missingGames: "Games missing artwork",
+		sgdbNotice: "SteamGridDB is installed. Both plugins work together cleanly — keep \"Preserve existing artwork\" enabled to protect your SteamGridDB picks.",
+		automaticHeading: "Automatic artwork",
+		autoApplyLabel: "Automatically apply Steam artwork",
+		autoApplyDescription: "Fetch and apply official Steam artwork when a non-Steam game is matched during a metadata scan or saved on the Steam Match page.",
+		preserveExistingLabel: "Preserve existing artwork",
+		preserveExistingOnDescription: "Only fills empty artwork slots. Existing custom artwork from SteamGridDB or Steam Desktop is left untouched.",
+		preserveExistingOffDescription: "Replaces existing artwork in enabled slots whenever automatic artwork runs. Per-game locked shortcuts are still skipped.",
+		slotsHeading: "Artwork slots",
+		slotsScopeNote: "These slot toggles apply to automatic artwork, bulk actions below, and Fill missing / Replace all in Edit Metadata. Individual slots can always be applied manually per game.",
+		bulkHeading: "Bulk actions",
+		progressStatus: "Applying Steam artwork ({{completed}}/{{total}}): {{game}}",
+		fillMissingLabel: "Fill missing artwork",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots across unlocked matched games ({{missing}} empty slots). Never overwrites existing artwork.",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all artwork",
+		replaceAllDescription: "Replace all enabled slots on unlocked matched games with official Steam artwork, including slots that already have custom artwork.",
+		replaceAllAction: "Replace all",
+		working: "Working...",
+		replaceConfirm: {
+			title: "Replace all artwork from Steam?",
+			body: "Official Steam artwork will replace enabled slots ({{slots}}) on {{unlocked}} unlocked matched games ({{locked}} locked skipped). Empty slots to fill: {{missing}}. Existing custom slots overwritten: {{existing}} (not backed up)."
+		},
+		slot: {
+			cover: {
+				label: "Cover",
+				description: "Vertical library capsule (600x900) used in Library grids and Collections."
+			},
+			wide: {
+				label: "Wide cover",
+				description: "Landscape capsule (920x430) used on the Home screen Most Recent tile."
+			},
+			hero: {
+				label: "Hero background",
+				description: "Wide banner artwork (3840x1240) across the top of the game details page."
+			},
+			logo: {
+				label: "Game logo",
+				description: "Transparent title logo overlaid on the Hero background."
+			},
+			icon: {
+				label: "Game icon",
+				description: "Square icon (184x184) used in lists, shortcuts, and the editor header."
+			}
+		},
+		browserHeading: "SteamGridDB browser",
+		sgdbApiKeyLabel: "SteamGridDB API key",
+		sgdbApiKeyDescription: "Optional personal SteamGridDB v2 API key. Used instead of the built-in key when provided.",
+		clearApiKeyAction: "Clear",
+		sgdbKeyStatusUser: "Using your custom SteamGridDB API key.",
+		sgdbKeyStatusBuiltIn: "Using the built-in SteamGridDB API key.",
+		sgdbKeyStatusMissing: "No SteamGridDB API key configured. Official Steam artwork still works without a key.",
+		defaultTabLabel: "Default artwork tab",
+		defaultTabDescription: "Tab opened first when visiting Edit Metadata → Artwork.",
+		tabOrderLabel: "Artwork tab order & visibility",
+		tabOrderDescription: "Press X on a tab to reorder, move it with up and down, then press X to save. The toggle shows or hides a tab. Manage is always shown.",
+		resetFiltersLabel: "Reset browser filters",
+		resetFiltersDescription: "Restore default SteamGridDB dimension, style, format, and content filters for all slots.",
+		resetFiltersAction: "Reset filters",
+		showAssetAuthorLabel: "Show author on artwork",
+		showAssetAuthorDescription: "Show the artist's name on each image in Edit Metadata → Artwork.",
+		showAssetSizeLabel: "Show image size on artwork",
+		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
+		translucentHeaderLabel: "Translucent artwork header",
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
 	}
 };
 var storeRow = {
@@ -20558,7 +26940,8 @@ var editor = {
 		compatibility: "相容性",
 		storeCategories: "商店分類",
 		shortcutName: "捷徑名稱",
-		advanced: "進階"
+		advanced: "進階",
+		artwork: "Artwork"
 	},
 	currentMatch: "目前比對",
 	loadFromSteam: "從 Steam 載入",
@@ -20700,7 +27083,161 @@ var editor = {
 	steamTextLanguage: "Steam 文字語言：{{language}}",
 	fetchSteamText: "載入 Steam 文字（{{language}}）",
 	steamTextUnavailable: "Steam 未傳回此遊戲的文字。",
-	hltbDisabledNotice: "HowLongToBeat 時數目前已在設定中關閉。"
+	hltbDisabledNotice: "HowLongToBeat 時數目前已在設定中關閉。",
+	artwork: {
+		immediateNotice: "Changes on this page apply immediately to Steam's artwork cache.",
+		unsavedMatchNotice: "Save your new Steam Match (App ID {{appId}}) before applying Steam artwork.",
+		pendingMatchLabel: "Pending Steam match",
+		pendingMatchDescription: "Save metadata to confirm the matched Steam game, then manage official Steam artwork here.",
+		saveMatchAction: "Save match",
+		noMatchLabel: "No Steam match",
+		noMatchDescription: "Match this shortcut to a Steam game on the Steam Match page to fetch official Steam artwork.",
+		openSteamMatchAction: "Open Steam Match",
+		matchedLabel: "Matched Steam game",
+		lockLabel: "Lock artwork",
+		lockDescription: "Skip this game during automatic artwork updates and global Fill missing / Replace all runs.",
+		quickActionsHeading: "Quick actions",
+		fillMissingDescription: "Apply official Steam artwork to empty enabled slots ({{missing}} missing). Preserves existing artwork.",
+		replaceAllDescription: "Replace all globally enabled slots with official Steam artwork for this game.",
+		loading: "Loading Steam artwork...",
+		statusPresent: "Artwork set",
+		statusMissing: "Missing",
+		statusUnavailable: "Unavailable on Steam",
+		emptyThumb: "Empty",
+		naThumb: "N/A",
+		applyAction: "Apply",
+		replaceAction: "Replace",
+		dims: {
+			cover: "600x900 portrait",
+			wide: "920x430 landscape",
+			hero: "3840x1240 banner",
+			logo: "Transparent PNG",
+			icon: "184x184 square"
+		},
+		replaceConfirm: {
+			title: "Replace artwork for {{game}}?",
+			body: "This will overwrite {{count}} existing artwork slot(s) on {{game}} with official Steam artwork. Existing custom files are not backed up."
+		},
+		toast: {
+			lockedTitle: "Artwork locked",
+			lockedBody: "{{game}} will be skipped during automatic artwork and bulk actions.",
+			unlockedTitle: "Artwork unlocked",
+			unlockedBody: "{{game}} will follow global artwork actions.",
+			slotAppliedBody: "Applied {{slot}} from Steam for {{game}}.",
+			clearedTitle: "Artwork cleared",
+			slotClearedBody: "Cleared {{slot}} for {{game}}."
+		},
+		tab: {
+			manage: "Manage"
+		},
+		filterModalTitle: "{{slot}} Filters",
+		searchGameLabel: "Search SteamGridDB",
+		currentGameDesc: "Showing artwork for {{game}} ({{source}}).",
+		sourceOverride: "Custom",
+		sourceAuto: "Auto",
+		noGameMatched: "No SteamGridDB game matched automatically. Use Change game to search.",
+		resetGameButton: "Reset to Auto",
+		noSearchResults: "No SteamGridDB games matched your search.",
+		gameChangedBody: "Switched artwork source to {{game}}.",
+		filterDimensions: "Dimensions",
+		filterStyles: "Styles",
+		filterFormats: "File format",
+		filterTypes: "Type",
+		type: {
+			"static": "Static",
+			animated: "Animated"
+		},
+		filterHumor: "Include humor",
+		filterNsfw: "Include NSFW",
+		filterEpilepsy: "Include epilepsy / flashing",
+		resetFilters: "Reset defaults",
+		applyFilters: "Apply filters",
+		filterActionHint: "Filter",
+		filterButton: "Filter",
+		filtersActiveCount: "{{count}} filter(s)",
+		detailsTitle: "Artwork details",
+		detailsAuthor: "Author",
+		detailsNotes: "Notes",
+		badgeApplied: "✓ 已套用",
+		hasNotes: "有備註",
+		currentNotInList: "目前圖片不在此清單中",
+		unknownAuthor: "Community",
+		badgeOfficial: "OFFICIAL",
+		badgeAnimated: "ANIMATED",
+		officialSourceLabel: "Official Steam",
+		officialOnlyButton: "Show Official only",
+		showAllSources: "Show all sources",
+		resolvingGame: "Finding game on SteamGridDB...",
+		missingKeyTitle: "SteamGridDB API key required",
+		missingKeyDescription: "Add a SteamGridDB API key in Settings → Artwork to browse community artwork. Official Steam artwork remains available below.",
+		openSettingsAction: "Open Settings",
+		noAssetsForFilter: "No artwork matched the active filters for this slot.",
+		manageControlsHeading: "Artwork controls",
+		slotsHeading: "Current artwork",
+		fillMissingLabel: "Fill missing from Steam",
+		fillMissingAction: "Fill missing",
+		replaceAllLabel: "Replace all from Steam",
+		replaceAllAction: "Replace all",
+		noMatchManageDescription: "Match this shortcut to a Steam game on Steam Match to enable Official Steam artwork.",
+		goToSteamMatchAction: "Open Steam Match",
+		statusAvailable: "Official Steam available",
+		noCustomArt: "Empty",
+		browseAction: "Browse",
+		applyOfficialAction: "Official",
+		localFileAction: "Local file",
+		transparentAction: "Transparent",
+		clearAction: "Clear",
+		appliedSlotBody: "Applied {{slot}} for {{game}}.",
+		clearedSlotBody: "Cleared {{slot}} for {{game}}.",
+		filePickerUnavailable: "File picker is unavailable in this environment.",
+		logoPositionHeading: "Logo position",
+		logoPositionTitle: "Adjust game logo position",
+		adjustLogoPositionLabel: "Adjust logo position",
+		adjustLogoPositionDescription: "Set where the game logo sits over the hero banner and how large it renders.",
+		adjustLogoPositionAction: "Adjust",
+		saveLogoPosition: "Save position",
+		resetLogoPosition: "Reset logo position",
+		resetLogoPositionDescription: "Restore Steam's default logo placement for this game.",
+		resetLogoPositionAction: "Reset",
+		logoPositionSaved: "Saved custom logo position.",
+		logoPositionReset: "Reset logo position to Steam default.",
+		logoModeMove: "移動",
+		logoModeResize: "調整大小",
+		logoResetAction: "重設",
+		logoMoveHint: "移動標誌。它會吸附至 Steam 支援的 5 個位置。",
+		logoResizeHint: "←/→ 寬度，↑/↓ 高度（10–100%，每次 5）",
+		logoChipMove: "移動 · {{anchor}}",
+		logoChipResize: "調整大小 · {{width}}% × {{height}}%",
+		logoAnchorUpperLeft: "左上",
+		logoAnchorUpperCenter: "上方置中",
+		logoAnchorCenterCenter: "中央",
+		logoAnchorBottomLeft: "左下",
+		logoAnchorBottomCenter: "下方置中",
+		logoPositionUnavailable: "Logo position controls are unavailable on this Steam client.",
+		cancelAction: "Cancel",
+		bumperLeft: "L1",
+		bumperRight: "R1",
+		sgdbIdLabel: "SteamGridDB #{{id}}",
+		optionsActionHint: "Options",
+		changeGameActionHint: "Change game",
+		changeGameButton: "Change game",
+		menuApply: "Apply",
+		menuViewDetails: "View details",
+		menuFilter: "Filter…",
+		menuChangeGame: "Change game…",
+		menuTitleCommunity: "{{slot}} · by {{author}}",
+		menuTitleOfficial: "{{slot}} · Official Steam",
+		filterDescription: "Choose which artwork to show for this slot. Filters are saved for every game.",
+		sourceHeading: "Source",
+		sourceAll: "All sources",
+		sourceAllDescription: "SteamGridDB and Official Steam",
+		sourceOfficial: "Official Steam only",
+		contentHeading: "Content",
+		gameModalTitle: "Change game",
+		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
+		resultsHeading: "Results",
+		loadingMore: "Loading more…"
+	}
 };
 var matchPicker = {
 	help: "搜尋 Steam，然後選取結果以查看詳細資料。套用會將其載入此表單，儲存會將其儲存。它不會重新命名你的捷徑，也不會取代你的自訂美術圖。",
@@ -20729,6 +27266,19 @@ var controllerLayouts = {
 	disabledHeading: "控制器配置已停用",
 	disabledBody: "在 Decky Metadata 重新載入前，使用 Steam 的標準控制器配置介面。"
 };
+var artwork = {
+	toast: {
+		appliedTitle: "Steam artwork applied",
+		appliedGameBody: "Applied {{count}} Steam artwork slot(s) to {{game}}.",
+		bulkCompleteBody: "Applied {{slots}} Steam artwork slot(s) across {{games}} game(s).",
+		bulkPartialBody: "Applied {{slots}} slot(s) across {{games}} game(s); {{failed}} failed.",
+		bulkFailedBody: "Could not apply Steam artwork ({{failed}} failed).",
+		upToDateTitle: "Artwork already up to date",
+		upToDateBody: "No matching Steam artwork slots needed updating.",
+		failedTitle: "Artwork update failed",
+		clearedTitle: "Artwork cleared"
+	}
+};
 var zhTW = {
 	settings: settings,
 	common: common,
@@ -20750,7 +27300,8 @@ var zhTW = {
 	editor: editor,
 	matchPicker: matchPicker,
 	categories: categories,
-	controllerLayouts: controllerLayouts
+	controllerLayouts: controllerLayouts,
+	artwork: artwork
 };
 
 /** UI locales this plugin ships, primary fallback first. */
@@ -21021,7 +27572,7 @@ const formatHoursShort = (hours) => t("common.hoursShort", {
     value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 });
 
-const ProgressBarField = DFL.ProgressBarWithInfo;
+const ProgressBarField$1 = DFL.ProgressBarWithInfo;
 const SCAN_PROGRESS_CLASS = "decky-metadata-scan-progress";
 const scanProgressCss = `
 .${SCAN_PROGRESS_CLASS} {
@@ -21041,7 +27592,7 @@ function MetadataScanBody({ detectedCount, savedCount, missingCount, scanBusy, s
     // stretch the progress bar past the right edge of the QAM. Putting it in FieldLeftColumn via
     // childrenLayout="below" and wrapping the QAM row in PanelSectionRow keeps it within the panel.
     const progressStyle = scanBusy ? SP_JSX.jsx("style", { children: scanProgressCss }) : null;
-    const progress = scanBusy ? (SP_JSX.jsx(ProgressBarField, { nProgress: scanTotal > 0 ? (scanCompleted / scanTotal) * 100 : 0, sOperationText: scanMessage || t("qam.metadata.refreshingStatus"), childrenContainerWidth: "max", childrenLayout: "below", className: SCAN_PROGRESS_CLASS, focusable: false, bottomSeparator: inline ? undefined : "none" })) : null;
+    const progress = scanBusy ? (SP_JSX.jsx(ProgressBarField$1, { nProgress: scanTotal > 0 ? (scanCompleted / scanTotal) * 100 : 0, sOperationText: scanMessage || t("qam.metadata.refreshingStatus"), childrenContainerWidth: "max", childrenLayout: "below", className: SCAN_PROGRESS_CLASS, focusable: false, bottomSeparator: inline ? undefined : "none" })) : null;
     if (inline) {
         return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [progressStyle, SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.detectedGames"), focusable: true, highlightOnFocus: true, children: String(detectedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.saved"), focusable: true, highlightOnFocus: true, children: String(savedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.missing"), focusable: true, highlightOnFocus: true, children: String(missingCount) }), progress, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refresh"), description: t("qam.metadata.refreshDescription"), disabled: !listReady || scanBusy || detectedCount === 0, onClick: onRefreshMetadata, children: scanBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] }));
     }
@@ -21114,6 +27665,26 @@ const getProtonDbBadgeSettings = callable("get_protondb_badge_settings");
 const setProtonDbBadgeSettings = callable("set_protondb_badge_settings");
 const getEditorHeaderSettings = callable("get_editor_header_settings");
 const setEditorHeaderSettings = callable("set_editor_header_settings");
+const getArtworkSettings = callable("get_artwork_settings");
+const setArtworkSettings = callable("set_artwork_settings");
+const getArtworkLocked = callable("get_artwork_locked");
+const setArtworkLocked = callable("set_artwork_locked");
+const getAllArtworkLocks = callable("get_all_artwork_locks");
+const getArtworkSummary = callable("get_artwork_summary");
+const getGameArtworkState = callable("get_game_artwork_state");
+const recordAppliedArtwork = callable("record_applied_artwork");
+const forgetAppliedArtwork = callable("forget_applied_artwork");
+const fetchSteamArtworkAsset = callable("fetch_steam_artwork_asset");
+const clearLocalArtworkFile = callable("clear_local_artwork_file");
+const getSgdbKeyStatus = callable("get_sgdb_key_status");
+const sgdbSearchGames = callable("sgdb_search_games");
+const sgdbResolveGame = callable("sgdb_resolve_game");
+const sgdbListAssets = callable("sgdb_list_assets");
+const sgdbFetchAsset = callable("sgdb_fetch_asset");
+const readLocalArtworkFile = callable("read_local_artwork_file");
+const getTransparentArtworkAsset = callable("get_transparent_artwork_asset");
+const setSgdbGameOverride = callable("set_sgdb_game_override");
+const clearSgdbGameOverride = callable("clear_sgdb_game_override");
 const getProviderCache = callable("get_provider_cache");
 const putProtonDbCache = callable("put_protondb_cache");
 const getAllSteamOverrides = callable("get_all_steam_overrides");
@@ -21135,24 +27706,33 @@ var backend = /*#__PURE__*/Object.freeze({
     checkForPluginUpdate: checkForPluginUpdate,
     checkHltbGameId: checkHltbGameId,
     clearHltbCache: clearHltbCache,
+    clearLocalArtworkFile: clearLocalArtworkFile,
     clearMetadataCache: clearMetadataCache,
     clearPendingUpdateInstall: clearPendingUpdateInstall,
+    clearSgdbGameOverride: clearSgdbGameOverride,
     clearShortcutNameState: clearShortcutNameState,
     confirmUpdateInstallHandoff: confirmUpdateInstallHandoff,
     enrichSteamApp: enrichSteamApp,
     evalInBigPicture: evalInBigPicture,
     fetchMetadata: fetchMetadata,
+    fetchSteamArtworkAsset: fetchSteamArtworkAsset,
     findIgnTrailer: findIgnTrailer,
+    forgetAppliedArtwork: forgetAppliedArtwork,
     frontendLog: frontendLog,
     getActivityRefreshProgress: getActivityRefreshProgress,
+    getAllArtworkLocks: getAllArtworkLocks,
     getAllMetadata: getAllMetadata,
     getAllSteamOverrides: getAllSteamOverrides,
+    getArtworkLocked: getArtworkLocked,
+    getArtworkSettings: getArtworkSettings,
+    getArtworkSummary: getArtworkSummary,
     getCommunityFallbackPage: getCommunityFallbackPage,
     getCompatibilityDefault: getCompatibilityDefault,
     getCompatibilityDefaultScope: getCompatibilityDefaultScope,
     getDebugLogging: getDebugLogging,
     getDelistedIndexStatus: getDelistedIndexStatus,
     getEditorHeaderSettings: getEditorHeaderSettings,
+    getGameArtworkState: getGameArtworkState,
     getHltbSettings: getHltbSettings,
     getHltbStats: getHltbStats,
     getLocalShortcuts: getLocalShortcuts,
@@ -21165,17 +27745,21 @@ var backend = /*#__PURE__*/Object.freeze({
     getProtonDbBadgeSettings: getProtonDbBadgeSettings,
     getProviderCache: getProviderCache,
     getScanProgress: getScanProgress,
+    getSgdbKeyStatus: getSgdbKeyStatus,
     getShortcutNameManagement: getShortcutNameManagement,
     getSteamOverride: getSteamOverride,
     getSystemVersions: getSystemVersions,
     getTestingVersions: getTestingVersions,
     getTrailerSettings: getTrailerSettings,
+    getTransparentArtworkAsset: getTransparentArtworkAsset,
     getUpdateCheckContext: getUpdateCheckContext,
     getUpdateSettings: getUpdateSettings,
     prepareTestingVersion: prepareTestingVersion,
     previewFetchedMetadata: previewFetchedMetadata,
     previewSteamMetadata: previewSteamMetadata,
     putProtonDbCache: putProtonDbCache,
+    readLocalArtworkFile: readLocalArtworkFile,
+    recordAppliedArtwork: recordAppliedArtwork,
     recordUpdateInstallRequested: recordUpdateInstallRequested,
     refreshDelistedIndex: refreshDelistedIndex,
     refreshSteamActivityForApp: refreshSteamActivityForApp,
@@ -21189,6 +27773,8 @@ var backend = /*#__PURE__*/Object.freeze({
     searchHltbGames: searchHltbGames,
     searchMetadata: searchMetadata,
     searchSteamMatches: searchSteamMatches,
+    setArtworkLocked: setArtworkLocked,
+    setArtworkSettings: setArtworkSettings,
     setAutomaticUpdateChecks: setAutomaticUpdateChecks,
     setCompatibilityDefault: setCompatibilityDefault,
     setCompatibilityDefaultScope: setCompatibilityDefaultScope,
@@ -21197,9 +27783,14 @@ var backend = /*#__PURE__*/Object.freeze({
     setHltbSettings: setHltbSettings,
     setMiniAchievementsEnabled: setMiniAchievementsEnabled,
     setProtonDbBadgeSettings: setProtonDbBadgeSettings,
+    setSgdbGameOverride: setSgdbGameOverride,
     setTestingTabEnabled: setTestingTabEnabled,
     setTrailerSettings: setTrailerSettings,
     setUpdateChannel: setUpdateChannel,
+    sgdbFetchAsset: sgdbFetchAsset,
+    sgdbListAssets: sgdbListAssets,
+    sgdbResolveGame: sgdbResolveGame,
+    sgdbSearchGames: sgdbSearchGames,
     startRefreshSteamActivities: startRefreshSteamActivities,
     startScanMissing: startScanMissing
 });
@@ -21303,6 +27894,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 192 512"},"child":[{"tag":"path","attr":{"d":"M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"},"child":[]}]})(props);
 }function FaInfoCircle (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"},"child":[]}]})(props);
+}function FaImage (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
 }function FaFlask (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
 }function FaFileAlt (props) {
@@ -22215,6 +28808,1957 @@ const error = (area, message, ...args) => {
     console.error(prefix(area), message, ...args);
 };
 
+const UNAVAILABLE = Object.freeze({ pluginName: null, detectionAvailable: false });
+const CLEAR = Object.freeze({ pluginName: null, detectionAvailable: true });
+const KNOWN_CONFLICTS = {
+    protondb: Object.freeze({ pluginName: "ProtonDB Badges", detectionAvailable: true }),
+    trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
+    miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
+    hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
+};
+const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb"];
+const FALLBACK_POLL_MS = 1000;
+const isPluginList = (value) => Array.isArray(value) && value.every((entry) => entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string");
+const isStateEvents = (value) => value !== null && typeof value === "object" && "addEventListener" in value &&
+    typeof value.addEventListener === "function" && "removeEventListener" in value &&
+    typeof value.removeEventListener === "function";
+const currentLoader = () => "DeckyPluginLoader" in globalThis ? globalThis.DeckyPluginLoader : undefined;
+/** Read-only adapter for Loader internals; no peer-plugin settings are accessed. */
+class PluginConflictMonitor {
+    constructor(getLoader = currentLoader) {
+        Object.defineProperty(this, "getLoader", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: getLoader
+        });
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "events", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "pollTimer", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "activePlugins", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: {
+                protondb: UNAVAILABLE,
+                trailers: UNAVAILABLE,
+                miniAchievements: UNAVAILABLE,
+                hltb: UNAVAILABLE,
+            }
+        });
+        Object.defineProperty(this, "handleUpdate", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.refresh()
+        });
+    }
+    getConflict(feature) {
+        return this.conflicts[feature];
+    }
+    isPluginActive(pluginName) {
+        return this.activePlugins.has(pluginName);
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+    }
+    mount() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        this.refresh();
+    }
+    stop() {
+        this.mounted = false;
+        this.attachEvents(undefined);
+        this.setPolling(false);
+        this.publish(undefined, undefined);
+        this.listeners.clear();
+    }
+    attachEvents(events) {
+        if (events === this.events)
+            return;
+        try {
+            this.events?.removeEventListener("update", this.handleUpdate);
+        }
+        catch { /* Loader may be unloading. */ }
+        this.events = undefined;
+        try {
+            if (isStateEvents(events)) {
+                events.addEventListener("update", this.handleUpdate);
+                this.events = events;
+            }
+        }
+        catch { /* Poll when Loader state notifications are unavailable. */ }
+    }
+    setPolling(enabled) {
+        if (enabled && this.pollTimer === undefined) {
+            this.pollTimer = window.setInterval(this.handleUpdate, FALLBACK_POLL_MS);
+        }
+        else if (!enabled && this.pollTimer !== undefined) {
+            window.clearInterval(this.pollTimer);
+            this.pollTimer = undefined;
+        }
+    }
+    refresh() {
+        if (!this.mounted)
+            return;
+        let plugins;
+        let disabled;
+        try {
+            const loader = this.getLoader();
+            const state = loader !== null && typeof loader === "object" && "deckyState" in loader
+                ? loader.deckyState : undefined;
+            if (state !== null && typeof state === "object") {
+                this.attachEvents("eventBus" in state ? state.eventBus : undefined);
+                const inventory = "publicState" in state && typeof state.publicState === "function"
+                    ? state.publicState() : undefined;
+                if (inventory !== null && typeof inventory === "object" && "plugins" in inventory &&
+                    "disabledPlugins" in inventory && isPluginList(inventory.plugins) && isPluginList(inventory.disabledPlugins)) {
+                    plugins = inventory.plugins;
+                    disabled = inventory.disabledPlugins;
+                }
+            }
+            else {
+                this.attachEvents(undefined);
+            }
+        }
+        catch {
+            this.attachEvents(undefined);
+        }
+        this.publish(plugins, disabled);
+        this.setPolling(!this.events || !plugins || !disabled);
+    }
+    publish(plugins, disabled) {
+        let changed = false;
+        const nextActive = new Set();
+        if (plugins && disabled) {
+            const disabledNames = new Set(disabled.map((plugin) => plugin.name));
+            for (const plugin of plugins) {
+                if (!disabledNames.has(plugin.name))
+                    nextActive.add(plugin.name);
+            }
+        }
+        if (nextActive.size !== this.activePlugins.size ||
+            Array.from(nextActive).some((name) => !this.activePlugins.has(name))) {
+            this.activePlugins = nextActive;
+            changed = true;
+        }
+        for (const feature of FEATURES) {
+            const conflict = KNOWN_CONFLICTS[feature];
+            const next = !plugins || !disabled ? UNAVAILABLE
+                : plugins.some(plugin => plugin.name === conflict.pluginName) &&
+                    !disabled.some(plugin => plugin.name === conflict.pluginName) ? conflict : CLEAR;
+            if (next === this.conflicts[feature])
+                continue;
+            this.conflicts[feature] = next;
+            changed = true;
+        }
+        if (!changed)
+            return;
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch { /* One feature must not block another subscriber. */ }
+        }
+    }
+}
+function featureConflictNotice(conflict, feature, savedEnabled) {
+    if (conflict.pluginName) {
+        const notice = t("conflicts.pluginConflict", {
+            pluginName: conflict.pluginName,
+            feature,
+        });
+        return savedEnabled ? `${notice} ${t("conflicts.pluginConflictSaved")}` : notice;
+    }
+    return conflict.detectionAvailable ? ""
+        : t("conflicts.detectionUnavailable", { feature });
+}
+const pluginConflicts = new PluginConflictMonitor();
+function startPluginConflicts() {
+    pluginConflicts.mount();
+    return () => pluginConflicts.stop();
+}
+
+const patchInstallStatus = {
+    activity: "pending",
+    partnerEvents: "pending",
+    contextMenu: "pending"};
+/** Typed accessor for the Steam internals exposed on `globalThis`. */
+const steamInternals$1 = () => globalThis;
+const hasSteamInternals = () => !!steamInternals$1().SteamClient && typeof appStore !== "undefined" && !!appStore && typeof appDetailsStore !== "undefined" && !!appDetailsStore;
+const steamPatchTargetsReady = () => {
+    try {
+        return hasSteamInternals() && !!appStore?.allApps?.[0]?.__proto__ && !!appDetailsStore?.__proto__;
+    }
+    catch (_error) {
+        return false;
+    }
+};
+const hasActivityStore = () => !!steamInternals$1().appActivityStore;
+const NON_STEAM_APP_TYPE = 1073741824;
+/** EAppType bitmask for playable Steam titles (Game, Demo, Beta); excludes Tools/Proton, Videos, Music, Apps. */
+const NATIVE_STEAM_GAME_APP_TYPE_MASK = 1 | 8 | 65536;
+const GAME_DETAIL_ROUTES = [
+    "/library/app/:appid",
+    "/library/details/:appid",
+    "/library/:collection/app/:appid",
+];
+const GAME_ACTIVITY_ROUTES = [
+    "/library/app/:appid/activity",
+    "/library/app/:appid/activity/:rest",
+    "/library/details/:appid/activity",
+    "/library/details/:appid/activity/:rest",
+    "/library/:collection/app/:appid/activity",
+    "/library/:collection/app/:appid/activity/:rest",
+];
+const COMPATIBILITY_RUNTIME_KEY = "__deckyMetadataCompatibilityRuntime";
+const newCompatibilityMetadataState = () => ({
+    bypassCounter: 0,
+    metadataLoaded: false,
+    metadataLoadPromise: null,
+    metadataRequestOwners: new Map(),
+    screenshotRequestOwners: new Map(),
+    loadingMetadata: new Set(),
+    loadingScreenshots: new Set(),
+    appliedMetadataRef: {},
+    compatibilityBaselines: {},
+    compatibilityBaselineBits: 10,
+    compatibilityPendingLegacyBits: new Set(),
+    deferredCompatibilityUpdates: new Map(),
+    deferredEditorCompatibilityPublications: new Set(),
+    compatibilityDefault: null,
+    compatibilityDefaultLoaded: false,
+    compatibilityDefaultScope: "all",
+    compatibilityDefaultGeneration: 0,
+    compatibilityLifecycleGeneration: 0,
+    compatibilityDefaultLoadPromise: null,
+    compatibilityRevision: 0,
+    metadataMatchRevision: 0,
+    lastObservedGameDetailAppId: 0,
+    routeShield: null,
+});
+/**
+ * Decky loads a new module bundle during an in-place plugin import, while a
+ * mounted route can still hold callbacks from the retiring bundle. Keep the
+ * mutable compatibility runtime on SteamUI's global host for that handoff.
+ * A lifecycle change makes old asynchronous work inert; the shared object
+ * ensures a surviving editor observes the current cache, policy, and revision.
+ */
+const compatibilityRuntime = () => {
+    const host = globalThis;
+    const existing = host[COMPATIBILITY_RUNTIME_KEY];
+    if (existing &&
+        typeof existing === "object" &&
+        existing.metadataCache &&
+        existing.metadataState &&
+        existing.revisionListeners instanceof Set) {
+        const state = existing.metadataState;
+        // Older bundles do not have the reload-owned maps. Keep their public Set
+        // fields for callbacks that still hold the retiring import, but make this
+        // import's authoritative guards and compatibility queues shared.
+        if (!(state.metadataRequestOwners instanceof Map)) {
+            state.metadataRequestOwners = new Map();
+        }
+        if (!(state.screenshotRequestOwners instanceof Map)) {
+            state.screenshotRequestOwners = new Map();
+        }
+        if (!(state.deferredCompatibilityUpdates instanceof Map)) {
+            state.deferredCompatibilityUpdates = new Map();
+        }
+        if (!(state.deferredEditorCompatibilityPublications instanceof Set)) {
+            state.deferredEditorCompatibilityPublications = new Set();
+        }
+        if (!(state.compatibilityPendingLegacyBits instanceof Set)) {
+            state.compatibilityPendingLegacyBits = new Set();
+        }
+        if (typeof state.metadataMatchRevision !== "number")
+            state.metadataMatchRevision = 0;
+        if (!(existing.matchRevisionListeners instanceof Set)) {
+            existing.matchRevisionListeners = new Set();
+        }
+        return existing;
+    }
+    const runtime = {
+        metadataCache: {},
+        metadataState: newCompatibilityMetadataState(),
+        revisionListeners: new Set(),
+        matchRevisionListeners: new Set(),
+    };
+    host[COMPATIBILITY_RUNTIME_KEY] = runtime;
+    return runtime;
+};
+const runtime$1 = compatibilityRuntime();
+const metadataCache = runtime$1.metadataCache;
+const metadataState = runtime$1.metadataState;
+const metadataMatchRevisionSnapshot = () => metadataState.metadataMatchRevision;
+const subscribeMetadataMatchChanges = (listener) => {
+    metadataMatchRevisionListeners.add(listener);
+    return () => metadataMatchRevisionListeners.delete(listener);
+};
+const normalizedSavedSteamAppId = (value) => {
+    if (typeof value !== "number" && !(typeof value === "string" && /^\d{1,10}$/.test(value)))
+        return null;
+    const appId = Number(value);
+    return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
+};
+const notifyMetadataMatchChanged = (appId) => {
+    const revision = ++metadataState.metadataMatchRevision;
+    metadataMatchRevisionListeners.forEach((listener) => {
+        try {
+            listener(appId, revision);
+        }
+        catch { /* A trailer update cannot block metadata. */ }
+    });
+    return revision;
+};
+const setMetadataCacheEntry = (appId, value) => {
+    const key = String(appId);
+    const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+    metadataCache[key] = value;
+    const nextMatch = normalizedSavedSteamAppId(value?.steam_appid);
+    if (previousMatch !== nextMatch)
+        notifyMetadataMatchChanged(appId);
+};
+// Plugin replies can arrive out of commit order, so a background result taken before a removal
+// checks this per-app count before it writes the cache.
+const metadataRemovals = new Map();
+const metadataRemovalSnapshot = (appId) => metadataRemovals.get(String(appId)) ?? 0;
+const countRemoval = (key) => metadataRemovals.set(key, (metadataRemovals.get(key) ?? 0) + 1);
+const removeMetadataCacheEntry = (appId) => {
+    const key = String(appId);
+    const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+    delete metadataCache[key];
+    countRemoval(key);
+    if (previousMatch !== null)
+        notifyMetadataMatchChanged(appId);
+};
+const replaceMetadataCacheEntries = (records) => {
+    const previous = new Map(Object.entries(metadataCache).map(([key, value]) => [key, normalizedSavedSteamAppId(value?.steam_appid)]));
+    Object.keys(metadataCache).forEach((key) => {
+        if (!(key in (records || {})))
+            countRemoval(key);
+        delete metadataCache[key];
+    });
+    Object.assign(metadataCache, records || {});
+    const appIds = new Set([...previous.keys(), ...Object.keys(records || {})]);
+    for (const key of appIds) {
+        const previousMatch = previous.get(key) ?? null;
+        const nextMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+        if (previousMatch !== nextMatch) {
+            const appId = Number(key);
+            if (Number.isInteger(appId) && appId > 0)
+                notifyMetadataMatchChanged(appId);
+        }
+    }
+};
+const compatibilityRevisionListeners = runtime$1.revisionListeners;
+const metadataMatchRevisionListeners = runtime$1.matchRevisionListeners;
+const compatibilityRevisionSnapshot = () => metadataState.compatibilityRevision;
+const compatibilityDefaultSnapshot = () => metadataState.compatibilityDefault;
+const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
+const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
+const compatibilityLifecycleSnapshot = () => metadataState.compatibilityLifecycleGeneration;
+const isCompatibilityLifecycleCurrent = (generation) => generation === metadataState.compatibilityLifecycleGeneration;
+const subscribeCompatibilityRevision = (listener) => {
+    compatibilityRevisionListeners.add(listener);
+    return () => {
+        compatibilityRevisionListeners.delete(listener);
+    };
+};
+const notifyCompatibilityRevision = () => {
+    const revision = ++metadataState.compatibilityRevision;
+    compatibilityRevisionListeners.forEach((listener) => {
+        try {
+            listener();
+        }
+        catch {
+            // One failed card update must not block other compatibility indicators.
+        }
+    });
+    return revision;
+};
+/**
+ * Trademark, registered, and copyright marks appear in official Steam store
+ * names but not in persisted metadata titles, which are already stripped.
+ * Every title comparison must erase them, so `cleanTitle` and
+ * `normalizedTabText` share this one definition instead of drifting apart.
+ */
+const TRADEMARK_MARKS = /[\u2122\u00ae\u00a9]/g;
+const cleanTitle = (value) => String(value || "")
+    .replace(TRADEMARK_MARKS, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const isNonSteamAppWithoutPatchedMethod = (overview) => {
+    if (!overview)
+        return false;
+    if (Number(overview?.app_type) === NON_STEAM_APP_TYPE)
+        return true;
+    try {
+        if (overview?.BIsShortcut?.())
+            return true;
+    }
+    catch (_error) {
+        return false;
+    }
+    const appId = Number(overview?.appid);
+    return Number.isFinite(appId) && !!metadataCache[String(appId)];
+};
+const currentRoutePath = () => {
+    const steamRouter = steamInternals$1().Router;
+    const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
+    const windowLocation = steamInternals$1().window;
+    const browserLocation = windowLocation?.location;
+    return [
+        location?.pathname,
+        location?.search,
+        location?.hash,
+        windowLocation?.pathname,
+        windowLocation?.search,
+        windowLocation?.hash,
+        windowLocation?.href,
+        browserLocation?.pathname,
+        browserLocation?.search,
+        browserLocation?.hash,
+        browserLocation?.href,
+    ]
+        .filter(Boolean)
+        .join(" ");
+};
+const isNonSteamApp = (overview) => {
+    if (isNonSteamAppWithoutPatchedMethod(overview))
+        return true;
+    try {
+        if (overview?.BIsModOrShortcut?.())
+            return true;
+    }
+    catch (_error) {
+        return false;
+    }
+    return false;
+};
+/**
+ * Require Steam's native shortcut identity for operations that write back to
+ * an overview. Cached metadata alone must never make an official app eligible.
+ */
+const isNativeNonSteamShortcut = (overview) => {
+    if (!isNonSteamApp(overview))
+        return false;
+    if (Number(overview?.app_type) === NON_STEAM_APP_TYPE)
+        return true;
+    try {
+        return overview?.BIsShortcut?.() === true;
+    }
+    catch (_error) {
+        return false;
+    }
+};
+/**
+ * True for native Steam games (Game, Demo, Beta) — never shortcuts, Tools/Proton,
+ * Soundtracks, Videos, or Applications.
+ */
+const isNativeSteamGame = (overview) => {
+    if (!overview || isNativeNonSteamShortcut(overview))
+        return false;
+    const appId = Number(overview?.appid);
+    if (!Number.isSafeInteger(appId) || appId <= 0 || appId >= 0x80000000)
+        return false;
+    const appType = Number(overview?.app_type);
+    return Number.isInteger(appType) && (appType & NATIVE_STEAM_GAME_APP_TYPE_MASK) !== 0;
+};
+const getOverview = (appId) => {
+    try {
+        return appStore?.GetAppOverviewByAppID?.(appId) ?? null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+/** Steam's own icon URL for an app; null until a shortcut's icon data has loaded. */
+const getAppIconUrl = (appId) => {
+    try {
+        const overview = getOverview(appId);
+        return (overview && appStore?.GetIconURLForApp?.(overview)) || null;
+    }
+    catch {
+        return null;
+    }
+};
+/**
+ * Resolve an overview by its own AppID without passing through plugin patches.
+ * This is required for writes: GetAppOverviewByAppID intentionally aliases a
+ * matched Steam AppID to its shortcut on the rich-details path.
+ */
+const getNativeOverview = (appId) => {
+    const nativeAppId = Number(appId);
+    if (!Number.isFinite(nativeAppId) || nativeAppId <= 0)
+        return null;
+    try {
+        const allApps = appStore?.allApps;
+        const entries = Array.isArray(allApps)
+            ? allApps
+            : allApps && typeof allApps === "object"
+                ? Object.values(allApps)
+                : [];
+        return entries.find((overview) => Number(overview?.appid) === nativeAppId) ?? null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const steamAppIdForApp = (appId) => Number(metadataCache[String(appId)]?.steam_appid) || 0;
+const safeDecodeURIComponent = (value) => {
+    try {
+        return decodeURIComponent(value);
+    }
+    catch (_error) {
+        return value;
+    }
+};
+const steamWebLinkTarget = (url) => {
+    const match = url.match(/(?:https?:\/\/)?store\.steampowered\.com\/app\/(\d+)/i) ||
+        url.match(/(?:https?:\/\/)?steamcommunity\.com\/app\/(\d+)/i);
+    const queryMatch = match ||
+        url.match(/(?:https?:\/\/)?(?:store\.steampowered\.com|steamcommunity\.com)\/[^?#]*\?(?:[^#&]*&)*appid=(\d+)/i);
+    if (!queryMatch?.[1])
+        return null;
+    const appId = Number(queryMatch[1]);
+    if (!Number.isFinite(appId) || appId <= 0)
+        return null;
+    const kind = /steamcommunity\.com/i.test(queryMatch[0]) ? "community" : "store";
+    const idIndex = queryMatch.index === undefined ? -1 : queryMatch.index + queryMatch[0].lastIndexOf(queryMatch[1]);
+    if (idIndex < 0)
+        return null;
+    return {
+        kind,
+        appId,
+        replace: (mappedAppId) => `${url.slice(0, idIndex)}${mappedAppId}${url.slice(idIndex + queryMatch[1].length)}`,
+    };
+};
+const steamProtocolLinkTarget = (url) => {
+    const storeMatch = url.match(/^steam:\/\/store\/(\d+)/i) ||
+        url.match(/^steam:\/\/url\/StoreAppPage\/(\d+)/i);
+    if (storeMatch?.[1]) {
+        const appId = Number(storeMatch[1]);
+        const idIndex = storeMatch.index === undefined ? -1 : storeMatch.index + storeMatch[0].lastIndexOf(storeMatch[1]);
+        if (Number.isFinite(appId) && appId > 0 && idIndex >= 0) {
+            return {
+                kind: "store",
+                appId,
+                replace: (mappedAppId) => `${url.slice(0, idIndex)}${mappedAppId}${url.slice(idIndex + storeMatch[1].length)}`,
+            };
+        }
+    }
+    const openUrlMatch = url.match(/^steam:\/\/openurl\/(.+)$/i);
+    if (!openUrlMatch?.[1])
+        return null;
+    const rawTarget = openUrlMatch[1];
+    const decodedTarget = safeDecodeURIComponent(rawTarget);
+    const nested = steamWebLinkTarget(decodedTarget) || steamWebLinkTarget(rawTarget);
+    if (!nested)
+        return null;
+    return {
+        kind: nested.kind,
+        appId: nested.appId,
+        replace: (mappedAppId) => `steam://openurl/${nested.replace(mappedAppId)}`,
+    };
+};
+const steamLinkTarget = (url) => {
+    try {
+        const rawUrl = String(url || "");
+        return steamProtocolLinkTarget(rawUrl) || steamWebLinkTarget(rawUrl);
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const rewriteSteamLinkToMatchedApp = (url) => {
+    try {
+        const rawUrl = String(url || "");
+        const target = steamLinkTarget(rawUrl);
+        if (!target)
+            return { url: rawUrl, rewrote: false };
+        const mapped = steamAppIdForApp(target.appId);
+        if (mapped > 0 && mapped !== target.appId) {
+            return {
+                url: target.replace(mapped),
+                rewrote: true,
+                fromAppId: target.appId,
+                toAppId: mapped,
+            };
+        }
+        return { url: rawUrl, rewrote: false };
+    }
+    catch (_error) {
+        return { url: String(url || ""), rewrote: false };
+    }
+};
+const rewriteSteamwebNavState = (state) => {
+    try {
+        if (!state || typeof state !== "object")
+            return { state, rewrote: false };
+        let clone;
+        try {
+            clone = structuredClone(state);
+        }
+        catch (_error) {
+            return { state, rewrote: false };
+        }
+        let rewrote = false;
+        const seen = new WeakSet();
+        const walk = (value, depth) => {
+            if (!value || typeof value !== "object" || depth < 0)
+                return;
+            if (seen.has(value))
+                return;
+            seen.add(value);
+            const keys = Array.isArray(value) ? value.keys() : Object.keys(value);
+            for (const key of keys) {
+                const item = value[key];
+                if (typeof item === "string") {
+                    const rewritten = rewriteSteamLinkToMatchedApp(item);
+                    if (rewritten.rewrote) {
+                        value[key] = rewritten.url;
+                        rewrote = true;
+                    }
+                    continue;
+                }
+                if (item && typeof item === "object") {
+                    walk(item, depth - 1);
+                }
+            }
+        };
+        walk(clone, 6);
+        return { state: clone, rewrote };
+    }
+    catch (_error) {
+        return { state, rewrote: false };
+    }
+};
+const appName = (appId) => {
+    const overview = getOverview(appId);
+    return cleanTitle(overview?.display_name ||
+        overview?.localized_name ||
+        overview?.name ||
+        `App ${appId}`);
+};
+const DECKY_NATIVE_ACTIVITY_WINDOW_KEY = "__deckyNativeActivityCache";
+const DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY = "__deckyNativePartnerEvents";
+const DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY = "__deckyNativePartnerEventStore";
+const deckyNativeActivityCache = () => {
+    const host = steamInternals$1();
+    if (!host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY])
+        host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY] = new Map();
+    return host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY];
+};
+const deckyNativePartnerEventCache = () => {
+    const host = steamInternals$1();
+    if (!host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY])
+        host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY] = new Map();
+    return host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY];
+};
+const deckyNativePartnerEventStore = () => steamInternals$1()[DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY] || null;
+const activityAppIdFromUrl = (url) => {
+    const decoded = decodeURIComponent(String(url || ""));
+    const patterns = [
+        /library\/(?:appactivityfeed|appactivity|activityfeed|activity|appnews|appupdates)\/(\d+)/i,
+        /(?:appactivityfeed|appactivity|activityfeed|activity|appnews|appupdates)[^?]*[?&](?:appid|app_id|appId)=(\d+)/i,
+        /(?:appid|app_id|appId)=(\d+).*?(?:appactivity|activity|appnews|appupdates)/i,
+    ];
+    for (const pattern of patterns) {
+        const match = decoded.match(pattern);
+        if (match)
+            return Number(match[1]);
+    }
+    return 0;
+};
+const gameDetailAppIdFromPath = (path) => {
+    const decoded = decodeURIComponent(String(path || ""));
+    const patterns = [
+        /\/library\/(?:app|details|[^/]+\/app)\/(\d+)(?:[/?#\s].*)?/i,
+        /(?:^|[?#&\s])appid=(\d+)/i,
+        /(?:^|[?#&\s])app_id=(\d+)/i,
+        /\bapp\/(\d+)\b/i,
+    ];
+    for (const pattern of patterns) {
+        const match = decoded.match(pattern);
+        if (match)
+            return Number(match[1] || 0);
+    }
+    return 0;
+};
+/**
+ * True only when a joined Steam route context identifies this exact app's
+ * Library detail page.  `currentRoutePath` joins pathname, search, hash, and
+ * href tokens, while `gameDetailAppIdFromPath` deliberately accepts broader
+ * discovery hints.  Identity spoofing needs this stricter boundary: a query,
+ * a sidebar item, or a different app must not turn a shortcut into a native
+ * app for unrelated Steam consumers.
+ */
+const isCurrentGameDetailRoute = (routeContext, appId) => {
+    if (!Number.isSafeInteger(appId) || appId <= 0)
+        return false;
+    const tokens = String(routeContext || "").trim().split(/\s+/);
+    // `currentRoutePath` currently contributes at most eleven values. Keep this
+    // hot-path parser bounded even if a malformed host object appends noise.
+    // Every authoritative route token must agree. A stale detail path must not
+    // override a current Home, controller, or other-app path during navigation.
+    let foundCurrentDetail = false;
+    for (let index = 0; index < Math.min(tokens.length, 12); index += 1) {
+        const token = tokens[index];
+        if (!token)
+            continue;
+        let pathname = token;
+        try {
+            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
+                pathname = new URL(token).pathname;
+            else if (!token.startsWith("/"))
+                continue;
+            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
+        }
+        catch (_error) {
+            continue;
+        }
+        if (/^\/(?:routes\/)?(?:library\/home|controllerconfig)(?:\/|$)/i.test(pathname) ||
+            /^\/(?:routes\/)?library\/collections(?:\/|$)/i.test(pathname) ||
+            /^\/(?:routes\/)?app\/\d+\/controllerconfigurator(?:\/|$)/i.test(pathname)) {
+            return false;
+        }
+        const match = pathname.match(/^\/(?:routes\/)?library\/(?:(?:app|details)\/(\d+)|[^/?#\s]+\/app\/(\d+))(?:\/[^?#\s]*)?$/i);
+        if (!match)
+            return false;
+        const routeAppId = Number(match[1] || match[2]);
+        if (!Number.isSafeInteger(routeAppId) || routeAppId !== appId)
+            return false;
+        foundCurrentDetail = true;
+    }
+    return foundCurrentDetail;
+};
+/**
+ * The metadata editor is a separate route, but Steam keeps the selected
+ * game's Game Info tree mounted beneath it. For that exact app only, render
+ * identity must stay matched while the editor saves a changed packed value.
+ * This is intentionally separate from Game Info deferral: entering the editor
+ * still releases any held compatibility update.
+ */
+const isCurrentMetadataEditorRoute = (routeContext, appId) => {
+    if (!Number.isSafeInteger(appId) || appId <= 0)
+        return false;
+    const tokens = String(routeContext || "").trim().split(/\s+/);
+    let foundCurrentEditor = false;
+    for (let index = 0; index < Math.min(tokens.length, 12); index += 1) {
+        const token = tokens[index];
+        if (!token)
+            continue;
+        let pathname = token;
+        try {
+            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
+                pathname = new URL(token).pathname;
+            else if (!token.startsWith("/"))
+                continue;
+            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
+        }
+        catch (_error) {
+            continue;
+        }
+        const match = pathname.match(/^\/(?:routes\/)?decky-metadata\/(\d+)\/?$/i);
+        if (!match)
+            return false;
+        const routeAppId = Number(match[1]);
+        if (!Number.isSafeInteger(routeAppId) || routeAppId !== appId)
+            return false;
+        foundCurrentEditor = true;
+    }
+    return foundCurrentEditor;
+};
+/**
+ * Render identity has one more valid route than compatibility deferral. The
+ * exact plugin editor is part of its selected app's still-mounted detail tree;
+ * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
+ */
+const isCurrentMatchedRenderRoute = (routeContext, appId) => isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
+/**
+ * True only for the exact Game Info tab of this app. Other detail tabs share
+ * the app route, but leaving Game Info must release a held compatibility
+ * update instead of treating the whole app page as protected.
+ */
+const isCurrentGameInfoRoute = (routeContext, appId) => {
+    if (!isCurrentGameDetailRoute(routeContext, appId))
+        return false;
+    return String(routeContext || "").split(/\s+/).some((token) => /(?:\/tab\/|[?&#](?:tab|section)=)gameinfo(?:[/?#&\s]|$)/i.test(token));
+};
+/**
+ * A history listener can confirm an exact Game Info return before Steam's
+ * window and browser route tokens leave the metadata editor.  Let that short
+ * re-entry shield cover only this app and only when the current tokens contain
+ * no explicit destination that conflicts with it.  Generic route templates
+ * and a shield for another app cannot recover a stale route.
+ */
+const canRecoverStaleGameDetailRoute = (routeContext, appId) => {
+    const shield = metadataState.routeShield;
+    if (!shield || shield.appId !== appId)
+        return false;
+    if (!isCurrentGameDetailRoute(shield.path, appId))
+        return false;
+    for (const token of String(routeContext || "").trim().split(/\s+/)) {
+        if (!token)
+            continue;
+        let pathname = token;
+        try {
+            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
+                pathname = new URL(token).pathname;
+            else if (!token.startsWith("/"))
+                continue;
+            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
+        }
+        catch (_error) {
+            continue;
+        }
+        if (/^\/(?:routes\/)?(?:library\/home|controllerconfig)(?:\/|$)/i.test(pathname) ||
+            /^\/(?:routes\/)?library\/collections(?:\/|$)/i.test(pathname) ||
+            /^\/(?:routes\/)?app\/\d+\/controllerconfigurator(?:\/|$)/i.test(pathname)) {
+            return false;
+        }
+        const routeAppId = gameDetailAppIdFromPath(pathname);
+        if (routeAppId && routeAppId !== appId)
+            return false;
+    }
+    return true;
+};
+const appIdFromDom = () => {
+    const attributes = ["href", "data-appid", "data-app-id", "data-appid64", "data-ds-appid", "aria-label", "title"];
+    const candidates = deepQuerySelectorAll("a, button, [role='button'], [role='tab'], [data-appid], [data-app-id], [data-ds-appid]");
+    for (const element of candidates) {
+        if (!visibleElement(element))
+            continue;
+        for (const attribute of attributes) {
+            const value = element.getAttribute(attribute) || "";
+            const appId = gameDetailAppIdFromPath(value);
+            if (appId)
+                return appId;
+        }
+    }
+    return 0;
+};
+const appIdFromVisibleMetadataTitle = () => {
+    try {
+        const pageText = normalizedTabText(document.body?.textContent || "");
+        if (!pageText || !metadataCache)
+            return 0;
+        const candidates = Object.entries(metadataCache)
+            .map(([key, metadata]) => {
+            const appId = Number(key);
+            const title = normalizedTabText(metadata?.title || appName(appId));
+            return { appId, title };
+        })
+            .filter((candidate) => candidate.appId && candidate.title && candidate.title.length >= 3)
+            .sort((a, b) => b.title.length - a.title.length);
+        for (const candidate of candidates) {
+            if (pageText.includes(candidate.title))
+                return candidate.appId;
+        }
+    }
+    catch (_error) {
+        // Best-effort fallback only.
+    }
+    return 0;
+};
+const currentGameDetailAppId = () => {
+    const routeAppId = gameDetailAppIdFromPath(currentRoutePath());
+    if (routeAppId)
+        return routeAppId;
+    if (metadataState.lastObservedGameDetailAppId)
+        return metadataState.lastObservedGameDetailAppId;
+    const titleAppId = appIdFromVisibleMetadataTitle();
+    if (titleAppId)
+        return titleAppId;
+    const domAppId = appIdFromDom();
+    if (domAppId && (metadataCache[String(domAppId)] || isNonSteamAppWithoutPatchedMethod(getOverview(domAppId))))
+        return domAppId;
+    return domAppId || 0;
+};
+const visibleElement = (element) => {
+    if (!(element instanceof HTMLElement))
+        return false;
+    const rect = element.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2)
+        return false;
+    const style = window.getComputedStyle(element);
+    return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity || 1) > 0;
+};
+const deepQuerySelectorAll = (selector, root = document) => {
+    const results = [];
+    const seen = new Set();
+    const visit = (scope) => {
+        let elements = [];
+        try {
+            elements = Array.from(scope.querySelectorAll?.(selector) || []);
+        }
+        catch (_error) {
+            elements = [];
+        }
+        elements.forEach((element) => {
+            if (!seen.has(element)) {
+                seen.add(element);
+                results.push(element);
+            }
+            const shadowRoot = element.shadowRoot;
+            if (shadowRoot)
+                visit(shadowRoot);
+        });
+    };
+    visit(root);
+    return results;
+};
+const normalizedTabText = (value) => String(value || "")
+    .replace(TRADEMARK_MARKS, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase();
+const patchMethod = (target, methodName, replacement) => {
+    if (!target?.[methodName])
+        return () => undefined;
+    const original = target[methodName];
+    target[methodName] = function patchedMethod(...args) {
+        const boundOriginal = original.bind(this);
+        try {
+            return replacement(this, boundOriginal, args);
+        }
+        catch (_error) {
+            // A patch replacement must never break the Steam method it wraps.
+            try {
+                return boundOriginal(...args);
+            }
+            catch (_originalError) {
+                return undefined;
+            }
+        }
+    };
+    return () => {
+        target[methodName] = original;
+    };
+};
+const safeAfterPatch = (target, methodName, handler) => DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
+    try {
+        return handler.call(this, args, ret);
+    }
+    catch (_error) {
+        // An afterPatch handler must never break the Steam method it augments.
+        return ret;
+    }
+});
+const overviewFromReactTree = (tree) => {
+    try {
+        const holder = DFL.findInReactTree(tree, (node) => {
+            const overview = node?.props?.overview || node?.overview;
+            return overview?.appid ? true : undefined;
+        });
+        return holder?.props?.overview || holder?.overview || null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const appIdFromReactTree = (tree) => {
+    const overview = overviewFromReactTree(tree);
+    const appId = Number(overview?.appid || 0);
+    return Number.isFinite(appId) ? appId : 0;
+};
+const historyPathFromArgs = (args) => {
+    const first = args?.[0];
+    if (typeof first === "string")
+        return first;
+    if (first && typeof first === "object") {
+        return String(first.pathname || first.path || first.href || first.url || "");
+    }
+    return "";
+};
+const historyStateFromArgs = (args) => {
+    const first = args?.[0];
+    const second = args?.[1];
+    // React Router / Steam history may call push(path, { state }), push(path, state),
+    // push({ pathname, state }), replace(location, state), or the raw browser
+    // history API with the state as first argument. The previous build only handled
+    // the direct state shapes, so Steam's Navigator.App(appid, { gidPartnerEvent })
+    // slipped through as args[1].state and kept polluting the back stack.
+    if (first && typeof first === "object") {
+        if (first.state?.event_to_show)
+            return first.state;
+        if (first.event_to_show)
+            return first;
+        if ("state" in first && first.state)
+            return first.state;
+    }
+    if (second && typeof second === "object") {
+        if (second.state?.event_to_show)
+            return second.state;
+        if (second.event_to_show)
+            return second;
+        if ("state" in second && second.state)
+            return second.state;
+    }
+    return second;
+};
+// The hit budget is only a runaway backstop; the 2000 ms TTL is the real expiry required by launch flows.
+const ROUTE_SHIELD_MAX_HITS = 64;
+const ROUTE_SHIELD_TTL_MS = 2000;
+let shieldSeq = 0;
+const armRouteShield = (appId, path, trigger) => {
+    if (appId <= 0)
+        return;
+    shieldSeq += 1;
+    metadataState.routeShield = {
+        appId,
+        path,
+        trigger,
+        armedAt: Date.now(),
+        remaining: ROUTE_SHIELD_MAX_HITS,
+        seqId: shieldSeq,
+    };
+};
+const consumeRouteShield = (appId) => {
+    const shield = metadataState.routeShield;
+    if (!shield)
+        return false;
+    if (shield.appId !== appId)
+        return false;
+    const age = Date.now() - shield.armedAt;
+    if (age > ROUTE_SHIELD_TTL_MS || shield.remaining <= 0) {
+        metadataState.routeShield = null; // Stale or exhausted
+        return false;
+    }
+    shield.remaining -= 1;
+    return true;
+};
+const clearRouteShield = () => {
+    metadataState.routeShield = null;
+};
+
+const matchedSteamAppId = (metadata) => {
+    const raw = metadata?.steam_appid;
+    if (typeof raw === "boolean" || raw === null || raw === undefined)
+        return null;
+    const steamAppId = typeof raw === "string" ? Number(raw.trim()) : raw;
+    return typeof steamAppId === "number" && Number.isSafeInteger(steamAppId) && steamAppId > 0
+        ? steamAppId
+        : null;
+};
+const hasMatchedSteamAppId = (metadata) => matchedSteamAppId(metadata) !== null;
+const associationsMatch = (current, people) => {
+    if (!Array.isArray(current) || current.length !== (people?.length || 0))
+        return false;
+    for (let index = 0; index < current.length; index += 1) {
+        const person = people[index];
+        if (current[index]?.strName !== person.name || current[index]?.strURL !== (person.url || ""))
+            return false;
+    }
+    return true;
+};
+const associationValues = (current, native, people) => {
+    if (associationsMatch(current, people))
+        return current;
+    if (associationsMatch(native, people))
+        return native;
+    return people?.map((person) => ({ strName: person.name, strURL: person.url || "" })) || [];
+};
+const SCREENSHOT_FIELDS = [
+    "appid", "id", "nScreenshotID", "strCaption", "strImageURL", "strThumbnailURL",
+    "strURL", "url", "nWidth", "nHeight", "width", "height", "bSpoiler",
+];
+const screenshotsMatch = (current, expected) => {
+    if (current === expected)
+        return true;
+    if (!Array.isArray(current) || current.length !== expected.length)
+        return false;
+    for (let index = 0; index < expected.length; index += 1) {
+        for (const field of SCREENSHOT_FIELDS) {
+            if (current[index]?.[field] !== expected[index]?.[field])
+                return false;
+        }
+    }
+    return true;
+};
+/**
+ * Reapply Decky's matched-game fields to a native app-data replacement.
+ *
+ * Steam rebuilds appData.details when another cache category arrives. The
+ * replacement must be populated before GetAppData returns it to SteamUI;
+ * otherwise observers can render the transient shortcut-only details and stay
+ * there until a later navigation.
+ */
+const reassertMatchedAppData = (appData, metadata, screenshots) => {
+    const details = appData?.details;
+    if (!details)
+        return false;
+    const description = metadata.short_description?.trim() ? metadata.short_description : metadata.description || "";
+    if (appData.descriptionsData?.strFullDescription !== description ||
+        appData.descriptionsData?.strSnippet !== description) {
+        appData.descriptionsData = { strFullDescription: description, strSnippet: description };
+    }
+    const previousAssociations = appData.associationData;
+    const developers = associationValues(previousAssociations?.rgDevelopers, details.rgDevelopers, metadata.developers);
+    const publishers = associationValues(previousAssociations?.rgPublishers, details.rgPublishers, metadata.publishers);
+    const franchises = Array.isArray(previousAssociations?.rgFranchises) && previousAssociations.rgFranchises.length === 0
+        ? previousAssociations.rgFranchises
+        : Array.isArray(details.rgFranchises) && details.rgFranchises.length === 0
+            ? details.rgFranchises
+            : [];
+    if (previousAssociations?.rgDevelopers !== developers ||
+        previousAssociations?.rgPublishers !== publishers ||
+        previousAssociations?.rgFranchises !== franchises) {
+        appData.associationData = { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises };
+    }
+    // Peer getters can read these observables inside Steam's DLC autorun. New
+    // equivalent arrays would invalidate that autorun and re-render this page.
+    if (details.strFullDescription !== description)
+        details.strFullDescription = description;
+    if (details.strSnippet !== description)
+        details.strSnippet = description;
+    if (!associationsMatch(details.rgDevelopers, metadata.developers))
+        details.rgDevelopers = developers;
+    if (!associationsMatch(details.rgPublishers, metadata.publishers))
+        details.rgPublishers = publishers;
+    if (!Array.isArray(details.rgFranchises) || details.rgFranchises.length !== 0)
+        details.rgFranchises = franchises;
+    // A matched shortcut can inherit Steam screenshot metadata without becoming
+    // the real Steam application. Never advertise the shortcut appid as a
+    // Community Market target; the quick-link policy independently removes any
+    // stale native descriptor that SteamUI may already have rendered.
+    if (hasMatchedSteamAppId(metadata) && details.bCommunityMarketPresence !== false) {
+        details.bCommunityMarketPresence = false;
+    }
+    if (screenshots.length) {
+        if (details.nScreenshots !== screenshots.length)
+            details.nScreenshots = screenshots.length;
+        if (!screenshotsMatch(details.vecScreenShots, screenshots))
+            details.vecScreenShots = screenshots;
+        const previousScreenshots = appData.screenshots;
+        if (!screenshotsMatch(previousScreenshots?.rgScreenshots, screenshots) ||
+            !screenshotsMatch(previousScreenshots?.screenshots, screenshots) ||
+            !screenshotsMatch(previousScreenshots?.vecScreenshots, screenshots) ||
+            !screenshotsMatch(previousScreenshots?.vecScreenShots, screenshots)) {
+            appData.screenshots = {
+                rgScreenshots: screenshots,
+                screenshots,
+                vecScreenshots: screenshots,
+                vecScreenShots: screenshots,
+            };
+        }
+    }
+    return true;
+};
+
+const steamInternals = () => globalThis;
+/** SteamClient.Apps.SetCustomArtworkForApp / ClearCustomArtworkForApp asset type IDs. */
+const STEAM_ARTWORK_ASSET_TYPE = {
+    cover: 0,
+    hero: 1,
+    logo: 2,
+    wide: 3,
+    icon: 4,
+};
+const ARTWORK_SLOT_ORDER = [
+    "cover",
+    "wide",
+    "hero",
+    "logo",
+    "icon",
+];
+const validAppId = (value) => {
+    const id = Number(value);
+    return Number.isInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+};
+/** Apply one downloaded Steam asset live via SteamClient.Apps. */
+async function applySteamArtworkSlot(appId, slot, asset) {
+    const normalizedId = validAppId(appId);
+    if (!normalizedId)
+        throw new Error("invalid_shortcut_app_id");
+    const apps = steamInternals().SteamClient?.Apps;
+    if (!apps)
+        throw new Error("artwork_api_unavailable");
+    if (slot === "icon") {
+        const isShortcut = normalizedId >= 0x80000000;
+        // shortcut: Steam Gaming Mode updates shortcut icons via SetShortcutIcon when given a local path,
+        // while native Steam games (and builds without SetShortcutIcon) use SetCustomArtworkForApp(assetType=4).
+        if (isShortcut && typeof apps.SetShortcutIcon === "function" && asset.file_path) {
+            try {
+                await apps.SetShortcutIcon.call(apps, normalizedId, asset.file_path);
+                return;
+            }
+            catch (error) {
+                warn("artwork", "SetShortcutIcon failed, trying SetCustomArtworkForApp", error);
+            }
+        }
+        if (typeof apps.SetCustomArtworkForApp === "function") {
+            try {
+                await apps.SetCustomArtworkForApp.call(apps, normalizedId, asset.base64, asset.ext, STEAM_ARTWORK_ASSET_TYPE.icon);
+                return;
+            }
+            catch (error) {
+                warn("artwork", "SetCustomArtworkForApp(icon) failed", error);
+                throw new Error("artwork_apply_failed");
+            }
+        }
+        throw new Error("artwork_api_unavailable");
+    }
+    if (typeof apps.SetCustomArtworkForApp !== "function") {
+        throw new Error("artwork_api_unavailable");
+    }
+    try {
+        await apps.SetCustomArtworkForApp.call(apps, normalizedId, asset.base64, asset.ext, STEAM_ARTWORK_ASSET_TYPE[slot]);
+    }
+    catch (error) {
+        warn("artwork", `SetCustomArtworkForApp(${slot}) failed`, error);
+        throw new Error("artwork_apply_failed");
+    }
+}
+/** Clear one artwork slot live via SteamClient.Apps. */
+async function clearSteamArtworkSlot(appId, slot) {
+    const normalizedId = validAppId(appId);
+    if (!normalizedId)
+        throw new Error("invalid_shortcut_app_id");
+    const apps = steamInternals().SteamClient?.Apps;
+    if (!apps)
+        throw new Error("artwork_api_unavailable");
+    if (slot === "icon") {
+        const isShortcut = normalizedId >= 0x80000000;
+        if (isShortcut && typeof apps.SetShortcutIcon === "function") {
+            try {
+                await apps.SetShortcutIcon.call(apps, normalizedId, "");
+                return;
+            }
+            catch (error) {
+                warn("artwork", "SetShortcutIcon clear failed", error);
+            }
+        }
+        if (typeof apps.ClearCustomArtworkForApp === "function") {
+            try {
+                await apps.ClearCustomArtworkForApp.call(apps, normalizedId, STEAM_ARTWORK_ASSET_TYPE.icon);
+                return;
+            }
+            catch (error) {
+                warn("artwork", "ClearCustomArtworkForApp(icon) failed", error);
+                throw new Error("artwork_clear_failed");
+            }
+        }
+        throw new Error("artwork_api_unavailable");
+    }
+    if (typeof apps.ClearCustomArtworkForApp !== "function") {
+        throw new Error("artwork_api_unavailable");
+    }
+    try {
+        await apps.ClearCustomArtworkForApp.call(apps, normalizedId, STEAM_ARTWORK_ASSET_TYPE[slot]);
+    }
+    catch (error) {
+        warn("artwork", `ClearCustomArtworkForApp(${slot}) failed`, error);
+        throw new Error("artwork_clear_failed");
+    }
+}
+const STEAM_LOGO_ANCHORS = [
+    "UpperLeft",
+    "BottomLeft",
+    "UpperCenter",
+    "CenterCenter",
+    "BottomCenter",
+];
+const DEFAULT_LOGO_POSITION = {
+    pinnedPosition: "BottomLeft",
+    nWidthPct: 50,
+    nHeightPct: 50,
+};
+const hasLogoPositionApi = () => typeof steamInternals().appDetailsStore?.SaveCustomLogoPosition === "function" &&
+    typeof steamInternals().appStore?.GetAppOverviewByAppID === "function";
+function getCustomLogoPosition(appId) {
+    const normalizedId = validAppId(appId);
+    if (!normalizedId)
+        return { ...DEFAULT_LOGO_POSITION };
+    try {
+        const internals = steamInternals();
+        const overview = internals.appStore?.GetAppOverviewByAppID?.(normalizedId);
+        const raw = (overview && internals.appDetailsStore?.GetCustomLogoPosition?.(overview)) ??
+            internals.appDetailsStore?.GetAppData?.(normalizedId)?.customImageInfo?.logoPosition ??
+            internals.appDetailsStore?.GetAppDetails?.(normalizedId)?.libraryAssets?.logoPosition;
+        if (!raw || typeof raw !== "object")
+            return { ...DEFAULT_LOGO_POSITION };
+        const anchor = STEAM_LOGO_ANCHORS.includes(raw.pinnedPosition)
+            ? raw.pinnedPosition
+            : DEFAULT_LOGO_POSITION.pinnedPosition;
+        const nWidthPct = typeof raw.nWidthPct === "number" && Number.isFinite(raw.nWidthPct)
+            ? Math.min(100, Math.max(10, Math.round(raw.nWidthPct)))
+            : DEFAULT_LOGO_POSITION.nWidthPct;
+        const nHeightPct = typeof raw.nHeightPct === "number" && Number.isFinite(raw.nHeightPct)
+            ? Math.min(100, Math.max(10, Math.round(raw.nHeightPct)))
+            : DEFAULT_LOGO_POSITION.nHeightPct;
+        return { pinnedPosition: anchor, nWidthPct, nHeightPct };
+    }
+    catch {
+        return { ...DEFAULT_LOGO_POSITION };
+    }
+}
+async function saveCustomLogoPosition(appId, position) {
+    const normalizedId = validAppId(appId);
+    if (!normalizedId)
+        throw new Error("invalid_shortcut_app_id");
+    const overview = steamInternals().appStore?.GetAppOverviewByAppID?.(normalizedId);
+    const save = steamInternals().appDetailsStore?.SaveCustomLogoPosition;
+    if (!overview || typeof save !== "function") {
+        throw new Error("artwork_logo_position_unavailable");
+    }
+    await save.call(steamInternals().appDetailsStore, overview, {
+        pinnedPosition: position.pinnedPosition,
+        nWidthPct: Math.min(100, Math.max(10, Math.round(position.nWidthPct))),
+        nHeightPct: Math.min(100, Math.max(10, Math.round(position.nHeightPct))),
+    });
+}
+async function clearCustomLogoPosition(appId) {
+    const normalizedId = validAppId(appId);
+    if (!normalizedId)
+        throw new Error("invalid_shortcut_app_id");
+    const overview = steamInternals().appStore?.GetAppOverviewByAppID?.(normalizedId);
+    const clear = steamInternals().appDetailsStore?.ClearCustomLogoPosition;
+    if (!overview || typeof clear !== "function") {
+        throw new Error("artwork_logo_position_unavailable");
+    }
+    await clear.call(steamInternals().appDetailsStore, overview);
+}
+
+const ARTWORK_TAB_ORDER = [
+    "cover",
+    "wide",
+    "hero",
+    "logo",
+    "icon",
+    "manage",
+];
+const SGDB_DIMENSION_OPTIONS = {
+    cover: ["600x900", "342x482", "660x930", "512x512", "1024x1024"],
+    wide: ["460x215", "920x430", "512x512", "1024x1024"],
+    hero: ["1920x620", "3840x1240", "1600x650"],
+    logo: [],
+    icon: ["16x16", "24x24", "32x32", "48x48", "64x64", "96x96", "128x128", "192x192", "256x256", "512x512", "1024x1024"],
+};
+const SGDB_STYLE_OPTIONS = {
+    cover: ["alternate", "blurred", "white_logo", "material", "no_logo"],
+    wide: ["alternate", "blurred", "white_logo", "material", "no_logo"],
+    hero: ["alternate", "blurred", "material"],
+    logo: ["official", "white", "black", "custom"],
+    icon: ["official", "custom"],
+};
+const SGDB_MIME_OPTIONS = {
+    cover: ["image/png", "image/jpeg", "image/webp"],
+    wide: ["image/png", "image/jpeg", "image/webp"],
+    hero: ["image/png", "image/jpeg", "image/webp"],
+    logo: ["image/png", "image/webp"],
+    icon: ["image/png", "image/vnd.microsoft.icon"],
+};
+const defaultSlotFilter = (slot) => ({
+    dimensions: slot === "cover"
+        ? ["600x900", "342x482", "660x930"]
+        : slot === "wide"
+            ? ["460x215", "920x430"]
+            : slot === "hero"
+                ? ["1920x620", "3840x1240", "1600x650"]
+                : [],
+    styles: [],
+    mimes: [],
+    types: ["static"],
+    nsfw: false,
+    humor: true,
+    epilepsy: false,
+});
+const defaultArtworkFilters = () => ({
+    cover: defaultSlotFilter("cover"),
+    wide: defaultSlotFilter("wide"),
+    hero: defaultSlotFilter("hero"),
+    logo: defaultSlotFilter("logo"),
+    icon: defaultSlotFilter("icon"),
+});
+const DEFAULT_ARTWORK_SETTINGS = {
+    autoApply: false,
+    preserveExisting: true,
+    showAssetAuthor: false,
+    showAssetSize: false,
+    translucentHeader: false,
+    slots: {
+        cover: true,
+        wide: true,
+        hero: true,
+        logo: true,
+        icon: true,
+    },
+    sgdbApiKey: "",
+    defaultTab: "cover",
+    tabOrder: [...ARTWORK_TAB_ORDER],
+    hiddenTabs: [],
+    filters: defaultArtworkFilters(),
+};
+function normalizeArtworkSettings(raw) {
+    const defaults = structuredClone(DEFAULT_ARTWORK_SETTINGS);
+    if (!raw || typeof raw !== "object")
+        return defaults;
+    const tabOrder = [];
+    if (Array.isArray(raw.tabOrder)) {
+        for (const tab of raw.tabOrder) {
+            if (ARTWORK_TAB_ORDER.includes(tab) && !tabOrder.includes(tab)) {
+                tabOrder.push(tab);
+            }
+        }
+    }
+    for (const tab of ARTWORK_TAB_ORDER) {
+        if (!tabOrder.includes(tab))
+            tabOrder.push(tab);
+    }
+    const hiddenTabs = Array.isArray(raw.hiddenTabs)
+        ? raw.hiddenTabs.filter((tab, idx, arr) => ARTWORK_SLOT_ORDER.includes(tab) && arr.indexOf(tab) === idx)
+        : [];
+    const filters = defaultArtworkFilters();
+    if (raw.filters && typeof raw.filters === "object") {
+        for (const slot of ARTWORK_SLOT_ORDER) {
+            const saved = raw.filters[slot];
+            if (!saved || typeof saved !== "object")
+                continue;
+            filters[slot] = {
+                dimensions: Array.isArray(saved.dimensions)
+                    ? saved.dimensions.filter((d) => SGDB_DIMENSION_OPTIONS[slot].includes(d))
+                    : filters[slot].dimensions,
+                styles: Array.isArray(saved.styles)
+                    ? saved.styles.filter((s) => SGDB_STYLE_OPTIONS[slot].includes(s))
+                    : filters[slot].styles,
+                mimes: Array.isArray(saved.mimes)
+                    ? saved.mimes.filter((m) => SGDB_MIME_OPTIONS[slot].includes(m))
+                    : filters[slot].mimes,
+                types: Array.isArray(saved.types)
+                    ? saved.types.filter((item) => item === "static" || item === "animated")
+                    : filters[slot].types,
+                nsfw: typeof saved.nsfw === "boolean" ? saved.nsfw : filters[slot].nsfw,
+                humor: typeof saved.humor === "boolean" ? saved.humor : filters[slot].humor,
+                epilepsy: typeof saved.epilepsy === "boolean" ? saved.epilepsy : filters[slot].epilepsy,
+            };
+        }
+    }
+    return {
+        autoApply: typeof raw.autoApply === "boolean" ? raw.autoApply : defaults.autoApply,
+        preserveExisting: typeof raw.preserveExisting === "boolean" ? raw.preserveExisting : defaults.preserveExisting,
+        showAssetAuthor: raw.showAssetAuthor === true,
+        showAssetSize: raw.showAssetSize === true,
+        translucentHeader: typeof raw.translucentHeader === "boolean"
+            ? raw.translucentHeader
+            : defaults.translucentHeader,
+        slots: {
+            cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
+            wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
+            hero: typeof raw.slots?.hero === "boolean" ? raw.slots.hero : defaults.slots.hero,
+            logo: typeof raw.slots?.logo === "boolean" ? raw.slots.logo : defaults.slots.logo,
+            icon: typeof raw.slots?.icon === "boolean" ? raw.slots.icon : defaults.slots.icon,
+        },
+        sgdbApiKey: typeof raw.sgdbApiKey === "string" ? raw.sgdbApiKey.trim() : "",
+        defaultTab: raw.defaultTab && ARTWORK_TAB_ORDER.includes(raw.defaultTab) ? raw.defaultTab : "cover",
+        tabOrder,
+        hiddenTabs,
+        filters,
+    };
+}
+const EMPTY_SGDB_KEY_STATUS = {
+    hasUserKey: false,
+    hasBuiltInKey: false,
+    configured: false,
+};
+const EMPTY_ARTWORK_SUMMARY = {
+    matched: 0,
+    complete: 0,
+    missing_games: 0,
+    missing_slots: 0,
+    existing_enabled_slots: 0,
+    locked_games: 0,
+};
+class ArtworkController {
+    constructor(deps) {
+        Object.defineProperty(this, "deps", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: deps
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "settingsLoadPromise", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "lastGames", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: []
+        });
+        /** Last settings the backend confirmed; a failed save shows these again. */
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        /** Latest requested settings waiting for the in-flight save, plus their callers. */
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        this.snapshot = {
+            settings: structuredClone(DEFAULT_ARTWORK_SETTINGS),
+            settingsLoaded: false,
+            settingsError: "",
+            sgdbKeyStatus: { ...EMPTY_SGDB_KEY_STATUS },
+            summary: { ...EMPTY_ARTWORK_SUMMARY },
+            summaryLoaded: false,
+            busy: false,
+            progress: null,
+            sgdbInstalled: deps.isSteamGridDbActive(),
+            revision: 0,
+        };
+    }
+    getSnapshot() {
+        return this.snapshot;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        if (!this.snapshot.settingsLoaded && !this.settingsLoadPromise) {
+            void this.ensureSettingsLoaded();
+        }
+        return () => this.listeners.delete(listener);
+    }
+    mount() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        this.unsubscribeConflicts = this.deps.subscribePluginConflicts(() => {
+            const sgdbInstalled = this.deps.isSteamGridDbActive();
+            if (sgdbInstalled !== this.snapshot.sgdbInstalled) {
+                this.publish({ sgdbInstalled });
+            }
+        });
+        this.publish({ sgdbInstalled: this.deps.isSteamGridDbActive() });
+        void this.ensureSettingsLoaded();
+    }
+    stop() {
+        this.mounted = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = null;
+    }
+    async ensureSettingsLoaded() {
+        if (this.snapshot.settingsLoaded)
+            return this.snapshot.settings;
+        if (!this.settingsLoadPromise) {
+            this.settingsLoadPromise = this.deps
+                .getArtworkSettings()
+                .then((raw) => {
+                const settings = normalizeArtworkSettings(raw);
+                this.publish({ settings, settingsLoaded: true, settingsError: "" });
+                void this.refreshKeyStatus();
+                return settings;
+            })
+                .catch((error) => {
+                warn("artwork", "artwork settings load failed", error);
+                this.publish({ settingsError: translateBackendError(error) });
+                return this.snapshot.settings;
+            })
+                .finally(() => {
+                this.settingsLoadPromise = null;
+            });
+        }
+        return this.settingsLoadPromise;
+    }
+    async refreshKeyStatus() {
+        if (!this.deps.getSgdbKeyStatus)
+            return this.snapshot.sgdbKeyStatus;
+        try {
+            const sgdbKeyStatus = await this.deps.getSgdbKeyStatus();
+            this.publish({ sgdbKeyStatus });
+            return sgdbKeyStatus;
+        }
+        catch (error) {
+            warn("artwork", "sgdb key status load failed", error);
+            return this.snapshot.sgdbKeyStatus;
+        }
+    }
+    async setSettings(next) {
+        // While idle, the snapshot is what the backend last confirmed.
+        if (!this.saving)
+            this.confirmed = this.snapshot.settings;
+        const requested = normalizeArtworkSettings(next);
+        this.publish({ settings: requested, settingsError: "" });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                // Latest wins; earlier callers settle with this newer value's save.
+                this.queued.settings = requested;
+                this.queued.settles.push(resolve);
+            }
+            else {
+                this.queued = { settings: requested, settles: [resolve] };
+            }
+            if (this.saving)
+                return;
+            this.saving = true;
+            void this.drainSaves();
+        });
+    }
+    /** Saves one request at a time, so an older response can never overwrite a newer change. */
+    async drainSaves() {
+        while (this.queued) {
+            const { settings, settles } = this.queued;
+            this.queued = undefined;
+            const previousKey = this.confirmed?.sgdbApiKey;
+            let saved = false;
+            try {
+                const confirmed = normalizeArtworkSettings(await this.deps.setArtworkSettings(settings));
+                this.confirmed = confirmed;
+                saved = true;
+                if (confirmed.sgdbApiKey !== previousKey)
+                    void this.refreshKeyStatus();
+                // A newer request is queued; showing this value first would flash it.
+                if (!this.queued) {
+                    this.publish({ settings: confirmed, settingsLoaded: true, settingsError: "" });
+                    if (this.lastGames.length > 0)
+                        void this.refreshSummary(this.lastGames);
+                }
+            }
+            catch (error) {
+                warn("artwork", "artwork settings save failed", error);
+                // A newer queued change carries the full settings and supersedes this one; save it instead of rolling back.
+                if (!this.queued) {
+                    this.publish({ settings: this.confirmed ?? this.snapshot.settings, settingsError: translateBackendError(error) });
+                }
+            }
+            for (const settle of settles)
+                settle(saved);
+        }
+        this.saving = false;
+    }
+    async updateSlotFilter(slot, filter) {
+        const current = await this.ensureSettingsLoaded();
+        return this.setSettings({
+            ...current,
+            filters: {
+                ...current.filters,
+                [slot]: filter,
+            },
+        });
+    }
+    async refreshSummary(games) {
+        this.lastGames = games;
+        try {
+            const summary = await this.deps.getArtworkSummary(games);
+            this.publish({ summary, summaryLoaded: true });
+            return summary;
+        }
+        catch (error) {
+            warn("artwork", "artwork summary load failed", error);
+            return this.snapshot.summary;
+        }
+    }
+    async setGameLocked(appId, locked) {
+        const saved = await this.deps.setArtworkLocked(appId, locked);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+        return saved;
+    }
+    async applySingleSlot(appId, steamAppId, slot) {
+        const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
+        await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+    }
+    async applySgdbAsset(appId, slot, id, url) {
+        if (!this.deps.sgdbFetchAsset)
+            throw new Error("artwork_download_failed");
+        const asset = await this.deps.sgdbFetchAsset(appId, slot, url);
+        await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.recordApplied(appId, slot, "sgdb", id, null, asset.sha256);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+    }
+    async applyLocalFile(appId, slot, filePath) {
+        if (!this.deps.readLocalArtworkFile)
+            throw new Error("artwork_file_unreadable");
+        const asset = await this.deps.readLocalArtworkFile(appId, slot, filePath);
+        await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.forgetApplied(appId, slot);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+    }
+    async applyTransparentSlot(appId, slot) {
+        if (!this.deps.getTransparentArtworkAsset)
+            throw new Error("artwork_apply_failed");
+        const asset = await this.deps.getTransparentArtworkAsset(appId, slot);
+        await this.deps.applySteamArtworkSlot(appId, slot, asset);
+        await this.forgetApplied(appId, slot);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+    }
+    async clearSingleSlot(appId, slot) {
+        await this.deps.clearSteamArtworkSlot(appId, slot);
+        await this.deps.clearLocalArtworkFile(appId, slot).catch(() => undefined);
+        this.bumpRevision();
+        if (this.lastGames.length > 0)
+            void this.refreshSummary(this.lastGames);
+    }
+    /**
+     * Apply enabled Steam artwork slots for one matched game.
+     * `mode = "policy"` uses `settings.preserveExisting`; `"fill-missing"` and `"replace-all"` override it.
+     */
+    async applyForGame(appId, steamAppId, mode, options) {
+        const settings = await this.ensureSettingsLoaded();
+        const state = await this.deps.getGameArtworkState(appId, steamAppId);
+        if (!options?.ignoreLock && state.locked) {
+            return { applied: 0, failed: 0, skippedLocked: true };
+        }
+        const preserveExisting = mode === "fill-missing" || (mode === "policy" && settings.preserveExisting);
+        let applied = 0;
+        let failed = 0;
+        for (const slot of ARTWORK_SLOT_ORDER) {
+            if (!settings.slots[slot])
+                continue;
+            const slotState = state.slots[slot];
+            if (!slotState?.available)
+                continue;
+            if (preserveExisting && slotState.present)
+                continue;
+            try {
+                const asset = await this.deps.fetchSteamArtworkAsset(appId, steamAppId, slot);
+                await this.deps.applySteamArtworkSlot(appId, slot, asset);
+                await this.recordApplied(appId, slot, "official", null, steamAppId, asset.sha256);
+                applied += 1;
+            }
+            catch (error) {
+                failed += 1;
+                warn("artwork", `failed applying ${slot} for ${appId}`, error);
+            }
+        }
+        if (applied > 0) {
+            this.bumpRevision();
+            if (this.lastGames.length > 0)
+                void this.refreshSummary(this.lastGames);
+        }
+        return { applied, failed, skippedLocked: false };
+    }
+    async autoApplyForMatchedGame(appId, steamAppId, gameName) {
+        const settings = await this.ensureSettingsLoaded();
+        if (!settings.autoApply)
+            return;
+        if (this.snapshot.busy)
+            return;
+        try {
+            const result = await this.applyForGame(appId, steamAppId, "policy");
+            if (result.applied > 0) {
+                this.deps.toastSuccess(t("artwork.toast.appliedTitle"), t("artwork.toast.appliedGameBody", { count: result.applied, game: gameName }));
+            }
+        }
+        catch (error) {
+            warn("artwork", "auto-apply after steam match failed", error);
+        }
+    }
+    async runBulk(games, mode) {
+        if (this.snapshot.busy)
+            return;
+        // Claim the run before the first await so overlapping calls cannot both start.
+        this.publish({ busy: true });
+        try {
+            const settings = await this.ensureSettingsLoaded();
+            if (mode === "auto" && !settings.autoApply)
+                return;
+            const anySlotEnabled = ARTWORK_SLOT_ORDER.some((slot) => settings.slots[slot]);
+            if (!anySlotEnabled)
+                return;
+            const cache = this.deps.getMetadataCache();
+            let locks = {};
+            try {
+                locks = await this.deps.getAllArtworkLocks();
+            }
+            catch (error) {
+                warn("artwork", "artwork locks load failed", error);
+            }
+            const targets = games
+                .map((game) => ({ game, steamAppId: matchedSteamAppId(cache[String(game.appid)]) }))
+                .filter((entry) => entry.steamAppId !== null && locks[String(entry.game.appid)] !== true);
+            if (targets.length === 0) {
+                if (mode !== "auto") {
+                    this.deps.toastSuccess(t("artwork.toast.upToDateTitle"), t("artwork.toast.upToDateBody"));
+                }
+                return;
+            }
+            let totalApplied = 0;
+            let totalFailed = 0;
+            let gamesUpdated = 0;
+            const gameMode = mode === "auto" ? "policy" : mode;
+            for (let index = 0; index < targets.length; index += 1) {
+                const { game, steamAppId } = targets[index];
+                this.publish({
+                    progress: {
+                        running: true,
+                        mode,
+                        completed: index,
+                        total: targets.length,
+                        current: game.name,
+                    },
+                });
+                // applyForGame re-checks the per-game lock, which also covers a failed lock-list load.
+                const result = await this.applyForGame(game.appid, steamAppId, gameMode);
+                totalApplied += result.applied;
+                totalFailed += result.failed;
+                if (result.applied > 0)
+                    gamesUpdated += 1;
+            }
+            await this.refreshSummary(games);
+            if (totalApplied > 0) {
+                this.deps.toastSuccess(t("artwork.toast.appliedTitle"), totalFailed > 0
+                    ? t("artwork.toast.bulkPartialBody", {
+                        slots: totalApplied,
+                        games: gamesUpdated,
+                        failed: totalFailed,
+                    })
+                    : t("artwork.toast.bulkCompleteBody", {
+                        slots: totalApplied,
+                        games: gamesUpdated,
+                    }));
+            }
+            else if (totalFailed > 0 && mode !== "auto") {
+                this.deps.toastError(t("artwork.toast.failedTitle"), t("artwork.toast.bulkFailedBody", { failed: totalFailed }));
+            }
+            else if (mode !== "auto") {
+                this.deps.toastSuccess(t("artwork.toast.upToDateTitle"), t("artwork.toast.upToDateBody"));
+            }
+        }
+        catch (error) {
+            if (mode !== "auto") {
+                this.deps.toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+            }
+            else {
+                warn("artwork", "auto bulk artwork failed", error);
+            }
+        }
+        finally {
+            this.publish({ busy: false, progress: null });
+        }
+    }
+    bumpRevision() {
+        this.publish({ revision: this.snapshot.revision + 1 });
+    }
+    publish(update) {
+        this.snapshot = { ...this.snapshot, ...update };
+        for (const listener of this.listeners)
+            listener();
+    }
+    async recordApplied(appId, slot, source, sgdbId, steamAppId, sha256) {
+        try {
+            const saved = await this.deps.recordAppliedArtwork(appId, slot, source, sgdbId, steamAppId, sha256);
+            if (!saved)
+                warn("artwork", `failed recording applied ${slot} for ${appId}`);
+        }
+        catch (error) {
+            warn("artwork", `failed recording applied ${slot} for ${appId}`, error);
+        }
+    }
+    async forgetApplied(appId, slot) {
+        try {
+            const forgotten = await this.deps.forgetAppliedArtwork(appId, slot);
+            if (!forgotten)
+                warn("artwork", `failed forgetting applied ${slot} for ${appId}`);
+        }
+        catch (error) {
+            warn("artwork", `failed forgetting applied ${slot} for ${appId}`, error);
+        }
+    }
+}
+const artworkController = new ArtworkController({
+    getArtworkSettings,
+    setArtworkSettings,
+    getSgdbKeyStatus,
+    getArtworkSummary,
+    getAllArtworkLocks,
+    setArtworkLocked,
+    getGameArtworkState,
+    fetchSteamArtworkAsset,
+    sgdbFetchAsset,
+    recordAppliedArtwork,
+    forgetAppliedArtwork,
+    readLocalArtworkFile,
+    getTransparentArtworkAsset,
+    clearLocalArtworkFile,
+    applySteamArtworkSlot,
+    clearSteamArtworkSlot,
+    getMetadataCache: () => metadataCache,
+    isSteamGridDbActive: () => pluginConflicts.isPluginActive("SteamGridDB"),
+    subscribePluginConflicts: (listener) => pluginConflicts.subscribe(listener),
+    toastSuccess,
+    toastError,
+});
+
 const steamUiWindow = () => {
     const candidates = [globalThis];
     try {
@@ -22595,860 +31139,6 @@ const createActivityRefreshGate = (intervalMs = ACTIVITY_REFRESH_INTERVAL_MS) =>
     };
 };
 
-const patchInstallStatus = {
-    activity: "pending",
-    partnerEvents: "pending",
-    contextMenu: "pending"};
-/** Typed accessor for the Steam internals exposed on `globalThis`. */
-const steamInternals = () => globalThis;
-const hasSteamInternals = () => !!steamInternals().SteamClient && typeof appStore !== "undefined" && !!appStore && typeof appDetailsStore !== "undefined" && !!appDetailsStore;
-const steamPatchTargetsReady = () => {
-    try {
-        return hasSteamInternals() && !!appStore?.allApps?.[0]?.__proto__ && !!appDetailsStore?.__proto__;
-    }
-    catch (_error) {
-        return false;
-    }
-};
-const hasActivityStore = () => !!steamInternals().appActivityStore;
-const NON_STEAM_APP_TYPE = 1073741824;
-/** EAppType bitmask for playable Steam titles (Game, Demo, Beta); excludes Tools/Proton, Videos, Music, Apps. */
-const NATIVE_STEAM_GAME_APP_TYPE_MASK = 1 | 8 | 65536;
-const GAME_DETAIL_ROUTES = [
-    "/library/app/:appid",
-    "/library/details/:appid",
-    "/library/:collection/app/:appid",
-];
-const GAME_ACTIVITY_ROUTES = [
-    "/library/app/:appid/activity",
-    "/library/app/:appid/activity/:rest",
-    "/library/details/:appid/activity",
-    "/library/details/:appid/activity/:rest",
-    "/library/:collection/app/:appid/activity",
-    "/library/:collection/app/:appid/activity/:rest",
-];
-const COMPATIBILITY_RUNTIME_KEY = "__deckyMetadataCompatibilityRuntime";
-const newCompatibilityMetadataState = () => ({
-    bypassCounter: 0,
-    metadataLoaded: false,
-    metadataLoadPromise: null,
-    metadataRequestOwners: new Map(),
-    screenshotRequestOwners: new Map(),
-    loadingMetadata: new Set(),
-    loadingScreenshots: new Set(),
-    appliedMetadataRef: {},
-    compatibilityBaselines: {},
-    compatibilityBaselineBits: 10,
-    compatibilityPendingLegacyBits: new Set(),
-    deferredCompatibilityUpdates: new Map(),
-    deferredEditorCompatibilityPublications: new Set(),
-    compatibilityDefault: null,
-    compatibilityDefaultLoaded: false,
-    compatibilityDefaultScope: "all",
-    compatibilityDefaultGeneration: 0,
-    compatibilityLifecycleGeneration: 0,
-    compatibilityDefaultLoadPromise: null,
-    compatibilityRevision: 0,
-    metadataMatchRevision: 0,
-    lastObservedGameDetailAppId: 0,
-    routeShield: null,
-});
-/**
- * Decky loads a new module bundle during an in-place plugin import, while a
- * mounted route can still hold callbacks from the retiring bundle. Keep the
- * mutable compatibility runtime on SteamUI's global host for that handoff.
- * A lifecycle change makes old asynchronous work inert; the shared object
- * ensures a surviving editor observes the current cache, policy, and revision.
- */
-const compatibilityRuntime = () => {
-    const host = globalThis;
-    const existing = host[COMPATIBILITY_RUNTIME_KEY];
-    if (existing &&
-        typeof existing === "object" &&
-        existing.metadataCache &&
-        existing.metadataState &&
-        existing.revisionListeners instanceof Set) {
-        const state = existing.metadataState;
-        // Older bundles do not have the reload-owned maps. Keep their public Set
-        // fields for callbacks that still hold the retiring import, but make this
-        // import's authoritative guards and compatibility queues shared.
-        if (!(state.metadataRequestOwners instanceof Map)) {
-            state.metadataRequestOwners = new Map();
-        }
-        if (!(state.screenshotRequestOwners instanceof Map)) {
-            state.screenshotRequestOwners = new Map();
-        }
-        if (!(state.deferredCompatibilityUpdates instanceof Map)) {
-            state.deferredCompatibilityUpdates = new Map();
-        }
-        if (!(state.deferredEditorCompatibilityPublications instanceof Set)) {
-            state.deferredEditorCompatibilityPublications = new Set();
-        }
-        if (!(state.compatibilityPendingLegacyBits instanceof Set)) {
-            state.compatibilityPendingLegacyBits = new Set();
-        }
-        if (typeof state.metadataMatchRevision !== "number")
-            state.metadataMatchRevision = 0;
-        if (!(existing.matchRevisionListeners instanceof Set)) {
-            existing.matchRevisionListeners = new Set();
-        }
-        return existing;
-    }
-    const runtime = {
-        metadataCache: {},
-        metadataState: newCompatibilityMetadataState(),
-        revisionListeners: new Set(),
-        matchRevisionListeners: new Set(),
-    };
-    host[COMPATIBILITY_RUNTIME_KEY] = runtime;
-    return runtime;
-};
-const runtime$1 = compatibilityRuntime();
-const metadataCache = runtime$1.metadataCache;
-const metadataState = runtime$1.metadataState;
-const metadataMatchRevisionSnapshot = () => metadataState.metadataMatchRevision;
-const subscribeMetadataMatchChanges = (listener) => {
-    metadataMatchRevisionListeners.add(listener);
-    return () => metadataMatchRevisionListeners.delete(listener);
-};
-const normalizedSavedSteamAppId = (value) => {
-    if (typeof value !== "number" && !(typeof value === "string" && /^\d{1,10}$/.test(value)))
-        return null;
-    const appId = Number(value);
-    return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
-};
-const notifyMetadataMatchChanged = (appId) => {
-    const revision = ++metadataState.metadataMatchRevision;
-    metadataMatchRevisionListeners.forEach((listener) => {
-        try {
-            listener(appId, revision);
-        }
-        catch { /* A trailer update cannot block metadata. */ }
-    });
-    return revision;
-};
-const setMetadataCacheEntry = (appId, value) => {
-    const key = String(appId);
-    const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-    metadataCache[key] = value;
-    const nextMatch = normalizedSavedSteamAppId(value?.steam_appid);
-    if (previousMatch !== nextMatch)
-        notifyMetadataMatchChanged(appId);
-};
-// Plugin replies can arrive out of commit order, so a background result taken before a removal
-// checks this per-app count before it writes the cache.
-const metadataRemovals = new Map();
-const metadataRemovalSnapshot = (appId) => metadataRemovals.get(String(appId)) ?? 0;
-const countRemoval = (key) => metadataRemovals.set(key, (metadataRemovals.get(key) ?? 0) + 1);
-const removeMetadataCacheEntry = (appId) => {
-    const key = String(appId);
-    const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-    delete metadataCache[key];
-    countRemoval(key);
-    if (previousMatch !== null)
-        notifyMetadataMatchChanged(appId);
-};
-const replaceMetadataCacheEntries = (records) => {
-    const previous = new Map(Object.entries(metadataCache).map(([key, value]) => [key, normalizedSavedSteamAppId(value?.steam_appid)]));
-    Object.keys(metadataCache).forEach((key) => {
-        if (!(key in (records || {})))
-            countRemoval(key);
-        delete metadataCache[key];
-    });
-    Object.assign(metadataCache, records || {});
-    const appIds = new Set([...previous.keys(), ...Object.keys(records || {})]);
-    for (const key of appIds) {
-        const previousMatch = previous.get(key) ?? null;
-        const nextMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-        if (previousMatch !== nextMatch) {
-            const appId = Number(key);
-            if (Number.isInteger(appId) && appId > 0)
-                notifyMetadataMatchChanged(appId);
-        }
-    }
-};
-const compatibilityRevisionListeners = runtime$1.revisionListeners;
-const metadataMatchRevisionListeners = runtime$1.matchRevisionListeners;
-const compatibilityRevisionSnapshot = () => metadataState.compatibilityRevision;
-const compatibilityDefaultSnapshot = () => metadataState.compatibilityDefault;
-const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
-const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
-const compatibilityLifecycleSnapshot = () => metadataState.compatibilityLifecycleGeneration;
-const isCompatibilityLifecycleCurrent = (generation) => generation === metadataState.compatibilityLifecycleGeneration;
-const subscribeCompatibilityRevision = (listener) => {
-    compatibilityRevisionListeners.add(listener);
-    return () => {
-        compatibilityRevisionListeners.delete(listener);
-    };
-};
-const notifyCompatibilityRevision = () => {
-    const revision = ++metadataState.compatibilityRevision;
-    compatibilityRevisionListeners.forEach((listener) => {
-        try {
-            listener();
-        }
-        catch {
-            // One failed card update must not block other compatibility indicators.
-        }
-    });
-    return revision;
-};
-/**
- * Trademark, registered, and copyright marks appear in official Steam store
- * names but not in persisted metadata titles, which are already stripped.
- * Every title comparison must erase them, so `cleanTitle` and
- * `normalizedTabText` share this one definition instead of drifting apart.
- */
-const TRADEMARK_MARKS = /[\u2122\u00ae\u00a9]/g;
-const cleanTitle = (value) => String(value || "")
-    .replace(TRADEMARK_MARKS, "")
-    .replace(/\s+/g, " ")
-    .trim();
-const isNonSteamAppWithoutPatchedMethod = (overview) => {
-    if (!overview)
-        return false;
-    if (Number(overview?.app_type) === NON_STEAM_APP_TYPE)
-        return true;
-    try {
-        if (overview?.BIsShortcut?.())
-            return true;
-    }
-    catch (_error) {
-        return false;
-    }
-    const appId = Number(overview?.appid);
-    return Number.isFinite(appId) && !!metadataCache[String(appId)];
-};
-const currentRoutePath = () => {
-    const steamRouter = steamInternals().Router;
-    const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
-    const windowLocation = steamInternals().window;
-    const browserLocation = windowLocation?.location;
-    return [
-        location?.pathname,
-        location?.search,
-        location?.hash,
-        windowLocation?.pathname,
-        windowLocation?.search,
-        windowLocation?.hash,
-        windowLocation?.href,
-        browserLocation?.pathname,
-        browserLocation?.search,
-        browserLocation?.hash,
-        browserLocation?.href,
-    ]
-        .filter(Boolean)
-        .join(" ");
-};
-const isNonSteamApp = (overview) => {
-    if (isNonSteamAppWithoutPatchedMethod(overview))
-        return true;
-    try {
-        if (overview?.BIsModOrShortcut?.())
-            return true;
-    }
-    catch (_error) {
-        return false;
-    }
-    return false;
-};
-/**
- * Require Steam's native shortcut identity for operations that write back to
- * an overview. Cached metadata alone must never make an official app eligible.
- */
-const isNativeNonSteamShortcut = (overview) => {
-    if (!isNonSteamApp(overview))
-        return false;
-    if (Number(overview?.app_type) === NON_STEAM_APP_TYPE)
-        return true;
-    try {
-        return overview?.BIsShortcut?.() === true;
-    }
-    catch (_error) {
-        return false;
-    }
-};
-/**
- * True for native Steam games (Game, Demo, Beta) — never shortcuts, Tools/Proton,
- * Soundtracks, Videos, or Applications.
- */
-const isNativeSteamGame = (overview) => {
-    if (!overview || isNativeNonSteamShortcut(overview))
-        return false;
-    const appId = Number(overview?.appid);
-    if (!Number.isSafeInteger(appId) || appId <= 0 || appId >= 0x80000000)
-        return false;
-    const appType = Number(overview?.app_type);
-    return Number.isInteger(appType) && (appType & NATIVE_STEAM_GAME_APP_TYPE_MASK) !== 0;
-};
-const getOverview = (appId) => {
-    try {
-        return appStore?.GetAppOverviewByAppID?.(appId) ?? null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-/** Steam's own icon URL for an app; null until a shortcut's icon data has loaded. */
-const getAppIconUrl = (appId) => {
-    try {
-        const overview = getOverview(appId);
-        return (overview && appStore?.GetIconURLForApp?.(overview)) || null;
-    }
-    catch {
-        return null;
-    }
-};
-/**
- * Resolve an overview by its own AppID without passing through plugin patches.
- * This is required for writes: GetAppOverviewByAppID intentionally aliases a
- * matched Steam AppID to its shortcut on the rich-details path.
- */
-const getNativeOverview = (appId) => {
-    const nativeAppId = Number(appId);
-    if (!Number.isFinite(nativeAppId) || nativeAppId <= 0)
-        return null;
-    try {
-        const allApps = appStore?.allApps;
-        const entries = Array.isArray(allApps)
-            ? allApps
-            : allApps && typeof allApps === "object"
-                ? Object.values(allApps)
-                : [];
-        return entries.find((overview) => Number(overview?.appid) === nativeAppId) ?? null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const steamAppIdForApp = (appId) => Number(metadataCache[String(appId)]?.steam_appid) || 0;
-const safeDecodeURIComponent = (value) => {
-    try {
-        return decodeURIComponent(value);
-    }
-    catch (_error) {
-        return value;
-    }
-};
-const steamWebLinkTarget = (url) => {
-    const match = url.match(/(?:https?:\/\/)?store\.steampowered\.com\/app\/(\d+)/i) ||
-        url.match(/(?:https?:\/\/)?steamcommunity\.com\/app\/(\d+)/i);
-    const queryMatch = match ||
-        url.match(/(?:https?:\/\/)?(?:store\.steampowered\.com|steamcommunity\.com)\/[^?#]*\?(?:[^#&]*&)*appid=(\d+)/i);
-    if (!queryMatch?.[1])
-        return null;
-    const appId = Number(queryMatch[1]);
-    if (!Number.isFinite(appId) || appId <= 0)
-        return null;
-    const kind = /steamcommunity\.com/i.test(queryMatch[0]) ? "community" : "store";
-    const idIndex = queryMatch.index === undefined ? -1 : queryMatch.index + queryMatch[0].lastIndexOf(queryMatch[1]);
-    if (idIndex < 0)
-        return null;
-    return {
-        kind,
-        appId,
-        replace: (mappedAppId) => `${url.slice(0, idIndex)}${mappedAppId}${url.slice(idIndex + queryMatch[1].length)}`,
-    };
-};
-const steamProtocolLinkTarget = (url) => {
-    const storeMatch = url.match(/^steam:\/\/store\/(\d+)/i) ||
-        url.match(/^steam:\/\/url\/StoreAppPage\/(\d+)/i);
-    if (storeMatch?.[1]) {
-        const appId = Number(storeMatch[1]);
-        const idIndex = storeMatch.index === undefined ? -1 : storeMatch.index + storeMatch[0].lastIndexOf(storeMatch[1]);
-        if (Number.isFinite(appId) && appId > 0 && idIndex >= 0) {
-            return {
-                kind: "store",
-                appId,
-                replace: (mappedAppId) => `${url.slice(0, idIndex)}${mappedAppId}${url.slice(idIndex + storeMatch[1].length)}`,
-            };
-        }
-    }
-    const openUrlMatch = url.match(/^steam:\/\/openurl\/(.+)$/i);
-    if (!openUrlMatch?.[1])
-        return null;
-    const rawTarget = openUrlMatch[1];
-    const decodedTarget = safeDecodeURIComponent(rawTarget);
-    const nested = steamWebLinkTarget(decodedTarget) || steamWebLinkTarget(rawTarget);
-    if (!nested)
-        return null;
-    return {
-        kind: nested.kind,
-        appId: nested.appId,
-        replace: (mappedAppId) => `steam://openurl/${nested.replace(mappedAppId)}`,
-    };
-};
-const steamLinkTarget = (url) => {
-    try {
-        const rawUrl = String(url || "");
-        return steamProtocolLinkTarget(rawUrl) || steamWebLinkTarget(rawUrl);
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const rewriteSteamLinkToMatchedApp = (url) => {
-    try {
-        const rawUrl = String(url || "");
-        const target = steamLinkTarget(rawUrl);
-        if (!target)
-            return { url: rawUrl, rewrote: false };
-        const mapped = steamAppIdForApp(target.appId);
-        if (mapped > 0 && mapped !== target.appId) {
-            return {
-                url: target.replace(mapped),
-                rewrote: true,
-                fromAppId: target.appId,
-                toAppId: mapped,
-            };
-        }
-        return { url: rawUrl, rewrote: false };
-    }
-    catch (_error) {
-        return { url: String(url || ""), rewrote: false };
-    }
-};
-const rewriteSteamwebNavState = (state) => {
-    try {
-        if (!state || typeof state !== "object")
-            return { state, rewrote: false };
-        let clone;
-        try {
-            clone = structuredClone(state);
-        }
-        catch (_error) {
-            return { state, rewrote: false };
-        }
-        let rewrote = false;
-        const seen = new WeakSet();
-        const walk = (value, depth) => {
-            if (!value || typeof value !== "object" || depth < 0)
-                return;
-            if (seen.has(value))
-                return;
-            seen.add(value);
-            const keys = Array.isArray(value) ? value.keys() : Object.keys(value);
-            for (const key of keys) {
-                const item = value[key];
-                if (typeof item === "string") {
-                    const rewritten = rewriteSteamLinkToMatchedApp(item);
-                    if (rewritten.rewrote) {
-                        value[key] = rewritten.url;
-                        rewrote = true;
-                    }
-                    continue;
-                }
-                if (item && typeof item === "object") {
-                    walk(item, depth - 1);
-                }
-            }
-        };
-        walk(clone, 6);
-        return { state: clone, rewrote };
-    }
-    catch (_error) {
-        return { state, rewrote: false };
-    }
-};
-const appName = (appId) => {
-    const overview = getOverview(appId);
-    return cleanTitle(overview?.display_name ||
-        overview?.localized_name ||
-        overview?.name ||
-        `App ${appId}`);
-};
-const DECKY_NATIVE_ACTIVITY_WINDOW_KEY = "__deckyNativeActivityCache";
-const DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY = "__deckyNativePartnerEvents";
-const DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY = "__deckyNativePartnerEventStore";
-const deckyNativeActivityCache = () => {
-    const host = steamInternals();
-    if (!host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY])
-        host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY] = new Map();
-    return host[DECKY_NATIVE_ACTIVITY_WINDOW_KEY];
-};
-const deckyNativePartnerEventCache = () => {
-    const host = steamInternals();
-    if (!host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY])
-        host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY] = new Map();
-    return host[DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY];
-};
-const deckyNativePartnerEventStore = () => steamInternals()[DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY] || null;
-const activityAppIdFromUrl = (url) => {
-    const decoded = decodeURIComponent(String(url || ""));
-    const patterns = [
-        /library\/(?:appactivityfeed|appactivity|activityfeed|activity|appnews|appupdates)\/(\d+)/i,
-        /(?:appactivityfeed|appactivity|activityfeed|activity|appnews|appupdates)[^?]*[?&](?:appid|app_id|appId)=(\d+)/i,
-        /(?:appid|app_id|appId)=(\d+).*?(?:appactivity|activity|appnews|appupdates)/i,
-    ];
-    for (const pattern of patterns) {
-        const match = decoded.match(pattern);
-        if (match)
-            return Number(match[1]);
-    }
-    return 0;
-};
-const gameDetailAppIdFromPath = (path) => {
-    const decoded = decodeURIComponent(String(path || ""));
-    const patterns = [
-        /\/library\/(?:app|details|[^/]+\/app)\/(\d+)(?:[/?#\s].*)?/i,
-        /(?:^|[?#&\s])appid=(\d+)/i,
-        /(?:^|[?#&\s])app_id=(\d+)/i,
-        /\bapp\/(\d+)\b/i,
-    ];
-    for (const pattern of patterns) {
-        const match = decoded.match(pattern);
-        if (match)
-            return Number(match[1] || 0);
-    }
-    return 0;
-};
-/**
- * True only when a joined Steam route context identifies this exact app's
- * Library detail page.  `currentRoutePath` joins pathname, search, hash, and
- * href tokens, while `gameDetailAppIdFromPath` deliberately accepts broader
- * discovery hints.  Identity spoofing needs this stricter boundary: a query,
- * a sidebar item, or a different app must not turn a shortcut into a native
- * app for unrelated Steam consumers.
- */
-const isCurrentGameDetailRoute = (routeContext, appId) => {
-    if (!Number.isSafeInteger(appId) || appId <= 0)
-        return false;
-    const tokens = String(routeContext || "").trim().split(/\s+/);
-    // `currentRoutePath` currently contributes at most eleven values. Keep this
-    // hot-path parser bounded even if a malformed host object appends noise.
-    // Every authoritative route token must agree. A stale detail path must not
-    // override a current Home, controller, or other-app path during navigation.
-    let foundCurrentDetail = false;
-    for (let index = 0; index < Math.min(tokens.length, 12); index += 1) {
-        const token = tokens[index];
-        if (!token)
-            continue;
-        let pathname = token;
-        try {
-            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
-                pathname = new URL(token).pathname;
-            else if (!token.startsWith("/"))
-                continue;
-            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
-        }
-        catch (_error) {
-            continue;
-        }
-        if (/^\/(?:routes\/)?(?:library\/home|controllerconfig)(?:\/|$)/i.test(pathname) ||
-            /^\/(?:routes\/)?library\/collections(?:\/|$)/i.test(pathname) ||
-            /^\/(?:routes\/)?app\/\d+\/controllerconfigurator(?:\/|$)/i.test(pathname)) {
-            return false;
-        }
-        const match = pathname.match(/^\/(?:routes\/)?library\/(?:(?:app|details)\/(\d+)|[^/?#\s]+\/app\/(\d+))(?:\/[^?#\s]*)?$/i);
-        if (!match)
-            return false;
-        const routeAppId = Number(match[1] || match[2]);
-        if (!Number.isSafeInteger(routeAppId) || routeAppId !== appId)
-            return false;
-        foundCurrentDetail = true;
-    }
-    return foundCurrentDetail;
-};
-/**
- * The metadata editor is a separate route, but Steam keeps the selected
- * game's Game Info tree mounted beneath it. For that exact app only, render
- * identity must stay matched while the editor saves a changed packed value.
- * This is intentionally separate from Game Info deferral: entering the editor
- * still releases any held compatibility update.
- */
-const isCurrentMetadataEditorRoute = (routeContext, appId) => {
-    if (!Number.isSafeInteger(appId) || appId <= 0)
-        return false;
-    const tokens = String(routeContext || "").trim().split(/\s+/);
-    let foundCurrentEditor = false;
-    for (let index = 0; index < Math.min(tokens.length, 12); index += 1) {
-        const token = tokens[index];
-        if (!token)
-            continue;
-        let pathname = token;
-        try {
-            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
-                pathname = new URL(token).pathname;
-            else if (!token.startsWith("/"))
-                continue;
-            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
-        }
-        catch (_error) {
-            continue;
-        }
-        const match = pathname.match(/^\/(?:routes\/)?decky-metadata\/(\d+)\/?$/i);
-        if (!match)
-            return false;
-        const routeAppId = Number(match[1]);
-        if (!Number.isSafeInteger(routeAppId) || routeAppId !== appId)
-            return false;
-        foundCurrentEditor = true;
-    }
-    return foundCurrentEditor;
-};
-/**
- * Render identity has one more valid route than compatibility deferral. The
- * exact plugin editor is part of its selected app's still-mounted detail tree;
- * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
- */
-const isCurrentMatchedRenderRoute = (routeContext, appId) => isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
-/**
- * True only for the exact Game Info tab of this app. Other detail tabs share
- * the app route, but leaving Game Info must release a held compatibility
- * update instead of treating the whole app page as protected.
- */
-const isCurrentGameInfoRoute = (routeContext, appId) => {
-    if (!isCurrentGameDetailRoute(routeContext, appId))
-        return false;
-    return String(routeContext || "").split(/\s+/).some((token) => /(?:\/tab\/|[?&#](?:tab|section)=)gameinfo(?:[/?#&\s]|$)/i.test(token));
-};
-/**
- * A history listener can confirm an exact Game Info return before Steam's
- * window and browser route tokens leave the metadata editor.  Let that short
- * re-entry shield cover only this app and only when the current tokens contain
- * no explicit destination that conflicts with it.  Generic route templates
- * and a shield for another app cannot recover a stale route.
- */
-const canRecoverStaleGameDetailRoute = (routeContext, appId) => {
-    const shield = metadataState.routeShield;
-    if (!shield || shield.appId !== appId)
-        return false;
-    if (!isCurrentGameDetailRoute(shield.path, appId))
-        return false;
-    for (const token of String(routeContext || "").trim().split(/\s+/)) {
-        if (!token)
-            continue;
-        let pathname = token;
-        try {
-            if (/^[a-z][a-z0-9+.-]*:\/\//i.test(token))
-                pathname = new URL(token).pathname;
-            else if (!token.startsWith("/"))
-                continue;
-            pathname = decodeURIComponent(pathname).split(/[?#]/, 1)[0];
-        }
-        catch (_error) {
-            continue;
-        }
-        if (/^\/(?:routes\/)?(?:library\/home|controllerconfig)(?:\/|$)/i.test(pathname) ||
-            /^\/(?:routes\/)?library\/collections(?:\/|$)/i.test(pathname) ||
-            /^\/(?:routes\/)?app\/\d+\/controllerconfigurator(?:\/|$)/i.test(pathname)) {
-            return false;
-        }
-        const routeAppId = gameDetailAppIdFromPath(pathname);
-        if (routeAppId && routeAppId !== appId)
-            return false;
-    }
-    return true;
-};
-const appIdFromDom = () => {
-    const attributes = ["href", "data-appid", "data-app-id", "data-appid64", "data-ds-appid", "aria-label", "title"];
-    const candidates = deepQuerySelectorAll("a, button, [role='button'], [role='tab'], [data-appid], [data-app-id], [data-ds-appid]");
-    for (const element of candidates) {
-        if (!visibleElement(element))
-            continue;
-        for (const attribute of attributes) {
-            const value = element.getAttribute(attribute) || "";
-            const appId = gameDetailAppIdFromPath(value);
-            if (appId)
-                return appId;
-        }
-    }
-    return 0;
-};
-const appIdFromVisibleMetadataTitle = () => {
-    try {
-        const pageText = normalizedTabText(document.body?.textContent || "");
-        if (!pageText || !metadataCache)
-            return 0;
-        const candidates = Object.entries(metadataCache)
-            .map(([key, metadata]) => {
-            const appId = Number(key);
-            const title = normalizedTabText(metadata?.title || appName(appId));
-            return { appId, title };
-        })
-            .filter((candidate) => candidate.appId && candidate.title && candidate.title.length >= 3)
-            .sort((a, b) => b.title.length - a.title.length);
-        for (const candidate of candidates) {
-            if (pageText.includes(candidate.title))
-                return candidate.appId;
-        }
-    }
-    catch (_error) {
-        // Best-effort fallback only.
-    }
-    return 0;
-};
-const currentGameDetailAppId = () => {
-    const routeAppId = gameDetailAppIdFromPath(currentRoutePath());
-    if (routeAppId)
-        return routeAppId;
-    if (metadataState.lastObservedGameDetailAppId)
-        return metadataState.lastObservedGameDetailAppId;
-    const titleAppId = appIdFromVisibleMetadataTitle();
-    if (titleAppId)
-        return titleAppId;
-    const domAppId = appIdFromDom();
-    if (domAppId && (metadataCache[String(domAppId)] || isNonSteamAppWithoutPatchedMethod(getOverview(domAppId))))
-        return domAppId;
-    return domAppId || 0;
-};
-const visibleElement = (element) => {
-    if (!(element instanceof HTMLElement))
-        return false;
-    const rect = element.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2)
-        return false;
-    const style = window.getComputedStyle(element);
-    return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity || 1) > 0;
-};
-const deepQuerySelectorAll = (selector, root = document) => {
-    const results = [];
-    const seen = new Set();
-    const visit = (scope) => {
-        let elements = [];
-        try {
-            elements = Array.from(scope.querySelectorAll?.(selector) || []);
-        }
-        catch (_error) {
-            elements = [];
-        }
-        elements.forEach((element) => {
-            if (!seen.has(element)) {
-                seen.add(element);
-                results.push(element);
-            }
-            const shadowRoot = element.shadowRoot;
-            if (shadowRoot)
-                visit(shadowRoot);
-        });
-    };
-    visit(root);
-    return results;
-};
-const normalizedTabText = (value) => String(value || "")
-    .replace(TRADEMARK_MARKS, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase();
-const patchMethod = (target, methodName, replacement) => {
-    if (!target?.[methodName])
-        return () => undefined;
-    const original = target[methodName];
-    target[methodName] = function patchedMethod(...args) {
-        const boundOriginal = original.bind(this);
-        try {
-            return replacement(this, boundOriginal, args);
-        }
-        catch (_error) {
-            // A patch replacement must never break the Steam method it wraps.
-            try {
-                return boundOriginal(...args);
-            }
-            catch (_originalError) {
-                return undefined;
-            }
-        }
-    };
-    return () => {
-        target[methodName] = original;
-    };
-};
-const safeAfterPatch = (target, methodName, handler) => DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
-    try {
-        return handler.call(this, args, ret);
-    }
-    catch (_error) {
-        // An afterPatch handler must never break the Steam method it augments.
-        return ret;
-    }
-});
-const overviewFromReactTree = (tree) => {
-    try {
-        const holder = DFL.findInReactTree(tree, (node) => {
-            const overview = node?.props?.overview || node?.overview;
-            return overview?.appid ? true : undefined;
-        });
-        return holder?.props?.overview || holder?.overview || null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const appIdFromReactTree = (tree) => {
-    const overview = overviewFromReactTree(tree);
-    const appId = Number(overview?.appid || 0);
-    return Number.isFinite(appId) ? appId : 0;
-};
-const historyPathFromArgs = (args) => {
-    const first = args?.[0];
-    if (typeof first === "string")
-        return first;
-    if (first && typeof first === "object") {
-        return String(first.pathname || first.path || first.href || first.url || "");
-    }
-    return "";
-};
-const historyStateFromArgs = (args) => {
-    const first = args?.[0];
-    const second = args?.[1];
-    // React Router / Steam history may call push(path, { state }), push(path, state),
-    // push({ pathname, state }), replace(location, state), or the raw browser
-    // history API with the state as first argument. The previous build only handled
-    // the direct state shapes, so Steam's Navigator.App(appid, { gidPartnerEvent })
-    // slipped through as args[1].state and kept polluting the back stack.
-    if (first && typeof first === "object") {
-        if (first.state?.event_to_show)
-            return first.state;
-        if (first.event_to_show)
-            return first;
-        if ("state" in first && first.state)
-            return first.state;
-    }
-    if (second && typeof second === "object") {
-        if (second.state?.event_to_show)
-            return second.state;
-        if (second.event_to_show)
-            return second;
-        if ("state" in second && second.state)
-            return second.state;
-    }
-    return second;
-};
-// The hit budget is only a runaway backstop; the 2000 ms TTL is the real expiry required by launch flows.
-const ROUTE_SHIELD_MAX_HITS = 64;
-const ROUTE_SHIELD_TTL_MS = 2000;
-let shieldSeq = 0;
-const armRouteShield = (appId, path, trigger) => {
-    if (appId <= 0)
-        return;
-    shieldSeq += 1;
-    metadataState.routeShield = {
-        appId,
-        path,
-        trigger,
-        armedAt: Date.now(),
-        remaining: ROUTE_SHIELD_MAX_HITS,
-        seqId: shieldSeq,
-    };
-};
-const consumeRouteShield = (appId) => {
-    const shield = metadataState.routeShield;
-    if (!shield)
-        return false;
-    if (shield.appId !== appId)
-        return false;
-    const age = Date.now() - shield.armedAt;
-    if (age > ROUTE_SHIELD_TTL_MS || shield.remaining <= 0) {
-        metadataState.routeShield = null; // Stale or exhausted
-        return false;
-    }
-    shield.remaining -= 1;
-    return true;
-};
-const clearRouteShield = () => {
-    metadataState.routeShield = null;
-};
-
 let ensureMetadataCacheFn = async () => undefined;
 let applyMetadataFn = () => false;
 const configureActivityMetadataLoader = (ensureMetadataCache, applyMetadata) => {
@@ -23823,7 +31513,7 @@ const deckyNativePartnerEventKeys = (event) => {
     ]);
 };
 const collectNativePartnerEventStores = () => {
-    const host = steamInternals();
+    const host = steamInternals$1();
     const stores = [];
     const add = (candidate) => {
         if (!candidate || typeof candidate !== "object")
@@ -24984,120 +32674,6 @@ const withInCallTruth = (state, run) => {
     finally {
         state.bypassCounter = previous;
     }
-};
-
-const matchedSteamAppId = (metadata) => {
-    const raw = metadata?.steam_appid;
-    if (typeof raw === "boolean" || raw === null || raw === undefined)
-        return null;
-    const steamAppId = typeof raw === "string" ? Number(raw.trim()) : raw;
-    return typeof steamAppId === "number" && Number.isSafeInteger(steamAppId) && steamAppId > 0
-        ? steamAppId
-        : null;
-};
-const hasMatchedSteamAppId = (metadata) => matchedSteamAppId(metadata) !== null;
-const associationsMatch = (current, people) => {
-    if (!Array.isArray(current) || current.length !== (people?.length || 0))
-        return false;
-    for (let index = 0; index < current.length; index += 1) {
-        const person = people[index];
-        if (current[index]?.strName !== person.name || current[index]?.strURL !== (person.url || ""))
-            return false;
-    }
-    return true;
-};
-const associationValues = (current, native, people) => {
-    if (associationsMatch(current, people))
-        return current;
-    if (associationsMatch(native, people))
-        return native;
-    return people?.map((person) => ({ strName: person.name, strURL: person.url || "" })) || [];
-};
-const SCREENSHOT_FIELDS = [
-    "appid", "id", "nScreenshotID", "strCaption", "strImageURL", "strThumbnailURL",
-    "strURL", "url", "nWidth", "nHeight", "width", "height", "bSpoiler",
-];
-const screenshotsMatch = (current, expected) => {
-    if (current === expected)
-        return true;
-    if (!Array.isArray(current) || current.length !== expected.length)
-        return false;
-    for (let index = 0; index < expected.length; index += 1) {
-        for (const field of SCREENSHOT_FIELDS) {
-            if (current[index]?.[field] !== expected[index]?.[field])
-                return false;
-        }
-    }
-    return true;
-};
-/**
- * Reapply Decky's matched-game fields to a native app-data replacement.
- *
- * Steam rebuilds appData.details when another cache category arrives. The
- * replacement must be populated before GetAppData returns it to SteamUI;
- * otherwise observers can render the transient shortcut-only details and stay
- * there until a later navigation.
- */
-const reassertMatchedAppData = (appData, metadata, screenshots) => {
-    const details = appData?.details;
-    if (!details)
-        return false;
-    const description = metadata.short_description?.trim() ? metadata.short_description : metadata.description || "";
-    if (appData.descriptionsData?.strFullDescription !== description ||
-        appData.descriptionsData?.strSnippet !== description) {
-        appData.descriptionsData = { strFullDescription: description, strSnippet: description };
-    }
-    const previousAssociations = appData.associationData;
-    const developers = associationValues(previousAssociations?.rgDevelopers, details.rgDevelopers, metadata.developers);
-    const publishers = associationValues(previousAssociations?.rgPublishers, details.rgPublishers, metadata.publishers);
-    const franchises = Array.isArray(previousAssociations?.rgFranchises) && previousAssociations.rgFranchises.length === 0
-        ? previousAssociations.rgFranchises
-        : Array.isArray(details.rgFranchises) && details.rgFranchises.length === 0
-            ? details.rgFranchises
-            : [];
-    if (previousAssociations?.rgDevelopers !== developers ||
-        previousAssociations?.rgPublishers !== publishers ||
-        previousAssociations?.rgFranchises !== franchises) {
-        appData.associationData = { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises };
-    }
-    // Peer getters can read these observables inside Steam's DLC autorun. New
-    // equivalent arrays would invalidate that autorun and re-render this page.
-    if (details.strFullDescription !== description)
-        details.strFullDescription = description;
-    if (details.strSnippet !== description)
-        details.strSnippet = description;
-    if (!associationsMatch(details.rgDevelopers, metadata.developers))
-        details.rgDevelopers = developers;
-    if (!associationsMatch(details.rgPublishers, metadata.publishers))
-        details.rgPublishers = publishers;
-    if (!Array.isArray(details.rgFranchises) || details.rgFranchises.length !== 0)
-        details.rgFranchises = franchises;
-    // A matched shortcut can inherit Steam screenshot metadata without becoming
-    // the real Steam application. Never advertise the shortcut appid as a
-    // Community Market target; the quick-link policy independently removes any
-    // stale native descriptor that SteamUI may already have rendered.
-    if (hasMatchedSteamAppId(metadata) && details.bCommunityMarketPresence !== false) {
-        details.bCommunityMarketPresence = false;
-    }
-    if (screenshots.length) {
-        if (details.nScreenshots !== screenshots.length)
-            details.nScreenshots = screenshots.length;
-        if (!screenshotsMatch(details.vecScreenShots, screenshots))
-            details.vecScreenShots = screenshots;
-        const previousScreenshots = appData.screenshots;
-        if (!screenshotsMatch(previousScreenshots?.rgScreenshots, screenshots) ||
-            !screenshotsMatch(previousScreenshots?.screenshots, screenshots) ||
-            !screenshotsMatch(previousScreenshots?.vecScreenshots, screenshots) ||
-            !screenshotsMatch(previousScreenshots?.vecScreenShots, screenshots)) {
-            appData.screenshots = {
-                rgScreenshots: screenshots,
-                screenshots,
-                vecScreenshots: screenshots,
-                vecScreenShots: screenshots,
-            };
-        }
-    }
-    return true;
 };
 
 /** Project a calendar date into the running SteamUI JavaScript timezone.
@@ -26816,7 +34392,7 @@ const nativeShortcutName = (appId) => {
     return typeof overview.display_name === "string" ? overview.display_name : null;
 };
 /** True only when Steam exposes the native shortcut rename method. */
-const hasShortcutNameApi = () => typeof steamInternals().SteamClient?.Apps?.SetShortcutName === "function";
+const hasShortcutNameApi = () => typeof steamInternals$1().SteamClient?.Apps?.SetShortcutName === "function";
 const classifyShortcutNameState = (currentName, state) => {
     if (!state)
         return "unmanaged";
@@ -26844,7 +34420,7 @@ const setShortcutNameAndWait = (appId, expectedCurrent, target) => {
         return Promise.reject(new Error("native_shortcut_unavailable"));
     if (current !== expected)
         return Promise.reject(new Error("shortcut_name_changed"));
-    const apps = steamInternals().SteamClient?.Apps;
+    const apps = steamInternals$1().SteamClient?.Apps;
     if (!apps || typeof apps.SetShortcutName !== "function") {
         return Promise.reject(new Error("shortcut_name_api_unavailable"));
     }
@@ -29478,1288 +37054,6 @@ const installHistoryInstanceTrace = (unpatchers) => {
     });
 };
 
-const UNAVAILABLE = Object.freeze({ pluginName: null, detectionAvailable: false });
-const CLEAR = Object.freeze({ pluginName: null, detectionAvailable: true });
-const KNOWN_CONFLICTS = {
-    protondb: Object.freeze({ pluginName: "ProtonDB Badges", detectionAvailable: true }),
-    trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
-    miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
-    hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
-};
-const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb"];
-const FALLBACK_POLL_MS = 1000;
-const isPluginList = (value) => Array.isArray(value) && value.every((entry) => entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string");
-const isStateEvents = (value) => value !== null && typeof value === "object" && "addEventListener" in value &&
-    typeof value.addEventListener === "function" && "removeEventListener" in value &&
-    typeof value.removeEventListener === "function";
-const currentLoader = () => "DeckyPluginLoader" in globalThis ? globalThis.DeckyPluginLoader : undefined;
-/** Read-only adapter for Loader internals; no peer-plugin settings are accessed. */
-class PluginConflictMonitor {
-    constructor(getLoader = currentLoader) {
-        Object.defineProperty(this, "getLoader", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: getLoader
-        });
-        Object.defineProperty(this, "mounted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "events", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "pollTimer", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "conflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: {
-                protondb: UNAVAILABLE,
-                trailers: UNAVAILABLE,
-                miniAchievements: UNAVAILABLE,
-                hltb: UNAVAILABLE,
-            }
-        });
-        Object.defineProperty(this, "handleUpdate", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: () => this.refresh()
-        });
-    }
-    getConflict(feature) {
-        return this.conflicts[feature];
-    }
-    subscribe(listener) {
-        this.listeners.add(listener);
-        return () => { this.listeners.delete(listener); };
-    }
-    mount() {
-        if (this.mounted)
-            return;
-        this.mounted = true;
-        this.refresh();
-    }
-    stop() {
-        this.mounted = false;
-        this.attachEvents(undefined);
-        this.setPolling(false);
-        this.publish(undefined, undefined);
-        this.listeners.clear();
-    }
-    attachEvents(events) {
-        if (events === this.events)
-            return;
-        try {
-            this.events?.removeEventListener("update", this.handleUpdate);
-        }
-        catch { /* Loader may be unloading. */ }
-        this.events = undefined;
-        try {
-            if (isStateEvents(events)) {
-                events.addEventListener("update", this.handleUpdate);
-                this.events = events;
-            }
-        }
-        catch { /* Poll when Loader state notifications are unavailable. */ }
-    }
-    setPolling(enabled) {
-        if (enabled && this.pollTimer === undefined) {
-            this.pollTimer = window.setInterval(this.handleUpdate, FALLBACK_POLL_MS);
-        }
-        else if (!enabled && this.pollTimer !== undefined) {
-            window.clearInterval(this.pollTimer);
-            this.pollTimer = undefined;
-        }
-    }
-    refresh() {
-        if (!this.mounted)
-            return;
-        let plugins;
-        let disabled;
-        try {
-            const loader = this.getLoader();
-            const state = loader !== null && typeof loader === "object" && "deckyState" in loader
-                ? loader.deckyState : undefined;
-            if (state !== null && typeof state === "object") {
-                this.attachEvents("eventBus" in state ? state.eventBus : undefined);
-                const inventory = "publicState" in state && typeof state.publicState === "function"
-                    ? state.publicState() : undefined;
-                if (inventory !== null && typeof inventory === "object" && "plugins" in inventory &&
-                    "disabledPlugins" in inventory && isPluginList(inventory.plugins) && isPluginList(inventory.disabledPlugins)) {
-                    plugins = inventory.plugins;
-                    disabled = inventory.disabledPlugins;
-                }
-            }
-            else {
-                this.attachEvents(undefined);
-            }
-        }
-        catch {
-            this.attachEvents(undefined);
-        }
-        this.publish(plugins, disabled);
-        this.setPolling(!this.events || !plugins || !disabled);
-    }
-    publish(plugins, disabled) {
-        let changed = false;
-        for (const feature of FEATURES) {
-            const conflict = KNOWN_CONFLICTS[feature];
-            const next = !plugins || !disabled ? UNAVAILABLE
-                : plugins.some(plugin => plugin.name === conflict.pluginName) &&
-                    !disabled.some(plugin => plugin.name === conflict.pluginName) ? conflict : CLEAR;
-            if (next === this.conflicts[feature])
-                continue;
-            this.conflicts[feature] = next;
-            changed = true;
-        }
-        if (!changed)
-            return;
-        for (const listener of this.listeners) {
-            try {
-                listener();
-            }
-            catch { /* One feature must not block another subscriber. */ }
-        }
-    }
-}
-function featureConflictNotice(conflict, feature, savedEnabled) {
-    if (conflict.pluginName) {
-        const notice = t("conflicts.pluginConflict", {
-            pluginName: conflict.pluginName,
-            feature,
-        });
-        return savedEnabled ? `${notice} ${t("conflicts.pluginConflictSaved")}` : notice;
-    }
-    return conflict.detectionAvailable ? ""
-        : t("conflicts.detectionUnavailable", { feature });
-}
-const pluginConflicts = new PluginConflictMonitor();
-function startPluginConflicts() {
-    pluginConflicts.mount();
-    return () => pluginConflicts.stop();
-}
-
-let pending;
-/** One saved-cache read shared by the features that seed from it at startup. */
-const loadProviderCache = () => {
-    pending ?? (pending = getProviderCache());
-    return pending;
-};
-/** Drop the shared read once every consumer has started, so the snapshot can be freed. */
-const releaseProviderCache = () => {
-    pending = undefined;
-};
-
-const DEFAULT_HLTB_SETTINGS = {
-    enabled: false, store: true, style: "default", pushPlayDown: false, respectMenuBar: true, hideViewDetails: false,
-    showMain: true, showMainPlus: true, showComplete: true, showAllStyles: true,
-    nativeDetailsCorners: false,
-    appearance: { custom: false, barAlpha: 25, textShadow: false, textScale: 100, border: true, blur: "match" },
-};
-const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
-const bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
-const stepped = (value, min, max, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) / 5) * 5 : fallback;
-function normalizeHltbSettings(value) {
-    const stored = object(value);
-    const appearance = object(stored.appearance);
-    const defaults = DEFAULT_HLTB_SETTINGS;
-    const defaultAppearance = defaults.appearance;
-    const style = stored.style === "default" || stored.style === "clean" || stored.style === "clean-left" || stored.style === "clean-default"
-        ? stored.style : defaults.style;
-    const blur = appearance.blur === "match" || appearance.blur === "blur" || appearance.blur === "none"
-        ? appearance.blur : defaultAppearance.blur;
-    return {
-        enabled: bool(stored.enabled, defaults.enabled), store: bool(stored.store, defaults.store), style,
-        pushPlayDown: bool(stored.pushPlayDown, defaults.pushPlayDown),
-        respectMenuBar: bool(stored.respectMenuBar, defaults.respectMenuBar),
-        hideViewDetails: bool(stored.hideViewDetails, defaults.hideViewDetails),
-        showMain: bool(stored.showMain, defaults.showMain),
-        showMainPlus: bool(stored.showMainPlus, defaults.showMainPlus),
-        showComplete: bool(stored.showComplete, defaults.showComplete),
-        showAllStyles: bool(stored.showAllStyles, defaults.showAllStyles),
-        nativeDetailsCorners: bool(stored.nativeDetailsCorners, defaults.nativeDetailsCorners),
-        appearance: {
-            custom: bool(appearance.custom, defaultAppearance.custom),
-            barAlpha: stepped(appearance.barAlpha, 0, 100, defaultAppearance.barAlpha),
-            textShadow: bool(appearance.textShadow, defaultAppearance.textShadow),
-            textScale: stepped(appearance.textScale, 75, 150, defaultAppearance.textScale),
-            border: bool(appearance.border, defaultAppearance.border),
-            blur,
-        },
-    };
-}
-
-const MAX_STEAM_APP_ID$1 = 0x7fffffff;
-const validPositiveId = (value) => {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
-};
-const overrides = new Map();
-const listeners = new Set();
-const notify = () => {
-    for (const listener of listeners) {
-        try {
-            listener();
-        }
-        catch {
-            // One unmounting view cannot block other listeners.
-        }
-    }
-};
-const getSteamOverrideCached = (appId) => {
-    const id = validPositiveId(appId);
-    return id === null ? undefined : overrides.get(id);
-};
-const getSteamHltbOverride = (appId) => validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
-const setSteamOverrideCached = (appId, value) => {
-    const id = validPositiveId(appId);
-    if (id === null)
-        return;
-    const hltbId = validPositiveId(value?.hltb_game_id);
-    if (hltbId === null) {
-        if (!overrides.delete(id))
-            return;
-    }
-    else {
-        const previous = overrides.get(id);
-        if (previous?.hltb_game_id === hltbId)
-            return;
-        overrides.set(id, { hltb_game_id: hltbId });
-    }
-    notify();
-};
-const replaceSteamOverrides = (entries) => {
-    overrides.clear();
-    if (entries && typeof entries === "object") {
-        for (const [key, entry] of Object.entries(entries)) {
-            const appId = validPositiveId(key);
-            const hltbId = validPositiveId(entry?.hltb_game_id);
-            if (appId !== null && hltbId !== null) {
-                overrides.set(appId, { hltb_game_id: hltbId });
-            }
-        }
-    }
-    notify();
-};
-const clearSteamOverrideCache = () => {
-    if (overrides.size === 0)
-        return;
-    overrides.clear();
-    notify();
-};
-const subscribeSteamOverrides = (listener) => {
-    listeners.add(listener);
-    return () => {
-        listeners.delete(listener);
-    };
-};
-
-const DAY_MS = 86400000;
-const HLTB_MATCHED_TTL_MS = 14 * DAY_MS;
-const HLTB_NO_MATCH_TTL_MS = 7 * DAY_MS;
-const isEntry = (value) => value.status === "matched" || value.status === "no_match";
-const inputsKey = (inputs) => JSON.stringify([inputs.steam, inputs.title, inputs.pinned]);
-/** Isolates pinned Library lookups from automatic Store lookups for the same Steam app. */
-const slotKey = (appId, pinned) => `${appId}:${pinned ?? ""}`;
-/** Saved HLTB results by app ID, available synchronously while a game page renders. */
-class HltbStore {
-    constructor(fetchStats = getHltbStats) {
-        Object.defineProperty(this, "fetchStats", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: fetchStats
-        });
-        Object.defineProperty(this, "entries", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "blocked", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "inFlight", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "retryAt", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-    }
-    /** Load saved entries; a result fetched during this session wins. */
-    seed(entries) {
-        for (const [id, entry] of Object.entries(entries)) {
-            const appId = Number(id);
-            if (Number.isSafeInteger(appId) && appId > 0) {
-                const key = slotKey(appId, entry.pinned_id_used ?? null);
-                if (!this.entries.has(key))
-                    this.entries.set(key, entry);
-            }
-        }
-    }
-    /** Fresh: show, no request. Expired: show and refresh. Missing or other inputs: show nothing and look up. */
-    view(appId, inputs, now = Date.now()) {
-        const key = slotKey(appId, inputs.pinned);
-        if (this.blocked.get(key) === inputsKey(inputs))
-            return { entry: null, needsFetch: false };
-        const entry = this.entries.get(key);
-        if (!entry || entry.steam_appid_used !== inputs.steam || entry.title_used !== inputs.title ||
-            entry.pinned_id_used !== inputs.pinned)
-            return { entry: null, needsFetch: true };
-        const ttl = entry.status === "matched" ? HLTB_MATCHED_TTL_MS : HLTB_NO_MATCH_TTL_MS;
-        return { entry, needsFetch: now - entry.fetched_at >= ttl };
-    }
-    /** At most one lookup per game slot at a time, and none while a failed lookup is waiting. */
-    request(appId, isShortcut, inputs, now = Date.now(), usePinned = true) {
-        const key = slotKey(appId, inputs.pinned);
-        if (this.inFlight.has(key) || (this.retryAt.get(key) ?? 0) > now)
-            return;
-        const request = {};
-        this.inFlight.set(key, request);
-        const ownsRequest = () => this.inFlight.get(key) === request;
-        const call = usePinned
-            ? this.fetchStats(appId, isShortcut, inputs.title)
-            : this.fetchStats(appId, isShortcut, inputs.title, false);
-        void call.then((result) => {
-            if (!ownsRequest())
-                return;
-            if (isEntry(result)) {
-                const resultKey = slotKey(appId, result.pinned_id_used ?? null);
-                this.entries.set(resultKey, result);
-                this.blocked.delete(resultKey);
-            }
-            else if (result.status === "error") {
-                this.retryAt.set(key, Date.now() + Math.max(1000, result.retry_after_ms));
-            }
-            else {
-                this.blocked.set(key, inputsKey(inputs));
-            }
-            this.notify(appId);
-        }, () => {
-            if (ownsRequest())
-                this.retryAt.set(key, Date.now() + 30000);
-        }).finally(() => {
-            if (ownsRequest())
-                this.inFlight.delete(key);
-        });
-    }
-    subscribe(appId, listener) {
-        let set = this.listeners.get(appId);
-        if (!set)
-            this.listeners.set(appId, set = new Set());
-        set.add(listener);
-        return () => {
-            set.delete(listener);
-            if (set.size === 0)
-                this.listeners.delete(appId);
-        };
-    }
-    /** Forget one game after Remove metadata or an HLTB override change; its next view asks the backend again. */
-    forget(appId) {
-        const prefix = `${appId}:`;
-        for (const map of [this.entries, this.blocked, this.retryAt, this.inFlight]) {
-            for (const key of [...map.keys()]) {
-                if (key.startsWith(prefix))
-                    map.delete(key);
-            }
-        }
-        this.notify(appId);
-    }
-    /** Forget everything, e.g. after Clear cache or when the feature stops. */
-    reset() {
-        this.entries.clear();
-        this.blocked.clear();
-        this.inFlight.clear();
-        this.retryAt.clear();
-        for (const appId of [...this.listeners.keys()])
-            this.notify(appId);
-    }
-    notify(appId) {
-        for (const listener of this.listeners.get(appId) ?? []) {
-            try {
-                listener();
-            }
-            catch {
-                // One unmounting page must not block others.
-            }
-        }
-    }
-}
-const hltbStore = new HltbStore();
-
-/** Owns the HLTB setting, its conflict state, and its game-page patch outside QAM. */
-class HltbController {
-    constructor(runtime, store = hltbStore, conflicts = pluginConflicts, loadCache = loadProviderCache, settingsStore = { get: getHltbSettings, set: setHltbSettings, clear: clearHltbCache }, loadSteamOverrides = () => typeof getAllSteamOverrides === "function" ? getAllSteamOverrides() : Promise.resolve({})) {
-        Object.defineProperty(this, "runtime", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: runtime
-        });
-        Object.defineProperty(this, "store", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: store
-        });
-        Object.defineProperty(this, "conflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: conflicts
-        });
-        Object.defineProperty(this, "loadCache", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: loadCache
-        });
-        Object.defineProperty(this, "settingsStore", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: settingsStore
-        });
-        Object.defineProperty(this, "loadSteamOverrides", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: loadSteamOverrides
-        });
-        Object.defineProperty(this, "mounted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "snapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "disposeRuntime", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "unsubscribeConflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        /** Last settings the backend confirmed; a failed save shows these again. */
-        Object.defineProperty(this, "confirmed", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        /** Latest requested settings waiting for the in-flight save, plus their callers. */
-        Object.defineProperty(this, "queued", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "saving", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "getSnapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: () => this.snapshot
-        });
-        Object.defineProperty(this, "subscribe", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: (listener) => {
-                this.listeners.add(listener);
-                return () => { this.listeners.delete(listener); };
-            }
-        });
-        this.snapshot = this.initialSnapshot();
-    }
-    mount() {
-        if (this.mounted)
-            return;
-        this.mounted = true;
-        const generation = ++this.generation;
-        this.snapshot = { ...this.initialSnapshot(), busy: true };
-        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
-            this.publish({ conflict: this.conflicts.getConflict("hltb") });
-        });
-        void this.loadCache().then((cache) => { if (this.isCurrent(generation))
-            this.store.seed(cache.hltb.entries); }, () => undefined);
-        const overridesReady = this.loadSteamOverrides().then((entries) => { if (this.isCurrent(generation))
-            replaceSteamOverrides(entries); }, () => undefined);
-        void Promise.all([this.settingsStore.get(), overridesReady]).then(([settings]) => {
-            if (!this.isCurrent(generation))
-                return;
-            const saved = normalizeHltbSettings(settings);
-            this.confirmed = saved;
-            this.publish({ settings: saved, settingsLoaded: true, busy: false });
-        }, (error) => {
-            if (!this.isCurrent(generation))
-                return;
-            warn("bridge", "HLTB settings load failed", error);
-            this.publish({ busy: false, settingsError: t("hltb.settingsError.loadFailed") });
-        });
-    }
-    stop() {
-        if (!this.mounted)
-            return;
-        this.mounted = false;
-        this.generation += 1;
-        this.queued?.settles.forEach((settle) => settle(false));
-        this.queued = undefined;
-        this.saving = false;
-        this.unsubscribeConflicts?.();
-        this.unsubscribeConflicts = undefined;
-        this.publish({ settingsLoaded: false, busy: false });
-        this.store.reset();
-        clearSteamOverrideCache();
-        this.listeners.clear();
-    }
-    async setSettings(next) {
-        const current = this.snapshot;
-        if (!this.mounted || !current.settingsLoaded)
-            return false;
-        const requested = normalizeHltbSettings(next);
-        if (requested.enabled && !current.settings.enabled && current.conflict.pluginName)
-            return false;
-        // Publish optimistically: the section builds its next change from the snapshot,
-        // and controls must not dim while a save is in flight.
-        this.publish({ settings: requested, busy: true, settingsError: "" });
-        return new Promise((resolve) => {
-            if (this.queued) {
-                // Latest wins; earlier callers settle with this newer value's save.
-                this.queued.settings = requested;
-                this.queued.settles.push(resolve);
-            }
-            else {
-                this.queued = { settings: requested, settles: [resolve] };
-            }
-            if (this.saving)
-                return;
-            this.saving = true;
-            void this.drainSaves();
-        });
-    }
-    /** Saves one request at a time so a toggle pressed during a save is not lost. */
-    async drainSaves() {
-        const generation = this.generation;
-        while (this.queued && this.isCurrent(generation)) {
-            const { settings, settles } = this.queued;
-            this.queued = undefined;
-            let saved = false;
-            try {
-                const confirmed = normalizeHltbSettings(await this.settingsStore.set(settings));
-                if (this.isCurrent(generation)) {
-                    this.confirmed = confirmed;
-                    saved = true;
-                    // A newer request is queued; showing this value first would flash it.
-                    if (!this.queued)
-                        this.publish({ settings: confirmed, busy: false });
-                }
-            }
-            catch (error) {
-                if (this.isCurrent(generation)) {
-                    warn("bridge", "HLTB settings save failed", error);
-                    this.queued?.settles.forEach((settle) => settle(false));
-                    this.queued = undefined;
-                    this.publish({
-                        settings: this.confirmed ?? this.snapshot.settings,
-                        busy: false,
-                        settingsError: t("hltb.settingsError.saveFailed"),
-                    });
-                }
-            }
-            for (const settle of settles)
-                settle(saved);
-        }
-        // A remount may already own the save state; only the current generation clears it.
-        if (this.isCurrent(generation))
-            this.saving = false;
-    }
-    async clearCache() {
-        if (!this.mounted)
-            return false;
-        this.publish({ cacheStatus: "clearing" });
-        try {
-            await this.settingsStore.clear();
-            this.store.reset();
-            this.publish({ cacheStatus: "cleared" });
-            return true;
-        }
-        catch (error) {
-            warn("bridge", "HLTB cache clear failed", error);
-            this.publish({ cacheStatus: "failed" });
-            return false;
-        }
-    }
-    initialSnapshot() {
-        return Object.freeze({
-            settings: DEFAULT_HLTB_SETTINGS, settingsLoaded: false, busy: false, settingsError: "",
-            conflict: this.conflicts.getConflict("hltb"), effectiveEnabled: false, cacheStatus: "idle",
-        });
-    }
-    isCurrent(generation) {
-        return this.mounted && generation === this.generation;
-    }
-    publish(update) {
-        const next = { ...this.snapshot, ...update };
-        const effectiveEnabled = this.mounted && next.settingsLoaded && next.settings.enabled && !next.conflict.pluginName;
-        const changed = effectiveEnabled !== this.snapshot.effectiveEnabled;
-        this.snapshot = Object.freeze({ ...next, effectiveEnabled });
-        if (changed)
-            this.applyRuntime(effectiveEnabled);
-        for (const listener of this.listeners) {
-            try {
-                listener();
-            }
-            catch {
-                // A closing QAM panel cannot block the feature.
-            }
-        }
-    }
-    applyRuntime(enabled) {
-        try {
-            if (enabled) {
-                this.disposeRuntime ?? (this.disposeRuntime = this.runtime.install());
-            }
-            else {
-                const dispose = this.disposeRuntime;
-                this.disposeRuntime = undefined;
-                dispose?.();
-            }
-        }
-        catch (error$1) {
-            error("patch", "HLTB runtime transition failed", error$1);
-            this.snapshot = Object.freeze({ ...this.snapshot, settingsError: t("hltb.settingsError.applyFailed") });
-        }
-    }
-}
-
-// Steam may register these CSS modules after the plugin loads.
-let detailsClassesCache;
-let menuButtonClassesCache;
-const detailsClasses = () => {
-    if (!detailsClassesCache) {
-        try {
-            const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
-            if (found && typeof found === "object")
-                detailsClassesCache = found;
-        }
-        catch { /* Retry on the next render. */ }
-    }
-    return detailsClassesCache ?? {};
-};
-const menuButtonClasses = () => {
-    if (!menuButtonClassesCache) {
-        try {
-            const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
-            if (found && typeof found === "object")
-                menuButtonClassesCache = found;
-        }
-        catch { /* Retry on the next render. */ }
-    }
-    return menuButtonClassesCache ?? {};
-};
-const css$2 = `
-/* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
-#decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
-.decky-metadata-hltb-info {
-  background: rgb(14 20 27 / var(--hltb-bar-alpha, 0.25)); position: relative;
-  border-bottom: var(--hltb-border-width, 2px) solid rgba(61,68,80,.54);
-  padding: 5px 0; color: inherit; text-shadow: var(--hltb-text-shadow, none);
-}
-/* Sit on the bottom of the header instead of pushing the Play section down. */
-.decky-metadata-hltb-default, .decky-metadata-hltb-clean-default { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; }
-/* "Push Play button down": take layout height below the header so Play moves down. */
-#decky-metadata-hltb.decky-metadata-hltb-flow { position: relative; }
-.decky-metadata-hltb-clean-default, .decky-metadata-hltb-clean { --hltb-bar-alpha: 0.33; position: absolute; z-index: 3; }
-.decky-metadata-hltb-clean { top: -55vh; right: 2.8vw; width: fit-content; height: fit-content; }
-.decky-metadata-hltb-clean-left { right: 0; left: 2.8vw; }
-.decky-metadata-hltb-clean .decky-metadata-hltb-info, .decky-metadata-hltb-clean-default .decky-metadata-hltb-info {
-  border: 0; background: var(--hltb-native-background, rgb(14 20 27 / var(--hltb-bar-alpha, 0.33))); opacity: var(--hltb-native-opacity, 1); backdrop-filter: var(--hltb-native-backdrop, none);
-}
-.decky-metadata-hltb-clean-default .decky-metadata-hltb-info { padding: 0; }
-/* Joined: lift the times above the Play blur; flat (no own backdrop to sample) so the button hit-tests. */
-.decky-metadata-hltb-joined #decky-metadata-hltb { transform: translateZ(1px); transform-style: flat; }
-.decky-metadata-hltb-info ul { list-style: none; padding: 5px 35px; margin: 0; display: flex; justify-content: space-evenly; flex: 0 1 auto; }
-.decky-metadata-hltb-clean ul { display: block; flex-direction: column; }
-.decky-metadata-hltb-info li { text-align: center; }
-.decky-metadata-hltb-info p { margin: 0; }
-.decky-metadata-hltb-gametime { font-size: calc(16px * var(--hltb-text-scale, 1)); font-weight: bold; }
-.decky-metadata-hltb-clean .decky-metadata-hltb-gametime { font-size: calc(20px * var(--hltb-text-scale, 1)); }
-.decky-metadata-hltb-label { text-transform: uppercase; font-size: calc(10px * var(--hltb-text-scale, 1)); }
-.decky-metadata-hltb-info li.decky-metadata-hltb-details-item { align-self: center; }
-.decky-metadata-hltb-info .decky-metadata-hltb-details { background: transparent; padding: 0; margin: 0; gap: 0; justify-content: center; }
-:where(.decky-metadata-hltb-details-button) { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); color: #dcdedf; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-:where(.decky-metadata-hltb-details-button.gpfocus, .decky-metadata-hltb-details-button:focus) { background: #ffffff; color: #0e141b; }
-:where(.decky-metadata-hltb-menu-button) { align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); color: #dcdedf; }
-:where(.decky-metadata-hltb-menu-button.gpfocus, .decky-metadata-hltb-menu-button:focus) { background: #ffffff; color: #0e141b; }
-.decky-metadata-hltb-info .decky-metadata-hltb-menu-button { display: inline-flex; width: auto; height: 32px; margin: 0; padding: 0 12px; border-radius: var(--round-radius-size, 2px); font-size: 12px; font-weight: bold; text-transform: uppercase; text-shadow: none; }
-.decky-metadata-hltb-info .decky-metadata-hltb-menu-button.decky-metadata-hltb-native-corners { border-radius: 2px; }
-.decky-metadata-hltb-clean li.decky-metadata-hltb-details-item { margin-top: 6px; }
-`;
-function HltbStats({ stats, hltbId, settings, launching }) {
-    const t = useT();
-    if (!stats || launching || Object.values(stats).every(value => value <= 0))
-        return null;
-    const { appearance, style } = settings;
-    const vars = {};
-    if (appearance.custom) {
-        vars["--hltb-bar-alpha"] = String(appearance.barAlpha / 100);
-        if (appearance.textShadow)
-            vars["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
-        if (appearance.textScale !== 100)
-            vars["--hltb-text-scale"] = String(appearance.textScale / 100);
-        if (!appearance.border)
-            vars["--hltb-border-width"] = "0";
-    }
-    const items = [
-        [settings.showMain, stats.main, t("hltb.stats.mainStory")],
-        [settings.showMainPlus, stats.plus, t("hltb.stats.mainPlusExtras")],
-        [settings.showComplete, stats.complete, t("hltb.stats.completionist")],
-        [settings.showAllStyles, stats.all, t("hltb.stats.allStyles")],
-    ];
-    const flow = settings.pushPlayDown && (style === "default" || style === "clean-default");
-    const classes = [
-        style === "default" ? "decky-metadata-hltb-default" : "",
-        style === "clean-default" ? "decky-metadata-hltb-clean-default" : "",
-        style === "clean" || style === "clean-left" ? "decky-metadata-hltb-clean" : "",
-        style === "clean-left" ? "decky-metadata-hltb-clean-left" : "",
-        flow ? "decky-metadata-hltb-flow" : "",
-    ].filter(Boolean).join(" ");
-    const openDetails = () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${hltbId}`);
-    const nativeDetailsClasses = detailsClasses();
-    const nativeMenuButtonClasses = menuButtonClasses();
-    const deckVerifiedInfoClass = resolveSteamCssClass(nativeDetailsClasses.DeckVerifiedInfo, "deckVerifiedInfo") ?? "";
-    const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
-    const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
-    const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
-    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
-                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
-                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
-}
-
-const ROW_KEY = "decky-metadata-hltb-row";
-const JOINED_CLASS = "decky-metadata-hltb-joined";
-const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
-const px = (value) => String(Math.round(value * 100) / 100);
-/** One blur surface: the Play section's own, grown up over the HLTB bar. */
-const joinedRule = (height, paddingTop) => {
-    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
-    const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
-    const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
-    if (inner && playSection)
-        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
-    if (playSection)
-        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
-    return `.${JOINED_CLASS} + * ${rule}`;
-};
-const findHeaderElement = (row) => {
-    const container = row.parentElement;
-    if (!container)
-        return undefined;
-    const headerClass = resolveSteamCssClass(DFL.appDetailsClasses?.Header, "appDetailsHeader");
-    if (headerClass) {
-        const matched = Array.from(container.children).find((child) => child.className.includes(headerClass));
-        if (matched)
-            return matched;
-    }
-    return row.previousElementSibling ?? undefined;
-};
-const findPlaySectionElement = (row) => {
-    const next = row.nextElementSibling;
-    if (!next)
-        return null;
-    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
-    if (playSectionClass) {
-        return next.querySelector(`.${playSectionClass}`);
-    }
-    return next.firstElementChild ?? next;
-};
-const positiveId = (value, maximum) => {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 && id <= maximum ? id : null;
-};
-/** The Steam ID, title and chosen HLTB game a lookup for this page is based on. */
-const hltbInputs = (appId, isShortcut, title) => {
-    if (!isShortcut) {
-        return { steam: positiveId(appId, 0x7fffffff), title, pinned: getSteamHltbOverride(appId) };
-    }
-    const record = metadataCache[String(appId)];
-    return {
-        steam: positiveId(record?.steam_appid, 0x7fffffff),
-        title,
-        pinned: positiveId(record?.hltb_game_id, 0x7fffffff),
-    };
-};
-function useHltbSnapshot() {
-    const [snapshot, setSnapshot] = SP_REACT.useState(hltbController.getSnapshot());
-    SP_REACT.useEffect(() => {
-        const refresh = () => setSnapshot(hltbController.getSnapshot());
-        const unsubscribe = hltbController.subscribe(refresh);
-        refresh();
-        return unsubscribe;
-    }, []);
-    return snapshot;
-}
-/** Hide the row while Steam's header animates into a game launch. */
-function useLaunching(ref, active) {
-    const [launching, setLaunching] = SP_REACT.useState(false);
-    SP_REACT.useEffect(() => {
-        if (!active || !ref.current)
-            return;
-        const header = findHeaderElement(ref.current);
-        const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
-        const capsule = topCapsuleClass
-            ? Array.from(header?.children ?? []).find((child) => child.className.includes(topCapsuleClass))
-            : header?.firstElementChild ?? undefined;
-        const View = ref.current?.ownerDocument.defaultView?.MutationObserver;
-        if (!capsule || !View)
-            return;
-        const observer = new View(() => {
-            const name = capsule.className;
-            const entering = [
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterStart, "fullscreenEnterStart"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterActive, "fullscreenEnterActive"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterDone, "fullscreenEnterDone"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitStart, "fullscreenExitStart"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitActive, "fullscreenExitActive"),
-            ].some((value) => value && name.includes(value));
-            const exitDone = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitDone, "fullscreenExitDone");
-            setLaunching(entering && (!exitDone || !name.includes(exitDone)));
-        });
-        observer.observe(capsule, { attributes: true, attributeFilter: ["class"] });
-        return () => observer.disconnect();
-    }, [active]);
-    return launching;
-}
-/**
- * The HLTB game a page shows for this app, looked up when missing or stale.
- * Nothing is looked up or returned unless `wanted` and the game has a title.
- */
-function useHltbMatch(appId, wanted) {
-    const [, rerender] = SP_REACT.useState(0);
-    const native = getNativeOverview(appId);
-    const isShortcut = isNativeNonSteamShortcut(native);
-    const title = String(native?.display_name ?? "").trim();
-    const inputs = hltbInputs(appId, isShortcut, title);
-    const active = wanted && title !== "";
-    const view = hltbStore.view(appId, inputs);
-    SP_REACT.useEffect(() => {
-        const refresh = () => rerender((value) => value + 1);
-        const unsubscribeStore = hltbStore.subscribe(appId, refresh);
-        const unsubscribeOverrides = isShortcut ? undefined : subscribeSteamOverrides(refresh);
-        return () => {
-            unsubscribeStore();
-            unsubscribeOverrides?.();
-        };
-    }, [appId, isShortcut]);
-    SP_REACT.useEffect(() => {
-        if (active && view.needsFetch)
-            hltbStore.request(appId, isShortcut, inputs);
-    });
-    return { active, entry: active && view.entry?.status === "matched" ? view.entry : null };
-}
-/**
- * Copy the native Play section's surface onto the row for the "Clean" styles, or
- * with clean-default on a blurred Play bar, extend that one blur over both rows:
- * the bar and underlay stay transparent and the Play rule supplies the surface.
- */
-function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
-    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
-    const padding = SP_REACT.useRef(0);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
-            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
-            return;
-        }
-        const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
-        const resize = { element: null, observer: null };
-        function update() {
-            const section = findPlaySectionElement(row);
-            const bar = row.querySelector(".decky-metadata-hltb-info");
-            if (!section) {
-                for (const name of names)
-                    row.style.removeProperty(name);
-                resize.observer?.disconnect();
-                resize.element = null;
-                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
-                return;
-            }
-            const computed = view.getComputedStyle(section);
-            // Native padding is only readable while our own rule is not applied.
-            if (!row.classList.contains(JOINED_CLASS))
-                padding.current = parseFloat(computed.paddingTop) || 0;
-            // Layout height, not the rect: Steam animates an ancestor transform on page entry.
-            const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
-            const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
-            const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
-            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
-            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
-            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
-            const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
-            const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
-            const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
-            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
-            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
-            if (bar !== resize.element) {
-                resize.observer?.disconnect();
-                resize.element = bar;
-                if (bar) {
-                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
-                    resize.observer.observe(bar);
-                }
-            }
-            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
-            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
-        }
-        update();
-        const observer = new view.MutationObserver(update);
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        observer.observe(row.parentElement, { childList: true, subtree: true });
-        return () => {
-            observer.disconnect();
-            resize.observer?.disconnect();
-            for (const name of names)
-                row.style.removeProperty(name);
-        };
-    }, [enabled, style, blur, pushPlayDown]);
-    return surface;
-}
-/**
- * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
- * the header art: pushing Play down would leave that bar without its backdrop.
- */
-function useStatusBandOverlay(ref, wanted) {
-    const [overlay, setOverlay] = SP_REACT.useState(false);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const container = row?.parentElement;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!wanted || !row || !container || !document || !view) {
-            setOverlay(false);
-            return;
-        }
-        const status = resolveSteamCssClass(DFL.playSectionClasses?.CloudStatusRow, "cloudStatusRow");
-        const selector = `[data-sdh-ludusavi-status-row="true"]${status ? `, .${status}` : ""}`;
-        let frame = 0;
-        const touching = () => {
-            const header = findHeaderElement(row);
-            const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
-            const art = headerBgClass
-                ? header?.querySelector(`.${headerBgClass}`)
-                : header?.querySelector("img")?.parentElement ?? undefined;
-            if (!art)
-                return false;
-            const bounds = art.getBoundingClientRect();
-            // Only art-sized images follow the hero bounds; Steam's full-bleed backdrop sits below it.
-            const bottom = Math.max(bounds.bottom, ...Array.from(art.querySelectorAll("img"), (image) => image.getBoundingClientRect())
-                .filter((rect) => Math.abs(rect.width - bounds.width) <= 2)
-                .map((rect) => rect.bottom));
-            // Rect, not layout: Steam scales the page while it animates in.
-            const flow = row.querySelector("#decky-metadata-hltb.decky-metadata-hltb-flow");
-            const displacement = flow?.getBoundingClientRect().height ?? 0;
-            for (const bar of Array.from(container.querySelectorAll(selector))) {
-                const rect = bar.getBoundingClientRect();
-                if (row.contains(bar) || !bar.textContent?.trim() || bar.offsetHeight <= 0 ||
-                    Math.abs(rect.width - bounds.width) > 2 || rect.bottom <= bounds.top ||
-                    rect.top - bottom > displacement + 1)
-                    continue;
-                const own = view.getComputedStyle(bar);
-                if (own.position === "absolute" || own.position === "fixed" || own.position === "sticky")
-                    continue;
-                // SDH keeps its row in layout while suppressing its paint, so opacity 0 still counts.
-                const suppressed = bar.getAttribute("data-sdh-ludusavi-paint-suppressed") === "true";
-                let visible = true;
-                for (let element = bar; element; element = element.parentElement) {
-                    const style = view.getComputedStyle(element);
-                    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" ||
-                        (!suppressed && Number(style.opacity) <= 0)) {
-                        visible = false;
-                        break;
-                    }
-                    if (element === container)
-                        break;
-                }
-                if (visible)
-                    return true;
-            }
-            return false;
-        };
-        const update = () => {
-            frame = 0;
-            const next = touching();
-            setOverlay((previous) => previous === next ? previous : next);
-        };
-        const schedule = () => {
-            if (!frame)
-                frame = view.requestAnimationFrame(update);
-        };
-        const observer = new view.MutationObserver(schedule);
-        observer.observe(container, {
-            childList: true, subtree: true, attributes: true,
-            attributeFilter: ["class", "style", "hidden", "aria-hidden", "data-sdh-ludusavi-status-row", "data-sdh-ludusavi-paint-suppressed"],
-        });
-        // CSS Loader themes restyle the page from the head and the root element alone.
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        const resize = new view.ResizeObserver(schedule);
-        resize.observe(container);
-        view.addEventListener("resize", schedule);
-        schedule();
-        return () => {
-            observer.disconnect();
-            resize.disconnect();
-            view.removeEventListener("resize", schedule);
-            if (frame)
-                view.cancelAnimationFrame(frame);
-        };
-    }, [wanted]);
-    return wanted && overlay;
-}
-/** A border box's layout top: unaffected by transforms and scroll position. */
-function layoutTop(element) {
-    let top = 0;
-    for (let node = element; node; node = node.offsetParent)
-        top += node.offsetTop;
-    return top;
-}
-/**
- * How far Play can move down before its button would go under Big Picture's footer.
- * Uses layout numbers, so scrolling and Steam's page-entry scale do not change it.
- */
-function usePushRoom(ref, wanted) {
-    const [room, setRoom] = SP_REACT.useState(null);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const container = row?.parentElement;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!wanted || !row || !container || !document || !view) {
-            setRoom((previous) => previous === null ? previous : null);
-            return;
-        }
-        let frame = 0;
-        let footer = null;
-        const resize = new view.ResizeObserver(() => schedule());
-        const footerResize = new view.ResizeObserver(() => schedule());
-        const measure = () => {
-            // The whole surface that moves Play down in flow mode, margins included. Never
-            // the row wrapper: over the art it is 0 tall, so its height would flip the mode.
-            const surface = row.querySelector("#decky-metadata-hltb");
-            const surfaceStyle = surface && view.getComputedStyle(surface);
-            const rowHeight = surface
-                ? surface.offsetHeight + (parseFloat(surfaceStyle?.marginTop ?? "") || 0) + (parseFloat(surfaceStyle?.marginBottom ?? "") || 0)
-                : 0;
-            const section = findPlaySectionElement(row);
-            if (!rowHeight || !section)
-                return null;
-            let scroller = container.parentElement;
-            while (scroller) {
-                const style = view.getComputedStyle(scroller);
-                if (/(auto|scroll)/.test(style.overflowY))
-                    break;
-                scroller = scroller.parentElement;
-            }
-            if (!scroller || scroller.clientHeight <= 0)
-                return null;
-            const nextFooter = document.querySelector("#Footer");
-            // Re-bound every pass: the footer can arrive or be replaced after the page has loaded.
-            if (nextFooter !== footer) {
-                footerResize.disconnect();
-                footer = nextFooter;
-                if (footer)
-                    footerResize.observe(footer);
-            }
-            const header = findHeaderElement(row);
-            if (!header)
-                return null;
-            // Layout, not rects: Steam scales and translates the page while it animates in,
-            // and a rect read mid-animation would stick until something else moved.
-            // Absolute layout space, as for the footer: no rect and no scroller-local offset.
-            const artBottom = layoutTop(header) + header.offsetHeight;
-            // The visible bar's border box; the labels may overhang it but Play clears the bar.
-            const footerTop = footer && footer.offsetHeight > 0
-                ? layoutTop(footer)
-                : layoutTop(scroller) + scroller.clientHeight;
-            const lift = row.classList.contains(JOINED_CLASS) ? rowHeight : 0;
-            const playButton = resolveSteamCssClass(DFL.appActionButtonClasses?.PlayButton, "playButton");
-            const appActionButton = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppActionButton, "appActionButton");
-            // The button face; the wrapper's AppActionButton class is the fallback.
-            const button = (playButton ? section.querySelector(`.${playButton}`) : null) ??
-                (appActionButton ? section.querySelector(`.${appActionButton}`) : null);
-            // Relative to the section's top, in flow layout space: the joined rule adds `lift` padding.
-            const buttonBottom = button
-                ? layoutTop(button) - layoutTop(section) + button.offsetHeight - lift
-                : section.offsetHeight - lift;
-            const free = footerTop - 4 - artBottom - buttonBottom;
-            return { push: Math.min(rowHeight, Math.max(0, Math.floor(free))), rowHeight };
-        };
-        const update = () => {
-            frame = 0;
-            const next = measure();
-            setRoom((previous) => previous?.push === next?.push && previous?.rowHeight === next?.rowHeight ? previous : next);
-        };
-        const schedule = () => {
-            if (!frame)
-                frame = view.requestAnimationFrame(update);
-        };
-        const observer = new view.MutationObserver(schedule);
-        observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-        // Themes restyle the page and the footer from the head and the root element.
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        if (document.body)
-            observer.observe(document.body, { childList: true, subtree: true });
-        resize.observe(container);
-        view.addEventListener("resize", schedule);
-        // Steam animates the page in without any resize or mutation: re-measure when it ends.
-        document.addEventListener("transitionend", schedule, true);
-        document.addEventListener("animationend", schedule, true);
-        update();
-        return () => {
-            observer.disconnect();
-            resize.disconnect();
-            footerResize.disconnect();
-            view.removeEventListener("resize", schedule);
-            document.removeEventListener("transitionend", schedule, true);
-            document.removeEventListener("animationend", schedule, true);
-            if (frame)
-                view.cancelAnimationFrame(frame);
-        };
-    }, [wanted]);
-    return wanted ? room : null;
-}
-function HltbGameRow({ appId }) {
-    const snapshot = useHltbSnapshot();
-    const ref = SP_REACT.useRef(null);
-    const { active, entry } = useHltbMatch(appId, snapshot.effectiveEnabled);
-    const launching = useLaunching(ref, active);
-    const { settings } = snapshot;
-    const pushWanted = active && settings.pushPlayDown && (settings.style === "default" || settings.style === "clean-default");
-    const overlay = useStatusBandOverlay(ref, pushWanted);
-    const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
-    const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
-    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
-    const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
-    if (!active)
-        return null;
-    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
-}
-/** True for the child that holds Steam's Play section (the row goes right above it). */
-const isPlaySection = (child) => {
-    const props = (child?.props ?? {});
-    const inner = props.children?.props ?? {};
-    return props.childFocusDisabled !== undefined && props.navRef !== undefined &&
-        inner.details !== undefined && inner.overview !== undefined && inner.bFastRender !== undefined;
-};
-function installHltbGameView() {
-    const unpatchers = [];
-    for (const route of GAME_DETAIL_ROUTES) {
-        const patch = routerHook.addPatch(route, (tree) => {
-            const routeProps = DFL.findInReactTree(tree, (node) => node?.renderFunc);
-            if (!routeProps)
-                return tree;
-            let appId = 0;
-            const handler = DFL.createReactTreePatcher([
-                (inner) => {
-                    const children = DFL.findInReactTree(inner, (node) => node?.props?.children?.props?.overview)?.props?.children;
-                    appId = Number(children?.props?.overview?.appid) || 0;
-                    return children ?? null;
-                },
-            ], (_args, ret) => {
-                const innerContainer = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
-                const children = DFL.findInReactTree(ret, (node) => Array.isArray(node?.props?.children) && ((innerContainer && node?.props?.className?.includes(innerContainer)) ||
-                    node.props.children.some(isPlaySection)))?.props?.children;
-                if (!children || appId <= 0 || children.some((child) => child?.key === ROW_KEY))
-                    return ret;
-                const index = children.findIndex(isPlaySection);
-                if (index >= 0)
-                    children.splice(index, 0, SP_JSX.jsx(HltbGameRow, { appId: appId }, ROW_KEY));
-                return ret;
-            });
-            const renderPatch = DFL.afterPatch(routeProps, "renderFunc", handler);
-            unpatchers.push(() => renderPatch.unpatch());
-            return tree;
-        });
-        unpatchers.push(() => routerHook.removePatch(route, patch));
-    }
-    return () => {
-        for (const unpatch of unpatchers.splice(0)) {
-            try {
-                unpatch();
-            }
-            catch {
-                // Steam may already have released the route.
-            }
-        }
-    };
-}
-const hltbController = new HltbController({ install: installHltbGameView });
-
 // The edit key is inserted for shortcuts. Keep the legacy keys in the removal
 // set because Steam can reuse menu arrays created by older builds.
 const ENTRY_KEY = "decky-metadata-edit";
@@ -30886,8 +37180,7 @@ const visibleText = (children) => {
 };
 const insertOurEntry = (items, appId) => {
     const nativeOverview = getNativeOverview(appId);
-    const eligible = isNativeNonSteamShortcut(nativeOverview) ||
-        (hltbController.getSnapshot().effectiveEnabled && isNativeSteamGame(nativeOverview));
+    const eligible = isNativeNonSteamShortcut(nativeOverview) || isNativeSteamGame(nativeOverview);
     if (!eligible)
         return null;
     const entry = (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY));
@@ -32891,6 +39184,7 @@ class MetadataScanStore {
         this.pollInFlight = false;
         this.publish({ busy: false, completedRevision: this.snapshot.completedRevision + 1 });
         this.deps.toastSuccess(t("panel.toast.metadata"), scanCompleteMessage(progress));
+        this.deps.onScanComplete?.(this.scanGames);
     }
     fail(error) {
         this.publish({ busy: false });
@@ -32911,6 +39205,7 @@ const metadataScanStore = new MetadataScanStore({
     toastError,
     setTimeout: (fn, ms) => window.setTimeout(fn, ms),
     clearTimeout: (id) => window.clearTimeout(id),
+    onScanComplete: (games) => void artworkController.runBulk(games, "auto"),
 });
 function useMetadataScan() {
     const [snapshot, setSnapshot] = SP_REACT.useState(metadataScanStore.getSnapshot());
@@ -33086,7 +39381,11 @@ const refreshOpenSettingsRoute = (routes) => {
         removeSentinel();
     };
 };
-const openSettings = () => {
+const openSettings = (tab) => {
+    if (tab) {
+        const host = globalThis;
+        host[RELOAD_TAB_GLOBAL_KEY] = { tab, savedAt: Date.now() };
+    }
     DFL.Navigation.CloseSideMenus();
     // A second Navigate to the open route pushes a duplicate history entry, and one B would not leave.
     if (!isSettingsRouteOpen())
@@ -33113,7 +39412,7 @@ function SettingsTitleView() {
                     width: "40px",
                     minWidth: 0,
                     padding: 0,
-                }, onClick: openSettings, children: SP_JSX.jsx(FaGear, {}) })] }));
+                }, onClick: () => openSettings(), children: SP_JSX.jsx(FaGear, {}) })] }));
 }
 
 const takeNativeFocus = (element) => {
@@ -33154,6 +39453,18 @@ const takeNativeFocus = (element) => {
     }
     return false;
 };
+/** The element Steam's gamepad focus is on, or null when no navigation context is active. */
+const nativeFocusedElement = () => {
+    try {
+        const element = DFL.getFocusNavController()?.m_ActiveContext?.m_LastActiveFocusNavTree?.GetLastFocusedNode?.()?.m_element;
+        // The element lives in Big Picture's window, so `instanceof Element` from this context would be false.
+        return typeof element?.closest === "function" ? element : null;
+    }
+    catch {
+        return null;
+    }
+};
+
 const findScrollViewport = (element) => {
     let node = element.parentElement;
     while (node) {
@@ -33215,6 +39526,3115 @@ const Content = () => {
 // THIS FILE IS AUTO GENERATED
 function SiSteamdeck (props) {
   return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M8.999 0v4.309c4.242 0 7.694 3.45 7.694 7.691s-3.452 7.691-7.694 7.691V24c6.617 0 12-5.383 12-12s-5.383-12-12-12Zm0 6.011c-3.313 0-6 2.687-5.998 6a5.999 5.999 0 1 0 5.998-6z"},"child":[]}]})(props);
+}
+
+const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
+let mapper;
+let glyphLookup;
+let helpersMissedAt;
+const GLYPH_RETRY_INTERVAL = 2000;
+const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
+const isMapper = (value) => {
+    const source = sourceOf(value);
+    return source.includes("eControllerModeInput") && source.includes("RearRightLower");
+};
+const isGlyphLookup = (value) => {
+    const source = sourceOf(value);
+    return source.includes("bKnockout") && source.includes("eControllerStyle");
+};
+const findGlyphHelpers = () => {
+    if (mapper && glyphLookup)
+        return true;
+    // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
+    if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
+        return false;
+    let foundMapper;
+    let foundLookup;
+    try {
+        const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
+        if (module && typeof module === "object") {
+            const exports = Object.values(module);
+            foundMapper = exports.find(isMapper);
+            foundLookup = exports.find(isGlyphLookup);
+        }
+    }
+    catch {
+        // Continue to the ESM variable finder if webpack lookup is unavailable.
+    }
+    if (!foundMapper) {
+        try {
+            foundMapper = findSteamVar(isMapper);
+        }
+        catch {
+            foundMapper = undefined;
+        }
+    }
+    if (!foundLookup) {
+        try {
+            foundLookup = findSteamVar(isGlyphLookup);
+        }
+        catch {
+            foundLookup = undefined;
+        }
+    }
+    if (foundMapper && foundLookup) {
+        mapper = foundMapper;
+        glyphLookup = foundLookup;
+        helpersMissedAt = undefined;
+        return true;
+    }
+    helpersMissedAt = Date.now();
+    return false;
+};
+function SteamActionGlyph({ button, className }) {
+    const [, rerender] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        let info;
+        try {
+            const host = steamUiWindow();
+            info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
+            const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
+            return () => {
+                try {
+                    subscription?.Unsubscribe?.();
+                }
+                catch { /* Steam windows may close before the glyph unmounts. */ }
+            };
+        }
+        catch {
+            return undefined;
+        }
+    }, []);
+    SP_REACT.useEffect(() => {
+        if (findGlyphHelpers())
+            return undefined;
+        let attempts = 0;
+        const timer = setInterval(() => {
+            attempts += 1;
+            if (findGlyphHelpers())
+                rerender((revision) => revision + 1);
+            if ((mapper && glyphLookup) || attempts >= 10)
+                clearInterval(timer);
+        }, GLYPH_RETRY_INTERVAL);
+        return () => clearInterval(timer);
+    }, []);
+    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    let strPath;
+    try {
+        if (findGlyphHelpers()) {
+            const host = steamUiWindow();
+            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
+            if (info) {
+                const m = mapper(button);
+                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
+            }
+        }
+    }
+    catch {
+        strPath = undefined;
+    }
+    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
+}
+
+const artworkBrowserClass = "decky-metadata-artwork-browser";
+const SLOT_ASPECT_RATIO = {
+    cover: "2 / 3",
+    wide: "460 / 215",
+    hero: "1920 / 620",
+    logo: "16 / 9",
+    icon: "1 / 1",
+};
+const SLOT_GRID_MIN_WIDTH = {
+    cover: 140,
+    wide: 215,
+    hero: 300,
+    logo: 205,
+    icon: 108,
+};
+const mimeLabel = (mime) => {
+    if (mime === "image/png")
+        return "PNG";
+    if (mime === "image/jpeg")
+        return "JPEG";
+    if (mime === "image/webp")
+        return "WebP";
+    if (mime === "image/vnd.microsoft.icon")
+        return "ICO";
+    return mime;
+};
+const artworkBrowserCss = `
+.${artworkBrowserClass} {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.${artworkBrowserClass}__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  position: sticky;
+  top: var(--dm-artwork-tabs-top, 0px);
+  z-index: 5;
+  background: transparent;
+}
+
+/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
+   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
+   bottom of the tabs. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  bottom: 0;
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
+   is no seam between them and focused cards cannot poke past the side gutters. */
+[data-dm-artwork-sticky-header] {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: transparent;
+}
+
+[data-dm-artwork-sticky-header]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
+   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
+[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
+  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.${artworkBrowserClass}__bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__bumper img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.${artworkBrowserClass}__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__tab.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
+}
+
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.${artworkBrowserClass}__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+  margin-top: -6px;
+  color: #8b929a;
+  font-size: 12px;
+}
+
+.${artworkBrowserClass}__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  flex: 0 0 auto;
+}
+
+.${artworkBrowserClass}__action-btn.DialogButton {
+  padding: 5px 12px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+.${artworkBrowserClass}__grid {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.${artworkBrowserClass}__card {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(16, 22, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__card.gpfocus,
+.${artworkBrowserClass}__card:focus {
+  transform: scale(1.08);
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
+  z-index: 2;
+}
+
+.${artworkBrowserClass}__card-media {
+  position: relative;
+  width: 100%;
+  background: rgba(8, 12, 18, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.${artworkBrowserClass}__card-media.is-transparent-bg {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.${artworkBrowserClass}__card-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.${artworkBrowserClass}__card-media.is-applied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px #5ba32b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes svg {
+  display: block;
+}
+
+
+.${artworkBrowserClass}__badges {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__badges--has-notes {
+  right: 30px;
+}
+
+.${artworkBrowserClass}__badge {
+  position: relative;
+  z-index: 3;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(10, 15, 22, 0.85);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--official {
+  background: rgba(26, 159, 255, 0.92);
+  color: #06131f;
+}
+.${artworkBrowserClass}__badge--applied {
+  background: #5ba32b;
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--animated {
+  background: rgba(164, 92, 255, 0.92);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 14px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+  color: #ffffff;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.${artworkBrowserClass}__overlay-author {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${artworkBrowserClass}__overlay-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.${artworkBrowserClass}__loading-more {
+  align-self: center;
+  color: #8b929a;
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.${artworkBrowserClass}__notice {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.${artworkBrowserClass}__manage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.${artworkBrowserClass}__manage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${artworkBrowserClass}__manage-thumb {
+  width: 96px;
+  height: 58px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 96px;
+}
+
+.${artworkBrowserClass}__manage-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
+.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+}
+
+.${artworkBrowserClass}__logo-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1920 / 620;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-hltb-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 36px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px dashed rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 26px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-pill {
+  width: 185px;
+  height: 46px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.${artworkBrowserClass}__logo-play-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${artworkBrowserClass}__logo-guide-bar {
+  display: inline-block;
+  width: 84px;
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.${artworkBrowserClass}__logo-guide-bar.is-short {
+  width: 56px;
+  opacity: 0.7;
+}
+
+.${artworkBrowserClass}__logo-play-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.${artworkBrowserClass}__logo-play-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-box {
+  z-index: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.${artworkBrowserClass}__logo-anchor-dot {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  /* Dark halo keeps the ring visible on bright hero art. */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot--active {
+  border-color: #ffffff;
+  background: #1a9fff;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
+  left: 14px;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
+  left: 50%;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
+  left: 50%;
+  top: 50%;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
+  left: 14px;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
+  left: 50%;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-mode-chip {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-instruction {
+  color: var(--gp-body, #dcdedf);
+  font-size: 13px;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-x {
+  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-y {
+  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-y {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+}
+`;
+
+function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
+    const t = useT();
+    const transparentBg = slot === "logo" || slot === "icon";
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.detailsTitle") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-media${transparentBg ? " is-transparent-bg" : ""}`, style: { maxHeight: 280, borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }, children: SP_JSX.jsx("img", { src: asset.url, alt: "", style: { maxWidth: "100%", maxHeight: 280, objectFit: "contain", display: "block" } }) }), SP_JSX.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null, asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: `${asset.width}x${asset.height}` })) : null, asset.style ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: asset.style.replace("_", " ") })) : null, asset.mime ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: mimeLabel(asset.mime) })) : null] }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: colors.textSecondary }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsAuthor"), ": "] }), asset.author.name || t("editor.artwork.unknownAuthor")] }), asset.notes ? (SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsNotes"), ": "] }), asset.notes] })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: () => {
+                                onApply();
+                                closeModal?.();
+                            }, children: t("editor.artwork.applyAction") })] })] }) }));
+}
+
+const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
+function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
+    const t = useT();
+    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
+        dimensions: [...initialFilter.dimensions],
+        styles: [...initialFilter.styles],
+        mimes: [...initialFilter.mimes],
+        types: [...initialFilter.types],
+        nsfw: initialFilter.nsfw,
+        humor: initialFilter.humor,
+        epilepsy: initialFilter.epilepsy,
+    }));
+    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const lastRowActivation = SP_REACT.useRef({});
+    const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
+    const styleOptions = SGDB_STYLE_OPTIONS[slot];
+    const mimeOptions = SGDB_MIME_OPTIONS[slot];
+    const apply = async () => {
+        setSaving(true);
+        try {
+            if (await onApply(draftFilter, draftOfficialOnly))
+                closeModal?.();
+        }
+        finally {
+            setSaving(false);
+        }
+    };
+    const reset = () => {
+        setDraftFilter(defaultSlotFilter(slot));
+        setDraftOfficialOnly(false);
+    };
+    const sections = [
+        {
+            label: t("editor.artwork.filterDimensions"),
+            options: dimensionOptions,
+            selected: draftFilter.dimensions,
+            format: (value) => value,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
+        },
+        {
+            label: t("editor.artwork.filterStyles"),
+            options: styleOptions,
+            selected: draftFilter.styles,
+            format: (value) => value.replace("_", " "),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
+        },
+        {
+            label: t("editor.artwork.filterFormats"),
+            options: mimeOptions,
+            selected: draftFilter.mimes,
+            format: mimeLabel,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
+        },
+        {
+            label: t("editor.artwork.filterTypes"),
+            options: ["static", "animated"],
+            selected: draftFilter.types,
+            format: (value) => t(`editor.artwork.type.${value}`),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
+        },
+    ];
+    const rowStyle = {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: "100%",
+    };
+    const row = (value, label, description, checked, activate, radio = false) => {
+        const activateOnce = () => {
+            const now = Date.now();
+            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
+                return;
+            lastRowActivation.current[label] = now;
+            activate();
+        };
+        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+}
+
+function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
+    const t = useT();
+    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
+    const [searching, setSearching] = SP_REACT.useState(false);
+    const [searchResults, setSearchResults] = SP_REACT.useState(null);
+    const [searchError, setSearchError] = SP_REACT.useState("");
+    const savingRef = SP_REACT.useRef(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const runSearch = async () => {
+        const trimmed = searchQuery.trim();
+        if (!trimmed)
+            return;
+        setSearching(true);
+        setSearchError("");
+        try {
+            setSearchResults(await sgdbSearchGames(trimmed));
+        }
+        catch (error) {
+            setSearchError(translateBackendError(error));
+        }
+        finally {
+            setSearching(false);
+        }
+    };
+    const selectGame = async (game) => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await setSgdbGameOverride(appId, game.id, game.name);
+            onGameChanged({ ...game, source: "override" }, true);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.gameChangedBody", { game: game.name }));
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    const resetGameOverride = async () => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await clearSgdbGameOverride(appId);
+            onGameChanged(null, false);
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
+                                ? t("editor.artwork.currentGameDesc", {
+                                    game: currentGame.name,
+                                    source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
+                                })
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
+}
+
+let pending;
+/** One saved-cache read shared by the features that seed from it at startup. */
+const loadProviderCache = () => {
+    pending ?? (pending = getProviderCache());
+    return pending;
+};
+/** Drop the shared read once every consumer has started, so the snapshot can be freed. */
+const releaseProviderCache = () => {
+    pending = undefined;
+};
+
+const DEFAULT_HLTB_SETTINGS = {
+    enabled: false, store: true, style: "default", pushPlayDown: false, respectMenuBar: true, hideViewDetails: false,
+    showMain: true, showMainPlus: true, showComplete: true, showAllStyles: true,
+    nativeDetailsCorners: false,
+    appearance: { custom: false, barAlpha: 25, textShadow: false, textScale: 100, border: true, blur: "match" },
+};
+const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+const bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
+const stepped = (value, min, max, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) / 5) * 5 : fallback;
+function normalizeHltbSettings(value) {
+    const stored = object(value);
+    const appearance = object(stored.appearance);
+    const defaults = DEFAULT_HLTB_SETTINGS;
+    const defaultAppearance = defaults.appearance;
+    const style = stored.style === "default" || stored.style === "clean" || stored.style === "clean-left" || stored.style === "clean-default"
+        ? stored.style : defaults.style;
+    const blur = appearance.blur === "match" || appearance.blur === "blur" || appearance.blur === "none"
+        ? appearance.blur : defaultAppearance.blur;
+    return {
+        enabled: bool(stored.enabled, defaults.enabled), store: bool(stored.store, defaults.store), style,
+        pushPlayDown: bool(stored.pushPlayDown, defaults.pushPlayDown),
+        respectMenuBar: bool(stored.respectMenuBar, defaults.respectMenuBar),
+        hideViewDetails: bool(stored.hideViewDetails, defaults.hideViewDetails),
+        showMain: bool(stored.showMain, defaults.showMain),
+        showMainPlus: bool(stored.showMainPlus, defaults.showMainPlus),
+        showComplete: bool(stored.showComplete, defaults.showComplete),
+        showAllStyles: bool(stored.showAllStyles, defaults.showAllStyles),
+        nativeDetailsCorners: bool(stored.nativeDetailsCorners, defaults.nativeDetailsCorners),
+        appearance: {
+            custom: bool(appearance.custom, defaultAppearance.custom),
+            barAlpha: stepped(appearance.barAlpha, 0, 100, defaultAppearance.barAlpha),
+            textShadow: bool(appearance.textShadow, defaultAppearance.textShadow),
+            textScale: stepped(appearance.textScale, 75, 150, defaultAppearance.textScale),
+            border: bool(appearance.border, defaultAppearance.border),
+            blur,
+        },
+    };
+}
+
+const MAX_STEAM_APP_ID$1 = 0x7fffffff;
+const validPositiveId = (value) => {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
+};
+const overrides = new Map();
+const listeners = new Set();
+const notify = () => {
+    for (const listener of listeners) {
+        try {
+            listener();
+        }
+        catch {
+            // One unmounting view cannot block other listeners.
+        }
+    }
+};
+const getSteamOverrideCached = (appId) => {
+    const id = validPositiveId(appId);
+    return id === null ? undefined : overrides.get(id);
+};
+const getSteamHltbOverride = (appId) => validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
+const setSteamOverrideCached = (appId, value) => {
+    const id = validPositiveId(appId);
+    if (id === null)
+        return;
+    const hltbId = validPositiveId(value?.hltb_game_id);
+    if (hltbId === null) {
+        if (!overrides.delete(id))
+            return;
+    }
+    else {
+        const previous = overrides.get(id);
+        if (previous?.hltb_game_id === hltbId)
+            return;
+        overrides.set(id, { hltb_game_id: hltbId });
+    }
+    notify();
+};
+const replaceSteamOverrides = (entries) => {
+    overrides.clear();
+    if (entries && typeof entries === "object") {
+        for (const [key, entry] of Object.entries(entries)) {
+            const appId = validPositiveId(key);
+            const hltbId = validPositiveId(entry?.hltb_game_id);
+            if (appId !== null && hltbId !== null) {
+                overrides.set(appId, { hltb_game_id: hltbId });
+            }
+        }
+    }
+    notify();
+};
+const clearSteamOverrideCache = () => {
+    if (overrides.size === 0)
+        return;
+    overrides.clear();
+    notify();
+};
+const subscribeSteamOverrides = (listener) => {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+};
+
+const DAY_MS = 86400000;
+const HLTB_MATCHED_TTL_MS = 14 * DAY_MS;
+const HLTB_NO_MATCH_TTL_MS = 7 * DAY_MS;
+const isEntry = (value) => value.status === "matched" || value.status === "no_match";
+const inputsKey = (inputs) => JSON.stringify([inputs.steam, inputs.title, inputs.pinned]);
+/** Isolates pinned Library lookups from automatic Store lookups for the same Steam app. */
+const slotKey = (appId, pinned) => `${appId}:${pinned ?? ""}`;
+/** Saved HLTB results by app ID, available synchronously while a game page renders. */
+class HltbStore {
+    constructor(fetchStats = getHltbStats) {
+        Object.defineProperty(this, "fetchStats", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: fetchStats
+        });
+        Object.defineProperty(this, "entries", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "blocked", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "inFlight", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "retryAt", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+    }
+    /** Load saved entries; a result fetched during this session wins. */
+    seed(entries) {
+        for (const [id, entry] of Object.entries(entries)) {
+            const appId = Number(id);
+            if (Number.isSafeInteger(appId) && appId > 0) {
+                const key = slotKey(appId, entry.pinned_id_used ?? null);
+                if (!this.entries.has(key))
+                    this.entries.set(key, entry);
+            }
+        }
+    }
+    /** Fresh: show, no request. Expired: show and refresh. Missing or other inputs: show nothing and look up. */
+    view(appId, inputs, now = Date.now()) {
+        const key = slotKey(appId, inputs.pinned);
+        if (this.blocked.get(key) === inputsKey(inputs))
+            return { entry: null, needsFetch: false };
+        const entry = this.entries.get(key);
+        if (!entry || entry.steam_appid_used !== inputs.steam || entry.title_used !== inputs.title ||
+            entry.pinned_id_used !== inputs.pinned)
+            return { entry: null, needsFetch: true };
+        const ttl = entry.status === "matched" ? HLTB_MATCHED_TTL_MS : HLTB_NO_MATCH_TTL_MS;
+        return { entry, needsFetch: now - entry.fetched_at >= ttl };
+    }
+    /** At most one lookup per game slot at a time, and none while a failed lookup is waiting. */
+    request(appId, isShortcut, inputs, now = Date.now(), usePinned = true) {
+        const key = slotKey(appId, inputs.pinned);
+        if (this.inFlight.has(key) || (this.retryAt.get(key) ?? 0) > now)
+            return;
+        const request = {};
+        this.inFlight.set(key, request);
+        const ownsRequest = () => this.inFlight.get(key) === request;
+        const call = usePinned
+            ? this.fetchStats(appId, isShortcut, inputs.title)
+            : this.fetchStats(appId, isShortcut, inputs.title, false);
+        void call.then((result) => {
+            if (!ownsRequest())
+                return;
+            if (isEntry(result)) {
+                const resultKey = slotKey(appId, result.pinned_id_used ?? null);
+                this.entries.set(resultKey, result);
+                this.blocked.delete(resultKey);
+            }
+            else if (result.status === "error") {
+                this.retryAt.set(key, Date.now() + Math.max(1000, result.retry_after_ms));
+            }
+            else {
+                this.blocked.set(key, inputsKey(inputs));
+            }
+            this.notify(appId);
+        }, () => {
+            if (ownsRequest())
+                this.retryAt.set(key, Date.now() + 30000);
+        }).finally(() => {
+            if (ownsRequest())
+                this.inFlight.delete(key);
+        });
+    }
+    subscribe(appId, listener) {
+        let set = this.listeners.get(appId);
+        if (!set)
+            this.listeners.set(appId, set = new Set());
+        set.add(listener);
+        return () => {
+            set.delete(listener);
+            if (set.size === 0)
+                this.listeners.delete(appId);
+        };
+    }
+    /** Forget one game after Remove metadata or an HLTB override change; its next view asks the backend again. */
+    forget(appId) {
+        const prefix = `${appId}:`;
+        for (const map of [this.entries, this.blocked, this.retryAt, this.inFlight]) {
+            for (const key of [...map.keys()]) {
+                if (key.startsWith(prefix))
+                    map.delete(key);
+            }
+        }
+        this.notify(appId);
+    }
+    /** Forget everything, e.g. after Clear cache or when the feature stops. */
+    reset() {
+        this.entries.clear();
+        this.blocked.clear();
+        this.inFlight.clear();
+        this.retryAt.clear();
+        for (const appId of [...this.listeners.keys()])
+            this.notify(appId);
+    }
+    notify(appId) {
+        for (const listener of this.listeners.get(appId) ?? []) {
+            try {
+                listener();
+            }
+            catch {
+                // One unmounting page must not block others.
+            }
+        }
+    }
+}
+const hltbStore = new HltbStore();
+
+/** Owns the HLTB setting, its conflict state, and its game-page patch outside QAM. */
+class HltbController {
+    constructor(runtime, store = hltbStore, conflicts = pluginConflicts, loadCache = loadProviderCache, settingsStore = { get: getHltbSettings, set: setHltbSettings, clear: clearHltbCache }, loadSteamOverrides = () => typeof getAllSteamOverrides === "function" ? getAllSteamOverrides() : Promise.resolve({})) {
+        Object.defineProperty(this, "runtime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: runtime
+        });
+        Object.defineProperty(this, "store", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: store
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: conflicts
+        });
+        Object.defineProperty(this, "loadCache", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: loadCache
+        });
+        Object.defineProperty(this, "settingsStore", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: settingsStore
+        });
+        Object.defineProperty(this, "loadSteamOverrides", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: loadSteamOverrides
+        });
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "disposeRuntime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        /** Last settings the backend confirmed; a failed save shows these again. */
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        /** Latest requested settings waiting for the in-flight save, plus their callers. */
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "getSnapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.snapshot
+        });
+        Object.defineProperty(this, "subscribe", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (listener) => {
+                this.listeners.add(listener);
+                return () => { this.listeners.delete(listener); };
+            }
+        });
+        this.snapshot = this.initialSnapshot();
+    }
+    mount() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const generation = ++this.generation;
+        this.snapshot = { ...this.initialSnapshot(), busy: true };
+        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+            this.publish({ conflict: this.conflicts.getConflict("hltb") });
+        });
+        void this.loadCache().then((cache) => { if (this.isCurrent(generation))
+            this.store.seed(cache.hltb.entries); }, () => undefined);
+        const overridesReady = this.loadSteamOverrides().then((entries) => { if (this.isCurrent(generation))
+            replaceSteamOverrides(entries); }, () => undefined);
+        void Promise.all([this.settingsStore.get(), overridesReady]).then(([settings]) => {
+            if (!this.isCurrent(generation))
+                return;
+            const saved = normalizeHltbSettings(settings);
+            this.confirmed = saved;
+            this.publish({ settings: saved, settingsLoaded: true, busy: false });
+        }, (error) => {
+            if (!this.isCurrent(generation))
+                return;
+            warn("bridge", "HLTB settings load failed", error);
+            this.publish({ busy: false, settingsError: t("hltb.settingsError.loadFailed") });
+        });
+    }
+    stop() {
+        if (!this.mounted)
+            return;
+        this.mounted = false;
+        this.generation += 1;
+        this.queued?.settles.forEach((settle) => settle(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = undefined;
+        this.publish({ settingsLoaded: false, busy: false });
+        this.store.reset();
+        clearSteamOverrideCache();
+        this.listeners.clear();
+    }
+    async setSettings(next) {
+        const current = this.snapshot;
+        if (!this.mounted || !current.settingsLoaded)
+            return false;
+        const requested = normalizeHltbSettings(next);
+        if (requested.enabled && !current.settings.enabled && current.conflict.pluginName)
+            return false;
+        // Publish optimistically: the section builds its next change from the snapshot,
+        // and controls must not dim while a save is in flight.
+        this.publish({ settings: requested, busy: true, settingsError: "" });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                // Latest wins; earlier callers settle with this newer value's save.
+                this.queued.settings = requested;
+                this.queued.settles.push(resolve);
+            }
+            else {
+                this.queued = { settings: requested, settles: [resolve] };
+            }
+            if (this.saving)
+                return;
+            this.saving = true;
+            void this.drainSaves();
+        });
+    }
+    /** Saves one request at a time so a toggle pressed during a save is not lost. */
+    async drainSaves() {
+        const generation = this.generation;
+        while (this.queued && this.isCurrent(generation)) {
+            const { settings, settles } = this.queued;
+            this.queued = undefined;
+            let saved = false;
+            try {
+                const confirmed = normalizeHltbSettings(await this.settingsStore.set(settings));
+                if (this.isCurrent(generation)) {
+                    this.confirmed = confirmed;
+                    saved = true;
+                    // A newer request is queued; showing this value first would flash it.
+                    if (!this.queued)
+                        this.publish({ settings: confirmed, busy: false });
+                }
+            }
+            catch (error) {
+                if (this.isCurrent(generation)) {
+                    warn("bridge", "HLTB settings save failed", error);
+                    this.queued?.settles.forEach((settle) => settle(false));
+                    this.queued = undefined;
+                    this.publish({
+                        settings: this.confirmed ?? this.snapshot.settings,
+                        busy: false,
+                        settingsError: t("hltb.settingsError.saveFailed"),
+                    });
+                }
+            }
+            for (const settle of settles)
+                settle(saved);
+        }
+        // A remount may already own the save state; only the current generation clears it.
+        if (this.isCurrent(generation))
+            this.saving = false;
+    }
+    async clearCache() {
+        if (!this.mounted)
+            return false;
+        this.publish({ cacheStatus: "clearing" });
+        try {
+            await this.settingsStore.clear();
+            this.store.reset();
+            this.publish({ cacheStatus: "cleared" });
+            return true;
+        }
+        catch (error) {
+            warn("bridge", "HLTB cache clear failed", error);
+            this.publish({ cacheStatus: "failed" });
+            return false;
+        }
+    }
+    initialSnapshot() {
+        return Object.freeze({
+            settings: DEFAULT_HLTB_SETTINGS, settingsLoaded: false, busy: false, settingsError: "",
+            conflict: this.conflicts.getConflict("hltb"), effectiveEnabled: false, cacheStatus: "idle",
+        });
+    }
+    isCurrent(generation) {
+        return this.mounted && generation === this.generation;
+    }
+    publish(update) {
+        const next = { ...this.snapshot, ...update };
+        const effectiveEnabled = this.mounted && next.settingsLoaded && next.settings.enabled && !next.conflict.pluginName;
+        const changed = effectiveEnabled !== this.snapshot.effectiveEnabled;
+        this.snapshot = Object.freeze({ ...next, effectiveEnabled });
+        if (changed)
+            this.applyRuntime(effectiveEnabled);
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch {
+                // A closing QAM panel cannot block the feature.
+            }
+        }
+    }
+    applyRuntime(enabled) {
+        try {
+            if (enabled) {
+                this.disposeRuntime ?? (this.disposeRuntime = this.runtime.install());
+            }
+            else {
+                const dispose = this.disposeRuntime;
+                this.disposeRuntime = undefined;
+                dispose?.();
+            }
+        }
+        catch (error$1) {
+            error("patch", "HLTB runtime transition failed", error$1);
+            this.snapshot = Object.freeze({ ...this.snapshot, settingsError: t("hltb.settingsError.applyFailed") });
+        }
+    }
+}
+
+// Steam may register these CSS modules after the plugin loads.
+let detailsClassesCache;
+let menuButtonClassesCache;
+const detailsClasses = () => {
+    if (!detailsClassesCache) {
+        try {
+            const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
+            if (found && typeof found === "object")
+                detailsClassesCache = found;
+        }
+        catch { /* Retry on the next render. */ }
+    }
+    return detailsClassesCache ?? {};
+};
+const menuButtonClasses = () => {
+    if (!menuButtonClassesCache) {
+        try {
+            const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
+            if (found && typeof found === "object")
+                menuButtonClassesCache = found;
+        }
+        catch { /* Retry on the next render. */ }
+    }
+    return menuButtonClassesCache ?? {};
+};
+const css$2 = `
+/* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
+#decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
+.decky-metadata-hltb-info {
+  background: rgb(14 20 27 / var(--hltb-bar-alpha, 0.25)); position: relative;
+  border-bottom: var(--hltb-border-width, 2px) solid rgba(61,68,80,.54);
+  padding: 5px 0; color: inherit; text-shadow: var(--hltb-text-shadow, none);
+}
+/* Sit on the bottom of the header instead of pushing the Play section down. */
+.decky-metadata-hltb-default, .decky-metadata-hltb-clean-default { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; }
+/* "Push Play button down": take layout height below the header so Play moves down. */
+#decky-metadata-hltb.decky-metadata-hltb-flow { position: relative; }
+.decky-metadata-hltb-clean-default, .decky-metadata-hltb-clean { --hltb-bar-alpha: 0.33; position: absolute; z-index: 3; }
+.decky-metadata-hltb-clean { top: -55vh; right: 2.8vw; width: fit-content; height: fit-content; }
+.decky-metadata-hltb-clean-left { right: 0; left: 2.8vw; }
+.decky-metadata-hltb-clean .decky-metadata-hltb-info, .decky-metadata-hltb-clean-default .decky-metadata-hltb-info {
+  border: 0; background: var(--hltb-native-background, rgb(14 20 27 / var(--hltb-bar-alpha, 0.33))); opacity: var(--hltb-native-opacity, 1); backdrop-filter: var(--hltb-native-backdrop, none);
+}
+.decky-metadata-hltb-clean-default .decky-metadata-hltb-info { padding: 0; }
+/* Joined: lift the times above the Play blur; flat (no own backdrop to sample) so the button hit-tests. */
+.decky-metadata-hltb-joined #decky-metadata-hltb { transform: translateZ(1px); transform-style: flat; }
+.decky-metadata-hltb-info ul { list-style: none; padding: 5px 35px; margin: 0; display: flex; justify-content: space-evenly; flex: 0 1 auto; }
+.decky-metadata-hltb-clean ul { display: block; flex-direction: column; }
+.decky-metadata-hltb-info li { text-align: center; }
+.decky-metadata-hltb-info p { margin: 0; }
+.decky-metadata-hltb-gametime { font-size: calc(16px * var(--hltb-text-scale, 1)); font-weight: bold; }
+.decky-metadata-hltb-clean .decky-metadata-hltb-gametime { font-size: calc(20px * var(--hltb-text-scale, 1)); }
+.decky-metadata-hltb-label { text-transform: uppercase; font-size: calc(10px * var(--hltb-text-scale, 1)); }
+.decky-metadata-hltb-info li.decky-metadata-hltb-details-item { align-self: center; }
+.decky-metadata-hltb-info .decky-metadata-hltb-details { background: transparent; padding: 0; margin: 0; gap: 0; justify-content: center; }
+:where(.decky-metadata-hltb-details-button) { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); color: #dcdedf; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+:where(.decky-metadata-hltb-details-button.gpfocus, .decky-metadata-hltb-details-button:focus) { background: #ffffff; color: #0e141b; }
+:where(.decky-metadata-hltb-menu-button) { align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); color: #dcdedf; }
+:where(.decky-metadata-hltb-menu-button.gpfocus, .decky-metadata-hltb-menu-button:focus) { background: #ffffff; color: #0e141b; }
+.decky-metadata-hltb-info .decky-metadata-hltb-menu-button { display: inline-flex; width: auto; height: 32px; margin: 0; padding: 0 12px; border-radius: var(--round-radius-size, 2px); font-size: 12px; font-weight: bold; text-transform: uppercase; text-shadow: none; }
+.decky-metadata-hltb-info .decky-metadata-hltb-menu-button.decky-metadata-hltb-native-corners { border-radius: 2px; }
+.decky-metadata-hltb-clean li.decky-metadata-hltb-details-item { margin-top: 6px; }
+`;
+function HltbStats({ stats, hltbId, settings, launching }) {
+    const t = useT();
+    if (!stats || launching || Object.values(stats).every(value => value <= 0))
+        return null;
+    const { appearance, style } = settings;
+    const vars = {};
+    if (appearance.custom) {
+        vars["--hltb-bar-alpha"] = String(appearance.barAlpha / 100);
+        if (appearance.textShadow)
+            vars["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
+        if (appearance.textScale !== 100)
+            vars["--hltb-text-scale"] = String(appearance.textScale / 100);
+        if (!appearance.border)
+            vars["--hltb-border-width"] = "0";
+    }
+    const items = [
+        [settings.showMain, stats.main, t("hltb.stats.mainStory")],
+        [settings.showMainPlus, stats.plus, t("hltb.stats.mainPlusExtras")],
+        [settings.showComplete, stats.complete, t("hltb.stats.completionist")],
+        [settings.showAllStyles, stats.all, t("hltb.stats.allStyles")],
+    ];
+    const flow = settings.pushPlayDown && (style === "default" || style === "clean-default");
+    const classes = [
+        style === "default" ? "decky-metadata-hltb-default" : "",
+        style === "clean-default" ? "decky-metadata-hltb-clean-default" : "",
+        style === "clean" || style === "clean-left" ? "decky-metadata-hltb-clean" : "",
+        style === "clean-left" ? "decky-metadata-hltb-clean-left" : "",
+        flow ? "decky-metadata-hltb-flow" : "",
+    ].filter(Boolean).join(" ");
+    const openDetails = () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${hltbId}`);
+    const nativeDetailsClasses = detailsClasses();
+    const nativeMenuButtonClasses = menuButtonClasses();
+    const deckVerifiedInfoClass = resolveSteamCssClass(nativeDetailsClasses.DeckVerifiedInfo, "deckVerifiedInfo") ?? "";
+    const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
+    const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
+    const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
+    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
+                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
+                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
+}
+
+const ROW_KEY = "decky-metadata-hltb-row";
+const JOINED_CLASS = "decky-metadata-hltb-joined";
+const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
+const px = (value) => String(Math.round(value * 100) / 100);
+/** One blur surface: the Play section's own, grown up over the HLTB bar. */
+const joinedRule = (height, paddingTop) => {
+    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
+    const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
+    const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
+    if (inner && playSection)
+        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
+    if (playSection)
+        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
+    return `.${JOINED_CLASS} + * ${rule}`;
+};
+const findHeaderElement = (row) => {
+    const container = row.parentElement;
+    if (!container)
+        return undefined;
+    const headerClass = resolveSteamCssClass(DFL.appDetailsClasses?.Header, "appDetailsHeader");
+    if (headerClass) {
+        const matched = Array.from(container.children).find((child) => child.className.includes(headerClass));
+        if (matched)
+            return matched;
+    }
+    return row.previousElementSibling ?? undefined;
+};
+const findPlaySectionElement = (row) => {
+    const next = row.nextElementSibling;
+    if (!next)
+        return null;
+    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
+    if (playSectionClass) {
+        return next.querySelector(`.${playSectionClass}`);
+    }
+    return next.firstElementChild ?? next;
+};
+const positiveId = (value, maximum) => {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 && id <= maximum ? id : null;
+};
+/** The Steam ID, title and chosen HLTB game a lookup for this page is based on. */
+const hltbInputs = (appId, isShortcut, title) => {
+    if (!isShortcut) {
+        return { steam: positiveId(appId, 0x7fffffff), title, pinned: getSteamHltbOverride(appId) };
+    }
+    const record = metadataCache[String(appId)];
+    return {
+        steam: positiveId(record?.steam_appid, 0x7fffffff),
+        title,
+        pinned: positiveId(record?.hltb_game_id, 0x7fffffff),
+    };
+};
+function useHltbSnapshot() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(hltbController.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const refresh = () => setSnapshot(hltbController.getSnapshot());
+        const unsubscribe = hltbController.subscribe(refresh);
+        refresh();
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+/** Hide the row while Steam's header animates into a game launch. */
+function useLaunching(ref, active) {
+    const [launching, setLaunching] = SP_REACT.useState(false);
+    SP_REACT.useEffect(() => {
+        if (!active || !ref.current)
+            return;
+        const header = findHeaderElement(ref.current);
+        const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
+        const capsule = topCapsuleClass
+            ? Array.from(header?.children ?? []).find((child) => child.className.includes(topCapsuleClass))
+            : header?.firstElementChild ?? undefined;
+        const View = ref.current?.ownerDocument.defaultView?.MutationObserver;
+        if (!capsule || !View)
+            return;
+        const observer = new View(() => {
+            const name = capsule.className;
+            const entering = [
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterStart, "fullscreenEnterStart"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterActive, "fullscreenEnterActive"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterDone, "fullscreenEnterDone"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitStart, "fullscreenExitStart"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitActive, "fullscreenExitActive"),
+            ].some((value) => value && name.includes(value));
+            const exitDone = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitDone, "fullscreenExitDone");
+            setLaunching(entering && (!exitDone || !name.includes(exitDone)));
+        });
+        observer.observe(capsule, { attributes: true, attributeFilter: ["class"] });
+        return () => observer.disconnect();
+    }, [active]);
+    return launching;
+}
+/**
+ * The HLTB game a page shows for this app, looked up when missing or stale.
+ * Nothing is looked up or returned unless `wanted` and the game has a title.
+ */
+function useHltbMatch(appId, wanted) {
+    const [, rerender] = SP_REACT.useState(0);
+    const native = getNativeOverview(appId);
+    const isShortcut = isNativeNonSteamShortcut(native);
+    const title = String(native?.display_name ?? "").trim();
+    const inputs = hltbInputs(appId, isShortcut, title);
+    const active = wanted && title !== "";
+    const view = hltbStore.view(appId, inputs);
+    SP_REACT.useEffect(() => {
+        const refresh = () => rerender((value) => value + 1);
+        const unsubscribeStore = hltbStore.subscribe(appId, refresh);
+        const unsubscribeOverrides = isShortcut ? undefined : subscribeSteamOverrides(refresh);
+        return () => {
+            unsubscribeStore();
+            unsubscribeOverrides?.();
+        };
+    }, [appId, isShortcut]);
+    SP_REACT.useEffect(() => {
+        if (active && view.needsFetch)
+            hltbStore.request(appId, isShortcut, inputs);
+    });
+    return { active, entry: active && view.entry?.status === "matched" ? view.entry : null };
+}
+/**
+ * Copy the native Play section's surface onto the row for the "Clean" styles, or
+ * with clean-default on a blurred Play bar, extend that one blur over both rows:
+ * the bar and underlay stay transparent and the Play rule supplies the surface.
+ */
+function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
+    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
+    const padding = SP_REACT.useRef(0);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
+            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+            return;
+        }
+        const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
+        const resize = { element: null, observer: null };
+        function update() {
+            const section = findPlaySectionElement(row);
+            const bar = row.querySelector(".decky-metadata-hltb-info");
+            if (!section) {
+                for (const name of names)
+                    row.style.removeProperty(name);
+                resize.observer?.disconnect();
+                resize.element = null;
+                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+                return;
+            }
+            const computed = view.getComputedStyle(section);
+            // Native padding is only readable while our own rule is not applied.
+            if (!row.classList.contains(JOINED_CLASS))
+                padding.current = parseFloat(computed.paddingTop) || 0;
+            // Layout height, not the rect: Steam animates an ancestor transform on page entry.
+            const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
+            const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
+            const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
+            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
+            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
+            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
+            const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
+            const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
+            const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
+            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
+            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
+            if (bar !== resize.element) {
+                resize.observer?.disconnect();
+                resize.element = bar;
+                if (bar) {
+                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
+                    resize.observer.observe(bar);
+                }
+            }
+            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
+            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
+        }
+        update();
+        const observer = new view.MutationObserver(update);
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        observer.observe(row.parentElement, { childList: true, subtree: true });
+        return () => {
+            observer.disconnect();
+            resize.observer?.disconnect();
+            for (const name of names)
+                row.style.removeProperty(name);
+        };
+    }, [enabled, style, blur, pushPlayDown]);
+    return surface;
+}
+/**
+ * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
+ * the header art: pushing Play down would leave that bar without its backdrop.
+ */
+function useStatusBandOverlay(ref, wanted) {
+    const [overlay, setOverlay] = SP_REACT.useState(false);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const container = row?.parentElement;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!wanted || !row || !container || !document || !view) {
+            setOverlay(false);
+            return;
+        }
+        const status = resolveSteamCssClass(DFL.playSectionClasses?.CloudStatusRow, "cloudStatusRow");
+        const selector = `[data-sdh-ludusavi-status-row="true"]${status ? `, .${status}` : ""}`;
+        let frame = 0;
+        const touching = () => {
+            const header = findHeaderElement(row);
+            const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
+            const art = headerBgClass
+                ? header?.querySelector(`.${headerBgClass}`)
+                : header?.querySelector("img")?.parentElement ?? undefined;
+            if (!art)
+                return false;
+            const bounds = art.getBoundingClientRect();
+            // Only art-sized images follow the hero bounds; Steam's full-bleed backdrop sits below it.
+            const bottom = Math.max(bounds.bottom, ...Array.from(art.querySelectorAll("img"), (image) => image.getBoundingClientRect())
+                .filter((rect) => Math.abs(rect.width - bounds.width) <= 2)
+                .map((rect) => rect.bottom));
+            // Rect, not layout: Steam scales the page while it animates in.
+            const flow = row.querySelector("#decky-metadata-hltb.decky-metadata-hltb-flow");
+            const displacement = flow?.getBoundingClientRect().height ?? 0;
+            for (const bar of Array.from(container.querySelectorAll(selector))) {
+                const rect = bar.getBoundingClientRect();
+                if (row.contains(bar) || !bar.textContent?.trim() || bar.offsetHeight <= 0 ||
+                    Math.abs(rect.width - bounds.width) > 2 || rect.bottom <= bounds.top ||
+                    rect.top - bottom > displacement + 1)
+                    continue;
+                const own = view.getComputedStyle(bar);
+                if (own.position === "absolute" || own.position === "fixed" || own.position === "sticky")
+                    continue;
+                // SDH keeps its row in layout while suppressing its paint, so opacity 0 still counts.
+                const suppressed = bar.getAttribute("data-sdh-ludusavi-paint-suppressed") === "true";
+                let visible = true;
+                for (let element = bar; element; element = element.parentElement) {
+                    const style = view.getComputedStyle(element);
+                    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" ||
+                        (!suppressed && Number(style.opacity) <= 0)) {
+                        visible = false;
+                        break;
+                    }
+                    if (element === container)
+                        break;
+                }
+                if (visible)
+                    return true;
+            }
+            return false;
+        };
+        const update = () => {
+            frame = 0;
+            const next = touching();
+            setOverlay((previous) => previous === next ? previous : next);
+        };
+        const schedule = () => {
+            if (!frame)
+                frame = view.requestAnimationFrame(update);
+        };
+        const observer = new view.MutationObserver(schedule);
+        observer.observe(container, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ["class", "style", "hidden", "aria-hidden", "data-sdh-ludusavi-status-row", "data-sdh-ludusavi-paint-suppressed"],
+        });
+        // CSS Loader themes restyle the page from the head and the root element alone.
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        const resize = new view.ResizeObserver(schedule);
+        resize.observe(container);
+        view.addEventListener("resize", schedule);
+        schedule();
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            view.removeEventListener("resize", schedule);
+            if (frame)
+                view.cancelAnimationFrame(frame);
+        };
+    }, [wanted]);
+    return wanted && overlay;
+}
+/** A border box's layout top: unaffected by transforms and scroll position. */
+function layoutTop(element) {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent)
+        top += node.offsetTop;
+    return top;
+}
+/**
+ * How far Play can move down before its button would go under Big Picture's footer.
+ * Uses layout numbers, so scrolling and Steam's page-entry scale do not change it.
+ */
+function usePushRoom(ref, wanted) {
+    const [room, setRoom] = SP_REACT.useState(null);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const container = row?.parentElement;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!wanted || !row || !container || !document || !view) {
+            setRoom((previous) => previous === null ? previous : null);
+            return;
+        }
+        let frame = 0;
+        let footer = null;
+        const resize = new view.ResizeObserver(() => schedule());
+        const footerResize = new view.ResizeObserver(() => schedule());
+        const measure = () => {
+            // The whole surface that moves Play down in flow mode, margins included. Never
+            // the row wrapper: over the art it is 0 tall, so its height would flip the mode.
+            const surface = row.querySelector("#decky-metadata-hltb");
+            const surfaceStyle = surface && view.getComputedStyle(surface);
+            const rowHeight = surface
+                ? surface.offsetHeight + (parseFloat(surfaceStyle?.marginTop ?? "") || 0) + (parseFloat(surfaceStyle?.marginBottom ?? "") || 0)
+                : 0;
+            const section = findPlaySectionElement(row);
+            if (!rowHeight || !section)
+                return null;
+            let scroller = container.parentElement;
+            while (scroller) {
+                const style = view.getComputedStyle(scroller);
+                if (/(auto|scroll)/.test(style.overflowY))
+                    break;
+                scroller = scroller.parentElement;
+            }
+            if (!scroller || scroller.clientHeight <= 0)
+                return null;
+            const nextFooter = document.querySelector("#Footer");
+            // Re-bound every pass: the footer can arrive or be replaced after the page has loaded.
+            if (nextFooter !== footer) {
+                footerResize.disconnect();
+                footer = nextFooter;
+                if (footer)
+                    footerResize.observe(footer);
+            }
+            const header = findHeaderElement(row);
+            if (!header)
+                return null;
+            // Layout, not rects: Steam scales and translates the page while it animates in,
+            // and a rect read mid-animation would stick until something else moved.
+            // Absolute layout space, as for the footer: no rect and no scroller-local offset.
+            const artBottom = layoutTop(header) + header.offsetHeight;
+            // The visible bar's border box; the labels may overhang it but Play clears the bar.
+            const footerTop = footer && footer.offsetHeight > 0
+                ? layoutTop(footer)
+                : layoutTop(scroller) + scroller.clientHeight;
+            const lift = row.classList.contains(JOINED_CLASS) ? rowHeight : 0;
+            const playButton = resolveSteamCssClass(DFL.appActionButtonClasses?.PlayButton, "playButton");
+            const appActionButton = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppActionButton, "appActionButton");
+            // The button face; the wrapper's AppActionButton class is the fallback.
+            const button = (playButton ? section.querySelector(`.${playButton}`) : null) ??
+                (appActionButton ? section.querySelector(`.${appActionButton}`) : null);
+            // Relative to the section's top, in flow layout space: the joined rule adds `lift` padding.
+            const buttonBottom = button
+                ? layoutTop(button) - layoutTop(section) + button.offsetHeight - lift
+                : section.offsetHeight - lift;
+            const free = footerTop - 4 - artBottom - buttonBottom;
+            return { push: Math.min(rowHeight, Math.max(0, Math.floor(free))), rowHeight };
+        };
+        const update = () => {
+            frame = 0;
+            const next = measure();
+            setRoom((previous) => previous?.push === next?.push && previous?.rowHeight === next?.rowHeight ? previous : next);
+        };
+        const schedule = () => {
+            if (!frame)
+                frame = view.requestAnimationFrame(update);
+        };
+        const observer = new view.MutationObserver(schedule);
+        observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+        // Themes restyle the page and the footer from the head and the root element.
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        if (document.body)
+            observer.observe(document.body, { childList: true, subtree: true });
+        resize.observe(container);
+        view.addEventListener("resize", schedule);
+        // Steam animates the page in without any resize or mutation: re-measure when it ends.
+        document.addEventListener("transitionend", schedule, true);
+        document.addEventListener("animationend", schedule, true);
+        update();
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            footerResize.disconnect();
+            view.removeEventListener("resize", schedule);
+            document.removeEventListener("transitionend", schedule, true);
+            document.removeEventListener("animationend", schedule, true);
+            if (frame)
+                view.cancelAnimationFrame(frame);
+        };
+    }, [wanted]);
+    return wanted ? room : null;
+}
+function HltbGameRow({ appId }) {
+    const snapshot = useHltbSnapshot();
+    const ref = SP_REACT.useRef(null);
+    const { active, entry } = useHltbMatch(appId, snapshot.effectiveEnabled);
+    const launching = useLaunching(ref, active);
+    const { settings } = snapshot;
+    const pushWanted = active && settings.pushPlayDown && (settings.style === "default" || settings.style === "clean-default");
+    const overlay = useStatusBandOverlay(ref, pushWanted);
+    const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
+    const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
+    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
+    const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
+    if (!active)
+        return null;
+    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
+}
+/** True for the child that holds Steam's Play section (the row goes right above it). */
+const isPlaySection = (child) => {
+    const props = (child?.props ?? {});
+    const inner = props.children?.props ?? {};
+    return props.childFocusDisabled !== undefined && props.navRef !== undefined &&
+        inner.details !== undefined && inner.overview !== undefined && inner.bFastRender !== undefined;
+};
+function installHltbGameView() {
+    const unpatchers = [];
+    for (const route of GAME_DETAIL_ROUTES) {
+        const patch = routerHook.addPatch(route, (tree) => {
+            const routeProps = DFL.findInReactTree(tree, (node) => node?.renderFunc);
+            if (!routeProps)
+                return tree;
+            let appId = 0;
+            const handler = DFL.createReactTreePatcher([
+                (inner) => {
+                    const children = DFL.findInReactTree(inner, (node) => node?.props?.children?.props?.overview)?.props?.children;
+                    appId = Number(children?.props?.overview?.appid) || 0;
+                    return children ?? null;
+                },
+            ], (_args, ret) => {
+                const innerContainer = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
+                const children = DFL.findInReactTree(ret, (node) => Array.isArray(node?.props?.children) && ((innerContainer && node?.props?.className?.includes(innerContainer)) ||
+                    node.props.children.some(isPlaySection)))?.props?.children;
+                if (!children || appId <= 0 || children.some((child) => child?.key === ROW_KEY))
+                    return ret;
+                const index = children.findIndex(isPlaySection);
+                if (index >= 0)
+                    children.splice(index, 0, SP_JSX.jsx(HltbGameRow, { appId: appId }, ROW_KEY));
+                return ret;
+            });
+            const renderPatch = DFL.afterPatch(routeProps, "renderFunc", handler);
+            unpatchers.push(() => renderPatch.unpatch());
+            return tree;
+        });
+        unpatchers.push(() => routerHook.removePatch(route, patch));
+    }
+    return () => {
+        for (const unpatch of unpatchers.splice(0)) {
+            try {
+                unpatch();
+            }
+            catch {
+                // Steam may already have released the route.
+            }
+        }
+    };
+}
+const hltbController = new HltbController({ install: installHltbGameView });
+
+const ANCHOR_MOVES = {
+    UpperLeft: { down: "BottomLeft", right: "UpperCenter" },
+    UpperCenter: { down: "CenterCenter", left: "UpperLeft" },
+    CenterCenter: { up: "UpperCenter", down: "BottomCenter" },
+    BottomLeft: { up: "UpperLeft", right: "BottomCenter" },
+    BottomCenter: { up: "CenterCenter", left: "BottomLeft" },
+};
+const moveLogoAnchor = (anchor, direction) => ANCHOR_MOVES[anchor][direction] ?? null;
+function resizeLogo(position, direction) {
+    if (direction === "left" || direction === "right") {
+        const nWidthPct = Math.min(100, Math.max(10, position.nWidthPct + (direction === "right" ? 5 : -5)));
+        return nWidthPct === position.nWidthPct ? null : { ...position, nWidthPct };
+    }
+    const nHeightPct = Math.min(100, Math.max(10, position.nHeightPct + (direction === "up" ? 5 : -5)));
+    return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
+}
+
+const MAX_STAGE_VIEWPORT_HEIGHT_RATIO = 0.56;
+const MIN_STAGE_MAX_HEIGHT_PX = 160;
+const MIN_PREVIEW_ASPECT = 0.5;
+const MAX_PREVIEW_ASPECT = 6.0;
+const MAX_PLAY_BAR_EXTRA_PX = 160;
+const HLTB_OVERLAY_HEIGHT_PX = 48;
+function getSteamHeaderClasses() {
+    const classes = DFL.appDetailsHeaderClasses;
+    if (!classes?.TopCapsule ||
+        !classes.HeaderBackgroundImage ||
+        !classes.ImgContainer ||
+        !classes.ImgSrc ||
+        !classes.BoxSizerContainer ||
+        !classes.BoxSizerValidRegion ||
+        !classes.BoxSizer ||
+        !classes.TitleImageContainer ||
+        !classes.TitleLogo ||
+        !classes.Loaded) {
+        return null;
+    }
+    return classes;
+}
+function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
+    if (!Number.isFinite(viewportWidth) ||
+        !Number.isFinite(viewportHeight) ||
+        !Number.isFinite(availableWidth) ||
+        !Number.isFinite(capsuleHeight) ||
+        viewportWidth < 100 ||
+        viewportHeight < 100 ||
+        availableWidth < 100 ||
+        capsuleHeight < 40) {
+        return null;
+    }
+    const extraHeight = Number.isFinite(headerBgHeight) && headerBgHeight > capsuleHeight + 4
+        ? Math.min(Math.round(headerBgHeight - capsuleHeight), MAX_PLAY_BAR_EXTRA_PX)
+        : 0;
+    const previewHeight = capsuleHeight + extraHeight;
+    const aspect = viewportWidth / previewHeight;
+    if (aspect < MIN_PREVIEW_ASPECT || aspect > MAX_PREVIEW_ASPECT) {
+        return null;
+    }
+    const maxHeight = Math.max(MIN_STAGE_MAX_HEIGHT_PX, Math.round(viewportHeight * MAX_STAGE_VIEWPORT_HEIGHT_RATIO));
+    const scale = Math.min(availableWidth / viewportWidth, maxHeight / previewHeight, 1);
+    if (!Number.isFinite(scale) || scale <= 0)
+        return null;
+    return {
+        viewportWidth,
+        capsuleHeight,
+        previewHeight,
+        playBarHeight: extraHeight,
+        stageWidth: Math.round(viewportWidth * scale),
+        stageHeight: Math.round(previewHeight * scale),
+        capsuleStageHeight: Math.round(capsuleHeight * scale),
+        scale,
+    };
+}
+function logoPreviewBoxStyle(position, useSteamBoxSizer = false) {
+    const style = {
+        position: "absolute",
+        width: `${position.nWidthPct}%`,
+        height: `${position.nHeightPct}%`,
+        display: "flex",
+        pointerEvents: "none",
+        padding: useSteamBoxSizer ? 0 : 8,
+        boxSizing: "border-box",
+    };
+    if (position.pinnedPosition.startsWith("Upper")) {
+        style.top = 0;
+        style.bottom = "auto";
+        style.alignItems = "flex-start";
+    }
+    else if (position.pinnedPosition.startsWith("Center")) {
+        style.top = "50%";
+        style.bottom = "auto";
+        style.transform = "translateY(-50%)";
+        style.alignItems = "center";
+    }
+    else {
+        style.top = "auto";
+        style.bottom = 0;
+        style.alignItems = "flex-end";
+    }
+    if (position.pinnedPosition.endsWith("Left")) {
+        style.left = 0;
+        style.justifyContent = "flex-start";
+    }
+    else {
+        style.left = "50%";
+        style.transform = style.transform ? "translate(-50%, -50%)" : "translateX(-50%)";
+        style.justifyContent = "center";
+    }
+    return style;
+}
+const ANCHOR_LABEL_KEYS = {
+    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
+    const t = useT();
+    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const positionRef = SP_REACT.useRef(position);
+    const [mode, setMode] = SP_REACT.useState("move");
+    const [miniature, setMiniature] = SP_REACT.useState(null);
+    const busyRef = SP_REACT.useRef(false);
+    const stageRef = SP_REACT.useRef(null);
+    const capsuleRef = SP_REACT.useRef(null);
+    const headerBgRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    const steamClasses = getSteamHeaderClasses();
+    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
+    const hltbSnapshot = useHltbSnapshot();
+    const updatePosition = (next) => {
+        const updated = typeof next === "function" ? next(positionRef.current) : next;
+        positionRef.current = updated;
+        setPositionState(updated);
+    };
+    const setBusyState = (next) => {
+        busyRef.current = next;
+    };
+    SP_REACT.useEffect(() => {
+        if (!steamClasses)
+            return;
+        const measure = () => {
+            const stage = stageRef.current;
+            const capsule = capsuleRef.current;
+            const win = stage?.ownerDocument?.defaultView;
+            if (!stage || !capsule || !win)
+                return;
+            const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
+            const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
+            const next = computeLogoMiniatureLayout(win.innerWidth, win.innerHeight, availableWidth, capsule.offsetHeight, headerBgHeight);
+            setMiniature((prev) => prev &&
+                next &&
+                prev.viewportWidth === next.viewportWidth &&
+                prev.capsuleHeight === next.capsuleHeight &&
+                prev.previewHeight === next.previewHeight &&
+                prev.stageWidth === next.stageWidth &&
+                prev.stageHeight === next.stageHeight
+                ? prev
+                : next);
+        };
+        measure();
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
+        const win = stageRef.current?.ownerDocument?.defaultView;
+        win?.addEventListener?.("resize", measure);
+        return () => {
+            if (raf && typeof cancelAnimationFrame === "function")
+                cancelAnimationFrame(raf);
+            win?.removeEventListener?.("resize", measure);
+        };
+    }, [Boolean(steamClasses)]);
+    SP_REACT.useEffect(() => () => {
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    }, []);
+    const triggerShake = (direction) => {
+        const stage = stageRef.current;
+        if (!stage)
+            return;
+        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
+        stage.classList.remove(shakeX, shakeY);
+        stage.classList.add(shakeClass);
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+        shakeTimeoutRef.current = window.setTimeout(() => {
+            stage.classList.remove(shakeClass);
+            shakeTimeoutRef.current = null;
+        }, 150);
+    };
+    const handleDirection = (evt) => {
+        if (busyRef.current)
+            return;
+        const button = evt.detail.button;
+        const direction = button === DFL.GamepadButton.DIR_UP
+            ? "up"
+            : button === DFL.GamepadButton.DIR_DOWN
+                ? "down"
+                : button === DFL.GamepadButton.DIR_LEFT
+                    ? "left"
+                    : button === DFL.GamepadButton.DIR_RIGHT
+                        ? "right"
+                        : null;
+        if (!direction)
+            return;
+        const current = positionRef.current;
+        if (mode === "move") {
+            const anchor = moveLogoAnchor(current.pinnedPosition, direction);
+            if (!anchor) {
+                triggerShake(direction);
+                return;
+            }
+            updatePosition({ ...current, pinnedPosition: anchor });
+            return;
+        }
+        const resized = resizeLogo(current, direction);
+        if (!resized) {
+            triggerShake(direction);
+            return;
+        }
+        updatePosition(resized);
+    };
+    const handleSave = async () => {
+        if (busyRef.current)
+            return;
+        setBusyState(true);
+        try {
+            await saveCustomLogoPosition(appId, positionRef.current);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.logoPositionSaved"));
+            onSaved?.();
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setBusyState(false);
+        }
+    };
+    const handleReset = async () => {
+        if (busyRef.current)
+            return;
+        setBusyState(true);
+        try {
+            await clearCustomLogoPosition(appId);
+            toastSuccess(t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
+            onSaved?.();
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setBusyState(false);
+        }
+    };
+    const handleCancel = () => {
+        if (!busyRef.current)
+            closeModal?.();
+    };
+    const stageStyle = miniature
+        ? {
+            width: `${miniature.stageWidth}px`,
+            height: `${miniature.stageHeight}px`,
+            aspectRatio: "auto",
+            margin: "0 auto",
+        }
+        : undefined;
+    const viewportStyle = miniature
+        ? {
+            width: `${miniature.viewportWidth}px`,
+            height: `${miniature.previewHeight}px`,
+            transform: `scale(${miniature.scale})`,
+            transformOrigin: "top left",
+        }
+        : {
+            width: "100vw",
+        };
+    const playBarHeight = miniature?.playBarHeight ?? 0;
+    const showHltbGuide = Boolean(miniature &&
+        hltbSnapshot.effectiveEnabled &&
+        (hltbSnapshot.settings.style === "default" ||
+            hltbSnapshot.settings.style === "clean-default") &&
+        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
+    const anchorLayerStyle = miniature
+        ? {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: `${miniature.capsuleStageHeight}px`,
+            pointerEvents: "none",
+        }
+        : {
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+        };
+    const renderPlaceholder = () => (SP_JSX.jsx("div", { style: {
+            width: "100%",
+            height: "100%",
+            border: "2px dashed rgba(143, 210, 255, 0.85)",
+            background: "rgba(26, 159, 255, 0.16)",
+            borderRadius: 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#ffffff",
+            fontSize: 12,
+            fontWeight: 700,
+        }, children: t("qam.artwork.slot.logo.label") }));
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
+                        if (!busyRef.current)
+                            setMode((previous) => (previous === "move" ? "resize" : "move"));
+                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
+                                            position: "relative",
+                                            zIndex: 0,
+                                            width: "100%",
+                                            animation: "none",
+                                            transition: "none",
+                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { transition: "none" }, children: SP_JSX.jsx("div", { className: steamClasses.ImgContainer, children: heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", className: steamClasses.ImgSrc })) : null }) }), SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
+                                                            steamClasses.BoxSizer,
+                                                            steamClasses[position.pinnedPosition],
+                                                            `${artworkBrowserClass}__logo-box`,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
+                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+                                            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+                                            .filter(Boolean)
+                                            .join(" "), style: {
+                                            top: `${miniature.capsuleHeight}px`,
+                                            height: `${playBarHeight}px`,
+                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
+                                        if (!busyRef.current)
+                                            updatePosition({ ...positionRef.current, pinnedPosition: anchor });
+                                    } }, anchor))) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
+                                    ? t("editor.artwork.logoChipMove", {
+                                        anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
+                                    })
+                                    : t("editor.artwork.logoChipResize", {
+                                        width: position.nWidthPct,
+                                        height: position.nHeightPct,
+                                    }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
+}
+
+const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
+function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsavedSteamAppId, state, busy, onBusyChange, onRefreshState, onSelectSlotTab, onGoToSteamMatch, onSaveMatch, }) {
+    const t = useT();
+    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
+    // Controller actions bump the snapshot revision, and the editor reloads slot state on that.
+    const runAction = async (work, successTitle, successBody) => {
+        onBusyChange(true);
+        try {
+            await work();
+            if (successTitle && successBody)
+                toastSuccess(successTitle, successBody);
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            onBusyChange(false);
+        }
+    };
+    const handleToggleLock = (locked) => void runAction(async () => {
+        await artworkController.setGameLocked(appId, locked);
+    });
+    const handleApplyOfficialSlot = (slot) => {
+        if (!savedSteamAppId)
+            return;
+        void runAction(() => artworkController.applySingleSlot(appId, savedSteamAppId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    };
+    const handleClearSlot = (slot) => void runAction(() => artworkController.clearSingleSlot(appId, slot), t("artwork.toast.clearedTitle"), t("editor.artwork.clearedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    const handleTransparentSlot = (slot) => void runAction(() => artworkController.applyTransparentSlot(appId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    const handleLocalFile = async (slot) => {
+        try {
+            const picker = typeof openFilePicker === "function"
+                ? openFilePicker
+                : globalThis
+                    .DeckyPluginLoader?.openFilePicker;
+            if (typeof picker !== "function") {
+                toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
+                return;
+            }
+            // FileSelectionType.FILE = 0
+            const selected = await picker(0, "/home/deck", true, false, undefined, ["png", "jpg", "jpeg", "webp", "ico"]);
+            const chosenPath = selected?.realpath || selected?.path;
+            if (!chosenPath)
+                return;
+            await runAction(() => artworkController.applyLocalFile(appId, slot, chosenPath), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+        }
+        catch (error) {
+            // User cancelling the file picker may reject without a backend error code.
+            const msg = error instanceof Error ? error.message : String(error ?? "");
+            if (msg && !/cancel/i.test(msg)) {
+                toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+            }
+        }
+    };
+    const handleOfficialBulk = (mode) => {
+        if (!savedSteamAppId)
+            return;
+        const execute = () => void runAction(async () => {
+            const result = await artworkController.applyForGame(appId, savedSteamAppId, mode, {
+                ignoreLock: true,
+            });
+            if (result.applied > 0) {
+                toastSuccess(t("artwork.toast.appliedTitle"), t("artwork.toast.appliedGameBody", { count: result.applied, game: gameName }));
+            }
+            else if (result.failed > 0) {
+                toastError(t("artwork.toast.failedTitle"), t("artwork.toast.bulkFailedBody", { failed: result.failed }));
+            }
+            else {
+                toastSuccess(t("artwork.toast.upToDateTitle"), t("artwork.toast.upToDateBody"));
+            }
+        });
+        if (mode === "replace-all") {
+            const existingCount = ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.present).length;
+            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("editor.artwork.replaceConfirm.title", { game: gameName }), strOKButtonText: t("editor.artwork.replaceAllAction"), strDescription: t("editor.artwork.replaceConfirm.body", {
+                    game: gameName,
+                    count: existingCount,
+                }), onOK: execute }));
+        }
+        else {
+            execute();
+        }
+    };
+    const openLogoPositioner = () => {
+        const heroSlot = state?.slots.hero;
+        const logoSlot = state?.slots.logo;
+        DFL.showModal(SP_JSX.jsx(LogoPositionerModal, { appId: appId, heroPreviewUrl: heroSlot?.preview_data_url || heroSlot?.steam_url || null, logoPreviewUrl: logoSlot?.preview_data_url || logoSlot?.steam_url || null, onSaved: () => void onRefreshState() }));
+    };
+    const handleResetLogoPosition = () => void runAction(async () => {
+        await clearCustomLogoPosition(appId);
+        await onRefreshState();
+    }, t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.pendingMatchLabel"), description: t("editor.artwork.pendingMatchDescription"), disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.manageControlsHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.lockLabel"), description: t("editor.artwork.lockDescription"), checked: state?.locked ?? false, disabled: busy || !state, onChange: handleToggleLock }), savedSteamAppId !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.fillMissingLabel"), description: t("editor.artwork.fillMissingDescription", {
+                                    missing: ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.available && !state?.slots[slot]?.present).length,
+                                }), disabled: busy, onClick: () => handleOfficialBulk("fill-missing"), children: t("editor.artwork.fillMissingAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.replaceAllLabel"), description: t("editor.artwork.replaceAllDescription"), disabled: busy, onClick: () => handleOfficialBulk("replace-all"), children: t("editor.artwork.replaceAllAction") })] })) : !isSteamGame ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.noMatchLabel"), description: t("editor.artwork.noMatchManageDescription"), disabled: busy, onClick: onGoToSteamMatch, children: t("editor.artwork.goToSteamMatchAction") })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.slotsHeading") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-grid`, children: ARTWORK_SLOT_ORDER.map((slot) => {
+                            const slotState = state?.slots[slot];
+                            // A Steam game with no custom file shows Steam's official art, so preview that.
+                            // A custom file without a preview (too large or unknown format) must not fall back to official art.
+                            const previewUrl = slotState?.preview_data_url ?? (isSteamGame && !slotState?.present ? slotState?.steam_url ?? null : null);
+                            const statusText = slotState?.present
+                                ? t("editor.artwork.statusPresent")
+                                : slotState?.available
+                                    ? t("editor.artwork.statusAvailable")
+                                    : t("editor.artwork.statusUnavailable");
+                            return (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__manage-row`, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-thumb`, children: previewUrl ? (SP_JSX.jsx("img", { src: previewUrl, alt: "" })) : (SP_JSX.jsx("span", { style: { fontSize: 11, color: colors.textSecondary }, children: t("editor.artwork.noCustomArt") })) }), SP_JSX.jsxs("div", { style: { flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx("span", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t(slotLabelKey$2(slot)) }), SP_JSX.jsx("span", { style: { fontSize: 12, color: colors.textSecondary }, children: statusText })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__manage-actions`, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => onSelectSlotTab(slot), children: t("editor.artwork.browseAction") }), savedSteamAppId !== null && slotState?.available ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleApplyOfficialSlot(slot), children: t("editor.artwork.applyOfficialAction") })) : null, SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleLocalFile(slot), children: t("editor.artwork.localFileAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleTransparentSlot(slot), children: t("editor.artwork.transparentAction") }), slotState?.present ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleClearSlot(slot), children: t("editor.artwork.clearAction") })) : null] })] })] }, slot));
+                        }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.logoPositionHeading") }), hasLogoPositionApi() ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.adjustLogoPositionLabel"), description: t("editor.artwork.adjustLogoPositionDescription"), disabled: busy, onClick: openLogoPositioner, children: t("editor.artwork.adjustLogoPositionAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.resetLogoPosition"), description: t("editor.artwork.resetLogoPositionDescription"), disabled: busy, onClick: handleResetLogoPosition, children: t("editor.artwork.resetLogoPositionAction") })] })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.logoPositionUnavailable"), bottomSeparator: "none" }))] })] }));
+}
+
+function computeVisibleArtworkTabs(settings) {
+    const hidden = new Set(settings.hiddenTabs ?? []);
+    const ordered = (settings.tabOrder?.length ? settings.tabOrder : ARTWORK_TAB_ORDER).filter((tab) => tab === "manage" || !hidden.has(tab));
+    if (!ordered.includes("manage"))
+        ordered.push("manage");
+    return ordered;
+}
+function resolveInitialArtworkTab(settings) {
+    const visible = computeVisibleArtworkTabs(settings);
+    if (settings.defaultTab && visible.includes(settings.defaultTab)) {
+        return settings.defaultTab;
+    }
+    return visible[0] ?? "manage";
+}
+function countActiveSlotFilters(slot, filter) {
+    const defaults = defaultSlotFilter(slot);
+    let diffs = 0;
+    if (filter.dimensions.join(",") !== defaults.dimensions.join(","))
+        diffs += 1;
+    if (filter.styles.length > 0)
+        diffs += 1;
+    if (filter.mimes.length > 0)
+        diffs += 1;
+    if (filter.types.join(",") !== defaults.types.join(","))
+        diffs += 1;
+    if (filter.nsfw !== defaults.nsfw)
+        diffs += 1;
+    if (filter.humor !== defaults.humor)
+        diffs += 1;
+    if (filter.epilepsy !== defaults.epilepsy)
+        diffs += 1;
+    return diffs;
+}
+const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
+const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
+const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
+const STICKY_VARS = [
+    "--dm-artwork-pad",
+    "--dm-artwork-pad-l",
+    "--dm-artwork-pad-r",
+    "--dm-artwork-tabs-top",
+    "--dm-artwork-band-h",
+    "--dm-artwork-bg",
+];
+const STICKY_SCROLLER_ATTRS = [
+    "data-dm-artwork-header-style",
+    "data-dm-artwork-scrolled",
+];
+const isOpaqueColor = (color) => {
+    const trimmed = color.trim();
+    if (!trimmed || trimmed === "transparent")
+        return false;
+    const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
+    if (rgbaMatch) {
+        const raw = rgbaMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
+    if (slashMatch) {
+        const raw = slashMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    return true;
+};
+// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
+// scroll container. Returns a cleanup that restores the shared scroller and header.
+// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
+function pinArtworkHeader(browser, translucentHeader = false) {
+    const view = browser.ownerDocument.defaultView;
+    const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
+    // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
+    const previous = browser.parentElement?.previousElementSibling;
+    const header = previous?.classList.contains("DialogHeader") ? previous : null;
+    let found = browser.parentElement;
+    while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
+        found = found.parentElement;
+    }
+    if (!view || !tabs || !found)
+        return () => undefined;
+    const scroller = found;
+    let bg = "";
+    for (let el = scroller; el && !bg; el = el.parentElement) {
+        const color = view.getComputedStyle(el).backgroundColor;
+        if (isOpaqueColor(color))
+            bg = color;
+    }
+    const scrollerStyle = view.getComputedStyle(scroller);
+    const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
+    const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
+    const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+    const tabList = browser.querySelector(`.${artworkBrowserClass}__tab-list`);
+    const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
+    // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
+    // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
+    const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
+    if (!header && tabPadTop > 0) {
+        scroller.style.paddingTop = `${padTop}px`;
+    }
+    // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
+    // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
+    const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
+    const tabsOffset = header ? header.offsetHeight + headerGap : 0;
+    const bandHeight = tabsOffset + tabs.offsetHeight;
+    scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
+    scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
+    scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
+    // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
+    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
+    scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
+    scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
+    // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
+    // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
+    scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
+    scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
+    if (header) {
+        browser.removeAttribute("data-dm-artwork-no-header");
+        header.setAttribute("data-dm-artwork-sticky-header", "");
+    }
+    else {
+        browser.setAttribute("data-dm-artwork-no-header", "");
+    }
+    const syncScrolled = () => {
+        if (scroller.scrollTop > 0)
+            scroller.setAttribute("data-dm-artwork-scrolled", "");
+        else
+            scroller.removeAttribute("data-dm-artwork-scrolled");
+    };
+    syncScrolled();
+    scroller.addEventListener("scroll", syncScrolled, { passive: true });
+    return () => {
+        scroller.removeEventListener("scroll", syncScrolled);
+        for (const name of STICKY_VARS)
+            scroller.style.removeProperty(name);
+        for (const attr of STICKY_SCROLLER_ATTRS)
+            scroller.removeAttribute(attr);
+        if (!header && tabPadTop > 0)
+            scroller.style.paddingTop = "";
+        scroller.style.scrollPaddingTop = "";
+        browser.removeAttribute("data-dm-artwork-no-header");
+        header?.removeAttribute("data-dm-artwork-sticky-header");
+    };
+}
+function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamAppId, unsavedSteamAppId, entryBusy, onGoToSteamMatch, onSaveMatch, onOpenArtworkSettings, }) {
+    const t = useT();
+    const [snapshot, setSnapshot] = SP_REACT.useState(() => artworkController.getSnapshot());
+    const visibleTabs = SP_REACT.useMemo(() => computeVisibleArtworkTabs(snapshot.settings), [snapshot.settings]);
+    const [activeTab, setActiveTab] = SP_REACT.useState(() => resolveInitialArtworkTab(artworkController.getSnapshot().settings));
+    const [artworkState, setArtworkState] = SP_REACT.useState(null);
+    const [sgdbGame, setSgdbGame] = SP_REACT.useState(null);
+    const [sgdbIsOverride, setSgdbIsOverride] = SP_REACT.useState(false);
+    const [resolvingGame, setResolvingGame] = SP_REACT.useState(true);
+    const [missingKey, setMissingKey] = SP_REACT.useState(false);
+    const [assets, setAssets] = SP_REACT.useState([]);
+    const [page, setPage] = SP_REACT.useState(0);
+    const [hasMore, setHasMore] = SP_REACT.useState(false);
+    const [loadingAssets, setLoadingAssets] = SP_REACT.useState(false);
+    const [assetError, setAssetError] = SP_REACT.useState("");
+    const [officialOnly, setOfficialOnly] = SP_REACT.useState(false);
+    const [actionBusy, setActionBusy] = SP_REACT.useState(false);
+    const [gameReloadTick, setGameReloadTick] = SP_REACT.useState(0);
+    const [appendingAssets, setAppendingAssets] = SP_REACT.useState(false);
+    const [officialImageSize, setOfficialImageSize] = SP_REACT.useState(null);
+    const [appendError, setAppendError] = SP_REACT.useState(false);
+    const requestSeqRef = SP_REACT.useRef(0);
+    const browserRef = SP_REACT.useRef(null);
+    // Entry focus waits on the active tab until the first card or notice action is available.
+    const cardFocusPendingRef = SP_REACT.useRef(true);
+    const stateSeqRef = SP_REACT.useRef(0);
+    // Set when a manual tab switch replaces the content that held focus.
+    const tabRefocusRef = SP_REACT.useRef(false);
+    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+    const activeTabRef = SP_REACT.useRef(activeTab);
+    activeTabRef.current = activeTab;
+    // Bumped by every new focus intent (L1/R1, touch, D-pad on the tabs) so older delayed retries stop.
+    const focusIntentRef = SP_REACT.useRef(0);
+    SP_REACT.useEffect(() => {
+        const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
+        void artworkController.ensureSettingsLoaded();
+        return unsub;
+    }, []);
+    // Keep active tab valid when user changes tab visibility in settings.
+    SP_REACT.useEffect(() => {
+        if (!visibleTabs.includes(activeTab)) {
+            setActiveTab(resolveInitialArtworkTab(snapshot.settings));
+        }
+    }, [activeTab, snapshot.settings, visibleTabs]);
+    // Reset to user's configured default tab when switching games.
+    SP_REACT.useEffect(() => {
+        setActiveTab(resolveInitialArtworkTab(artworkController.getSnapshot().settings));
+        cardFocusPendingRef.current = true;
+        setSgdbGame(null);
+        setSgdbIsOverride(false);
+        setAssets([]);
+        setPage(0);
+        setHasMore(false);
+        setResolvingGame(true);
+        setAppendError(false);
+        setOfficialOnly(false);
+        setArtworkState(null);
+    }, [appId]);
+    const loadArtworkState = SP_REACT.useCallback(async () => {
+        // The page stays mounted across games; only the newest request may publish its result.
+        const seq = ++stateSeqRef.current;
+        try {
+            const next = await getGameArtworkState(appId, savedSteamAppId);
+            if (seq === stateSeqRef.current)
+                setArtworkState(next);
+        }
+        catch {
+            // Keep previous state on transient failure.
+        }
+    }, [appId, savedSteamAppId]);
+    SP_REACT.useEffect(() => {
+        void loadArtworkState();
+    }, [loadArtworkState, snapshot.revision]);
+    // Resolve SteamGridDB game (persisted override -> Steam AppID -> name search).
+    SP_REACT.useEffect(() => {
+        let cancelled = false;
+        setResolvingGame(true);
+        setMissingKey(false);
+        setAssetError("");
+        void sgdbResolveGame(appId, savedSteamAppId, gameName)
+            .then((res) => {
+            if (cancelled)
+                return;
+            setSgdbGame(res.game);
+            setSgdbIsOverride(res.override);
+        })
+            .catch((error) => {
+            if (cancelled)
+                return;
+            const raw = error instanceof Error ? error.message : String(error ?? "");
+            if (raw.includes("sgdb_missing_api_key")) {
+                setMissingKey(true);
+                setSgdbGame(null);
+                setSgdbIsOverride(false);
+            }
+            else {
+                setAssetError(translateBackendError(error));
+            }
+        })
+            .finally(() => {
+            if (!cancelled)
+                setResolvingGame(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
+    const activeSlot = activeTab === "manage" ? null : activeTab;
+    const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+    const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+    // Settings saves publish new objects; refetch only when the filter values change.
+    const activeFilter = SP_REACT.useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
+    const fetchAssetsPage = SP_REACT.useCallback(async (targetPage, append) => {
+        if (!activeSlot || !activeFilter || !sgdbGame || officialOnly)
+            return;
+        const seq = ++requestSeqRef.current;
+        setLoadingAssets(true);
+        setAppendingAssets(append);
+        // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
+        if (!append) {
+            setAppendError(false);
+            setAssetError("");
+        }
+        // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
+        if (!append)
+            setAssets([]);
+        try {
+            const result = await sgdbListAssets(sgdbGame.id, activeSlot, activeFilter, targetPage);
+            if (seq !== requestSeqRef.current)
+                return;
+            setAssets((prev) => (append ? [...prev, ...result.items] : result.items));
+            setPage(result.page);
+            setHasMore(result.has_more);
+        }
+        catch (error) {
+            if (seq !== requestSeqRef.current)
+                return;
+            const raw = error instanceof Error ? error.message : String(error ?? "");
+            if (raw.includes("sgdb_missing_api_key")) {
+                setMissingKey(true);
+            }
+            else {
+                if (append)
+                    setAppendError(true);
+                setAssetError(translateBackendError(error));
+            }
+            if (!append) {
+                setAssets([]);
+                setHasMore(false);
+            }
+        }
+        finally {
+            if (seq === requestSeqRef.current) {
+                setLoadingAssets(false);
+                setAppendingAssets(false);
+            }
+        }
+    }, [activeSlot, activeFilter, sgdbGame, officialOnly]);
+    SP_REACT.useEffect(() => {
+        if (!activeSlot || !sgdbGame || missingKey || officialOnly) {
+            // Drop any in-flight page so it cannot land on this game or this mode.
+            requestSeqRef.current += 1;
+            setLoadingAssets(false);
+            setAppendingAssets(false);
+            if (sgdbGame)
+                setAssetError("");
+            setAssets([]);
+            setHasMore(false);
+            return;
+        }
+        void fetchAssetsPage(0, false);
+    }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
+    // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
+    const noteManualTabChange = (tab) => {
+        cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
+        const browser = browserRef.current;
+        const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
+        tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
+        // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
+        // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
+        // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
+        if (tabRefocusRef.current) {
+            browser?.setAttribute?.("data-artwork-tab-handoff", "");
+            takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+        }
+        else {
+            browser?.removeAttribute?.("data-artwork-tab-handoff");
+        }
+        requestSeqRef.current += 1;
+        setAssets([]);
+        setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
+    };
+    const cycleTab = SP_REACT.useCallback((delta) => {
+        if (visibleTabs.length <= 1)
+            return;
+        const index = visibleTabs.indexOf(activeTabRef.current);
+        const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+        activeTabRef.current = next;
+        noteManualTabChange(next);
+        setActiveTab(next);
+    }, [visibleTabs]);
+    const selectTab = (tab) => {
+        if (tab !== activeTabRef.current) {
+            activeTabRef.current = tab;
+            noteManualTabChange(tab);
+        }
+        setActiveTab(tab);
+    };
+    // D-pad focus changes the slot immediately without moving focus away from its tab.
+    // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
+    const focusTab = (tab) => {
+        if (tab === activeTabRef.current)
+            return;
+        browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
+        activeTabRef.current = tab;
+        cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
+        tabRefocusRef.current = false;
+        requestSeqRef.current += 1;
+        setAssets([]);
+        setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
+        setActiveTab(tab);
+    };
+    const busy = entryBusy || snapshot.busy || actionBusy;
+    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
+    const applySgdb = async (slot, asset) => {
+        if (busy)
+            return;
+        setActionBusy(true);
+        try {
+            await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setActionBusy(false);
+        }
+    };
+    const applyOfficial = async (slot) => {
+        if (busy || savedSteamAppId === null)
+            return;
+        setActionBusy(true);
+        try {
+            await artworkController.applySingleSlot(appId, savedSteamAppId, slot);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setActionBusy(false);
+        }
+    };
+    const openFilterModal = () => {
+        if (!activeSlot || !activeFilter)
+            return;
+        DFL.showModal(SP_JSX.jsx(ArtworkFilterModal, { slot: activeSlot, initialFilter: activeFilter, officialAvailable: savedSteamAppId !== null, initialOfficialOnly: officialOnly, onApply: async (filter, nextOfficialOnly) => {
+                const saved = await artworkController.updateSlotFilter(activeSlot, filter);
+                if (!saved)
+                    toastError(t("artwork.toast.failedTitle"), artworkController.getSnapshot().settingsError);
+                else
+                    setOfficialOnly(nextOfficialOnly);
+                return saved;
+            } }));
+    };
+    const handleGameChanged = (game, isOverride) => {
+        if (game) {
+            setSgdbGame(game);
+            setSgdbIsOverride(isOverride);
+        }
+        else {
+            setSgdbIsOverride(false);
+            setGameReloadTick((tick) => tick + 1);
+        }
+    };
+    const openGameModal = () => {
+        DFL.showModal(SP_JSX.jsx(ArtworkGameModal, { appId: appId, gameName: gameName, currentGame: sgdbGame, isOverride: sgdbIsOverride, onGameChanged: handleGameChanged }));
+    };
+    const openDetailsModal = (slot, asset) => {
+        DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
+    };
+    const openCardMenu = (slot, asset, target) => {
+        const title = asset
+            ? t("editor.artwork.menuTitleCommunity", {
+                slot: t(slotLabelKey$1(slot)),
+                author: asset.author.name || t("editor.artwork.unknownAuthor"),
+            })
+            : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
+                        if (asset)
+                            void applySgdb(slot, asset);
+                        else
+                            void applyOfficial(slot);
+                    }, children: t("editor.artwork.menuApply") }), asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
+    };
+    const handleBrowserButtonDown = (evt) => {
+        const button = evt.detail.button;
+        if (button === DFL.GamepadButton.BUMPER_LEFT) {
+            cycleTab(-1);
+        }
+        else if (button === DFL.GamepadButton.BUMPER_RIGHT) {
+            cycleTab(1);
+        }
+    };
+    const maybeFetchNextPage = (evt) => {
+        if (!hasMore || loadingAssets || appendError)
+            return;
+        const card = evt.currentTarget;
+        if (!card)
+            return;
+        const grid = card.closest(`.${artworkBrowserClass}__grid`);
+        if (!grid)
+            return;
+        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
+        const columns = grid.ownerDocument.defaultView
+            ?.getComputedStyle(grid)
+            .gridTemplateColumns.trim()
+            .split(/\s+/)
+            .filter(Boolean).length ?? 0;
+        const index = cards.indexOf(card);
+        if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
+            void fetchAssetsPage(page + 1, true);
+        }
+    };
+    const officialSlotState = activeSlot ? artworkState?.slots[activeSlot] ?? null : null;
+    const showOfficialCard = activeSlot !== null &&
+        savedSteamAppId !== null &&
+        Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+    const applied = officialSlotState?.applied ?? null;
+    const officialApplied = Boolean(showOfficialCard) &&
+        ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
+            (applied === null &&
+                // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
+                appId < 0x80000000 &&
+                officialSlotState?.present === false &&
+                Boolean(officialSlotState.steam_url)));
+    const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+    const hasNotesLabel = t("editor.artwork.hasNotes");
+    const badgeAppliedLabel = t("editor.artwork.badgeApplied");
+    const appliedAssetLoaded = appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
+    const currentArtworkNotInList = officialSlotState?.present === true &&
+        !officialApplied &&
+        !appliedAssetLoaded &&
+        Boolean(sgdbGame) &&
+        !resolvingGame &&
+        !loadingAssets &&
+        (appliedAssetId === null || !hasMore) &&
+        !assetError &&
+        !missingKey;
+    const officialUrl = officialSlotState?.steam_url;
+    const officialSizeLabel = officialImageSize &&
+        officialImageSize.url === officialUrl &&
+        officialImageSize.width > 0 &&
+        officialImageSize.height > 0
+        ? `${officialImageSize.width}x${officialImageSize.height}`
+        : null;
+    const activeFilterCount = activeSlot && activeFilter ? countActiveSlotFilters(activeSlot, activeFilter) : 0;
+    const showAssetCards = !officialOnly && !missingKey && assets.length > 0;
+    const hasArtworkCards = showOfficialCard || showAssetCards;
+    const showEmptyNotice = !resolvingGame &&
+        !loadingAssets &&
+        !missingKey &&
+        !assetError &&
+        !showOfficialCard &&
+        assets.length === 0;
+    const noticeFocusTarget = !hasArtworkCards && hasUnsavedSteamMatch
+        ? "match"
+        : !hasArtworkCards && missingKey && onOpenArtworkSettings
+            ? "settings"
+            : showEmptyNotice
+                ? sgdbGame
+                    ? "filter"
+                    : "game"
+                : null;
+    const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
+    // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
+    // page root holds DOM focus), or somewhere the user put it (leave that alone).
+    const focusState = (browser) => {
+        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
+        if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
+            return "nowhere";
+        }
+        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
+        return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
+    };
+    const hasFocusedTab = (browser) => Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
+    const focusLandedOffTabs = (browser) => {
+        if (hasFocusedTab(browser))
+            return false;
+        const docQuery = browser.ownerDocument?.querySelector;
+        if (typeof docQuery !== "function")
+            return true;
+        return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
+    };
+    // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
+    // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
+    const focusEntry = (selector) => {
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        const intent = focusIntentRef.current;
+        let settled = false;
+        const attempt = (first) => {
+            if (settled || browserRef.current !== browser || focusIntentRef.current !== intent)
+                return;
+            const target = browser.querySelector(selector);
+            if (!target || focusState(browser) === "elsewhere") {
+                settled = true;
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
+            if (!first && nativeFocusedElement() === target) {
+                settled = true;
+                if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                }
+                return;
+            }
+            const moved = takeNativeFocus(target);
+            if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                browser.removeAttribute?.("data-artwork-tab-handoff");
+            }
+        };
+        attempt(true);
+        for (const delay of [80, 250, 500])
+            setTimeout(() => attempt(false), delay);
+    };
+    // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
+    SP_REACT.useEffect(() => {
+        const browser = browserRef.current;
+        return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
+    }, [snapshot.settings.translucentHeader]);
+    SP_REACT.useEffect(() => {
+        if (!tabRefocusRef.current)
+            return;
+        tabRefocusRef.current = false;
+        cardFocusPendingRef.current = activeSlot !== null;
+        focusEntry("[data-artwork-initial-focus]");
+    }, [activeTab]);
+    SP_REACT.useEffect(() => {
+        if (!cardFocusPendingRef.current)
+            return;
+        if (activeSlot === null) {
+            cardFocusPendingRef.current = false;
+            return;
+        }
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        if (hasArtworkCards) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
+        }
+        else if (noticeFocusTarget) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            focusEntry("[data-artwork-initial-focus]");
+        }
+        else if (!loadingAssets && !resolvingGame) {
+            browser.removeAttribute?.("data-artwork-tab-handoff");
+        }
+    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onGamepadBlur: () => {
+                                requestAnimationFrame(() => {
+                                    const browser = browserRef.current;
+                                    if (browser && focusLandedOffTabs(browser)) {
+                                        browser.removeAttribute?.("data-artwork-tab-handoff");
+                                    }
+                                });
+                            }, onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            minWidth: 0,
+                        }, children: officialOnly
+                            ? t("editor.artwork.sourceOfficial")
+                            : resolvingGame
+                                ? t("editor.artwork.resolvingGame")
+                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, currentArtworkNotInList ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.currentNotInList") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
+                            gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
+                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
+                                                url: officialUrl,
+                                                width: event.currentTarget.naturalWidth,
+                                                height: event.currentTarget.naturalHeight,
+                                            }), style: {
+                                                objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
+                                            (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
+                                ? assets.map((asset, idx) => {
+                                    const author = asset.author.name || t("editor.artwork.unknownAuthor");
+                                    const sizeLabel = asset.width > 0 && asset.height > 0
+                                        ? `${asset.width}x${asset.height}`
+                                        : null;
+                                    const showOverlay = snapshot.settings.showAssetAuthor ||
+                                        (snapshot.settings.showAssetSize && sizeLabel !== null);
+                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
+                                                        objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: hasNotesLabel, "aria-label": hasNotesLabel, role: "img", children: notesIcon })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
+                                })
+                                : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
+                                    ? t("editor.artwork.noGameMatched")
+                                    : t("editor.artwork.noAssetsForFilter") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === (sgdbGame ? "filter" : "game") ? "" : undefined, onClick: sgdbGame ? openFilterModal : openGameModal, children: t(sgdbGame
+                                        ? "editor.artwork.filterButton"
+                                        : "editor.artwork.changeGameButton") }) })] })) : null, loadingAssets ? (appendingAssets ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__loading-more`, children: t("editor.artwork.loadingMore") })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" }))) : null] })) : (
+            // A container target, so entry and tab switches can land focus inside the Manage panel.
+            SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
 }
 
 /*
@@ -33934,10 +43354,107 @@ const css$1 = `
   object-fit: cover;
 }
 
+.${layout}__header-icon.is-collapsed-only {
+  display: none;
+}
+
 /* Marquee wraps its root in an unstyled div; let that wrapper shrink so long names scroll inside the rail. */
 .${layout}__header > :last-child {
   flex: 1 1 0;
   min-width: 0;
+}
+
+.${layout}__shell {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+.${layout}__shell.is-collapsible .PageListColumn {
+  transition: width 180ms ease, min-width 180ms ease, max-width 180ms ease, flex-basis 180ms ease;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn {
+  box-sizing: border-box !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  overflow: hidden !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn > :first-child {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  display: flex !important;
+  justify-content: center !important;
+  min-height: 24px !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn > .Panel.Focusable > .Panel.Focusable {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn > .Panel.Focusable > .Panel.Focusable > div {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn > .Panel.Focusable > .Panel.Focusable > div > :first-child {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 24px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn > .Panel.Focusable > .Panel.Focusable > div > :last-child {
+  display: none !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__tab-title,
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__tab-label,
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__dirty-dot,
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__header-title,
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__header > :last-child {
+  display: none !important;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__header {
+  justify-content: center;
+  gap: 0;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__header-icon.is-collapsed-only {
+  display: block;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .PageListColumn .${layout}__save.DialogButton.Secondary {
+  width: 48px !important;
+  min-width: 48px !important;
+  margin: auto 8px 22px !important;
+  padding: 0 4px !important;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.${layout}__shell.is-collapsible.is-sidebar-collapsed .DialogContentTransition {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
 }
 
 `;
@@ -33947,7 +43464,11 @@ function CurrentPageContent$1({ id }) {
     const pages = SP_REACT.useContext(PageContentContext$1);
     return SP_JSX.jsx(SP_JSX.Fragment, { children: pages.find((page) => page.id === id)?.content ?? null });
 }
-function EditorTitle({ title, appId, steamAppId }) {
+/** Whether a resolved icon may show with the sidebar expanded; the collapsed rail always shows it. */
+function headerIconShowsExpanded(settings, ownIcon) {
+    return settings?.gameIcon === true && (ownIcon || settings.steamIconFallback);
+}
+function EditorTitle({ title, appId, steamAppId, collapsible, }) {
     const [settings, setSettings] = SP_REACT.useState(null);
     const [icon, setIcon] = SP_REACT.useState(null);
     SP_REACT.useEffect(() => {
@@ -33957,23 +43478,85 @@ function EditorTitle({ title, appId, steamAppId }) {
         return () => { current = false; };
     }, []);
     const showIcon = settings?.gameIcon === true;
-    const fallbackAppId = settings?.steamIconFallback ? steamAppId : null;
+    // The collapsed rail has no room for the title, so it always shows the icon instead.
+    const resolveIcon = showIcon || collapsible;
+    const fallbackAppId = settings?.steamIconFallback || collapsible ? steamAppId : null;
     SP_REACT.useEffect(() => {
-        setIcon(null);
-        if (!showIcon)
+        if (!resolveIcon) {
+            setIcon(null);
             return;
+        }
+        // The game's own icon does not depend on the page or the fallback setting; keep it across page switches.
+        if (icon?.own && icon.appId === appId)
+            return;
+        setIcon(null);
         let current = true;
-        void resolveEditorIcon(appId, fallbackAppId, () => current).then((url) => { if (current)
-            setIcon(url); });
+        // Start the Steam request early; the own icon can take up to a second to appear.
+        const steamIcon = fallbackAppId ? steamIconUrl(fallbackAppId) : null;
+        void resolveEditorIcon(appId, null, () => current).then(async (own) => {
+            const url = own ?? (steamIcon ? await steamIcon : null);
+            if (current)
+                setIcon(url ? { appId, url, own: own !== null } : null);
+        });
         return () => { current = false; };
-    }, [appId, fallbackAppId, showIcon]);
-    if (!showIcon || !DFL.Marquee)
-        return SP_JSX.jsx(SP_JSX.Fragment, { children: title });
-    return (SP_JSX.jsxs("div", { className: `${layout}__header`, children: [icon ? SP_JSX.jsx("img", { className: `${layout}__header-icon`, src: icon, alt: "" }) : null, SP_JSX.jsx(DFL.Marquee, { children: title })] }));
+    }, [appId, fallbackAppId, resolveIcon]);
+    if (!resolveIcon)
+        return SP_JSX.jsx("span", { className: `${layout}__header-title`, children: title });
+    const iconClass = icon && headerIconShowsExpanded(settings, icon.own) ? "" : " is-collapsed-only";
+    return (SP_JSX.jsxs("div", { className: `${layout}__header`, children: [icon ? SP_JSX.jsx("img", { className: `${layout}__header-icon${iconClass}`, src: icon.url, alt: "" }) : null, showIcon && DFL.Marquee ? SP_JSX.jsx(DFL.Marquee, { children: title }) : SP_JSX.jsx("span", { className: `${layout}__header-title`, children: title })] }));
 }
-function NativeEditorLayout({ title, appId, steamAppId, pages, page, onPageRequested, saveLabel, saveDisabled, onSave, }) {
+function evaluateSidebarCollapseState(currentlyCollapsed, sidebarHasFocus, contentHasFocus) {
+    if (sidebarHasFocus)
+        return false;
+    if (contentHasFocus)
+        return true;
+    return currentlyCollapsed;
+}
+function CollapsibleSidebarShell({ collapsible, children, }) {
+    const shellRef = SP_REACT.useRef(null);
+    // Collapsible pages open with focus in their content, so start collapsed instead of animating closed.
+    const [collapsed, setCollapsed] = SP_REACT.useState(collapsible);
+    SP_REACT.useEffect(() => {
+        if (!collapsible) {
+            setCollapsed(false);
+            return;
+        }
+        const shell = shellRef.current;
+        if (!shell)
+            return;
+        const syncFromDom = () => {
+            const sidebar = shell.querySelector(".PageListColumn");
+            const content = shell.querySelector(".DialogContentTransition");
+            // Plugin code runs in another window; read Steam's gamepad focus, else this window's DOM focus.
+            const active = nativeFocusedElement() ?? shell.ownerDocument.activeElement;
+            const sidebarFocused = Boolean(sidebar && (sidebar.classList.contains("gpfocuswithin") || (active && sidebar.contains(active))));
+            const contentFocused = Boolean(content && (content.classList.contains("gpfocuswithin") || (active && content.contains(active))));
+            setCollapsed((prev) => evaluateSidebarCollapseState(prev, sidebarFocused, contentFocused));
+        };
+        syncFromDom();
+        shell.addEventListener("focusin", syncFromDom, true);
+        let observer = null;
+        if (typeof MutationObserver !== "undefined") {
+            observer = new MutationObserver(syncFromDom);
+            observer.observe(shell, { attributes: true, attributeFilter: ["class"], subtree: true });
+        }
+        return () => {
+            shell.removeEventListener("focusin", syncFromDom, true);
+            observer?.disconnect();
+        };
+    }, [collapsible]);
+    const className = [
+        `${layout}__shell`,
+        collapsible ? "is-collapsible" : "",
+        collapsible && collapsed ? "is-sidebar-collapsed" : "",
+    ]
+        .filter(Boolean)
+        .join(" ");
+    return (SP_JSX.jsx("div", { ref: shellRef, className: className, children: children }));
+}
+function NativeEditorLayout({ title, appId, steamAppId, pages, page, onPageRequested, saveLabel, saveDisabled, onSave, collapsibleSidebar = false, }) {
     // Keep descriptors stable as fields edit; context supplies the latest content nodes.
-    const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore }) => [id, label, icon, dirty, visible, separatorBefore]);
+    const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore, hideHeader }) => [id, label, icon, dirty, visible, separatorBefore, hideHeader]);
     const nativePages = SP_REACT.useMemo(() => {
         const mapped = [];
         for (const editorPage of pages) {
@@ -33986,12 +43569,12 @@ function NativeEditorLayout({ title, appId, steamAppId, pages, page, onPageReque
                 visible: editorPage.visible,
                 hideTitle: true,
                 // Steam's settings pages use DialogHeader + DialogBody; native CSS supplies their spacing.
-                content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogHeader, { children: editorPage.label }), SP_JSX.jsx(DFL.DialogBody, { children: SP_JSX.jsx(CurrentPageContent$1, { id: editorPage.id }, editorPage.id) })] })),
+                content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [editorPage.hideHeader ? null : SP_JSX.jsx(DFL.DialogHeader, { children: editorPage.label }), SP_JSX.jsx(DFL.DialogBody, { children: SP_JSX.jsx(CurrentPageContent$1, { id: editorPage.id }, editorPage.id) })] })),
             });
         }
         return mapped;
     }, pageDependencies);
-    return (SP_JSX.jsxs(PageContentContext$1.Provider, { value: pages, children: [SP_JSX.jsx("style", { children: css$1 }), SP_JSX.jsx(NativePagedSettings$1, { pages: nativePages, page: page, onPageRequested: (id) => onPageRequested(id), title: SP_JSX.jsx(EditorTitle, { title: title, appId: appId, steamAppId: steamAppId }), showTitle: true, bottomControls: SP_JSX.jsx(DFL.DialogButton, { className: `${layout}__save`, focusable: !saveDisabled, disabled: saveDisabled, onClick: onSave, children: saveLabel }) })] }));
+    return (SP_JSX.jsxs(PageContentContext$1.Provider, { value: pages, children: [SP_JSX.jsx("style", { children: css$1 }), SP_JSX.jsx(CollapsibleSidebarShell, { collapsible: collapsibleSidebar, children: SP_JSX.jsx(NativePagedSettings$1, { pages: nativePages, page: page, onPageRequested: (id) => onPageRequested(id), title: SP_JSX.jsx(EditorTitle, { title: title, appId: appId, steamAppId: steamAppId, collapsible: collapsibleSidebar }), showTitle: true, bottomControls: SP_JSX.jsx(DFL.DialogButton, { className: `${layout}__save`, focusable: !saveDisabled, disabled: saveDisabled, onClick: onSave, children: saveLabel }) }) })] }));
 }
 function EditorLayout(props) {
     const t = useT();
@@ -34005,6 +43588,7 @@ function EditorLayout(props) {
 const EDITOR_PAGE_ORDER = [
     "details",
     "steam-match",
+    "artwork",
     "hltb",
     "compatibility",
     "shortcut-name",
@@ -34167,6 +43751,7 @@ const descriptionTextareaStyle = {
 const PAGE_LABEL_KEYS = {
     details: "editor.page.details",
     "steam-match": "editor.page.steamMatch",
+    artwork: "editor.page.artwork",
     hltb: "editor.page.hltb",
     compatibility: "editor.page.compatibility",
     "shortcut-name": "editor.page.shortcutName",
@@ -34175,6 +43760,7 @@ const PAGE_LABEL_KEYS = {
 const PAGE_ICONS = {
     details: SP_JSX.jsx(FaInfoCircle, { size: 20 }),
     "steam-match": SP_JSX.jsx(FaSteam, { size: 20 }),
+    artwork: SP_JSX.jsx(FaImage, { size: 20 }),
     hltb: SP_JSX.jsx(FaClock, { size: 20 }),
     compatibility: SP_JSX.jsx(SiSteamdeck, { size: 20 }),
     "shortcut-name": SP_JSX.jsx(FaPencilAlt, { size: 20 }),
@@ -34678,7 +44264,7 @@ const MetadataPage = () => {
         setResults(null);
         // An unsaved HLTB draft belongs to the game it was typed on.
         setHltbIdDraft(null);
-        setPage(nonSteam ? "details" : "hltb");
+        setPage(nonSteam ? "details" : "artwork");
     }, [appId, nonSteam]);
     SP_REACT.useEffect(() => {
         const steamAppId = normalizedSteamAppId(metadata.steam_appid);
@@ -34760,9 +44346,16 @@ const MetadataPage = () => {
         if (!root)
             return;
         // Wait for the initial page to mount again when a new entry resets the selected page.
-        const selector = nonSteam ? "[data-editor-title] input" : "[data-editor-hltb-search] input";
+        const selector = nonSteam
+            ? "[data-editor-title] input"
+            : "[data-artwork-initial-focus], [data-editor-hltb-search] input";
         const frame = requestAnimationFrame(() => {
-            root.querySelector(selector)?.focus();
+            const target = root.querySelector(selector);
+            // The artwork marker is a Steam Focusable; DOM focus() from this window does not move gamepad focus.
+            if (target?.matches("[data-artwork-initial-focus]"))
+                takeNativeFocus(target);
+            else
+                target?.focus();
         });
         return () => cancelAnimationFrame(frame);
     }, [editorEntryToken, nonSteam]);
@@ -34820,7 +44413,7 @@ const MetadataPage = () => {
             mountedRef.current = false;
         };
     }, []);
-    const [page, setPage] = SP_REACT.useState(nonSteam ? "details" : "hltb");
+    const [page, setPage] = SP_REACT.useState(nonSteam ? "details" : "artwork");
     // Steam search results outlive the Game Match page, as IGN results do.
     const steamSearchRef = SP_REACT.useRef(null);
     // The Steam App ID dialog outlives its render; it must apply with the form as it is when Apply is chosen.
@@ -35108,11 +44701,17 @@ const MetadataPage = () => {
                 return true;
             }
             const record = hltb ? { ...normalizedMetadata, hltb_game_id: hltb.id } : normalizedMetadata;
+            const previousSteamAppId = normalizedSteamAppId(savedRecordRef.current?.steam_appid);
             const steamAppId = normalizedSteamAppId(record.steam_appid);
             // Only a trusted save may store the provider fields a preview fetched.
             const saved = steamAppId !== null && previewedSteamAppIdRef.current === steamAppId
                 ? await savePreviewedMetadata(appId, record, steamAppId)
                 : await saveMetadata(appId, record);
+            // Apply before the early returns: later saves compare against this record and would never retry.
+            const savedNextSteamAppId = normalizedSteamAppId(saved.steam_appid);
+            if (savedNextSteamAppId !== null && savedNextSteamAppId !== previousSteamAppId) {
+                void artworkController.autoApplyForMatchedGame(appId, savedNextSteamAppId, appName(appId));
+            }
             if (!isCurrentEditorEntry(requestedEntry))
                 return false;
             savedRecordRef.current = saved;
@@ -35682,16 +45281,23 @@ const MetadataPage = () => {
                     onConfirm: () => void removeCurrent(),
                 }), bottomSeparator: "none", children: t("editor.removeMetadata") }) }));
     }
+    function renderArtworkPage() {
+        const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
+        return (SP_JSX.jsx(ArtworkEditorPage, { appId: appId, gameName: appName(appId), isSteamGame: !nonSteam, savedSteamAppId: effectiveSteamAppId, unsavedSteamAppId: nonSteam ? formSteamAppId : effectiveSteamAppId, entryBusy: entryBusy, onGoToSteamMatch: () => setPage("steam-match"), onSaveMatch: () => void saveCurrent(), onOpenArtworkSettings: () => openSettings("artwork") }));
+    }
     const renderPageContent = {
         details: renderDetailsPage,
         "steam-match": renderSteamMatchPage,
+        artwork: renderArtworkPage,
         hltb: renderHltbPage,
         compatibility: renderCompatibilityPage,
         "shortcut-name": renderShortcutNamePage,
         advanced: renderAdvancedPage,
     };
     const pages = EDITOR_PAGE_ORDER.map((id) => {
-        const visible = nonSteam ? true : id === "hltb";
+        const visible = nonSteam
+            ? true
+            : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
         return {
             id,
             label: t(PAGE_LABEL_KEYS[id]),
@@ -35699,15 +45305,127 @@ const MetadataPage = () => {
             dirty: dirty.has(id),
             visible,
             separatorBefore: nonSteam && id === "advanced",
+            hideHeader: id === "artwork",
             content: visible ? renderPageContent[id]() : null,
         };
     });
-    const activePage = nonSteam ? page : "hltb";
+    const activePage = nonSteam
+        ? page
+        : page === "hltb" && hltbSnapshot.effectiveEnabled
+            ? "hltb"
+            : "artwork";
     return (SP_JSX.jsxs(DFL.Focusable, { ref: editorRootRef, className: editorRootClassName, onSecondaryButton: () => {
             if (!saveDisabled)
                 void saveCurrent();
-        }, onSecondaryActionDescription: saveLabel, onCancelButton: requestLeave, children: [SP_JSX.jsx(EditorScopedStyle, {}), SP_JSX.jsx(EditorLayout, { title: appName(appId), appId: appId, steamAppId: nonSteam ? normalizedSteamAppId(metadata.steam_appid) : normalizedSteamAppId(appId), pages: pages, page: activePage, onPageRequested: setPage, saveLabel: saveLabel, saveDisabled: saveDisabled, onSave: () => void saveCurrent() })] }));
+        }, onSecondaryActionDescription: saveLabel, onCancelButton: requestLeave, children: [SP_JSX.jsx(EditorScopedStyle, {}), SP_JSX.jsx(EditorLayout, { title: appName(appId), appId: appId, steamAppId: nonSteam ? normalizedSteamAppId(metadata.steam_appid) : normalizedSteamAppId(appId), pages: pages, page: activePage, onPageRequested: setPage, saveLabel: saveLabel, saveDisabled: saveDisabled, onSave: () => void saveCurrent(), collapsibleSidebar: activePage === "artwork" })] }));
 };
+
+const TabVisibilityContext = SP_REACT.createContext({ hidden: new Set(), disabled: true, toggle: () => undefined });
+// Module-level so the list does not remount the toggles on every render. Decky's list toggles
+// reorder mode on any click inside it, so the toggle's own clicks stop at this wrapper.
+const TabVisibilityToggle = ({ entry }) => {
+    const { hidden, disabled, toggle } = SP_REACT.useContext(TabVisibilityContext);
+    const tab = entry.data;
+    if (!tab)
+        return null;
+    return (SP_JSX.jsx("div", { onClick: (evt) => evt.stopPropagation(), children: SP_JSX.jsx(DFL.Toggle, { value: tab === "manage" || !hidden.has(tab), disabled: disabled || tab === "manage", onChange: () => toggle(tab) }) }));
+};
+const ProgressBarField = DFL.ProgressBarWithInfo;
+const slotLabelKey = (slot) => `qam.artwork.slot.${slot}.label`;
+const slotDescKey = (slot) => `qam.artwork.slot.${slot}.description`;
+const tabLabelKey = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : slotLabelKey(tab);
+function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onReplaceAll, }) {
+    const t = useT();
+    const { settings, settingsLoaded, settingsError, sgdbKeyStatus, summary, busy, progress, sgdbInstalled, } = snapshot;
+    const controlsDisabled = !settingsLoaded || busy;
+    const enabledSlots = ARTWORK_SLOT_ORDER.filter((slot) => settings.slots[slot]);
+    const bulkDisabled = !listReady || controlsDisabled || enabledSlots.length === 0 || summary.matched === 0;
+    const [apiKeyDraft, setApiKeyDraft] = SP_REACT.useState(settings.sgdbApiKey ?? "");
+    SP_REACT.useEffect(() => {
+        setApiKeyDraft(settings.sgdbApiKey ?? "");
+    }, [settings.sgdbApiKey]);
+    const tabOrder = settings.tabOrder?.length ? settings.tabOrder : [...ARTWORK_TAB_ORDER];
+    const hiddenTabs = new Set(settings.hiddenTabs ?? []);
+    const visibleTabs = tabOrder.filter((tab) => tab === "manage" || !hiddenTabs.has(tab));
+    const defaultTab = settings.defaultTab ?? "cover";
+    const saveApiKey = () => {
+        const next = apiKeyDraft.trim();
+        if (controlsDisabled || next === (settings.sgdbApiKey ?? "").trim())
+            return;
+        onSettingsChange((current) => ({ ...current, sgdbApiKey: next }));
+    };
+    // Leaving the page while the field still has focus unmounts it without a blur; save then too.
+    const saveApiKeyRef = SP_REACT.useRef(saveApiKey);
+    saveApiKeyRef.current = saveApiKey;
+    SP_REACT.useEffect(() => () => saveApiKeyRef.current(), []);
+    const keyStatusMessage = sgdbKeyStatus?.hasUserKey
+        ? t("qam.artwork.sgdbKeyStatusUser")
+        : sgdbKeyStatus?.hasBuiltInKey
+            ? t("qam.artwork.sgdbKeyStatusBuiltIn")
+            : t("qam.artwork.sgdbKeyStatusMissing");
+    const confirmReplaceAll = () => {
+        const unlockedCount = Math.max(0, summary.matched - summary.locked_games);
+        const slotList = enabledSlots.map((slot) => t(slotLabelKey(slot))).join(", ");
+        DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("qam.artwork.replaceConfirm.title"), strOKButtonText: t("qam.artwork.replaceAllAction"), strDescription: t("qam.artwork.replaceConfirm.body", {
+                unlocked: unlockedCount,
+                locked: summary.locked_games,
+                slots: slotList,
+                missing: summary.missing_slots,
+                existing: summary.existing_enabled_slots,
+            }), onOK: onReplaceAll }));
+    };
+    const toggleTabHidden = (tab) => {
+        if (tab === "manage")
+            return;
+        onSettingsChange((current) => {
+            const nextHidden = new Set(current.hiddenTabs ?? []);
+            if (nextHidden.has(tab)) {
+                nextHidden.delete(tab);
+                return { ...current, hiddenTabs: [...nextHidden] };
+            }
+            nextHidden.add(tab);
+            // A hidden tab cannot stay the default; fall back to the first tab still shown.
+            const order = current.tabOrder?.length ? current.tabOrder : [...ARTWORK_TAB_ORDER];
+            const defaultTab = current.defaultTab === tab
+                ? order.find((other) => other === "manage" || !nextHidden.has(other)) ?? "manage"
+                : current.defaultTab;
+            return { ...current, hiddenTabs: [...nextHidden], defaultTab };
+        });
+    };
+    // ReorderableList resets its working order whenever `entries` changes identity, so the entries
+    // depend on the saved order (plus language and enabled state), never on visibility.
+    const tabEntries = SP_REACT.useMemo(() => tabOrder.map((tab, position) => ({ label: t(tabLabelKey(tab)), position, data: tab })), [tabOrder.join(","), currentLocale(), controlsDisabled]);
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.matchedGames"), focusable: true, highlightOnFocus: true, children: String(summary.matched) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.completeArtwork"), focusable: true, highlightOnFocus: true, children: String(summary.complete) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.missingGames"), focusable: true, highlightOnFocus: true, children: String(summary.missing_games) }), sgdbInstalled ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.artwork.sgdbNotice") }) })) : null, settingsError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.browserHeading") }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.sgdbApiKeyLabel"), description: t("qam.artwork.sgdbApiKeyDescription"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 8, width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: apiKeyDraft, disabled: controlsDisabled, onChange: (e) => setApiKeyDraft(e.target.value), onBlur: saveApiKey }) }), settings.sgdbApiKey ? (SP_JSX.jsx(DFL.DialogButton, { style: { minWidth: 0, width: "auto", padding: "6px 12px" }, disabled: controlsDisabled, onClick: () => {
+                                        setApiKeyDraft("");
+                                        onSettingsChange((current) => ({ ...current, sgdbApiKey: "" }));
+                                    }, children: t("qam.artwork.clearApiKeyAction") })) : null] }) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: keyStatusMessage, bottomSeparator: "standard" }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.resetFiltersLabel"), description: t("qam.artwork.resetFiltersDescription"), disabled: controlsDisabled, onClick: () => onSettingsChange((current) => ({
+                            ...current,
+                            filters: defaultArtworkFilters(),
+                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.translucentHeaderLabel"), description: t("qam.artwork.translucentHeaderDescription"), checked: settings.translucentHeader, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, translucentHeader: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
+                            ...current,
+                            defaultTab: option.data,
+                        })) }), SP_JSX.jsx(DFL.Field, { description: t("qam.artwork.tabOrderDescription"), focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(TabVisibilityContext.Provider, { value: { hidden: hiddenTabs, disabled: controlsDisabled, toggle: toggleTabHidden }, children: SP_JSX.jsx(DFL.ReorderableList, { entries: tabEntries, interactables: TabVisibilityToggle, onSave: (entries) => {
+                                const ordered = [...entries]
+                                    .sort((a, b) => a.position - b.position)
+                                    .map((entry) => entry.data)
+                                    .filter((tab) => Boolean(tab));
+                                // Before settings load, a save would write defaults over the stored settings.
+                                if (controlsDisabled || ordered.length === 0 || ordered.join(",") === tabOrder.join(","))
+                                    return;
+                                onSettingsChange((current) => ({ ...current, tabOrder: ordered }));
+                            } }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.automaticHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.autoApplyLabel"), description: t("qam.artwork.autoApplyDescription"), checked: settings.autoApply, disabled: controlsDisabled, onChange: (autoApply) => onSettingsChange((current) => ({ ...current, autoApply })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.preserveExistingLabel"), description: settings.preserveExisting
+                            ? t("qam.artwork.preserveExistingOnDescription")
+                            : t("qam.artwork.preserveExistingOffDescription"), checked: settings.preserveExisting, disabled: controlsDisabled || !settings.autoApply, onChange: (preserveExisting) => onSettingsChange((current) => ({ ...current, preserveExisting })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.slotsHeading") }), ARTWORK_SLOT_ORDER.map((slot) => (SP_JSX.jsx(DFL.ToggleField, { label: t(slotLabelKey(slot)), description: t(slotDescKey(slot)), checked: settings.slots[slot], disabled: controlsDisabled, onChange: (enabled) => onSettingsChange((current) => ({
+                            ...current,
+                            slots: { ...current.slots, [slot]: enabled },
+                        })) }, slot))), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.artwork.slotsScopeNote"), bottomSeparator: "none" })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.bulkHeading") }), busy && progress ? (SP_JSX.jsx(ProgressBarField, { nProgress: progress.total > 0 ? (progress.completed / progress.total) * 100 : 0, sOperationText: t("qam.artwork.progressStatus", {
+                            completed: progress.completed,
+                            total: progress.total,
+                            game: progress.current,
+                        }), childrenContainerWidth: "max", childrenLayout: "below", focusable: false })) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.fillMissingLabel"), description: t("qam.artwork.fillMissingDescription", {
+                            missing: summary.missing_slots,
+                        }), disabled: bulkDisabled, onClick: onFillMissing, children: busy ? (SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.artwork.working") })) : (t("qam.artwork.fillMissingAction")) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.replaceAllLabel"), description: t("qam.artwork.replaceAllDescription"), disabled: bulkDisabled, onClick: confirmReplaceAll, children: t("qam.artwork.replaceAllAction") })] })] }));
+}
 
 const compatibilityDefaultData = [null, 3, 2, 1, 0];
 const compatibilityDefaultScopeData = ["steam", "no-steam", "metadata", "all"];
@@ -42010,6 +51728,7 @@ const css = `.${rootClassName} { height: 100%; }`;
 // Module constants so page descriptors stay stable across renders.
 const icons = {
     metadata: SP_JSX.jsx(FaTags, {}),
+    artwork: SP_JSX.jsx(FaImage, {}),
     compat: SP_JSX.jsx(SiSteamdeck, {}),
     protondb: SP_JSX.jsx(ProtonDbIcon, {}),
     hltb: SP_JSX.jsx(FaClock, {}),
@@ -42030,6 +51749,14 @@ function useStoreSnapshot(store) {
         return unsubscribe;
     }, [store]);
     return snapshot;
+}
+function ArtworkTab({ games, listReady }) {
+    const artwork = useStoreSnapshot(artworkController);
+    SP_REACT.useEffect(() => {
+        if (listReady)
+            void artworkController.refreshSummary(games);
+    }, [games, listReady]);
+    return (SP_JSX.jsx(ArtworkBody, { snapshot: artwork, listReady: listReady, onSettingsChange: (update) => void artworkController.setSettings(update(artworkController.getSnapshot().settings)), onFillMissing: () => void artworkController.runBulk(games, "fill-missing"), onReplaceAll: () => void artworkController.runBulk(games, "replace-all") }));
 }
 // The feature controllers are module singletons, so their state survives a tab switch without a page-level hook.
 function ProtonDbTab() {
@@ -42088,6 +51815,12 @@ function SettingsPage() {
             label: t("qam.metadata.title"),
             icon: icons.metadata,
             content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(MetadataScanBody, { inline: true, ...scanView(scan), detectedCount: games.length, savedCount: scan.savedCount, missingCount: scan.missingCount, onRefreshMetadata: () => void metadataScanStore.start(games, currentSteamLanguage), listReady: loaded }), SP_JSX.jsx(MetadataMaintenanceBody, { scanBusy: scan.busy, listReady: loaded, ...maintenance })] })),
+        },
+        {
+            id: "artwork",
+            label: t("qam.artwork.title"),
+            icon: icons.artwork,
+            content: SP_JSX.jsx(ArtworkTab, { games: games, listReady: loaded }),
         },
         { id: "compat", label: t("qam.compat.title"), icon: icons.compat, content: SP_JSX.jsx(CompatibilityBody, { ...compatibility }) },
         { id: "protondb", label: t("qam.protondb.title"), icon: icons.protondb, content: SP_JSX.jsx(ProtonDbTab, {}) },
@@ -43628,6 +53361,7 @@ var index = DFL.definePlugin(() => {
     void ensureCompatibilityDefault().catch((error) => warn("bridge", "compatibility default load failed", error));
     resetProtonDbAppIdResolution();
     protonDbBadgeController.mount();
+    artworkController.mount();
     hltbController.mount();
     // Both features started their one shared read of the saved cache.
     releaseProviderCache();
@@ -43669,6 +53403,7 @@ var index = DFL.definePlugin(() => {
             stopStoreInfoRow();
             stopProtonDbGameView();
             protonDbBadgeController.stop();
+            artworkController.stop();
             hltbController.stop();
             stopPluginConflicts();
             resetProtonDbAppIdResolution();
