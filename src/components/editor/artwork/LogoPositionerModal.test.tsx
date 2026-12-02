@@ -5,6 +5,10 @@ const mocks = vi.hoisted(() => ({
   clear: vi.fn(),
   get: vi.fn(() => ({ pinnedPosition: "BottomLeft", nWidthPct: 50, nHeightPct: 50 })),
   save: vi.fn(),
+  hltbSnapshot: vi.fn(() => ({
+    effectiveEnabled: true,
+    settings: { style: "clean-default", pushPlayDown: true },
+  })),
 }));
 const hooks = vi.hoisted(() => ({
   stateCursor: 0,
@@ -32,6 +36,9 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
   GamepadButton: { DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12 },
   ModalRoot: "ModalRoot",
+  basicAppDetailsSectionStylerClasses: {
+    PlaySection: "steam-play-section",
+  },
   appDetailsHeaderClasses: {
     TopCapsule: "steam-top-capsule",
     HeaderBackgroundImage: "steam-header-bg",
@@ -62,6 +69,9 @@ vi.mock("../../../steam/customArtwork", () => ({
   saveCustomLogoPosition: mocks.save,
 }));
 vi.mock("../../../toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
+vi.mock("../../../hltb/gameView", () => ({
+  useHltbSnapshot: mocks.hltbSnapshot,
+}));
 
 import {
   computeLogoMiniatureLayout,
@@ -175,20 +185,26 @@ describe("LogoPositionerModal", () => {
     expect(tree.some((node) => node.props?.className === "steam-title-logo steam-loaded" && node.props?.src === "https://example.invalid/logo.png")).toBe(true);
   });
 
-  it("computes uniform miniature scale capped to modal width and 52% viewport height", () => {
-    // Stock SteamOS (854x534 viewport, 251px TopCapsule, 610px modal width): width-limited.
-    const stock = computeLogoMiniatureLayout(854, 534, 610, 251);
+  it("computes uniform miniature scale including Play bar extension and caps at 56% viewport height", () => {
+    // Stock SteamOS (854x534 viewport, 251px TopCapsule == HeaderBackgroundImage, 610px modal width): width-limited.
+    const stock = computeLogoMiniatureLayout(854, 534, 610, 251, 251);
     expect(stock).not.toBeNull();
+    expect(stock!.playBarHeight).toBe(0);
+    expect(stock!.previewHeight).toBe(251);
     expect(stock!.stageWidth).toBe(610);
     expect(stock!.stageHeight).toBe(179);
+    expect(stock!.capsuleStageHeight).toBe(179);
     expect(stock!.scale).toBeCloseTo(610 / 854, 4);
 
-    // Clean Gameview (854x534 viewport, 414px TopCapsule, 610px modal width): height-limited at 52% vh (278px).
-    const cgv = computeLogoMiniatureLayout(854, 534, 610, 414);
+    // Clean Gameview (854x534 viewport, 414px TopCapsule, 494px HeaderBackgroundImage): height-limited at 56% vh (299px).
+    const cgv = computeLogoMiniatureLayout(854, 534, 610, 414, 494);
     expect(cgv).not.toBeNull();
-    expect(cgv!.stageHeight).toBe(278);
-    expect(cgv!.stageWidth).toBe(573);
-    expect(cgv!.scale).toBeCloseTo(278 / 414, 4);
+    expect(cgv!.playBarHeight).toBe(80);
+    expect(cgv!.previewHeight).toBe(494);
+    expect(cgv!.stageHeight).toBe(299);
+    expect(cgv!.stageWidth).toBe(517);
+    expect(cgv!.capsuleStageHeight).toBe(251);
+    expect(cgv!.scale).toBeCloseTo(299 / 494, 4);
 
     // Invalid or zero measurements return null so the modal falls back to the 1920/620 stage.
     expect(computeLogoMiniatureLayout(854, 534, 610, 0)).toBeNull();
@@ -202,5 +218,19 @@ describe("LogoPositionerModal", () => {
       left: 0,
       padding: 0,
     });
+  });
+
+  it("renders HLTB and Play bar chrome guides when miniature layout includes them", () => {
+    render();
+    hooks.states[2] = computeLogoMiniatureLayout(854, 534, 610, 414, 494);
+    const tree = render({
+      heroPreviewUrl: "https://example.invalid/hero.jpg",
+      logoPreviewUrl: "https://example.invalid/logo.png",
+    });
+    const hltbGuide = tree.find((node) => typeof node.props?.className === "string" && node.props.className.includes("logo-hltb-guide"));
+    const playGuide = tree.find((node) => typeof node.props?.className === "string" && node.props.className.includes("logo-play-guide"));
+    expect(hltbGuide?.props?.style).toMatchObject({ top: "366px", height: "48px" });
+    expect(playGuide?.props?.className).toContain("steam-play-section");
+    expect(playGuide?.props?.style).toMatchObject({ top: "414px", height: "80px" });
   });
 });

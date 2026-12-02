@@ -1,11 +1,13 @@
 import {
   appDetailsHeaderClasses,
+  basicAppDetailsSectionStylerClasses,
   Focusable,
   GamepadButton,
   ModalRoot,
   type GamepadEvent,
 } from "@decky/ui";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useHltbSnapshot } from "../../../hltb/gameView";
 import { translateBackendError, useT } from "../../../i18n";
 import {
   clearCustomLogoPosition,
@@ -29,8 +31,11 @@ export type LogoPositionerModalProps = {
 export type LogoMiniatureLayout = {
   viewportWidth: number;
   capsuleHeight: number;
+  previewHeight: number;
+  playBarHeight: number;
   stageWidth: number;
   stageHeight: number;
+  capsuleStageHeight: number;
   scale: number;
 };
 
@@ -53,10 +58,12 @@ type SteamHeaderClassMap = {
   BottomCenter?: string;
 };
 
-const MAX_STAGE_VIEWPORT_HEIGHT_RATIO = 0.52;
+const MAX_STAGE_VIEWPORT_HEIGHT_RATIO = 0.56;
 const MIN_STAGE_MAX_HEIGHT_PX = 160;
-const MIN_CAPSULE_ASPECT = 0.5;
-const MAX_CAPSULE_ASPECT = 6.0;
+const MIN_PREVIEW_ASPECT = 0.5;
+const MAX_PREVIEW_ASPECT = 6.0;
+const MAX_PLAY_BAR_EXTRA_PX = 160;
+const HLTB_OVERLAY_HEIGHT_PX = 48;
 
 export function getSteamHeaderClasses(): SteamHeaderClassMap | null {
   const classes = appDetailsHeaderClasses as Partial<SteamHeaderClassMap> | undefined;
@@ -82,6 +89,7 @@ export function computeLogoMiniatureLayout(
   viewportHeight: number,
   availableWidth: number,
   capsuleHeight: number,
+  headerBgHeight = capsuleHeight,
 ): LogoMiniatureLayout | null {
   if (
     !Number.isFinite(viewportWidth) ||
@@ -95,21 +103,29 @@ export function computeLogoMiniatureLayout(
   ) {
     return null;
   }
-  const aspect = viewportWidth / capsuleHeight;
-  if (aspect < MIN_CAPSULE_ASPECT || aspect > MAX_CAPSULE_ASPECT) {
+  const extraHeight =
+    Number.isFinite(headerBgHeight) && headerBgHeight > capsuleHeight + 4
+      ? Math.min(Math.round(headerBgHeight - capsuleHeight), MAX_PLAY_BAR_EXTRA_PX)
+      : 0;
+  const previewHeight = capsuleHeight + extraHeight;
+  const aspect = viewportWidth / previewHeight;
+  if (aspect < MIN_PREVIEW_ASPECT || aspect > MAX_PREVIEW_ASPECT) {
     return null;
   }
   const maxHeight = Math.max(
     MIN_STAGE_MAX_HEIGHT_PX,
     Math.round(viewportHeight * MAX_STAGE_VIEWPORT_HEIGHT_RATIO),
   );
-  const scale = Math.min(availableWidth / viewportWidth, maxHeight / capsuleHeight, 1);
+  const scale = Math.min(availableWidth / viewportWidth, maxHeight / previewHeight, 1);
   if (!Number.isFinite(scale) || scale <= 0) return null;
   return {
     viewportWidth,
     capsuleHeight,
+    previewHeight,
+    playBarHeight: extraHeight,
     stageWidth: Math.round(viewportWidth * scale),
-    stageHeight: Math.round(capsuleHeight * scale),
+    stageHeight: Math.round(previewHeight * scale),
+    capsuleStageHeight: Math.round(capsuleHeight * scale),
     scale,
   };
 }
@@ -176,8 +192,12 @@ export function LogoPositionerModal({
   const busyRef = useRef(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const capsuleRef = useRef<HTMLDivElement | null>(null);
+  const headerBgRef = useRef<HTMLDivElement | null>(null);
   const shakeTimeoutRef = useRef<number | null>(null);
   const steamClasses = getSteamHeaderClasses();
+  const playSectionClass =
+    (basicAppDetailsSectionStylerClasses as { PlaySection?: string } | undefined)?.PlaySection;
+  const hltbSnapshot = useHltbSnapshot();
 
   const updatePosition = (next: SteamLogoPosition | ((previous: SteamLogoPosition) => SteamLogoPosition)) => {
     const updated = typeof next === "function" ? next(positionRef.current) : next;
@@ -197,17 +217,20 @@ export function LogoPositionerModal({
       const win = stage?.ownerDocument?.defaultView;
       if (!stage || !capsule || !win) return;
       const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
+      const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
       const next = computeLogoMiniatureLayout(
         win.innerWidth,
         win.innerHeight,
         availableWidth,
         capsule.offsetHeight,
+        headerBgHeight,
       );
       setMiniature((prev) =>
         prev &&
         next &&
         prev.viewportWidth === next.viewportWidth &&
         prev.capsuleHeight === next.capsuleHeight &&
+        prev.previewHeight === next.previewHeight &&
         prev.stageWidth === next.stageWidth &&
         prev.stageHeight === next.stageHeight
           ? prev
@@ -327,12 +350,36 @@ export function LogoPositionerModal({
   const viewportStyle: CSSProperties = miniature
     ? {
         width: `${miniature.viewportWidth}px`,
-        height: `${miniature.capsuleHeight}px`,
+        height: `${miniature.previewHeight}px`,
         transform: `scale(${miniature.scale})`,
         transformOrigin: "top left",
       }
     : {
         width: "100vw",
+      };
+
+  const playBarHeight = miniature?.playBarHeight ?? 0;
+  const showHltbGuide = Boolean(
+    miniature &&
+      hltbSnapshot.effectiveEnabled &&
+      (hltbSnapshot.settings.style === "default" ||
+        hltbSnapshot.settings.style === "clean-default") &&
+      (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0),
+  );
+
+  const anchorLayerStyle: CSSProperties = miniature
+    ? {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: `${miniature.capsuleStageHeight}px`,
+        pointerEvents: "none",
+      }
+    : {
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
       };
 
   const renderPlaceholder = () => (
@@ -399,6 +446,7 @@ export function LogoPositionerModal({
                   }}
                 >
                   <div
+                    ref={headerBgRef}
                     className={steamClasses.HeaderBackgroundImage}
                     style={{ transition: "none" }}
                   >
@@ -442,6 +490,41 @@ export function LogoPositionerModal({
                     <div className={steamClasses.TopGradient} />
                   ) : null}
                 </div>
+                {showHltbGuide && miniature ? (
+                  <div
+                    className={`${artworkBrowserClass}__logo-hltb-guide`}
+                    style={{
+                      top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+                      height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+                    }}
+                  >
+                    <span>HLTB</span>
+                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+                    <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+                  </div>
+                ) : null}
+                {playBarHeight > 0 && miniature ? (
+                  <div
+                    className={[playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+                      .filter(Boolean)
+                      .join(" ")}
+                    style={{
+                      top: `${miniature.capsuleHeight}px`,
+                      height: `${playBarHeight}px`,
+                    }}
+                  >
+                    <div className={`${artworkBrowserClass}__logo-play-pill`}>▶</div>
+                    <div className={`${artworkBrowserClass}__logo-play-meta`}>
+                      <span className={`${artworkBrowserClass}__logo-guide-bar`} />
+                      <span className={`${artworkBrowserClass}__logo-guide-bar is-short`} />
+                    </div>
+                    <div className={`${artworkBrowserClass}__logo-play-actions`}>
+                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
+                      <span className={`${artworkBrowserClass}__logo-play-icon`} />
+                    </div>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <>
@@ -468,16 +551,19 @@ export function LogoPositionerModal({
                 </div>
               </>
             )}
-            {STEAM_LOGO_ANCHORS.map((anchor) => (
-              <span
-                key={anchor}
-                className={`${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`}
-                data-anchor={anchor}
-                onClick={() => {
-                  if (!busyRef.current) updatePosition({ ...positionRef.current, pinnedPosition: anchor });
-                }}
-              />
-            ))}
+            <div style={anchorLayerStyle}>
+              {STEAM_LOGO_ANCHORS.map((anchor) => (
+                <span
+                  key={anchor}
+                  className={`${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`}
+                  data-anchor={anchor}
+                  style={{ pointerEvents: "auto" }}
+                  onClick={() => {
+                    if (!busyRef.current) updatePosition({ ...positionRef.current, pinnedPosition: anchor });
+                  }}
+                />
+              ))}
+            </div>
             <div className={`${artworkBrowserClass}__logo-mode-chip`}>
               {mode === "move"
                 ? t("editor.artwork.logoChipMove", {
