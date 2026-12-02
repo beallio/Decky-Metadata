@@ -124,4 +124,62 @@ describe("ArtworkGameModal", () => {
     resolveSave();
     await firstSave;
   });
+
+  it("clears previous results when a search starts and leaves them cleared on failure", async () => {
+    vi.mocked(sgdbSearchGames)
+      .mockResolvedValueOnce([{ id: 1, name: "Old result" }])
+      .mockRejectedValueOnce(new Error("search failed"));
+    const closeModal = vi.fn();
+    const onGameChanged = vi.fn();
+    let modal = renderModal(closeModal, onGameChanged);
+    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "first" } });
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
+    await Promise.resolve();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(true);
+
+    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "second" } });
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(false);
+
+    await Promise.resolve();
+    await Promise.resolve();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    expect(nodes(modal).some((node) => node.props?.label === "Old result")).toBe(false);
+    expect(nodes(modal).some((node) => node.props?.description === "Error: search failed")).toBe(true);
+  });
+
+  it("ignores results from superseded searches", async () => {
+    const first = Promise.withResolvers<SgdbGame[]>();
+    const second = Promise.withResolvers<SgdbGame[]>();
+    vi.mocked(sgdbSearchGames).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    const closeModal = vi.fn();
+    const onGameChanged = vi.fn();
+    let modal = renderModal(closeModal, onGameChanged);
+    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "first" } });
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    nodes(modal).find((node) => node.type === "DialogButton" && node.props?.children === "editor.search")!.props!.onClick();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    nodes(modal).find((node) => node.type === "TextField")!.props!.onChange({ target: { value: "second" } });
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    nodes(modal).find(
+      (node) =>
+        node.type === "DialogButton" &&
+        (node.props?.children === "editor.search" || node.props?.children === "editor.searching"),
+    )!.props!.onClick();
+
+    second.resolve([{ id: 2, name: "Current result" }]);
+    await second.promise;
+    await Promise.resolve();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    first.resolve([{ id: 1, name: "Stale result" }]);
+    await first.promise;
+    await Promise.resolve();
+    modal = renderModal(closeModal, onGameChanged, false, true);
+    expect(nodes(modal).some((node) => node.props?.label === "Current result")).toBe(true);
+    expect(nodes(modal).some((node) => node.props?.label === "Stale result")).toBe(false);
+  });
 });

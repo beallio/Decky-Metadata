@@ -36,20 +36,24 @@ export function ArtworkGameModal({
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<SgdbGame[] | null>(null);
   const [searchError, setSearchError] = useState("");
+  const searchSeqRef = useRef(0);
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
 
   const runSearch = async () => {
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
+    const seq = ++searchSeqRef.current;
     setSearching(true);
+    setSearchResults(null);
     setSearchError("");
     try {
-      setSearchResults(await sgdbSearchGames(trimmed));
+      const results = await sgdbSearchGames(trimmed);
+      if (seq === searchSeqRef.current) setSearchResults(results);
     } catch (error) {
-      setSearchError(translateBackendError(error));
+      if (seq === searchSeqRef.current) setSearchError(translateBackendError(error));
     } finally {
-      setSearching(false);
+      if (seq === searchSeqRef.current) setSearching(false);
     }
   };
 
