@@ -425,12 +425,20 @@ export const artworkBrowserCss = `
 
 .${artworkBrowserClass}__logo-stage {
   position: relative;
+  isolation: isolate;
   width: 100%;
   aspect-ratio: 1920 / 620;
   border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
 }
 
 .${artworkBrowserClass}__logo-box {
