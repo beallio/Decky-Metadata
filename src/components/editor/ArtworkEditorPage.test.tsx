@@ -580,11 +580,93 @@ describe("ArtworkEditorPage", () => {
     const menuItems = nodes(menu).filter((n) => n.type === "MenuItem");
     expect(menuItems.map((item) => item.props?.children)).toEqual([
       "editor.artwork.menuApply",
+      "editor.artwork.menuCropAndFit",
       "editor.artwork.menuViewDetails",
       "editor.artwork.menuFilter",
       "editor.artwork.menuChangeGame",
     ]);
     expect(menuItems[0].props?.tone).toBe("emphasis");
+  });
+
+  it("shows Crop & fit in the card Options menu for static cover/wide/hero cards and hides it on animated assets, logo, and icon", () => {
+    ui.showContextMenu.mockClear();
+    ui.showModal.mockClear();
+
+    renderPage(artworkPageProps);
+    // State slots: 1 = activeTab, 2 = artworkState, 3 = sgdbGame, 5 = resolvingGame, 6 = missingKey, 7 = assets
+    hookState.slots[1] = "hero";
+    hookState.slots[2] = {
+      slots: {
+        hero: { present: false, preview_data_url: null, steam_url: "official-hero", available: true, applied: null },
+        logo: { present: true, preview_data_url: "data:image/png;base64,LOGO", steam_url: null, available: false, applied: null },
+      },
+    };
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[6] = false;
+    hookState.slots[7] = [
+      sgdbAsset(10),
+      { ...sgdbAsset(11), animated: true },
+    ];
+
+    const root = rerenderPage(artworkPageProps);
+    const cards = nodes(root).filter(
+      (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+    );
+    expect(cards).toHaveLength(3); // Official + static SGDB + animated SGDB
+
+    const lastCallArg = (calls: unknown[][]) => calls[calls.length - 1]?.[0];
+
+    // Official hero card -> includes Crop & fit with official source
+    cards[0].props!.onMenuButton({ currentTarget: {} });
+    const officialMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    expect(
+      nodes(officialMenu).some(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      ),
+    ).toBe(true);
+
+    // Static SGDB hero card -> includes Crop & fit and opens ArtworkCropModal with logoPreviewUrl
+    cards[1].props!.onMenuButton({ currentTarget: {} });
+    const staticMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    const cropItem = nodes(staticMenu).find(
+      (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+    );
+    expect(cropItem).toBeDefined();
+    cropItem!.props!.onSelected();
+    const openedModal = lastCallArg(ui.showModal.mock.calls) as ReactElement<{
+      slot: string;
+      logoPreviewUrl: string | null;
+      source: { kind: string };
+    }>;
+    expect(openedModal.props.slot).toBe("hero");
+    expect(openedModal.props.logoPreviewUrl).toBe("data:image/png;base64,LOGO");
+    expect(openedModal.props.source.kind).toBe("sgdb");
+
+    // Animated SGDB hero card -> hides Crop & fit
+    cards[2].props!.onMenuButton({ currentTarget: {} });
+    const animatedMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    expect(
+      nodes(animatedMenu).some(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      ),
+    ).toBe(false);
+
+    // Logo and Icon tabs -> hide Crop & fit
+    for (const slot of ["logo", "icon"] as const) {
+      hookState.slots[1] = slot;
+      const slotRoot = rerenderPage(artworkPageProps);
+      const slotCards = nodes(slotRoot).filter(
+        (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+      );
+      slotCards[0].props!.onMenuButton({ currentTarget: {} });
+      const slotMenu = lastCallArg(ui.showContextMenu.mock.calls);
+      expect(
+        nodes(slotMenu).some(
+          (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+        ),
+      ).toBe(false);
+    }
   });
 
   it("fetches the next artwork page when a tile in the last grid row receives focus", () => {

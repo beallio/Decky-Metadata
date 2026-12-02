@@ -613,4 +613,74 @@ export const artworkBrowserCss = `
   25%, 75% { transform: translateY(-4px); }
   50% { transform: translateY(4px); }
 }
+
+.${artworkBrowserClass}__crop-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e141b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-img--blur {
+  filter: blur(18px) brightness(0.65);
+}
+
+.${artworkBrowserClass}__crop-status-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: rgba(14, 20, 27, 0.78);
+  color: #dcdedf;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.${artworkBrowserClass}__crop-hud {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-hud-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.${artworkBrowserClass}__crop-hud-btn:hover {
+  background: rgba(26, 159, 255, 0.85);
+  border-color: #ffffff;
+}
 `;

@@ -907,7 +907,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "トリミングして調整…",
+      "cropModalTitle": "{{slot}}のトリミングと調整",
+      "cropModeFill": "塗りつぶし",
+      "cropModeBlur": "ぼかし",
+      "cropModeDark": "ダーク",
+      "cropModeAction": "余白の塗りつぶし: {{mode}}",
+      "cropApplyAction": "トリミングして適用",
+      "cropResetAction": "リセット",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "十字キー / スティック: 移動 · L1 / R1: ズーム · X: 余白 · メニュー: リセット",
+      "cropLoading": "フル解像度のアートワークを読み込み中…",
+      "cropApplying": "アートワークをトリミングして適用中…",
+      "cropLoadFailed": "トリミング用のアートワークを読み込めませんでした。"
     }
   },
   "matchPicker": {

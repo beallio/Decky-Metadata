@@ -618,4 +618,24 @@ describe("ArtworkController", () => {
 
     await expect(ctrl.clearSingleSlot(1001, "cover")).rejects.toBe(failure);
   });
+
+  it("applies custom cropped bytes through the slot queue and clears applied-source tracking", async () => {
+    const deps = makeDeps();
+    const ctrl = new ArtworkController(deps);
+
+    await ctrl.applyCroppedAsset(1001, "hero", "Q1JPUA==", "jpg", "image/jpeg");
+
+    expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(
+      1001,
+      "hero",
+      expect.objectContaining({
+        slot: "hero",
+        base64: "Q1JPUA==",
+        ext: "jpg",
+        mime: "image/jpeg",
+        file_path: null,
+      }),
+    );
+    expect(deps.forgetAppliedArtwork).toHaveBeenCalledWith(1001, "hero");
+  });
 });

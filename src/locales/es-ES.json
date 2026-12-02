@@ -909,7 +909,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Recortar y ajustar…",
+      "cropModalTitle": "Recortar y ajustar {{slot}}",
+      "cropModeFill": "Rellenar",
+      "cropModeBlur": "Desenfoque",
+      "cropModeDark": "Oscuro",
+      "cropModeAction": "Relleno de bordes: {{mode}}",
+      "cropApplyAction": "Recortar y aplicar",
+      "cropResetAction": "Restablecer",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "Cruceta / stick: Mover · L1 / R1: Zoom · X: Relleno de bordes · Menú: Restablecer",
+      "cropLoading": "Cargando imagen a resolución completa…",
+      "cropApplying": "Recortando y aplicando imagen…",
+      "cropLoadFailed": "No se pudo cargar la imagen para recortar."
     }
   },
   "matchPicker": {

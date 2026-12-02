@@ -522,6 +522,28 @@ export class ArtworkController {
     );
   }
 
+  async applyCroppedAsset(
+    appId: number,
+    slot: ArtworkSlot,
+    base64: string,
+    ext: string,
+    mime: string,
+  ): Promise<void> {
+    return this.applyManualSlot(
+      appId,
+      slot,
+      async () => ({
+        slot,
+        base64,
+        ext,
+        mime,
+        file_path: null,
+        sha256: "",
+      }),
+      () => this.forgetApplied(appId, slot),
+    );
+  }
+
   private async applyManualSlot(
     appId: number,
     slot: ArtworkSlot,

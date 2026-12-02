@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Изрязване и напасване…",
+      "cropModalTitle": "Изрязване и напасване: {{slot}}",
+      "cropModeFill": "Запълване",
+      "cropModeBlur": "Размазване",
+      "cropModeDark": "Тъмно",
+      "cropModeAction": "Запълване на ръбове: {{mode}}",
+      "cropApplyAction": "Изрежи и приложи",
+      "cropResetAction": "Нулиране",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / стик: Преместване · L1 / R1: Мащаб · X: Ръбове · Меню: Нулиране",
+      "cropLoading": "Зареждане на изображението в пълна резолюция…",
+      "cropApplying": "Изрязване и прилагане на изображението…",
+      "cropLoadFailed": "Изображението не можа да се зареди за изрязване."
     }
   },
   "matchPicker": {

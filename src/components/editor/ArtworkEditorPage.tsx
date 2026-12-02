@@ -35,6 +35,8 @@ import type {
   SgdbGame,
   SgdbSlotFilter,
 } from "../../types";
+import { ArtworkCropModal } from "./artwork/ArtworkCropModal";
+import { canCropArtworkCard, isCroppableArtworkSlot } from "./artwork/artworkCropMath";
 import { ArtworkDetailsModal } from "./artwork/ArtworkDetailsModal";
 import { ArtworkFilterModal } from "./artwork/ArtworkFilterModal";
 import { ArtworkGameModal } from "./artwork/ArtworkGameModal";
@@ -546,6 +548,27 @@ export function ArtworkEditorPage({
     );
   };
 
+  const openCropModal = (slot: ArtworkSlot, asset: SgdbAsset | null) => {
+    if (!isCroppableArtworkSlot(slot) || asset?.animated) return;
+    const source = asset
+      ? ({ kind: "sgdb", asset } as const)
+      : savedSteamAppId !== null
+        ? ({ kind: "official", steamAppId: savedSteamAppId } as const)
+        : null;
+    if (!source) return;
+    const logoSlot = artworkState?.slots.logo;
+    const logoPreviewUrl = logoSlot?.preview_data_url ?? logoSlot?.steam_url ?? null;
+    showModal(
+      <ArtworkCropModal
+        appId={appId}
+        slot={slot}
+        source={source}
+        logoPreviewUrl={logoPreviewUrl}
+        onApplied={() => void loadArtworkState()}
+      />,
+    );
+  };
+
   const openCardMenu = (
     slot: ArtworkSlot,
     asset: SgdbAsset | null,
@@ -557,6 +580,8 @@ export function ArtworkEditorPage({
           author: asset.author.name || t("editor.artwork.unknownAuthor"),
         })
       : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey(slot)) });
+    const showCrop =
+      canCropArtworkCard(slot, asset) && (asset !== null || savedSteamAppId !== null);
     showContextMenu(
       <Menu label={title}>
         <MenuItem
@@ -568,6 +593,11 @@ export function ArtworkEditorPage({
         >
           {t("editor.artwork.menuApply")}
         </MenuItem>
+        {showCrop ? (
+          <MenuItem onSelected={() => openCropModal(slot, asset)}>
+            {t("editor.artwork.menuCropAndFit")}
+          </MenuItem>
+        ) : null}
         {asset ? (
           <MenuItem onSelected={() => openDetailsModal(slot, asset)}>
             {t("editor.artwork.menuViewDetails")}

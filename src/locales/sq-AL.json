@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Prit dhe përshtat…",
+      "cropModalTitle": "Prit dhe përshtat {{slot}}",
+      "cropModeFill": "Mbush",
+      "cropModeBlur": "Turbullim",
+      "cropModeDark": "Errët",
+      "cropModeAction": "Mbushja e skajeve: {{mode}}",
+      "cropApplyAction": "Prit dhe zbato",
+      "cropResetAction": "Rivendos",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / leva: Lëviz · L1 / R1: Zmadhim · X: Skajet · Menyja: Rivendos",
+      "cropLoading": "Duke ngarkuar imazhin me rezolucion të plotë…",
+      "cropApplying": "Duke prerë dhe zbatuar imazhin…",
+      "cropLoadFailed": "Imazhi nuk u ngarkua për prerje."
     }
   },
   "matchPicker": {

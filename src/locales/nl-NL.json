@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Bijsnijden en aanpassen…",
+      "cropModalTitle": "{{slot}} bijsnijden en aanpassen",
+      "cropModeFill": "Vullen",
+      "cropModeBlur": "Vervagen",
+      "cropModeDark": "Donker",
+      "cropModeAction": "Randvulling: {{mode}}",
+      "cropApplyAction": "Bijsnijden en toepassen",
+      "cropResetAction": "Herstellen",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / stick: Verplaatsen · L1 / R1: Zoomen · X: Randvulling · Menu: Herstellen",
+      "cropLoading": "Artwork in volledige resolutie laden…",
+      "cropApplying": "Artwork bijsnijden en toepassen…",
+      "cropLoadFailed": "Kan artwork niet laden om bij te snijden."
     }
   },
   "matchPicker": {

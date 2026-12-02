@@ -909,7 +909,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Decupează și potrivește…",
+      "cropModalTitle": "Decupează și potrivește: {{slot}}",
+      "cropModeFill": "Umplere",
+      "cropModeBlur": "Estompare",
+      "cropModeDark": "Întunecat",
+      "cropModeAction": "Umplere margini: {{mode}}",
+      "cropApplyAction": "Decupează și aplică",
+      "cropResetAction": "Resetează",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / stick: Mutare · L1 / R1: Zoom · X: Margini · Meniu: Resetează",
+      "cropLoading": "Se încarcă imaginea la rezoluție completă…",
+      "cropApplying": "Se decupează și se aplică imaginea…",
+      "cropLoadFailed": "Nu s-a putut încărca imaginea pentru decupare."
     }
   },
   "matchPicker": {
