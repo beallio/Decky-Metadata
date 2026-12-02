@@ -14,6 +14,8 @@ vi.mock("../backend", () => ({
   setArtworkLocked: vi.fn(),
   setArtworkSettings: vi.fn(),
   sgdbFetchAsset: vi.fn(),
+  recordAppliedArtwork: vi.fn().mockResolvedValue(true),
+  forgetAppliedArtwork: vi.fn().mockResolvedValue(true),
 }));
 vi.mock("../steam/core", () => ({ metadataCache: {} }));
 vi.mock("../toast", () => ({ toastSuccess: vi.fn(), toastError: vi.fn() }));
@@ -48,30 +50,35 @@ const makeGameState = (
       present: overrides?.present?.cover ?? false,
       preview_data_url: null,
       steam_url: "https://shared.steamstatic.com/cover.jpg",
+      applied: null,
       available: overrides?.avail?.cover ?? true,
     },
     wide: {
       present: overrides?.present?.wide ?? false,
       preview_data_url: null,
       steam_url: "https://shared.steamstatic.com/wide.jpg",
+      applied: null,
       available: overrides?.avail?.wide ?? true,
     },
     hero: {
       present: overrides?.present?.hero ?? false,
       preview_data_url: null,
       steam_url: "https://shared.steamstatic.com/hero.jpg",
+      applied: null,
       available: overrides?.avail?.hero ?? true,
     },
     logo: {
       present: overrides?.present?.logo ?? false,
       preview_data_url: null,
       steam_url: "https://shared.steamstatic.com/logo.png",
+      applied: null,
       available: overrides?.avail?.logo ?? true,
     },
     icon: {
       present: overrides?.present?.icon ?? false,
       preview_data_url: null,
       steam_url: "https://shared.steamstatic.com/icon.jpg",
+      applied: null,
       available: overrides?.avail?.icon ?? true,
     },
   },
@@ -103,6 +110,7 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
     ext: "jpg",
     mime: "image/jpeg",
     file_path: slot === "icon" ? "/tmp/icon.jpg" : null,
+    sha256: "a".repeat(64),
   })),
   sgdbFetchAsset: vi.fn().mockImplementation(async (_appId, slot) => ({
     slot,
@@ -110,13 +118,17 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
     ext: "png",
     mime: "image/png",
     file_path: null,
+    sha256: "b".repeat(64),
   })),
+  recordAppliedArtwork: vi.fn().mockResolvedValue(true),
+  forgetAppliedArtwork: vi.fn().mockResolvedValue(true),
   readLocalArtworkFile: vi.fn().mockImplementation(async (_appId, slot) => ({
     slot,
     base64: "LOCAL==",
     ext: "png",
     mime: "image/png",
     file_path: null,
+    sha256: "c".repeat(64),
   })),
   getTransparentArtworkAsset: vi.fn().mockImplementation(async (_appId, slot) => ({
     slot,
@@ -124,6 +136,7 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
     ext: "png",
     mime: "image/png",
     file_path: null,
+    sha256: "d".repeat(64),
   })),
   clearLocalArtworkFile: vi.fn().mockResolvedValue({ ok: true, removed: true }),
   applySteamArtworkSlot: vi.fn().mockResolvedValue(undefined),
@@ -139,15 +152,23 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
 });
 
 describe("ArtworkController", () => {
-  it("normalizes missing artwork overlay settings to false and preserves true values", () => {
+  it("normalizes missing artwork display settings to defaults and preserves explicit booleans", () => {
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetAuthor).toBe(false);
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetSize).toBe(false);
+    expect(DEFAULT_ARTWORK_SETTINGS.translucentHeader).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetAuthor).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetSize).toBe(false);
-    expect(normalizeArtworkSettings({ showAssetAuthor: "yes" as never, showAssetSize: 1 as never }))
-      .toMatchObject({ showAssetAuthor: false, showAssetSize: false });
-    expect(normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true }))
-      .toMatchObject({ showAssetAuthor: true, showAssetSize: true });
+    expect(normalizeArtworkSettings({}).translucentHeader).toBe(false);
+    expect(
+      normalizeArtworkSettings({
+        showAssetAuthor: "yes" as never,
+        showAssetSize: 1 as never,
+        translucentHeader: "yes" as never,
+      }),
+    ).toMatchObject({ showAssetAuthor: false, showAssetSize: false, translucentHeader: false });
+    expect(
+      normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true }),
+    ).toMatchObject({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true });
   });
   it("preserves existing slots and skips unavailable or disabled slots in fill-missing mode", async () => {
     const deps = makeDeps({
@@ -163,6 +184,23 @@ describe("ArtworkController", () => {
     expect(deps.applySteamArtworkSlot).toHaveBeenCalledTimes(2);
     expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(1001, "hero", expect.any(Object));
     expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(1001, "icon", expect.any(Object));
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledTimes(2);
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledWith(
+      1001,
+      "hero",
+      "official",
+      null,
+      1145350,
+      "a".repeat(64),
+    );
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledWith(
+      1001,
+      "icon",
+      "official",
+      null,
+      1145350,
+      "a".repeat(64),
+    );
   });
 
   it("replaces existing enabled slots in replace-all mode while skipping locked games in bulk runs", async () => {
@@ -238,26 +276,69 @@ describe("ArtworkController", () => {
     expect(deps.clearLocalArtworkFile).toHaveBeenCalledWith(1001, "cover");
   });
 
-  it("applies SteamGridDB, local file, and transparent assets and persists per-slot filters globally", async () => {
+  it("records SGDB and Official applies, and forgets identity for local or transparent assets", async () => {
     const deps = makeDeps();
     const ctrl = new ArtworkController(deps);
 
-    await ctrl.applySgdbAsset(1091500, "hero", "https://cdn2.steamgriddb.com/hero/1.png");
-    expect(deps.sgdbFetchAsset).toHaveBeenCalledWith(1091500, "hero", "https://cdn2.steamgriddb.com/hero/1.png");
-    expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(1091500, "hero", expect.objectContaining({ base64: "SGDB==" }));
+    await ctrl.applySgdbAsset(1091500, "hero", 35, "https://cdn2.steamgriddb.com/hero/1.png");
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledWith(
+      1091500,
+      "hero",
+      "sgdb",
+      35,
+      null,
+      "b".repeat(64),
+    );
+
+    await ctrl.applySingleSlot(1091500, 1145350, "cover");
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledWith(
+      1091500,
+      "cover",
+      "official",
+      null,
+      1145350,
+      "a".repeat(64),
+    );
 
     await ctrl.applyLocalFile(1091500, "cover", "/home/deck/Downloads/poster.png");
-    expect(deps.readLocalArtworkFile).toHaveBeenCalledWith(1091500, "cover", "/home/deck/Downloads/poster.png");
-
     await ctrl.applyTransparentSlot(1091500, "logo");
-    expect(deps.getTransparentArtworkAsset).toHaveBeenCalledWith(1091500, "logo");
-
+    expect(deps.forgetAppliedArtwork).toHaveBeenNthCalledWith(1, 1091500, "cover");
+    expect(deps.forgetAppliedArtwork).toHaveBeenNthCalledWith(2, 1091500, "logo");
+    expect(deps.recordAppliedArtwork).toHaveBeenCalledTimes(2);
+    expect(deps.sgdbFetchAsset).toHaveBeenCalledWith(
+      1091500,
+      "hero",
+      "https://cdn2.steamgriddb.com/hero/1.png",
+    );
     const ok = await ctrl.updateSlotFilter("cover", {
       ...DEFAULT_ARTWORK_SETTINGS.filters.cover,
       nsfw: true,
     });
     expect(ok).toBe(true);
     expect(ctrl.getSnapshot().settings.filters.cover.nsfw).toBe(true);
+  });
+
+  it("does not fail an apply when recording its identity fails", async () => {
+    const deps = makeDeps();
+    vi.mocked(deps.recordAppliedArtwork).mockRejectedValueOnce(new Error("disk full"));
+    const ctrl = new ArtworkController(deps);
+
+    await expect(
+      ctrl.applySgdbAsset(1091500, "hero", 35, "https://cdn2.steamgriddb.com/hero/1.png"),
+    ).resolves.toBeUndefined();
+    expect(deps.applySteamArtworkSlot).toHaveBeenCalled();
+  });
+  it("does not fail local or transparent applies when forgetting their identity fails", async () => {
+    const deps = makeDeps();
+    vi.mocked(deps.forgetAppliedArtwork).mockRejectedValue(new Error("disk full"));
+    const ctrl = new ArtworkController(deps);
+
+    await expect(
+      ctrl.applyLocalFile(1091500, "cover", "/home/deck/Downloads/poster.png"),
+    ).resolves.toBeUndefined();
+    await expect(ctrl.applyTransparentSlot(1091500, "logo")).resolves.toBeUndefined();
+    expect(deps.applySteamArtworkSlot).toHaveBeenCalledTimes(2);
+    expect(deps.forgetAppliedArtwork).toHaveBeenCalledTimes(2);
   });
 
   it("saves overlapping settings changes in order so the newest change wins", async () => {

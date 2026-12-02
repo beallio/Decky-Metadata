@@ -35,7 +35,7 @@ const nodes = (node: unknown): Node[] => {
 };
 
 const OFFICIAL = "https://shared.steamstatic.com/hero.jpg";
-const empty = { present: false, preview_data_url: null, steam_url: null, available: false };
+const empty = { present: false, preview_data_url: null, steam_url: null, available: false, applied: null };
 
 const heroPreview = (isSteamGame: boolean, hero: GameArtworkState["slots"]["hero"]) => {
   const state = {
@@ -61,15 +61,15 @@ const heroPreview = (isSteamGame: boolean, hero: GameArtworkState["slots"]["hero
 
 describe("ArtworkManageTab current artwork", () => {
   it("shows Steam's official art for a Steam game slot with no custom file", () => {
-    expect(heroPreview(true, { present: false, preview_data_url: null, steam_url: OFFICIAL, available: true })).toEqual([OFFICIAL]);
+    expect(heroPreview(true, { present: false, preview_data_url: null, steam_url: OFFICIAL, available: true, applied: null })).toEqual([OFFICIAL]);
   });
 
   it("does not show official art over a custom file that has no preview", () => {
     // The backend omits previews for files over 4 MiB or in unknown formats.
-    expect(heroPreview(true, { present: true, preview_data_url: null, steam_url: OFFICIAL, available: true })).toEqual([]);
+    expect(heroPreview(true, { present: true, preview_data_url: null, steam_url: OFFICIAL, available: true, applied: null })).toEqual([]);
   });
 
   it("does not show official art for a non-Steam game", () => {
-    expect(heroPreview(false, { present: false, preview_data_url: null, steam_url: OFFICIAL, available: true })).toEqual([]);
+    expect(heroPreview(false, { present: false, preview_data_url: null, steam_url: OFFICIAL, available: true, applied: null })).toEqual([]);
   });
 });

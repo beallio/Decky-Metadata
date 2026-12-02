@@ -259,6 +259,15 @@ export function ArtworkBody({
             onSettingsChange((current) => ({ ...current, showAssetSize: value }))
           }
         />
+        <ToggleField
+          label={t("qam.artwork.translucentHeaderLabel")}
+          description={t("qam.artwork.translucentHeaderDescription")}
+          checked={settings.translucentHeader}
+          disabled={controlsDisabled}
+          onChange={(value) =>
+            onSettingsChange((current) => ({ ...current, translucentHeader: value }))
+          }
+        />
       </DialogControlsSection>
 
       <DialogControlsSection>

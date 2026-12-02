@@ -497,6 +497,7 @@ async fn package_image_bytes(
     bytes: Vec<u8>,
 ) -> Result<Value, String> {
     let (ext, mime) = artwork::sniff_image_format(&bytes).ok_or("artwork_invalid_image")?;
+    let sha256 = artwork::sha256_hex(&bytes);
     let base64 = artwork::encode_base64(&bytes);
     let file_path = if artwork::should_save_local_icon(slot, app_id) {
         let shortcuts = state.local_shortcuts().await?;
@@ -509,13 +510,9 @@ async fn package_image_bytes(
     } else {
         None
     };
-    Ok(json!({
-        "slot": slot.as_str(),
-        "base64": base64,
-        "ext": ext,
-        "mime": mime,
-        "file_path": file_path,
-    }))
+    Ok(artwork::fetched_asset_payload(
+        slot, base64, ext, mime, file_path, sha256,
+    ))
 }
 
 pub async fn sgdb_fetch_asset(

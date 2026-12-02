@@ -268,6 +268,21 @@ export const getGameArtworkState = callable<
   [appId: number, steamAppId: number | null],
   GameArtworkState
 >("get_game_artwork_state");
+export const recordAppliedArtwork = callable<
+  [
+    appId: number,
+    slot: ArtworkSlot,
+    source: "sgdb" | "official",
+    sgdbId: number | null,
+    steamAppId: number | null,
+    sha256: string,
+  ],
+  boolean
+>("record_applied_artwork");
+export const forgetAppliedArtwork = callable<
+  [appId: number, slot: ArtworkSlot],
+  boolean
+>("forget_applied_artwork");
 export const fetchSteamArtworkAsset = callable<
   [appId: number, steamAppId: number, slot: ArtworkSlot],
   FetchedArtworkAsset

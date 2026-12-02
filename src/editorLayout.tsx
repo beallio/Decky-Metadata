@@ -17,6 +17,7 @@ export interface EditorLayoutPage {
   dirty: boolean;
   visible: boolean;
   separatorBefore?: boolean;
+  hideHeader?: boolean;
   content: ReactNode;
 }
 
@@ -335,8 +336,8 @@ function NativeEditorLayout({
   collapsibleSidebar = false,
 }: EditorLayoutProps): JSX.Element {
   // Keep descriptors stable as fields edit; context supplies the latest content nodes.
-  const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore }) =>
-    [id, label, icon, dirty, visible, separatorBefore]);
+  const pageDependencies = pages.flatMap(({ id, label, icon, dirty, visible, separatorBefore, hideHeader }) =>
+    [id, label, icon, dirty, visible, separatorBefore, hideHeader]);
   const nativePages = useMemo<NativePagedSettingsPageEntry[]>(() => {
     const mapped: NativePagedSettingsPageEntry[] = [];
     for (const editorPage of pages) {
@@ -357,7 +358,7 @@ function NativeEditorLayout({
         // Steam's settings pages use DialogHeader + DialogBody; native CSS supplies their spacing.
         content: (
           <>
-            <DialogHeader>{editorPage.label}</DialogHeader>
+            {editorPage.hideHeader ? null : <DialogHeader>{editorPage.label}</DialogHeader>}
             <DialogBody>
               <CurrentPageContent key={editorPage.id} id={editorPage.id} />
             </DialogBody>

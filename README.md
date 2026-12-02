@@ -100,7 +100,8 @@ More images load as you scroll down. Use **Manage** for local files,
 transparent placeholders, per-game artwork locks, and **Logo position**
 adjustment. Configure your optional SteamGridDB API key (it saves when you
 leave the field), whether images show their author and size (both off by
-default), default tab, tab order (press X on a tab, move it, press X to save)
+default), whether the scrolling Artwork header uses a Library-style translucent
+blur or a solid background (solid by default), default tab, tab order (press X on a tab, move it, press X to save)
 and visibility (toggles), and automatic Official Steam artwork under
 **Settings → Artwork**.
 

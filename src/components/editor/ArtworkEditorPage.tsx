@@ -92,6 +92,117 @@ const tabLabelKey = (tab: ArtworkTabId): string =>
   tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
 
 const slotLabelKey = (slot: ArtworkSlot): string => `qam.artwork.slot.${slot}.label`;
+const notesIcon = (
+  <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+    <path d="M5 2.5h7l3 3v12H5z" stroke="white" strokeWidth="1.5" />
+    <path d="M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5" stroke="white" strokeWidth="1.3" />
+  </svg>
+);
+
+const STICKY_VARS = [
+  "--dm-artwork-pad",
+  "--dm-artwork-pad-l",
+  "--dm-artwork-pad-r",
+  "--dm-artwork-tabs-top",
+  "--dm-artwork-band-h",
+  "--dm-artwork-bg",
+];
+const STICKY_SCROLLER_ATTRS = [
+  "data-dm-artwork-header-style",
+  "data-dm-artwork-scrolled",
+];
+
+const isOpaqueColor = (color: string): boolean => {
+  const trimmed = color.trim();
+  if (!trimmed || trimmed === "transparent") return false;
+  const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
+  if (rgbaMatch) {
+    const raw = rgbaMatch[1];
+    const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+    return Number.isFinite(alpha) && alpha >= 1;
+  }
+  const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
+  if (slashMatch) {
+    const raw = slashMatch[1];
+    const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+    return Number.isFinite(alpha) && alpha >= 1;
+  }
+  return true;
+};
+
+// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
+// scroll container. Returns a cleanup that restores the shared scroller and header.
+// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
+export function pinArtworkHeader(
+  browser: HTMLElement,
+  translucentHeader = false,
+): () => void {
+  const view = browser.ownerDocument.defaultView;
+  const tabs = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tabs`);
+  // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
+  const previous = browser.parentElement?.previousElementSibling as HTMLElement | null | undefined;
+  const header = previous?.classList.contains("DialogHeader") ? previous : null;
+  let found = browser.parentElement;
+  while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
+    found = found.parentElement;
+  }
+  if (!view || !tabs || !found) return () => undefined;
+  const scroller = found;
+  let bg = "";
+  for (let el: HTMLElement | null = scroller; el && !bg; el = el.parentElement) {
+    const color = view.getComputedStyle(el).backgroundColor;
+    if (isOpaqueColor(color)) bg = color;
+  }
+  const scrollerStyle = view.getComputedStyle(scroller);
+  const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
+  const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
+  const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+  const tabList = browser.querySelector<HTMLElement>(`.${artworkBrowserClass}__tab-list`);
+  const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
+  // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
+  // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
+  const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
+  if (!header && tabPadTop > 0) {
+    scroller.style.paddingTop = `${padTop}px`;
+  }
+  // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
+  // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
+  const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
+  const tabsOffset = header ? header.offsetHeight + headerGap : 0;
+  const bandHeight = tabsOffset + tabs.offsetHeight;
+  scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
+  scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
+  scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
+  // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
+  scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
+  scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
+  scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
+  // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
+  // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
+  scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
+  scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
+  if (header) {
+    browser.removeAttribute("data-dm-artwork-no-header");
+    header.setAttribute("data-dm-artwork-sticky-header", "");
+  } else {
+    browser.setAttribute("data-dm-artwork-no-header", "");
+  }
+  const syncScrolled = () => {
+    if (scroller.scrollTop > 0) scroller.setAttribute("data-dm-artwork-scrolled", "");
+    else scroller.removeAttribute("data-dm-artwork-scrolled");
+  };
+  syncScrolled();
+  scroller.addEventListener("scroll", syncScrolled, { passive: true });
+  return () => {
+    scroller.removeEventListener("scroll", syncScrolled);
+    for (const name of STICKY_VARS) scroller.style.removeProperty(name);
+    for (const attr of STICKY_SCROLLER_ATTRS) scroller.removeAttribute(attr);
+    if (!header && tabPadTop > 0) scroller.style.paddingTop = "";
+    scroller.style.scrollPaddingTop = "";
+    browser.removeAttribute("data-dm-artwork-no-header");
+    header?.removeAttribute("data-dm-artwork-sticky-header");
+  };
+}
 
 export function ArtworkEditorPage({
   appId,
@@ -290,7 +401,14 @@ export function ArtworkEditorPage({
     const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
     tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
     // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
-    if (tabRefocusRef.current) takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+    // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
+    // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
+    if (tabRefocusRef.current) {
+      browser?.setAttribute?.("data-artwork-tab-handoff", "");
+      takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+    } else {
+      browser?.removeAttribute?.("data-artwork-tab-handoff");
+    }
     requestSeqRef.current += 1;
     setAssets([]);
     setHasMore(false);
@@ -325,6 +443,7 @@ export function ArtworkEditorPage({
   // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
   const focusTab = (tab: ArtworkTabId) => {
     if (tab === activeTabRef.current) return;
+    browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
     activeTabRef.current = tab;
     cardFocusPendingRef.current = false;
     focusIntentRef.current += 1;
@@ -347,7 +466,7 @@ export function ArtworkEditorPage({
     if (busy) return;
     setActionBusy(true);
     try {
-      await artworkController.applySgdbAsset(appId, slot, asset.url);
+      await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
       toastSuccess(
         t("artwork.toast.appliedTitle"),
         t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey(slot)), game: gameName }),
@@ -498,6 +617,30 @@ export function ArtworkEditorPage({
     activeSlot !== null &&
     savedSteamAppId !== null &&
     Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+  const applied = officialSlotState?.applied ?? null;
+  const officialApplied =
+    Boolean(showOfficialCard) &&
+    ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
+      (applied === null &&
+        // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
+        appId < 0x80000000 &&
+        officialSlotState?.present === false &&
+        Boolean(officialSlotState.steam_url)));
+  const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+  const hasNotesLabel = t("editor.artwork.hasNotes");
+  const badgeAppliedLabel = t("editor.artwork.badgeApplied");
+  const appliedAssetLoaded =
+    appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
+  const currentArtworkNotInList =
+    officialSlotState?.present === true &&
+    !officialApplied &&
+    !appliedAssetLoaded &&
+    Boolean(sgdbGame) &&
+    !resolvingGame &&
+    !loadingAssets &&
+    (appliedAssetId === null || !hasMore) &&
+    !assetError &&
+    !missingKey;
   const officialUrl = officialSlotState?.steam_url;
   const officialSizeLabel =
     officialImageSize &&
@@ -540,6 +683,16 @@ export function ArtworkEditorPage({
     return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
   };
 
+  const hasFocusedTab = (browser: HTMLDivElement): boolean =>
+    Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
+
+  const focusLandedOffTabs = (browser: HTMLDivElement): boolean => {
+    if (hasFocusedTab(browser)) return false;
+    const docQuery = browser.ownerDocument?.querySelector;
+    if (typeof docQuery !== "function") return true;
+    return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
+  };
+
   // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
   // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
   const focusEntry = (selector: string) => {
@@ -552,18 +705,31 @@ export function ArtworkEditorPage({
       const target = browser.querySelector(selector);
       if (!target || focusState(browser) === "elsewhere") {
         settled = true;
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
         return;
       }
       // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
       if (!first && nativeFocusedElement() === target) {
         settled = true;
+        if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+          browser.removeAttribute?.("data-artwork-tab-handoff");
+        }
         return;
       }
-      takeNativeFocus(target);
+      const moved = takeNativeFocus(target);
+      if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+        browser.removeAttribute?.("data-artwork-tab-handoff");
+      }
     };
     attempt(true);
     for (const delay of [80, 250, 500]) setTimeout(() => attempt(false), delay);
   };
+
+  // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
+  useEffect(() => {
+    const browser = browserRef.current;
+    return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
+  }, [snapshot.settings.translucentHeader]);
 
   useEffect(() => {
     if (!tabRefocusRef.current) return;
@@ -582,14 +748,22 @@ export function ArtworkEditorPage({
     if (!browser) return;
     if (hasArtworkCards) {
       cardFocusPendingRef.current = false;
-      if (focusState(browser) === "elsewhere") return;
+      if (focusState(browser) === "elsewhere") {
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
+        return;
+      }
       focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
     } else if (noticeFocusTarget) {
       cardFocusPendingRef.current = false;
-      if (focusState(browser) === "elsewhere") return;
+      if (focusState(browser) === "elsewhere") {
+        if (focusLandedOffTabs(browser)) browser.removeAttribute?.("data-artwork-tab-handoff");
+        return;
+      }
       focusEntry("[data-artwork-initial-focus]");
+    } else if (!loadingAssets && !resolvingGame) {
+      browser.removeAttribute?.("data-artwork-tab-handoff");
     }
-  }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget]);
+  }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
 
 
   return (
@@ -626,6 +800,14 @@ export function ArtworkEditorPage({
               preferredFocus={tab === activeTab}
               noFocusRing
               onGamepadFocus={() => focusTab(tab)}
+              onGamepadBlur={() => {
+                requestAnimationFrame(() => {
+                  const browser = browserRef.current;
+                  if (browser && focusLandedOffTabs(browser)) {
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                  }
+                });
+              }}
               onActivate={() => selectTab(tab)}
               onClick={() => selectTab(tab)}
             >
@@ -661,6 +843,11 @@ export function ArtworkEditorPage({
           {!officialOnly && !resolvingGame && sgdbIsOverride ? (
             <span className={`${artworkBrowserClass}__pill`}>
               {t("editor.artwork.sourceOverride")}
+            </span>
+          ) : null}
+          {currentArtworkNotInList ? (
+            <span className={`${artworkBrowserClass}__pill`}>
+              {t("editor.artwork.currentNotInList")}
             </span>
           ) : null}
           {!officialOnly && !resolvingGame && activeFilterCount > 0 ? (
@@ -734,6 +921,7 @@ export function ArtworkEditorPage({
                   key="official-steam"
                   data-artwork-initial-focus=""
                   className={`${artworkBrowserClass}__card`}
+                  noFocusRing
                   onActivate={() => void applyOfficial(activeSlot)}
                   onClick={() => void applyOfficial(activeSlot)}
                   onGamepadFocus={maybeFetchNextPage}
@@ -744,7 +932,7 @@ export function ArtworkEditorPage({
                   <div
                     className={`${artworkBrowserClass}__card-media${
                       activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
-                    }`}
+                    }${officialApplied ? " is-applied" : ""}`}
                     style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
                   >
                     <img
@@ -764,6 +952,11 @@ export function ArtworkEditorPage({
                       }}
                     />
                     <div className={`${artworkBrowserClass}__badges`}>
+                      {officialApplied ? (
+                        <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
+                          {badgeAppliedLabel}
+                        </span>
+                      ) : null}
                       <span
                         className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`}
                       >
@@ -804,6 +997,7 @@ export function ArtworkEditorPage({
                         key={asset.id}
                         data-artwork-initial-focus={idx === 0 && !showOfficialCard ? "" : undefined}
                         className={`${artworkBrowserClass}__card`}
+                        noFocusRing
                         onActivate={() => void applySgdb(activeSlot, asset)}
                         onClick={() => void applySgdb(activeSlot, asset)}
                         onGamepadFocus={maybeFetchNextPage}
@@ -814,7 +1008,7 @@ export function ArtworkEditorPage({
                         <div
                           className={`${artworkBrowserClass}__card-media${
                             activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""
-                          }`}
+                          }${asset.id === appliedAssetId ? " is-applied" : ""}`}
                           style={{ aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }}
                         >
                           <img
@@ -827,7 +1021,12 @@ export function ArtworkEditorPage({
                                 activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
                             }}
                           />
-                          <div className={`${artworkBrowserClass}__badges`}>
+                          <div className={`${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`}>
+                            {asset.id === appliedAssetId ? (
+                              <span className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`}>
+                                {badgeAppliedLabel}
+                              </span>
+                            ) : null}
                             {asset.animated ? (
                               <span
                                 className={`${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`}
@@ -836,6 +1035,16 @@ export function ArtworkEditorPage({
                               </span>
                             ) : null}
                           </div>
+                          {asset.notes?.trim() ? (
+                            <span
+                              className={`${artworkBrowserClass}__notes`}
+                              title={hasNotesLabel}
+                              aria-label={hasNotesLabel}
+                              role="img"
+                            >
+                              {notesIcon}
+                            </span>
+                          ) : null}
                           {showOverlay ? (
                             <div className={`${artworkBrowserClass}__overlay`} aria-hidden="true">
                               {snapshot.settings.showAssetAuthor ? (

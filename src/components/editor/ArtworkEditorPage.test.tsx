@@ -9,6 +9,7 @@ const defaultSettings = vi.hoisted(() => ({
   sgdbApiKey: "",
   showAssetAuthor: false,
   showAssetSize: false,
+  translucentHeader: false,
   defaultTab: "cover" as const,
   tabOrder: ["cover", "wide", "hero", "logo", "icon", "manage"] as const,
   hiddenTabs: [] as ("cover" | "wide" | "hero" | "logo" | "icon")[],
@@ -144,6 +145,7 @@ import {
   ArtworkEditorPage,
   computeVisibleArtworkTabs,
   countActiveSlotFilters,
+  pinArtworkHeader,
   resolveInitialArtworkTab,
 } from "./ArtworkEditorPage";
 import { logoPreviewBoxStyle } from "./artwork/LogoPositionerModal";
@@ -186,6 +188,43 @@ const setArtworkOverlaySettings = (showAuthor: boolean, showSize: boolean) => {
   settings.showAssetAuthor = showAuthor;
   settings.showAssetSize = showSize;
 };
+const artworkPageProps = {
+  appId: 1091500,
+  gameName: "Cyberpunk 2077",
+  isSteamGame: true,
+  savedSteamAppId: 1091500,
+  unsavedSteamAppId: 1091500,
+  entryBusy: false,
+  onGoToSteamMatch: vi.fn(),
+  onSaveMatch: vi.fn(),
+};
+const coverArtworkState = (present: boolean, applied: unknown = null) => ({
+  slots: {
+    cover: {
+      present,
+      preview_data_url: null,
+      steam_url: "official-artwork",
+      available: true,
+      applied,
+    },
+  },
+});
+const sgdbAsset = (id: number, notes: string | null = null) => ({
+  id,
+  url: "asset",
+  thumb: "thumbnail",
+  width: 600,
+  height: 900,
+  mime: "image/png",
+  style: "alternate",
+  animated: false,
+  nsfw: false,
+  humor: false,
+  epilepsy: false,
+  notes,
+  author: { name: "Artist", steam64: "", avatar: "" },
+});
+
 
 describe("ArtworkEditorPage", () => {
   it("computes visible tabs respecting tabOrder, hiddenTabs, and keeping manage visible", () => {
@@ -343,6 +382,118 @@ describe("ArtworkEditorPage", () => {
       overlayNodes.find((n) => n.props?.className?.endsWith("__overlay-size"))?.props?.children,
     ).toBe("600x900");
   });
+  it("marks the matching SteamGridDB card as applied", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 42, steam_appid: null });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42)];
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find(
+      (n) =>
+        n.props?.className?.endsWith("__card") &&
+        nodes(n).some((child) => child.props?.className?.includes("__card-media is-applied")),
+    )!;
+    const tree = nodes(card);
+    expect(tree.some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+
+  it("marks Official artwork when Steam has no custom image", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+
+  it("does not mark Official artwork on a shortcut without a custom image", () => {
+    const shortcutProps = { ...artworkPageProps, appId: 2292724879 };
+    renderPage(shortcutProps);
+    hookState.slots[2] = coverArtworkState(false);
+    const root = rerenderPage(shortcutProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(false);
+  });
+
+  it("marks Official artwork from an applied record", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "official", sgdb_id: null, steam_appid: artworkPageProps.savedSteamAppId });
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(true);
+  });
+  it("does not mark Official after the shortcut is rematched", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, {
+      source: "official",
+      sgdb_id: null,
+      steam_appid: artworkPageProps.savedSteamAppId + 1,
+    });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    const root = rerenderPage(artworkPageProps);
+
+    const card = nodes(root).find((n) => n.props?.className?.endsWith("__card"))!;
+    expect(nodes(card).some((n) => n.props?.children === "editor.artwork.badgeApplied")).toBe(false);
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
+  });
+
+  it("shows a notes chip only for SGDB assets with notes", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42, "Has notes"), sgdbAsset(43, "  ")];
+    const root = rerenderPage(artworkPageProps);
+
+    const chips = nodes(root).filter((n) => n.props?.className?.endsWith("__notes"));
+    expect(chips).toHaveLength(1);
+    expect(chips[0].props).toMatchObject({
+      title: "editor.artwork.hasNotes",
+      "aria-label": "editor.artwork.hasNotes",
+    });
+    expect(
+      nodes(root).some((n) => n.props?.className?.includes("__badges--has-notes")),
+    ).toBe(true);
+  });
+
+  it("shows the current-image pill with more pages when there is no applied record", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[9] = true;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
+  });
+
+  it("waits for later pages before showing the current-image pill for an applied SGDB asset", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true, { source: "sgdb", sgdb_id: 99, steam_appid: null });
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[9] = true;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(false);
+  });
+
+  it("shows the current-image pill in Official-only mode for a custom image", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(true);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[12] = true;
+    const root = rerenderPage(artworkPageProps);
+
+    expect(nodes(root).some((n) => n.props?.children === "editor.artwork.currentNotInList")).toBe(true);
+  });
+
 
   it("shows official artwork size from the loaded image dimensions", () => {
     const props = {
@@ -358,7 +509,15 @@ describe("ArtworkEditorPage", () => {
     renderPage(props);
     setArtworkOverlaySettings(false, true);
     hookState.slots[2] = {
-      slots: { cover: { available: true, steam_url: "official-artwork" } },
+      slots: {
+        cover: {
+          present: false,
+          available: true,
+          steam_url: "official-artwork",
+          preview_data_url: null,
+          applied: null,
+        },
+      },
     };
     let root = rerenderPage(props);
     const image = nodes(root).find((n) => n.props?.className?.endsWith("__card-img"))!;
@@ -592,9 +751,13 @@ describe("ArtworkEditorPage", () => {
       const card = { id: "old-card", isConnected: true };
       const removedCard = { id: "old-card", isConnected: false };
       const outside = { id: "sidebar" };
+      const attrs: Record<string, string> = {};
       const browser = {
         ownerDocument: { activeElement: null, body: {} },
         contains: (el: unknown) => el === card,
+        hasAttribute: (k: string) => k in attrs,
+        setAttribute: (k: string, v: string) => { attrs[k] = v; },
+        removeAttribute: (k: string) => { delete attrs[k]; },
         querySelector: (s: string) =>
           s === "[data-artwork-initial-focus]" ? marker : s === '[data-artwork-tab="wide"]' ? newTab : null,
       };
@@ -604,13 +767,15 @@ describe("ArtworkEditorPage", () => {
 
       nav.nativeFocusedElement.mockReturnValue(card);
       root.props.onButtonDown({ detail: { button: 6 } }); // R1 while a card has focus
-      // Focus leaves the card before it unmounts.
+      // Focus leaves the card before it unmounts, with handoff suppression active so the tab does not flash white.
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(newTab);
       nav.takeNativeFocus.mockClear();
       // Steam drops focus when the old card unmounts; the entry target gets focus, again if needed.
       nav.nativeFocusedElement.mockReturnValue(removedCard);
       tabRefocus();
       expect(nav.takeNativeFocus).toHaveBeenCalledExactlyOnceWith(marker);
+      expect(attrs["data-artwork-tab-handoff"]).toBeUndefined();
       nav.nativeFocusedElement.mockReturnValue(null);
       vi.advanceTimersByTime(100);
       expect(nav.takeNativeFocus).toHaveBeenCalledTimes(2);
@@ -624,6 +789,34 @@ describe("ArtworkEditorPage", () => {
       tabRefocus();
       vi.advanceTimersByTime(600);
       expect(nav.takeNativeFocus).not.toHaveBeenCalled();
+
+      // Keeps handoff suppression active if Steam focus is still parked on a tab pill
+      // or temporarily dropped to null during unmount before landing on a non-tab element.
+      let focusedTabStillActive = true;
+      let docGpFocus: unknown = newTab;
+      const origQuery = browser.querySelector;
+      (browser.ownerDocument as { querySelector?: (s: string) => unknown }).querySelector = (s: string) =>
+        s === ".gpfocus" ? docGpFocus : null;
+      browser.querySelector = (s: string) =>
+        s === "[data-artwork-tab].gpfocus" ? (focusedTabStillActive ? newTab : null) : origQuery(s);
+      nav.nativeFocusedElement.mockReturnValue(card);
+      nav.takeNativeFocus.mockReturnValue(false);
+      root.props.onButtonDown({ detail: { button: 6 } });
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      nav.nativeFocusedElement.mockReturnValue(removedCard);
+      tabRefocus();
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      // Transient null-focus gap (no .gpfocus anywhere) must keep handoff suppression active.
+      focusedTabStillActive = false;
+      docGpFocus = null;
+      nav.takeNativeFocus.mockReturnValue(true);
+      vi.advanceTimersByTime(100);
+      expect(attrs["data-artwork-tab-handoff"]).toBe("");
+      // Once Steam .gpfocus lands on the non-tab entry target, handoff clears cleanly.
+      docGpFocus = marker;
+      vi.advanceTimersByTime(200);
+      expect(attrs["data-artwork-tab-handoff"]).toBeUndefined();
+      nav.takeNativeFocus.mockReset();
       vi.useRealTimers();
     });
 
@@ -774,5 +967,173 @@ describe("ArtworkEditorPage", () => {
     expect(
       logoPreviewBoxStyle({ pinnedPosition: "BottomCenter", nWidthPct: 60, nHeightPct: 25 }),
     ).toMatchObject({ bottom: 0, left: "50%", width: "60%", height: "25%" });
+  });
+  it("suppresses Steam's global FocusRing overlay on official and community artwork cards", () => {
+    renderPage(artworkPageProps);
+    hookState.slots[2] = coverArtworkState(false);
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[7] = [sgdbAsset(42)];
+    const root = rerenderPage(artworkPageProps);
+    const cards = nodes(root).filter((n) => n.props?.className?.endsWith("__card"));
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.props?.noFocusRing).toBe(true);
+    }
+  });
+});
+
+describe("pinArtworkHeader", () => {
+  type Fake = {
+    parentElement: Fake | null;
+    previousElementSibling?: Fake | null;
+    classList: { contains: (name: string) => boolean };
+    style: Record<string, string> & { setProperty: (k: string, v: string) => void; removeProperty: (k: string) => void };
+    attrs: Record<string, string>;
+    setAttribute: (k: string, v: string) => void;
+    removeAttribute: (k: string) => void;
+    listeners: Record<string, Array<() => void>>;
+    addEventListener: (type: string, fn: () => void) => void;
+    removeEventListener: (type: string, fn: () => void) => void;
+    dispatchScroll: () => void;
+    getBoundingClientRect: () => { top: number };
+    scrollTop: number;
+    offsetHeight: number;
+    computed: Record<string, string>;
+    querySelector?: (selector: string) => Fake | null;
+    ownerDocument?: unknown;
+  };
+  const fake = (
+    parent: Fake | null,
+    computed: Record<string, string> = {},
+    top = 0,
+    cls = "",
+    offsetHeight = 50,
+  ): Fake => {
+    const style = {} as Fake["style"];
+    style.setProperty = (k, v) => { style[k] = v; };
+    style.removeProperty = (k) => { delete style[k]; };
+    const listeners: Record<string, Array<() => void>> = {};
+    const el: Fake = {
+      parentElement: parent,
+      classList: { contains: (name) => name === cls },
+      style,
+      attrs: {},
+      setAttribute: (k, v) => { el.attrs[k] = v; },
+      removeAttribute: (k) => { delete el.attrs[k]; },
+      listeners,
+      addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+      removeEventListener: (type, fn) => {
+        listeners[type] = (listeners[type] ?? []).filter((item) => item !== fn);
+      },
+      dispatchScroll: () => {
+        for (const fn of listeners.scroll ?? []) fn();
+      },
+      getBoundingClientRect: () => ({ top }),
+      scrollTop: 0,
+      offsetHeight,
+      computed: {
+        overflowY: "visible",
+        backgroundColor: "rgba(0, 0, 0, 0)",
+        paddingTop: "0px",
+        paddingLeft: "0px",
+        paddingRight: "0px",
+        marginBottom: "0px",
+        ...computed,
+      },
+    };
+    return el;
+  };
+  const view = { getComputedStyle: (el: Fake) => el.computed };
+  const build = (withScroller: boolean, panelBg = "rgb(26, 28, 33)", withHeader = true) => {
+    const root = fake(null, { backgroundColor: "rgb(14, 20, 27)" });
+    const panel = fake(root, { backgroundColor: panelBg });
+    const scroller = fake(
+      panel,
+      withScroller
+        ? { overflowY: "auto", paddingTop: "64px", paddingLeft: "24px", paddingRight: "24px" }
+        : {},
+      0,
+    );
+    const inner = fake(scroller);
+    // Deliberately pass 0.95x-scaled bounding-rect coordinates (like Steam's route-enter animation)
+    // to verify pinArtworkHeader uses untransformed layout metrics instead of getBoundingClientRect().
+    const header = withHeader ? fake(inner, { marginBottom: "10px" }, 60.8, "DialogHeader", 28) : null;
+    const body = fake(inner);
+    body.previousElementSibling = header;
+    const browser = fake(body);
+    const tabs = fake(browser, {}, 96.9, "", 50);
+    const tabList = fake(tabs, { paddingTop: "8px" }, 96.9, "", 50);
+    browser.querySelector = (selector: string) =>
+      selector.includes("__tab-list") ? tabList : tabs;
+    browser.ownerDocument = { defaultView: view };
+    return { scroller, header, browser };
+  };
+
+  it("pins the header and tabs using untransformed layout metrics, tracks scroll, and cleans up", () => {
+    const { scroller, header, browser } = build(true);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, true);
+
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBe("");
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("translucent");
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
+    expect(scroller.style["--dm-artwork-tabs-top"]).toBe("38px");
+    expect(scroller.style["--dm-artwork-pad"]).toBe("64px");
+    expect(scroller.style["--dm-artwork-pad-l"]).toBe("24px");
+    expect(scroller.style["--dm-artwork-pad-r"]).toBe("24px");
+    expect(scroller.style["--dm-artwork-band-h"]).toBe("88px");
+    expect(scroller.style["--dm-artwork-bg"]).toBe("rgb(26, 28, 33)");
+    expect(scroller.style.scrollPaddingTop).toBe("180px");
+
+    scroller.scrollTop = 40;
+    scroller.dispatchScroll();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBe("");
+
+    scroller.scrollTop = 0;
+    scroller.dispatchScroll();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
+
+    cleanup();
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBeUndefined();
+    expect(scroller.attrs["data-dm-artwork-scrolled"]).toBeUndefined();
+    expect(Object.keys(scroller.style).filter((k) => k.startsWith("--"))).toEqual([]);
+    expect(scroller.style.scrollPaddingTop).toBe("");
+    expect(scroller.listeners.scroll ?? []).toHaveLength(0);
+  });
+
+  it("uses solid mode by default and skips semi-transparent theme backgrounds for --dm-artwork-bg", () => {
+    const { scroller, browser } = build(true, "rgba(26, 28, 33, 0.5)");
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement);
+
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("solid");
+    // Skipped translucent panel bg and fell through to the next opaque ancestor.
+    expect(scroller.style["--dm-artwork-bg"]).toBe("rgb(14, 20, 27)");
+    cleanup();
+  });
+
+  it("aligns headerless artwork tabs where DialogHeader sat and restores scroller padding on cleanup", () => {
+    const { scroller, browser } = build(true, "rgb(26, 28, 33)", false);
+    const cleanup = pinArtworkHeader(browser as unknown as HTMLElement, false);
+
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBe("");
+    expect(scroller.attrs["data-dm-artwork-header-style"]).toBe("solid");
+    expect(scroller.style.paddingTop).toBe("56px");
+    expect(scroller.style["--dm-artwork-pad"]).toBe("56px");
+    expect(scroller.style["--dm-artwork-tabs-top"]).toBe("0px");
+    expect(scroller.style.scrollPaddingTop).toBe("134px");
+
+    cleanup();
+    expect(browser.attrs["data-dm-artwork-no-header"]).toBeUndefined();
+    expect(scroller.style.paddingTop).toBe("");
+    expect(scroller.style.scrollPaddingTop).toBe("");
+  });
+
+  it("does nothing without a scroll container", () => {
+    const { header, browser } = build(false);
+    pinArtworkHeader(browser as unknown as HTMLElement, true)();
+    expect(header?.attrs["data-dm-artwork-sticky-header"]).toBeUndefined();
   });
 });

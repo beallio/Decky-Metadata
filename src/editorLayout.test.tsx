@@ -189,6 +189,25 @@ describe("EditorLayout", () => {
         "value" in node.props && node.props.value === nextPages,
     );
     expect(contentProvider?.props.value[0].content).toBe(nextContent);
+
+    const hiddenHeaderPages: EditorLayoutPage[] = [
+      ...pages,
+      {
+        id: "artwork",
+        label: "Artwork",
+        icon: pageIcon,
+        dirty: false,
+        visible: true,
+        hideHeader: true,
+        content: <div>Artwork browser</div>,
+      },
+    ];
+    const hiddenTree = renderWith(NativeLayout, { pages: hiddenHeaderPages, page: "artwork" });
+    const hiddenNative = hiddenTree.find((node) => node.type === mocks.nativeComponent)!;
+    const artworkPage = (hiddenNative.props as unknown as NativePagedSettingsProps).pages.find((entry) =>
+      typeof entry !== "string" && entry.identifier === "artwork") as Exclude<NativePageEntry, "separator">;
+    expect(nodes(artworkPage.content).find((node) => node.type === "DialogHeader")).toBeUndefined();
+    expect(nodes(artworkPage.content).find((node) => node.type === "DialogBody")).toBeDefined();
   });
 
   it("keeps sidebar collapsed when focus moves to child modals and expands only when sidebar regains focus", () => {
