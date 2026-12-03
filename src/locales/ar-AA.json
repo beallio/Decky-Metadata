@@ -912,7 +912,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "قص وملاءمة…",
+      "cropModalTitle": "قص وملاءمة {{slot}}",
+      "cropModeFill": "ملء",
+      "cropModeBlur": "تمويه",
+      "cropModeDark": "داكن",
+      "cropModeAction": "ملء الحواف: {{mode}}",
+      "cropApplyAction": "قص وتطبيق",
+      "cropResetAction": "إعادة تعيين",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "الأسهم / العصا: تحريك · L1 / R1: تكبير/تصغير · X: ملء الحواف · القائمة: إعادة تعيين",
+      "cropLoading": "جارٍ تحميل العمل الفني بدقة كاملة…",
+      "cropApplying": "جارٍ قص العمل الفني وتطبيقه…",
+      "cropLoadFailed": "تعذر تحميل العمل الفني للقص."
     }
   },
   "matchPicker": {

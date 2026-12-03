@@ -145,8 +145,8 @@ vi.mock("../../steam/steamGlyph", () => ({
 }));
 
 import { DEFAULT_ARTWORK_SETTINGS, defaultSlotFilter } from "../../artwork/controller";
-import { sgdbListAssets, sgdbResolveGame } from "../../backend";
-import { toastError } from "../../toast";
+import { getGameArtworkState, sgdbListAssets, sgdbResolveGame } from "../../backend";
+import { toastError, toastSuccess } from "../../toast";
 
 import {
   ArtworkEditorPage,
@@ -580,11 +580,168 @@ describe("ArtworkEditorPage", () => {
     const menuItems = nodes(menu).filter((n) => n.type === "MenuItem");
     expect(menuItems.map((item) => item.props?.children)).toEqual([
       "editor.artwork.menuApply",
+      "editor.artwork.menuCropAndFit",
       "editor.artwork.menuViewDetails",
       "editor.artwork.menuFilter",
       "editor.artwork.menuChangeGame",
     ]);
     expect(menuItems[0].props?.tone).toBe("emphasis");
+  });
+
+  it("shows Crop & fit in the card Options menu for static cover/wide/hero cards and hides it on animated assets, logo, and icon", () => {
+    ui.showContextMenu.mockClear();
+    ui.showModal.mockClear();
+
+    renderPage(artworkPageProps);
+    // State slots: 1 = activeTab, 2 = artworkState, 3 = sgdbGame, 5 = resolvingGame, 6 = missingKey, 7 = assets
+    hookState.slots[1] = "hero";
+    hookState.slots[2] = {
+      slots: {
+        hero: { present: false, preview_data_url: null, steam_url: "official-hero", available: true, applied: null },
+        logo: { present: true, preview_data_url: "data:image/png;base64,LOGO", steam_url: null, available: false, applied: null },
+      },
+    };
+    hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+    hookState.slots[5] = false;
+    hookState.slots[6] = false;
+    hookState.slots[7] = [
+      sgdbAsset(10),
+      { ...sgdbAsset(11), animated: true },
+    ];
+
+    const root = rerenderPage(artworkPageProps);
+    const cards = nodes(root).filter(
+      (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+    );
+    expect(cards).toHaveLength(3); // Official + static SGDB + animated SGDB
+
+    const lastCallArg = (calls: unknown[][]) => calls[calls.length - 1]?.[0];
+
+    // Official hero card -> includes Crop & fit with official source
+    cards[0].props!.onMenuButton({ currentTarget: {} });
+    const officialMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    expect(
+      nodes(officialMenu).some(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      ),
+    ).toBe(true);
+
+    // Static SGDB hero card -> includes Crop & fit and opens ArtworkCropModal with logoPreviewUrl
+    cards[1].props!.onMenuButton({ currentTarget: {} });
+    const staticMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    const cropItem = nodes(staticMenu).find(
+      (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+    );
+    expect(cropItem).toBeDefined();
+    cropItem!.props!.onSelected();
+    const openedModal = lastCallArg(ui.showModal.mock.calls) as ReactElement<{
+      slot: string;
+      logoPreviewUrl: string | null;
+      source: { kind: string };
+      onApplied?: () => void;
+    }>;
+    expect(openedModal.props.slot).toBe("hero");
+    expect(openedModal.props.logoPreviewUrl).toBe("data:image/png;base64,LOGO");
+    expect(openedModal.props.source.kind).toBe("sgdb");
+    // Applying shows the applied toast without redundantly reloading artwork state (revision effect handles reload).
+    vi.mocked(toastSuccess).mockClear();
+    vi.mocked(getGameArtworkState).mockClear();
+    openedModal.props.onApplied?.();
+    expect(toastSuccess).toHaveBeenCalledWith(
+      "artwork.toast.appliedTitle",
+      "editor.artwork.appliedSlotBody",
+    );
+    expect(getGameArtworkState).not.toHaveBeenCalled();
+
+    // Animated SGDB hero card -> hides Crop & fit
+    cards[2].props!.onMenuButton({ currentTarget: {} });
+    const animatedMenu = lastCallArg(ui.showContextMenu.mock.calls);
+    expect(
+      nodes(animatedMenu).some(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      ),
+    ).toBe(false);
+
+    // Logo and Icon tabs -> hide Crop & fit
+    for (const slot of ["logo", "icon"] as const) {
+      hookState.slots[1] = slot;
+      const slotRoot = rerenderPage(artworkPageProps);
+      const slotCards = nodes(slotRoot).filter(
+        (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+      );
+      slotCards[0].props!.onMenuButton({ currentTarget: {} });
+      const slotMenu = lastCallArg(ui.showContextMenu.mock.calls);
+      expect(
+        nodes(slotMenu).some(
+          (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+        ),
+      ).toBe(false);
+    }
+  });
+
+  it("blocks opening Crop & fit while busy and matches Manage tab logo preview fallback rules", () => {
+    const openHeroCrop = (
+      pageProps: typeof artworkPageProps,
+      logoSlot: { present: boolean; preview_data_url: string | null; steam_url: string | null },
+    ) => {
+      ui.showContextMenu.mockClear();
+      ui.showModal.mockClear();
+      renderPage(pageProps);
+      hookState.slots[1] = "hero";
+      hookState.slots[2] = {
+        slots: {
+          hero: { present: false, preview_data_url: null, steam_url: "official-hero", available: true, applied: null },
+          logo: { ...logoSlot, available: Boolean(logoSlot.steam_url), applied: null },
+        },
+      };
+      hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+      hookState.slots[5] = false;
+      hookState.slots[6] = false;
+      hookState.slots[7] = [sgdbAsset(10)];
+      const root = rerenderPage(pageProps);
+      const cards = nodes(root).filter(
+        (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+      );
+      cards[1].props!.onMenuButton({ currentTarget: {} });
+      const menu = ui.showContextMenu.mock.calls[ui.showContextMenu.mock.calls.length - 1]?.[0];
+      const cropItem = nodes(menu).find(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      );
+      cropItem!.props!.onSelected();
+      return ui.showModal.mock.calls[0]?.[0] as ReactElement<{ logoPreviewUrl: string | null }> | undefined;
+    };
+
+    // Busy editor must block Crop & fit so it cannot race an active bulk run.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, entryBusy: true },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      ),
+    ).toBeUndefined();
+
+    // Steam game with no custom logo falls back to official Steam logo URL.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: true },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBe("https://steam/logo.png");
+
+    // Present custom logo without preview (>4 MiB / unreadable) must NOT substitute official logo.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: true },
+        { present: true, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBeNull();
+
+    // Non-Steam shortcut without custom logo must NOT show matched Steam game's official logo.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: false },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBeNull();
   });
 
   it("fetches the next artwork page when a tile in the last grid row receives focus", () => {

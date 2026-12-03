@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Kırp ve sığdır…",
+      "cropModalTitle": "{{slot}} kırp ve sığdır",
+      "cropModeFill": "Doldur",
+      "cropModeBlur": "Bulanık",
+      "cropModeDark": "Koyu",
+      "cropModeAction": "Kenar dolgusu: {{mode}}",
+      "cropApplyAction": "Kırp ve uygula",
+      "cropResetAction": "Sıfırla",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / çubuk: Taşı · L1 / R1: Yakınlaştır · X: Kenar dolgusu · Menü: Sıfırla",
+      "cropLoading": "Tam çözünürlüklü görsel yükleniyor…",
+      "cropApplying": "Görsel kırpılıyor ve uygulanıyor…",
+      "cropLoadFailed": "Kırpma için görsel yüklenemedi."
     }
   },
   "matchPicker": {

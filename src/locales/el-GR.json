@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Περικοπή και προσαρμογή…",
+      "cropModalTitle": "Περικοπή και προσαρμογή: {{slot}}",
+      "cropModeFill": "Γέμισμα",
+      "cropModeBlur": "Θόλωμα",
+      "cropModeDark": "Σκούρο",
+      "cropModeAction": "Γέμισμα άκρων: {{mode}}",
+      "cropApplyAction": "Περικοπή και εφαρμογή",
+      "cropResetAction": "Επαναφορά",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / μοχλός: Μετακίνηση · L1 / R1: Ζουμ · X: Γέμισμα άκρων · Μενού: Επαναφορά",
+      "cropLoading": "Φόρτωση εικόνας πλήρους ανάλυσης…",
+      "cropApplying": "Περικοπή και εφαρμογή εικόνας…",
+      "cropLoadFailed": "Δεν ήταν δυνατή η φόρτωση της εικόνας για περικοπή."
     }
   },
   "matchPicker": {

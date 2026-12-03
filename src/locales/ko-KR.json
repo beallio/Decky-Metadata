@@ -907,7 +907,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "자르기 및 맞추기…",
+      "cropModalTitle": "{{slot}} 자르기 및 맞추기",
+      "cropModeFill": "채우기",
+      "cropModeBlur": "흐림",
+      "cropModeDark": "어둡게",
+      "cropModeAction": "여백 채우기: {{mode}}",
+      "cropApplyAction": "자르고 적용",
+      "cropResetAction": "초기화",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "방향 패드 / 스틱: 이동 · L1 / R1: 확대/축소 · X: 여백 채우기 · 메뉴: 초기화",
+      "cropLoading": "원본 해상도 아트워크 불러오는 중…",
+      "cropApplying": "아트워크 자르기 및 적용 중…",
+      "cropLoadFailed": "자르기에 사용할 아트워크를 불러오지 못했습니다."
     }
   },
   "matchPicker": {

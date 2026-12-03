@@ -35,6 +35,8 @@ import type {
   SgdbGame,
   SgdbSlotFilter,
 } from "../../types";
+import { ArtworkCropModal } from "./artwork/ArtworkCropModal";
+import { canCropArtworkCard, isCroppableArtworkSlot } from "./artwork/artworkCropMath";
 import { ArtworkDetailsModal } from "./artwork/ArtworkDetailsModal";
 import { ArtworkFilterModal } from "./artwork/ArtworkFilterModal";
 import { ArtworkGameModal } from "./artwork/ArtworkGameModal";
@@ -546,6 +548,35 @@ export function ArtworkEditorPage({
     );
   };
 
+  const openCropModal = (slot: ArtworkSlot, asset: SgdbAsset | null) => {
+    if (busy || !isCroppableArtworkSlot(slot) || asset?.animated) return;
+    const source = asset
+      ? ({ kind: "sgdb", asset } as const)
+      : savedSteamAppId !== null
+        ? ({ kind: "official", steamAppId: savedSteamAppId } as const)
+        : null;
+    if (!source) return;
+    const logoSlot = artworkState?.slots.logo;
+    // Match ArtworkManageTab: official logo applies only to a Steam game with no custom logo file.
+    const logoPreviewUrl =
+      logoSlot?.preview_data_url ??
+      (isSteamGame && !logoSlot?.present ? logoSlot?.steam_url ?? null : null);
+    showModal(
+      <ArtworkCropModal
+        appId={appId}
+        slot={slot}
+        source={source}
+        logoPreviewUrl={logoPreviewUrl}
+        onApplied={() =>
+          toastSuccess(
+            t("artwork.toast.appliedTitle"),
+            t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey(slot)), game: gameName }),
+          )
+        }
+      />,
+    );
+  };
+
   const openCardMenu = (
     slot: ArtworkSlot,
     asset: SgdbAsset | null,
@@ -557,6 +588,7 @@ export function ArtworkEditorPage({
           author: asset.author.name || t("editor.artwork.unknownAuthor"),
         })
       : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey(slot)) });
+    const showCrop = canCropArtworkCard(slot, asset);
     showContextMenu(
       <Menu label={title}>
         <MenuItem
@@ -568,6 +600,11 @@ export function ArtworkEditorPage({
         >
           {t("editor.artwork.menuApply")}
         </MenuItem>
+        {showCrop ? (
+          <MenuItem onSelected={() => openCropModal(slot, asset)}>
+            {t("editor.artwork.menuCropAndFit")}
+          </MenuItem>
+        ) : null}
         {asset ? (
           <MenuItem onSelected={() => openDetailsModal(slot, asset)}>
             {t("editor.artwork.menuViewDetails")}

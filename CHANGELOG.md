@@ -18,8 +18,13 @@ All notable changes to this project are documented here in Keep a Changelog form
   image the slot uses now, a notes icon on SteamGridDB images with notes,
   **X** Filters (global per-slot filters plus
   **Official Steam only**), **Y** Change game (per-game SteamGridDB override),
-  an **Options** menu on each image (Apply, View details, Filter, Change game,
-  Official Steam only), optional author and image-size labels on each image
+  an **Options** menu on each image (Apply, **Crop & fit…** on static Cover,
+  Wide cover, and Hero background cards, View details, Filter, Change game,
+  Official Steam only), a controller-driven **Crop & fit** modal (approximates
+  Steam's live Game View with your logo, Play bar, and HLTB guides for heroes,
+  and standard capsule frames for covers; pan with D-pad/stick, zoom with
+  **L1**/**R1**, cycle **Fill** / **Blur** / **Dark** edge modes with **X**,
+  reset with **Menu**, and crop & apply with **A**), optional author and image-size labels on each image
   (two **Settings → Artwork** toggles, off by default), a **Translucent artwork
   header** toggle (off by default for a solid header, on for a Steam
   Library-style frosted header), a native **Logo

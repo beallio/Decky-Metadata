@@ -92,8 +92,12 @@ across **Cover**, **Wide cover**, **Hero background**, **Game logo**, and
 **Game icon** slots. It works like the Steam library: **L1**/**R1** (or the
 D-pad on the tabs) switch tabs, **A** applies an image, **X** opens filters,
 **Y** changes which SteamGridDB game is used, and **Options** opens a menu
-for the image (apply, details, filters, change game, Official Steam only).
-More images load as you scroll down. Use **Manage** for local files,
+for the image (apply, **Crop & fit…** on static Cover, Wide cover, and Hero
+background images, details, filters, change game, Official Steam only). In
+**Crop & fit**, move the artwork with the D-pad or stick, zoom with
+**L1**/**R1**, cycle edge fill (**Fill**, **Blur**, **Dark**) with **X**, reset
+with **Menu**, and press **A** to crop and apply. More images load as you
+scroll down. Use **Manage** for local files,
 transparent placeholders, per-game artwork locks, and **Logo position**
 adjustment. Configure your optional SteamGridDB API key (it saves when you
 leave the field), whether images show their author and size (both off by

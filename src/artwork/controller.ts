@@ -522,11 +522,25 @@ export class ArtworkController {
     );
   }
 
-  private async applyManualSlot(
+  async applyCroppedAsset(
     appId: number,
     slot: ArtworkSlot,
-    fetchAsset: () => Promise<FetchedArtworkAsset>,
-    afterApply: (asset: FetchedArtworkAsset) => Promise<void>,
+    base64: string,
+    ext: string,
+  ): Promise<void> {
+    return this.applyManualSlot(
+      appId,
+      slot,
+      async () => ({ base64, ext, file_path: null }),
+      () => this.forgetApplied(appId, slot),
+    );
+  }
+
+  private async applyManualSlot<T extends Pick<FetchedArtworkAsset, "base64" | "ext" | "file_path">>(
+    appId: number,
+    slot: ArtworkSlot,
+    fetchAsset: () => Promise<T>,
+    afterApply: (asset: T) => Promise<void>,
   ): Promise<void> {
     this.invalidateAutomaticSlot(appId, slot);
     const generation = this.slotGeneration(appId, slot);
@@ -545,7 +559,7 @@ export class ArtworkController {
   private async applyFetchedSteamAsset(
     appId: number,
     slot: ArtworkSlot,
-    asset: FetchedArtworkAsset,
+    asset: Pick<FetchedArtworkAsset, "base64" | "ext" | "file_path">,
   ): Promise<void> {
     const filePath =
       slot === "icon" && appId >= 0x80000000 && !asset.file_path
