@@ -33,19 +33,16 @@ if you need more help.
 
 ## Get started
 
-Open Decky Metadata from the Quick Access Menu. The panel shows counts for
-detected non-Steam games, saved metadata, and missing metadata, plus **Refresh
-metadata** and its progress bar. It shows **Install** only when an update is
-available. Open Settings with the gear in the panel header; the panel
-closes when Settings opens.
-
-Settings is a full-screen page with Steam-style side tabs. The tabs are
-Metadata, Artwork, Compatibility status, ProtonDB badges, HLTB times, Game
-trailers, Mini achievements, and Context menu. After a separator are Logs,
-Updates, and Versions. Changes apply at once; there is no Save button. Press **B** to return
-from a settings page to the tab list, then press **B** again to close Settings.
-Opening Settings from a game's page leaves that page. The **Metadata** tab
-includes **Clear cache** and **Delisted Steam games**.
+Select **Decky Metadata** in the Decky Quick Access Menu to open Settings
+directly. Settings is a full-screen page with Steam-style side tabs: Metadata
+(with detected/saved/missing counts, **Refresh metadata**, **Clear cache**, and
+**Delisted Steam games**), Artwork, Compatibility status, ProtonDB badges, HLTB
+times, Game trailers, Mini achievements, and Context menu. After a separator are
+Logs, Updates, and Versions. Changes apply at once; there is no Save button.
+Press **B** to return from a settings page to the tab list, then press **B**
+again to close Settings and return to the Decky Quick Access Menu (or back to
+Edit Metadata if opened from there). Opening Settings from a game's page leaves
+that page.
 
 ![Decky Metadata Settings page on the Metadata tab](assets/decky-metadata-settings.png?cacheBuster=202611240820)
 

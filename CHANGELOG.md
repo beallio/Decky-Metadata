@@ -38,6 +38,14 @@ All notable changes to this project are documented here in Keep a Changelog form
   logs) with optional build-time fallback, and non-blocking
   coexistence with the standalone SteamGridDB plugin.
 
+### Changed
+
+- **Direct-to-Settings from the Decky Quick Access Menu.** Selecting **Decky
+  Metadata** in the Decky Loader plugin list now opens the full-screen Settings
+  page directly instead of showing an intermediate QAM panel. Pressing **B** to
+  exit Settings returns you straight back to the Decky Loader plugin list (or
+  back to **Edit Metadata** if you opened Settings from there).
+
 ### Fixed
 
 - **Keep artwork settings and choices safe.** Saving an artwork filter after a

@@ -35,7 +35,11 @@ const controller = (name: string) => {
   return store;
 };
 const controllers = vi.hoisted(() => ({} as Record<string, ReturnType<typeof controller>>));
-const navigation = vi.hoisted(() => ({ NavigateBack: vi.fn() }));
+const settingsRoute = vi.hoisted(() => ({
+  consumeSettingsLaunchState: vi.fn(() => ({ tab: null as string | null, returnToQam: false })),
+  setActiveSettingsState: vi.fn(),
+  exitSettings: vi.fn(),
+}));
 
 vi.mock("react", () => ({
   useState: (initial: unknown) => {
@@ -50,7 +54,6 @@ vi.mock("react", () => ({
 vi.mock("@decky/ui", () => ({
   DialogControlsSection: "DialogControlsSection",
   Focusable: "Focusable",
-  Navigation: navigation,
 }));
 vi.mock("react-icons/fa", () => ({
   FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
@@ -75,10 +78,7 @@ vi.mock("./components/qam/ProtonDbBadgesSection", () => ({ ProtonDbBadgesBody: "
 vi.mock("./components/qam/TestingSection", () => ({ TestingBody: "TestingBody" }));
 vi.mock("./components/qam/VersionsSection", () => ({ VersionsBody: "VersionsBody" }));
 vi.mock("./settingsLayout", () => ({ SettingsLayout: "SettingsLayout" }));
-vi.mock("./settingsRoute", () => ({
-  consumeReloadSettingsTab: vi.fn(() => null),
-  setActiveSettingsTab: vi.fn(),
-}));
+vi.mock("./settingsRoute", () => settingsRoute);
 vi.mock("./i18n", () => ({
   currentSteamLanguage: vi.fn(),
   refreshLanguage: vi.fn(() => Promise.resolve("en-US")),
@@ -218,9 +218,11 @@ describe("SettingsPage", () => {
     expect(controllers.trailers.setPanelVisible).toHaveBeenLastCalledWith(false);
   });
 
-  it("leaves Settings with B from the tab list", () => {
+  it("leaves Settings with B and forwards returnToQam to exitSettings", () => {
+    settingsRoute.exitSettings.mockReset();
+    settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({ tab: null, returnToQam: true });
     (render().props.onCancelButton as () => void)();
 
-    expect(navigation.NavigateBack).toHaveBeenCalledOnce();
+    expect(settingsRoute.exitSettings).toHaveBeenCalledWith(true);
   });
 });

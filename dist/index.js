@@ -82,81 +82,7 @@ function IconBase(props) {
 // THIS FILE IS AUTO GENERATED
 function FaTags (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M345 39.1L472.8 168.4c52.4 53 52.4 138.2 0 191.2L360.8 472.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L438.6 325.9c33.9-34.3 33.9-89.4 0-123.7L310.9 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM0 229.5L0 80C0 53.5 21.5 32 48 32l149.5 0c17 0 33.3 6.7 45.3 18.7l168 168c25 25 25 65.5 0 90.5L277.3 442.7c-25 25-65.5 25-90.5 0l-168-168C6.7 262.7 0 246.5 0 229.5zM144 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"},"child":[]}]})(props);
-}function FaGear (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"},"child":[]}]})(props);
 }
-
-// Semantic tokens follow Valve's SteamUI palette (steamui-watch VALVE_PALETTE).
-const colors = {
-    accent: "#1a9fff",
-    success: "#5ba32b",
-    warning: "#ffc53d",
-    error: "#ec5d5e",
-    text: "#dcdedf",
-    textSecondary: "#b8bcbf",
-    surfaceKnockout: "#0e141b",
-};
-// Spacing scale - px (4-based), aligned with SDH-Ludusavi's px spacing.
-const space = {
-    sm: 8};
-// Type scale - px, matching the reference (12 / 13 / 14 / 16 / 20).
-const fontSize = {
-    xs: 12,
-    sm: 13,
-    lg: 16};
-const fontWeight = {
-    medium: 500,
-    bold: 700};
-// Steam's UI face; Gaming Mode already uses it, set explicitly for parity/Desktop.
-const fontFamily = '"Motiva Sans", Arial, sans-serif';
-const statusColor = (kind) => ({
-    active: colors.accent,
-    success: colors.success,
-    warning: colors.warning,
-    error: colors.error,
-    idle: colors.textSecondary,
-}[kind]);
-
-const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
-const qamPanelStyle = {
-    width: "100%",
-    fontFamily,
-};
-const fieldStyle = {
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-};
-const compactTextStyle = {
-    color: colors.textSecondary,
-    fontSize: fontSize.sm,
-    lineHeight: 1.35,
-};
-const inlineStatusBaseStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    ...compactTextStyle,
-};
-const inlineStatusStyle = (kind) => ({
-    ...inlineStatusBaseStyle,
-    color: statusColor(kind),
-});
-const busySpinnerStyle = {
-    width: "18px",
-    height: "18px",
-    color: colors.accent,
-};
-const buttonLabelStyle = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "10px",
-    minWidth: 136,
-};
-const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
-const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
 
 const isString$1 = obj => typeof obj === 'string';
 const defer = () => {
@@ -27572,36 +27498,209 @@ const formatHoursShort = (hours) => t("common.hoursShort", {
     value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 });
 
-const ProgressBarField$1 = DFL.ProgressBarWithInfo;
-const SCAN_PROGRESS_CLASS = "decky-metadata-scan-progress";
-const scanProgressCss = `
-.${SCAN_PROGRESS_CLASS} {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.${SCAN_PROGRESS_CLASS} div {
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-`;
-function MetadataScanBody({ detectedCount, savedCount, missingCount, scanBusy, scanMessage, scanCompleted, scanTotal, onRefreshMetadata, inline = false, listReady = true, }) {
-    const t = useT();
-    // Steam's ProgressBarWithInfo forwards Field props at runtime. Without childrenLayout="below",
-    // Field places the bar in FieldRightColumn (flex-shrink: 0, no min-width: 0), so long titles
-    // stretch the progress bar past the right edge of the QAM. Putting it in FieldLeftColumn via
-    // childrenLayout="below" and wrapping the QAM row in PanelSectionRow keeps it within the panel.
-    const progressStyle = scanBusy ? SP_JSX.jsx("style", { children: scanProgressCss }) : null;
-    const progress = scanBusy ? (SP_JSX.jsx(ProgressBarField$1, { nProgress: scanTotal > 0 ? (scanCompleted / scanTotal) * 100 : 0, sOperationText: scanMessage || t("qam.metadata.refreshingStatus"), childrenContainerWidth: "max", childrenLayout: "below", className: SCAN_PROGRESS_CLASS, focusable: false, bottomSeparator: inline ? undefined : "none" })) : null;
-    if (inline) {
-        return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [progressStyle, SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.detectedGames"), focusable: true, highlightOnFocus: true, children: String(detectedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.saved"), focusable: true, highlightOnFocus: true, children: String(savedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.missing"), focusable: true, highlightOnFocus: true, children: String(missingCount) }), progress, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refresh"), description: t("qam.metadata.refreshDescription"), disabled: !listReady || scanBusy || detectedCount === 0, onClick: onRefreshMetadata, children: scanBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] }));
+// Not "/decky-metadata/settings": that matches the editor route "/decky-metadata/:appid".
+const SETTINGS_ROUTE = "/decky-metadata-settings";
+const RELOAD_TAB_GLOBAL_KEY = "__DECKY_METADATA_SETTINGS_RELOAD_TAB__";
+const RELOAD_TAB_MAX_AGE_MS = 15000;
+const RETURN_TO_QAM_DELAY_MS = 50;
+let activeSettingsTab = null;
+let activeSettingsReturnToQam = false;
+const setActiveSettingsState = (tab, returnToQam = false) => {
+    activeSettingsTab = tab;
+    activeSettingsReturnToQam = returnToQam;
+};
+const rememberSettingsTabForReload = () => {
+    if (!isSettingsRouteOpen())
+        return;
+    if (!activeSettingsTab && !activeSettingsReturnToQam)
+        return;
+    const host = globalThis;
+    host[RELOAD_TAB_GLOBAL_KEY] = {
+        tab: activeSettingsTab,
+        returnToQam: activeSettingsReturnToQam,
+        savedAt: Date.now(),
+    };
+};
+const consumeSettingsLaunchState = () => {
+    const host = globalThis;
+    const saved = host[RELOAD_TAB_GLOBAL_KEY];
+    delete host[RELOAD_TAB_GLOBAL_KEY];
+    if (!saved || typeof saved.savedAt !== "number") {
+        return { tab: null, returnToQam: false };
     }
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [progressStyle, SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.detectedGames"), bottomSeparator: "none", children: String(detectedCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.saved"), bottomSeparator: "none", children: String(savedCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.missing"), bottomSeparator: "none", children: String(missingCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: t("qam.metadata.refreshDescription"), bottomSeparator: "none", disabled: !listReady || scanBusy || detectedCount === 0, onClick: onRefreshMetadata, children: scanBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("qam.metadata.refresh") }) }), progress ? SP_JSX.jsx(DFL.PanelSectionRow, { children: progress }) : null] }));
-}
-function MetadataMaintenanceBody({ scanBusy, cacheBusy, delistedCountText, delistedDateText, delistedBusy, onClearCache, onRefreshDelisted, listReady = true, }) {
+    if (Date.now() - saved.savedAt > RELOAD_TAB_MAX_AGE_MS) {
+        return { tab: null, returnToQam: false };
+    }
+    return {
+        tab: typeof saved.tab === "string" ? saved.tab : null,
+        returnToQam: saved.returnToQam === true,
+    };
+};
+const getSteamHistory = () => {
+    // Current Steam has SteamUIStore and no Router global; older builds have Router.
+    const host = globalThis;
+    const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
+    return windowStore?.GamepadUIMainWindowInstance?.m_history;
+};
+// Some route contexts report Steam's "/routes" prefix; both forms are the open Settings page.
+const normalizeRoutePath = (pathname) => pathname?.replace(/^\/routes(?=\/)/, "");
+const isSettingsRouteOpen = () => normalizeRoutePath(getSteamHistory()?.location?.pathname) === SETTINGS_ROUTE;
+/**
+ * Clears Decky Loader's active QAM plugin so reopening the Decky QAM tab lands on the plugin
+ * list instead of re-mounting our direct-to-settings launcher in a loop.
+ */
+const closeDeckyActivePlugin = () => {
+    const state = globalThis.DeckyPluginLoader?.deckyState;
+    if (typeof state?.closeActivePlugin !== "function")
+        return false;
+    state.closeActivePlugin();
+    return true;
+};
+/**
+ * Decky's router wrapper only rebuilds its route list when `routes.size` changes and returns
+ * the same Switch element reference, so an in-place plugin reload while Settings is open leaves
+ * the old SettingsPage mounted. Briefly adding a sentinel route forces the route list rebuild,
+ * and `history.replace` on the same path makes React Router swap in the new SettingsPage without
+ * adding a duplicate history entry.
+ */
+const refreshOpenSettingsRoute = (routes) => {
+    const history = getSteamHistory();
+    const loc = history?.location;
+    if (normalizeRoutePath(loc?.pathname) !== SETTINGS_ROUTE ||
+        typeof history?.replace !== "function") {
+        return () => undefined;
+    }
+    const sentinel = `${SETTINGS_ROUTE}-reload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    let sentinelRegistered = true;
+    let replaceTimer;
+    let cleanupTimer;
+    const removeSentinel = () => {
+        if (!sentinelRegistered)
+            return;
+        sentinelRegistered = false;
+        try {
+            routes.removeRoute(sentinel);
+        }
+        catch {
+            // Ignore cleanup errors during dismount.
+        }
+    };
+    routes.addRoute(sentinel, () => null, { exact: true });
+    replaceTimer = setTimeout(() => {
+        replaceTimer = undefined;
+        const latestHistory = getSteamHistory();
+        const latestLoc = latestHistory?.location;
+        if (normalizeRoutePath(latestLoc?.pathname) === SETTINGS_ROUTE &&
+            typeof latestHistory?.replace === "function") {
+            latestHistory.replace({
+                pathname: latestLoc?.pathname ?? SETTINGS_ROUTE,
+                search: latestLoc?.search ?? "",
+                hash: latestLoc?.hash ?? "",
+                state: latestLoc?.state,
+            });
+        }
+        cleanupTimer = setTimeout(() => {
+            cleanupTimer = undefined;
+            removeSentinel();
+        }, 50);
+    }, 50);
+    return () => {
+        if (replaceTimer !== undefined)
+            clearTimeout(replaceTimer);
+        if (cleanupTimer !== undefined)
+            clearTimeout(cleanupTimer);
+        removeSentinel();
+    };
+};
+const openSettings = (tab, options) => {
+    const alreadyOpen = isSettingsRouteOpen();
+    if (!alreadyOpen || tab !== undefined) {
+        const host = globalThis;
+        host[RELOAD_TAB_GLOBAL_KEY] = {
+            tab: tab ?? null,
+            returnToQam: Boolean(options?.returnToQam),
+            savedAt: Date.now(),
+        };
+    }
+    DFL.Navigation.CloseSideMenus();
+    // A second Navigate to the open route pushes a duplicate history entry, and one B would not leave.
+    if (!alreadyOpen)
+        DFL.Navigation.Navigate(SETTINGS_ROUTE);
+};
+const exitSettings = (returnToQam) => {
+    DFL.Navigation.NavigateBack();
+    if (returnToQam) {
+        // Let Steam finish leaving the Settings route before opening the Decky QAM plugin list.
+        setTimeout(() => {
+            DFL.Navigation.OpenQuickAccessMenu(DFL.QuickAccessTab.Decky);
+        }, RETURN_TO_QAM_DELAY_MS);
+    }
+};
+
+const launchSettingsFromQam = () => {
+    // Only request returning to the Decky QAM plugin list when Decky's active plugin cleared
+    // cleanly; otherwise reopening Decky QAM on B would re-mount this launcher in a loop.
+    const closedActivePlugin = closeDeckyActivePlugin();
+    openSettings(undefined, { returnToQam: closedActivePlugin });
+};
+/**
+ * Decky Loader lists only plugins with a truthy `content` element. Selecting Decky Metadata
+ * in the Decky QAM list mounts this launcher, which immediately opens full-screen Settings.
+ */
+const Content = () => {
     const t = useT();
-    const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
+    SP_REACT.useEffect(() => {
+        launchSettingsFromQam();
+    }, []);
+    return (SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: launchSettingsFromQam, children: t("settings.open") }) }) }));
+};
+
+// THIS FILE IS AUTO GENERATED
+function FaSteam (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 496 512"},"child":[{"tag":"path","attr":{"d":"M496 256c0 137-111.2 248-248.4 248-113.8 0-209.6-76.3-239-180.4l95.2 39.3c6.4 32.1 34.9 56.4 68.9 56.4 39.2 0 71.9-32.4 70.2-73.5l84.5-60.2c52.1 1.3 95.8-40.9 95.8-93.5 0-51.6-42-93.5-93.7-93.5s-93.7 42-93.7 93.5v1.2L176.6 279c-15.5-.9-30.7 3.4-43.5 12.1L0 236.1C10.2 108.4 117.1 8 247.6 8 384.8 8 496 119 496 256zM155.7 384.3l-30.5-12.6a52.79 52.79 0 0 0 27.2 25.8c26.9 11.2 57.8-1.6 69-28.4 5.4-13 5.5-27.3.1-40.3-5.4-13-15.5-23.2-28.5-28.6-12.9-5.4-26.7-5.2-38.9-.6l31.5 13c19.8 8.2 29.2 30.9 20.9 50.7-8.3 19.9-31 29.2-50.8 21zm173.8-129.9c-34.4 0-62.4-28-62.4-62.3s28-62.3 62.4-62.3 62.4 28 62.4 62.3-27.9 62.3-62.4 62.3zm.1-15.6c25.9 0 46.9-21 46.9-46.8 0-25.9-21-46.8-46.9-46.8s-46.9 21-46.9 46.8c.1 25.8 21.1 46.8 46.9 46.8z"},"child":[]}]})(props);
+}function FaUser (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"},"child":[]}]})(props);
+}function FaTrophy (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M552 64H448V24c0-13.3-10.7-24-24-24H152c-13.3 0-24 10.7-24 24v40H24C10.7 64 0 74.7 0 88v56c0 35.7 22.5 72.4 61.9 100.7 31.5 22.7 69.8 37.1 110 41.7C203.3 338.5 240 360 240 360v72h-48c-35.3 0-64 20.7-64 56v12c0 6.6 5.4 12 12 12h296c6.6 0 12-5.4 12-12v-12c0-35.3-28.7-56-64-56h-48v-72s36.7-21.5 68.1-73.6c40.3-4.6 78.6-19 110-41.7 39.3-28.3 61.9-65 61.9-100.7V88c0-13.3-10.7-24-24-24zM99.3 192.8C74.9 175.2 64 155.6 64 144v-16h64.2c1 32.6 5.8 61.2 12.8 86.2-15.1-5.2-29.2-12.4-41.7-21.4zM512 144c0 16.1-17.7 36.1-35.3 48.8-12.5 9-26.7 16.2-41.8 21.4 7-25 11.8-53.6 12.8-86.2H512v16z"},"child":[]}]})(props);
+}function FaSyncAlt (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M370.72 133.28C339.458 104.008 298.888 87.962 255.848 88c-77.458.068-144.328 53.178-162.791 126.85-1.344 5.363-6.122 9.15-11.651 9.15H24.103c-7.498 0-13.194-6.807-11.807-14.176C33.933 94.924 134.813 8 256 8c66.448 0 126.791 26.136 171.315 68.685L463.03 40.97C478.149 25.851 504 36.559 504 57.941V192c0 13.255-10.745 24-24 24H345.941c-21.382 0-32.09-25.851-16.971-40.971l41.75-41.749zM32 296h134.059c21.382 0 32.09 25.851 16.971 40.971l-41.75 41.75c31.262 29.273 71.835 45.319 114.876 45.28 77.418-.07 144.315-53.144 162.787-126.849 1.344-5.363 6.122-9.15 11.651-9.15h57.304c7.498 0 13.194 6.807 11.807 14.176C478.067 417.076 377.187 504 256 504c-66.448 0-126.791-26.136-171.315-68.685L48.97 471.03C33.851 486.149 8 475.441 8 454.059V320c0-13.255 10.745-24 24-24z"},"child":[]}]})(props);
+}function FaSortAmountUpAlt (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M240 96h64a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16h-64a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm0 128h128a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm256 192H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h256a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm-256-64h192a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zM16 160h48v304a16 16 0 0 0 16 16h32a16 16 0 0 0 16-16V160h48c14.21 0 21.39-17.24 11.31-27.31l-80-96a16 16 0 0 0-22.62 0l-80 96C-5.35 142.74 1.78 160 16 160z"},"child":[]}]})(props);
+}function FaSortAmountDownAlt (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M240 96h64a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16h-64a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm0 128h128a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm256 192H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h256a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm-256-64h192a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm-64 0h-48V48a16 16 0 0 0-16-16H80a16 16 0 0 0-16 16v304H16c-14.19 0-21.37 17.24-11.29 27.31l80 96a16 16 0 0 0 22.62 0l80-96C197.35 369.26 190.22 352 176 352z"},"child":[]}]})(props);
+}function FaPlayCircle (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm115.7 272l-176 101c-15.8 8.8-35.7-2.5-35.7-21V152c0-18.4 19.8-29.8 35.7-21l176 107c16.4 9.2 16.4 32.9 0 42z"},"child":[]}]})(props);
+}function FaPencilAlt (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M497.9 142.1l-46.1 46.1c-4.7 4.7-12.3 4.7-17 0l-111-111c-4.7-4.7-4.7-12.3 0-17l46.1-46.1c18.7-18.7 49.1-18.7 67.9 0l60.1 60.1c18.8 18.7 18.8 49.1 0 67.9zM284.2 99.8L21.6 362.4.4 483.9c-2.9 16.4 11.4 30.6 27.8 27.8l121.5-21.3 262.6-262.6c4.7-4.7 4.7-12.3 0-17l-111-111c-4.8-4.7-12.4-4.7-17.1 0zM124.1 339.9c-5.5-5.5-5.5-14.3 0-19.8l154-154c5.5-5.5 14.3-5.5 19.8 0s5.5 14.3 0 19.8l-154 154c-5.5 5.5-14.3 5.5-19.8 0zM88 424h48v36.3l-64.5 11.3-31.1-31.1L51.7 376H88v48z"},"child":[]}]})(props);
+}function FaInfo (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 192 512"},"child":[{"tag":"path","attr":{"d":"M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"},"child":[]}]})(props);
+}function FaInfoCircle (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"},"child":[]}]})(props);
+}function FaImage (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
+}function FaFlask (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
+}function FaFileAlt (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 384 512"},"child":[{"tag":"path","attr":{"d":"M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z"},"child":[]}]})(props);
+}function FaExclamationTriangle (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.951 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z"},"child":[]}]})(props);
+}function FaDownload (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M216 0h80c13.3 0 24 10.7 24 24v168h87.7c17.8 0 26.7 21.5 14.1 34.1L269.7 378.3c-7.5 7.5-19.8 7.5-27.3 0L90.1 226.1c-12.6-12.6-3.7-34.1 14.1-34.1H192V24c0-13.3 10.7-24 24-24zm296 376v112c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V376c0-13.3 10.7-24 24-24h146.7l49 49c20.1 20.1 52.5 20.1 72.6 0l49-49H488c13.3 0 24 10.7 24 24zm-124 88c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20zm64 0c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20z"},"child":[]}]})(props);
+}function FaCog (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"},"child":[]}]})(props);
+}function FaClock (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"},"child":[]}]})(props);
+}function FaCheckCircle (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"},"child":[]}]})(props);
+}function FaCaretDown (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"},"child":[]}]})(props);
+}function FaBars (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"},"child":[]}]})(props);
+}
+
+// THIS FILE IS AUTO GENERATED
+function SiSteamdeck (props) {
+  return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M8.999 0v4.309c4.242 0 7.694 3.45 7.694 7.691s-3.452 7.691-7.694 7.691V24c6.617 0 12-5.383 12-12s-5.383-12-12-12Zm0 6.011c-3.313 0-6 2.687-5.998 6a5.999 5.999 0 1 0 5.998-6z"},"child":[]}]})(props);
 }
 
 /** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
@@ -27792,1009 +27891,6 @@ var backend = /*#__PURE__*/Object.freeze({
     sgdbSearchGames: sgdbSearchGames,
     startScanMissing: startScanMissing
 });
-
-// Must equal plugin.json "name" (Decky's find_plugin_folder identity). Space,
-// not hyphen — asset filenames stay hyphenated, this is the plugin identity.
-const EXPECTED_PLUGIN_NAME = "Decky Metadata";
-const INSTALL_TYPE_UPDATE = 2;
-const INSTALL_TYPE_DOWNGRADE = 3;
-function isDeckyInstallerAvailable() {
-    return (typeof window !== "undefined" &&
-        typeof window.DeckyBackend === "object" &&
-        window.DeckyBackend !== null &&
-        (typeof window.DeckyBackend.callable === "function" ||
-            typeof window.DeckyBackend.call === "function"));
-}
-async function invokeDeckyInstaller(url, version, sha256, installType, traceId) {
-    const start = performance.now();
-    const backend = window.DeckyBackend;
-    if (!backend) {
-        throw new Error("Decky Loader backend is not available in this environment.");
-    }
-    const shaPrefix = sha256.slice(0, 8);
-    const logHandoff = (api) => {
-        const elapsed = Math.round(performance.now() - start);
-        const message = `handoff_start: trace_id=${traceId || "none"}, version=${version}, ` +
-            `sha256_prefix=${shaPrefix}, installer_api=${api}, elapsed_ms=${elapsed}`;
-        void frontendLog("update", message, null, "info").catch(() => { });
-    };
-    if (typeof backend.callable === "function") {
-        logHandoff("callable");
-        const install = backend.callable("utilities/install_plugin");
-        return await install(url, EXPECTED_PLUGIN_NAME, version, sha256, installType);
-    }
-    if (typeof backend.call === "function") {
-        logHandoff("call");
-        return await backend.call("utilities/install_plugin", url, EXPECTED_PLUGIN_NAME, version, sha256, installType);
-    }
-    throw new Error("Decky Loader backend has no compatible RPC interface.");
-}
-
-function canInstallCandidate(candidate, currentVersion) {
-    return isDeckyInstallerAvailable() && (!currentVersion.includes("+") || candidate.channel === "stable");
-}
-function PluginInstallAction({ candidate, currentVersion, isChecking, isInstalling, isHandoffPending, onInstall, inline = false, label, description, }) {
-    const t = useT();
-    const isLocalBuild = currentVersion.includes("+");
-    const canInstall = canInstallCandidate(candidate, currentVersion);
-    const getActionText = () => {
-        switch (candidate.action) {
-            case "move_to_stable":
-                return t("qam.update.actionMoveToStable", { version: candidate.version });
-            case "downgrade_to_stable":
-                return t("qam.update.actionRevertToStable", { version: candidate.version });
-            default:
-                return candidate.channel === "development"
-                    ? t("qam.update.actionInstallDevelopment", { version: candidate.version })
-                    : t("qam.update.actionUpdate", { version: candidate.version });
-        }
-    };
-    const handleInstallClick = () => {
-        if (candidate.action === "downgrade_to_stable") {
-            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("qam.update.confirmRevertTitle"), strDescription: t("qam.update.confirmRevertBody", { version: candidate.version }), onOK: () => onInstall(candidate) }));
-        }
-        else {
-            void onInstall(candidate);
-        }
-    };
-    if (canInstall) {
-        const actionText = isHandoffPending
-            ? t("qam.update.waitingForDecky")
-            : isInstalling
-                ? t("qam.update.preparing")
-                : getActionText();
-        return inline ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: label, description: description, onClick: handleInstallClick, disabled: isChecking || isInstalling || isHandoffPending, children: SP_JSX.jsx(ButtonLabel, { busy: isInstalling || isHandoffPending, children: actionText }) })) : (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", onClick: handleInstallClick, disabled: isChecking || isInstalling || isHandoffPending, children: SP_JSX.jsx(ButtonLabel, { busy: isInstalling || isHandoffPending, children: actionText }) }) }));
-    }
-    const unavailableText = isLocalBuild && candidate.channel !== "stable"
-        ? t("qam.update.localBuildOnlyStable")
-        : t("qam.update.manualInstallUnavailable");
-    return inline ? (SP_JSX.jsx(DFL.Field, { label: label, description: description, childrenLayout: "below", focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: unavailableText }) })) : (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, padding: "standard", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: unavailableText }) }) }));
-}
-
-// THIS FILE IS AUTO GENERATED
-function FaSteam (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 496 512"},"child":[{"tag":"path","attr":{"d":"M496 256c0 137-111.2 248-248.4 248-113.8 0-209.6-76.3-239-180.4l95.2 39.3c6.4 32.1 34.9 56.4 68.9 56.4 39.2 0 71.9-32.4 70.2-73.5l84.5-60.2c52.1 1.3 95.8-40.9 95.8-93.5 0-51.6-42-93.5-93.7-93.5s-93.7 42-93.7 93.5v1.2L176.6 279c-15.5-.9-30.7 3.4-43.5 12.1L0 236.1C10.2 108.4 117.1 8 247.6 8 384.8 8 496 119 496 256zM155.7 384.3l-30.5-12.6a52.79 52.79 0 0 0 27.2 25.8c26.9 11.2 57.8-1.6 69-28.4 5.4-13 5.5-27.3.1-40.3-5.4-13-15.5-23.2-28.5-28.6-12.9-5.4-26.7-5.2-38.9-.6l31.5 13c19.8 8.2 29.2 30.9 20.9 50.7-8.3 19.9-31 29.2-50.8 21zm173.8-129.9c-34.4 0-62.4-28-62.4-62.3s28-62.3 62.4-62.3 62.4 28 62.4 62.3-27.9 62.3-62.4 62.3zm.1-15.6c25.9 0 46.9-21 46.9-46.8 0-25.9-21-46.8-46.9-46.8s-46.9 21-46.9 46.8c.1 25.8 21.1 46.8 46.9 46.8z"},"child":[]}]})(props);
-}function FaUser (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"},"child":[]}]})(props);
-}function FaTrophy (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M552 64H448V24c0-13.3-10.7-24-24-24H152c-13.3 0-24 10.7-24 24v40H24C10.7 64 0 74.7 0 88v56c0 35.7 22.5 72.4 61.9 100.7 31.5 22.7 69.8 37.1 110 41.7C203.3 338.5 240 360 240 360v72h-48c-35.3 0-64 20.7-64 56v12c0 6.6 5.4 12 12 12h296c6.6 0 12-5.4 12-12v-12c0-35.3-28.7-56-64-56h-48v-72s36.7-21.5 68.1-73.6c40.3-4.6 78.6-19 110-41.7 39.3-28.3 61.9-65 61.9-100.7V88c0-13.3-10.7-24-24-24zM99.3 192.8C74.9 175.2 64 155.6 64 144v-16h64.2c1 32.6 5.8 61.2 12.8 86.2-15.1-5.2-29.2-12.4-41.7-21.4zM512 144c0 16.1-17.7 36.1-35.3 48.8-12.5 9-26.7 16.2-41.8 21.4 7-25 11.8-53.6 12.8-86.2H512v16z"},"child":[]}]})(props);
-}function FaSyncAlt (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M370.72 133.28C339.458 104.008 298.888 87.962 255.848 88c-77.458.068-144.328 53.178-162.791 126.85-1.344 5.363-6.122 9.15-11.651 9.15H24.103c-7.498 0-13.194-6.807-11.807-14.176C33.933 94.924 134.813 8 256 8c66.448 0 126.791 26.136 171.315 68.685L463.03 40.97C478.149 25.851 504 36.559 504 57.941V192c0 13.255-10.745 24-24 24H345.941c-21.382 0-32.09-25.851-16.971-40.971l41.75-41.749zM32 296h134.059c21.382 0 32.09 25.851 16.971 40.971l-41.75 41.75c31.262 29.273 71.835 45.319 114.876 45.28 77.418-.07 144.315-53.144 162.787-126.849 1.344-5.363 6.122-9.15 11.651-9.15h57.304c7.498 0 13.194 6.807 11.807 14.176C478.067 417.076 377.187 504 256 504c-66.448 0-126.791-26.136-171.315-68.685L48.97 471.03C33.851 486.149 8 475.441 8 454.059V320c0-13.255 10.745-24 24-24z"},"child":[]}]})(props);
-}function FaSortAmountUpAlt (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M240 96h64a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16h-64a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm0 128h128a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm256 192H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h256a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm-256-64h192a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zM16 160h48v304a16 16 0 0 0 16 16h32a16 16 0 0 0 16-16V160h48c14.21 0 21.39-17.24 11.31-27.31l-80-96a16 16 0 0 0-22.62 0l-80 96C-5.35 142.74 1.78 160 16 160z"},"child":[]}]})(props);
-}function FaSortAmountDownAlt (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M240 96h64a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16h-64a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm0 128h128a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm256 192H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h256a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm-256-64h192a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm-64 0h-48V48a16 16 0 0 0-16-16H80a16 16 0 0 0-16 16v304H16c-14.19 0-21.37 17.24-11.29 27.31l80 96a16 16 0 0 0 22.62 0l80-96C197.35 369.26 190.22 352 176 352z"},"child":[]}]})(props);
-}function FaPlayCircle (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm115.7 272l-176 101c-15.8 8.8-35.7-2.5-35.7-21V152c0-18.4 19.8-29.8 35.7-21l176 107c16.4 9.2 16.4 32.9 0 42z"},"child":[]}]})(props);
-}function FaPencilAlt (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M497.9 142.1l-46.1 46.1c-4.7 4.7-12.3 4.7-17 0l-111-111c-4.7-4.7-4.7-12.3 0-17l46.1-46.1c18.7-18.7 49.1-18.7 67.9 0l60.1 60.1c18.8 18.7 18.8 49.1 0 67.9zM284.2 99.8L21.6 362.4.4 483.9c-2.9 16.4 11.4 30.6 27.8 27.8l121.5-21.3 262.6-262.6c4.7-4.7 4.7-12.3 0-17l-111-111c-4.8-4.7-12.4-4.7-17.1 0zM124.1 339.9c-5.5-5.5-5.5-14.3 0-19.8l154-154c5.5-5.5 14.3-5.5 19.8 0s5.5 14.3 0 19.8l-154 154c-5.5 5.5-14.3 5.5-19.8 0zM88 424h48v36.3l-64.5 11.3-31.1-31.1L51.7 376H88v48z"},"child":[]}]})(props);
-}function FaInfo (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 192 512"},"child":[{"tag":"path","attr":{"d":"M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"},"child":[]}]})(props);
-}function FaInfoCircle (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"},"child":[]}]})(props);
-}function FaImage (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
-}function FaFlask (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
-}function FaFileAlt (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 384 512"},"child":[{"tag":"path","attr":{"d":"M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z"},"child":[]}]})(props);
-}function FaExclamationTriangle (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.951 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z"},"child":[]}]})(props);
-}function FaDownload (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M216 0h80c13.3 0 24 10.7 24 24v168h87.7c17.8 0 26.7 21.5 14.1 34.1L269.7 378.3c-7.5 7.5-19.8 7.5-27.3 0L90.1 226.1c-12.6-12.6-3.7-34.1 14.1-34.1H192V24c0-13.3 10.7-24 24-24zm296 376v112c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V376c0-13.3 10.7-24 24-24h146.7l49 49c20.1 20.1 52.5 20.1 72.6 0l49-49H488c13.3 0 24 10.7 24 24zm-124 88c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20zm64 0c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20z"},"child":[]}]})(props);
-}function FaCog (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"},"child":[]}]})(props);
-}function FaClock (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"},"child":[]}]})(props);
-}function FaCheckCircle (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"},"child":[]}]})(props);
-}function FaCaretDown (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"},"child":[]}]})(props);
-}function FaBars (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M16 132h416c8.837 0 16-7.163 16-16V76c0-8.837-7.163-16-16-16H16C7.163 60 0 67.163 0 76v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16zm0 160h416c8.837 0 16-7.163 16-16v-40c0-8.837-7.163-16-16-16H16c-8.837 0-16 7.163-16 16v40c0 8.837 7.163 16 16 16z"},"child":[]}]})(props);
-}
-
-const TITLE = "Decky Metadata";
-const DURATION = 3000;
-const toastLogoStyle = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    height: "100%",
-};
-function notify$1(kind, heading, body) {
-    const logo = (SP_JSX.jsx("span", { style: toastLogoStyle, children: kind === "success" ? (SP_JSX.jsx(FaCheckCircle, { color: colors.success, size: 28 })) : kind === "error" ? (SP_JSX.jsx(FaExclamationTriangle, { color: colors.error, size: 28 })) : (SP_JSX.jsx(FaExclamationTriangle, { color: colors.warning, size: 28 })) }));
-    try {
-        toaster.toast({ title: `${TITLE} · ${heading}`, body, duration: DURATION, logo });
-    }
-    catch {
-        // The Decky toaster may be unavailable outside the runtime.
-    }
-}
-const toastSuccess = (heading, body) => notify$1("success", heading, body);
-const toastWarn = (heading, body) => notify$1("warning", heading, body);
-const toastError = (heading, body) => notify$1("error", heading, body);
-
-const initialUpdateState = {
-    phase: "hydrating",
-    candidate: null,
-    checkResult: null,
-    errorMessage: null,
-    checkTimedOut: false,
-    installedReleasePublishedAt: null,
-};
-function updateReducer(state, action) {
-    switch (action.type) {
-        case "HYDRATION_COMPLETE":
-            return {
-                ...state,
-                phase: "idle",
-                installedReleasePublishedAt: action.installedReleasePublishedAt,
-            };
-        case "CHECK_START":
-            return {
-                ...state,
-                phase: "checking",
-                errorMessage: null,
-                checkTimedOut: false,
-            };
-        case "CHECK_CANCELLED":
-            // A dropped check with no replacement: leave "checking" without a result.
-            return state.phase === "checking" ? { ...state, phase: state.candidate ? "available" : "idle" } : state;
-        case "CHECK_TIMEOUT":
-            return {
-                ...state,
-                phase: "failed",
-                errorMessage: action.message,
-                checkTimedOut: true,
-                checkResult: {
-                    status: "failed",
-                    checked_at: new Date().toISOString(),
-                    message: action.message
-                }
-            };
-        case "CHECK_FAILED":
-            return {
-                ...state,
-                phase: "failed",
-                errorMessage: action.message,
-                checkTimedOut: false,
-                checkResult: action.result || {
-                    status: "failed",
-                    checked_at: new Date().toISOString(),
-                    message: action.message
-                }
-            };
-        case "CHECK_SUCCESS_CURRENT":
-            return {
-                ...state,
-                phase: "idle",
-                candidate: null,
-                checkResult: action.result,
-            };
-        case "CHECK_SUCCESS_AVAILABLE":
-            return {
-                ...state,
-                phase: "available",
-                candidate: action.candidate,
-                checkResult: action.result,
-            };
-        case "INSTALL_START":
-            return {
-                ...state,
-                phase: "installing",
-                errorMessage: null,
-                checkTimedOut: false,
-            };
-        case "INSTALL_HANDOFF_PENDING":
-            return {
-                ...state,
-                phase: "handoff_pending",
-            };
-        case "INSTALL_HANDED_OFF":
-            // Decky answers when it queues its own install prompt; only a plugin reload proves the new version.
-            return {
-                ...state,
-                phase: "available",
-                candidate: action.candidate,
-            };
-        case "INSTALL_FAILED":
-            return {
-                ...state,
-                phase: "failed",
-                candidate: action.candidate,
-                errorMessage: action.message,
-                checkTimedOut: false,
-            };
-        default:
-            return state;
-    }
-}
-
-const DEFAULT_UPDATE_SETTINGS = {
-    update_channel: "stable",
-    automatic_update_checks: true,
-    testing_tab_enabled: false,
-};
-const resolveLoadedUpdateSettings = (result) => "status" in result
-    ? DEFAULT_UPDATE_SETTINGS
-    : {
-        ...DEFAULT_UPDATE_SETTINGS,
-        ...result,
-        testing_tab_enabled: Boolean(result.testing_tab_enabled),
-    };
-
-function logUpdate(traceId, stage, details) {
-    const detailsStr = details
-        ? Object.entries(details)
-            .map(([key, value]) => `${key}=${value}`)
-            .join(", ")
-        : "";
-    const prefix = traceId ? `trace_id=${traceId}` : "trace_id=none";
-    const message = `${stage}: ${prefix}${detailsStr ? ", " + detailsStr : ""}`;
-    try {
-        void frontendLog("update", message, null, "info").catch(() => { });
-    }
-    catch (_) { }
-}
-function generateUpdateTraceId() {
-    return `tr-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-}
-const UPDATE_CHECK_UI_TIMEOUT_MS = 120000;
-class PluginUpdateControllerStore {
-    constructor(deps) {
-        Object.defineProperty(this, "deps", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: deps
-        });
-        Object.defineProperty(this, "state", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: { ...initialUpdateState }
-        });
-        Object.defineProperty(this, "pluginVersion", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: ""
-        });
-        // Settings the backend saved; checks follow only these. Pending choices show at once until their save settles.
-        Object.defineProperty(this, "confirmed", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: { ...DEFAULT_UPDATE_SETTINGS }
-        });
-        Object.defineProperty(this, "pendingChannel", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "pendingAutomatic", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "pendingTestingTab", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        // True from the Install click until Decky answers or the install fails: no check or second install meanwhile.
-        Object.defineProperty(this, "installOwned", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "settingsLoaded", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "settingsSaveQueue", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: Promise.resolve()
-        });
-        Object.defineProperty(this, "snapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: {
-                pluginVersion: "",
-                updateChannel: "stable",
-                automaticUpdateChecks: true,
-                testingTabEnabled: false,
-                settingsLoaded: false,
-                candidate: null,
-                checkResult: null,
-                errorMessage: null,
-                checkTimedOut: false,
-                isChecking: false,
-                isInstalling: false,
-                isHandoffPending: false,
-                installedReleasePublishedAt: null,
-            }
-        });
-        Object.defineProperty(this, "initializationStarted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "activeCheckId", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "inFlightCheck", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "checkTimeout", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "handoffTimeout", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "resolveHandoffTimeout", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "checkNow", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: async () => {
-                await this.checkForUpdates({ force: true, notify: true, source: "manual" });
-            }
-        });
-        Object.defineProperty(this, "setUpdateChannel", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: async (enabled) => {
-                const pending = { value: (enabled ? "development" : "stable") };
-                const generation = this.generation;
-                this.pendingChannel = pending;
-                this.publish();
-                let saved = null;
-                try {
-                    const result = await this.saveSettings(() => this.deps.setUpdateChannel(pending.value));
-                    if (generation !== this.generation)
-                        return;
-                    if ("status" in result) {
-                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.updateChannelSaveError"));
-                    }
-                    else {
-                        saved = result;
-                    }
-                }
-                catch (error) {
-                    if (generation !== this.generation)
-                        return;
-                    logUpdate(null, "update_channel_save_failed", {
-                        message: error instanceof Error ? error.message : String(error),
-                    });
-                }
-                if (this.pendingChannel === pending)
-                    this.pendingChannel = null;
-                if (saved)
-                    this.applySettings(saved);
-                else
-                    this.publish();
-            }
-        });
-        Object.defineProperty(this, "setAutomaticUpdateChecks", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: async (enabled) => {
-                const pending = { value: enabled };
-                const generation = this.generation;
-                this.pendingAutomatic = pending;
-                this.publish();
-                let saved = null;
-                try {
-                    const result = await this.saveSettings(() => this.deps.setAutomaticUpdateChecks(enabled));
-                    if (generation !== this.generation)
-                        return;
-                    if ("status" in result) {
-                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.automaticUpdateSaveError"));
-                    }
-                    else {
-                        saved = result;
-                    }
-                }
-                catch (error) {
-                    if (generation !== this.generation)
-                        return;
-                    logUpdate(null, "automatic_update_setting_save_failed", {
-                        message: error instanceof Error ? error.message : String(error),
-                    });
-                }
-                if (this.pendingAutomatic === pending)
-                    this.pendingAutomatic = null;
-                if (saved)
-                    this.applySettings(saved);
-                else
-                    this.publish();
-            }
-        });
-        Object.defineProperty(this, "setTestingTabEnabled", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: async (enabled) => {
-                const pending = { value: enabled };
-                const generation = this.generation;
-                this.pendingTestingTab = pending;
-                this.publish();
-                let saved = null;
-                try {
-                    const result = await this.saveSettings(() => this.deps.setTestingTabEnabled(enabled));
-                    if (generation !== this.generation)
-                        return;
-                    if ("status" in result) {
-                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.testingTabSaveError"));
-                    }
-                    else {
-                        saved = resolveLoadedUpdateSettings(result);
-                    }
-                }
-                catch (error) {
-                    if (generation !== this.generation)
-                        return;
-                    logUpdate(null, "testing_tab_setting_save_failed", {
-                        message: error instanceof Error ? error.message : String(error),
-                    });
-                }
-                if (this.pendingTestingTab === pending)
-                    this.pendingTestingTab = null;
-                if (saved)
-                    this.applySettings(saved);
-                else
-                    this.publish();
-            }
-        });
-        Object.defineProperty(this, "install", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: async (targetCandidate) => {
-                if (this.installOwned)
-                    return;
-                this.installOwned = true;
-                // A check that finishes during the install would overwrite its state.
-                this.dropActiveCheck();
-                const generation = this.generation;
-                this.dispatch({ type: "INSTALL_START" });
-                const traceId = generateUpdateTraceId();
-                logUpdate(traceId, "install_clicked", { version: targetCandidate.version });
-                try {
-                    const revalidationStarted = performance.now();
-                    logUpdate(traceId, "revalidate_start", { tag: targetCandidate.tag });
-                    const revalidation = await this.deps.revalidatePluginUpdate(targetCandidate);
-                    if (generation !== this.generation)
-                        return;
-                    if ("status" in revalidation || !("version" in revalidation)) {
-                        const message = "message" in revalidation ? revalidation.message : "unknown";
-                        logUpdate(traceId, "revalidate_failed", {
-                            message: message || "unknown",
-                            elapsed_ms: Math.round(performance.now() - revalidationStarted),
-                        });
-                        throw new Error(message || t("updater.install.revalidationFailed"));
-                    }
-                    logUpdate(traceId, "revalidate_success", {
-                        version: revalidation.version,
-                        elapsed_ms: Math.round(performance.now() - revalidationStarted),
-                    });
-                    const installType = targetCandidate.action === "downgrade_to_stable"
-                        ? INSTALL_TYPE_DOWNGRADE
-                        : INSTALL_TYPE_UPDATE;
-                    const request = { ...revalidation, updateTraceId: traceId };
-                    const recordStarted = performance.now();
-                    logUpdate(traceId, "record_install_start", { version: revalidation.version });
-                    const recordResult = await this.deps.recordUpdateInstallRequested(request);
-                    if (generation !== this.generation)
-                        return;
-                    if ("status" in recordResult &&
-                        (recordResult.status === "failed" || recordResult.status === "skipped")) {
-                        throw new Error(recordResult.message || t("updater.install.recordFailed"));
-                    }
-                    logUpdate(traceId, "record_install_success", {
-                        version: revalidation.version,
-                        elapsed_ms: Math.round(performance.now() - recordStarted),
-                    });
-                    const handoffStarted = performance.now();
-                    logUpdate(traceId, "handoff_start", {
-                        version: revalidation.version,
-                        sha256_prefix: revalidation.sha256 ? revalidation.sha256.slice(0, 8) : "none",
-                    });
-                    let handoffTimerFired = false;
-                    let resolveHandoffTimer;
-                    const handoffPromise = new Promise((resolve) => {
-                        resolveHandoffTimer = () => resolve(undefined);
-                    });
-                    this.resolveHandoffTimeout = resolveHandoffTimer;
-                    this.handoffTimeout = this.deps.setTimeout(() => {
-                        this.handoffTimeout = null;
-                        this.resolveHandoffTimeout = null;
-                        handoffTimerFired = true;
-                        resolveHandoffTimer();
-                    }, 3000);
-                    const installerPromise = this.deps.invokeDeckyInstaller(revalidation.artifact_url, revalidation.version, revalidation.sha256, installType, traceId);
-                    try {
-                        await Promise.race([installerPromise, handoffPromise]);
-                    }
-                    finally {
-                        this.clearHandoffTimeout();
-                    }
-                    if (generation !== this.generation)
-                        return;
-                    if (handoffTimerFired) {
-                        logUpdate(traceId, "handoff_pending", {
-                            status: "installer_handoff_pending",
-                            elapsed_ms: Math.round(performance.now() - handoffStarted),
-                        });
-                        this.dispatch({ type: "INSTALL_HANDOFF_PENDING" });
-                        void this.finishPendingHandoff(installerPromise, revalidation, traceId, handoffStarted, generation);
-                        return;
-                    }
-                    await installerPromise;
-                    if (generation !== this.generation)
-                        return;
-                    await this.handleHandoffSuccess(revalidation, traceId, handoffStarted, generation);
-                }
-                catch (error) {
-                    if (generation !== this.generation)
-                        return;
-                    await this.failInstall(error, targetCandidate, traceId, generation);
-                }
-            }
-        });
-    }
-    getSnapshot() {
-        return this.snapshot;
-    }
-    subscribe(listener) {
-        this.listeners.add(listener);
-        if (!this.initializationStarted) {
-            this.initializationStarted = true;
-            void this.initialize();
-        }
-        return () => this.listeners.delete(listener);
-    }
-    dispose() {
-        this.generation += 1;
-        this.installOwned = false;
-        this.dropActiveCheck();
-        this.clearHandoffTimeout(true);
-    }
-    async initialize() {
-        const generation = this.generation;
-        const versionRequest = this.deps.getPluginVersion().catch((error) => {
-            logUpdate(null, "plugin_version_load_failed", {
-                message: error instanceof Error ? error.message : String(error),
-            });
-            return "";
-        });
-        const settingsRequest = this.deps.getUpdateSettings().catch((error) => {
-            logUpdate(null, "update_settings_load_failed", {
-                message: error instanceof Error ? error.message : String(error),
-            });
-            return null;
-        });
-        const contextRequest = this.deps.getUpdateCheckContext().catch((error) => {
-            logUpdate(null, "update_context_load_failed", {
-                message: error instanceof Error ? error.message : String(error),
-            });
-            return null;
-        });
-        const [version, settingsResult, contextResult] = await Promise.all([
-            versionRequest,
-            settingsRequest,
-            contextRequest,
-        ]);
-        if (generation !== this.generation)
-            return;
-        if (version)
-            this.pluginVersion = version;
-        this.confirmed = resolveLoadedUpdateSettings(settingsResult ?? { status: "failed" });
-        this.settingsLoaded = true;
-        const context = contextResult && !("status" in contextResult) ? contextResult : null;
-        this.dispatch({
-            type: "HYDRATION_COMPLETE",
-            installedReleasePublishedAt: context?.installed_release_published_at || null,
-        });
-        if (this.confirmed.automatic_update_checks) {
-            void this.checkForUpdates({ force: false, notify: false, source: "automatic" });
-        }
-    }
-    get updateChannel() {
-        return this.pendingChannel?.value ?? this.confirmed.update_channel;
-    }
-    get automaticUpdateChecks() {
-        return this.pendingAutomatic?.value ?? this.confirmed.automatic_update_checks;
-    }
-    get testingTabEnabled() {
-        return this.pendingTestingTab?.value ?? this.confirmed.testing_tab_enabled;
-    }
-    dropActiveCheck() {
-        this.activeCheckId += 1;
-        this.inFlightCheck = null;
-        this.clearCheckTimeout();
-    }
-    saveSettings(save) {
-        const pending = this.settingsSaveQueue.then(save);
-        this.settingsSaveQueue = pending.then(() => undefined, () => undefined);
-        return pending;
-    }
-    /** Apply settings the backend saved; checks follow the change from the settings saved before. */
-    applySettings(settings) {
-        const previous = this.confirmed;
-        this.confirmed = settings;
-        const channelChanged = previous.update_channel !== settings.update_channel;
-        const automaticChecksEnabled = !previous.automatic_update_checks && settings.automatic_update_checks && this.pendingAutomatic?.value !== false;
-        if (channelChanged) {
-            this.dropActiveCheck();
-            this.dispatch({ type: "CHECK_CANCELLED" });
-        }
-        else {
-            this.publish();
-        }
-        if (channelChanged) {
-            // A user action, so it is not held back like an automatic check: it replaces the check dropped above.
-            void this.checkForUpdates({ force: true, notify: false, source: "manual" });
-        }
-        else if (automaticChecksEnabled && this.settingsLoaded) {
-            void this.checkForUpdates({ force: false, notify: false, source: "automatic" });
-        }
-    }
-    async checkForUpdates(options) {
-        if (this.installOwned) {
-            logUpdate(null, "check_suppressed_install");
-            return;
-        }
-        const currentVersion = this.pluginVersion;
-        if (!currentVersion || currentVersion === "Loading...")
-            return;
-        if (options.source === "automatic" && !this.settingsLoaded)
-            return;
-        if (options.source === "automatic" && !this.confirmed.automatic_update_checks) {
-            logUpdate(null, "automatic_check_suppressed_disabled");
-            return;
-        }
-        // The backend checks its saved channel, so a pending channel choice does not count yet.
-        const checkChannel = this.confirmed.update_channel;
-        if (this.inFlightCheck) {
-            logUpdate(null, "check_reuse", { channel: checkChannel, elapsed_ms: 0 });
-            return this.inFlightCheck;
-        }
-        this.activeCheckId += 1;
-        const checkId = this.activeCheckId;
-        const generation = this.generation;
-        const checkStarted = performance.now();
-        this.dispatch({ type: "CHECK_START" });
-        logUpdate(null, "check_start", { channel: checkChannel });
-        this.clearCheckTimeout();
-        this.checkTimeout = this.deps.setTimeout(() => {
-            if (generation !== this.generation || this.activeCheckId !== checkId)
-                return;
-            this.activeCheckId += 1;
-            this.inFlightCheck = null;
-            this.checkTimeout = null;
-            this.dispatch({ type: "CHECK_TIMEOUT", message: t("updater.check.interrupted") });
-            logUpdate(null, "check_timeout", { checkId });
-        }, UPDATE_CHECK_UI_TIMEOUT_MS);
-        const request = (async () => {
-            try {
-                const result = await this.deps.checkForPluginUpdate(currentVersion, options.force);
-                if (generation !== this.generation || this.activeCheckId !== checkId) {
-                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
-                }
-                if (result.status !== "failed" && result.channel !== checkChannel) {
-                    logUpdate(null, "check_channel_mismatch", { channel: checkChannel, result_channel: result.channel });
-                    this.dispatch({ type: "CHECK_CANCELLED" });
-                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
-                }
-                const elapsedMs = Math.round(performance.now() - checkStarted);
-                if (result.status === "failed") {
-                    const message = result.message
-                        ? translateBackendError(result.message)
-                        : t("updater.check.failed");
-                    logUpdate(null, "check_failed", {
-                        message: result.message || "unknown",
-                        elapsed_ms: elapsedMs,
-                    });
-                    this.dispatch({ type: "CHECK_FAILED", message, result });
-                    if (options.notify && options.force) {
-                        this.deps.toast({
-                            title: t("updater.check.failedTitle"),
-                            body: message,
-                            duration: 3000,
-                        });
-                    }
-                }
-                else if (result.status === "available") {
-                    const candidateVersion = result.candidate.version;
-                    const isStale = candidateVersion === currentVersion;
-                    if (isStale) {
-                        logUpdate(null, "check_success", {
-                            status: "current",
-                            stale_coerced: true,
-                            elapsed_ms: elapsedMs,
-                        });
-                        this.dispatch({
-                            type: "CHECK_SUCCESS_CURRENT",
-                            result: {
-                                status: "current",
-                                checked_at: result.checked_at,
-                                channel: checkChannel,
-                            },
-                        });
-                    }
-                    else {
-                        logUpdate(null, "check_success", {
-                            status: "available",
-                            version: candidateVersion,
-                            elapsed_ms: elapsedMs,
-                        });
-                        this.dispatch({
-                            type: "CHECK_SUCCESS_AVAILABLE",
-                            result,
-                            candidate: result.candidate,
-                        });
-                    }
-                }
-                else {
-                    logUpdate(null, "check_success", { status: "current", elapsed_ms: elapsedMs });
-                    this.dispatch({ type: "CHECK_SUCCESS_CURRENT", result });
-                }
-                return result;
-            }
-            catch (error) {
-                if (generation !== this.generation || this.activeCheckId !== checkId) {
-                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
-                }
-                const elapsedMs = Math.round(performance.now() - checkStarted);
-                const message = translateBackendError(error);
-                logUpdate(null, "check_failed", { message, elapsed_ms: elapsedMs });
-                this.dispatch({ type: "CHECK_FAILED", message });
-                if (options.notify && options.force) {
-                    this.deps.toast({
-                        title: t("updater.check.failedTitle"),
-                        body: message,
-                        duration: 3000,
-                    });
-                }
-                return {
-                    status: "failed",
-                    checked_at: new Date().toISOString(),
-                    message,
-                };
-            }
-            finally {
-                if (generation === this.generation &&
-                    this.activeCheckId === checkId) {
-                    this.inFlightCheck = null;
-                    this.clearCheckTimeout();
-                }
-            }
-        })();
-        this.inFlightCheck = request;
-        return request;
-    }
-    async handleHandoffSuccess(candidate, traceId, handoffStarted, generation) {
-        try {
-            const result = await this.deps.confirmUpdateInstallHandoff(candidate.version);
-            if (generation !== this.generation)
-                return;
-            if ("status" in result && (result.status === "failed" || result.status === "skipped")) {
-                throw new Error(result.message || "Failed to confirm handoff");
-            }
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            logUpdate(traceId, "handoff_confirm_failed", {
-                message: error instanceof Error ? error.message : String(error),
-            });
-        }
-        if (generation !== this.generation)
-            return;
-        logUpdate(traceId, "handoff_resolved", {
-            status: "success",
-            elapsed_ms: Math.round(performance.now() - handoffStarted),
-        });
-        this.installOwned = false;
-        this.dispatch({ type: "INSTALL_HANDED_OFF", candidate });
-        this.deps.toast({
-            title: t("updater.installation.startedTitle"),
-            body: t("updater.installation.startedBody", { version: candidate.version }),
-            duration: 3000,
-        });
-    }
-    async finishPendingHandoff(installerPromise, candidate, traceId, handoffStarted, generation) {
-        try {
-            await installerPromise;
-            if (generation !== this.generation)
-                return;
-            await this.handleHandoffSuccess(candidate, traceId, handoffStarted, generation);
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            logUpdate(traceId, "handoff_rejected", {
-                message: translateBackendError(error),
-                elapsed_ms: Math.round(performance.now() - handoffStarted),
-            });
-            await this.failInstall(error, candidate, traceId, generation);
-        }
-    }
-    async failInstall(error, candidate, traceId, generation) {
-        const message = translateBackendError(error);
-        try {
-            const result = await this.deps.clearPendingUpdateInstall(candidate.version);
-            if (generation !== this.generation)
-                return;
-            if ("status" in result && (result.status === "failed" || result.status === "skipped")) {
-                throw new Error(result.message || "Failed to clear pending install");
-            }
-        }
-        catch (clearError) {
-            if (generation !== this.generation)
-                return;
-            logUpdate(traceId, "pending_clear_failed", {
-                message: clearError instanceof Error ? clearError.message : String(clearError),
-            });
-        }
-        if (generation !== this.generation)
-            return;
-        // No follow-up check: it would replace the failure with a check result; the user can retry or press Check now.
-        this.installOwned = false;
-        this.dispatch({ type: "INSTALL_FAILED", message, candidate });
-        this.deps.toast({
-            title: t("updater.installation.failedTitle"),
-            body: message,
-            duration: 4000,
-        });
-    }
-    dispatch(action) {
-        this.state = updateReducer(this.state, action);
-        this.publish();
-    }
-    publish() {
-        this.snapshot = {
-            pluginVersion: this.pluginVersion,
-            updateChannel: this.updateChannel,
-            automaticUpdateChecks: this.automaticUpdateChecks,
-            testingTabEnabled: this.testingTabEnabled,
-            settingsLoaded: this.settingsLoaded,
-            candidate: this.state.candidate,
-            checkResult: this.state.checkResult,
-            errorMessage: this.state.errorMessage,
-            checkTimedOut: this.state.checkTimedOut,
-            isChecking: this.state.phase === "checking",
-            isInstalling: this.installOwned && this.state.phase !== "handoff_pending",
-            isHandoffPending: this.state.phase === "handoff_pending",
-            installedReleasePublishedAt: this.state.installedReleasePublishedAt,
-        };
-        for (const listener of this.listeners)
-            listener();
-    }
-    clearCheckTimeout() {
-        if (this.checkTimeout !== null) {
-            this.deps.clearTimeout(this.checkTimeout);
-            this.checkTimeout = null;
-        }
-    }
-    clearHandoffTimeout(resolveWaiter = false) {
-        if (this.handoffTimeout !== null) {
-            this.deps.clearTimeout(this.handoffTimeout);
-            this.handoffTimeout = null;
-        }
-        const resolve = this.resolveHandoffTimeout;
-        this.resolveHandoffTimeout = null;
-        if (resolveWaiter)
-            resolve?.();
-    }
-}
-const pluginUpdateController = new PluginUpdateControllerStore({
-    getPluginVersion,
-    getUpdateSettings,
-    getUpdateCheckContext,
-    checkForPluginUpdate,
-    setUpdateChannel,
-    setAutomaticUpdateChecks,
-    setTestingTabEnabled,
-    clearPendingUpdateInstall,
-    confirmUpdateInstallHandoff,
-    recordUpdateInstallRequested,
-    revalidatePluginUpdate,
-    invokeDeckyInstaller,
-    toast: (options) => toaster.toast(options),
-    toastError,
-    setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
-    clearTimeout: (id) => globalThis.clearTimeout(id),
-});
-function usePluginUpdateController() {
-    const [snapshot, setSnapshot] = SP_REACT.useState(pluginUpdateController.getSnapshot());
-    SP_REACT.useEffect(() => {
-        const refresh = () => setSnapshot(pluginUpdateController.getSnapshot());
-        const unsubscribe = pluginUpdateController.subscribe(refresh);
-        refresh();
-        return unsubscribe;
-    }, []);
-    return {
-        ...snapshot,
-        checkNow: pluginUpdateController.checkNow,
-        install: pluginUpdateController.install,
-        setUpdateChannel: pluginUpdateController.setUpdateChannel,
-        setAutomaticUpdateChecks: pluginUpdateController.setAutomaticUpdateChecks,
-        setTestingTabEnabled: pluginUpdateController.setTestingTabEnabled,
-    };
-}
-
-function QamInstallRow() {
-    const update = usePluginUpdateController();
-    const candidate = update.candidate;
-    if (!candidate || !canInstallCandidate(candidate, update.pluginVersion))
-        return null;
-    return (SP_JSX.jsx(PluginInstallAction, { candidate: candidate, currentVersion: update.pluginVersion, isChecking: update.isChecking, isInstalling: update.isInstalling, isHandoffPending: update.isHandoffPending, onInstall: update.install }));
-}
 
 let verbose = false;
 const setVerboseLogging = (enabled) => {
@@ -30232,6 +29328,56 @@ async function clearCustomLogoPosition(appId) {
     await clear.call(steamInternals().appDetailsStore, overview);
 }
 
+// Semantic tokens follow Valve's SteamUI palette (steamui-watch VALVE_PALETTE).
+const colors = {
+    accent: "#1a9fff",
+    success: "#5ba32b",
+    warning: "#ffc53d",
+    error: "#ec5d5e",
+    text: "#dcdedf",
+    textSecondary: "#b8bcbf",
+    surfaceKnockout: "#0e141b",
+};
+// Spacing scale - px (4-based), aligned with SDH-Ludusavi's px spacing.
+const space = {
+    sm: 8};
+// Type scale - px, matching the reference (12 / 13 / 14 / 16 / 20).
+const fontSize = {
+    xs: 12,
+    sm: 13,
+    lg: 16};
+const fontWeight = {
+    medium: 500,
+    bold: 700};
+const statusColor = (kind) => ({
+    active: colors.accent,
+    success: colors.success,
+    warning: colors.warning,
+    error: colors.error,
+    idle: colors.textSecondary,
+}[kind]);
+
+const TITLE = "Decky Metadata";
+const DURATION = 3000;
+const toastLogoStyle = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    height: "100%",
+};
+function notify$1(kind, heading, body) {
+    const logo = (SP_JSX.jsx("span", { style: toastLogoStyle, children: kind === "success" ? (SP_JSX.jsx(FaCheckCircle, { color: colors.success, size: 28 })) : kind === "error" ? (SP_JSX.jsx(FaExclamationTriangle, { color: colors.error, size: 28 })) : (SP_JSX.jsx(FaExclamationTriangle, { color: colors.warning, size: 28 })) }));
+    try {
+        toaster.toast({ title: `${TITLE} · ${heading}`, body, duration: DURATION, logo });
+    }
+    catch {
+        // The Decky toaster may be unavailable outside the runtime.
+    }
+}
+const toastSuccess = (heading, body) => notify$1("success", heading, body);
+const toastWarn = (heading, body) => notify$1("warning", heading, body);
+const toastError = (heading, body) => notify$1("error", heading, body);
+
 const ARTWORK_TAB_ORDER = [
     "cover",
     "wide",
@@ -31114,6 +30260,3282 @@ const findSteamVar = (filter) => {
     }
     return undefined;
 };
+
+const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
+let mapper;
+let glyphLookup;
+let helpersMissedAt;
+const GLYPH_RETRY_INTERVAL = 2000;
+const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
+const isMapper = (value) => {
+    const source = sourceOf(value);
+    return source.includes("eControllerModeInput") && source.includes("RearRightLower");
+};
+const isGlyphLookup = (value) => {
+    const source = sourceOf(value);
+    return source.includes("bKnockout") && source.includes("eControllerStyle");
+};
+const findGlyphHelpers = () => {
+    if (mapper && glyphLookup)
+        return true;
+    // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
+    if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
+        return false;
+    let foundMapper;
+    let foundLookup;
+    try {
+        const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
+        if (module && typeof module === "object") {
+            const exports = Object.values(module);
+            foundMapper = exports.find(isMapper);
+            foundLookup = exports.find(isGlyphLookup);
+        }
+    }
+    catch {
+        // Continue to the ESM variable finder if webpack lookup is unavailable.
+    }
+    if (!foundMapper) {
+        try {
+            foundMapper = findSteamVar(isMapper);
+        }
+        catch {
+            foundMapper = undefined;
+        }
+    }
+    if (!foundLookup) {
+        try {
+            foundLookup = findSteamVar(isGlyphLookup);
+        }
+        catch {
+            foundLookup = undefined;
+        }
+    }
+    if (foundMapper && foundLookup) {
+        mapper = foundMapper;
+        glyphLookup = foundLookup;
+        helpersMissedAt = undefined;
+        return true;
+    }
+    helpersMissedAt = Date.now();
+    return false;
+};
+function SteamActionGlyph({ button, className }) {
+    const [, rerender] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        let info;
+        try {
+            const host = steamUiWindow();
+            info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
+            const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
+            return () => {
+                try {
+                    subscription?.Unsubscribe?.();
+                }
+                catch { /* Steam windows may close before the glyph unmounts. */ }
+            };
+        }
+        catch {
+            return undefined;
+        }
+    }, []);
+    SP_REACT.useEffect(() => {
+        if (findGlyphHelpers())
+            return undefined;
+        let attempts = 0;
+        const timer = setInterval(() => {
+            attempts += 1;
+            if (findGlyphHelpers())
+                rerender((revision) => revision + 1);
+            if ((mapper && glyphLookup) || attempts >= 10)
+                clearInterval(timer);
+        }, GLYPH_RETRY_INTERVAL);
+        return () => clearInterval(timer);
+    }, []);
+    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    let strPath;
+    try {
+        if (findGlyphHelpers()) {
+            const host = steamUiWindow();
+            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
+            if (info) {
+                const m = mapper(button);
+                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
+            }
+        }
+    }
+    catch {
+        strPath = undefined;
+    }
+    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
+}
+
+const takeNativeFocus = (element) => {
+    if (!element)
+        return false;
+    try {
+        const ownerDocument = element.ownerDocument;
+        const ownerWindow = ownerDocument.defaultView;
+        if (!ownerWindow
+            || ownerWindow.closed
+            || ownerWindow.document !== ownerDocument
+            || ownerDocument.visibilityState !== "visible")
+            return false;
+        // Steam can leave the QAM context inactive while the panel is closed.
+        // A focus node can then report success without painting gamepad focus.
+        const focusNav = DFL.getFocusNavController();
+        if (!focusNav?.m_ActiveContext && focusNav?.m_LastActiveContext) {
+            focusNav.FindAnActiveContext?.();
+        }
+        const trees = (DFL.getGamepadNavigationTrees() || []);
+        for (const tree of trees) {
+            const pending = tree.Root ? [tree.Root] : [];
+            while (pending.length) {
+                const node = pending.pop();
+                if (!node)
+                    continue;
+                if (node.Element === element && typeof node.BTakeFocus === "function") {
+                    return Boolean(node.BTakeFocus());
+                }
+                if (Array.isArray(node.m_rgChildren)) {
+                    pending.push(...node.m_rgChildren);
+                }
+            }
+        }
+    }
+    catch (error) {
+        warn("qam", "preferred metadata focus unavailable", error);
+    }
+    return false;
+};
+/** The element Steam's gamepad focus is on, or null when no navigation context is active. */
+const nativeFocusedElement = () => {
+    try {
+        const element = DFL.getFocusNavController()?.m_ActiveContext?.m_LastActiveFocusNavTree?.GetLastFocusedNode?.()?.m_element;
+        // The element lives in Big Picture's window, so `instanceof Element` from this context would be false.
+        return typeof element?.closest === "function" ? element : null;
+    }
+    catch {
+        return null;
+    }
+};
+
+const artworkBrowserClass = "decky-metadata-artwork-browser";
+const SLOT_ASPECT_RATIO = {
+    cover: "2 / 3",
+    wide: "460 / 215",
+    hero: "1920 / 620",
+    logo: "16 / 9",
+    icon: "1 / 1",
+};
+const SLOT_GRID_MIN_WIDTH = {
+    cover: 140,
+    wide: 215,
+    hero: 300,
+    logo: 205,
+    icon: 108,
+};
+const mimeLabel = (mime) => {
+    if (mime === "image/png")
+        return "PNG";
+    if (mime === "image/jpeg")
+        return "JPEG";
+    if (mime === "image/webp")
+        return "WebP";
+    if (mime === "image/vnd.microsoft.icon")
+        return "ICO";
+    return mime;
+};
+const artworkBrowserCss = `
+.${artworkBrowserClass} {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.${artworkBrowserClass}__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  position: sticky;
+  top: var(--dm-artwork-tabs-top, 0px);
+  z-index: 5;
+  background: transparent;
+}
+
+/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
+   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
+   bottom of the tabs. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  bottom: 0;
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
+   is no seam between them and focused cards cannot poke past the side gutters. */
+[data-dm-artwork-sticky-header] {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: transparent;
+}
+
+[data-dm-artwork-sticky-header]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
+   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
+[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
+  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.${artworkBrowserClass}__bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__bumper img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.${artworkBrowserClass}__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__tab.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
+}
+
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.${artworkBrowserClass}__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+  margin-top: -6px;
+  color: #8b929a;
+  font-size: 12px;
+}
+
+.${artworkBrowserClass}__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  flex: 0 0 auto;
+}
+
+.${artworkBrowserClass}__action-btn.DialogButton {
+  padding: 5px 12px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+.${artworkBrowserClass}__grid {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.${artworkBrowserClass}__card {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(16, 22, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__card.gpfocus,
+.${artworkBrowserClass}__card:focus {
+  transform: scale(1.08);
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
+  z-index: 2;
+}
+
+.${artworkBrowserClass}__card-media {
+  position: relative;
+  width: 100%;
+  background: rgba(8, 12, 18, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.${artworkBrowserClass}__card-media.is-transparent-bg {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.${artworkBrowserClass}__card-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.${artworkBrowserClass}__card-media.is-applied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px #5ba32b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes svg {
+  display: block;
+}
+
+
+.${artworkBrowserClass}__badges {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__badges--has-notes {
+  right: 30px;
+}
+
+.${artworkBrowserClass}__badge {
+  position: relative;
+  z-index: 3;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(10, 15, 22, 0.85);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--official {
+  background: rgba(26, 159, 255, 0.92);
+  color: #06131f;
+}
+.${artworkBrowserClass}__badge--applied {
+  background: #5ba32b;
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--animated {
+  background: rgba(164, 92, 255, 0.92);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 14px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+  color: #ffffff;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.${artworkBrowserClass}__overlay-author {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${artworkBrowserClass}__overlay-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.${artworkBrowserClass}__loading-more {
+  align-self: center;
+  color: #8b929a;
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.${artworkBrowserClass}__notice {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.${artworkBrowserClass}__manage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.${artworkBrowserClass}__manage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${artworkBrowserClass}__manage-thumb {
+  width: 96px;
+  height: 58px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 96px;
+}
+
+.${artworkBrowserClass}__manage-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
+.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+}
+
+.${artworkBrowserClass}__logo-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1920 / 620;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-hltb-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 36px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px dashed rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 26px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-pill {
+  width: 185px;
+  height: 46px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.${artworkBrowserClass}__logo-play-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${artworkBrowserClass}__logo-guide-bar {
+  display: inline-block;
+  width: 84px;
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.${artworkBrowserClass}__logo-guide-bar.is-short {
+  width: 56px;
+  opacity: 0.7;
+}
+
+.${artworkBrowserClass}__logo-play-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.${artworkBrowserClass}__logo-play-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-box {
+  z-index: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.${artworkBrowserClass}__logo-anchor-dot {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  /* Dark halo keeps the ring visible on bright hero art. */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot--active {
+  border-color: #ffffff;
+  background: #1a9fff;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
+  left: 14px;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
+  left: 50%;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
+  left: 50%;
+  top: 50%;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
+  left: 14px;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
+  left: 50%;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-mode-chip {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-instruction {
+  color: var(--gp-body, #dcdedf);
+  font-size: 13px;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-x {
+  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-y {
+  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-y {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+}
+`;
+
+function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
+    const t = useT();
+    const transparentBg = slot === "logo" || slot === "icon";
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.detailsTitle") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-media${transparentBg ? " is-transparent-bg" : ""}`, style: { maxHeight: 280, borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }, children: SP_JSX.jsx("img", { src: asset.url, alt: "", style: { maxWidth: "100%", maxHeight: 280, objectFit: "contain", display: "block" } }) }), SP_JSX.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null, asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: `${asset.width}x${asset.height}` })) : null, asset.style ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: asset.style.replace("_", " ") })) : null, asset.mime ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: mimeLabel(asset.mime) })) : null] }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: colors.textSecondary }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsAuthor"), ": "] }), asset.author.name || t("editor.artwork.unknownAuthor")] }), asset.notes ? (SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsNotes"), ": "] }), asset.notes] })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: () => {
+                                onApply();
+                                closeModal?.();
+                            }, children: t("editor.artwork.applyAction") })] })] }) }));
+}
+
+const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
+function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
+    const t = useT();
+    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
+        dimensions: [...initialFilter.dimensions],
+        styles: [...initialFilter.styles],
+        mimes: [...initialFilter.mimes],
+        types: [...initialFilter.types],
+        nsfw: initialFilter.nsfw,
+        humor: initialFilter.humor,
+        epilepsy: initialFilter.epilepsy,
+    }));
+    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const lastRowActivation = SP_REACT.useRef({});
+    const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
+    const styleOptions = SGDB_STYLE_OPTIONS[slot];
+    const mimeOptions = SGDB_MIME_OPTIONS[slot];
+    const apply = async () => {
+        setSaving(true);
+        try {
+            if (await onApply(draftFilter, draftOfficialOnly))
+                closeModal?.();
+        }
+        finally {
+            setSaving(false);
+        }
+    };
+    const reset = () => {
+        setDraftFilter(defaultSlotFilter(slot));
+        setDraftOfficialOnly(false);
+    };
+    const sections = [
+        {
+            label: t("editor.artwork.filterDimensions"),
+            options: dimensionOptions,
+            selected: draftFilter.dimensions,
+            format: (value) => value,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
+        },
+        {
+            label: t("editor.artwork.filterStyles"),
+            options: styleOptions,
+            selected: draftFilter.styles,
+            format: (value) => value.replace("_", " "),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
+        },
+        {
+            label: t("editor.artwork.filterFormats"),
+            options: mimeOptions,
+            selected: draftFilter.mimes,
+            format: mimeLabel,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
+        },
+        {
+            label: t("editor.artwork.filterTypes"),
+            options: ["static", "animated"],
+            selected: draftFilter.types,
+            format: (value) => t(`editor.artwork.type.${value}`),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
+        },
+    ];
+    const rowStyle = {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: "100%",
+    };
+    const row = (value, label, description, checked, activate, radio = false) => {
+        const activateOnce = () => {
+            const now = Date.now();
+            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
+                return;
+            lastRowActivation.current[label] = now;
+            activate();
+        };
+        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+}
+
+function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
+    const t = useT();
+    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
+    const [searching, setSearching] = SP_REACT.useState(false);
+    const [searchResults, setSearchResults] = SP_REACT.useState(null);
+    const [searchError, setSearchError] = SP_REACT.useState("");
+    const searchSeqRef = SP_REACT.useRef(0);
+    const savingRef = SP_REACT.useRef(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const runSearch = async () => {
+        const trimmed = searchQuery.trim();
+        if (!trimmed)
+            return;
+        const seq = ++searchSeqRef.current;
+        setSearching(true);
+        setSearchResults(null);
+        setSearchError("");
+        try {
+            const results = await sgdbSearchGames(trimmed);
+            if (seq === searchSeqRef.current)
+                setSearchResults(results);
+        }
+        catch (error) {
+            if (seq === searchSeqRef.current)
+                setSearchError(translateBackendError(error));
+        }
+        finally {
+            if (seq === searchSeqRef.current)
+                setSearching(false);
+        }
+    };
+    const selectGame = async (game) => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await setSgdbGameOverride(appId, game.id, game.name);
+            onGameChanged({ ...game, source: "override" }, true);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.gameChangedBody", { game: game.name }));
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    const resetGameOverride = async () => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await clearSgdbGameOverride(appId);
+            onGameChanged(null, false);
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
+                                ? t("editor.artwork.currentGameDesc", {
+                                    game: currentGame.name,
+                                    source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
+                                })
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
+}
+
+const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
+const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
+let translatedClasses = {};
+const listeners$1 = new Set();
+function isValidCssIdentifier(value) {
+    return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
+}
+function mirrorToSteamWindow(next) {
+    try {
+        const host = steamUiWindow();
+        if (host && typeof host === "object") {
+            host[GLOBAL_MIRROR_KEY] = { ...next };
+        }
+    }
+    catch {
+        // Steam UI window may not be attached yet in unit tests or early boot.
+    }
+    try {
+        globalThis[GLOBAL_MIRROR_KEY] = { ...next };
+    }
+    catch {
+        // Ignore read-only globals.
+    }
+}
+function setNativeCssClasses(raw) {
+    const next = {};
+    if (raw && typeof raw === "object") {
+        for (const [key, value] of Object.entries(raw)) {
+            if (isValidCssIdentifier(value)) {
+                next[key] = value;
+            }
+        }
+    }
+    translatedClasses = next;
+    mirrorToSteamWindow(next);
+    for (const listener of Array.from(listeners$1)) {
+        try {
+            listener();
+        }
+        catch {
+            // Listener errors must never block class hydration.
+        }
+    }
+}
+function getNativeCssClass(key) {
+    const value = translatedClasses[key];
+    return isValidCssIdentifier(value) ? value : undefined;
+}
+function resolveSteamCssClass(primary, key) {
+    if (isValidCssIdentifier(primary))
+        return primary;
+    return getNativeCssClass(key);
+}
+function subscribeNativeCssClasses(listener) {
+    listeners$1.add(listener);
+    return () => {
+        listeners$1.delete(listener);
+    };
+}
+
+let pending;
+/** One saved-cache read shared by the features that seed from it at startup. */
+const loadProviderCache = () => {
+    pending ?? (pending = getProviderCache());
+    return pending;
+};
+/** Drop the shared read once every consumer has started, so the snapshot can be freed. */
+const releaseProviderCache = () => {
+    pending = undefined;
+};
+
+const DEFAULT_HLTB_SETTINGS = {
+    enabled: false, store: true, style: "default", pushPlayDown: false, respectMenuBar: true, hideViewDetails: false,
+    showMain: true, showMainPlus: true, showComplete: true, showAllStyles: true,
+    nativeDetailsCorners: false,
+    appearance: { custom: false, barAlpha: 25, textShadow: false, textScale: 100, border: true, blur: "match" },
+};
+const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+const bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
+const stepped = (value, min, max, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) / 5) * 5 : fallback;
+function normalizeHltbSettings(value) {
+    const stored = object(value);
+    const appearance = object(stored.appearance);
+    const defaults = DEFAULT_HLTB_SETTINGS;
+    const defaultAppearance = defaults.appearance;
+    const style = stored.style === "default" || stored.style === "clean" || stored.style === "clean-left" || stored.style === "clean-default"
+        ? stored.style : defaults.style;
+    const blur = appearance.blur === "match" || appearance.blur === "blur" || appearance.blur === "none"
+        ? appearance.blur : defaultAppearance.blur;
+    return {
+        enabled: bool(stored.enabled, defaults.enabled), store: bool(stored.store, defaults.store), style,
+        pushPlayDown: bool(stored.pushPlayDown, defaults.pushPlayDown),
+        respectMenuBar: bool(stored.respectMenuBar, defaults.respectMenuBar),
+        hideViewDetails: bool(stored.hideViewDetails, defaults.hideViewDetails),
+        showMain: bool(stored.showMain, defaults.showMain),
+        showMainPlus: bool(stored.showMainPlus, defaults.showMainPlus),
+        showComplete: bool(stored.showComplete, defaults.showComplete),
+        showAllStyles: bool(stored.showAllStyles, defaults.showAllStyles),
+        nativeDetailsCorners: bool(stored.nativeDetailsCorners, defaults.nativeDetailsCorners),
+        appearance: {
+            custom: bool(appearance.custom, defaultAppearance.custom),
+            barAlpha: stepped(appearance.barAlpha, 0, 100, defaultAppearance.barAlpha),
+            textShadow: bool(appearance.textShadow, defaultAppearance.textShadow),
+            textScale: stepped(appearance.textScale, 75, 150, defaultAppearance.textScale),
+            border: bool(appearance.border, defaultAppearance.border),
+            blur,
+        },
+    };
+}
+
+const MAX_STEAM_APP_ID$1 = 0x7fffffff;
+const validPositiveId = (value) => {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
+};
+const overrides = new Map();
+const listeners = new Set();
+const notify = () => {
+    for (const listener of listeners) {
+        try {
+            listener();
+        }
+        catch {
+            // One unmounting view cannot block other listeners.
+        }
+    }
+};
+const getSteamOverrideCached = (appId) => {
+    const id = validPositiveId(appId);
+    return id === null ? undefined : overrides.get(id);
+};
+const getSteamHltbOverride = (appId) => validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
+const setSteamOverrideCached = (appId, value) => {
+    const id = validPositiveId(appId);
+    if (id === null)
+        return;
+    const hltbId = validPositiveId(value?.hltb_game_id);
+    if (hltbId === null) {
+        if (!overrides.delete(id))
+            return;
+    }
+    else {
+        const previous = overrides.get(id);
+        if (previous?.hltb_game_id === hltbId)
+            return;
+        overrides.set(id, { hltb_game_id: hltbId });
+    }
+    notify();
+};
+const replaceSteamOverrides = (entries) => {
+    overrides.clear();
+    if (entries && typeof entries === "object") {
+        for (const [key, entry] of Object.entries(entries)) {
+            const appId = validPositiveId(key);
+            const hltbId = validPositiveId(entry?.hltb_game_id);
+            if (appId !== null && hltbId !== null) {
+                overrides.set(appId, { hltb_game_id: hltbId });
+            }
+        }
+    }
+    notify();
+};
+const clearSteamOverrideCache = () => {
+    if (overrides.size === 0)
+        return;
+    overrides.clear();
+    notify();
+};
+const subscribeSteamOverrides = (listener) => {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+};
+
+const DAY_MS = 86400000;
+const HLTB_MATCHED_TTL_MS = 14 * DAY_MS;
+const HLTB_NO_MATCH_TTL_MS = 7 * DAY_MS;
+const isEntry = (value) => value.status === "matched" || value.status === "no_match";
+const inputsKey = (inputs) => JSON.stringify([inputs.steam, inputs.title, inputs.pinned]);
+/** Isolates pinned Library lookups from automatic Store lookups for the same Steam app. */
+const slotKey = (appId, pinned) => `${appId}:${pinned ?? ""}`;
+/** Saved HLTB results by app ID, available synchronously while a game page renders. */
+class HltbStore {
+    constructor(fetchStats = getHltbStats) {
+        Object.defineProperty(this, "fetchStats", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: fetchStats
+        });
+        Object.defineProperty(this, "entries", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "blocked", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "inFlight", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "retryAt", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "retryTimers", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+    }
+    /** Load saved entries; a result fetched during this session wins. */
+    seed(entries) {
+        for (const [id, entry] of Object.entries(entries)) {
+            const appId = Number(id);
+            if (Number.isSafeInteger(appId) && appId > 0) {
+                const key = slotKey(appId, entry.pinned_id_used ?? null);
+                if (!this.entries.has(key))
+                    this.entries.set(key, entry);
+            }
+        }
+    }
+    /** Fresh: show, no request. Expired: show and refresh. Missing or other inputs: show nothing and look up. */
+    view(appId, inputs, now = Date.now()) {
+        const key = slotKey(appId, inputs.pinned);
+        if (this.blocked.get(key) === inputsKey(inputs))
+            return { entry: null, needsFetch: false };
+        const entry = this.entries.get(key);
+        if (!entry || entry.steam_appid_used !== inputs.steam || entry.title_used !== inputs.title ||
+            entry.pinned_id_used !== inputs.pinned)
+            return { entry: null, needsFetch: true };
+        const ttl = entry.status === "matched" ? HLTB_MATCHED_TTL_MS : HLTB_NO_MATCH_TTL_MS;
+        return { entry, needsFetch: now - entry.fetched_at >= ttl };
+    }
+    /** At most one lookup per game slot at a time, and none while a failed lookup is waiting. */
+    request(appId, isShortcut, inputs, now = Date.now(), usePinned = true) {
+        const key = slotKey(appId, inputs.pinned);
+        if (this.inFlight.has(key))
+            return;
+        const retryAt = this.retryAt.get(key) ?? 0;
+        if (retryAt > now) {
+            if (this.listeners.get(appId)?.size && !this.retryTimers.has(key)) {
+                this.scheduleRetry(appId, key, retryAt - now);
+            }
+            return;
+        }
+        const request = {};
+        this.inFlight.set(key, request);
+        const ownsRequest = () => this.inFlight.get(key) === request;
+        const call = usePinned
+            ? this.fetchStats(appId, isShortcut, inputs.title)
+            : this.fetchStats(appId, isShortcut, inputs.title, false);
+        void call.then((result) => {
+            if (!ownsRequest())
+                return;
+            if (isEntry(result)) {
+                const resultKey = slotKey(appId, result.pinned_id_used ?? null);
+                this.entries.set(resultKey, result);
+                this.blocked.delete(resultKey);
+            }
+            else if (result.status === "error") {
+                this.retryAt.set(key, Date.now() + Math.max(1000, result.retry_after_ms));
+                this.scheduleRetry(appId, key, Math.max(1000, result.retry_after_ms));
+            }
+            else {
+                this.blocked.set(key, inputsKey(inputs));
+            }
+            this.notify(appId);
+        }, () => {
+            if (ownsRequest()) {
+                this.retryAt.set(key, Date.now() + 30000);
+                this.scheduleRetry(appId, key, 30000);
+            }
+        }).finally(() => {
+            if (ownsRequest())
+                this.inFlight.delete(key);
+        });
+    }
+    subscribe(appId, listener) {
+        let set = this.listeners.get(appId);
+        if (!set)
+            this.listeners.set(appId, set = new Set());
+        set.add(listener);
+        return () => {
+            set.delete(listener);
+            if (set.size === 0) {
+                this.listeners.delete(appId);
+                for (const key of this.retryTimers.keys()) {
+                    if (key.startsWith(`${appId}:`)) {
+                        this.clearRetry(key);
+                    }
+                }
+            }
+        };
+    }
+    /** Forget one game after Remove metadata or an HLTB override change; its next view asks the backend again. */
+    forget(appId) {
+        const prefix = `${appId}:`;
+        for (const key of [...this.retryTimers.keys()])
+            if (key.startsWith(prefix))
+                this.clearRetry(key);
+        for (const map of [this.entries, this.blocked, this.retryAt, this.inFlight]) {
+            for (const key of [...map.keys()]) {
+                if (key.startsWith(prefix))
+                    map.delete(key);
+            }
+        }
+        this.notify(appId);
+    }
+    /** Forget everything, e.g. after Clear cache or when the feature stops. */
+    reset() {
+        for (const timer of this.retryTimers.values())
+            clearTimeout(timer);
+        this.retryTimers.clear();
+        this.entries.clear();
+        this.blocked.clear();
+        this.inFlight.clear();
+        this.retryAt.clear();
+        for (const appId of [...this.listeners.keys()])
+            this.notify(appId);
+    }
+    scheduleRetry(appId, key, delay) {
+        this.clearRetry(key);
+        this.retryTimers.set(key, setTimeout(() => {
+            this.retryTimers.delete(key);
+            this.retryAt.delete(key);
+            if (this.listeners.get(appId)?.size)
+                this.notify(appId);
+        }, Math.max(0, delay)));
+    }
+    clearRetry(key) {
+        const timer = this.retryTimers.get(key);
+        if (timer !== undefined)
+            clearTimeout(timer);
+        this.retryTimers.delete(key);
+    }
+    notify(appId) {
+        for (const listener of this.listeners.get(appId) ?? []) {
+            try {
+                listener();
+            }
+            catch {
+                // One unmounting page must not block others.
+            }
+        }
+    }
+}
+const hltbStore = new HltbStore();
+
+/** Owns the HLTB setting, its conflict state, and its game-page patch outside QAM. */
+class HltbController {
+    constructor(runtime, store = hltbStore, conflicts = pluginConflicts, loadCache = loadProviderCache, settingsStore = { get: getHltbSettings, set: setHltbSettings, clear: clearHltbCache }, loadSteamOverrides = () => typeof getAllSteamOverrides === "function" ? getAllSteamOverrides() : Promise.resolve({})) {
+        Object.defineProperty(this, "runtime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: runtime
+        });
+        Object.defineProperty(this, "store", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: store
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: conflicts
+        });
+        Object.defineProperty(this, "loadCache", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: loadCache
+        });
+        Object.defineProperty(this, "settingsStore", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: settingsStore
+        });
+        Object.defineProperty(this, "loadSteamOverrides", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: loadSteamOverrides
+        });
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "disposeRuntime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        /** Last settings the backend confirmed; a failed save shows these again. */
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        /** Latest requested settings waiting for the in-flight save, plus their callers. */
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "getSnapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.snapshot
+        });
+        Object.defineProperty(this, "subscribe", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (listener) => {
+                this.listeners.add(listener);
+                return () => { this.listeners.delete(listener); };
+            }
+        });
+        this.snapshot = this.initialSnapshot();
+    }
+    mount() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const generation = ++this.generation;
+        this.snapshot = { ...this.initialSnapshot(), busy: true };
+        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+            this.publish({ conflict: this.conflicts.getConflict("hltb") });
+        });
+        void this.loadCache().then((cache) => { if (this.isCurrent(generation))
+            this.store.seed(cache.hltb.entries); }, () => undefined);
+        const overridesReady = this.loadSteamOverrides().then((entries) => { if (this.isCurrent(generation))
+            replaceSteamOverrides(entries); }, () => undefined);
+        void Promise.all([this.settingsStore.get(), overridesReady]).then(([settings]) => {
+            if (!this.isCurrent(generation))
+                return;
+            const saved = normalizeHltbSettings(settings);
+            this.confirmed = saved;
+            this.publish({ settings: saved, settingsLoaded: true, busy: false });
+        }, (error) => {
+            if (!this.isCurrent(generation))
+                return;
+            warn("bridge", "HLTB settings load failed", error);
+            this.publish({ busy: false, settingsError: t("hltb.settingsError.loadFailed") });
+        });
+    }
+    stop() {
+        if (!this.mounted)
+            return;
+        this.mounted = false;
+        this.generation += 1;
+        this.queued?.settles.forEach((settle) => settle(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = undefined;
+        this.publish({ settingsLoaded: false, busy: false });
+        this.store.reset();
+        clearSteamOverrideCache();
+        this.listeners.clear();
+    }
+    async setSettings(next) {
+        const current = this.snapshot;
+        if (!this.mounted || !current.settingsLoaded)
+            return false;
+        const requested = normalizeHltbSettings(next);
+        if (requested.enabled && !current.settings.enabled && current.conflict.pluginName)
+            return false;
+        // Publish optimistically: the section builds its next change from the snapshot,
+        // and controls must not dim while a save is in flight.
+        this.publish({ settings: requested, busy: true, settingsError: "" });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                // Latest wins; earlier callers settle with this newer value's save.
+                this.queued.settings = requested;
+                this.queued.settles.push(resolve);
+            }
+            else {
+                this.queued = { settings: requested, settles: [resolve] };
+            }
+            if (this.saving)
+                return;
+            this.saving = true;
+            void this.drainSaves();
+        });
+    }
+    /** Saves one request at a time so a toggle pressed during a save is not lost. */
+    async drainSaves() {
+        const generation = this.generation;
+        while (this.queued && this.isCurrent(generation)) {
+            const { settings, settles } = this.queued;
+            this.queued = undefined;
+            let saved = false;
+            try {
+                const confirmed = normalizeHltbSettings(await this.settingsStore.set(settings));
+                if (this.isCurrent(generation)) {
+                    this.confirmed = confirmed;
+                    saved = true;
+                    // A newer request is queued; showing this value first would flash it.
+                    if (!this.queued)
+                        this.publish({ settings: confirmed, busy: false });
+                }
+            }
+            catch (error) {
+                if (this.isCurrent(generation)) {
+                    warn("bridge", "HLTB settings save failed", error);
+                    this.queued?.settles.forEach((settle) => settle(false));
+                    this.queued = undefined;
+                    this.publish({
+                        settings: this.confirmed ?? this.snapshot.settings,
+                        busy: false,
+                        settingsError: t("hltb.settingsError.saveFailed"),
+                    });
+                }
+            }
+            for (const settle of settles)
+                settle(saved);
+        }
+        // A remount may already own the save state; only the current generation clears it.
+        if (this.isCurrent(generation))
+            this.saving = false;
+    }
+    async clearCache() {
+        if (!this.mounted)
+            return false;
+        this.publish({ cacheStatus: "clearing" });
+        try {
+            await this.settingsStore.clear();
+            this.store.reset();
+            this.publish({ cacheStatus: "cleared" });
+            return true;
+        }
+        catch (error) {
+            warn("bridge", "HLTB cache clear failed", error);
+            this.publish({ cacheStatus: "failed" });
+            return false;
+        }
+    }
+    initialSnapshot() {
+        return Object.freeze({
+            settings: DEFAULT_HLTB_SETTINGS, settingsLoaded: false, busy: false, settingsError: "",
+            conflict: this.conflicts.getConflict("hltb"), effectiveEnabled: false, cacheStatus: "idle",
+        });
+    }
+    isCurrent(generation) {
+        return this.mounted && generation === this.generation;
+    }
+    publish(update) {
+        const next = { ...this.snapshot, ...update };
+        const effectiveEnabled = this.mounted && next.settingsLoaded && next.settings.enabled && !next.conflict.pluginName;
+        const changed = effectiveEnabled !== this.snapshot.effectiveEnabled;
+        this.snapshot = Object.freeze({ ...next, effectiveEnabled });
+        if (changed)
+            this.applyRuntime(effectiveEnabled);
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch {
+                // A closing QAM panel cannot block the feature.
+            }
+        }
+    }
+    applyRuntime(enabled) {
+        try {
+            if (enabled) {
+                this.disposeRuntime ?? (this.disposeRuntime = this.runtime.install());
+            }
+            else {
+                const dispose = this.disposeRuntime;
+                this.disposeRuntime = undefined;
+                dispose?.();
+            }
+        }
+        catch (error$1) {
+            error("patch", "HLTB runtime transition failed", error$1);
+            this.snapshot = Object.freeze({ ...this.snapshot, settingsError: t("hltb.settingsError.applyFailed") });
+        }
+    }
+}
+
+// Steam may register these CSS modules after the plugin loads.
+let detailsClassesCache;
+let menuButtonClassesCache;
+const detailsClasses = () => {
+    if (!detailsClassesCache) {
+        try {
+            const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
+            if (found && typeof found === "object")
+                detailsClassesCache = found;
+        }
+        catch { /* Retry on the next render. */ }
+    }
+    return detailsClassesCache ?? {};
+};
+const menuButtonClasses = () => {
+    if (!menuButtonClassesCache) {
+        try {
+            const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
+            if (found && typeof found === "object")
+                menuButtonClassesCache = found;
+        }
+        catch { /* Retry on the next render. */ }
+    }
+    return menuButtonClassesCache ?? {};
+};
+const css$2 = `
+/* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
+#decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
+.decky-metadata-hltb-info {
+  background: rgb(14 20 27 / var(--hltb-bar-alpha, 0.25)); position: relative;
+  border-bottom: var(--hltb-border-width, 2px) solid rgba(61,68,80,.54);
+  padding: 5px 0; color: inherit; text-shadow: var(--hltb-text-shadow, none);
+}
+/* Sit on the bottom of the header instead of pushing the Play section down. */
+.decky-metadata-hltb-default, .decky-metadata-hltb-clean-default { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; }
+/* "Push Play button down": take layout height below the header so Play moves down. */
+#decky-metadata-hltb.decky-metadata-hltb-flow { position: relative; }
+.decky-metadata-hltb-clean-default, .decky-metadata-hltb-clean { --hltb-bar-alpha: 0.33; position: absolute; z-index: 3; }
+.decky-metadata-hltb-clean { top: -55vh; right: 2.8vw; width: fit-content; height: fit-content; }
+.decky-metadata-hltb-clean-left { right: 0; left: 2.8vw; }
+.decky-metadata-hltb-clean .decky-metadata-hltb-info, .decky-metadata-hltb-clean-default .decky-metadata-hltb-info {
+  border: 0; background: var(--hltb-native-background, rgb(14 20 27 / var(--hltb-bar-alpha, 0.33))); opacity: var(--hltb-native-opacity, 1); backdrop-filter: var(--hltb-native-backdrop, none);
+}
+.decky-metadata-hltb-clean-default .decky-metadata-hltb-info { padding: 0; }
+/* Joined: lift the times above the Play blur; flat (no own backdrop to sample) so the button hit-tests. */
+.decky-metadata-hltb-joined #decky-metadata-hltb { transform: translateZ(1px); transform-style: flat; }
+.decky-metadata-hltb-info ul { list-style: none; padding: 5px 35px; margin: 0; display: flex; justify-content: space-evenly; flex: 0 1 auto; }
+.decky-metadata-hltb-clean ul { display: block; flex-direction: column; }
+.decky-metadata-hltb-info li { text-align: center; }
+.decky-metadata-hltb-info p { margin: 0; }
+.decky-metadata-hltb-gametime { font-size: calc(16px * var(--hltb-text-scale, 1)); font-weight: bold; }
+.decky-metadata-hltb-clean .decky-metadata-hltb-gametime { font-size: calc(20px * var(--hltb-text-scale, 1)); }
+.decky-metadata-hltb-label { text-transform: uppercase; font-size: calc(10px * var(--hltb-text-scale, 1)); }
+.decky-metadata-hltb-info li.decky-metadata-hltb-details-item { align-self: center; }
+.decky-metadata-hltb-info .decky-metadata-hltb-details { background: transparent; padding: 0; margin: 0; gap: 0; justify-content: center; }
+:where(.decky-metadata-hltb-details-button) { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); color: #dcdedf; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+:where(.decky-metadata-hltb-details-button.gpfocus, .decky-metadata-hltb-details-button:focus) { background: #ffffff; color: #0e141b; }
+:where(.decky-metadata-hltb-menu-button) { align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); color: #dcdedf; }
+:where(.decky-metadata-hltb-menu-button.gpfocus, .decky-metadata-hltb-menu-button:focus) { background: #ffffff; color: #0e141b; }
+.decky-metadata-hltb-info .decky-metadata-hltb-menu-button { display: inline-flex; width: auto; height: 32px; margin: 0; padding: 0 12px; border-radius: var(--round-radius-size, 2px); font-size: 12px; font-weight: bold; text-transform: uppercase; text-shadow: none; }
+.decky-metadata-hltb-info .decky-metadata-hltb-menu-button.decky-metadata-hltb-native-corners { border-radius: 2px; }
+.decky-metadata-hltb-clean li.decky-metadata-hltb-details-item { margin-top: 6px; }
+`;
+function HltbStats({ stats, hltbId, settings, launching }) {
+    const t = useT();
+    if (!stats || launching || Object.values(stats).every(value => value <= 0))
+        return null;
+    const { appearance, style } = settings;
+    const vars = {};
+    if (appearance.custom) {
+        vars["--hltb-bar-alpha"] = String(appearance.barAlpha / 100);
+        if (appearance.textShadow)
+            vars["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
+        if (appearance.textScale !== 100)
+            vars["--hltb-text-scale"] = String(appearance.textScale / 100);
+        if (!appearance.border)
+            vars["--hltb-border-width"] = "0";
+    }
+    const items = [
+        [settings.showMain, stats.main, t("hltb.stats.mainStory")],
+        [settings.showMainPlus, stats.plus, t("hltb.stats.mainPlusExtras")],
+        [settings.showComplete, stats.complete, t("hltb.stats.completionist")],
+        [settings.showAllStyles, stats.all, t("hltb.stats.allStyles")],
+    ];
+    const flow = settings.pushPlayDown && (style === "default" || style === "clean-default");
+    const classes = [
+        style === "default" ? "decky-metadata-hltb-default" : "",
+        style === "clean-default" ? "decky-metadata-hltb-clean-default" : "",
+        style === "clean" || style === "clean-left" ? "decky-metadata-hltb-clean" : "",
+        style === "clean-left" ? "decky-metadata-hltb-clean-left" : "",
+        flow ? "decky-metadata-hltb-flow" : "",
+    ].filter(Boolean).join(" ");
+    const openDetails = () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${hltbId}`);
+    const nativeDetailsClasses = detailsClasses();
+    const nativeMenuButtonClasses = menuButtonClasses();
+    const deckVerifiedInfoClass = resolveSteamCssClass(nativeDetailsClasses.DeckVerifiedInfo, "deckVerifiedInfo") ?? "";
+    const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
+    const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
+    const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
+    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
+                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
+                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
+}
+
+const ROW_KEY = "decky-metadata-hltb-row";
+const JOINED_CLASS = "decky-metadata-hltb-joined";
+const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
+const px = (value) => String(Math.round(value * 100) / 100);
+/** One blur surface: the Play section's own, grown up over the HLTB bar. */
+const joinedRule = (height, paddingTop) => {
+    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
+    const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
+    const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
+    if (inner && playSection)
+        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
+    if (playSection)
+        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
+    return `.${JOINED_CLASS} + * ${rule}`;
+};
+const findHeaderElement = (row) => {
+    const container = row.parentElement;
+    if (!container)
+        return undefined;
+    const headerClass = resolveSteamCssClass(DFL.appDetailsClasses?.Header, "appDetailsHeader");
+    if (headerClass) {
+        const matched = Array.from(container.children).find((child) => child.className.includes(headerClass));
+        if (matched)
+            return matched;
+    }
+    return row.previousElementSibling ?? undefined;
+};
+const findPlaySectionElement = (row) => {
+    const next = row.nextElementSibling;
+    if (!next)
+        return null;
+    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
+    if (playSectionClass) {
+        return next.querySelector(`.${playSectionClass}`);
+    }
+    return next.firstElementChild ?? next;
+};
+const positiveId = (value, maximum) => {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 && id <= maximum ? id : null;
+};
+/** The Steam ID, title and chosen HLTB game a lookup for this page is based on. */
+const hltbInputs = (appId, isShortcut, title) => {
+    if (!isShortcut) {
+        return { steam: positiveId(appId, 0x7fffffff), title, pinned: getSteamHltbOverride(appId) };
+    }
+    const record = metadataCache[String(appId)];
+    return {
+        steam: positiveId(record?.steam_appid, 0x7fffffff),
+        title,
+        pinned: positiveId(record?.hltb_game_id, 0x7fffffff),
+    };
+};
+function useHltbSnapshot() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(hltbController.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const refresh = () => setSnapshot(hltbController.getSnapshot());
+        const unsubscribe = hltbController.subscribe(refresh);
+        refresh();
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+/** Hide the row while Steam's header animates into a game launch. */
+function useLaunching(ref, active) {
+    const [launching, setLaunching] = SP_REACT.useState(false);
+    SP_REACT.useEffect(() => {
+        if (!active || !ref.current)
+            return;
+        const header = findHeaderElement(ref.current);
+        const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
+        const capsule = topCapsuleClass
+            ? Array.from(header?.children ?? []).find((child) => child.className.includes(topCapsuleClass))
+            : header?.firstElementChild ?? undefined;
+        const View = ref.current?.ownerDocument.defaultView?.MutationObserver;
+        if (!capsule || !View)
+            return;
+        const observer = new View(() => {
+            const name = capsule.className;
+            const entering = [
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterStart, "fullscreenEnterStart"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterActive, "fullscreenEnterActive"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterDone, "fullscreenEnterDone"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitStart, "fullscreenExitStart"),
+                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitActive, "fullscreenExitActive"),
+            ].some((value) => value && name.includes(value));
+            const exitDone = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitDone, "fullscreenExitDone");
+            setLaunching(entering && (!exitDone || !name.includes(exitDone)));
+        });
+        observer.observe(capsule, { attributes: true, attributeFilter: ["class"] });
+        return () => observer.disconnect();
+    }, [active]);
+    return launching;
+}
+/**
+ * The HLTB game a page shows for this app, looked up when missing or stale.
+ * Nothing is looked up or returned unless `wanted` and the game has a title.
+ */
+function useHltbMatch(appId, wanted) {
+    const [, rerender] = SP_REACT.useState(0);
+    const native = getNativeOverview(appId);
+    const isShortcut = isNativeNonSteamShortcut(native);
+    const title = String(native?.display_name ?? "").trim();
+    const inputs = hltbInputs(appId, isShortcut, title);
+    const active = wanted && title !== "";
+    const view = hltbStore.view(appId, inputs);
+    SP_REACT.useEffect(() => {
+        const refresh = () => rerender((value) => value + 1);
+        const unsubscribeStore = hltbStore.subscribe(appId, refresh);
+        const unsubscribeOverrides = isShortcut ? undefined : subscribeSteamOverrides(refresh);
+        return () => {
+            unsubscribeStore();
+            unsubscribeOverrides?.();
+        };
+    }, [appId, isShortcut]);
+    SP_REACT.useEffect(() => {
+        if (active && view.needsFetch)
+            hltbStore.request(appId, isShortcut, inputs);
+    });
+    return { active, entry: active && view.entry?.status === "matched" ? view.entry : null };
+}
+/**
+ * Copy the native Play section's surface onto the row for the "Clean" styles, or
+ * with clean-default on a blurred Play bar, extend that one blur over both rows:
+ * the bar and underlay stay transparent and the Play rule supplies the surface.
+ */
+function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
+    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
+    const padding = SP_REACT.useRef(0);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
+            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+            return;
+        }
+        const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
+        const resize = { element: null, observer: null };
+        function update() {
+            const section = findPlaySectionElement(row);
+            const bar = row.querySelector(".decky-metadata-hltb-info");
+            if (!section) {
+                for (const name of names)
+                    row.style.removeProperty(name);
+                resize.observer?.disconnect();
+                resize.element = null;
+                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+                return;
+            }
+            const computed = view.getComputedStyle(section);
+            // Native padding is only readable while our own rule is not applied.
+            if (!row.classList.contains(JOINED_CLASS))
+                padding.current = parseFloat(computed.paddingTop) || 0;
+            // Layout height, not the rect: Steam animates an ancestor transform on page entry.
+            const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
+            const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
+            const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
+            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
+            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
+            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
+            const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
+            const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
+            const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
+            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
+            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
+            if (bar !== resize.element) {
+                resize.observer?.disconnect();
+                resize.element = bar;
+                if (bar) {
+                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
+                    resize.observer.observe(bar);
+                }
+            }
+            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
+            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
+        }
+        update();
+        const observer = new view.MutationObserver(update);
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        observer.observe(row.parentElement, { childList: true, subtree: true });
+        return () => {
+            observer.disconnect();
+            resize.observer?.disconnect();
+            for (const name of names)
+                row.style.removeProperty(name);
+        };
+    }, [enabled, style, blur, pushPlayDown]);
+    return surface;
+}
+/**
+ * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
+ * the header art: pushing Play down would leave that bar without its backdrop.
+ */
+function useStatusBandOverlay(ref, wanted) {
+    const [overlay, setOverlay] = SP_REACT.useState(false);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const container = row?.parentElement;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!wanted || !row || !container || !document || !view) {
+            setOverlay(false);
+            return;
+        }
+        const status = resolveSteamCssClass(DFL.playSectionClasses?.CloudStatusRow, "cloudStatusRow");
+        const selector = `[data-sdh-ludusavi-status-row="true"]${status ? `, .${status}` : ""}`;
+        let frame = 0;
+        const touching = () => {
+            const header = findHeaderElement(row);
+            const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
+            const art = headerBgClass
+                ? header?.querySelector(`.${headerBgClass}`)
+                : header?.querySelector("img")?.parentElement ?? undefined;
+            if (!art)
+                return false;
+            const bounds = art.getBoundingClientRect();
+            // Only art-sized images follow the hero bounds; Steam's full-bleed backdrop sits below it.
+            const bottom = Math.max(bounds.bottom, ...Array.from(art.querySelectorAll("img"), (image) => image.getBoundingClientRect())
+                .filter((rect) => Math.abs(rect.width - bounds.width) <= 2)
+                .map((rect) => rect.bottom));
+            // Rect, not layout: Steam scales the page while it animates in.
+            const flow = row.querySelector("#decky-metadata-hltb.decky-metadata-hltb-flow");
+            const displacement = flow?.getBoundingClientRect().height ?? 0;
+            for (const bar of Array.from(container.querySelectorAll(selector))) {
+                const rect = bar.getBoundingClientRect();
+                if (row.contains(bar) || !bar.textContent?.trim() || bar.offsetHeight <= 0 ||
+                    Math.abs(rect.width - bounds.width) > 2 || rect.bottom <= bounds.top ||
+                    rect.top - bottom > displacement + 1)
+                    continue;
+                const own = view.getComputedStyle(bar);
+                if (own.position === "absolute" || own.position === "fixed" || own.position === "sticky")
+                    continue;
+                // SDH keeps its row in layout while suppressing its paint, so opacity 0 still counts.
+                const suppressed = bar.getAttribute("data-sdh-ludusavi-paint-suppressed") === "true";
+                let visible = true;
+                for (let element = bar; element; element = element.parentElement) {
+                    const style = view.getComputedStyle(element);
+                    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" ||
+                        (!suppressed && Number(style.opacity) <= 0)) {
+                        visible = false;
+                        break;
+                    }
+                    if (element === container)
+                        break;
+                }
+                if (visible)
+                    return true;
+            }
+            return false;
+        };
+        const update = () => {
+            frame = 0;
+            const next = touching();
+            setOverlay((previous) => previous === next ? previous : next);
+        };
+        const schedule = () => {
+            if (!frame)
+                frame = view.requestAnimationFrame(update);
+        };
+        const observer = new view.MutationObserver(schedule);
+        observer.observe(container, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ["class", "style", "hidden", "aria-hidden", "data-sdh-ludusavi-status-row", "data-sdh-ludusavi-paint-suppressed"],
+        });
+        // CSS Loader themes restyle the page from the head and the root element alone.
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        const resize = new view.ResizeObserver(schedule);
+        resize.observe(container);
+        view.addEventListener("resize", schedule);
+        schedule();
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            view.removeEventListener("resize", schedule);
+            if (frame)
+                view.cancelAnimationFrame(frame);
+        };
+    }, [wanted]);
+    return wanted && overlay;
+}
+/** A border box's layout top: unaffected by transforms and scroll position. */
+function layoutTop(element) {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent)
+        top += node.offsetTop;
+    return top;
+}
+/**
+ * How far Play can move down before its button would go under Big Picture's footer.
+ * Uses layout numbers, so scrolling and Steam's page-entry scale do not change it.
+ */
+function usePushRoom(ref, wanted) {
+    const [room, setRoom] = SP_REACT.useState(null);
+    SP_REACT.useEffect(() => {
+        const row = ref.current;
+        const container = row?.parentElement;
+        const document = row?.ownerDocument;
+        const view = document?.defaultView;
+        if (!wanted || !row || !container || !document || !view) {
+            setRoom((previous) => previous === null ? previous : null);
+            return;
+        }
+        let frame = 0;
+        let footer = null;
+        const resize = new view.ResizeObserver(() => schedule());
+        const footerResize = new view.ResizeObserver(() => schedule());
+        const measure = () => {
+            // The whole surface that moves Play down in flow mode, margins included. Never
+            // the row wrapper: over the art it is 0 tall, so its height would flip the mode.
+            const surface = row.querySelector("#decky-metadata-hltb");
+            const surfaceStyle = surface && view.getComputedStyle(surface);
+            const rowHeight = surface
+                ? surface.offsetHeight + (parseFloat(surfaceStyle?.marginTop ?? "") || 0) + (parseFloat(surfaceStyle?.marginBottom ?? "") || 0)
+                : 0;
+            const section = findPlaySectionElement(row);
+            if (!rowHeight || !section)
+                return null;
+            let scroller = container.parentElement;
+            while (scroller) {
+                const style = view.getComputedStyle(scroller);
+                if (/(auto|scroll)/.test(style.overflowY))
+                    break;
+                scroller = scroller.parentElement;
+            }
+            if (!scroller || scroller.clientHeight <= 0)
+                return null;
+            const nextFooter = document.querySelector("#Footer");
+            // Re-bound every pass: the footer can arrive or be replaced after the page has loaded.
+            if (nextFooter !== footer) {
+                footerResize.disconnect();
+                footer = nextFooter;
+                if (footer)
+                    footerResize.observe(footer);
+            }
+            const header = findHeaderElement(row);
+            if (!header)
+                return null;
+            // Layout, not rects: Steam scales and translates the page while it animates in,
+            // and a rect read mid-animation would stick until something else moved.
+            // Absolute layout space, as for the footer: no rect and no scroller-local offset.
+            const artBottom = layoutTop(header) + header.offsetHeight;
+            // The visible bar's border box; the labels may overhang it but Play clears the bar.
+            const footerTop = footer && footer.offsetHeight > 0
+                ? layoutTop(footer)
+                : layoutTop(scroller) + scroller.clientHeight;
+            const lift = row.classList.contains(JOINED_CLASS) ? rowHeight : 0;
+            const playButton = resolveSteamCssClass(DFL.appActionButtonClasses?.PlayButton, "playButton");
+            const appActionButton = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppActionButton, "appActionButton");
+            // The button face; the wrapper's AppActionButton class is the fallback.
+            const button = (playButton ? section.querySelector(`.${playButton}`) : null) ??
+                (appActionButton ? section.querySelector(`.${appActionButton}`) : null);
+            // Relative to the section's top, in flow layout space: the joined rule adds `lift` padding.
+            const buttonBottom = button
+                ? layoutTop(button) - layoutTop(section) + button.offsetHeight - lift
+                : section.offsetHeight - lift;
+            const free = footerTop - 4 - artBottom - buttonBottom;
+            return { push: Math.min(rowHeight, Math.max(0, Math.floor(free))), rowHeight };
+        };
+        const update = () => {
+            frame = 0;
+            const next = measure();
+            setRoom((previous) => previous?.push === next?.push && previous?.rowHeight === next?.rowHeight ? previous : next);
+        };
+        const schedule = () => {
+            if (!frame)
+                frame = view.requestAnimationFrame(update);
+        };
+        const observer = new view.MutationObserver(schedule);
+        observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+        // Themes restyle the page and the footer from the head and the root element.
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        if (document.body)
+            observer.observe(document.body, { childList: true, subtree: true });
+        resize.observe(container);
+        view.addEventListener("resize", schedule);
+        // Steam animates the page in without any resize or mutation: re-measure when it ends.
+        document.addEventListener("transitionend", schedule, true);
+        document.addEventListener("animationend", schedule, true);
+        update();
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            footerResize.disconnect();
+            view.removeEventListener("resize", schedule);
+            document.removeEventListener("transitionend", schedule, true);
+            document.removeEventListener("animationend", schedule, true);
+            if (frame)
+                view.cancelAnimationFrame(frame);
+        };
+    }, [wanted]);
+    return wanted ? room : null;
+}
+function HltbGameRow({ appId }) {
+    const snapshot = useHltbSnapshot();
+    const ref = SP_REACT.useRef(null);
+    const { active, entry } = useHltbMatch(appId, snapshot.effectiveEnabled);
+    const launching = useLaunching(ref, active);
+    const { settings } = snapshot;
+    const pushWanted = active && settings.pushPlayDown && (settings.style === "default" || settings.style === "clean-default");
+    const overlay = useStatusBandOverlay(ref, pushWanted);
+    const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
+    const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
+    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
+    const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
+    if (!active)
+        return null;
+    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
+}
+/** True for the child that holds Steam's Play section (the row goes right above it). */
+const isPlaySection = (child) => {
+    const props = (child?.props ?? {});
+    const inner = props.children?.props ?? {};
+    return props.childFocusDisabled !== undefined && props.navRef !== undefined &&
+        inner.details !== undefined && inner.overview !== undefined && inner.bFastRender !== undefined;
+};
+function installHltbGameView() {
+    const unpatchers = [];
+    for (const route of GAME_DETAIL_ROUTES) {
+        let appId = 0;
+        const handler = DFL.createReactTreePatcher([
+            (inner) => {
+                const children = DFL.findInReactTree(inner, (node) => node?.props?.children?.props?.overview)?.props?.children;
+                appId = Number(children?.props?.overview?.appid) || 0;
+                return children ?? null;
+            },
+        ], (_args, ret) => {
+            const innerContainer = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
+            const children = DFL.findInReactTree(ret, (node) => Array.isArray(node?.props?.children) && ((innerContainer && node?.props?.className?.includes(innerContainer)) ||
+                node.props.children.some(isPlaySection)))?.props?.children;
+            if (!children || appId <= 0 || children.some((child) => child?.key === ROW_KEY))
+                return ret;
+            const index = children.findIndex(isPlaySection);
+            if (index >= 0)
+                children.splice(index, 0, SP_JSX.jsx(HltbGameRow, { appId: appId }, ROW_KEY));
+            return ret;
+        });
+        const renderPatcher = createRouteRenderPatcher(handler);
+        try {
+            const patch = routerHook.addPatch(route, (tree) => {
+                renderPatcher.patch(DFL.findInReactTree(tree, (node) => node?.renderFunc));
+                return tree;
+            });
+            unpatchers.push(() => {
+                renderPatcher.release();
+                routerHook.removePatch(route, patch);
+            });
+        }
+        catch (error) {
+            warn("hltb", "game-page route hook failed", error);
+        }
+    }
+    return () => {
+        for (const unpatch of unpatchers.splice(0)) {
+            try {
+                unpatch();
+            }
+            catch {
+                // Steam may already have released the route.
+            }
+        }
+    };
+}
+const hltbController = new HltbController({ install: installHltbGameView });
+
+const ANCHOR_MOVES = {
+    UpperLeft: { down: "BottomLeft", right: "UpperCenter" },
+    UpperCenter: { down: "CenterCenter", left: "UpperLeft" },
+    CenterCenter: { up: "UpperCenter", down: "BottomCenter" },
+    BottomLeft: { up: "UpperLeft", right: "BottomCenter" },
+    BottomCenter: { up: "CenterCenter", left: "BottomLeft" },
+};
+const moveLogoAnchor = (anchor, direction) => ANCHOR_MOVES[anchor][direction] ?? null;
+function resizeLogo(position, direction) {
+    if (direction === "left" || direction === "right") {
+        const nWidthPct = Math.min(100, Math.max(10, position.nWidthPct + (direction === "right" ? 5 : -5)));
+        return nWidthPct === position.nWidthPct ? null : { ...position, nWidthPct };
+    }
+    const nHeightPct = Math.min(100, Math.max(10, position.nHeightPct + (direction === "up" ? 5 : -5)));
+    return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
+}
+
+const MAX_STAGE_VIEWPORT_HEIGHT_RATIO = 0.56;
+const MIN_STAGE_MAX_HEIGHT_PX = 160;
+const MIN_PREVIEW_ASPECT = 0.5;
+const MAX_PREVIEW_ASPECT = 6.0;
+const MAX_PLAY_BAR_EXTRA_PX = 160;
+const HLTB_OVERLAY_HEIGHT_PX = 48;
+function getSteamHeaderClasses() {
+    const classes = DFL.appDetailsHeaderClasses;
+    if (!classes?.TopCapsule ||
+        !classes.HeaderBackgroundImage ||
+        !classes.ImgContainer ||
+        !classes.ImgSrc ||
+        !classes.BoxSizerContainer ||
+        !classes.BoxSizerValidRegion ||
+        !classes.BoxSizer ||
+        !classes.TitleImageContainer ||
+        !classes.TitleLogo ||
+        !classes.Loaded) {
+        return null;
+    }
+    return classes;
+}
+function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
+    if (!Number.isFinite(viewportWidth) ||
+        !Number.isFinite(viewportHeight) ||
+        !Number.isFinite(availableWidth) ||
+        !Number.isFinite(capsuleHeight) ||
+        viewportWidth < 100 ||
+        viewportHeight < 100 ||
+        availableWidth < 100 ||
+        capsuleHeight < 40) {
+        return null;
+    }
+    const extraHeight = Number.isFinite(headerBgHeight) && headerBgHeight > capsuleHeight + 4
+        ? Math.min(Math.round(headerBgHeight - capsuleHeight), MAX_PLAY_BAR_EXTRA_PX)
+        : 0;
+    const previewHeight = capsuleHeight + extraHeight;
+    const aspect = viewportWidth / previewHeight;
+    if (aspect < MIN_PREVIEW_ASPECT || aspect > MAX_PREVIEW_ASPECT) {
+        return null;
+    }
+    const maxHeight = Math.max(MIN_STAGE_MAX_HEIGHT_PX, Math.round(viewportHeight * MAX_STAGE_VIEWPORT_HEIGHT_RATIO));
+    const scale = Math.min(availableWidth / viewportWidth, maxHeight / previewHeight, 1);
+    if (!Number.isFinite(scale) || scale <= 0)
+        return null;
+    return {
+        viewportWidth,
+        capsuleHeight,
+        previewHeight,
+        playBarHeight: extraHeight,
+        stageWidth: Math.round(viewportWidth * scale),
+        stageHeight: Math.round(previewHeight * scale),
+        capsuleStageHeight: Math.round(capsuleHeight * scale),
+        scale,
+    };
+}
+function logoPreviewBoxStyle(position, useSteamBoxSizer = false) {
+    const style = {
+        position: "absolute",
+        width: `${position.nWidthPct}%`,
+        height: `${position.nHeightPct}%`,
+        display: "flex",
+        pointerEvents: "none",
+        padding: useSteamBoxSizer ? 0 : 8,
+        boxSizing: "border-box",
+    };
+    if (position.pinnedPosition.startsWith("Upper")) {
+        style.top = 0;
+        style.bottom = "auto";
+        style.alignItems = "flex-start";
+    }
+    else if (position.pinnedPosition.startsWith("Center")) {
+        style.top = "50%";
+        style.bottom = "auto";
+        style.transform = "translateY(-50%)";
+        style.alignItems = "center";
+    }
+    else {
+        style.top = "auto";
+        style.bottom = 0;
+        style.alignItems = "flex-end";
+    }
+    if (position.pinnedPosition.endsWith("Left")) {
+        style.left = 0;
+        style.justifyContent = "flex-start";
+    }
+    else {
+        style.left = "50%";
+        style.transform = style.transform ? "translate(-50%, -50%)" : "translateX(-50%)";
+        style.justifyContent = "center";
+    }
+    return style;
+}
+const ANCHOR_LABEL_KEYS = {
+    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
+    const t = useT();
+    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const positionRef = SP_REACT.useRef(position);
+    const [mode, setMode] = SP_REACT.useState("move");
+    const [miniature, setMiniature] = SP_REACT.useState(null);
+    const busyRef = SP_REACT.useRef(false);
+    const stageRef = SP_REACT.useRef(null);
+    const capsuleRef = SP_REACT.useRef(null);
+    const headerBgRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    const steamClasses = getSteamHeaderClasses();
+    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
+    const hltbSnapshot = useHltbSnapshot();
+    const updatePosition = (next) => {
+        const updated = typeof next === "function" ? next(positionRef.current) : next;
+        positionRef.current = updated;
+        setPositionState(updated);
+    };
+    const setBusyState = (next) => {
+        busyRef.current = next;
+    };
+    SP_REACT.useEffect(() => {
+        if (!steamClasses)
+            return;
+        const measure = () => {
+            const stage = stageRef.current;
+            const capsule = capsuleRef.current;
+            const win = stage?.ownerDocument?.defaultView;
+            if (!stage || !capsule || !win)
+                return;
+            const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
+            const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
+            const next = computeLogoMiniatureLayout(win.innerWidth, win.innerHeight, availableWidth, capsule.offsetHeight, headerBgHeight);
+            setMiniature((prev) => prev &&
+                next &&
+                prev.viewportWidth === next.viewportWidth &&
+                prev.capsuleHeight === next.capsuleHeight &&
+                prev.previewHeight === next.previewHeight &&
+                prev.stageWidth === next.stageWidth &&
+                prev.stageHeight === next.stageHeight
+                ? prev
+                : next);
+        };
+        measure();
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
+        const win = stageRef.current?.ownerDocument?.defaultView;
+        win?.addEventListener?.("resize", measure);
+        return () => {
+            if (raf && typeof cancelAnimationFrame === "function")
+                cancelAnimationFrame(raf);
+            win?.removeEventListener?.("resize", measure);
+        };
+    }, [Boolean(steamClasses)]);
+    SP_REACT.useEffect(() => () => {
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    }, []);
+    const triggerShake = (direction) => {
+        const stage = stageRef.current;
+        if (!stage)
+            return;
+        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
+        stage.classList.remove(shakeX, shakeY);
+        stage.classList.add(shakeClass);
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+        shakeTimeoutRef.current = window.setTimeout(() => {
+            stage.classList.remove(shakeClass);
+            shakeTimeoutRef.current = null;
+        }, 150);
+    };
+    const handleDirection = (evt) => {
+        if (busyRef.current)
+            return;
+        const button = evt.detail.button;
+        const direction = button === DFL.GamepadButton.DIR_UP
+            ? "up"
+            : button === DFL.GamepadButton.DIR_DOWN
+                ? "down"
+                : button === DFL.GamepadButton.DIR_LEFT
+                    ? "left"
+                    : button === DFL.GamepadButton.DIR_RIGHT
+                        ? "right"
+                        : null;
+        if (!direction)
+            return;
+        const current = positionRef.current;
+        if (mode === "move") {
+            const anchor = moveLogoAnchor(current.pinnedPosition, direction);
+            if (!anchor) {
+                triggerShake(direction);
+                return;
+            }
+            updatePosition({ ...current, pinnedPosition: anchor });
+            return;
+        }
+        const resized = resizeLogo(current, direction);
+        if (!resized) {
+            triggerShake(direction);
+            return;
+        }
+        updatePosition(resized);
+    };
+    const handleSave = async () => {
+        if (busyRef.current)
+            return;
+        setBusyState(true);
+        try {
+            await saveCustomLogoPosition(appId, positionRef.current);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.logoPositionSaved"));
+            onSaved?.();
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setBusyState(false);
+        }
+    };
+    const handleReset = async () => {
+        if (busyRef.current)
+            return;
+        setBusyState(true);
+        try {
+            await clearCustomLogoPosition(appId);
+            toastSuccess(t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
+            onSaved?.();
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setBusyState(false);
+        }
+    };
+    const handleCancel = () => {
+        if (!busyRef.current)
+            closeModal?.();
+    };
+    const stageStyle = miniature
+        ? {
+            width: `${miniature.stageWidth}px`,
+            height: `${miniature.stageHeight}px`,
+            aspectRatio: "auto",
+            margin: "0 auto",
+        }
+        : undefined;
+    const viewportStyle = miniature
+        ? {
+            width: `${miniature.viewportWidth}px`,
+            height: `${miniature.previewHeight}px`,
+            transform: `scale(${miniature.scale})`,
+            transformOrigin: "top left",
+        }
+        : {
+            width: "100vw",
+        };
+    const playBarHeight = miniature?.playBarHeight ?? 0;
+    const showHltbGuide = Boolean(miniature &&
+        hltbSnapshot.effectiveEnabled &&
+        (hltbSnapshot.settings.style === "default" ||
+            hltbSnapshot.settings.style === "clean-default") &&
+        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
+    const anchorLayerStyle = miniature
+        ? {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: `${miniature.capsuleStageHeight}px`,
+            pointerEvents: "none",
+        }
+        : {
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+        };
+    const renderPlaceholder = () => (SP_JSX.jsx("div", { style: {
+            width: "100%",
+            height: "100%",
+            border: "2px dashed rgba(143, 210, 255, 0.85)",
+            background: "rgba(26, 159, 255, 0.16)",
+            borderRadius: 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#ffffff",
+            fontSize: 12,
+            fontWeight: 700,
+        }, children: t("qam.artwork.slot.logo.label") }));
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
+                        if (!busyRef.current)
+                            setMode((previous) => (previous === "move" ? "resize" : "move"));
+                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
+                                            position: "relative",
+                                            zIndex: 0,
+                                            width: "100%",
+                                            animation: "none",
+                                            transition: "none",
+                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { transition: "none" }, children: SP_JSX.jsx("div", { className: steamClasses.ImgContainer, children: heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", className: steamClasses.ImgSrc })) : null }) }), SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
+                                                            steamClasses.BoxSizer,
+                                                            steamClasses[position.pinnedPosition],
+                                                            `${artworkBrowserClass}__logo-box`,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
+                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+                                            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+                                            .filter(Boolean)
+                                            .join(" "), style: {
+                                            top: `${miniature.capsuleHeight}px`,
+                                            height: `${playBarHeight}px`,
+                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
+                                        if (!busyRef.current)
+                                            updatePosition({ ...positionRef.current, pinnedPosition: anchor });
+                                    } }, anchor))) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
+                                    ? t("editor.artwork.logoChipMove", {
+                                        anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
+                                    })
+                                    : t("editor.artwork.logoChipResize", {
+                                        width: position.nWidthPct,
+                                        height: position.nHeightPct,
+                                    }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
+}
+
+const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
+function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsavedSteamAppId, state, busy, onBusyChange, onRefreshState, onSelectSlotTab, onGoToSteamMatch, onSaveMatch, }) {
+    const t = useT();
+    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
+    // Controller actions bump the snapshot revision, and the editor reloads slot state on that.
+    const runAction = async (work, successTitle, successBody) => {
+        onBusyChange(true);
+        try {
+            await work();
+            if (successTitle && successBody)
+                toastSuccess(successTitle, successBody);
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            onBusyChange(false);
+        }
+    };
+    const handleToggleLock = (locked) => void runAction(async () => {
+        await artworkController.setGameLocked(appId, locked);
+    });
+    const handleApplyOfficialSlot = (slot) => {
+        if (!savedSteamAppId)
+            return;
+        void runAction(() => artworkController.applySingleSlot(appId, savedSteamAppId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    };
+    const handleClearSlot = (slot) => void runAction(() => artworkController.clearSingleSlot(appId, slot), t("artwork.toast.clearedTitle"), t("editor.artwork.clearedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    const handleTransparentSlot = (slot) => void runAction(() => artworkController.applyTransparentSlot(appId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+    const handleLocalFile = async (slot) => {
+        try {
+            const picker = typeof openFilePicker === "function"
+                ? openFilePicker
+                : globalThis
+                    .DeckyPluginLoader?.openFilePicker;
+            if (typeof picker !== "function") {
+                toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
+                return;
+            }
+            // FileSelectionType.FILE = 0
+            const selected = await picker(0, "/home/deck", true, false, undefined, ["png", "jpg", "jpeg", "webp", "ico"]);
+            const chosenPath = selected?.realpath || selected?.path;
+            if (!chosenPath)
+                return;
+            await runAction(() => artworkController.applyLocalFile(appId, slot, chosenPath), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
+        }
+        catch (error) {
+            // User cancelling the file picker may reject without a backend error code.
+            const msg = error instanceof Error ? error.message : String(error ?? "");
+            if (msg && !/cancel/i.test(msg)) {
+                toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+            }
+        }
+    };
+    const handleOfficialBulk = (mode) => {
+        if (!savedSteamAppId)
+            return;
+        const execute = () => void runAction(async () => {
+            const result = await artworkController.applyForGame(appId, savedSteamAppId, mode, {
+                ignoreLock: true,
+            });
+            if (result.applied > 0) {
+                toastSuccess(t("artwork.toast.appliedTitle"), t("artwork.toast.appliedGameBody", { count: result.applied, game: gameName }));
+            }
+            else if (result.failed > 0) {
+                toastError(t("artwork.toast.failedTitle"), t("artwork.toast.bulkFailedBody", { failed: result.failed }));
+            }
+            else {
+                toastSuccess(t("artwork.toast.upToDateTitle"), t("artwork.toast.upToDateBody"));
+            }
+        });
+        if (mode === "replace-all") {
+            const existingCount = ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.present).length;
+            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("editor.artwork.replaceConfirm.title", { game: gameName }), strOKButtonText: t("editor.artwork.replaceAllAction"), strDescription: t("editor.artwork.replaceConfirm.body", {
+                    game: gameName,
+                    count: existingCount,
+                }), onOK: execute }));
+        }
+        else {
+            execute();
+        }
+    };
+    const openLogoPositioner = () => {
+        const heroSlot = state?.slots.hero;
+        const logoSlot = state?.slots.logo;
+        DFL.showModal(SP_JSX.jsx(LogoPositionerModal, { appId: appId, heroPreviewUrl: heroSlot?.preview_data_url || heroSlot?.steam_url || null, logoPreviewUrl: logoSlot?.preview_data_url || logoSlot?.steam_url || null, onSaved: () => void onRefreshState() }));
+    };
+    const handleResetLogoPosition = () => void runAction(async () => {
+        await clearCustomLogoPosition(appId);
+        await onRefreshState();
+    }, t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.pendingMatchLabel"), description: t("editor.artwork.pendingMatchDescription"), disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.manageControlsHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.lockLabel"), description: t("editor.artwork.lockDescription"), checked: state?.locked ?? false, disabled: busy || !state, onChange: handleToggleLock }), savedSteamAppId !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.fillMissingLabel"), description: t("editor.artwork.fillMissingDescription", {
+                                    missing: ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.available && !state?.slots[slot]?.present).length,
+                                }), disabled: busy, onClick: () => handleOfficialBulk("fill-missing"), children: t("editor.artwork.fillMissingAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.replaceAllLabel"), description: t("editor.artwork.replaceAllDescription"), disabled: busy, onClick: () => handleOfficialBulk("replace-all"), children: t("editor.artwork.replaceAllAction") })] })) : !isSteamGame ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.noMatchLabel"), description: t("editor.artwork.noMatchManageDescription"), disabled: busy, onClick: onGoToSteamMatch, children: t("editor.artwork.goToSteamMatchAction") })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.slotsHeading") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-grid`, children: ARTWORK_SLOT_ORDER.map((slot) => {
+                            const slotState = state?.slots[slot];
+                            // A Steam game with no custom file shows Steam's official art, so preview that.
+                            // A custom file without a preview (too large or unknown format) must not fall back to official art.
+                            const previewUrl = slotState?.preview_data_url ?? (isSteamGame && !slotState?.present ? slotState?.steam_url ?? null : null);
+                            const statusText = slotState?.present
+                                ? t("editor.artwork.statusPresent")
+                                : slotState?.available
+                                    ? t("editor.artwork.statusAvailable")
+                                    : t("editor.artwork.statusUnavailable");
+                            return (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__manage-row`, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-thumb`, children: previewUrl ? (SP_JSX.jsx("img", { src: previewUrl, alt: "" })) : (SP_JSX.jsx("span", { style: { fontSize: 11, color: colors.textSecondary }, children: t("editor.artwork.noCustomArt") })) }), SP_JSX.jsxs("div", { style: { flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx("span", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t(slotLabelKey$2(slot)) }), SP_JSX.jsx("span", { style: { fontSize: 12, color: colors.textSecondary }, children: statusText })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__manage-actions`, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => onSelectSlotTab(slot), children: t("editor.artwork.browseAction") }), savedSteamAppId !== null && slotState?.available ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleApplyOfficialSlot(slot), children: t("editor.artwork.applyOfficialAction") })) : null, SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleLocalFile(slot), children: t("editor.artwork.localFileAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleTransparentSlot(slot), children: t("editor.artwork.transparentAction") }), slotState?.present ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleClearSlot(slot), children: t("editor.artwork.clearAction") })) : null] })] })] }, slot));
+                        }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.logoPositionHeading") }), hasLogoPositionApi() ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.adjustLogoPositionLabel"), description: t("editor.artwork.adjustLogoPositionDescription"), disabled: busy, onClick: openLogoPositioner, children: t("editor.artwork.adjustLogoPositionAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.resetLogoPosition"), description: t("editor.artwork.resetLogoPositionDescription"), disabled: busy, onClick: handleResetLogoPosition, children: t("editor.artwork.resetLogoPositionAction") })] })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.logoPositionUnavailable"), bottomSeparator: "none" }))] })] }));
+}
+
+function computeVisibleArtworkTabs(settings) {
+    const hidden = new Set(settings.hiddenTabs ?? []);
+    const ordered = (settings.tabOrder?.length ? settings.tabOrder : ARTWORK_TAB_ORDER).filter((tab) => tab === "manage" || !hidden.has(tab));
+    if (!ordered.includes("manage"))
+        ordered.push("manage");
+    return ordered;
+}
+function resolveInitialArtworkTab(settings) {
+    const visible = computeVisibleArtworkTabs(settings);
+    if (settings.defaultTab && visible.includes(settings.defaultTab)) {
+        return settings.defaultTab;
+    }
+    return visible[0] ?? "manage";
+}
+function countActiveSlotFilters(slot, filter) {
+    const defaults = defaultSlotFilter(slot);
+    let diffs = 0;
+    if (filter.dimensions.join(",") !== defaults.dimensions.join(","))
+        diffs += 1;
+    if (filter.styles.length > 0)
+        diffs += 1;
+    if (filter.mimes.length > 0)
+        diffs += 1;
+    if (filter.types.join(",") !== defaults.types.join(","))
+        diffs += 1;
+    if (filter.nsfw !== defaults.nsfw)
+        diffs += 1;
+    if (filter.humor !== defaults.humor)
+        diffs += 1;
+    if (filter.epilepsy !== defaults.epilepsy)
+        diffs += 1;
+    return diffs;
+}
+const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
+const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
+const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
+const STICKY_VARS = [
+    "--dm-artwork-pad",
+    "--dm-artwork-pad-l",
+    "--dm-artwork-pad-r",
+    "--dm-artwork-tabs-top",
+    "--dm-artwork-band-h",
+    "--dm-artwork-bg",
+];
+const STICKY_SCROLLER_ATTRS = [
+    "data-dm-artwork-header-style",
+    "data-dm-artwork-scrolled",
+];
+const isOpaqueColor = (color) => {
+    const trimmed = color.trim();
+    if (!trimmed || trimmed === "transparent")
+        return false;
+    const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
+    if (rgbaMatch) {
+        const raw = rgbaMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
+    if (slashMatch) {
+        const raw = slashMatch[1];
+        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
+        return Number.isFinite(alpha) && alpha >= 1;
+    }
+    return true;
+};
+// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
+// scroll container. Returns a cleanup that restores the shared scroller and header.
+// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
+function pinArtworkHeader(browser, translucentHeader = false) {
+    const view = browser.ownerDocument.defaultView;
+    const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
+    // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
+    const previous = browser.parentElement?.previousElementSibling;
+    const header = previous?.classList.contains("DialogHeader") ? previous : null;
+    let found = browser.parentElement;
+    while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
+        found = found.parentElement;
+    }
+    if (!view || !tabs || !found)
+        return () => undefined;
+    const scroller = found;
+    let bg = "";
+    for (let el = scroller; el && !bg; el = el.parentElement) {
+        const color = view.getComputedStyle(el).backgroundColor;
+        if (isOpaqueColor(color))
+            bg = color;
+    }
+    const scrollerStyle = view.getComputedStyle(scroller);
+    const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
+    const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
+    const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
+    const tabList = browser.querySelector(`.${artworkBrowserClass}__tab-list`);
+    const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
+    // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
+    // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
+    const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
+    if (!header && tabPadTop > 0) {
+        scroller.style.paddingTop = `${padTop}px`;
+    }
+    // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
+    // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
+    const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
+    const tabsOffset = header ? header.offsetHeight + headerGap : 0;
+    const bandHeight = tabsOffset + tabs.offsetHeight;
+    scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
+    scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
+    scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
+    // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
+    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
+    scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
+    scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
+    // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
+    // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
+    scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
+    scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
+    if (header) {
+        browser.removeAttribute("data-dm-artwork-no-header");
+        header.setAttribute("data-dm-artwork-sticky-header", "");
+    }
+    else {
+        browser.setAttribute("data-dm-artwork-no-header", "");
+    }
+    const syncScrolled = () => {
+        if (scroller.scrollTop > 0)
+            scroller.setAttribute("data-dm-artwork-scrolled", "");
+        else
+            scroller.removeAttribute("data-dm-artwork-scrolled");
+    };
+    syncScrolled();
+    scroller.addEventListener("scroll", syncScrolled, { passive: true });
+    return () => {
+        scroller.removeEventListener("scroll", syncScrolled);
+        for (const name of STICKY_VARS)
+            scroller.style.removeProperty(name);
+        for (const attr of STICKY_SCROLLER_ATTRS)
+            scroller.removeAttribute(attr);
+        if (!header && tabPadTop > 0)
+            scroller.style.paddingTop = "";
+        scroller.style.scrollPaddingTop = "";
+        browser.removeAttribute("data-dm-artwork-no-header");
+        header?.removeAttribute("data-dm-artwork-sticky-header");
+    };
+}
+function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamAppId, unsavedSteamAppId, entryBusy, onGoToSteamMatch, onSaveMatch, onOpenArtworkSettings, }) {
+    const t = useT();
+    const [snapshot, setSnapshot] = SP_REACT.useState(() => artworkController.getSnapshot());
+    const visibleTabs = SP_REACT.useMemo(() => computeVisibleArtworkTabs(snapshot.settings), [snapshot.settings]);
+    const [activeTab, setActiveTab] = SP_REACT.useState(() => resolveInitialArtworkTab(artworkController.getSnapshot().settings));
+    const [artworkState, setArtworkState] = SP_REACT.useState(null);
+    const [sgdbGame, setSgdbGame] = SP_REACT.useState(null);
+    const [sgdbIsOverride, setSgdbIsOverride] = SP_REACT.useState(false);
+    const [resolvingGame, setResolvingGame] = SP_REACT.useState(true);
+    const [missingKey, setMissingKey] = SP_REACT.useState(false);
+    const [assets, setAssets] = SP_REACT.useState([]);
+    const [page, setPage] = SP_REACT.useState(0);
+    const [hasMore, setHasMore] = SP_REACT.useState(false);
+    const [loadingAssets, setLoadingAssets] = SP_REACT.useState(false);
+    const [assetError, setAssetError] = SP_REACT.useState("");
+    const [officialOnly, setOfficialOnly] = SP_REACT.useState(false);
+    const [actionBusy, setActionBusy] = SP_REACT.useState(false);
+    const [gameReloadTick, setGameReloadTick] = SP_REACT.useState(0);
+    const [appendingAssets, setAppendingAssets] = SP_REACT.useState(false);
+    const [officialImageSize, setOfficialImageSize] = SP_REACT.useState(null);
+    const [appendError, setAppendError] = SP_REACT.useState(false);
+    const requestSeqRef = SP_REACT.useRef(0);
+    const browserRef = SP_REACT.useRef(null);
+    // Entry focus waits on the active tab until the first card or notice action is available.
+    const cardFocusPendingRef = SP_REACT.useRef(true);
+    const stateSeqRef = SP_REACT.useRef(0);
+    // Set when a manual tab switch replaces the content that held focus.
+    const tabRefocusRef = SP_REACT.useRef(false);
+    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+    const activeTabRef = SP_REACT.useRef(activeTab);
+    activeTabRef.current = activeTab;
+    // Bumped by every new focus intent (L1/R1, touch, D-pad on the tabs) so older delayed retries stop.
+    const focusIntentRef = SP_REACT.useRef(0);
+    SP_REACT.useEffect(() => {
+        const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
+        void artworkController.ensureSettingsLoaded();
+        return unsub;
+    }, []);
+    // Keep active tab valid when user changes tab visibility in settings.
+    SP_REACT.useEffect(() => {
+        if (!visibleTabs.includes(activeTab)) {
+            setActiveTab(resolveInitialArtworkTab(snapshot.settings));
+        }
+    }, [activeTab, snapshot.settings, visibleTabs]);
+    // Reset to user's configured default tab when switching games.
+    SP_REACT.useEffect(() => {
+        setActiveTab(resolveInitialArtworkTab(artworkController.getSnapshot().settings));
+        cardFocusPendingRef.current = true;
+        setSgdbGame(null);
+        setSgdbIsOverride(false);
+        setAssets([]);
+        setPage(0);
+        setHasMore(false);
+        setResolvingGame(true);
+        setAppendError(false);
+        setOfficialOnly(false);
+        setArtworkState(null);
+    }, [appId]);
+    const loadArtworkState = SP_REACT.useCallback(async () => {
+        // The page stays mounted across games; only the newest request may publish its result.
+        const seq = ++stateSeqRef.current;
+        try {
+            const next = await getGameArtworkState(appId, savedSteamAppId);
+            if (seq === stateSeqRef.current)
+                setArtworkState(next);
+        }
+        catch {
+            // Keep previous state on transient failure.
+        }
+    }, [appId, savedSteamAppId]);
+    SP_REACT.useEffect(() => {
+        void loadArtworkState();
+    }, [loadArtworkState, snapshot.revision]);
+    // Resolve SteamGridDB game (persisted override -> Steam AppID -> name search).
+    SP_REACT.useEffect(() => {
+        let cancelled = false;
+        setResolvingGame(true);
+        setMissingKey(false);
+        setAssetError("");
+        void sgdbResolveGame(appId, savedSteamAppId, gameName)
+            .then((res) => {
+            if (cancelled)
+                return;
+            setSgdbGame(res.game);
+            setSgdbIsOverride(res.override);
+        })
+            .catch((error) => {
+            if (cancelled)
+                return;
+            const raw = error instanceof Error ? error.message : String(error ?? "");
+            if (raw.includes("sgdb_missing_api_key")) {
+                setMissingKey(true);
+                setSgdbGame(null);
+                setSgdbIsOverride(false);
+            }
+            else {
+                setAssetError(translateBackendError(error));
+            }
+        })
+            .finally(() => {
+            if (!cancelled)
+                setResolvingGame(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
+    const activeSlot = activeTab === "manage" ? null : activeTab;
+    const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
+    const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
+    // Settings saves publish new objects; refetch only when the filter values change.
+    const activeFilter = SP_REACT.useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
+    const fetchAssetsPage = SP_REACT.useCallback(async (targetPage, append) => {
+        if (!activeSlot || !activeFilter || !sgdbGame || officialOnly)
+            return;
+        const seq = ++requestSeqRef.current;
+        setLoadingAssets(true);
+        setAppendingAssets(append);
+        // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
+        if (!append) {
+            setAppendError(false);
+            setAssetError("");
+        }
+        // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
+        if (!append)
+            setAssets([]);
+        try {
+            const result = await sgdbListAssets(sgdbGame.id, activeSlot, activeFilter, targetPage);
+            if (seq !== requestSeqRef.current)
+                return;
+            setAssets((prev) => (append ? [...prev, ...result.items] : result.items));
+            setPage(result.page);
+            setHasMore(result.has_more);
+        }
+        catch (error) {
+            if (seq !== requestSeqRef.current)
+                return;
+            const raw = error instanceof Error ? error.message : String(error ?? "");
+            if (raw.includes("sgdb_missing_api_key")) {
+                setMissingKey(true);
+            }
+            else {
+                if (append)
+                    setAppendError(true);
+                setAssetError(translateBackendError(error));
+            }
+            if (!append) {
+                setAssets([]);
+                setHasMore(false);
+            }
+        }
+        finally {
+            if (seq === requestSeqRef.current) {
+                setLoadingAssets(false);
+                setAppendingAssets(false);
+            }
+        }
+    }, [activeSlot, activeFilter, sgdbGame, officialOnly]);
+    SP_REACT.useEffect(() => {
+        if (!activeSlot || !sgdbGame || missingKey || officialOnly) {
+            if (officialOnly || missingKey)
+                setAssetError("");
+            // Drop any in-flight page so it cannot land on this game or this mode.
+            requestSeqRef.current += 1;
+            setLoadingAssets(false);
+            setAppendingAssets(false);
+            if (sgdbGame)
+                setAssetError("");
+            setAssets([]);
+            setHasMore(false);
+            return;
+        }
+        void fetchAssetsPage(0, false);
+    }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
+    // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
+    const noteManualTabChange = (tab) => {
+        cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
+        const browser = browserRef.current;
+        const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
+        tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
+        // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
+        // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
+        // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
+        if (tabRefocusRef.current) {
+            browser?.setAttribute?.("data-artwork-tab-handoff", "");
+            takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
+        }
+        else {
+            browser?.removeAttribute?.("data-artwork-tab-handoff");
+        }
+        requestSeqRef.current += 1;
+        setAssets([]);
+        setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
+    };
+    const cycleTab = SP_REACT.useCallback((delta) => {
+        if (visibleTabs.length <= 1)
+            return;
+        const index = visibleTabs.indexOf(activeTabRef.current);
+        const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
+        activeTabRef.current = next;
+        noteManualTabChange(next);
+        setActiveTab(next);
+    }, [visibleTabs]);
+    const selectTab = (tab) => {
+        if (tab !== activeTabRef.current) {
+            activeTabRef.current = tab;
+            noteManualTabChange(tab);
+        }
+        setActiveTab(tab);
+    };
+    // D-pad focus changes the slot immediately without moving focus away from its tab.
+    // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
+    const focusTab = (tab) => {
+        if (tab === activeTabRef.current)
+            return;
+        browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
+        activeTabRef.current = tab;
+        cardFocusPendingRef.current = false;
+        focusIntentRef.current += 1;
+        tabRefocusRef.current = false;
+        requestSeqRef.current += 1;
+        setAssets([]);
+        setHasMore(false);
+        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
+        setAppendingAssets(false);
+        setAppendError(false);
+        setActiveTab(tab);
+    };
+    const busy = entryBusy || snapshot.busy || actionBusy;
+    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
+    const applySgdb = async (slot, asset) => {
+        if (busy)
+            return;
+        setActionBusy(true);
+        try {
+            await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setActionBusy(false);
+        }
+    };
+    const applyOfficial = async (slot) => {
+        if (busy || savedSteamAppId === null)
+            return;
+        setActionBusy(true);
+        try {
+            await artworkController.applySingleSlot(appId, savedSteamAppId, slot);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            setActionBusy(false);
+        }
+    };
+    const openFilterModal = () => {
+        if (!activeSlot || !activeFilter)
+            return;
+        DFL.showModal(SP_JSX.jsx(ArtworkFilterModal, { slot: activeSlot, initialFilter: activeFilter, officialAvailable: savedSteamAppId !== null, initialOfficialOnly: officialOnly, onApply: async (filter, nextOfficialOnly) => {
+                const saved = await artworkController.updateSlotFilter(activeSlot, filter);
+                if (!saved)
+                    toastError(t("artwork.toast.failedTitle"), artworkController.getSnapshot().settingsError);
+                else
+                    setOfficialOnly(nextOfficialOnly);
+                return saved;
+            } }));
+    };
+    const handleGameChanged = (game, isOverride) => {
+        if (game) {
+            setSgdbGame(game);
+            setSgdbIsOverride(isOverride);
+        }
+        else {
+            setSgdbIsOverride(false);
+            setGameReloadTick((tick) => tick + 1);
+        }
+    };
+    const openGameModal = () => {
+        DFL.showModal(SP_JSX.jsx(ArtworkGameModal, { appId: appId, gameName: gameName, currentGame: sgdbGame, isOverride: sgdbIsOverride, onGameChanged: handleGameChanged }));
+    };
+    const openDetailsModal = (slot, asset) => {
+        DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
+    };
+    const openCardMenu = (slot, asset, target) => {
+        const title = asset
+            ? t("editor.artwork.menuTitleCommunity", {
+                slot: t(slotLabelKey$1(slot)),
+                author: asset.author.name || t("editor.artwork.unknownAuthor"),
+            })
+            : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
+                        if (asset)
+                            void applySgdb(slot, asset);
+                        else
+                            void applyOfficial(slot);
+                    }, children: t("editor.artwork.menuApply") }), asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
+    };
+    const handleBrowserButtonDown = (evt) => {
+        const button = evt.detail.button;
+        if (button === DFL.GamepadButton.BUMPER_LEFT) {
+            cycleTab(-1);
+        }
+        else if (button === DFL.GamepadButton.BUMPER_RIGHT) {
+            cycleTab(1);
+        }
+    };
+    const maybeFetchNextPage = (evt) => {
+        if (!hasMore || loadingAssets || appendError)
+            return;
+        const card = evt.currentTarget;
+        if (!card)
+            return;
+        const grid = card.closest(`.${artworkBrowserClass}__grid`);
+        if (!grid)
+            return;
+        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
+        const columns = grid.ownerDocument.defaultView
+            ?.getComputedStyle(grid)
+            .gridTemplateColumns.trim()
+            .split(/\s+/)
+            .filter(Boolean).length ?? 0;
+        const index = cards.indexOf(card);
+        if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
+            void fetchAssetsPage(page + 1, true);
+        }
+    };
+    const officialSlotState = activeSlot ? artworkState?.slots[activeSlot] ?? null : null;
+    const showOfficialCard = activeSlot !== null &&
+        savedSteamAppId !== null &&
+        Boolean(officialSlotState?.available && officialSlotState?.steam_url);
+    const applied = officialSlotState?.applied ?? null;
+    const officialApplied = Boolean(showOfficialCard) &&
+        ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
+            (applied === null &&
+                // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
+                appId < 0x80000000 &&
+                officialSlotState?.present === false &&
+                Boolean(officialSlotState.steam_url)));
+    const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
+    const hasNotesLabel = t("editor.artwork.hasNotes");
+    const badgeAppliedLabel = t("editor.artwork.badgeApplied");
+    const appliedAssetLoaded = appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
+    const currentArtworkNotInList = officialSlotState?.present === true &&
+        !officialApplied &&
+        !appliedAssetLoaded &&
+        Boolean(sgdbGame) &&
+        !resolvingGame &&
+        !loadingAssets &&
+        (appliedAssetId === null || !hasMore) &&
+        !assetError &&
+        !missingKey;
+    const officialUrl = officialSlotState?.steam_url;
+    const officialSizeLabel = officialImageSize &&
+        officialImageSize.url === officialUrl &&
+        officialImageSize.width > 0 &&
+        officialImageSize.height > 0
+        ? `${officialImageSize.width}x${officialImageSize.height}`
+        : null;
+    const activeFilterCount = activeSlot && activeFilter ? countActiveSlotFilters(activeSlot, activeFilter) : 0;
+    const showAssetCards = !officialOnly && !missingKey && assets.length > 0;
+    const hasArtworkCards = showOfficialCard || showAssetCards;
+    const showEmptyNotice = !resolvingGame &&
+        !loadingAssets &&
+        !missingKey &&
+        !assetError &&
+        !showOfficialCard &&
+        assets.length === 0;
+    const noticeFocusTarget = !hasArtworkCards && hasUnsavedSteamMatch
+        ? "match"
+        : !hasArtworkCards && missingKey && onOpenArtworkSettings
+            ? "settings"
+            : showEmptyNotice
+                ? sgdbGame
+                    ? "filter"
+                    : "game"
+                : null;
+    const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
+    // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
+    // page root holds DOM focus), or somewhere the user put it (leave that alone).
+    const focusState = (browser) => {
+        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
+        if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
+            return "nowhere";
+        }
+        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
+        return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
+    };
+    const hasFocusedTab = (browser) => Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
+    const focusLandedOffTabs = (browser) => {
+        if (hasFocusedTab(browser))
+            return false;
+        const docQuery = browser.ownerDocument?.querySelector;
+        if (typeof docQuery !== "function")
+            return true;
+        return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
+    };
+    // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
+    // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
+    const focusEntry = (selector) => {
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        const intent = focusIntentRef.current;
+        let settled = false;
+        const attempt = (first) => {
+            if (settled || browserRef.current !== browser || focusIntentRef.current !== intent)
+                return;
+            const target = browser.querySelector(selector);
+            if (!target || focusState(browser) === "elsewhere") {
+                settled = true;
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
+            if (!first && nativeFocusedElement() === target) {
+                settled = true;
+                if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                }
+                return;
+            }
+            const moved = takeNativeFocus(target);
+            if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
+                browser.removeAttribute?.("data-artwork-tab-handoff");
+            }
+        };
+        attempt(true);
+        for (const delay of [80, 250, 500])
+            setTimeout(() => attempt(false), delay);
+    };
+    // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
+    SP_REACT.useEffect(() => {
+        const browser = browserRef.current;
+        return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
+    }, [snapshot.settings.translucentHeader]);
+    SP_REACT.useEffect(() => {
+        if (!tabRefocusRef.current)
+            return;
+        tabRefocusRef.current = false;
+        cardFocusPendingRef.current = activeSlot !== null;
+        focusEntry("[data-artwork-initial-focus]");
+    }, [activeTab]);
+    SP_REACT.useEffect(() => {
+        if (!cardFocusPendingRef.current)
+            return;
+        if (activeSlot === null) {
+            cardFocusPendingRef.current = false;
+            return;
+        }
+        const browser = browserRef.current;
+        if (!browser)
+            return;
+        if (hasArtworkCards) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
+        }
+        else if (noticeFocusTarget) {
+            cardFocusPendingRef.current = false;
+            if (focusState(browser) === "elsewhere") {
+                if (focusLandedOffTabs(browser))
+                    browser.removeAttribute?.("data-artwork-tab-handoff");
+                return;
+            }
+            focusEntry("[data-artwork-initial-focus]");
+        }
+        else if (!loadingAssets && !resolvingGame) {
+            browser.removeAttribute?.("data-artwork-tab-handoff");
+        }
+    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onGamepadBlur: () => {
+                                requestAnimationFrame(() => {
+                                    const browser = browserRef.current;
+                                    if (browser && focusLandedOffTabs(browser)) {
+                                        browser.removeAttribute?.("data-artwork-tab-handoff");
+                                    }
+                                });
+                            }, onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            minWidth: 0,
+                        }, children: officialOnly
+                            ? t("editor.artwork.sourceOfficial")
+                            : resolvingGame
+                                ? t("editor.artwork.resolvingGame")
+                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, currentArtworkNotInList ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.currentNotInList") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
+                            gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
+                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
+                                                url: officialUrl,
+                                                width: event.currentTarget.naturalWidth,
+                                                height: event.currentTarget.naturalHeight,
+                                            }), style: {
+                                                objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
+                                            (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
+                                ? assets.map((asset, idx) => {
+                                    const author = asset.author.name || t("editor.artwork.unknownAuthor");
+                                    const sizeLabel = asset.width > 0 && asset.height > 0
+                                        ? `${asset.width}x${asset.height}`
+                                        : null;
+                                    const showOverlay = snapshot.settings.showAssetAuthor ||
+                                        (snapshot.settings.showAssetSize && sizeLabel !== null);
+                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
+                                                        objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
+                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: hasNotesLabel, "aria-label": hasNotesLabel, role: "img", children: notesIcon })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
+                                })
+                                : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
+                                    ? t("editor.artwork.noGameMatched")
+                                    : t("editor.artwork.noAssetsForFilter") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === (sgdbGame ? "filter" : "game") ? "" : undefined, onClick: sgdbGame ? openFilterModal : openGameModal, children: t(sgdbGame
+                                        ? "editor.artwork.filterButton"
+                                        : "editor.artwork.changeGameButton") }) })] })) : null, loadingAssets ? (appendingAssets ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__loading-more`, children: t("editor.artwork.loadingMore") })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" }))) : null] })) : (
+            // A container target, so entry and tab switches can land focus inside the Manage panel.
+            SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
+}
 
 const PLAYHUB_COMMUNITY_IGN_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAErpJREFUeJztnfl/E2Uex/dvkbK70nKI5T4FQQ6XSwQWBQERRVkRd1FxEUHkUBZc0UU8UEFEURABRVwvDkGuFSFN0jPpkaZpmzZtrjZn90mnhtJkZp65mpLv5/t6/8CrTOY5Zt4zzzPzzPP8wXRbHwDI8oeM5wCADAIBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASNNDBbDmj4i3traJh23ugoxnEmQBPVSA2p27JM5+Fp4vjmU8kyAL6KECtFis0gLEQyFz3/yM5xPc6vREAQpHjGuLxaUFYFG+5LGMZxXc6vREAZwvbZE9+1m4P9iX8axmN5b+g+2Lljk3bHZtf71m86sVj6+0DhmT8VzpS08RoGz2/LL7HxD+7f3+Rx4BwtVOYfvie6ZV/u1pU06eERmr3/Nh1OORwH/xkvZUCkeOdzy3tuHAQd/ps0FTQWuZPVTlCDmqdafyqdXy+emV61izLnj1WjwSSa321pJS146d5jzd2p/OjVsjtXVdYKk0HjxUOPwuo0+8zAtgf3BJ4NffWM3a5i8W/hJ2VPMIwKJw2Fi2vaXfoLZYLFReUf38i7pr0PDJZ9J5YN0V1TsvmTKTnfQs55zl1R6JKpLMku2vD7Xa7LL7ibjdVf9Yo0sN1+7YKZZKLBAoX/yooadfJgVgfnt/Ot0W72juW4eMZn+05I9I/kU27IseEXYVqqgU/tJiLSqb9VcdM2mQAJVPPBX87Tp/SfUKaQFqNr0SD6e56otF42eHC3r31VjDEgKwiLe2Fo2bbNxJmDEBHM+9EPX6kuWMNjYKfy9fupz/ANRs3ib8ynvqzI2/xmLuPXsL/thPl3zqLgBr6QWvF/CXUd+QEKBm63YVQjYd+5o1mbTUsLQALNhN0rjzMBMC5OQ1HjrSpZC+Mz8L/1v3xlsKav/rk8Kv3O/v7fJfgavXrINGas+tjgIU/Kl/w8cH49EofwF1DzEB7IuXxSMqM5a8DKlDVoDkxdEIulsAc+5A/8XLqYWsf3uPsAE7p/mrnrV8hF85Vj+f+r+sL6H97qmXAEV3TWIdO/6iGRRpBWBmhqudqvfJ+srFd09VXcOyArAw7oTsVgHY2R+8bkpbQseza4Vt2JVbSd3HC26/g/2qdNrstP8fcTdoOTZ6CWCbtzDq8Sgol2GRVgDXqzs07pb15SCAHL37Bi5dESuhfdEyYTOll6KiMRPb1bpTbINIbV3h8HEZFMC+8OGYP6CoUMZFWgFay2za92xf8DAEkMJz+Eux4oXKKzresPTKjYfDiuq9bM6Dwv5ZL0JsmxZrEbv5ZESAsplzY36/ohIZGqkCFI29R5c9h2zlrCkFAdLD6l2sbE3Hvjb3GyRslhgEoTAqn/x7Ryq9cl3bXhN7jtF48FD3C2AdPCpSV6+0RIZGqgASh0bxzv+5HgKkoXDk+JjPl7Zg9bvfNXV6kGy5Y1i4poa/xln3q3TG3M5pVa5Ylfb9JYvypcu7WYDAlV/5y9I9kSpA/bsfyP4q7OQ6KFGv15o/AgJ0xXf6bNpS1e9+L/URcuGwsS1FxXzV7SubNS81uYrHV7bFYqnbs4uxud/gbhPAte3fPKXoWiiPx3vqjPvDj+re3F375lu6Uzp9jtIChmtc7CLV8PGnPPmv37MXAtwE692mbZY0HT9hEnmJaOk/2P/LJZmjUu2UeMRZs+mVtL9ybX+9ewRgGscCCjq+rJdcu3NXyZSZBo1o0lLAVpudbcauHZGGRo6SxIon/kVRBrJcgOC166nlCVVUSV+MC/48gPUNxKqjxWwRxk1I0PzfH9IcnWCLReE9Wp0AEpnvGvF43a53LAOGGH0gVBdQEMDEPUo3+U6Tk2wWwDZ3QVt7Sz1YYGYV7dywqXzp46XT77cMGCr/81659e+8n6Z+T59ltwjZn5v7DCyZMsO+6BHHmhfce/b6L16OBYPs5zWbXtX3/EgVoGj0BM5nWeyaWnbffEMPgfYCJgVgd6fW4hKectkfeoQ/A9ksQMnkGSWTpqt7OibAnOncgmo8dKTg9gEq95aTVzR2Ytl9yobKqRCg4YDMT4RgbeuiUXcbWv+6FPCGAO3vNHiKFqqoZPdwzgxkswBisCaybf6iksnTeTZmndp4KMRqoW7X22Ldhpt2PnIcuwIVjb2HZ2NZFAuQkxdtlH/py25Hhg5y1LGAnQUwJcYdpn+k0SWq123kzECWC1DQu2/pjLnOjVs8h79k7ZBQlUM4m9vaR7pyDl22zVngeO4Fni2t+SNYEh37j0YjrtrA1WtNX33j2rHTvuBhFa/DlArA2ng850flilVG17xeBewiALuyJI+gRMR8fs7BiNkoQK9cdoF3f7g/eM0Ua5Ga3STa1KxxrE5nCvoMbLEWSiTHlGgtKWUqsvOP8x6tVACJF97J8J3+WeMQYh1RKgDDve9j2TKycO/dz5OBrBKgdNr9niPHIm43TwUJEXbWCB92aSUnz//LRf50Y4GA99SZikdXSJ+LSgXg6SaK9UPYxZUlZwT17+wpX/Jo2mesKgQw9x3EdYhjMZ5WblYJoO4Tp9biUu3PAZuOn1CRNAv7wqV6CcC6+2LvoW8UtrRMTLmy2fPVFYEz2Klc+pfZ2gVgVL/4Mk+K/nMXiAmgNgKXrqh/vJP4IGaf6qSln9kpEqBk6kzZ5FzbXhNLy2gB2hJv3PxdXlSpE4DdTFoKi3hSlJ29BgJ0RPPJ79S9B615ZbuWdHUUoPKJp+STe3BJBgVg4b9wUQcBbutje2AxT3LhKof0pQ0C3Aj3RweUpli1+vk2bR8Z6ihA9Xr5hoHE08/uEYBFYaf3D6oFYHh/PMWTnPOlzRCAN1zb/s2fHLu9xlvlH8lJh44CuLbK34usg0dlXADbvIW6CFA4egJP/ccCAYmhKxDgpuB83i9QOn1OLBDUmKKOAtRs2SabnMSp0H0CzF+kiwAm7t5Xw/5PIYB8uLbvVJqifdEy2Qcv0qFnE+iFDbLJFU+8N5sEMOflc330E4+XTJ0JAaSiYd8Bda+Hqv7+nJYZpnQUoOLRFbLJSUx1disKYOLTvi3R+b4MAUSj+cRJLVNZaZnXQEcBiifcK5tc3Zu7s0wAdtmSnc5eiIplT2S5AOpaI/6Ll1V/tJ7EvXe/iqTbbj4bNApgysmTXtiGRdjlEnvae6sK0D7vC0+64WqnMI1N1gpgHTrG+eLLwQIL13Foj5biEssdw3RIvVdus5JJtcLOmrqduyRa5GoEuK0PT9nF3j2b+w1mp6ZGHGvWyWZAdwEYzd9xzemd+j1GVgmQpGj0hMqV//AcPirdQ4rU1hYO020K7II/9fdfkBoOFPP7vT/8VL12A//Hh0oF4Pl2lkmiy1DttJRMnSWbASMEKBw5Pi458FGIWDBoHXrT0K/sFOCmqhl+l/3BJdXrNjZ+8nng6rWo19tRFz4/51DQyhVP1+7cxdNFNvcblBwQylojLYVFnqNf1Wz5V/nS5UXjpqg47ZQKYJv3kOzhZMHukwbVdqYEYNS/9wFP2Rs//bzzr7JfgFQsA4YUT5rGrhk8Gzs3bhG6Fp4vjvJ0lC13DmcngXXQKF2GHCv+IKZXLs8kIvFwmLX4jajbDApgzr0z4qqVTb0tHu88Ji+bBSh/eDnr+Fvu4PgCWIT6t/d0fsTpO3tO9dokBbcPYH21qtXKlnVQ8Ulk2k+ZUyPa7E2dpEQ7GRSAwdMDYRG48mvy8pTNApTee59QgLCr1n/xMruEu7a9VrH8ycKhHB8A5OQ1Hf0qtS4SU0JwfGqUWN9q8TLnS1vYAWbahMorhHnJq9cqm71MhQCWO0fEgi0850EsEKxa9Yy+dZ5ZAdhpHSww85S94rEnhZ9kswAM/4U0M/xE6t3WfKmT2NxnoP+8aHc2VFlVdNckFelGvb7kNIycqJsWpWE/1zRSQnh/OFU0eoJeFZ5hAdpXAOF5LxmucQnPvrNcgNKZc9NWh//8BbEGPbvAy441jzY2sj2LJVr/9ntpf+Vcv0lp/tUJYOk/JMozjdTvwTo53p9OV65YxZrRGis84wIwmr/9nqfUNVu3m7JeAJP4mheeI8dS+6nFd0/lnCGdNTPSTvfpXP9y2mWGQ/YKdmNRmnnVUyM6nl3LU4ouwUxgrbXA5f/5zp73nTmnAmHFQeno3P82QoDExHgcjcBYS0vRmIk8Xxjf2gKwNnGkoSFtwTxfHu98H7AOG6NsIYlotMv3JYlJEUU+Dyibu0BF5rVMjuvlezfU/SEsqmCcACbh6QVHJGYQk2svRZu9t7YAjIrH/iZWTv+lK8kpha1Dx/DUWue4Mb9ITl7DgYNiqdS99a66nGsRgPU3eJYc7eaIer2dl3Y0SAB2s2WtfF0yzO6Ht7wAJsm3JKxPnJjH6rb2BTLkxtJ0ieTdPGgSffiQ6G9wT1SmowAMdq2NuNPf/TIVjZ8dVlRAdQIwHM/8U5cM1+54IxsEYFdoib5R8tPp5LRWnCF83WfuP1hsg5DNbhk4XHW2tS+RVDJpulgLMCORXFPHaAESj0T1WBC2dFrXmSxuTQHa53wWWyvAsWadsI2yRSXicWHi0dJZ89L+P9NJ46RDuiySVzx+SshRraBchoX/wqUuDx4MFEA4LtoWAw/876qhk4h191CIxLznJ75NLaf794UVFEwszo5NmU34VXW6F5At1kLZWdS7RwCGJX+E7+fz/EUzItKuZ2qoAAxFQ3RTQ+lkxkrJxFigXrm1r/+ny4WBNdOF/6197Q3+2mk6erzjKKY8Sms++Z1F+Xowqch+aqNgpficPOeGTUo7OTpG5crVaQr4L5mVbDQKwNqfkdo6dRmu2/2e0WdjZgbDmRITbS/tPL1e1OcT7nT2hx7hryDnho75NnxnzyX/GI9EnetfNvXWZ6kV1seQXttdgQDtsG5x01ffqDgbNIZDZI14VsC0K0olQ6MAJmHuAuVLZTZ9862WifU5yZgApvZrQ8NHB5K3gsLhiQ8D2GWbv9WYfAkQ/r2FzUzQfdrxhv2fSORBqQACJVNner44Kq2WXhGpq7M9sFiqgJLfMGgXgFE6Y46iGWMbDhxU/eBOEZkUoONUmDy96cRJdtInv5MKlVdwVlNizHP7+Gf28+C164k9GNBhKujdt/Gzw2J5UCeAgHXwaMczz/vOnjfIhKinybV1u+zSgAV/7Nd46IjYTnQRoL2wozxHj8vmOVJXX7F8ZbedfpkXQKB4/JTiCR1fJzZ/81+eo5s8MIWjJyTeBhg84ThLwv3+Pt/5C4Fff+sMu5Br37k5L7901ryqp5+t3bnLc/hL7/c/+s/9og7vD6fY2Vyz+VXb3IWKLqJlsx9wf/CRP6WArMGmYzWWTJ7h3rM3zXPheNx/4VLVqmdUDFfRQk8RoDPVa9fzCNANPSRgFL1yWd+DXVPYTTuxVtCUmea+Kj/z0EhPFMCSP0K6WyaETXyWWQA46YkCMIK/pVlctXPEgsHUCTYAUEoPFUB2xvOGj0XnmgSAnx4qgLnf4JhfaqV1I76mBQTpoQIA0D1AAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAECa/wNL4ZWiPylAFAAAAABJRU5ErkJggg==";
 const PLAYHUB_COMMUNITY_RAWG_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAGlQTFRFAAAABAQElJSU////9vb23NzcxcXFubm5s7OzZWVlEBAQCAgIjIyM/Pz86enpy8vLHh4e1tbWe3t7m5ub+fn5U1NTWVlZSEhIgYGBqampbW1t4+PjJSUlLCwsNjY2Ozs78PDwGBgY8/Pz0uSjuQAACCBJREFUeJztnXtbEzkUxk8oUJuWy4gWEBB3v/93WlYWlVsLYqcUKLPJgKurpT15cqZvMs37h/LocHL6ay4ntzOKFlwK7QBaCQDaAbQSALQDaCUAaAfQSgDQDqCVAKAdQCsBQDuAVgKAdgCtBADtAFoJANoBtBIAtANoJQBoB9BKANAOoJUAoB1AKwFAO4BWAoB2AK0EAO0AWgkA2gG0EgC0A2glAGgH0EoA0A6glQCgHUArAUA7gFYCgHYArQQA7QBaCYDv7xeqEHHk/zapqMLwxML8TSwJ1SJlZP/ILQKi9kDG7KxSvQ0UnaGAHzrXeflDe6hHt/bjz6cC+DcBkgFgZRBoysu/jeHOXS5kd6oCagK/a131LGGqsjIEDcCosXZZVrPKCggZgGkKWV8vXVv7lREIGQBl1NfNUb6+fF5dIwgawLNMTdg6qwpBDADM2KBapxVFRjEAyEYmSFAP1dSBGACQ2uybT9+4q8S2v4nqAXzX5qWdJMgOCVEBoHEZE4i2hagAqGJ1qLTsLCEmAJqaV5sXwnFhTACeNJY1Fx+At6eLXQOy/ptTSXvRATAxQfezpD1/E3NuAkbbn+Q6wigB7JwsOICsuBSzFSUAncuNhXECoOXVU6F4MEoAZiwsCqFOIEoAmZkdj4VC4igBmDZAq0L94PwA6Cn7HOV+iKPGMp1ACDWg3BFqjtwgSC2RzQ/A7uTHlLqlr2M7rE2rIpOKvXd6/CXND8B44g5X+W/2j03V6LuVK9MG5ghglr9b124f6N2x0+MvaJ41YLofhSp2zrX9mdUUdC4zKQwFQNkO2oOOopzdF7z9wnxwarH+JuQAGG92T1WLBSDr0/KIVfCMYv1NyDSB4vm40Z7D1zq5X3VTKAB+6PU9ezgcC+wXhgfAIbDa+8h98mWFBsB+o2+4AcGbM//5UGgALILmAzMq3BSYEIUHwKjBjYsFFoaCBPDhmAugjqOAVYMZDNW1BtA685hsbQHsM8P8mgJQxR8XvAnRTU37AFUwO4Ga1gALgPdgXQGUkYC4zclKAPxNJAAJAOuxBMDFZgLAe6ymAEwkyFzqqSkAou4jb1GotgDY02H/MwJBAti+YO6X1xOAKj4c82rA8qh+AOwe4f4Vc2dg79h/fzg4AHpA6wVzf3D3pI4bI6o14p6Yqd3OkN0gpOLDZc4hoPPsglXwjDL9TUgCMC1g45G7O9z6xip4Rpn+JkRrAK3lGXNnbLl1xXtwepn+JgT7ANVa+caMgVSrU7MTIrYCdC/ZZ8WkDkzP85DUS0FLeTbE9OdL7dzhrFz7a2ynxKZmRdlc6VHZs7G1dcZ/doqCaAIHt+p2UKZLcPhSYzsqO71uP/+vy2FRgYmQVQhnhZ1lc+5IHI+xihKAGQO3jhb5vkBG/Y2eUKqlKAGoYqMnZsvfBKAJCMUAVlECyL7ditmKEoC+kbMVHYBslNP7I7kL9NEBMB1A55OgtegAZLK35+MDoO9GC5tEpZTILYmfFBWAp1sii5xFJrsZtfMFTqREK6NCOr9kHACe1gkau3+TeH7RGACY6b+9TCibPue7YgBQRn+HJ8Ld/7MiAdB87MnX/lJRAJDZBJusGAC8/VJhZuUYANDW+YIDkE6h97PmuC8wYduHuRMkuQDyq+ZXAyZsenB3wvSwopy6NEcA5hP8iiDr8wjoJkmcBZks7N4g70CkbvY7104uOQgMgFeCIbD3saJGgASgite8L9bUk+1PFb1mAbw93h0yM6bY4wCRh8ITagAR936c6TAl8mVMELYJEO2ecc8EFI8uTrGFPiFy2GPmzVFKJnXWb3b9TfgdkeFmjdFUTTgIB0DLvLxBpJcqiQXQAEw/sMY9GFTJQIAGwL8pTrTRq2AcQAMwH2lnwE8eVsMaQOyAuDwdK04AD0AVr1a4KfTu7sRfOYUHYOLhS+7KwMER6zEXhQCAnTSG1IrUq/1+mPQ34Q/gcDBirgvIng6xCgIAHbA/lsg9oZ8VAgD7Fil2ae+OZUeCEAC0B/SKPdM5OIp1e3xaE1B7/INPQvcE/iva34TInaHmAzMg1rf3tWsCVp0he5NAdlocCgDi3hgnfS93UJjCAaB2b5qsYICEF8dCAUC095W7QCyUV/5J4QDgJ5Ol/Y9yI2EwAFThkFNacLs8GACk3v/DLVE/5nWsAQ7x8EqMN0ZmVlvVvGemjojzTVMMn9e4LxcQjAWCArD0mv2qGbFGEBQAbgYpTTR8YBU6WyEBMNNil3WByG6PszJI2KziXMV2fZ6XRGWbveKVrcqsDgYGgN8G9PJVZLfHeUN384GdRmMscn48MACqWGPuEqmisS2xPhoSAJtJRu0wc6OYoLFzXcNcYvyzg9TsSwTEQQEope/YX+rWeTE1Nw9H4QGgP88d3rRUu4ySJhzs8l+e0/1crz7AymldQCCVRnAA2gO1yn3REulX5+YXvPqB0ACUAxv//Gz7ftjOvfqB0ACUBLgHJkws0P3sOQ6EBqB87yD7uIAh8P4v5rMvFej36/Yqd4d3bMUlufr+LXuPYOek7bVE7F0DFBsAe8x2Ggh8Xzs5xybAb6zlG/e42vZbF/BuAuzpiMPExS2+84sGq7/1GbgSALQDaCUAaAfQSgDQDqCVAKAdQCsBQDuAVgKAdgCtBADtAFoJANoBtBIAtANoJQBoB9BKANAOoJUAoB1AKwFAO4BWAoB2AK0EAO0AWgkA2gG0EgC0A2glAGgH0EoA0A6glQCgHUArAUA7gFYCgHYArQQA7QBaCQDaAbQSALQDaC08gH8B8MCNH1oGk2wAAAAASUVORK5CYII=";
@@ -33039,66 +35461,6 @@ const nativeReleaseDate = (value) => {
         return undefined;
     return Math.floor(date.getTime() / 1000);
 };
-
-const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
-const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
-let translatedClasses = {};
-const listeners$1 = new Set();
-function isValidCssIdentifier(value) {
-    return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
-}
-function mirrorToSteamWindow(next) {
-    try {
-        const host = steamUiWindow();
-        if (host && typeof host === "object") {
-            host[GLOBAL_MIRROR_KEY] = { ...next };
-        }
-    }
-    catch {
-        // Steam UI window may not be attached yet in unit tests or early boot.
-    }
-    try {
-        globalThis[GLOBAL_MIRROR_KEY] = { ...next };
-    }
-    catch {
-        // Ignore read-only globals.
-    }
-}
-function setNativeCssClasses(raw) {
-    const next = {};
-    if (raw && typeof raw === "object") {
-        for (const [key, value] of Object.entries(raw)) {
-            if (isValidCssIdentifier(value)) {
-                next[key] = value;
-            }
-        }
-    }
-    translatedClasses = next;
-    mirrorToSteamWindow(next);
-    for (const listener of Array.from(listeners$1)) {
-        try {
-            listener();
-        }
-        catch {
-            // Listener errors must never block class hydration.
-        }
-    }
-}
-function getNativeCssClass(key) {
-    const value = translatedClasses[key];
-    return isValidCssIdentifier(value) ? value : undefined;
-}
-function resolveSteamCssClass(primary, key) {
-    if (isValidCssIdentifier(primary))
-        return primary;
-    return getNativeCssClass(key);
-}
-function subscribeNativeCssClasses(listener) {
-    listeners$1.add(listener);
-    return () => {
-        listeners$1.delete(listener);
-    };
-}
 
 /** Refresh the mounted native date owner, without wrapping its lazy MobX render. */
 const refreshNativeReleaseDateView = (appId) => {
@@ -39306,3740 +41668,6 @@ const installSteamPatches = () => {
     };
 };
 
-// Consecutive getScanProgress failures before the store reports the scan as failed.
-const MAX_POLL_FAILURES = 3;
-class MetadataScanStore {
-    constructor(deps) {
-        Object.defineProperty(this, "deps", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: deps
-        });
-        Object.defineProperty(this, "snapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: {
-                progress: null,
-                busy: false,
-                completedRevision: 0,
-                savedCount: 0,
-                missingCount: 0,
-            }
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "timer", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "pollInFlight", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "hydrationStarted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "startRevision", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "pollFailures", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "countRevision", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        // Last game list from start() or a surface's refreshCounts(); a hydrated scan has no start() call.
-        Object.defineProperty(this, "scanGames", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: []
-        });
-    }
-    getSnapshot() {
-        return this.snapshot;
-    }
-    subscribe(listener) {
-        this.listeners.add(listener);
-        if (!this.hydrationStarted)
-            void this.hydrate();
-        return () => this.listeners.delete(listener);
-    }
-    async hydrate() {
-        if (this.hydrationStarted)
-            return;
-        this.hydrationStarted = true;
-        const generation = this.generation;
-        const startRevision = this.startRevision;
-        let progress;
-        try {
-            progress = await this.deps.getScanProgress();
-        }
-        catch {
-            // A failed check must not hide a running scan for good: the next subscribe checks again.
-            if (generation === this.generation)
-                this.hydrationStarted = false;
-            return;
-        }
-        if (generation !== this.generation)
-            return;
-        if (startRevision !== this.startRevision || !progress.running)
-            return;
-        this.publish({ progress, busy: true });
-        this.ensurePolling();
-    }
-    async refreshCounts(games) {
-        this.scanGames = games;
-        const generation = this.generation;
-        const revision = ++this.countRevision;
-        const current = () => generation === this.generation && revision === this.countRevision;
-        // Independent RPCs: each can wait seconds on a busy Decky connection, so they run together.
-        const [, missingCount] = await Promise.all([
-            this.deps.refreshMetadataCache(),
-            this.deps.getMissingMetadataCount(games).catch((error) => {
-                if (current())
-                    warn("bridge", "missing metadata count load failed", error);
-                return this.snapshot.missingCount;
-            }),
-        ]);
-        if (!current())
-            return;
-        this.publish({ savedCount: Object.keys(metadataCache).length, missingCount });
-    }
-    async start(games, getLanguage) {
-        this.startRevision += 1;
-        if (this.snapshot.busy)
-            return;
-        this.publish({ busy: true, progress: null });
-        this.scanGames = games;
-        const generation = this.generation;
-        let language;
-        try {
-            language = await getLanguage();
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            this.fail(error);
-            return;
-        }
-        if (generation !== this.generation)
-            return;
-        try {
-            await this.deps.startScanMissing(games, language);
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            this.fail(error);
-            return;
-        }
-        if (generation !== this.generation)
-            return;
-        this.ensurePolling();
-    }
-    dispose() {
-        this.generation += 1;
-        if (this.timer !== null) {
-            this.deps.clearTimeout(this.timer);
-            this.timer = null;
-        }
-        this.pollInFlight = false;
-    }
-    ensurePolling() {
-        if (this.timer !== null || this.pollInFlight)
-            return;
-        this.timer = this.deps.setTimeout(() => {
-            this.timer = null;
-            void this.poll();
-        }, 800);
-    }
-    async poll() {
-        if (this.pollInFlight)
-            return;
-        const generation = this.generation;
-        this.pollInFlight = true;
-        let progress;
-        try {
-            progress = await this.deps.getScanProgress();
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            this.pollInFlight = false;
-            // The backend scan keeps running through a dropped RPC, so retry before giving up.
-            this.pollFailures += 1;
-            if (this.pollFailures < MAX_POLL_FAILURES) {
-                this.ensurePolling();
-                return;
-            }
-            this.pollFailures = 0;
-            this.hydrationStarted = false;
-            this.fail(error);
-            return;
-        }
-        if (generation !== this.generation)
-            return;
-        this.pollFailures = 0;
-        this.publish({ progress });
-        if (progress.running) {
-            this.pollInFlight = false;
-            this.ensurePolling();
-            return;
-        }
-        try {
-            await this.refreshCounts(this.scanGames);
-        }
-        catch (error) {
-            if (generation !== this.generation)
-                return;
-            this.pollInFlight = false;
-            this.fail(error);
-            return;
-        }
-        if (generation !== this.generation)
-            return;
-        this.pollInFlight = false;
-        this.publish({ busy: false, completedRevision: this.snapshot.completedRevision + 1 });
-        this.deps.toastSuccess(t("panel.toast.metadata"), scanCompleteMessage(progress));
-        this.deps.onScanComplete?.(this.scanGames);
-    }
-    fail(error) {
-        this.publish({ busy: false });
-        this.deps.toastError(t("panel.toast.metadataRefreshFailed"), translateBackendError(error));
-    }
-    publish(update) {
-        this.snapshot = { ...this.snapshot, ...update };
-        for (const listener of this.listeners)
-            listener();
-    }
-}
-const metadataScanStore = new MetadataScanStore({
-    getScanProgress,
-    startScanMissing,
-    refreshMetadataCache,
-    getMissingMetadataCount,
-    toastSuccess,
-    toastError,
-    setTimeout: (fn, ms) => window.setTimeout(fn, ms),
-    clearTimeout: (id) => window.clearTimeout(id),
-    onScanComplete: (games) => void artworkController.runBulk(games, "auto"),
-});
-function useMetadataScan() {
-    const [snapshot, setSnapshot] = SP_REACT.useState(metadataScanStore.getSnapshot());
-    SP_REACT.useEffect(() => {
-        const refresh = () => setSnapshot(metadataScanStore.getSnapshot());
-        const unsubscribe = metadataScanStore.subscribe(refresh);
-        refresh();
-        return unsubscribe;
-    }, []);
-    return snapshot;
-}
-const scanCompleteMessage = (progress) => {
-    const total = Number(progress.total || 0);
-    if (!total)
-        return t("panel.refreshComplete");
-    const assigned = Number(progress.assigned || 0);
-    const failed = Number(progress.failed || 0);
-    return failed
-        ? t("panel.scanCompleteWithFailures", { assigned, total, failed })
-        : t("panel.scanCompleteSaved", { assigned, total });
-};
-
-// MetadataScanBody props from the shared scan snapshot; text is built at render time in the current language.
-// The result is a toast only, so the panel shows no message once the scan stops.
-function scanView(scan) {
-    const completed = Number(scan.progress?.completed || 0);
-    const total = Number(scan.progress?.total || 0);
-    const message = scan.busy && scan.progress
-        ? scan.progress.current || translateProgress(scan.progress) || `${completed}/${total}`
-        : "";
-    return {
-        scanBusy: scan.busy,
-        scanCompleted: completed,
-        scanTotal: total,
-        scanMessage: message,
-    };
-}
-
-// Decky remounts the QAM page each time it opens from the plugin list. Start from the last list so the
-// detected count shows at once; `loaded` stays false until this mount's fresh list arrives.
-let lastGames = [];
-let pendingLoad = null;
-/**
- * Loads the list and keeps it for the next mount; plugin load calls it so the first QAM open has data.
- * Callers share an in-flight load, so the startup preload and a mount count the same list.
- */
-const loadNonSteamGames = () => (pendingLoad ?? (pendingLoad = allNonSteamGames()
-    .then((games) => (lastGames = games))
-    .finally(() => { pendingLoad = null; })));
-const useNonSteamGames = () => {
-    const [games, setGames] = SP_REACT.useState(lastGames);
-    const [loaded, setLoaded] = SP_REACT.useState(false);
-    const loadGames = SP_REACT.useCallback(async () => {
-        const loadedGames = await loadNonSteamGames();
-        setGames(loadedGames);
-        setLoaded(true);
-        return loadedGames;
-    }, []);
-    SP_REACT.useEffect(() => {
-        void loadGames();
-    }, [loadGames]);
-    return { games, loaded, loadGames };
-};
-
-/** Detected games plus the shared scan snapshot, with counts kept current for both QAM and Settings. */
-function useScanGames() {
-    const { games, loaded, loadGames } = useNonSteamGames();
-    const scan = useMetadataScan();
-    // Wait for the real list: counting [] would show 0 missing until the shortcuts load.
-    SP_REACT.useEffect(() => {
-        if (!loaded)
-            return;
-        metadataScanStore.refreshCounts(games).catch((error) => warn("bridge", "metadata count refresh failed", error));
-    }, [games, loaded]);
-    // Shortcuts can change while the QAM stays mounted; reload them after each scan that finishes while mounted.
-    // A scan that finished before mount needs nothing: the mount already loads the list.
-    const seenRevision = SP_REACT.useRef(scan.completedRevision);
-    SP_REACT.useEffect(() => {
-        if (scan.completedRevision === seenRevision.current)
-            return;
-        seenRevision.current = scan.completedRevision;
-        void loadGames();
-    }, [scan.completedRevision]);
-    return { games, loaded, scan };
-}
-
-// Not "/decky-metadata/settings": that matches the editor route "/decky-metadata/:appid".
-const SETTINGS_ROUTE = "/decky-metadata-settings";
-// The QAM panel gives this button the first focus when it opens.
-const SETTINGS_BUTTON_CLASS = "decky-metadata-settings-button";
-const RELOAD_TAB_GLOBAL_KEY = "__DECKY_METADATA_SETTINGS_RELOAD_TAB__";
-const RELOAD_TAB_MAX_AGE_MS = 15000;
-let activeSettingsTab = null;
-const setActiveSettingsTab = (tab) => {
-    activeSettingsTab = tab;
-};
-const rememberSettingsTabForReload = () => {
-    if (!activeSettingsTab || !isSettingsRouteOpen())
-        return;
-    const host = globalThis;
-    host[RELOAD_TAB_GLOBAL_KEY] = { tab: activeSettingsTab, savedAt: Date.now() };
-};
-const consumeReloadSettingsTab = () => {
-    const host = globalThis;
-    const saved = host[RELOAD_TAB_GLOBAL_KEY];
-    delete host[RELOAD_TAB_GLOBAL_KEY];
-    if (!saved || typeof saved.tab !== "string" || typeof saved.savedAt !== "number")
-        return null;
-    if (Date.now() - saved.savedAt > RELOAD_TAB_MAX_AGE_MS)
-        return null;
-    return saved.tab;
-};
-const getSteamHistory = () => {
-    // Current Steam has SteamUIStore and no Router global; older builds have Router.
-    const host = globalThis;
-    const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
-    return windowStore?.GamepadUIMainWindowInstance?.m_history;
-};
-// Some route contexts report Steam's "/routes" prefix; both forms are the open Settings page.
-const normalizeRoutePath = (pathname) => pathname?.replace(/^\/routes(?=\/)/, "");
-const isSettingsRouteOpen = () => normalizeRoutePath(getSteamHistory()?.location?.pathname) === SETTINGS_ROUTE;
-/**
- * Decky's router wrapper only rebuilds its route list when `routes.size` changes and returns
- * the same Switch element reference, so an in-place plugin reload while Settings is open leaves
- * the old SettingsPage mounted. Briefly adding a sentinel route forces the route list rebuild,
- * and `history.replace` on the same path makes React Router swap in the new SettingsPage without
- * adding a duplicate history entry.
- */
-const refreshOpenSettingsRoute = (routes) => {
-    const history = getSteamHistory();
-    const loc = history?.location;
-    if (normalizeRoutePath(loc?.pathname) !== SETTINGS_ROUTE || typeof history?.replace !== "function") {
-        return () => undefined;
-    }
-    const sentinel = `${SETTINGS_ROUTE}-reload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    let sentinelRegistered = true;
-    let replaceTimer;
-    let cleanupTimer;
-    const removeSentinel = () => {
-        if (!sentinelRegistered)
-            return;
-        sentinelRegistered = false;
-        try {
-            routes.removeRoute(sentinel);
-        }
-        catch {
-            // Ignore cleanup errors during dismount.
-        }
-    };
-    routes.addRoute(sentinel, () => null, { exact: true });
-    replaceTimer = setTimeout(() => {
-        replaceTimer = undefined;
-        const latestHistory = getSteamHistory();
-        const latestLoc = latestHistory?.location;
-        if (normalizeRoutePath(latestLoc?.pathname) === SETTINGS_ROUTE && typeof latestHistory?.replace === "function") {
-            latestHistory.replace({
-                pathname: latestLoc?.pathname ?? SETTINGS_ROUTE,
-                search: latestLoc?.search ?? "",
-                hash: latestLoc?.hash ?? "",
-                state: latestLoc?.state,
-            });
-        }
-        cleanupTimer = setTimeout(() => {
-            cleanupTimer = undefined;
-            removeSentinel();
-        }, 50);
-    }, 50);
-    return () => {
-        if (replaceTimer !== undefined)
-            clearTimeout(replaceTimer);
-        if (cleanupTimer !== undefined)
-            clearTimeout(cleanupTimer);
-        removeSentinel();
-    };
-};
-const openSettings = (tab) => {
-    if (tab) {
-        const host = globalThis;
-        host[RELOAD_TAB_GLOBAL_KEY] = { tab, savedAt: Date.now() };
-    }
-    DFL.Navigation.CloseSideMenus();
-    // A second Navigate to the open route pushes a duplicate history entry, and one B would not leave.
-    if (!isSettingsRouteOpen())
-        DFL.Navigation.Navigate(SETTINGS_ROUTE);
-};
-// QAM header: the Decky display name plus a gear that opens Settings.
-function SettingsTitleView() {
-    const t = useT();
-    return (SP_JSX.jsxs(DFL.Focusable, { className: DFL.staticClasses.Title, style: {
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-            padding: 0,
-            boxShadow: "none",
-            ...(DFL.staticClasses.Title
-                ? {}
-                : { fontSize: "22px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }),
-        }, children: [SP_JSX.jsx("div", { children: "Decky Metadata" }), SP_JSX.jsx(DFL.DialogButton, { className: SETTINGS_BUTTON_CLASS, "aria-label": t("settings.open"), style: {
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: "28px",
-                    width: "40px",
-                    minWidth: 0,
-                    padding: 0,
-                }, onClick: () => openSettings(), children: SP_JSX.jsx(FaGear, {}) })] }));
-}
-
-const takeNativeFocus = (element) => {
-    if (!element)
-        return false;
-    try {
-        const ownerDocument = element.ownerDocument;
-        const ownerWindow = ownerDocument.defaultView;
-        if (!ownerWindow
-            || ownerWindow.closed
-            || ownerWindow.document !== ownerDocument
-            || ownerDocument.visibilityState !== "visible")
-            return false;
-        // Steam can leave the QAM context inactive while the panel is closed.
-        // A focus node can then report success without painting gamepad focus.
-        const focusNav = DFL.getFocusNavController();
-        if (!focusNav?.m_ActiveContext && focusNav?.m_LastActiveContext) {
-            focusNav.FindAnActiveContext?.();
-        }
-        const trees = (DFL.getGamepadNavigationTrees() || []);
-        for (const tree of trees) {
-            const pending = tree.Root ? [tree.Root] : [];
-            while (pending.length) {
-                const node = pending.pop();
-                if (!node)
-                    continue;
-                if (node.Element === element && typeof node.BTakeFocus === "function") {
-                    return Boolean(node.BTakeFocus());
-                }
-                if (Array.isArray(node.m_rgChildren)) {
-                    pending.push(...node.m_rgChildren);
-                }
-            }
-        }
-    }
-    catch (error) {
-        warn("qam", "preferred metadata focus unavailable", error);
-    }
-    return false;
-};
-/** The element Steam's gamepad focus is on, or null when no navigation context is active. */
-const nativeFocusedElement = () => {
-    try {
-        const element = DFL.getFocusNavController()?.m_ActiveContext?.m_LastActiveFocusNavTree?.GetLastFocusedNode?.()?.m_element;
-        // The element lives in Big Picture's window, so `instanceof Element` from this context would be false.
-        return typeof element?.closest === "function" ? element : null;
-    }
-    catch {
-        return null;
-    }
-};
-
-const findScrollViewport = (element) => {
-    let node = element.parentElement;
-    while (node) {
-        const style = window.getComputedStyle(node);
-        if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
-            return node;
-        }
-        node = node.parentElement;
-    }
-    return null;
-};
-// About half a second at 60 fps before the panel takes the first focus instead.
-const SETTINGS_FOCUS_FRAMES = 30;
-const Content = () => {
-    // Steam can change its UI language while QAM is closed.
-    SP_REACT.useEffect(() => {
-        void refreshLanguage();
-    }, []);
-    const focusFrame = SP_REACT.useRef(null);
-    const initialPanelFocusComplete = SP_REACT.useRef(false);
-    const { games, loaded, scan } = useScanGames();
-    const focusPanel = SP_REACT.useCallback((element) => {
-        if (focusFrame.current !== null) {
-            window.cancelAnimationFrame(focusFrame.current);
-            focusFrame.current = null;
-        }
-        if (!element || initialPanelFocusComplete.current)
-            return;
-        let framesLeft = SETTINGS_FOCUS_FRAMES;
-        const attempt = () => {
-            focusFrame.current = null;
-            if (initialPanelFocusComplete.current)
-                return;
-            // First focus goes to the Settings gear in the header. A fresh QAM window
-            // registers it in Steam's navigation tree a few frames late; the panel is the fallback.
-            const settingsButton = element.ownerDocument.querySelector?.(`.${SETTINGS_BUTTON_CLASS}`) ?? null;
-            if (!takeNativeFocus(settingsButton)) {
-                if (--framesLeft > 0) {
-                    focusFrame.current = window.requestAnimationFrame(attempt);
-                    return;
-                }
-                takeNativeFocus(element);
-            }
-            initialPanelFocusComplete.current = true;
-            // Native focus can scroll QAM past its title. Keep the panel header
-            // visible when the initial focus settles.
-            const viewport = findScrollViewport(element);
-            if (viewport) {
-                window.requestAnimationFrame(() => {
-                    viewport.scrollTop = 0;
-                });
-            }
-        };
-        focusFrame.current = window.requestAnimationFrame(attempt);
-    }, []);
-    return (SP_JSX.jsx(DFL.Focusable, { ref: focusPanel, preferredFocus: true, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, style: qamPanelStyle, children: SP_JSX.jsxs(DFL.PanelSection, { children: [SP_JSX.jsx(MetadataScanBody, { ...scanView(scan), detectedCount: games.length, savedCount: scan.savedCount, missingCount: scan.missingCount, onRefreshMetadata: () => void metadataScanStore.start(games, currentSteamLanguage), listReady: loaded }), SP_JSX.jsx(QamInstallRow, {})] }) }));
-};
-
-// THIS FILE IS AUTO GENERATED
-function SiSteamdeck (props) {
-  return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M8.999 0v4.309c4.242 0 7.694 3.45 7.694 7.691s-3.452 7.691-7.694 7.691V24c6.617 0 12-5.383 12-12s-5.383-12-12-12Zm0 6.011c-3.313 0-6 2.687-5.998 6a5.999 5.999 0 1 0 5.998-6z"},"child":[]}]})(props);
-}
-
-const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
-let mapper;
-let glyphLookup;
-let helpersMissedAt;
-const GLYPH_RETRY_INTERVAL = 2000;
-const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
-const isMapper = (value) => {
-    const source = sourceOf(value);
-    return source.includes("eControllerModeInput") && source.includes("RearRightLower");
-};
-const isGlyphLookup = (value) => {
-    const source = sourceOf(value);
-    return source.includes("bKnockout") && source.includes("eControllerStyle");
-};
-const findGlyphHelpers = () => {
-    if (mapper && glyphLookup)
-        return true;
-    // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
-    if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
-        return false;
-    let foundMapper;
-    let foundLookup;
-    try {
-        const module = findSteamModuleBySource(["Couldn't generate controller glyph"]);
-        if (module && typeof module === "object") {
-            const exports = Object.values(module);
-            foundMapper = exports.find(isMapper);
-            foundLookup = exports.find(isGlyphLookup);
-        }
-    }
-    catch {
-        // Continue to the ESM variable finder if webpack lookup is unavailable.
-    }
-    if (!foundMapper) {
-        try {
-            foundMapper = findSteamVar(isMapper);
-        }
-        catch {
-            foundMapper = undefined;
-        }
-    }
-    if (!foundLookup) {
-        try {
-            foundLookup = findSteamVar(isGlyphLookup);
-        }
-        catch {
-            foundLookup = undefined;
-        }
-    }
-    if (foundMapper && foundLookup) {
-        mapper = foundMapper;
-        glyphLookup = foundLookup;
-        helpersMissedAt = undefined;
-        return true;
-    }
-    helpersMissedAt = Date.now();
-    return false;
-};
-function SteamActionGlyph({ button, className }) {
-    const [, rerender] = SP_REACT.useState(0);
-    SP_REACT.useEffect(() => {
-        let info;
-        try {
-            const host = steamUiWindow();
-            info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
-            const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
-            return () => {
-                try {
-                    subscription?.Unsubscribe?.();
-                }
-                catch { /* Steam windows may close before the glyph unmounts. */ }
-            };
-        }
-        catch {
-            return undefined;
-        }
-    }, []);
-    SP_REACT.useEffect(() => {
-        if (findGlyphHelpers())
-            return undefined;
-        let attempts = 0;
-        const timer = setInterval(() => {
-            attempts += 1;
-            if (findGlyphHelpers())
-                rerender((revision) => revision + 1);
-            if ((mapper && glyphLookup) || attempts >= 10)
-                clearInterval(timer);
-        }, GLYPH_RETRY_INTERVAL);
-        return () => clearInterval(timer);
-    }, []);
-    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
-    let strPath;
-    try {
-        if (findGlyphHelpers()) {
-            const host = steamUiWindow();
-            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
-            if (info) {
-                const m = mapper(button);
-                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
-            }
-        }
-    }
-    catch {
-        strPath = undefined;
-    }
-    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
-}
-
-const artworkBrowserClass = "decky-metadata-artwork-browser";
-const SLOT_ASPECT_RATIO = {
-    cover: "2 / 3",
-    wide: "460 / 215",
-    hero: "1920 / 620",
-    logo: "16 / 9",
-    icon: "1 / 1",
-};
-const SLOT_GRID_MIN_WIDTH = {
-    cover: 140,
-    wide: 215,
-    hero: 300,
-    logo: 205,
-    icon: 108,
-};
-const mimeLabel = (mime) => {
-    if (mime === "image/png")
-        return "PNG";
-    if (mime === "image/jpeg")
-        return "JPEG";
-    if (mime === "image/webp")
-        return "WebP";
-    if (mime === "image/vnd.microsoft.icon")
-        return "ICO";
-    return mime;
-};
-const artworkBrowserCss = `
-.${artworkBrowserClass} {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 18px;
-}
-
-.${artworkBrowserClass}__tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  position: sticky;
-  top: var(--dm-artwork-tabs-top, 0px);
-  z-index: 5;
-  background: transparent;
-}
-
-/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
-   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
-   bottom of the tabs. */
-.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  top: calc(-1 * var(--dm-artwork-pad, 0px));
-  bottom: 0;
-  background: var(--dm-artwork-bg, #1a1c21);
-  pointer-events: none;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
-}
-
-[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
-}
-
-[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(100px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
-   is no seam between them and focused cards cannot poke past the side gutters. */
-[data-dm-artwork-sticky-header] {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: transparent;
-}
-
-[data-dm-artwork-sticky-header]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  top: calc(-1 * var(--dm-artwork-pad, 0px));
-  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
-  background: var(--dm-artwork-bg, #1a1c21);
-  pointer-events: none;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
-}
-
-[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
-}
-
-/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
-   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
-[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
-  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
-  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(100px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-.${artworkBrowserClass}__bumper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 32px;
-  height: 34px;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__bumper img {
-  display: block;
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-}
-
-.${artworkBrowserClass}__tab-list {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 8px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.${artworkBrowserClass}__tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 34px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 64px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: #dcdedf;
-  background: transparent;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
-}
-
-.${artworkBrowserClass}__tab.is-active {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__tab.gpfocus,
-.${artworkBrowserClass}__tab:focus {
-  background: #ffffff;
-  color: #0e141b;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
-  outline: none;
-}
-
-.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
-.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  box-shadow: none;
-}
-
-.${artworkBrowserClass}__status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 14px;
-  margin-top: -6px;
-  color: #8b929a;
-  font-size: 12px;
-}
-
-.${artworkBrowserClass}__pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  background: rgba(255, 255, 255, 0.1);
-  color: #dcdedf;
-  flex: 0 0 auto;
-}
-
-.${artworkBrowserClass}__action-btn.DialogButton {
-  padding: 5px 12px !important;
-  min-width: 0 !important;
-  width: auto !important;
-  font-size: 12px !important;
-  line-height: 1.3 !important;
-}
-
-.${artworkBrowserClass}__grid {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-}
-
-.${artworkBrowserClass}__card {
-  position: relative;
-  display: block;
-  border-radius: 6px;
-  overflow: hidden;
-  background: rgba(16, 22, 30, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-.${artworkBrowserClass}__card.gpfocus,
-.${artworkBrowserClass}__card:focus {
-  transform: scale(1.08);
-  outline: 2px solid #c6c8ca;
-  outline-offset: 3px;
-  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
-  z-index: 2;
-}
-
-.${artworkBrowserClass}__card-media {
-  position: relative;
-  width: 100%;
-  background: rgba(8, 12, 18, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.${artworkBrowserClass}__card-media.is-transparent-bg {
-  background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-}
-
-.${artworkBrowserClass}__card-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.${artworkBrowserClass}__card-media.is-applied::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-shadow: inset 0 0 0 3px #5ba32b;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__notes {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  background: rgba(10, 15, 22, 0.85);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__notes svg {
-  display: block;
-}
-
-
-.${artworkBrowserClass}__badges {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__badges--has-notes {
-  right: 30px;
-}
-
-.${artworkBrowserClass}__badge {
-  position: relative;
-  z-index: 3;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: rgba(10, 15, 22, 0.85);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__badge--official {
-  background: rgba(26, 159, 255, 0.92);
-  color: #06131f;
-}
-.${artworkBrowserClass}__badge--applied {
-  background: #5ba32b;
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__badge--animated {
-  background: rgba(164, 92, 255, 0.92);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__overlay {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  box-sizing: border-box;
-  min-height: 32px;
-  padding: 14px 8px 6px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
-  color: #ffffff;
-  font-size: 11px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.${artworkBrowserClass}__overlay-author {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.${artworkBrowserClass}__overlay-size {
-  flex: 0 0 auto;
-  margin-left: auto;
-  white-space: nowrap;
-}
-.${artworkBrowserClass}__loading-more {
-  align-self: center;
-  color: #8b929a;
-  font-size: 12px;
-  padding: 2px 0;
-}
-
-.${artworkBrowserClass}__notice {
-  padding: 14px 16px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-
-.${artworkBrowserClass}__manage-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.${artworkBrowserClass}__manage-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.${artworkBrowserClass}__manage-thumb {
-  width: 96px;
-  height: 58px;
-  border-radius: 4px;
-  background: rgba(10, 15, 22, 0.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex: 0 0 96px;
-}
-
-.${artworkBrowserClass}__manage-thumb img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.${artworkBrowserClass}__manage-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
-.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
-  outline: 2px solid #c6c8ca;
-  outline-offset: 3px;
-}
-
-.${artworkBrowserClass}__logo-stage {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 1920 / 620;
-  border-radius: 6px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.${artworkBrowserClass}__logo-viewport {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-hltb-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 0 36px;
-  background: rgba(14, 20, 27, 0.36);
-  border-top: 1px dashed rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-play-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  min-height: 0;
-  margin: 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 26px;
-  background: rgba(14, 20, 27, 0.36);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-play-pill {
-  width: 185px;
-  height: 46px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.55);
-  display: flex;
-  align-items: center;
-  padding-left: 18px;
-  box-sizing: border-box;
-  font-size: 16px;
-}
-
-.${artworkBrowserClass}__logo-play-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.${artworkBrowserClass}__logo-guide-bar {
-  display: inline-block;
-  width: 84px;
-  height: 10px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.${artworkBrowserClass}__logo-guide-bar.is-short {
-  width: 56px;
-  opacity: 0.7;
-}
-
-.${artworkBrowserClass}__logo-play-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 12px;
-}
-
-.${artworkBrowserClass}__logo-play-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.${artworkBrowserClass}__logo-box {
-  z-index: 1;
-  border: 1px dashed rgba(255, 255, 255, 0.55);
-}
-
-.${artworkBrowserClass}__logo-anchor-dot {
-  position: absolute;
-  z-index: 2;
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  box-sizing: border-box;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
-  background: transparent;
-  /* Dark halo keeps the ring visible on bright hero art. */
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot--active {
-  border-color: #ffffff;
-  background: #1a9fff;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
-  left: 14px;
-  top: 14px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
-  left: 50%;
-  top: 14px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
-  left: 50%;
-  top: 50%;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
-  left: 14px;
-  bottom: 2px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
-  left: 50%;
-  bottom: 2px;
-}
-
-.${artworkBrowserClass}__logo-mode-chip {
-  position: absolute;
-  z-index: 3;
-  top: 10px;
-  right: 10px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-instruction {
-  color: var(--gp-body, #dcdedf);
-  font-size: 13px;
-}
-
-.${artworkBrowserClass}__logo-stage--shake-x {
-  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
-}
-
-.${artworkBrowserClass}__logo-stage--shake-y {
-  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
-}
-
-@keyframes ${artworkBrowserClass}-logo-shake-x {
-  0%, 100% { transform: translateX(0); }
-  25%, 75% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-}
-
-@keyframes ${artworkBrowserClass}-logo-shake-y {
-  0%, 100% { transform: translateY(0); }
-  25%, 75% { transform: translateY(-4px); }
-  50% { transform: translateY(4px); }
-}
-`;
-
-function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
-    const t = useT();
-    const transparentBg = slot === "logo" || slot === "icon";
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.detailsTitle") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-media${transparentBg ? " is-transparent-bg" : ""}`, style: { maxHeight: 280, borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }, children: SP_JSX.jsx("img", { src: asset.url, alt: "", style: { maxWidth: "100%", maxHeight: 280, objectFit: "contain", display: "block" } }) }), SP_JSX.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null, asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: `${asset.width}x${asset.height}` })) : null, asset.style ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: asset.style.replace("_", " ") })) : null, asset.mime ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: mimeLabel(asset.mime) })) : null] }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: colors.textSecondary }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsAuthor"), ": "] }), asset.author.name || t("editor.artwork.unknownAuthor")] }), asset.notes ? (SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsNotes"), ": "] }), asset.notes] })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: () => {
-                                onApply();
-                                closeModal?.();
-                            }, children: t("editor.artwork.applyAction") })] })] }) }));
-}
-
-const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
-function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
-    const t = useT();
-    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
-        dimensions: [...initialFilter.dimensions],
-        styles: [...initialFilter.styles],
-        mimes: [...initialFilter.mimes],
-        types: [...initialFilter.types],
-        nsfw: initialFilter.nsfw,
-        humor: initialFilter.humor,
-        epilepsy: initialFilter.epilepsy,
-    }));
-    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
-    const [saving, setSaving] = SP_REACT.useState(false);
-    const lastRowActivation = SP_REACT.useRef({});
-    const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
-    const styleOptions = SGDB_STYLE_OPTIONS[slot];
-    const mimeOptions = SGDB_MIME_OPTIONS[slot];
-    const apply = async () => {
-        setSaving(true);
-        try {
-            if (await onApply(draftFilter, draftOfficialOnly))
-                closeModal?.();
-        }
-        finally {
-            setSaving(false);
-        }
-    };
-    const reset = () => {
-        setDraftFilter(defaultSlotFilter(slot));
-        setDraftOfficialOnly(false);
-    };
-    const sections = [
-        {
-            label: t("editor.artwork.filterDimensions"),
-            options: dimensionOptions,
-            selected: draftFilter.dimensions,
-            format: (value) => value,
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
-        },
-        {
-            label: t("editor.artwork.filterStyles"),
-            options: styleOptions,
-            selected: draftFilter.styles,
-            format: (value) => value.replace("_", " "),
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
-        },
-        {
-            label: t("editor.artwork.filterFormats"),
-            options: mimeOptions,
-            selected: draftFilter.mimes,
-            format: mimeLabel,
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
-        },
-        {
-            label: t("editor.artwork.filterTypes"),
-            options: ["static", "animated"],
-            selected: draftFilter.types,
-            format: (value) => t(`editor.artwork.type.${value}`),
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
-        },
-    ];
-    const rowStyle = {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        width: "100%",
-    };
-    const row = (value, label, description, checked, activate, radio = false) => {
-        const activateOnce = () => {
-            const now = Date.now();
-            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
-                return;
-            lastRowActivation.current[label] = now;
-            activate();
-        };
-        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
-    };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
-}
-
-function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
-    const t = useT();
-    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
-    const [searching, setSearching] = SP_REACT.useState(false);
-    const [searchResults, setSearchResults] = SP_REACT.useState(null);
-    const [searchError, setSearchError] = SP_REACT.useState("");
-    const searchSeqRef = SP_REACT.useRef(0);
-    const savingRef = SP_REACT.useRef(false);
-    const [saving, setSaving] = SP_REACT.useState(false);
-    const runSearch = async () => {
-        const trimmed = searchQuery.trim();
-        if (!trimmed)
-            return;
-        const seq = ++searchSeqRef.current;
-        setSearching(true);
-        setSearchResults(null);
-        setSearchError("");
-        try {
-            const results = await sgdbSearchGames(trimmed);
-            if (seq === searchSeqRef.current)
-                setSearchResults(results);
-        }
-        catch (error) {
-            if (seq === searchSeqRef.current)
-                setSearchError(translateBackendError(error));
-        }
-        finally {
-            if (seq === searchSeqRef.current)
-                setSearching(false);
-        }
-    };
-    const selectGame = async (game) => {
-        if (saving || savingRef.current)
-            return;
-        savingRef.current = true;
-        setSaving(true);
-        try {
-            await setSgdbGameOverride(appId, game.id, game.name);
-            onGameChanged({ ...game, source: "override" }, true);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.gameChangedBody", { game: game.name }));
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            savingRef.current = false;
-            setSaving(false);
-        }
-    };
-    const resetGameOverride = async () => {
-        if (saving || savingRef.current)
-            return;
-        savingRef.current = true;
-        setSaving(true);
-        try {
-            await clearSgdbGameOverride(appId);
-            onGameChanged(null, false);
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            savingRef.current = false;
-            setSaving(false);
-        }
-    };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
-                                ? t("editor.artwork.currentGameDesc", {
-                                    game: currentGame.name,
-                                    source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
-                                })
-                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
-}
-
-let pending;
-/** One saved-cache read shared by the features that seed from it at startup. */
-const loadProviderCache = () => {
-    pending ?? (pending = getProviderCache());
-    return pending;
-};
-/** Drop the shared read once every consumer has started, so the snapshot can be freed. */
-const releaseProviderCache = () => {
-    pending = undefined;
-};
-
-const DEFAULT_HLTB_SETTINGS = {
-    enabled: false, store: true, style: "default", pushPlayDown: false, respectMenuBar: true, hideViewDetails: false,
-    showMain: true, showMainPlus: true, showComplete: true, showAllStyles: true,
-    nativeDetailsCorners: false,
-    appearance: { custom: false, barAlpha: 25, textShadow: false, textScale: 100, border: true, blur: "match" },
-};
-const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
-const bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
-const stepped = (value, min, max, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) / 5) * 5 : fallback;
-function normalizeHltbSettings(value) {
-    const stored = object(value);
-    const appearance = object(stored.appearance);
-    const defaults = DEFAULT_HLTB_SETTINGS;
-    const defaultAppearance = defaults.appearance;
-    const style = stored.style === "default" || stored.style === "clean" || stored.style === "clean-left" || stored.style === "clean-default"
-        ? stored.style : defaults.style;
-    const blur = appearance.blur === "match" || appearance.blur === "blur" || appearance.blur === "none"
-        ? appearance.blur : defaultAppearance.blur;
-    return {
-        enabled: bool(stored.enabled, defaults.enabled), store: bool(stored.store, defaults.store), style,
-        pushPlayDown: bool(stored.pushPlayDown, defaults.pushPlayDown),
-        respectMenuBar: bool(stored.respectMenuBar, defaults.respectMenuBar),
-        hideViewDetails: bool(stored.hideViewDetails, defaults.hideViewDetails),
-        showMain: bool(stored.showMain, defaults.showMain),
-        showMainPlus: bool(stored.showMainPlus, defaults.showMainPlus),
-        showComplete: bool(stored.showComplete, defaults.showComplete),
-        showAllStyles: bool(stored.showAllStyles, defaults.showAllStyles),
-        nativeDetailsCorners: bool(stored.nativeDetailsCorners, defaults.nativeDetailsCorners),
-        appearance: {
-            custom: bool(appearance.custom, defaultAppearance.custom),
-            barAlpha: stepped(appearance.barAlpha, 0, 100, defaultAppearance.barAlpha),
-            textShadow: bool(appearance.textShadow, defaultAppearance.textShadow),
-            textScale: stepped(appearance.textScale, 75, 150, defaultAppearance.textScale),
-            border: bool(appearance.border, defaultAppearance.border),
-            blur,
-        },
-    };
-}
-
-const MAX_STEAM_APP_ID$1 = 0x7fffffff;
-const validPositiveId = (value) => {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
-};
-const overrides = new Map();
-const listeners = new Set();
-const notify = () => {
-    for (const listener of listeners) {
-        try {
-            listener();
-        }
-        catch {
-            // One unmounting view cannot block other listeners.
-        }
-    }
-};
-const getSteamOverrideCached = (appId) => {
-    const id = validPositiveId(appId);
-    return id === null ? undefined : overrides.get(id);
-};
-const getSteamHltbOverride = (appId) => validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
-const setSteamOverrideCached = (appId, value) => {
-    const id = validPositiveId(appId);
-    if (id === null)
-        return;
-    const hltbId = validPositiveId(value?.hltb_game_id);
-    if (hltbId === null) {
-        if (!overrides.delete(id))
-            return;
-    }
-    else {
-        const previous = overrides.get(id);
-        if (previous?.hltb_game_id === hltbId)
-            return;
-        overrides.set(id, { hltb_game_id: hltbId });
-    }
-    notify();
-};
-const replaceSteamOverrides = (entries) => {
-    overrides.clear();
-    if (entries && typeof entries === "object") {
-        for (const [key, entry] of Object.entries(entries)) {
-            const appId = validPositiveId(key);
-            const hltbId = validPositiveId(entry?.hltb_game_id);
-            if (appId !== null && hltbId !== null) {
-                overrides.set(appId, { hltb_game_id: hltbId });
-            }
-        }
-    }
-    notify();
-};
-const clearSteamOverrideCache = () => {
-    if (overrides.size === 0)
-        return;
-    overrides.clear();
-    notify();
-};
-const subscribeSteamOverrides = (listener) => {
-    listeners.add(listener);
-    return () => {
-        listeners.delete(listener);
-    };
-};
-
-const DAY_MS = 86400000;
-const HLTB_MATCHED_TTL_MS = 14 * DAY_MS;
-const HLTB_NO_MATCH_TTL_MS = 7 * DAY_MS;
-const isEntry = (value) => value.status === "matched" || value.status === "no_match";
-const inputsKey = (inputs) => JSON.stringify([inputs.steam, inputs.title, inputs.pinned]);
-/** Isolates pinned Library lookups from automatic Store lookups for the same Steam app. */
-const slotKey = (appId, pinned) => `${appId}:${pinned ?? ""}`;
-/** Saved HLTB results by app ID, available synchronously while a game page renders. */
-class HltbStore {
-    constructor(fetchStats = getHltbStats) {
-        Object.defineProperty(this, "fetchStats", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: fetchStats
-        });
-        Object.defineProperty(this, "entries", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "blocked", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "inFlight", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "retryAt", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "retryTimers", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-    }
-    /** Load saved entries; a result fetched during this session wins. */
-    seed(entries) {
-        for (const [id, entry] of Object.entries(entries)) {
-            const appId = Number(id);
-            if (Number.isSafeInteger(appId) && appId > 0) {
-                const key = slotKey(appId, entry.pinned_id_used ?? null);
-                if (!this.entries.has(key))
-                    this.entries.set(key, entry);
-            }
-        }
-    }
-    /** Fresh: show, no request. Expired: show and refresh. Missing or other inputs: show nothing and look up. */
-    view(appId, inputs, now = Date.now()) {
-        const key = slotKey(appId, inputs.pinned);
-        if (this.blocked.get(key) === inputsKey(inputs))
-            return { entry: null, needsFetch: false };
-        const entry = this.entries.get(key);
-        if (!entry || entry.steam_appid_used !== inputs.steam || entry.title_used !== inputs.title ||
-            entry.pinned_id_used !== inputs.pinned)
-            return { entry: null, needsFetch: true };
-        const ttl = entry.status === "matched" ? HLTB_MATCHED_TTL_MS : HLTB_NO_MATCH_TTL_MS;
-        return { entry, needsFetch: now - entry.fetched_at >= ttl };
-    }
-    /** At most one lookup per game slot at a time, and none while a failed lookup is waiting. */
-    request(appId, isShortcut, inputs, now = Date.now(), usePinned = true) {
-        const key = slotKey(appId, inputs.pinned);
-        if (this.inFlight.has(key))
-            return;
-        const retryAt = this.retryAt.get(key) ?? 0;
-        if (retryAt > now) {
-            if (this.listeners.get(appId)?.size && !this.retryTimers.has(key)) {
-                this.scheduleRetry(appId, key, retryAt - now);
-            }
-            return;
-        }
-        const request = {};
-        this.inFlight.set(key, request);
-        const ownsRequest = () => this.inFlight.get(key) === request;
-        const call = usePinned
-            ? this.fetchStats(appId, isShortcut, inputs.title)
-            : this.fetchStats(appId, isShortcut, inputs.title, false);
-        void call.then((result) => {
-            if (!ownsRequest())
-                return;
-            if (isEntry(result)) {
-                const resultKey = slotKey(appId, result.pinned_id_used ?? null);
-                this.entries.set(resultKey, result);
-                this.blocked.delete(resultKey);
-            }
-            else if (result.status === "error") {
-                this.retryAt.set(key, Date.now() + Math.max(1000, result.retry_after_ms));
-                this.scheduleRetry(appId, key, Math.max(1000, result.retry_after_ms));
-            }
-            else {
-                this.blocked.set(key, inputsKey(inputs));
-            }
-            this.notify(appId);
-        }, () => {
-            if (ownsRequest()) {
-                this.retryAt.set(key, Date.now() + 30000);
-                this.scheduleRetry(appId, key, 30000);
-            }
-        }).finally(() => {
-            if (ownsRequest())
-                this.inFlight.delete(key);
-        });
-    }
-    subscribe(appId, listener) {
-        let set = this.listeners.get(appId);
-        if (!set)
-            this.listeners.set(appId, set = new Set());
-        set.add(listener);
-        return () => {
-            set.delete(listener);
-            if (set.size === 0) {
-                this.listeners.delete(appId);
-                for (const key of this.retryTimers.keys()) {
-                    if (key.startsWith(`${appId}:`)) {
-                        this.clearRetry(key);
-                    }
-                }
-            }
-        };
-    }
-    /** Forget one game after Remove metadata or an HLTB override change; its next view asks the backend again. */
-    forget(appId) {
-        const prefix = `${appId}:`;
-        for (const key of [...this.retryTimers.keys()])
-            if (key.startsWith(prefix))
-                this.clearRetry(key);
-        for (const map of [this.entries, this.blocked, this.retryAt, this.inFlight]) {
-            for (const key of [...map.keys()]) {
-                if (key.startsWith(prefix))
-                    map.delete(key);
-            }
-        }
-        this.notify(appId);
-    }
-    /** Forget everything, e.g. after Clear cache or when the feature stops. */
-    reset() {
-        for (const timer of this.retryTimers.values())
-            clearTimeout(timer);
-        this.retryTimers.clear();
-        this.entries.clear();
-        this.blocked.clear();
-        this.inFlight.clear();
-        this.retryAt.clear();
-        for (const appId of [...this.listeners.keys()])
-            this.notify(appId);
-    }
-    scheduleRetry(appId, key, delay) {
-        this.clearRetry(key);
-        this.retryTimers.set(key, setTimeout(() => {
-            this.retryTimers.delete(key);
-            this.retryAt.delete(key);
-            if (this.listeners.get(appId)?.size)
-                this.notify(appId);
-        }, Math.max(0, delay)));
-    }
-    clearRetry(key) {
-        const timer = this.retryTimers.get(key);
-        if (timer !== undefined)
-            clearTimeout(timer);
-        this.retryTimers.delete(key);
-    }
-    notify(appId) {
-        for (const listener of this.listeners.get(appId) ?? []) {
-            try {
-                listener();
-            }
-            catch {
-                // One unmounting page must not block others.
-            }
-        }
-    }
-}
-const hltbStore = new HltbStore();
-
-/** Owns the HLTB setting, its conflict state, and its game-page patch outside QAM. */
-class HltbController {
-    constructor(runtime, store = hltbStore, conflicts = pluginConflicts, loadCache = loadProviderCache, settingsStore = { get: getHltbSettings, set: setHltbSettings, clear: clearHltbCache }, loadSteamOverrides = () => typeof getAllSteamOverrides === "function" ? getAllSteamOverrides() : Promise.resolve({})) {
-        Object.defineProperty(this, "runtime", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: runtime
-        });
-        Object.defineProperty(this, "store", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: store
-        });
-        Object.defineProperty(this, "conflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: conflicts
-        });
-        Object.defineProperty(this, "loadCache", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: loadCache
-        });
-        Object.defineProperty(this, "settingsStore", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: settingsStore
-        });
-        Object.defineProperty(this, "loadSteamOverrides", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: loadSteamOverrides
-        });
-        Object.defineProperty(this, "mounted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "snapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "disposeRuntime", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "unsubscribeConflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        /** Last settings the backend confirmed; a failed save shows these again. */
-        Object.defineProperty(this, "confirmed", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        /** Latest requested settings waiting for the in-flight save, plus their callers. */
-        Object.defineProperty(this, "queued", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "saving", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "getSnapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: () => this.snapshot
-        });
-        Object.defineProperty(this, "subscribe", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: (listener) => {
-                this.listeners.add(listener);
-                return () => { this.listeners.delete(listener); };
-            }
-        });
-        this.snapshot = this.initialSnapshot();
-    }
-    mount() {
-        if (this.mounted)
-            return;
-        this.mounted = true;
-        const generation = ++this.generation;
-        this.snapshot = { ...this.initialSnapshot(), busy: true };
-        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
-            this.publish({ conflict: this.conflicts.getConflict("hltb") });
-        });
-        void this.loadCache().then((cache) => { if (this.isCurrent(generation))
-            this.store.seed(cache.hltb.entries); }, () => undefined);
-        const overridesReady = this.loadSteamOverrides().then((entries) => { if (this.isCurrent(generation))
-            replaceSteamOverrides(entries); }, () => undefined);
-        void Promise.all([this.settingsStore.get(), overridesReady]).then(([settings]) => {
-            if (!this.isCurrent(generation))
-                return;
-            const saved = normalizeHltbSettings(settings);
-            this.confirmed = saved;
-            this.publish({ settings: saved, settingsLoaded: true, busy: false });
-        }, (error) => {
-            if (!this.isCurrent(generation))
-                return;
-            warn("bridge", "HLTB settings load failed", error);
-            this.publish({ busy: false, settingsError: t("hltb.settingsError.loadFailed") });
-        });
-    }
-    stop() {
-        if (!this.mounted)
-            return;
-        this.mounted = false;
-        this.generation += 1;
-        this.queued?.settles.forEach((settle) => settle(false));
-        this.queued = undefined;
-        this.saving = false;
-        this.unsubscribeConflicts?.();
-        this.unsubscribeConflicts = undefined;
-        this.publish({ settingsLoaded: false, busy: false });
-        this.store.reset();
-        clearSteamOverrideCache();
-        this.listeners.clear();
-    }
-    async setSettings(next) {
-        const current = this.snapshot;
-        if (!this.mounted || !current.settingsLoaded)
-            return false;
-        const requested = normalizeHltbSettings(next);
-        if (requested.enabled && !current.settings.enabled && current.conflict.pluginName)
-            return false;
-        // Publish optimistically: the section builds its next change from the snapshot,
-        // and controls must not dim while a save is in flight.
-        this.publish({ settings: requested, busy: true, settingsError: "" });
-        return new Promise((resolve) => {
-            if (this.queued) {
-                // Latest wins; earlier callers settle with this newer value's save.
-                this.queued.settings = requested;
-                this.queued.settles.push(resolve);
-            }
-            else {
-                this.queued = { settings: requested, settles: [resolve] };
-            }
-            if (this.saving)
-                return;
-            this.saving = true;
-            void this.drainSaves();
-        });
-    }
-    /** Saves one request at a time so a toggle pressed during a save is not lost. */
-    async drainSaves() {
-        const generation = this.generation;
-        while (this.queued && this.isCurrent(generation)) {
-            const { settings, settles } = this.queued;
-            this.queued = undefined;
-            let saved = false;
-            try {
-                const confirmed = normalizeHltbSettings(await this.settingsStore.set(settings));
-                if (this.isCurrent(generation)) {
-                    this.confirmed = confirmed;
-                    saved = true;
-                    // A newer request is queued; showing this value first would flash it.
-                    if (!this.queued)
-                        this.publish({ settings: confirmed, busy: false });
-                }
-            }
-            catch (error) {
-                if (this.isCurrent(generation)) {
-                    warn("bridge", "HLTB settings save failed", error);
-                    this.queued?.settles.forEach((settle) => settle(false));
-                    this.queued = undefined;
-                    this.publish({
-                        settings: this.confirmed ?? this.snapshot.settings,
-                        busy: false,
-                        settingsError: t("hltb.settingsError.saveFailed"),
-                    });
-                }
-            }
-            for (const settle of settles)
-                settle(saved);
-        }
-        // A remount may already own the save state; only the current generation clears it.
-        if (this.isCurrent(generation))
-            this.saving = false;
-    }
-    async clearCache() {
-        if (!this.mounted)
-            return false;
-        this.publish({ cacheStatus: "clearing" });
-        try {
-            await this.settingsStore.clear();
-            this.store.reset();
-            this.publish({ cacheStatus: "cleared" });
-            return true;
-        }
-        catch (error) {
-            warn("bridge", "HLTB cache clear failed", error);
-            this.publish({ cacheStatus: "failed" });
-            return false;
-        }
-    }
-    initialSnapshot() {
-        return Object.freeze({
-            settings: DEFAULT_HLTB_SETTINGS, settingsLoaded: false, busy: false, settingsError: "",
-            conflict: this.conflicts.getConflict("hltb"), effectiveEnabled: false, cacheStatus: "idle",
-        });
-    }
-    isCurrent(generation) {
-        return this.mounted && generation === this.generation;
-    }
-    publish(update) {
-        const next = { ...this.snapshot, ...update };
-        const effectiveEnabled = this.mounted && next.settingsLoaded && next.settings.enabled && !next.conflict.pluginName;
-        const changed = effectiveEnabled !== this.snapshot.effectiveEnabled;
-        this.snapshot = Object.freeze({ ...next, effectiveEnabled });
-        if (changed)
-            this.applyRuntime(effectiveEnabled);
-        for (const listener of this.listeners) {
-            try {
-                listener();
-            }
-            catch {
-                // A closing QAM panel cannot block the feature.
-            }
-        }
-    }
-    applyRuntime(enabled) {
-        try {
-            if (enabled) {
-                this.disposeRuntime ?? (this.disposeRuntime = this.runtime.install());
-            }
-            else {
-                const dispose = this.disposeRuntime;
-                this.disposeRuntime = undefined;
-                dispose?.();
-            }
-        }
-        catch (error$1) {
-            error("patch", "HLTB runtime transition failed", error$1);
-            this.snapshot = Object.freeze({ ...this.snapshot, settingsError: t("hltb.settingsError.applyFailed") });
-        }
-    }
-}
-
-// Steam may register these CSS modules after the plugin loads.
-let detailsClassesCache;
-let menuButtonClassesCache;
-const detailsClasses = () => {
-    if (!detailsClassesCache) {
-        try {
-            const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
-            if (found && typeof found === "object")
-                detailsClassesCache = found;
-        }
-        catch { /* Retry on the next render. */ }
-    }
-    return detailsClassesCache ?? {};
-};
-const menuButtonClasses = () => {
-    if (!menuButtonClassesCache) {
-        try {
-            const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
-            if (found && typeof found === "object")
-                menuButtonClassesCache = found;
-        }
-        catch { /* Retry on the next render. */ }
-    }
-    return menuButtonClassesCache ?? {};
-};
-const css$2 = `
-/* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
-#decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
-.decky-metadata-hltb-info {
-  background: rgb(14 20 27 / var(--hltb-bar-alpha, 0.25)); position: relative;
-  border-bottom: var(--hltb-border-width, 2px) solid rgba(61,68,80,.54);
-  padding: 5px 0; color: inherit; text-shadow: var(--hltb-text-shadow, none);
-}
-/* Sit on the bottom of the header instead of pushing the Play section down. */
-.decky-metadata-hltb-default, .decky-metadata-hltb-clean-default { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; }
-/* "Push Play button down": take layout height below the header so Play moves down. */
-#decky-metadata-hltb.decky-metadata-hltb-flow { position: relative; }
-.decky-metadata-hltb-clean-default, .decky-metadata-hltb-clean { --hltb-bar-alpha: 0.33; position: absolute; z-index: 3; }
-.decky-metadata-hltb-clean { top: -55vh; right: 2.8vw; width: fit-content; height: fit-content; }
-.decky-metadata-hltb-clean-left { right: 0; left: 2.8vw; }
-.decky-metadata-hltb-clean .decky-metadata-hltb-info, .decky-metadata-hltb-clean-default .decky-metadata-hltb-info {
-  border: 0; background: var(--hltb-native-background, rgb(14 20 27 / var(--hltb-bar-alpha, 0.33))); opacity: var(--hltb-native-opacity, 1); backdrop-filter: var(--hltb-native-backdrop, none);
-}
-.decky-metadata-hltb-clean-default .decky-metadata-hltb-info { padding: 0; }
-/* Joined: lift the times above the Play blur; flat (no own backdrop to sample) so the button hit-tests. */
-.decky-metadata-hltb-joined #decky-metadata-hltb { transform: translateZ(1px); transform-style: flat; }
-.decky-metadata-hltb-info ul { list-style: none; padding: 5px 35px; margin: 0; display: flex; justify-content: space-evenly; flex: 0 1 auto; }
-.decky-metadata-hltb-clean ul { display: block; flex-direction: column; }
-.decky-metadata-hltb-info li { text-align: center; }
-.decky-metadata-hltb-info p { margin: 0; }
-.decky-metadata-hltb-gametime { font-size: calc(16px * var(--hltb-text-scale, 1)); font-weight: bold; }
-.decky-metadata-hltb-clean .decky-metadata-hltb-gametime { font-size: calc(20px * var(--hltb-text-scale, 1)); }
-.decky-metadata-hltb-label { text-transform: uppercase; font-size: calc(10px * var(--hltb-text-scale, 1)); }
-.decky-metadata-hltb-info li.decky-metadata-hltb-details-item { align-self: center; }
-.decky-metadata-hltb-info .decky-metadata-hltb-details { background: transparent; padding: 0; margin: 0; gap: 0; justify-content: center; }
-:where(.decky-metadata-hltb-details-button) { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); color: #dcdedf; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-:where(.decky-metadata-hltb-details-button.gpfocus, .decky-metadata-hltb-details-button:focus) { background: #ffffff; color: #0e141b; }
-:where(.decky-metadata-hltb-menu-button) { align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); color: #dcdedf; }
-:where(.decky-metadata-hltb-menu-button.gpfocus, .decky-metadata-hltb-menu-button:focus) { background: #ffffff; color: #0e141b; }
-.decky-metadata-hltb-info .decky-metadata-hltb-menu-button { display: inline-flex; width: auto; height: 32px; margin: 0; padding: 0 12px; border-radius: var(--round-radius-size, 2px); font-size: 12px; font-weight: bold; text-transform: uppercase; text-shadow: none; }
-.decky-metadata-hltb-info .decky-metadata-hltb-menu-button.decky-metadata-hltb-native-corners { border-radius: 2px; }
-.decky-metadata-hltb-clean li.decky-metadata-hltb-details-item { margin-top: 6px; }
-`;
-function HltbStats({ stats, hltbId, settings, launching }) {
-    const t = useT();
-    if (!stats || launching || Object.values(stats).every(value => value <= 0))
-        return null;
-    const { appearance, style } = settings;
-    const vars = {};
-    if (appearance.custom) {
-        vars["--hltb-bar-alpha"] = String(appearance.barAlpha / 100);
-        if (appearance.textShadow)
-            vars["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
-        if (appearance.textScale !== 100)
-            vars["--hltb-text-scale"] = String(appearance.textScale / 100);
-        if (!appearance.border)
-            vars["--hltb-border-width"] = "0";
-    }
-    const items = [
-        [settings.showMain, stats.main, t("hltb.stats.mainStory")],
-        [settings.showMainPlus, stats.plus, t("hltb.stats.mainPlusExtras")],
-        [settings.showComplete, stats.complete, t("hltb.stats.completionist")],
-        [settings.showAllStyles, stats.all, t("hltb.stats.allStyles")],
-    ];
-    const flow = settings.pushPlayDown && (style === "default" || style === "clean-default");
-    const classes = [
-        style === "default" ? "decky-metadata-hltb-default" : "",
-        style === "clean-default" ? "decky-metadata-hltb-clean-default" : "",
-        style === "clean" || style === "clean-left" ? "decky-metadata-hltb-clean" : "",
-        style === "clean-left" ? "decky-metadata-hltb-clean-left" : "",
-        flow ? "decky-metadata-hltb-flow" : "",
-    ].filter(Boolean).join(" ");
-    const openDetails = () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${hltbId}`);
-    const nativeDetailsClasses = detailsClasses();
-    const nativeMenuButtonClasses = menuButtonClasses();
-    const deckVerifiedInfoClass = resolveSteamCssClass(nativeDetailsClasses.DeckVerifiedInfo, "deckVerifiedInfo") ?? "";
-    const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
-    const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
-    const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
-    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
-                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
-                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
-}
-
-const ROW_KEY = "decky-metadata-hltb-row";
-const JOINED_CLASS = "decky-metadata-hltb-joined";
-const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
-const px = (value) => String(Math.round(value * 100) / 100);
-/** One blur surface: the Play section's own, grown up over the HLTB bar. */
-const joinedRule = (height, paddingTop) => {
-    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
-    const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
-    const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
-    if (inner && playSection)
-        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
-    if (playSection)
-        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
-    return `.${JOINED_CLASS} + * ${rule}`;
-};
-const findHeaderElement = (row) => {
-    const container = row.parentElement;
-    if (!container)
-        return undefined;
-    const headerClass = resolveSteamCssClass(DFL.appDetailsClasses?.Header, "appDetailsHeader");
-    if (headerClass) {
-        const matched = Array.from(container.children).find((child) => child.className.includes(headerClass));
-        if (matched)
-            return matched;
-    }
-    return row.previousElementSibling ?? undefined;
-};
-const findPlaySectionElement = (row) => {
-    const next = row.nextElementSibling;
-    if (!next)
-        return null;
-    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
-    if (playSectionClass) {
-        return next.querySelector(`.${playSectionClass}`);
-    }
-    return next.firstElementChild ?? next;
-};
-const positiveId = (value, maximum) => {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 && id <= maximum ? id : null;
-};
-/** The Steam ID, title and chosen HLTB game a lookup for this page is based on. */
-const hltbInputs = (appId, isShortcut, title) => {
-    if (!isShortcut) {
-        return { steam: positiveId(appId, 0x7fffffff), title, pinned: getSteamHltbOverride(appId) };
-    }
-    const record = metadataCache[String(appId)];
-    return {
-        steam: positiveId(record?.steam_appid, 0x7fffffff),
-        title,
-        pinned: positiveId(record?.hltb_game_id, 0x7fffffff),
-    };
-};
-function useHltbSnapshot() {
-    const [snapshot, setSnapshot] = SP_REACT.useState(hltbController.getSnapshot());
-    SP_REACT.useEffect(() => {
-        const refresh = () => setSnapshot(hltbController.getSnapshot());
-        const unsubscribe = hltbController.subscribe(refresh);
-        refresh();
-        return unsubscribe;
-    }, []);
-    return snapshot;
-}
-/** Hide the row while Steam's header animates into a game launch. */
-function useLaunching(ref, active) {
-    const [launching, setLaunching] = SP_REACT.useState(false);
-    SP_REACT.useEffect(() => {
-        if (!active || !ref.current)
-            return;
-        const header = findHeaderElement(ref.current);
-        const topCapsuleClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.TopCapsule, "topCapsule");
-        const capsule = topCapsuleClass
-            ? Array.from(header?.children ?? []).find((child) => child.className.includes(topCapsuleClass))
-            : header?.firstElementChild ?? undefined;
-        const View = ref.current?.ownerDocument.defaultView?.MutationObserver;
-        if (!capsule || !View)
-            return;
-        const observer = new View(() => {
-            const name = capsule.className;
-            const entering = [
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterStart, "fullscreenEnterStart"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterActive, "fullscreenEnterActive"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenEnterDone, "fullscreenEnterDone"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitStart, "fullscreenExitStart"),
-                resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitActive, "fullscreenExitActive"),
-            ].some((value) => value && name.includes(value));
-            const exitDone = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.FullscreenExitDone, "fullscreenExitDone");
-            setLaunching(entering && (!exitDone || !name.includes(exitDone)));
-        });
-        observer.observe(capsule, { attributes: true, attributeFilter: ["class"] });
-        return () => observer.disconnect();
-    }, [active]);
-    return launching;
-}
-/**
- * The HLTB game a page shows for this app, looked up when missing or stale.
- * Nothing is looked up or returned unless `wanted` and the game has a title.
- */
-function useHltbMatch(appId, wanted) {
-    const [, rerender] = SP_REACT.useState(0);
-    const native = getNativeOverview(appId);
-    const isShortcut = isNativeNonSteamShortcut(native);
-    const title = String(native?.display_name ?? "").trim();
-    const inputs = hltbInputs(appId, isShortcut, title);
-    const active = wanted && title !== "";
-    const view = hltbStore.view(appId, inputs);
-    SP_REACT.useEffect(() => {
-        const refresh = () => rerender((value) => value + 1);
-        const unsubscribeStore = hltbStore.subscribe(appId, refresh);
-        const unsubscribeOverrides = isShortcut ? undefined : subscribeSteamOverrides(refresh);
-        return () => {
-            unsubscribeStore();
-            unsubscribeOverrides?.();
-        };
-    }, [appId, isShortcut]);
-    SP_REACT.useEffect(() => {
-        if (active && view.needsFetch)
-            hltbStore.request(appId, isShortcut, inputs);
-    });
-    return { active, entry: active && view.entry?.status === "matched" ? view.entry : null };
-}
-/**
- * Copy the native Play section's surface onto the row for the "Clean" styles, or
- * with clean-default on a blurred Play bar, extend that one blur over both rows:
- * the bar and underlay stay transparent and the Play rule supplies the surface.
- */
-function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
-    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
-    const padding = SP_REACT.useRef(0);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
-            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
-            return;
-        }
-        const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
-        const resize = { element: null, observer: null };
-        function update() {
-            const section = findPlaySectionElement(row);
-            const bar = row.querySelector(".decky-metadata-hltb-info");
-            if (!section) {
-                for (const name of names)
-                    row.style.removeProperty(name);
-                resize.observer?.disconnect();
-                resize.element = null;
-                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
-                return;
-            }
-            const computed = view.getComputedStyle(section);
-            // Native padding is only readable while our own rule is not applied.
-            if (!row.classList.contains(JOINED_CLASS))
-                padding.current = parseFloat(computed.paddingTop) || 0;
-            // Layout height, not the rect: Steam animates an ancestor transform on page entry.
-            const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
-            const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
-            const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
-            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
-            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
-            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
-            const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
-            const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
-            const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
-            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
-            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
-            if (bar !== resize.element) {
-                resize.observer?.disconnect();
-                resize.element = bar;
-                if (bar) {
-                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
-                    resize.observer.observe(bar);
-                }
-            }
-            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
-            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
-        }
-        update();
-        const observer = new view.MutationObserver(update);
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        observer.observe(row.parentElement, { childList: true, subtree: true });
-        return () => {
-            observer.disconnect();
-            resize.observer?.disconnect();
-            for (const name of names)
-                row.style.removeProperty(name);
-        };
-    }, [enabled, style, blur, pushPlayDown]);
-    return surface;
-}
-/**
- * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
- * the header art: pushing Play down would leave that bar without its backdrop.
- */
-function useStatusBandOverlay(ref, wanted) {
-    const [overlay, setOverlay] = SP_REACT.useState(false);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const container = row?.parentElement;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!wanted || !row || !container || !document || !view) {
-            setOverlay(false);
-            return;
-        }
-        const status = resolveSteamCssClass(DFL.playSectionClasses?.CloudStatusRow, "cloudStatusRow");
-        const selector = `[data-sdh-ludusavi-status-row="true"]${status ? `, .${status}` : ""}`;
-        let frame = 0;
-        const touching = () => {
-            const header = findHeaderElement(row);
-            const headerBgClass = resolveSteamCssClass(DFL.appDetailsHeaderClasses?.HeaderBackgroundImage, "headerBackgroundImage");
-            const art = headerBgClass
-                ? header?.querySelector(`.${headerBgClass}`)
-                : header?.querySelector("img")?.parentElement ?? undefined;
-            if (!art)
-                return false;
-            const bounds = art.getBoundingClientRect();
-            // Only art-sized images follow the hero bounds; Steam's full-bleed backdrop sits below it.
-            const bottom = Math.max(bounds.bottom, ...Array.from(art.querySelectorAll("img"), (image) => image.getBoundingClientRect())
-                .filter((rect) => Math.abs(rect.width - bounds.width) <= 2)
-                .map((rect) => rect.bottom));
-            // Rect, not layout: Steam scales the page while it animates in.
-            const flow = row.querySelector("#decky-metadata-hltb.decky-metadata-hltb-flow");
-            const displacement = flow?.getBoundingClientRect().height ?? 0;
-            for (const bar of Array.from(container.querySelectorAll(selector))) {
-                const rect = bar.getBoundingClientRect();
-                if (row.contains(bar) || !bar.textContent?.trim() || bar.offsetHeight <= 0 ||
-                    Math.abs(rect.width - bounds.width) > 2 || rect.bottom <= bounds.top ||
-                    rect.top - bottom > displacement + 1)
-                    continue;
-                const own = view.getComputedStyle(bar);
-                if (own.position === "absolute" || own.position === "fixed" || own.position === "sticky")
-                    continue;
-                // SDH keeps its row in layout while suppressing its paint, so opacity 0 still counts.
-                const suppressed = bar.getAttribute("data-sdh-ludusavi-paint-suppressed") === "true";
-                let visible = true;
-                for (let element = bar; element; element = element.parentElement) {
-                    const style = view.getComputedStyle(element);
-                    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse" ||
-                        (!suppressed && Number(style.opacity) <= 0)) {
-                        visible = false;
-                        break;
-                    }
-                    if (element === container)
-                        break;
-                }
-                if (visible)
-                    return true;
-            }
-            return false;
-        };
-        const update = () => {
-            frame = 0;
-            const next = touching();
-            setOverlay((previous) => previous === next ? previous : next);
-        };
-        const schedule = () => {
-            if (!frame)
-                frame = view.requestAnimationFrame(update);
-        };
-        const observer = new view.MutationObserver(schedule);
-        observer.observe(container, {
-            childList: true, subtree: true, attributes: true,
-            attributeFilter: ["class", "style", "hidden", "aria-hidden", "data-sdh-ludusavi-status-row", "data-sdh-ludusavi-paint-suppressed"],
-        });
-        // CSS Loader themes restyle the page from the head and the root element alone.
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        const resize = new view.ResizeObserver(schedule);
-        resize.observe(container);
-        view.addEventListener("resize", schedule);
-        schedule();
-        return () => {
-            observer.disconnect();
-            resize.disconnect();
-            view.removeEventListener("resize", schedule);
-            if (frame)
-                view.cancelAnimationFrame(frame);
-        };
-    }, [wanted]);
-    return wanted && overlay;
-}
-/** A border box's layout top: unaffected by transforms and scroll position. */
-function layoutTop(element) {
-    let top = 0;
-    for (let node = element; node; node = node.offsetParent)
-        top += node.offsetTop;
-    return top;
-}
-/**
- * How far Play can move down before its button would go under Big Picture's footer.
- * Uses layout numbers, so scrolling and Steam's page-entry scale do not change it.
- */
-function usePushRoom(ref, wanted) {
-    const [room, setRoom] = SP_REACT.useState(null);
-    SP_REACT.useEffect(() => {
-        const row = ref.current;
-        const container = row?.parentElement;
-        const document = row?.ownerDocument;
-        const view = document?.defaultView;
-        if (!wanted || !row || !container || !document || !view) {
-            setRoom((previous) => previous === null ? previous : null);
-            return;
-        }
-        let frame = 0;
-        let footer = null;
-        const resize = new view.ResizeObserver(() => schedule());
-        const footerResize = new view.ResizeObserver(() => schedule());
-        const measure = () => {
-            // The whole surface that moves Play down in flow mode, margins included. Never
-            // the row wrapper: over the art it is 0 tall, so its height would flip the mode.
-            const surface = row.querySelector("#decky-metadata-hltb");
-            const surfaceStyle = surface && view.getComputedStyle(surface);
-            const rowHeight = surface
-                ? surface.offsetHeight + (parseFloat(surfaceStyle?.marginTop ?? "") || 0) + (parseFloat(surfaceStyle?.marginBottom ?? "") || 0)
-                : 0;
-            const section = findPlaySectionElement(row);
-            if (!rowHeight || !section)
-                return null;
-            let scroller = container.parentElement;
-            while (scroller) {
-                const style = view.getComputedStyle(scroller);
-                if (/(auto|scroll)/.test(style.overflowY))
-                    break;
-                scroller = scroller.parentElement;
-            }
-            if (!scroller || scroller.clientHeight <= 0)
-                return null;
-            const nextFooter = document.querySelector("#Footer");
-            // Re-bound every pass: the footer can arrive or be replaced after the page has loaded.
-            if (nextFooter !== footer) {
-                footerResize.disconnect();
-                footer = nextFooter;
-                if (footer)
-                    footerResize.observe(footer);
-            }
-            const header = findHeaderElement(row);
-            if (!header)
-                return null;
-            // Layout, not rects: Steam scales and translates the page while it animates in,
-            // and a rect read mid-animation would stick until something else moved.
-            // Absolute layout space, as for the footer: no rect and no scroller-local offset.
-            const artBottom = layoutTop(header) + header.offsetHeight;
-            // The visible bar's border box; the labels may overhang it but Play clears the bar.
-            const footerTop = footer && footer.offsetHeight > 0
-                ? layoutTop(footer)
-                : layoutTop(scroller) + scroller.clientHeight;
-            const lift = row.classList.contains(JOINED_CLASS) ? rowHeight : 0;
-            const playButton = resolveSteamCssClass(DFL.appActionButtonClasses?.PlayButton, "playButton");
-            const appActionButton = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppActionButton, "appActionButton");
-            // The button face; the wrapper's AppActionButton class is the fallback.
-            const button = (playButton ? section.querySelector(`.${playButton}`) : null) ??
-                (appActionButton ? section.querySelector(`.${appActionButton}`) : null);
-            // Relative to the section's top, in flow layout space: the joined rule adds `lift` padding.
-            const buttonBottom = button
-                ? layoutTop(button) - layoutTop(section) + button.offsetHeight - lift
-                : section.offsetHeight - lift;
-            const free = footerTop - 4 - artBottom - buttonBottom;
-            return { push: Math.min(rowHeight, Math.max(0, Math.floor(free))), rowHeight };
-        };
-        const update = () => {
-            frame = 0;
-            const next = measure();
-            setRoom((previous) => previous?.push === next?.push && previous?.rowHeight === next?.rowHeight ? previous : next);
-        };
-        const schedule = () => {
-            if (!frame)
-                frame = view.requestAnimationFrame(update);
-        };
-        const observer = new view.MutationObserver(schedule);
-        observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-        // Themes restyle the page and the footer from the head and the root element.
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-        if (document.body)
-            observer.observe(document.body, { childList: true, subtree: true });
-        resize.observe(container);
-        view.addEventListener("resize", schedule);
-        // Steam animates the page in without any resize or mutation: re-measure when it ends.
-        document.addEventListener("transitionend", schedule, true);
-        document.addEventListener("animationend", schedule, true);
-        update();
-        return () => {
-            observer.disconnect();
-            resize.disconnect();
-            footerResize.disconnect();
-            view.removeEventListener("resize", schedule);
-            document.removeEventListener("transitionend", schedule, true);
-            document.removeEventListener("animationend", schedule, true);
-            if (frame)
-                view.cancelAnimationFrame(frame);
-        };
-    }, [wanted]);
-    return wanted ? room : null;
-}
-function HltbGameRow({ appId }) {
-    const snapshot = useHltbSnapshot();
-    const ref = SP_REACT.useRef(null);
-    const { active, entry } = useHltbMatch(appId, snapshot.effectiveEnabled);
-    const launching = useLaunching(ref, active);
-    const { settings } = snapshot;
-    const pushWanted = active && settings.pushPlayDown && (settings.style === "default" || settings.style === "clean-default");
-    const overlay = useStatusBandOverlay(ref, pushWanted);
-    const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
-    const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
-    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
-    const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
-    if (!active)
-        return null;
-    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
-}
-/** True for the child that holds Steam's Play section (the row goes right above it). */
-const isPlaySection = (child) => {
-    const props = (child?.props ?? {});
-    const inner = props.children?.props ?? {};
-    return props.childFocusDisabled !== undefined && props.navRef !== undefined &&
-        inner.details !== undefined && inner.overview !== undefined && inner.bFastRender !== undefined;
-};
-function installHltbGameView() {
-    const unpatchers = [];
-    for (const route of GAME_DETAIL_ROUTES) {
-        let appId = 0;
-        const handler = DFL.createReactTreePatcher([
-            (inner) => {
-                const children = DFL.findInReactTree(inner, (node) => node?.props?.children?.props?.overview)?.props?.children;
-                appId = Number(children?.props?.overview?.appid) || 0;
-                return children ?? null;
-            },
-        ], (_args, ret) => {
-            const innerContainer = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
-            const children = DFL.findInReactTree(ret, (node) => Array.isArray(node?.props?.children) && ((innerContainer && node?.props?.className?.includes(innerContainer)) ||
-                node.props.children.some(isPlaySection)))?.props?.children;
-            if (!children || appId <= 0 || children.some((child) => child?.key === ROW_KEY))
-                return ret;
-            const index = children.findIndex(isPlaySection);
-            if (index >= 0)
-                children.splice(index, 0, SP_JSX.jsx(HltbGameRow, { appId: appId }, ROW_KEY));
-            return ret;
-        });
-        const renderPatcher = createRouteRenderPatcher(handler);
-        try {
-            const patch = routerHook.addPatch(route, (tree) => {
-                renderPatcher.patch(DFL.findInReactTree(tree, (node) => node?.renderFunc));
-                return tree;
-            });
-            unpatchers.push(() => {
-                renderPatcher.release();
-                routerHook.removePatch(route, patch);
-            });
-        }
-        catch (error) {
-            warn("hltb", "game-page route hook failed", error);
-        }
-    }
-    return () => {
-        for (const unpatch of unpatchers.splice(0)) {
-            try {
-                unpatch();
-            }
-            catch {
-                // Steam may already have released the route.
-            }
-        }
-    };
-}
-const hltbController = new HltbController({ install: installHltbGameView });
-
-const ANCHOR_MOVES = {
-    UpperLeft: { down: "BottomLeft", right: "UpperCenter" },
-    UpperCenter: { down: "CenterCenter", left: "UpperLeft" },
-    CenterCenter: { up: "UpperCenter", down: "BottomCenter" },
-    BottomLeft: { up: "UpperLeft", right: "BottomCenter" },
-    BottomCenter: { up: "CenterCenter", left: "BottomLeft" },
-};
-const moveLogoAnchor = (anchor, direction) => ANCHOR_MOVES[anchor][direction] ?? null;
-function resizeLogo(position, direction) {
-    if (direction === "left" || direction === "right") {
-        const nWidthPct = Math.min(100, Math.max(10, position.nWidthPct + (direction === "right" ? 5 : -5)));
-        return nWidthPct === position.nWidthPct ? null : { ...position, nWidthPct };
-    }
-    const nHeightPct = Math.min(100, Math.max(10, position.nHeightPct + (direction === "up" ? 5 : -5)));
-    return nHeightPct === position.nHeightPct ? null : { ...position, nHeightPct };
-}
-
-const MAX_STAGE_VIEWPORT_HEIGHT_RATIO = 0.56;
-const MIN_STAGE_MAX_HEIGHT_PX = 160;
-const MIN_PREVIEW_ASPECT = 0.5;
-const MAX_PREVIEW_ASPECT = 6.0;
-const MAX_PLAY_BAR_EXTRA_PX = 160;
-const HLTB_OVERLAY_HEIGHT_PX = 48;
-function getSteamHeaderClasses() {
-    const classes = DFL.appDetailsHeaderClasses;
-    if (!classes?.TopCapsule ||
-        !classes.HeaderBackgroundImage ||
-        !classes.ImgContainer ||
-        !classes.ImgSrc ||
-        !classes.BoxSizerContainer ||
-        !classes.BoxSizerValidRegion ||
-        !classes.BoxSizer ||
-        !classes.TitleImageContainer ||
-        !classes.TitleLogo ||
-        !classes.Loaded) {
-        return null;
-    }
-    return classes;
-}
-function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
-    if (!Number.isFinite(viewportWidth) ||
-        !Number.isFinite(viewportHeight) ||
-        !Number.isFinite(availableWidth) ||
-        !Number.isFinite(capsuleHeight) ||
-        viewportWidth < 100 ||
-        viewportHeight < 100 ||
-        availableWidth < 100 ||
-        capsuleHeight < 40) {
-        return null;
-    }
-    const extraHeight = Number.isFinite(headerBgHeight) && headerBgHeight > capsuleHeight + 4
-        ? Math.min(Math.round(headerBgHeight - capsuleHeight), MAX_PLAY_BAR_EXTRA_PX)
-        : 0;
-    const previewHeight = capsuleHeight + extraHeight;
-    const aspect = viewportWidth / previewHeight;
-    if (aspect < MIN_PREVIEW_ASPECT || aspect > MAX_PREVIEW_ASPECT) {
-        return null;
-    }
-    const maxHeight = Math.max(MIN_STAGE_MAX_HEIGHT_PX, Math.round(viewportHeight * MAX_STAGE_VIEWPORT_HEIGHT_RATIO));
-    const scale = Math.min(availableWidth / viewportWidth, maxHeight / previewHeight, 1);
-    if (!Number.isFinite(scale) || scale <= 0)
-        return null;
-    return {
-        viewportWidth,
-        capsuleHeight,
-        previewHeight,
-        playBarHeight: extraHeight,
-        stageWidth: Math.round(viewportWidth * scale),
-        stageHeight: Math.round(previewHeight * scale),
-        capsuleStageHeight: Math.round(capsuleHeight * scale),
-        scale,
-    };
-}
-function logoPreviewBoxStyle(position, useSteamBoxSizer = false) {
-    const style = {
-        position: "absolute",
-        width: `${position.nWidthPct}%`,
-        height: `${position.nHeightPct}%`,
-        display: "flex",
-        pointerEvents: "none",
-        padding: useSteamBoxSizer ? 0 : 8,
-        boxSizing: "border-box",
-    };
-    if (position.pinnedPosition.startsWith("Upper")) {
-        style.top = 0;
-        style.bottom = "auto";
-        style.alignItems = "flex-start";
-    }
-    else if (position.pinnedPosition.startsWith("Center")) {
-        style.top = "50%";
-        style.bottom = "auto";
-        style.transform = "translateY(-50%)";
-        style.alignItems = "center";
-    }
-    else {
-        style.top = "auto";
-        style.bottom = 0;
-        style.alignItems = "flex-end";
-    }
-    if (position.pinnedPosition.endsWith("Left")) {
-        style.left = 0;
-        style.justifyContent = "flex-start";
-    }
-    else {
-        style.left = "50%";
-        style.transform = style.transform ? "translate(-50%, -50%)" : "translateX(-50%)";
-        style.justifyContent = "center";
-    }
-    return style;
-}
-const ANCHOR_LABEL_KEYS = {
-    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
-    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
-    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
-    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
-    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
-};
-function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
-    const t = useT();
-    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
-    const positionRef = SP_REACT.useRef(position);
-    const [mode, setMode] = SP_REACT.useState("move");
-    const [miniature, setMiniature] = SP_REACT.useState(null);
-    const busyRef = SP_REACT.useRef(false);
-    const stageRef = SP_REACT.useRef(null);
-    const capsuleRef = SP_REACT.useRef(null);
-    const headerBgRef = SP_REACT.useRef(null);
-    const shakeTimeoutRef = SP_REACT.useRef(null);
-    const steamClasses = getSteamHeaderClasses();
-    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
-    const hltbSnapshot = useHltbSnapshot();
-    const updatePosition = (next) => {
-        const updated = typeof next === "function" ? next(positionRef.current) : next;
-        positionRef.current = updated;
-        setPositionState(updated);
-    };
-    const setBusyState = (next) => {
-        busyRef.current = next;
-    };
-    SP_REACT.useEffect(() => {
-        if (!steamClasses)
-            return;
-        const measure = () => {
-            const stage = stageRef.current;
-            const capsule = capsuleRef.current;
-            const win = stage?.ownerDocument?.defaultView;
-            if (!stage || !capsule || !win)
-                return;
-            const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
-            const headerBgHeight = headerBgRef.current?.offsetHeight || capsule.offsetHeight;
-            const next = computeLogoMiniatureLayout(win.innerWidth, win.innerHeight, availableWidth, capsule.offsetHeight, headerBgHeight);
-            setMiniature((prev) => prev &&
-                next &&
-                prev.viewportWidth === next.viewportWidth &&
-                prev.capsuleHeight === next.capsuleHeight &&
-                prev.previewHeight === next.previewHeight &&
-                prev.stageWidth === next.stageWidth &&
-                prev.stageHeight === next.stageHeight
-                ? prev
-                : next);
-        };
-        measure();
-        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
-        const win = stageRef.current?.ownerDocument?.defaultView;
-        win?.addEventListener?.("resize", measure);
-        return () => {
-            if (raf && typeof cancelAnimationFrame === "function")
-                cancelAnimationFrame(raf);
-            win?.removeEventListener?.("resize", measure);
-        };
-    }, [Boolean(steamClasses)]);
-    SP_REACT.useEffect(() => () => {
-        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-    }, []);
-    const triggerShake = (direction) => {
-        const stage = stageRef.current;
-        if (!stage)
-            return;
-        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
-        stage.classList.remove(shakeX, shakeY);
-        stage.classList.add(shakeClass);
-        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-        shakeTimeoutRef.current = window.setTimeout(() => {
-            stage.classList.remove(shakeClass);
-            shakeTimeoutRef.current = null;
-        }, 150);
-    };
-    const handleDirection = (evt) => {
-        if (busyRef.current)
-            return;
-        const button = evt.detail.button;
-        const direction = button === DFL.GamepadButton.DIR_UP
-            ? "up"
-            : button === DFL.GamepadButton.DIR_DOWN
-                ? "down"
-                : button === DFL.GamepadButton.DIR_LEFT
-                    ? "left"
-                    : button === DFL.GamepadButton.DIR_RIGHT
-                        ? "right"
-                        : null;
-        if (!direction)
-            return;
-        const current = positionRef.current;
-        if (mode === "move") {
-            const anchor = moveLogoAnchor(current.pinnedPosition, direction);
-            if (!anchor) {
-                triggerShake(direction);
-                return;
-            }
-            updatePosition({ ...current, pinnedPosition: anchor });
-            return;
-        }
-        const resized = resizeLogo(current, direction);
-        if (!resized) {
-            triggerShake(direction);
-            return;
-        }
-        updatePosition(resized);
-    };
-    const handleSave = async () => {
-        if (busyRef.current)
-            return;
-        setBusyState(true);
-        try {
-            await saveCustomLogoPosition(appId, positionRef.current);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.logoPositionSaved"));
-            onSaved?.();
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            setBusyState(false);
-        }
-    };
-    const handleReset = async () => {
-        if (busyRef.current)
-            return;
-        setBusyState(true);
-        try {
-            await clearCustomLogoPosition(appId);
-            toastSuccess(t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
-            onSaved?.();
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            setBusyState(false);
-        }
-    };
-    const handleCancel = () => {
-        if (!busyRef.current)
-            closeModal?.();
-    };
-    const stageStyle = miniature
-        ? {
-            width: `${miniature.stageWidth}px`,
-            height: `${miniature.stageHeight}px`,
-            aspectRatio: "auto",
-            margin: "0 auto",
-        }
-        : undefined;
-    const viewportStyle = miniature
-        ? {
-            width: `${miniature.viewportWidth}px`,
-            height: `${miniature.previewHeight}px`,
-            transform: `scale(${miniature.scale})`,
-            transformOrigin: "top left",
-        }
-        : {
-            width: "100vw",
-        };
-    const playBarHeight = miniature?.playBarHeight ?? 0;
-    const showHltbGuide = Boolean(miniature &&
-        hltbSnapshot.effectiveEnabled &&
-        (hltbSnapshot.settings.style === "default" ||
-            hltbSnapshot.settings.style === "clean-default") &&
-        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
-    const anchorLayerStyle = miniature
-        ? {
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: `${miniature.capsuleStageHeight}px`,
-            pointerEvents: "none",
-        }
-        : {
-            position: "absolute",
-            inset: 0,
-            pointerEvents: "none",
-        };
-    const renderPlaceholder = () => (SP_JSX.jsx("div", { style: {
-            width: "100%",
-            height: "100%",
-            border: "2px dashed rgba(143, 210, 255, 0.85)",
-            background: "rgba(26, 159, 255, 0.16)",
-            borderRadius: 4,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#ffffff",
-            fontSize: 12,
-            fontWeight: 700,
-        }, children: t("qam.artwork.slot.logo.label") }));
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.logoPositionTitle") }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onSecondaryButton: () => {
-                        if (!busyRef.current)
-                            setMode((previous) => (previous === "move" ? "resize" : "move"));
-                    }, onSecondaryActionDescription: t(mode === "move" ? "editor.artwork.logoModeResize" : "editor.artwork.logoModeMove"), onActivate: () => void handleSave(), onOKActionDescription: t("editor.artwork.saveLogoPosition"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: () => void handleReset(), onMenuActionDescription: t("editor.artwork.logoResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
-                                            position: "relative",
-                                            zIndex: 0,
-                                            width: "100%",
-                                            animation: "none",
-                                            transition: "none",
-                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { transition: "none" }, children: SP_JSX.jsx("div", { className: steamClasses.ImgContainer, children: heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", className: steamClasses.ImgSrc })) : null }) }), SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
-                                                            steamClasses.BoxSizer,
-                                                            steamClasses[position.pinnedPosition],
-                                                            `${artworkBrowserClass}__logo-box`,
-                                                        ]
-                                                            .filter(Boolean)
-                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
-                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
-                                            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
-                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                                            .filter(Boolean)
-                                            .join(" "), style: {
-                                            top: `${miniature.capsuleHeight}px`,
-                                            height: `${playBarHeight}px`,
-                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
-                                        if (!busyRef.current)
-                                            updatePosition({ ...positionRef.current, pinnedPosition: anchor });
-                                    } }, anchor))) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
-                                    ? t("editor.artwork.logoChipMove", {
-                                        anchor: t(ANCHOR_LABEL_KEYS[position.pinnedPosition]),
-                                    })
-                                    : t("editor.artwork.logoChipResize", {
-                                        width: position.nWidthPct,
-                                        height: position.nHeightPct,
-                                    }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
-}
-
-const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
-function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsavedSteamAppId, state, busy, onBusyChange, onRefreshState, onSelectSlotTab, onGoToSteamMatch, onSaveMatch, }) {
-    const t = useT();
-    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
-    // Controller actions bump the snapshot revision, and the editor reloads slot state on that.
-    const runAction = async (work, successTitle, successBody) => {
-        onBusyChange(true);
-        try {
-            await work();
-            if (successTitle && successBody)
-                toastSuccess(successTitle, successBody);
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            onBusyChange(false);
-        }
-    };
-    const handleToggleLock = (locked) => void runAction(async () => {
-        await artworkController.setGameLocked(appId, locked);
-    });
-    const handleApplyOfficialSlot = (slot) => {
-        if (!savedSteamAppId)
-            return;
-        void runAction(() => artworkController.applySingleSlot(appId, savedSteamAppId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
-    };
-    const handleClearSlot = (slot) => void runAction(() => artworkController.clearSingleSlot(appId, slot), t("artwork.toast.clearedTitle"), t("editor.artwork.clearedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
-    const handleTransparentSlot = (slot) => void runAction(() => artworkController.applyTransparentSlot(appId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
-    const handleLocalFile = async (slot) => {
-        try {
-            const picker = typeof openFilePicker === "function"
-                ? openFilePicker
-                : globalThis
-                    .DeckyPluginLoader?.openFilePicker;
-            if (typeof picker !== "function") {
-                toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
-                return;
-            }
-            // FileSelectionType.FILE = 0
-            const selected = await picker(0, "/home/deck", true, false, undefined, ["png", "jpg", "jpeg", "webp", "ico"]);
-            const chosenPath = selected?.realpath || selected?.path;
-            if (!chosenPath)
-                return;
-            await runAction(() => artworkController.applyLocalFile(appId, slot, chosenPath), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
-        }
-        catch (error) {
-            // User cancelling the file picker may reject without a backend error code.
-            const msg = error instanceof Error ? error.message : String(error ?? "");
-            if (msg && !/cancel/i.test(msg)) {
-                toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-            }
-        }
-    };
-    const handleOfficialBulk = (mode) => {
-        if (!savedSteamAppId)
-            return;
-        const execute = () => void runAction(async () => {
-            const result = await artworkController.applyForGame(appId, savedSteamAppId, mode, {
-                ignoreLock: true,
-            });
-            if (result.applied > 0) {
-                toastSuccess(t("artwork.toast.appliedTitle"), t("artwork.toast.appliedGameBody", { count: result.applied, game: gameName }));
-            }
-            else if (result.failed > 0) {
-                toastError(t("artwork.toast.failedTitle"), t("artwork.toast.bulkFailedBody", { failed: result.failed }));
-            }
-            else {
-                toastSuccess(t("artwork.toast.upToDateTitle"), t("artwork.toast.upToDateBody"));
-            }
-        });
-        if (mode === "replace-all") {
-            const existingCount = ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.present).length;
-            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("editor.artwork.replaceConfirm.title", { game: gameName }), strOKButtonText: t("editor.artwork.replaceAllAction"), strDescription: t("editor.artwork.replaceConfirm.body", {
-                    game: gameName,
-                    count: existingCount,
-                }), onOK: execute }));
-        }
-        else {
-            execute();
-        }
-    };
-    const openLogoPositioner = () => {
-        const heroSlot = state?.slots.hero;
-        const logoSlot = state?.slots.logo;
-        DFL.showModal(SP_JSX.jsx(LogoPositionerModal, { appId: appId, heroPreviewUrl: heroSlot?.preview_data_url || heroSlot?.steam_url || null, logoPreviewUrl: logoSlot?.preview_data_url || logoSlot?.steam_url || null, onSaved: () => void onRefreshState() }));
-    };
-    const handleResetLogoPosition = () => void runAction(async () => {
-        await clearCustomLogoPosition(appId);
-        await onRefreshState();
-    }, t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.pendingMatchLabel"), description: t("editor.artwork.pendingMatchDescription"), disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.manageControlsHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.lockLabel"), description: t("editor.artwork.lockDescription"), checked: state?.locked ?? false, disabled: busy || !state, onChange: handleToggleLock }), savedSteamAppId !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.fillMissingLabel"), description: t("editor.artwork.fillMissingDescription", {
-                                    missing: ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.available && !state?.slots[slot]?.present).length,
-                                }), disabled: busy, onClick: () => handleOfficialBulk("fill-missing"), children: t("editor.artwork.fillMissingAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.replaceAllLabel"), description: t("editor.artwork.replaceAllDescription"), disabled: busy, onClick: () => handleOfficialBulk("replace-all"), children: t("editor.artwork.replaceAllAction") })] })) : !isSteamGame ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.noMatchLabel"), description: t("editor.artwork.noMatchManageDescription"), disabled: busy, onClick: onGoToSteamMatch, children: t("editor.artwork.goToSteamMatchAction") })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.slotsHeading") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-grid`, children: ARTWORK_SLOT_ORDER.map((slot) => {
-                            const slotState = state?.slots[slot];
-                            // A Steam game with no custom file shows Steam's official art, so preview that.
-                            // A custom file without a preview (too large or unknown format) must not fall back to official art.
-                            const previewUrl = slotState?.preview_data_url ?? (isSteamGame && !slotState?.present ? slotState?.steam_url ?? null : null);
-                            const statusText = slotState?.present
-                                ? t("editor.artwork.statusPresent")
-                                : slotState?.available
-                                    ? t("editor.artwork.statusAvailable")
-                                    : t("editor.artwork.statusUnavailable");
-                            return (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__manage-row`, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-thumb`, children: previewUrl ? (SP_JSX.jsx("img", { src: previewUrl, alt: "" })) : (SP_JSX.jsx("span", { style: { fontSize: 11, color: colors.textSecondary }, children: t("editor.artwork.noCustomArt") })) }), SP_JSX.jsxs("div", { style: { flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx("span", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t(slotLabelKey$2(slot)) }), SP_JSX.jsx("span", { style: { fontSize: 12, color: colors.textSecondary }, children: statusText })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__manage-actions`, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => onSelectSlotTab(slot), children: t("editor.artwork.browseAction") }), savedSteamAppId !== null && slotState?.available ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleApplyOfficialSlot(slot), children: t("editor.artwork.applyOfficialAction") })) : null, SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleLocalFile(slot), children: t("editor.artwork.localFileAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleTransparentSlot(slot), children: t("editor.artwork.transparentAction") }), slotState?.present ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleClearSlot(slot), children: t("editor.artwork.clearAction") })) : null] })] })] }, slot));
-                        }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.logoPositionHeading") }), hasLogoPositionApi() ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.adjustLogoPositionLabel"), description: t("editor.artwork.adjustLogoPositionDescription"), disabled: busy, onClick: openLogoPositioner, children: t("editor.artwork.adjustLogoPositionAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.resetLogoPosition"), description: t("editor.artwork.resetLogoPositionDescription"), disabled: busy, onClick: handleResetLogoPosition, children: t("editor.artwork.resetLogoPositionAction") })] })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.logoPositionUnavailable"), bottomSeparator: "none" }))] })] }));
-}
-
-function computeVisibleArtworkTabs(settings) {
-    const hidden = new Set(settings.hiddenTabs ?? []);
-    const ordered = (settings.tabOrder?.length ? settings.tabOrder : ARTWORK_TAB_ORDER).filter((tab) => tab === "manage" || !hidden.has(tab));
-    if (!ordered.includes("manage"))
-        ordered.push("manage");
-    return ordered;
-}
-function resolveInitialArtworkTab(settings) {
-    const visible = computeVisibleArtworkTabs(settings);
-    if (settings.defaultTab && visible.includes(settings.defaultTab)) {
-        return settings.defaultTab;
-    }
-    return visible[0] ?? "manage";
-}
-function countActiveSlotFilters(slot, filter) {
-    const defaults = defaultSlotFilter(slot);
-    let diffs = 0;
-    if (filter.dimensions.join(",") !== defaults.dimensions.join(","))
-        diffs += 1;
-    if (filter.styles.length > 0)
-        diffs += 1;
-    if (filter.mimes.length > 0)
-        diffs += 1;
-    if (filter.types.join(",") !== defaults.types.join(","))
-        diffs += 1;
-    if (filter.nsfw !== defaults.nsfw)
-        diffs += 1;
-    if (filter.humor !== defaults.humor)
-        diffs += 1;
-    if (filter.epilepsy !== defaults.epilepsy)
-        diffs += 1;
-    return diffs;
-}
-const tabLabelKey$1 = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : `qam.artwork.slot.${tab}.label`;
-const slotLabelKey$1 = (slot) => `qam.artwork.slot.${slot}.label`;
-const notesIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 20 20", width: "20", height: "20", fill: "none", children: [SP_JSX.jsx("path", { d: "M5 2.5h7l3 3v12H5z", stroke: "white", strokeWidth: "1.5" }), SP_JSX.jsx("path", { d: "M12 2.5v3h3M7.5 9h5M7.5 12h5M7.5 15h3.5", stroke: "white", strokeWidth: "1.3" })] }));
-const STICKY_VARS = [
-    "--dm-artwork-pad",
-    "--dm-artwork-pad-l",
-    "--dm-artwork-pad-r",
-    "--dm-artwork-tabs-top",
-    "--dm-artwork-band-h",
-    "--dm-artwork-bg",
-];
-const STICKY_SCROLLER_ATTRS = [
-    "data-dm-artwork-header-style",
-    "data-dm-artwork-scrolled",
-];
-const isOpaqueColor = (color) => {
-    const trimmed = color.trim();
-    if (!trimmed || trimmed === "transparent")
-        return false;
-    const rgbaMatch = trimmed.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([0-9.]+%?)\s*\)$/i);
-    if (rgbaMatch) {
-        const raw = rgbaMatch[1];
-        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
-        return Number.isFinite(alpha) && alpha >= 1;
-    }
-    const slashMatch = trimmed.match(/\/\s*([0-9.]+%?)\s*\)$/);
-    if (slashMatch) {
-        const raw = slashMatch[1];
-        const alpha = raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw);
-        return Number.isFinite(alpha) && alpha >= 1;
-    }
-    return true;
-};
-// Pins Steam's page header (the DialogHeader before our DialogBody) and the tab strip inside the page's
-// scroll container. Returns a cleanup that restores the shared scroller and header.
-// shortcut: measured once on mount; re-measure on window resize if docked layouts change the header size.
-function pinArtworkHeader(browser, translucentHeader = false) {
-    const view = browser.ownerDocument.defaultView;
-    const tabs = browser.querySelector(`.${artworkBrowserClass}__tabs`);
-    // No instanceof: the page lives in Big Picture's window, not the plugin's SharedJSContext window.
-    const previous = browser.parentElement?.previousElementSibling;
-    const header = previous?.classList.contains("DialogHeader") ? previous : null;
-    let found = browser.parentElement;
-    while (found && view && !/(auto|scroll)/.test(view.getComputedStyle(found).overflowY)) {
-        found = found.parentElement;
-    }
-    if (!view || !tabs || !found)
-        return () => undefined;
-    const scroller = found;
-    let bg = "";
-    for (let el = scroller; el && !bg; el = el.parentElement) {
-        const color = view.getComputedStyle(el).backgroundColor;
-        if (isOpaqueColor(color))
-            bg = color;
-    }
-    const scrollerStyle = view.getComputedStyle(scroller);
-    const rawPadTop = parseFloat(scrollerStyle.paddingTop) || 0;
-    const padLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
-    const padRight = parseFloat(scrollerStyle.paddingRight) || 0;
-    const tabList = browser.querySelector(`.${artworkBrowserClass}__tab-list`);
-    const tabPadTop = !header && tabList ? parseFloat(view.getComputedStyle(tabList).paddingTop) || 0 : 0;
-    // Without DialogHeader, offset the scroller's top padding by the tab strip's inner top padding so
-    // the pills and L1/R1 bumpers sit right where the Artwork title used to be.
-    const padTop = !header && tabPadTop > 0 ? Math.max(0, rawPadTop - tabPadTop) : rawPadTop;
-    if (!header && tabPadTop > 0) {
-        scroller.style.paddingTop = `${padTop}px`;
-    }
-    // Use untransformed layout metrics (`offsetHeight`, `getComputedStyle`) rather than
-    // `getBoundingClientRect()`, which is scaled by Steam's route-enter `scale(0.95)` transition.
-    const headerGap = header ? parseFloat(view.getComputedStyle(header).marginBottom) || 0 : 0;
-    const tabsOffset = header ? header.offsetHeight + headerGap : 0;
-    const bandHeight = tabsOffset + tabs.offsetHeight;
-    scroller.style.setProperty("--dm-artwork-pad", `${padTop}px`);
-    scroller.style.setProperty("--dm-artwork-pad-l", `${padLeft}px`);
-    scroller.style.setProperty("--dm-artwork-pad-r", `${padRight}px`);
-    // Sticky `top` counts from below the scroller's padding; scroll-padding counts from its edge.
-    scroller.style.setProperty("--dm-artwork-tabs-top", `${tabsOffset}px`);
-    scroller.style.setProperty("--dm-artwork-band-h", `${bandHeight}px`);
-    scroller.style.setProperty("--dm-artwork-bg", bg || "#1a1c21");
-    // Focus moves scroll items into view below the pinned strip rather than under it; 28 px clears
-    // the focused card's 1.08x scale-up, outline + offset, and visual breathing room.
-    scroller.style.scrollPaddingTop = `${padTop + bandHeight + 28}px`;
-    scroller.setAttribute("data-dm-artwork-header-style", translucentHeader ? "translucent" : "solid");
-    if (header) {
-        browser.removeAttribute("data-dm-artwork-no-header");
-        header.setAttribute("data-dm-artwork-sticky-header", "");
-    }
-    else {
-        browser.setAttribute("data-dm-artwork-no-header", "");
-    }
-    const syncScrolled = () => {
-        if (scroller.scrollTop > 0)
-            scroller.setAttribute("data-dm-artwork-scrolled", "");
-        else
-            scroller.removeAttribute("data-dm-artwork-scrolled");
-    };
-    syncScrolled();
-    scroller.addEventListener("scroll", syncScrolled, { passive: true });
-    return () => {
-        scroller.removeEventListener("scroll", syncScrolled);
-        for (const name of STICKY_VARS)
-            scroller.style.removeProperty(name);
-        for (const attr of STICKY_SCROLLER_ATTRS)
-            scroller.removeAttribute(attr);
-        if (!header && tabPadTop > 0)
-            scroller.style.paddingTop = "";
-        scroller.style.scrollPaddingTop = "";
-        browser.removeAttribute("data-dm-artwork-no-header");
-        header?.removeAttribute("data-dm-artwork-sticky-header");
-    };
-}
-function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamAppId, unsavedSteamAppId, entryBusy, onGoToSteamMatch, onSaveMatch, onOpenArtworkSettings, }) {
-    const t = useT();
-    const [snapshot, setSnapshot] = SP_REACT.useState(() => artworkController.getSnapshot());
-    const visibleTabs = SP_REACT.useMemo(() => computeVisibleArtworkTabs(snapshot.settings), [snapshot.settings]);
-    const [activeTab, setActiveTab] = SP_REACT.useState(() => resolveInitialArtworkTab(artworkController.getSnapshot().settings));
-    const [artworkState, setArtworkState] = SP_REACT.useState(null);
-    const [sgdbGame, setSgdbGame] = SP_REACT.useState(null);
-    const [sgdbIsOverride, setSgdbIsOverride] = SP_REACT.useState(false);
-    const [resolvingGame, setResolvingGame] = SP_REACT.useState(true);
-    const [missingKey, setMissingKey] = SP_REACT.useState(false);
-    const [assets, setAssets] = SP_REACT.useState([]);
-    const [page, setPage] = SP_REACT.useState(0);
-    const [hasMore, setHasMore] = SP_REACT.useState(false);
-    const [loadingAssets, setLoadingAssets] = SP_REACT.useState(false);
-    const [assetError, setAssetError] = SP_REACT.useState("");
-    const [officialOnly, setOfficialOnly] = SP_REACT.useState(false);
-    const [actionBusy, setActionBusy] = SP_REACT.useState(false);
-    const [gameReloadTick, setGameReloadTick] = SP_REACT.useState(0);
-    const [appendingAssets, setAppendingAssets] = SP_REACT.useState(false);
-    const [officialImageSize, setOfficialImageSize] = SP_REACT.useState(null);
-    const [appendError, setAppendError] = SP_REACT.useState(false);
-    const requestSeqRef = SP_REACT.useRef(0);
-    const browserRef = SP_REACT.useRef(null);
-    // Entry focus waits on the active tab until the first card or notice action is available.
-    const cardFocusPendingRef = SP_REACT.useRef(true);
-    const stateSeqRef = SP_REACT.useRef(0);
-    // Set when a manual tab switch replaces the content that held focus.
-    const tabRefocusRef = SP_REACT.useRef(false);
-    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
-    const activeTabRef = SP_REACT.useRef(activeTab);
-    activeTabRef.current = activeTab;
-    // Bumped by every new focus intent (L1/R1, touch, D-pad on the tabs) so older delayed retries stop.
-    const focusIntentRef = SP_REACT.useRef(0);
-    SP_REACT.useEffect(() => {
-        const unsub = artworkController.subscribe(() => setSnapshot(artworkController.getSnapshot()));
-        void artworkController.ensureSettingsLoaded();
-        return unsub;
-    }, []);
-    // Keep active tab valid when user changes tab visibility in settings.
-    SP_REACT.useEffect(() => {
-        if (!visibleTabs.includes(activeTab)) {
-            setActiveTab(resolveInitialArtworkTab(snapshot.settings));
-        }
-    }, [activeTab, snapshot.settings, visibleTabs]);
-    // Reset to user's configured default tab when switching games.
-    SP_REACT.useEffect(() => {
-        setActiveTab(resolveInitialArtworkTab(artworkController.getSnapshot().settings));
-        cardFocusPendingRef.current = true;
-        setSgdbGame(null);
-        setSgdbIsOverride(false);
-        setAssets([]);
-        setPage(0);
-        setHasMore(false);
-        setResolvingGame(true);
-        setAppendError(false);
-        setOfficialOnly(false);
-        setArtworkState(null);
-    }, [appId]);
-    const loadArtworkState = SP_REACT.useCallback(async () => {
-        // The page stays mounted across games; only the newest request may publish its result.
-        const seq = ++stateSeqRef.current;
-        try {
-            const next = await getGameArtworkState(appId, savedSteamAppId);
-            if (seq === stateSeqRef.current)
-                setArtworkState(next);
-        }
-        catch {
-            // Keep previous state on transient failure.
-        }
-    }, [appId, savedSteamAppId]);
-    SP_REACT.useEffect(() => {
-        void loadArtworkState();
-    }, [loadArtworkState, snapshot.revision]);
-    // Resolve SteamGridDB game (persisted override -> Steam AppID -> name search).
-    SP_REACT.useEffect(() => {
-        let cancelled = false;
-        setResolvingGame(true);
-        setMissingKey(false);
-        setAssetError("");
-        void sgdbResolveGame(appId, savedSteamAppId, gameName)
-            .then((res) => {
-            if (cancelled)
-                return;
-            setSgdbGame(res.game);
-            setSgdbIsOverride(res.override);
-        })
-            .catch((error) => {
-            if (cancelled)
-                return;
-            const raw = error instanceof Error ? error.message : String(error ?? "");
-            if (raw.includes("sgdb_missing_api_key")) {
-                setMissingKey(true);
-                setSgdbGame(null);
-                setSgdbIsOverride(false);
-            }
-            else {
-                setAssetError(translateBackendError(error));
-            }
-        })
-            .finally(() => {
-            if (!cancelled)
-                setResolvingGame(false);
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [appId, savedSteamAppId, gameName, snapshot.settings.sgdbApiKey, gameReloadTick]);
-    const activeSlot = activeTab === "manage" ? null : activeTab;
-    const slotFilter = activeSlot ? snapshot.settings.filters[activeSlot] ?? defaultSlotFilter(activeSlot) : null;
-    const slotFilterKey = slotFilter ? JSON.stringify(slotFilter) : "";
-    // Settings saves publish new objects; refetch only when the filter values change.
-    const activeFilter = SP_REACT.useMemo(() => slotFilter, [activeSlot, slotFilterKey]);
-    const fetchAssetsPage = SP_REACT.useCallback(async (targetPage, append) => {
-        if (!activeSlot || !activeFilter || !sgdbGame || officialOnly)
-            return;
-        const seq = ++requestSeqRef.current;
-        setLoadingAssets(true);
-        setAppendingAssets(append);
-        // A new query replaces the old page error; a game-lookup error never reaches here (sgdbGame is set).
-        if (!append) {
-            setAppendError(false);
-            setAssetError("");
-        }
-        // A new page set replaces the grid; drop the old slot's cards now so focus never sits on them.
-        if (!append)
-            setAssets([]);
-        try {
-            const result = await sgdbListAssets(sgdbGame.id, activeSlot, activeFilter, targetPage);
-            if (seq !== requestSeqRef.current)
-                return;
-            setAssets((prev) => (append ? [...prev, ...result.items] : result.items));
-            setPage(result.page);
-            setHasMore(result.has_more);
-        }
-        catch (error) {
-            if (seq !== requestSeqRef.current)
-                return;
-            const raw = error instanceof Error ? error.message : String(error ?? "");
-            if (raw.includes("sgdb_missing_api_key")) {
-                setMissingKey(true);
-            }
-            else {
-                if (append)
-                    setAppendError(true);
-                setAssetError(translateBackendError(error));
-            }
-            if (!append) {
-                setAssets([]);
-                setHasMore(false);
-            }
-        }
-        finally {
-            if (seq === requestSeqRef.current) {
-                setLoadingAssets(false);
-                setAppendingAssets(false);
-            }
-        }
-    }, [activeSlot, activeFilter, sgdbGame, officialOnly]);
-    SP_REACT.useEffect(() => {
-        if (!activeSlot || !sgdbGame || missingKey || officialOnly) {
-            if (officialOnly || missingKey)
-                setAssetError("");
-            // Drop any in-flight page so it cannot land on this game or this mode.
-            requestSeqRef.current += 1;
-            setLoadingAssets(false);
-            setAppendingAssets(false);
-            if (sgdbGame)
-                setAssetError("");
-            setAssets([]);
-            setHasMore(false);
-            return;
-        }
-        void fetchAssetsPage(0, false);
-    }, [activeSlot, sgdbGame, activeFilter, missingKey, officialOnly, fetchAssetsPage]);
-    // Switching tabs replaces the content under the cursor. Remember to put focus back into the new tab.
-    const noteManualTabChange = (tab) => {
-        cardFocusPendingRef.current = false;
-        focusIntentRef.current += 1;
-        const browser = browserRef.current;
-        const focused = browser ? nativeFocusedElement() ?? browser.ownerDocument.activeElement : null;
-        tabRefocusRef.current = Boolean(browser && focused && browser.contains(focused));
-        // Move focus off the card that is about to unmount; focusEntry re-checks after the render.
-        // While parking focus on a tab during an L1/R1 handoff, suppress the white tab highlight so
-        // tabs waiting on SteamGridDB or Steam's nav tree do not flash white before focus lands in the tab.
-        if (tabRefocusRef.current) {
-            browser?.setAttribute?.("data-artwork-tab-handoff", "");
-            takeNativeFocus(browser?.querySelector(`[data-artwork-tab="${tab}"]`) ?? null);
-        }
-        else {
-            browser?.removeAttribute?.("data-artwork-tab-handoff");
-        }
-        requestSeqRef.current += 1;
-        setAssets([]);
-        setHasMore(false);
-        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
-        setAppendingAssets(false);
-        setAppendError(false);
-    };
-    const cycleTab = SP_REACT.useCallback((delta) => {
-        if (visibleTabs.length <= 1)
-            return;
-        const index = visibleTabs.indexOf(activeTabRef.current);
-        const next = visibleTabs[(index + delta + visibleTabs.length) % visibleTabs.length];
-        activeTabRef.current = next;
-        noteManualTabChange(next);
-        setActiveTab(next);
-    }, [visibleTabs]);
-    const selectTab = (tab) => {
-        if (tab !== activeTabRef.current) {
-            activeTabRef.current = tab;
-            noteManualTabChange(tab);
-        }
-        setActiveTab(tab);
-    };
-    // D-pad focus changes the slot immediately without moving focus away from its tab.
-    // Compare with the latest tab: an L1/R1 switch parks focus on the new tab before re-rendering.
-    const focusTab = (tab) => {
-        if (tab === activeTabRef.current)
-            return;
-        browserRef.current?.removeAttribute?.("data-artwork-tab-handoff");
-        activeTabRef.current = tab;
-        cardFocusPendingRef.current = false;
-        focusIntentRef.current += 1;
-        tabRefocusRef.current = false;
-        requestSeqRef.current += 1;
-        setAssets([]);
-        setHasMore(false);
-        setLoadingAssets(tab !== "manage" && Boolean(sgdbGame) && !missingKey && !officialOnly);
-        setAppendingAssets(false);
-        setAppendError(false);
-        setActiveTab(tab);
-    };
-    const busy = entryBusy || snapshot.busy || actionBusy;
-    const hasUnsavedSteamMatch = !isSteamGame && unsavedSteamAppId !== savedSteamAppId;
-    const applySgdb = async (slot, asset) => {
-        if (busy)
-            return;
-        setActionBusy(true);
-        try {
-            await artworkController.applySgdbAsset(appId, slot, asset.id, asset.url);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            setActionBusy(false);
-        }
-    };
-    const applyOfficial = async (slot) => {
-        if (busy || savedSteamAppId === null)
-            return;
-        setActionBusy(true);
-        try {
-            await artworkController.applySingleSlot(appId, savedSteamAppId, slot);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName }));
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            setActionBusy(false);
-        }
-    };
-    const openFilterModal = () => {
-        if (!activeSlot || !activeFilter)
-            return;
-        DFL.showModal(SP_JSX.jsx(ArtworkFilterModal, { slot: activeSlot, initialFilter: activeFilter, officialAvailable: savedSteamAppId !== null, initialOfficialOnly: officialOnly, onApply: async (filter, nextOfficialOnly) => {
-                const saved = await artworkController.updateSlotFilter(activeSlot, filter);
-                if (!saved)
-                    toastError(t("artwork.toast.failedTitle"), artworkController.getSnapshot().settingsError);
-                else
-                    setOfficialOnly(nextOfficialOnly);
-                return saved;
-            } }));
-    };
-    const handleGameChanged = (game, isOverride) => {
-        if (game) {
-            setSgdbGame(game);
-            setSgdbIsOverride(isOverride);
-        }
-        else {
-            setSgdbIsOverride(false);
-            setGameReloadTick((tick) => tick + 1);
-        }
-    };
-    const openGameModal = () => {
-        DFL.showModal(SP_JSX.jsx(ArtworkGameModal, { appId: appId, gameName: gameName, currentGame: sgdbGame, isOverride: sgdbIsOverride, onGameChanged: handleGameChanged }));
-    };
-    const openDetailsModal = (slot, asset) => {
-        DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
-    };
-    const openCardMenu = (slot, asset, target) => {
-        const title = asset
-            ? t("editor.artwork.menuTitleCommunity", {
-                slot: t(slotLabelKey$1(slot)),
-                author: asset.author.name || t("editor.artwork.unknownAuthor"),
-            })
-            : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
-        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
-                        if (asset)
-                            void applySgdb(slot, asset);
-                        else
-                            void applyOfficial(slot);
-                    }, children: t("editor.artwork.menuApply") }), asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
-    };
-    const handleBrowserButtonDown = (evt) => {
-        const button = evt.detail.button;
-        if (button === DFL.GamepadButton.BUMPER_LEFT) {
-            cycleTab(-1);
-        }
-        else if (button === DFL.GamepadButton.BUMPER_RIGHT) {
-            cycleTab(1);
-        }
-    };
-    const maybeFetchNextPage = (evt) => {
-        if (!hasMore || loadingAssets || appendError)
-            return;
-        const card = evt.currentTarget;
-        if (!card)
-            return;
-        const grid = card.closest(`.${artworkBrowserClass}__grid`);
-        if (!grid)
-            return;
-        const cards = Array.from(grid.querySelectorAll(`.${artworkBrowserClass}__card`));
-        const columns = grid.ownerDocument.defaultView
-            ?.getComputedStyle(grid)
-            .gridTemplateColumns.trim()
-            .split(/\s+/)
-            .filter(Boolean).length ?? 0;
-        const index = cards.indexOf(card);
-        if (columns && index >= Math.floor((cards.length - 1) / columns) * columns) {
-            void fetchAssetsPage(page + 1, true);
-        }
-    };
-    const officialSlotState = activeSlot ? artworkState?.slots[activeSlot] ?? null : null;
-    const showOfficialCard = activeSlot !== null &&
-        savedSteamAppId !== null &&
-        Boolean(officialSlotState?.available && officialSlotState?.steam_url);
-    const applied = officialSlotState?.applied ?? null;
-    const officialApplied = Boolean(showOfficialCard) &&
-        ((applied?.source === "official" && applied.steam_appid === savedSteamAppId) ||
-            (applied === null &&
-                // Shortcuts (IDs >= 0x80000000) without custom art show Steam's placeholder, not Official art.
-                appId < 0x80000000 &&
-                officialSlotState?.present === false &&
-                Boolean(officialSlotState.steam_url)));
-    const appliedAssetId = applied?.source === "sgdb" ? applied.sgdb_id : null;
-    const hasNotesLabel = t("editor.artwork.hasNotes");
-    const badgeAppliedLabel = t("editor.artwork.badgeApplied");
-    const appliedAssetLoaded = appliedAssetId !== null && assets.some((asset) => asset.id === appliedAssetId);
-    const currentArtworkNotInList = officialSlotState?.present === true &&
-        !officialApplied &&
-        !appliedAssetLoaded &&
-        Boolean(sgdbGame) &&
-        !resolvingGame &&
-        !loadingAssets &&
-        (appliedAssetId === null || !hasMore) &&
-        !assetError &&
-        !missingKey;
-    const officialUrl = officialSlotState?.steam_url;
-    const officialSizeLabel = officialImageSize &&
-        officialImageSize.url === officialUrl &&
-        officialImageSize.width > 0 &&
-        officialImageSize.height > 0
-        ? `${officialImageSize.width}x${officialImageSize.height}`
-        : null;
-    const activeFilterCount = activeSlot && activeFilter ? countActiveSlotFilters(activeSlot, activeFilter) : 0;
-    const showAssetCards = !officialOnly && !missingKey && assets.length > 0;
-    const hasArtworkCards = showOfficialCard || showAssetCards;
-    const showEmptyNotice = !resolvingGame &&
-        !loadingAssets &&
-        !missingKey &&
-        !assetError &&
-        !showOfficialCard &&
-        assets.length === 0;
-    const noticeFocusTarget = !hasArtworkCards && hasUnsavedSteamMatch
-        ? "match"
-        : !hasArtworkCards && missingKey && onOpenArtworkSettings
-            ? "settings"
-            : showEmptyNotice
-                ? sgdbGame
-                    ? "filter"
-                    : "game"
-                : null;
-    const focusActiveTab = activeSlot !== null && !hasArtworkCards && !noticeFocusTarget;
-    // Where focus is now: on the active tab, nowhere (Steam dropped it, or only an ancestor such as the
-    // page root holds DOM focus), or somewhere the user put it (leave that alone).
-    const focusState = (browser) => {
-        const focused = nativeFocusedElement() ?? browser.ownerDocument.activeElement;
-        if (!focused || focused === browser.ownerDocument.body || focused.isConnected === false || focused.contains?.(browser)) {
-            return "nowhere";
-        }
-        const activeTabElement = browser.querySelector(`[data-artwork-tab="${activeTabRef.current}"]`);
-        return focused === activeTabElement || Boolean(activeTabElement?.contains?.(focused)) ? "tab" : "elsewhere";
-    };
-    const hasFocusedTab = (browser) => Boolean(browser.querySelector?.("[data-artwork-tab].gpfocus"));
-    const focusLandedOffTabs = (browser) => {
-        if (hasFocusedTab(browser))
-            return false;
-        const docQuery = browser.ownerDocument?.querySelector;
-        if (typeof docQuery !== "function")
-            return true;
-        return Boolean(docQuery.call(browser.ownerDocument, ".gpfocus"));
-    };
-    // Steam clears focus a moment after the focused card unmounts, which undoes a focus move made in the
-    // same tick; check again briefly and focus the current entry target while focus is lost or on the tab.
-    const focusEntry = (selector) => {
-        const browser = browserRef.current;
-        if (!browser)
-            return;
-        const intent = focusIntentRef.current;
-        let settled = false;
-        const attempt = (first) => {
-            if (settled || browserRef.current !== browser || focusIntentRef.current !== intent)
-                return;
-            const target = browser.querySelector(selector);
-            if (!target || focusState(browser) === "elsewhere") {
-                settled = true;
-                if (focusLandedOffTabs(browser))
-                    browser.removeAttribute?.("data-artwork-tab-handoff");
-                return;
-            }
-            // Seen on the target after Steam's own clearing has run: done, so a later D-pad move up is kept.
-            if (!first && nativeFocusedElement() === target) {
-                settled = true;
-                if (!target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
-                    browser.removeAttribute?.("data-artwork-tab-handoff");
-                }
-                return;
-            }
-            const moved = takeNativeFocus(target);
-            if (moved !== false && !target.hasAttribute?.("data-artwork-tab") && focusLandedOffTabs(browser)) {
-                browser.removeAttribute?.("data-artwork-tab-handoff");
-            }
-        };
-        attempt(true);
-        for (const delay of [80, 250, 500])
-            setTimeout(() => attempt(false), delay);
-    };
-    // Keep the page title and tabs on screen while the grid or Manage list scrolls, as in Steam's library.
-    SP_REACT.useEffect(() => {
-        const browser = browserRef.current;
-        return browser ? pinArtworkHeader(browser, snapshot.settings.translucentHeader) : undefined;
-    }, [snapshot.settings.translucentHeader]);
-    SP_REACT.useEffect(() => {
-        if (!tabRefocusRef.current)
-            return;
-        tabRefocusRef.current = false;
-        cardFocusPendingRef.current = activeSlot !== null;
-        focusEntry("[data-artwork-initial-focus]");
-    }, [activeTab]);
-    SP_REACT.useEffect(() => {
-        if (!cardFocusPendingRef.current)
-            return;
-        if (activeSlot === null) {
-            cardFocusPendingRef.current = false;
-            return;
-        }
-        const browser = browserRef.current;
-        if (!browser)
-            return;
-        if (hasArtworkCards) {
-            cardFocusPendingRef.current = false;
-            if (focusState(browser) === "elsewhere") {
-                if (focusLandedOffTabs(browser))
-                    browser.removeAttribute?.("data-artwork-tab-handoff");
-                return;
-            }
-            focusEntry(`.${artworkBrowserClass}__grid [data-artwork-initial-focus]`);
-        }
-        else if (noticeFocusTarget) {
-            cardFocusPendingRef.current = false;
-            if (focusState(browser) === "elsewhere") {
-                if (focusLandedOffTabs(browser))
-                    browser.removeAttribute?.("data-artwork-tab-handoff");
-                return;
-            }
-            focusEntry("[data-artwork-initial-focus]");
-        }
-        else if (!loadingAssets && !resolvingGame) {
-            browser.removeAttribute?.("data-artwork-tab-handoff");
-        }
-    }, [activeSlot, activeTab, hasArtworkCards, noticeFocusTarget, loadingAssets, resolvingGame]);
-    return (SP_JSX.jsxs(DFL.Focusable, { ref: browserRef, className: artworkBrowserClass, onButtonDown: handleBrowserButtonDown, onSecondaryButton: activeSlot ? openFilterModal : undefined, onSecondaryActionDescription: activeSlot ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: activeSlot ? openGameModal : undefined, onOptionsActionDescription: activeSlot ? t("editor.artwork.changeGameActionHint") : undefined, children: [SP_JSX.jsx("style", { children: artworkBrowserCss }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__tabs`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: visibleTabs.map((tab) => (SP_JSX.jsx(DFL.Focusable, { "data-artwork-tab": tab, "data-artwork-initial-focus": focusActiveTab && tab === activeTab ? "" : undefined, className: `${artworkBrowserClass}__tab${tab === activeTab ? " is-active" : ""}`, preferredFocus: tab === activeTab, noFocusRing: true, onGamepadFocus: () => focusTab(tab), onGamepadBlur: () => {
-                                requestAnimationFrame(() => {
-                                    const browser = browserRef.current;
-                                    if (browser && focusLandedOffTabs(browser)) {
-                                        browser.removeAttribute?.("data-artwork-tab-handoff");
-                                    }
-                                });
-                            }, onActivate: () => selectTab(tab), onClick: () => selectTab(tab), children: t(tabLabelKey$1(tab)) }, tab))) }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), activeSlot !== null ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__status`, children: [SP_JSX.jsx("span", { style: {
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            minWidth: 0,
-                        }, children: officialOnly
-                            ? t("editor.artwork.sourceOfficial")
-                            : resolvingGame
-                                ? t("editor.artwork.resolvingGame")
-                                : `SteamGridDB · ${sgdbGame?.name ?? gameName}` }), !officialOnly && !resolvingGame && sgdbIsOverride ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.sourceOverride") })) : null, currentArtworkNotInList ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.currentNotInList") })) : null, !officialOnly && !resolvingGame && activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__pill`, children: t("editor.artwork.filtersActiveCount", { count: activeFilterCount }) })) : null] })) : null, activeSlot !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.text }, children: t("editor.artwork.pendingMatchDescription") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "match" ? "" : undefined, disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })] })) : null, missingKey ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t("editor.artwork.missingKeyTitle") }), SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: t("editor.artwork.missingKeyDescription") }), onOpenArtworkSettings ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === "settings" ? "" : undefined, onClick: onOpenArtworkSettings, children: t("editor.artwork.openSettingsAction") }) })) : null] })) : null, assetError ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { style: { color: colors.warning }, children: assetError }), bottomSeparator: "none" })) : null, hasArtworkCards ? (SP_JSX.jsxs(DFL.Focusable, { className: `${artworkBrowserClass}__grid`, style: {
-                            gridTemplateColumns: `repeat(auto-fill, minmax(${SLOT_GRID_MIN_WIDTH[activeSlot]}px, 1fr))`,
-                        }, children: [showOfficialCard && officialUrl ? (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applyOfficial(activeSlot), onClick: () => void applyOfficial(activeSlot), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, null, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${officialApplied ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: officialUrl, alt: "", onLoad: (event) => setOfficialImageSize({
-                                                url: officialUrl,
-                                                width: event.currentTarget.naturalWidth,
-                                                height: event.currentTarget.naturalHeight,
-                                            }), style: {
-                                                objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                            } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges`, children: [officialApplied ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--official`, children: t("editor.artwork.badgeOfficial") })] }), snapshot.settings.showAssetAuthor ||
-                                            (snapshot.settings.showAssetSize && officialSizeLabel) ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: t("editor.artwork.officialSourceLabel") })) : null, snapshot.settings.showAssetSize && officialSizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: officialSizeLabel })) : null] })) : null] }) }, "official-steam")) : null, !officialOnly && !missingKey
-                                ? assets.map((asset, idx) => {
-                                    const author = asset.author.name || t("editor.artwork.unknownAuthor");
-                                    const sizeLabel = asset.width > 0 && asset.height > 0
-                                        ? `${asset.width}x${asset.height}`
-                                        : null;
-                                    const showOverlay = snapshot.settings.showAssetAuthor ||
-                                        (snapshot.settings.showAssetSize && sizeLabel !== null);
-                                    return (SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": idx === 0 && !showOfficialCard ? "" : undefined, className: `${artworkBrowserClass}__card`, noFocusRing: true, onActivate: () => void applySgdb(activeSlot, asset), onClick: () => void applySgdb(activeSlot, asset), onGamepadFocus: maybeFetchNextPage, onOKActionDescription: t("editor.artwork.applyAction"), onMenuButton: (evt) => openCardMenu(activeSlot, asset, evt.currentTarget), onMenuActionDescription: t("editor.artwork.optionsActionHint"), children: SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__card-media${activeSlot === "logo" || activeSlot === "icon" ? " is-transparent-bg" : ""}${asset.id === appliedAssetId ? " is-applied" : ""}`, style: { aspectRatio: SLOT_ASPECT_RATIO[activeSlot] }, children: [SP_JSX.jsx("img", { className: `${artworkBrowserClass}__card-img`, src: asset.thumb, alt: "", loading: "lazy", style: {
-                                                        objectFit: activeSlot === "logo" || activeSlot === "icon" ? "contain" : "cover",
-                                                    } }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__badges${asset.notes?.trim() ? ` ${artworkBrowserClass}__badges--has-notes` : ""}`, children: [asset.id === appliedAssetId ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--applied`, children: badgeAppliedLabel })) : null, asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null] }), asset.notes?.trim() ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__notes`, title: hasNotesLabel, "aria-label": hasNotesLabel, role: "img", children: notesIcon })) : null, showOverlay ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__overlay`, "aria-hidden": "true", children: [snapshot.settings.showAssetAuthor ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-author`, children: author })) : null, snapshot.settings.showAssetSize && sizeLabel ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__overlay-size`, children: sizeLabel })) : null] })) : null] }) }, asset.id));
-                                })
-                                : null] })) : null, showEmptyNotice ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__notice`, children: [SP_JSX.jsx("div", { style: { fontSize: 13, color: colors.textSecondary }, children: !sgdbGame
-                                    ? t("editor.artwork.noGameMatched")
-                                    : t("editor.artwork.noAssetsForFilter") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8 }, children: SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, "data-artwork-initial-focus": noticeFocusTarget === (sgdbGame ? "filter" : "game") ? "" : undefined, onClick: sgdbGame ? openFilterModal : openGameModal, children: t(sgdbGame
-                                        ? "editor.artwork.filterButton"
-                                        : "editor.artwork.changeGameButton") }) })] })) : null, loadingAssets ? (appendingAssets ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__loading-more`, children: t("editor.artwork.loadingMore") })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" }))) : null] })) : (
-            // A container target, so entry and tab switches can land focus inside the Manage panel.
-            SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
-}
-
 /*
  * Resolve Steam's gamepad-aware <textarea> so the metadata editor's Description
  * field can receive on-screen-keyboard input in Gamepad UI.
@@ -43240,6 +41868,43 @@ const editorScopedCss = `
   color: #000;
 }
 `;
+
+const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
+const fieldStyle = {
+    width: "100%",
+    maxWidth: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+};
+const compactTextStyle = {
+    color: colors.textSecondary,
+    fontSize: fontSize.sm,
+    lineHeight: 1.35,
+};
+const inlineStatusBaseStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    ...compactTextStyle,
+};
+const inlineStatusStyle = (kind) => ({
+    ...inlineStatusBaseStyle,
+    color: statusColor(kind),
+});
+const busySpinnerStyle = {
+    width: "18px",
+    height: "18px",
+    color: colors.accent,
+};
+const buttonLabelStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    minWidth: 136,
+};
+const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
+const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
 
 const EMPTY_MATCHES = [];
 const SteamMatchPicker = ({ initialQuery, matchedSteamAppId, disabled, savedSearch, onSearchChange, onApply, }) => {
@@ -45738,7 +44403,7 @@ const TabVisibilityToggle = ({ entry }) => {
         return null;
     return (SP_JSX.jsx("div", { onClick: (evt) => evt.stopPropagation(), children: SP_JSX.jsx(DFL.Toggle, { value: tab === "manage" || !hidden.has(tab), disabled: disabled || tab === "manage", onChange: () => toggle(tab) }) }));
 };
-const ProgressBarField = DFL.ProgressBarWithInfo;
+const ProgressBarField$1 = DFL.ProgressBarWithInfo;
 const slotLabelKey = (slot) => `qam.artwork.slot.${slot}.label`;
 const slotDescKey = (slot) => `qam.artwork.slot.${slot}.description`;
 const tabLabelKey = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : slotLabelKey(tab);
@@ -45826,7 +44491,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
                             : t("qam.artwork.preserveExistingOffDescription"), checked: settings.preserveExisting, disabled: controlsDisabled || !settings.autoApply, onChange: (preserveExisting) => onSettingsChange((current) => ({ ...current, preserveExisting })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.slotsHeading") }), ARTWORK_SLOT_ORDER.map((slot) => (SP_JSX.jsx(DFL.ToggleField, { label: t(slotLabelKey(slot)), description: t(slotDescKey(slot)), checked: settings.slots[slot], disabled: controlsDisabled, onChange: (enabled) => onSettingsChange((current) => ({
                             ...current,
                             slots: { ...current.slots, [slot]: enabled },
-                        })) }, slot))), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.artwork.slotsScopeNote"), bottomSeparator: "none" })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.bulkHeading") }), busy && progress ? (SP_JSX.jsx(ProgressBarField, { nProgress: progress.total > 0 ? (progress.completed / progress.total) * 100 : 0, sOperationText: t("qam.artwork.progressStatus", {
+                        })) }, slot))), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.artwork.slotsScopeNote"), bottomSeparator: "none" })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.bulkHeading") }), busy && progress ? (SP_JSX.jsx(ProgressBarField$1, { nProgress: progress.total > 0 ? (progress.completed / progress.total) * 100 : 0, sOperationText: t("qam.artwork.progressStatus", {
                             completed: progress.completed,
                             total: progress.total,
                             game: progress.current,
@@ -45966,12 +44631,938 @@ function LogsBody({ logsBusy, debugLogging, debugLoggingLoaded, debugLoggingBusy
     return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.logs.view"), disabled: logsBusy, onClick: onViewLogs, children: t("settings.action.view") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.logs.debugLogging"), description: t("qam.logs.debugLoggingDescription"), checked: debugLogging, disabled: !debugLoggingLoaded || debugLoggingBusy, onChange: onToggleDebugLogging })] }));
 }
 
+const ProgressBarField = DFL.ProgressBarWithInfo;
+const SCAN_PROGRESS_CLASS = "decky-metadata-scan-progress";
+const scanProgressCss = `
+.${SCAN_PROGRESS_CLASS} {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.${SCAN_PROGRESS_CLASS} div {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+`;
+function MetadataScanBody({ detectedCount, savedCount, missingCount, scanBusy, scanMessage, scanCompleted, scanTotal, onRefreshMetadata, inline = false, listReady = true, }) {
+    const t = useT();
+    // Steam's ProgressBarWithInfo forwards Field props at runtime. Without childrenLayout="below",
+    // Field places the bar in FieldRightColumn (flex-shrink: 0, no min-width: 0), so long titles
+    // stretch the progress bar past the right edge of the QAM. Putting it in FieldLeftColumn via
+    // childrenLayout="below" and wrapping the QAM row in PanelSectionRow keeps it within the panel.
+    const progressStyle = scanBusy ? SP_JSX.jsx("style", { children: scanProgressCss }) : null;
+    const progress = scanBusy ? (SP_JSX.jsx(ProgressBarField, { nProgress: scanTotal > 0 ? (scanCompleted / scanTotal) * 100 : 0, sOperationText: scanMessage || t("qam.metadata.refreshingStatus"), childrenContainerWidth: "max", childrenLayout: "below", className: SCAN_PROGRESS_CLASS, focusable: false, bottomSeparator: inline ? undefined : "none" })) : null;
+    if (inline) {
+        return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [progressStyle, SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.detectedGames"), focusable: true, highlightOnFocus: true, children: String(detectedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.saved"), focusable: true, highlightOnFocus: true, children: String(savedCount) }), SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.missing"), focusable: true, highlightOnFocus: true, children: String(missingCount) }), progress, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refresh"), description: t("qam.metadata.refreshDescription"), disabled: !listReady || scanBusy || detectedCount === 0, onClick: onRefreshMetadata, children: scanBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] }));
+    }
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [progressStyle, SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.detectedGames"), bottomSeparator: "none", children: String(detectedCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.saved"), bottomSeparator: "none", children: String(savedCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t("qam.metadata.missing"), bottomSeparator: "none", children: String(missingCount) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: t("qam.metadata.refreshDescription"), bottomSeparator: "none", disabled: !listReady || scanBusy || detectedCount === 0, onClick: onRefreshMetadata, children: scanBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("qam.metadata.refresh") }) }), progress ? SP_JSX.jsx(DFL.PanelSectionRow, { children: progress }) : null] }));
+}
+function MetadataMaintenanceBody({ scanBusy, cacheBusy, delistedCountText, delistedDateText, delistedBusy, onClearCache, onRefreshDelisted, listReady = true, }) {
+    const t = useT();
+    const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
+}
+
 function MiniAchievementsBody({ state, onEnabledChange }) {
     const t = useT();
     const enableDisabled = !state.settingsLoaded || state.busy ||
         (Boolean(state.conflict.pluginName) && !state.enabled);
     const conflictNotice = featureConflictNotice(state.conflict, t("qam.miniAchievements.conflictFeature"), state.enabled);
     return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.miniAchievements.enableLabel"), description: `${t("qam.miniAchievements.enableDescription")} ${t("qam.miniAchievements.footnote")}`, checked: state.enabled, disabled: enableDisabled, onChange: onEnabledChange }), (conflictNotice || state.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [conflictNotice && SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice }), state.settingsError && SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: state.settingsError })] })) : null] }));
+}
+
+// Must equal plugin.json "name" (Decky's find_plugin_folder identity). Space,
+// not hyphen — asset filenames stay hyphenated, this is the plugin identity.
+const EXPECTED_PLUGIN_NAME = "Decky Metadata";
+const INSTALL_TYPE_UPDATE = 2;
+const INSTALL_TYPE_DOWNGRADE = 3;
+function isDeckyInstallerAvailable() {
+    return (typeof window !== "undefined" &&
+        typeof window.DeckyBackend === "object" &&
+        window.DeckyBackend !== null &&
+        (typeof window.DeckyBackend.callable === "function" ||
+            typeof window.DeckyBackend.call === "function"));
+}
+async function invokeDeckyInstaller(url, version, sha256, installType, traceId) {
+    const start = performance.now();
+    const backend = window.DeckyBackend;
+    if (!backend) {
+        throw new Error("Decky Loader backend is not available in this environment.");
+    }
+    const shaPrefix = sha256.slice(0, 8);
+    const logHandoff = (api) => {
+        const elapsed = Math.round(performance.now() - start);
+        const message = `handoff_start: trace_id=${traceId || "none"}, version=${version}, ` +
+            `sha256_prefix=${shaPrefix}, installer_api=${api}, elapsed_ms=${elapsed}`;
+        void frontendLog("update", message, null, "info").catch(() => { });
+    };
+    if (typeof backend.callable === "function") {
+        logHandoff("callable");
+        const install = backend.callable("utilities/install_plugin");
+        return await install(url, EXPECTED_PLUGIN_NAME, version, sha256, installType);
+    }
+    if (typeof backend.call === "function") {
+        logHandoff("call");
+        return await backend.call("utilities/install_plugin", url, EXPECTED_PLUGIN_NAME, version, sha256, installType);
+    }
+    throw new Error("Decky Loader backend has no compatible RPC interface.");
+}
+
+const initialUpdateState = {
+    phase: "hydrating",
+    candidate: null,
+    checkResult: null,
+    errorMessage: null,
+    checkTimedOut: false,
+    installedReleasePublishedAt: null,
+};
+function updateReducer(state, action) {
+    switch (action.type) {
+        case "HYDRATION_COMPLETE":
+            return {
+                ...state,
+                phase: "idle",
+                installedReleasePublishedAt: action.installedReleasePublishedAt,
+            };
+        case "CHECK_START":
+            return {
+                ...state,
+                phase: "checking",
+                errorMessage: null,
+                checkTimedOut: false,
+            };
+        case "CHECK_CANCELLED":
+            // A dropped check with no replacement: leave "checking" without a result.
+            return state.phase === "checking" ? { ...state, phase: state.candidate ? "available" : "idle" } : state;
+        case "CHECK_TIMEOUT":
+            return {
+                ...state,
+                phase: "failed",
+                errorMessage: action.message,
+                checkTimedOut: true,
+                checkResult: {
+                    status: "failed",
+                    checked_at: new Date().toISOString(),
+                    message: action.message
+                }
+            };
+        case "CHECK_FAILED":
+            return {
+                ...state,
+                phase: "failed",
+                errorMessage: action.message,
+                checkTimedOut: false,
+                checkResult: action.result || {
+                    status: "failed",
+                    checked_at: new Date().toISOString(),
+                    message: action.message
+                }
+            };
+        case "CHECK_SUCCESS_CURRENT":
+            return {
+                ...state,
+                phase: "idle",
+                candidate: null,
+                checkResult: action.result,
+            };
+        case "CHECK_SUCCESS_AVAILABLE":
+            return {
+                ...state,
+                phase: "available",
+                candidate: action.candidate,
+                checkResult: action.result,
+            };
+        case "INSTALL_START":
+            return {
+                ...state,
+                phase: "installing",
+                errorMessage: null,
+                checkTimedOut: false,
+            };
+        case "INSTALL_HANDOFF_PENDING":
+            return {
+                ...state,
+                phase: "handoff_pending",
+            };
+        case "INSTALL_HANDED_OFF":
+            // Decky answers when it queues its own install prompt; only a plugin reload proves the new version.
+            return {
+                ...state,
+                phase: "available",
+                candidate: action.candidate,
+            };
+        case "INSTALL_FAILED":
+            return {
+                ...state,
+                phase: "failed",
+                candidate: action.candidate,
+                errorMessage: action.message,
+                checkTimedOut: false,
+            };
+        default:
+            return state;
+    }
+}
+
+const DEFAULT_UPDATE_SETTINGS = {
+    update_channel: "stable",
+    automatic_update_checks: true,
+    testing_tab_enabled: false,
+};
+const resolveLoadedUpdateSettings = (result) => "status" in result
+    ? DEFAULT_UPDATE_SETTINGS
+    : {
+        ...DEFAULT_UPDATE_SETTINGS,
+        ...result,
+        testing_tab_enabled: Boolean(result.testing_tab_enabled),
+    };
+
+function logUpdate(traceId, stage, details) {
+    const detailsStr = details
+        ? Object.entries(details)
+            .map(([key, value]) => `${key}=${value}`)
+            .join(", ")
+        : "";
+    const prefix = traceId ? `trace_id=${traceId}` : "trace_id=none";
+    const message = `${stage}: ${prefix}${detailsStr ? ", " + detailsStr : ""}`;
+    try {
+        void frontendLog("update", message, null, "info").catch(() => { });
+    }
+    catch (_) { }
+}
+function generateUpdateTraceId() {
+    return `tr-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
+const UPDATE_CHECK_UI_TIMEOUT_MS = 120000;
+class PluginUpdateControllerStore {
+    constructor(deps) {
+        Object.defineProperty(this, "deps", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: deps
+        });
+        Object.defineProperty(this, "state", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: { ...initialUpdateState }
+        });
+        Object.defineProperty(this, "pluginVersion", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: ""
+        });
+        // Settings the backend saved; checks follow only these. Pending choices show at once until their save settles.
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: { ...DEFAULT_UPDATE_SETTINGS }
+        });
+        Object.defineProperty(this, "pendingChannel", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "pendingAutomatic", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "pendingTestingTab", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        // True from the Install click until Decky answers or the install fails: no check or second install meanwhile.
+        Object.defineProperty(this, "installOwned", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "settingsLoaded", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "settingsSaveQueue", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: Promise.resolve()
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: {
+                pluginVersion: "",
+                updateChannel: "stable",
+                automaticUpdateChecks: true,
+                testingTabEnabled: false,
+                settingsLoaded: false,
+                candidate: null,
+                checkResult: null,
+                errorMessage: null,
+                checkTimedOut: false,
+                isChecking: false,
+                isInstalling: false,
+                isHandoffPending: false,
+                installedReleasePublishedAt: null,
+            }
+        });
+        Object.defineProperty(this, "initializationStarted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "activeCheckId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "inFlightCheck", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "checkTimeout", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "handoffTimeout", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "resolveHandoffTimeout", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "checkNow", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: async () => {
+                await this.checkForUpdates({ force: true, notify: true, source: "manual" });
+            }
+        });
+        Object.defineProperty(this, "setUpdateChannel", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: async (enabled) => {
+                const pending = { value: (enabled ? "development" : "stable") };
+                const generation = this.generation;
+                this.pendingChannel = pending;
+                this.publish();
+                let saved = null;
+                try {
+                    const result = await this.saveSettings(() => this.deps.setUpdateChannel(pending.value));
+                    if (generation !== this.generation)
+                        return;
+                    if ("status" in result) {
+                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.updateChannelSaveError"));
+                    }
+                    else {
+                        saved = result;
+                    }
+                }
+                catch (error) {
+                    if (generation !== this.generation)
+                        return;
+                    logUpdate(null, "update_channel_save_failed", {
+                        message: error instanceof Error ? error.message : String(error),
+                    });
+                }
+                if (this.pendingChannel === pending)
+                    this.pendingChannel = null;
+                if (saved)
+                    this.applySettings(saved);
+                else
+                    this.publish();
+            }
+        });
+        Object.defineProperty(this, "setAutomaticUpdateChecks", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: async (enabled) => {
+                const pending = { value: enabled };
+                const generation = this.generation;
+                this.pendingAutomatic = pending;
+                this.publish();
+                let saved = null;
+                try {
+                    const result = await this.saveSettings(() => this.deps.setAutomaticUpdateChecks(enabled));
+                    if (generation !== this.generation)
+                        return;
+                    if ("status" in result) {
+                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.automaticUpdateSaveError"));
+                    }
+                    else {
+                        saved = result;
+                    }
+                }
+                catch (error) {
+                    if (generation !== this.generation)
+                        return;
+                    logUpdate(null, "automatic_update_setting_save_failed", {
+                        message: error instanceof Error ? error.message : String(error),
+                    });
+                }
+                if (this.pendingAutomatic === pending)
+                    this.pendingAutomatic = null;
+                if (saved)
+                    this.applySettings(saved);
+                else
+                    this.publish();
+            }
+        });
+        Object.defineProperty(this, "setTestingTabEnabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: async (enabled) => {
+                const pending = { value: enabled };
+                const generation = this.generation;
+                this.pendingTestingTab = pending;
+                this.publish();
+                let saved = null;
+                try {
+                    const result = await this.saveSettings(() => this.deps.setTestingTabEnabled(enabled));
+                    if (generation !== this.generation)
+                        return;
+                    if ("status" in result) {
+                        this.deps.toastError(t("panel.toast.updates"), result.message ? translateBackendError(result.message) : t("panel.testingTabSaveError"));
+                    }
+                    else {
+                        saved = resolveLoadedUpdateSettings(result);
+                    }
+                }
+                catch (error) {
+                    if (generation !== this.generation)
+                        return;
+                    logUpdate(null, "testing_tab_setting_save_failed", {
+                        message: error instanceof Error ? error.message : String(error),
+                    });
+                }
+                if (this.pendingTestingTab === pending)
+                    this.pendingTestingTab = null;
+                if (saved)
+                    this.applySettings(saved);
+                else
+                    this.publish();
+            }
+        });
+        Object.defineProperty(this, "install", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: async (targetCandidate) => {
+                if (this.installOwned)
+                    return;
+                this.installOwned = true;
+                // A check that finishes during the install would overwrite its state.
+                this.dropActiveCheck();
+                const generation = this.generation;
+                this.dispatch({ type: "INSTALL_START" });
+                const traceId = generateUpdateTraceId();
+                logUpdate(traceId, "install_clicked", { version: targetCandidate.version });
+                try {
+                    const revalidationStarted = performance.now();
+                    logUpdate(traceId, "revalidate_start", { tag: targetCandidate.tag });
+                    const revalidation = await this.deps.revalidatePluginUpdate(targetCandidate);
+                    if (generation !== this.generation)
+                        return;
+                    if ("status" in revalidation || !("version" in revalidation)) {
+                        const message = "message" in revalidation ? revalidation.message : "unknown";
+                        logUpdate(traceId, "revalidate_failed", {
+                            message: message || "unknown",
+                            elapsed_ms: Math.round(performance.now() - revalidationStarted),
+                        });
+                        throw new Error(message || t("updater.install.revalidationFailed"));
+                    }
+                    logUpdate(traceId, "revalidate_success", {
+                        version: revalidation.version,
+                        elapsed_ms: Math.round(performance.now() - revalidationStarted),
+                    });
+                    const installType = targetCandidate.action === "downgrade_to_stable"
+                        ? INSTALL_TYPE_DOWNGRADE
+                        : INSTALL_TYPE_UPDATE;
+                    const request = { ...revalidation, updateTraceId: traceId };
+                    const recordStarted = performance.now();
+                    logUpdate(traceId, "record_install_start", { version: revalidation.version });
+                    const recordResult = await this.deps.recordUpdateInstallRequested(request);
+                    if (generation !== this.generation)
+                        return;
+                    if ("status" in recordResult &&
+                        (recordResult.status === "failed" || recordResult.status === "skipped")) {
+                        throw new Error(recordResult.message || t("updater.install.recordFailed"));
+                    }
+                    logUpdate(traceId, "record_install_success", {
+                        version: revalidation.version,
+                        elapsed_ms: Math.round(performance.now() - recordStarted),
+                    });
+                    const handoffStarted = performance.now();
+                    logUpdate(traceId, "handoff_start", {
+                        version: revalidation.version,
+                        sha256_prefix: revalidation.sha256 ? revalidation.sha256.slice(0, 8) : "none",
+                    });
+                    let handoffTimerFired = false;
+                    let resolveHandoffTimer;
+                    const handoffPromise = new Promise((resolve) => {
+                        resolveHandoffTimer = () => resolve(undefined);
+                    });
+                    this.resolveHandoffTimeout = resolveHandoffTimer;
+                    this.handoffTimeout = this.deps.setTimeout(() => {
+                        this.handoffTimeout = null;
+                        this.resolveHandoffTimeout = null;
+                        handoffTimerFired = true;
+                        resolveHandoffTimer();
+                    }, 3000);
+                    const installerPromise = this.deps.invokeDeckyInstaller(revalidation.artifact_url, revalidation.version, revalidation.sha256, installType, traceId);
+                    try {
+                        await Promise.race([installerPromise, handoffPromise]);
+                    }
+                    finally {
+                        this.clearHandoffTimeout();
+                    }
+                    if (generation !== this.generation)
+                        return;
+                    if (handoffTimerFired) {
+                        logUpdate(traceId, "handoff_pending", {
+                            status: "installer_handoff_pending",
+                            elapsed_ms: Math.round(performance.now() - handoffStarted),
+                        });
+                        this.dispatch({ type: "INSTALL_HANDOFF_PENDING" });
+                        void this.finishPendingHandoff(installerPromise, revalidation, traceId, handoffStarted, generation);
+                        return;
+                    }
+                    await installerPromise;
+                    if (generation !== this.generation)
+                        return;
+                    await this.handleHandoffSuccess(revalidation, traceId, handoffStarted, generation);
+                }
+                catch (error) {
+                    if (generation !== this.generation)
+                        return;
+                    await this.failInstall(error, targetCandidate, traceId, generation);
+                }
+            }
+        });
+    }
+    getSnapshot() {
+        return this.snapshot;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        if (!this.initializationStarted) {
+            this.initializationStarted = true;
+            void this.initialize();
+        }
+        return () => this.listeners.delete(listener);
+    }
+    dispose() {
+        this.generation += 1;
+        this.installOwned = false;
+        this.dropActiveCheck();
+        this.clearHandoffTimeout(true);
+    }
+    async initialize() {
+        const generation = this.generation;
+        const versionRequest = this.deps.getPluginVersion().catch((error) => {
+            logUpdate(null, "plugin_version_load_failed", {
+                message: error instanceof Error ? error.message : String(error),
+            });
+            return "";
+        });
+        const settingsRequest = this.deps.getUpdateSettings().catch((error) => {
+            logUpdate(null, "update_settings_load_failed", {
+                message: error instanceof Error ? error.message : String(error),
+            });
+            return null;
+        });
+        const contextRequest = this.deps.getUpdateCheckContext().catch((error) => {
+            logUpdate(null, "update_context_load_failed", {
+                message: error instanceof Error ? error.message : String(error),
+            });
+            return null;
+        });
+        const [version, settingsResult, contextResult] = await Promise.all([
+            versionRequest,
+            settingsRequest,
+            contextRequest,
+        ]);
+        if (generation !== this.generation)
+            return;
+        if (version)
+            this.pluginVersion = version;
+        this.confirmed = resolveLoadedUpdateSettings(settingsResult ?? { status: "failed" });
+        this.settingsLoaded = true;
+        const context = contextResult && !("status" in contextResult) ? contextResult : null;
+        this.dispatch({
+            type: "HYDRATION_COMPLETE",
+            installedReleasePublishedAt: context?.installed_release_published_at || null,
+        });
+        if (this.confirmed.automatic_update_checks) {
+            void this.checkForUpdates({ force: false, notify: false, source: "automatic" });
+        }
+    }
+    get updateChannel() {
+        return this.pendingChannel?.value ?? this.confirmed.update_channel;
+    }
+    get automaticUpdateChecks() {
+        return this.pendingAutomatic?.value ?? this.confirmed.automatic_update_checks;
+    }
+    get testingTabEnabled() {
+        return this.pendingTestingTab?.value ?? this.confirmed.testing_tab_enabled;
+    }
+    dropActiveCheck() {
+        this.activeCheckId += 1;
+        this.inFlightCheck = null;
+        this.clearCheckTimeout();
+    }
+    saveSettings(save) {
+        const pending = this.settingsSaveQueue.then(save);
+        this.settingsSaveQueue = pending.then(() => undefined, () => undefined);
+        return pending;
+    }
+    /** Apply settings the backend saved; checks follow the change from the settings saved before. */
+    applySettings(settings) {
+        const previous = this.confirmed;
+        this.confirmed = settings;
+        const channelChanged = previous.update_channel !== settings.update_channel;
+        const automaticChecksEnabled = !previous.automatic_update_checks && settings.automatic_update_checks && this.pendingAutomatic?.value !== false;
+        if (channelChanged) {
+            this.dropActiveCheck();
+            this.dispatch({ type: "CHECK_CANCELLED" });
+        }
+        else {
+            this.publish();
+        }
+        if (channelChanged) {
+            // A user action, so it is not held back like an automatic check: it replaces the check dropped above.
+            void this.checkForUpdates({ force: true, notify: false, source: "manual" });
+        }
+        else if (automaticChecksEnabled && this.settingsLoaded) {
+            void this.checkForUpdates({ force: false, notify: false, source: "automatic" });
+        }
+    }
+    async checkForUpdates(options) {
+        if (this.installOwned) {
+            logUpdate(null, "check_suppressed_install");
+            return;
+        }
+        const currentVersion = this.pluginVersion;
+        if (!currentVersion || currentVersion === "Loading...")
+            return;
+        if (options.source === "automatic" && !this.settingsLoaded)
+            return;
+        if (options.source === "automatic" && !this.confirmed.automatic_update_checks) {
+            logUpdate(null, "automatic_check_suppressed_disabled");
+            return;
+        }
+        // The backend checks its saved channel, so a pending channel choice does not count yet.
+        const checkChannel = this.confirmed.update_channel;
+        if (this.inFlightCheck) {
+            logUpdate(null, "check_reuse", { channel: checkChannel, elapsed_ms: 0 });
+            return this.inFlightCheck;
+        }
+        this.activeCheckId += 1;
+        const checkId = this.activeCheckId;
+        const generation = this.generation;
+        const checkStarted = performance.now();
+        this.dispatch({ type: "CHECK_START" });
+        logUpdate(null, "check_start", { channel: checkChannel });
+        this.clearCheckTimeout();
+        this.checkTimeout = this.deps.setTimeout(() => {
+            if (generation !== this.generation || this.activeCheckId !== checkId)
+                return;
+            this.activeCheckId += 1;
+            this.inFlightCheck = null;
+            this.checkTimeout = null;
+            this.dispatch({ type: "CHECK_TIMEOUT", message: t("updater.check.interrupted") });
+            logUpdate(null, "check_timeout", { checkId });
+        }, UPDATE_CHECK_UI_TIMEOUT_MS);
+        const request = (async () => {
+            try {
+                const result = await this.deps.checkForPluginUpdate(currentVersion, options.force);
+                if (generation !== this.generation || this.activeCheckId !== checkId) {
+                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
+                }
+                if (result.status !== "failed" && result.channel !== checkChannel) {
+                    logUpdate(null, "check_channel_mismatch", { channel: checkChannel, result_channel: result.channel });
+                    this.dispatch({ type: "CHECK_CANCELLED" });
+                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
+                }
+                const elapsedMs = Math.round(performance.now() - checkStarted);
+                if (result.status === "failed") {
+                    const message = result.message
+                        ? translateBackendError(result.message)
+                        : t("updater.check.failed");
+                    logUpdate(null, "check_failed", {
+                        message: result.message || "unknown",
+                        elapsed_ms: elapsedMs,
+                    });
+                    this.dispatch({ type: "CHECK_FAILED", message, result });
+                    if (options.notify && options.force) {
+                        this.deps.toast({
+                            title: t("updater.check.failedTitle"),
+                            body: message,
+                            duration: 3000,
+                        });
+                    }
+                }
+                else if (result.status === "available") {
+                    const candidateVersion = result.candidate.version;
+                    const isStale = candidateVersion === currentVersion;
+                    if (isStale) {
+                        logUpdate(null, "check_success", {
+                            status: "current",
+                            stale_coerced: true,
+                            elapsed_ms: elapsedMs,
+                        });
+                        this.dispatch({
+                            type: "CHECK_SUCCESS_CURRENT",
+                            result: {
+                                status: "current",
+                                checked_at: result.checked_at,
+                                channel: checkChannel,
+                            },
+                        });
+                    }
+                    else {
+                        logUpdate(null, "check_success", {
+                            status: "available",
+                            version: candidateVersion,
+                            elapsed_ms: elapsedMs,
+                        });
+                        this.dispatch({
+                            type: "CHECK_SUCCESS_AVAILABLE",
+                            result,
+                            candidate: result.candidate,
+                        });
+                    }
+                }
+                else {
+                    logUpdate(null, "check_success", { status: "current", elapsed_ms: elapsedMs });
+                    this.dispatch({ type: "CHECK_SUCCESS_CURRENT", result });
+                }
+                return result;
+            }
+            catch (error) {
+                if (generation !== this.generation || this.activeCheckId !== checkId) {
+                    return { status: "failed", message: "stale", checked_at: new Date().toISOString() };
+                }
+                const elapsedMs = Math.round(performance.now() - checkStarted);
+                const message = translateBackendError(error);
+                logUpdate(null, "check_failed", { message, elapsed_ms: elapsedMs });
+                this.dispatch({ type: "CHECK_FAILED", message });
+                if (options.notify && options.force) {
+                    this.deps.toast({
+                        title: t("updater.check.failedTitle"),
+                        body: message,
+                        duration: 3000,
+                    });
+                }
+                return {
+                    status: "failed",
+                    checked_at: new Date().toISOString(),
+                    message,
+                };
+            }
+            finally {
+                if (generation === this.generation &&
+                    this.activeCheckId === checkId) {
+                    this.inFlightCheck = null;
+                    this.clearCheckTimeout();
+                }
+            }
+        })();
+        this.inFlightCheck = request;
+        return request;
+    }
+    async handleHandoffSuccess(candidate, traceId, handoffStarted, generation) {
+        try {
+            const result = await this.deps.confirmUpdateInstallHandoff(candidate.version);
+            if (generation !== this.generation)
+                return;
+            if ("status" in result && (result.status === "failed" || result.status === "skipped")) {
+                throw new Error(result.message || "Failed to confirm handoff");
+            }
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            logUpdate(traceId, "handoff_confirm_failed", {
+                message: error instanceof Error ? error.message : String(error),
+            });
+        }
+        if (generation !== this.generation)
+            return;
+        logUpdate(traceId, "handoff_resolved", {
+            status: "success",
+            elapsed_ms: Math.round(performance.now() - handoffStarted),
+        });
+        this.installOwned = false;
+        this.dispatch({ type: "INSTALL_HANDED_OFF", candidate });
+        this.deps.toast({
+            title: t("updater.installation.startedTitle"),
+            body: t("updater.installation.startedBody", { version: candidate.version }),
+            duration: 3000,
+        });
+    }
+    async finishPendingHandoff(installerPromise, candidate, traceId, handoffStarted, generation) {
+        try {
+            await installerPromise;
+            if (generation !== this.generation)
+                return;
+            await this.handleHandoffSuccess(candidate, traceId, handoffStarted, generation);
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            logUpdate(traceId, "handoff_rejected", {
+                message: translateBackendError(error),
+                elapsed_ms: Math.round(performance.now() - handoffStarted),
+            });
+            await this.failInstall(error, candidate, traceId, generation);
+        }
+    }
+    async failInstall(error, candidate, traceId, generation) {
+        const message = translateBackendError(error);
+        try {
+            const result = await this.deps.clearPendingUpdateInstall(candidate.version);
+            if (generation !== this.generation)
+                return;
+            if ("status" in result && (result.status === "failed" || result.status === "skipped")) {
+                throw new Error(result.message || "Failed to clear pending install");
+            }
+        }
+        catch (clearError) {
+            if (generation !== this.generation)
+                return;
+            logUpdate(traceId, "pending_clear_failed", {
+                message: clearError instanceof Error ? clearError.message : String(clearError),
+            });
+        }
+        if (generation !== this.generation)
+            return;
+        // No follow-up check: it would replace the failure with a check result; the user can retry or press Check now.
+        this.installOwned = false;
+        this.dispatch({ type: "INSTALL_FAILED", message, candidate });
+        this.deps.toast({
+            title: t("updater.installation.failedTitle"),
+            body: message,
+            duration: 4000,
+        });
+    }
+    dispatch(action) {
+        this.state = updateReducer(this.state, action);
+        this.publish();
+    }
+    publish() {
+        this.snapshot = {
+            pluginVersion: this.pluginVersion,
+            updateChannel: this.updateChannel,
+            automaticUpdateChecks: this.automaticUpdateChecks,
+            testingTabEnabled: this.testingTabEnabled,
+            settingsLoaded: this.settingsLoaded,
+            candidate: this.state.candidate,
+            checkResult: this.state.checkResult,
+            errorMessage: this.state.errorMessage,
+            checkTimedOut: this.state.checkTimedOut,
+            isChecking: this.state.phase === "checking",
+            isInstalling: this.installOwned && this.state.phase !== "handoff_pending",
+            isHandoffPending: this.state.phase === "handoff_pending",
+            installedReleasePublishedAt: this.state.installedReleasePublishedAt,
+        };
+        for (const listener of this.listeners)
+            listener();
+    }
+    clearCheckTimeout() {
+        if (this.checkTimeout !== null) {
+            this.deps.clearTimeout(this.checkTimeout);
+            this.checkTimeout = null;
+        }
+    }
+    clearHandoffTimeout(resolveWaiter = false) {
+        if (this.handoffTimeout !== null) {
+            this.deps.clearTimeout(this.handoffTimeout);
+            this.handoffTimeout = null;
+        }
+        const resolve = this.resolveHandoffTimeout;
+        this.resolveHandoffTimeout = null;
+        if (resolveWaiter)
+            resolve?.();
+    }
+}
+const pluginUpdateController = new PluginUpdateControllerStore({
+    getPluginVersion,
+    getUpdateSettings,
+    getUpdateCheckContext,
+    checkForPluginUpdate,
+    setUpdateChannel,
+    setAutomaticUpdateChecks,
+    setTestingTabEnabled,
+    clearPendingUpdateInstall,
+    confirmUpdateInstallHandoff,
+    recordUpdateInstallRequested,
+    revalidatePluginUpdate,
+    invokeDeckyInstaller,
+    toast: (options) => toaster.toast(options),
+    toastError,
+    setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
+    clearTimeout: (id) => globalThis.clearTimeout(id),
+});
+function usePluginUpdateController() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(pluginUpdateController.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const refresh = () => setSnapshot(pluginUpdateController.getSnapshot());
+        const unsubscribe = pluginUpdateController.subscribe(refresh);
+        refresh();
+        return unsubscribe;
+    }, []);
+    return {
+        ...snapshot,
+        checkNow: pluginUpdateController.checkNow,
+        install: pluginUpdateController.install,
+        setUpdateChannel: pluginUpdateController.setUpdateChannel,
+        setAutomaticUpdateChecks: pluginUpdateController.setAutomaticUpdateChecks,
+        setTestingTabEnabled: pluginUpdateController.setTestingTabEnabled,
+    };
+}
+
+function canInstallCandidate(candidate, currentVersion) {
+    return isDeckyInstallerAvailable() && (!currentVersion.includes("+") || candidate.channel === "stable");
 }
 
 // Matches SteamOS Settings -> System -> Software Updates: briefly show "Up-to-date"
@@ -46390,6 +45981,274 @@ function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerT
     const label = (key, param) => t(key, { [param]: marker }).split(marker)[0].replace(/\s*[：:]?\s*$/, "");
     return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: label("qam.versions.plugin", "version"), focusable: true, highlightOnFocus: true, children: pluginVersion.trim() || unknown }), SP_JSX.jsx(DFL.Field, { label: label("qam.versions.decky", "version"), focusable: true, highlightOnFocus: true, children: deckyVersion.trim() || unknown }), SP_JSX.jsx(DFL.Field, { label: label("qam.versions.steamos", "version"), focusable: true, highlightOnFocus: true, children: steamosVersion.trim() || unknown }), SP_JSX.jsx(DFL.Field, { label: label("qam.versions.controllerTypes", "types"), focusable: true, highlightOnFocus: true, children: formatConnectedControllerTypes(controllerTypes) })] }));
 }
+
+// Consecutive getScanProgress failures before the store reports the scan as failed.
+const MAX_POLL_FAILURES = 3;
+class MetadataScanStore {
+    constructor(deps) {
+        Object.defineProperty(this, "deps", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: deps
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: {
+                progress: null,
+                busy: false,
+                completedRevision: 0,
+                savedCount: 0,
+                missingCount: 0,
+            }
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "timer", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "pollInFlight", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "hydrationStarted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "startRevision", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "pollFailures", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "countRevision", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        // Last game list from start() or a surface's refreshCounts(); a hydrated scan has no start() call.
+        Object.defineProperty(this, "scanGames", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: []
+        });
+    }
+    getSnapshot() {
+        return this.snapshot;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        if (!this.hydrationStarted)
+            void this.hydrate();
+        return () => this.listeners.delete(listener);
+    }
+    async hydrate() {
+        if (this.hydrationStarted)
+            return;
+        this.hydrationStarted = true;
+        const generation = this.generation;
+        const startRevision = this.startRevision;
+        let progress;
+        try {
+            progress = await this.deps.getScanProgress();
+        }
+        catch {
+            // A failed check must not hide a running scan for good: the next subscribe checks again.
+            if (generation === this.generation)
+                this.hydrationStarted = false;
+            return;
+        }
+        if (generation !== this.generation)
+            return;
+        if (startRevision !== this.startRevision || !progress.running)
+            return;
+        this.publish({ progress, busy: true });
+        this.ensurePolling();
+    }
+    async refreshCounts(games) {
+        this.scanGames = games;
+        const generation = this.generation;
+        const revision = ++this.countRevision;
+        const current = () => generation === this.generation && revision === this.countRevision;
+        // Independent RPCs: each can wait seconds on a busy Decky connection, so they run together.
+        const [, missingCount] = await Promise.all([
+            this.deps.refreshMetadataCache(),
+            this.deps.getMissingMetadataCount(games).catch((error) => {
+                if (current())
+                    warn("bridge", "missing metadata count load failed", error);
+                return this.snapshot.missingCount;
+            }),
+        ]);
+        if (!current())
+            return;
+        this.publish({ savedCount: Object.keys(metadataCache).length, missingCount });
+    }
+    async start(games, getLanguage) {
+        this.startRevision += 1;
+        if (this.snapshot.busy)
+            return;
+        this.publish({ busy: true, progress: null });
+        this.scanGames = games;
+        const generation = this.generation;
+        let language;
+        try {
+            language = await getLanguage();
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            this.fail(error);
+            return;
+        }
+        if (generation !== this.generation)
+            return;
+        try {
+            await this.deps.startScanMissing(games, language);
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            this.fail(error);
+            return;
+        }
+        if (generation !== this.generation)
+            return;
+        this.ensurePolling();
+    }
+    dispose() {
+        this.generation += 1;
+        if (this.timer !== null) {
+            this.deps.clearTimeout(this.timer);
+            this.timer = null;
+        }
+        this.pollInFlight = false;
+    }
+    ensurePolling() {
+        if (this.timer !== null || this.pollInFlight)
+            return;
+        this.timer = this.deps.setTimeout(() => {
+            this.timer = null;
+            void this.poll();
+        }, 800);
+    }
+    async poll() {
+        if (this.pollInFlight)
+            return;
+        const generation = this.generation;
+        this.pollInFlight = true;
+        let progress;
+        try {
+            progress = await this.deps.getScanProgress();
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            this.pollInFlight = false;
+            // The backend scan keeps running through a dropped RPC, so retry before giving up.
+            this.pollFailures += 1;
+            if (this.pollFailures < MAX_POLL_FAILURES) {
+                this.ensurePolling();
+                return;
+            }
+            this.pollFailures = 0;
+            this.hydrationStarted = false;
+            this.fail(error);
+            return;
+        }
+        if (generation !== this.generation)
+            return;
+        this.pollFailures = 0;
+        this.publish({ progress });
+        if (progress.running) {
+            this.pollInFlight = false;
+            this.ensurePolling();
+            return;
+        }
+        try {
+            await this.refreshCounts(this.scanGames);
+        }
+        catch (error) {
+            if (generation !== this.generation)
+                return;
+            this.pollInFlight = false;
+            this.fail(error);
+            return;
+        }
+        if (generation !== this.generation)
+            return;
+        this.pollInFlight = false;
+        this.publish({ busy: false, completedRevision: this.snapshot.completedRevision + 1 });
+        this.deps.toastSuccess(t("panel.toast.metadata"), scanCompleteMessage(progress));
+        this.deps.onScanComplete?.(this.scanGames);
+    }
+    fail(error) {
+        this.publish({ busy: false });
+        this.deps.toastError(t("panel.toast.metadataRefreshFailed"), translateBackendError(error));
+    }
+    publish(update) {
+        this.snapshot = { ...this.snapshot, ...update };
+        for (const listener of this.listeners)
+            listener();
+    }
+}
+const metadataScanStore = new MetadataScanStore({
+    getScanProgress,
+    startScanMissing,
+    refreshMetadataCache,
+    getMissingMetadataCount,
+    toastSuccess,
+    toastError,
+    setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimeout: (id) => window.clearTimeout(id),
+    onScanComplete: (games) => void artworkController.runBulk(games, "auto"),
+});
+function useMetadataScan() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(metadataScanStore.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const refresh = () => setSnapshot(metadataScanStore.getSnapshot());
+        const unsubscribe = metadataScanStore.subscribe(refresh);
+        refresh();
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+const scanCompleteMessage = (progress) => {
+    const total = Number(progress.total || 0);
+    if (!total)
+        return t("panel.refreshComplete");
+    const assigned = Number(progress.assigned || 0);
+    const failed = Number(progress.failed || 0);
+    return failed
+        ? t("panel.scanCompleteWithFailures", { assigned, total, failed })
+        : t("panel.scanCompleteSaved", { assigned, total });
+};
 
 const HTML_ENTITIES = {
     amp: '&',
@@ -47744,6 +47603,70 @@ const useVersions = () => {
     }, []);
     return { deckyVersion, steamosVersion, controllerTypes };
 };
+
+// Decky remounts the QAM page each time it opens from the plugin list. Start from the last list so the
+// detected count shows at once; `loaded` stays false until this mount's fresh list arrives.
+let lastGames = [];
+let pendingLoad = null;
+/**
+ * Loads the list and keeps it for the next mount; plugin load calls it so the first QAM open has data.
+ * Callers share an in-flight load, so the startup preload and a mount count the same list.
+ */
+const loadNonSteamGames = () => (pendingLoad ?? (pendingLoad = allNonSteamGames()
+    .then((games) => (lastGames = games))
+    .finally(() => { pendingLoad = null; })));
+const useNonSteamGames = () => {
+    const [games, setGames] = SP_REACT.useState(lastGames);
+    const [loaded, setLoaded] = SP_REACT.useState(false);
+    const loadGames = SP_REACT.useCallback(async () => {
+        const loadedGames = await loadNonSteamGames();
+        setGames(loadedGames);
+        setLoaded(true);
+        return loadedGames;
+    }, []);
+    SP_REACT.useEffect(() => {
+        void loadGames();
+    }, [loadGames]);
+    return { games, loaded, loadGames };
+};
+
+/** Detected games plus the shared scan snapshot, with counts kept current for both QAM and Settings. */
+function useScanGames() {
+    const { games, loaded, loadGames } = useNonSteamGames();
+    const scan = useMetadataScan();
+    // Wait for the real list: counting [] would show 0 missing until the shortcuts load.
+    SP_REACT.useEffect(() => {
+        if (!loaded)
+            return;
+        metadataScanStore.refreshCounts(games).catch((error) => warn("bridge", "metadata count refresh failed", error));
+    }, [games, loaded]);
+    // Shortcuts can change while the QAM stays mounted; reload them after each scan that finishes while mounted.
+    // A scan that finished before mount needs nothing: the mount already loads the list.
+    const seenRevision = SP_REACT.useRef(scan.completedRevision);
+    SP_REACT.useEffect(() => {
+        if (scan.completedRevision === seenRevision.current)
+            return;
+        seenRevision.current = scan.completedRevision;
+        void loadGames();
+    }, [scan.completedRevision]);
+    return { games, loaded, scan };
+}
+
+// MetadataScanBody props from the shared scan snapshot; text is built at render time in the current language.
+// The result is a toast only, so the panel shows no message once the scan stops.
+function scanView(scan) {
+    const completed = Number(scan.progress?.completed || 0);
+    const total = Number(scan.progress?.total || 0);
+    const message = scan.busy && scan.progress
+        ? scan.progress.current || translateProgress(scan.progress) || `${completed}/${total}`
+        : "";
+    return {
+        scanBusy: scan.busy,
+        scanCompleted: completed,
+        scanTotal: total,
+        scanMessage: message,
+    };
+}
 
 const NativePagedSettings = resolveNativePagedSettings();
 const PageContentContext = SP_REACT.createContext([]);
@@ -52230,7 +52153,9 @@ function VersionsTab(props) {
 }
 function SettingsPage() {
     const t = useT();
-    const [page, setPage] = SP_REACT.useState(() => consumeReloadSettingsTab() ?? "metadata");
+    const [initialLaunch] = SP_REACT.useState(() => consumeSettingsLaunchState());
+    const [page, setPage] = SP_REACT.useState(() => initialLaunch.tab ?? "metadata");
+    const returnToQam = initialLaunch.returnToQam;
     // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
     // so state kept in a page body would reset on a tab switch.
     const { games, loaded, scan } = useScanGames();
@@ -52244,9 +52169,9 @@ function SettingsPage() {
         void refreshLanguage();
     }, []);
     SP_REACT.useEffect(() => {
-        setActiveSettingsTab(page);
-        return () => setActiveSettingsTab(null);
-    }, [page]);
+        setActiveSettingsState(page, returnToQam);
+        return () => setActiveSettingsState(null, false);
+    }, [page, returnToQam]);
     const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
     // Each body renders its own Steam settings sections.
     const pages = [
@@ -52280,7 +52205,7 @@ function SettingsPage() {
             : []),
         { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: SP_JSX.jsx(VersionsTab, { ...versions }) },
     ];
-    return (SP_JSX.jsxs(DFL.Focusable, { className: rootClassName, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
 }
 
 const protonDbCoverSurface = (path) => {
@@ -53870,8 +53795,6 @@ var index = DFL.definePlugin(() => {
         // find_plugin_folder resolves this install for in-place self-update, and
         // must equal EXPECTED_PLUGIN_NAME + the manifest pluginName discovery checks).
         name: "Decky Metadata",
-        // Display label shown in the QAM header; kept human-readable on purpose.
-        titleView: SP_JSX.jsx(SettingsTitleView, {}),
         content: SP_JSX.jsx(Content, {}),
         icon: SP_JSX.jsx(FaTags, {}),
         onDismount() {

@@ -8,7 +8,6 @@ import {
   refreshOpenSettingsRoute,
   rememberSettingsTabForReload,
   SETTINGS_ROUTE,
-  SettingsTitleView,
 } from "./settingsRoute";
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
 import { frontendLog, getDebugLogging, getNativeCssClasses } from "./backend";
@@ -155,8 +154,6 @@ export default definePlugin(() => {
     // find_plugin_folder resolves this install for in-place self-update, and
     // must equal EXPECTED_PLUGIN_NAME + the manifest pluginName discovery checks).
     name: "Decky Metadata",
-    // Display label shown in the QAM header; kept human-readable on purpose.
-    titleView: <SettingsTitleView />,
     content: <Content />,
     icon: <FaTags />,
     onDismount() {

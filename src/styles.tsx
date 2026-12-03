@@ -1,17 +1,9 @@
 import { DialogButton, Spinner } from "@decky/ui";
-import { colors, fontFamily, fontSize, fontWeight, space, statusColor, type StatusKind } from "./tokens";
+import { colors, fontSize, space, statusColor, type StatusKind } from "./tokens";
 
 export const FocusableButton = (props: any) => (
   <DialogButton focusable={!props.disabled} {...props} />
 );
-
-
-
-
-export const qamPanelStyle = {
-  width: "100%",
-  fontFamily,
-} as const;
 
 export const rowStackStyle = {
   display: "flex",
