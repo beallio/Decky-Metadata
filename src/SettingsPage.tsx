@@ -1,4 +1,4 @@
-import { Focusable, Navigation } from "@decky/ui";
+import { Focusable } from "@decky/ui";
 import { useEffect, useState, type ComponentProps } from "react";
 import { FaBars, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
@@ -29,7 +29,11 @@ import { useVersions } from "./settings/useVersions";
 import { useScanGames } from "./settings/useScanGames";
 import { scanView } from "./settings/scanView";
 import { SettingsLayout, type SettingsLayoutPage } from "./settingsLayout";
-import { consumeReloadSettingsTab, setActiveSettingsTab } from "./settingsRoute";
+import {
+  consumeSettingsLaunchState,
+  exitSettings,
+  setActiveSettingsState,
+} from "./settingsRoute";
 import { miniAchievementsController } from "./steam/miniAchievementsController";
 import { trailerController } from "./trailers/controller";
 import { usePluginUpdateController } from "./updater/pluginUpdateController";
@@ -158,7 +162,9 @@ function VersionsTab(props: Omit<ComponentProps<typeof VersionsBody>, "pluginVer
 
 export function SettingsPage() {
   const t = useT();
-  const [page, setPage] = useState(() => consumeReloadSettingsTab() ?? "metadata");
+  const [initialLaunch] = useState(() => consumeSettingsLaunchState());
+  const [page, setPage] = useState(() => initialLaunch.tab ?? "metadata");
+  const returnToQam = initialLaunch.returnToQam;
 
   // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
   // so state kept in a page body would reset on a tab switch.
@@ -175,9 +181,9 @@ export function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    setActiveSettingsTab(page);
-    return () => setActiveSettingsTab(null);
-  }, [page]);
+    setActiveSettingsState(page, returnToQam);
+    return () => setActiveSettingsState(null, false);
+  }, [page, returnToQam]);
 
   const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
   // Each body renders its own Steam settings sections.
@@ -226,7 +232,7 @@ export function SettingsPage() {
     { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: <VersionsTab {...versions} /> },
   ];
   return (
-    <Focusable className={rootClassName} onCancelButton={() => Navigation.NavigateBack()}>
+    <Focusable className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
       <style>{css}</style>
       <SettingsLayout pages={pages} page={activePage} onPageRequested={setPage} />
     </Focusable>
