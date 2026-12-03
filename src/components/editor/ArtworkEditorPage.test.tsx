@@ -679,6 +679,71 @@ describe("ArtworkEditorPage", () => {
     }
   });
 
+  it("blocks opening Crop & fit while busy and matches Manage tab logo preview fallback rules", () => {
+    const openHeroCrop = (
+      pageProps: typeof artworkPageProps,
+      logoSlot: { present: boolean; preview_data_url: string | null; steam_url: string | null },
+    ) => {
+      ui.showContextMenu.mockClear();
+      ui.showModal.mockClear();
+      renderPage(pageProps);
+      hookState.slots[1] = "hero";
+      hookState.slots[2] = {
+        slots: {
+          hero: { present: false, preview_data_url: null, steam_url: "official-hero", available: true, applied: null },
+          logo: { ...logoSlot, available: Boolean(logoSlot.steam_url), applied: null },
+        },
+      };
+      hookState.slots[3] = { id: 42, name: "Cyberpunk 2077" };
+      hookState.slots[5] = false;
+      hookState.slots[6] = false;
+      hookState.slots[7] = [sgdbAsset(10)];
+      const root = rerenderPage(pageProps);
+      const cards = nodes(root).filter(
+        (node) => typeof node.props?.className === "string" && node.props.className.endsWith("__card"),
+      );
+      cards[1].props!.onMenuButton({ currentTarget: {} });
+      const menu = ui.showContextMenu.mock.calls[ui.showContextMenu.mock.calls.length - 1]?.[0];
+      const cropItem = nodes(menu).find(
+        (node) => node.type === "MenuItem" && node.props?.children === "editor.artwork.menuCropAndFit",
+      );
+      cropItem!.props!.onSelected();
+      return ui.showModal.mock.calls[0]?.[0] as ReactElement<{ logoPreviewUrl: string | null }> | undefined;
+    };
+
+    // Busy editor must block Crop & fit so it cannot race an active bulk run.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, entryBusy: true },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      ),
+    ).toBeUndefined();
+
+    // Steam game with no custom logo falls back to official Steam logo URL.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: true },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBe("https://steam/logo.png");
+
+    // Present custom logo without preview (>4 MiB / unreadable) must NOT substitute official logo.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: true },
+        { present: true, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBeNull();
+
+    // Non-Steam shortcut without custom logo must NOT show matched Steam game's official logo.
+    expect(
+      openHeroCrop(
+        { ...artworkPageProps, isSteamGame: false },
+        { present: false, preview_data_url: null, steam_url: "https://steam/logo.png" },
+      )?.props.logoPreviewUrl,
+    ).toBeNull();
+  });
+
   it("fetches the next artwork page when a tile in the last grid row receives focus", () => {
     vi.mocked(sgdbListAssets).mockResolvedValueOnce({
       items: [],

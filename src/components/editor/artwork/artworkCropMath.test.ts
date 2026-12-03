@@ -181,7 +181,7 @@ describe("artworkCropMath", () => {
   });
 
   it("computes overscanned cover rect for blurred backdrop and proportional slot stages", () => {
-    const backdrop = computeBackdropCoverRect(1920, 620, 1920, 620, 1.12);
+    const backdrop = computeBackdropCoverRect(1920, 620, 1920, 620);
     expect(backdrop.dw).toBeGreaterThan(1920);
     expect(backdrop.dh).toBeGreaterThan(620);
     expect(backdrop.dx).toBeLessThan(0);
@@ -193,7 +193,7 @@ describe("artworkCropMath", () => {
     expect(wideStage.stageWidth / wideStage.stageHeight).toBeCloseTo(920 / 430, 2);
   });
 
-  it("renders dark, blur, and fill crops onto an offscreen canvas", () => {
+  it("renders dark, blur, and fill crops onto an offscreen canvas with exact transform coordinates", () => {
     const drawImage = vi.fn();
     const fillRect = vi.fn();
     const save = vi.fn();
@@ -217,12 +217,13 @@ describe("artworkCropMath", () => {
     const fakeDoc = { createElement: vi.fn(() => canvas) } as unknown as Document;
     const fakeImg = {} as HTMLImageElement;
 
+    const blurTransform = { zoom: 0.7, offsetX: 0.1, offsetY: -0.05 };
     const blurResult = renderCroppedArtworkToCanvas(
       fakeDoc,
       fakeImg,
       1920,
       1080,
-      { zoom: 0.7, offsetX: 0, offsetY: 0 },
+      blurTransform,
       "blur",
       1920,
       741,
@@ -239,15 +240,40 @@ describe("artworkCropMath", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(restore).toHaveBeenCalledTimes(1);
     expect(drawImage).toHaveBeenCalledTimes(2); // blurred backdrop + foreground
+    const expectedBackdrop = computeBackdropCoverRect(1920, 1080, 1920, 741);
+    const expectedBlurFg = computeDrawRect(
+      clampCropTransform(blurTransform, "blur", 1920, 1080, 1920, 741),
+      1920,
+      1080,
+      1920,
+      741,
+    );
+    expect(drawImage).toHaveBeenNthCalledWith(
+      1,
+      fakeImg,
+      expectedBackdrop.dx,
+      expectedBackdrop.dy,
+      expectedBackdrop.dw,
+      expectedBackdrop.dh,
+    );
+    expect(drawImage).toHaveBeenNthCalledWith(
+      2,
+      fakeImg,
+      expectedBlurFg.dx,
+      expectedBlurFg.dy,
+      expectedBlurFg.dw,
+      expectedBlurFg.dh,
+    );
 
     drawImage.mockClear();
     save.mockClear();
+    const darkTransform = { zoom: 1.5, offsetX: -0.25, offsetY: 0.15 };
     const darkResult = renderCroppedArtworkToCanvas(
       fakeDoc,
       fakeImg,
       1920,
       1080,
-      { zoom: 0.7, offsetX: 0, offsetY: 0 },
+      darkTransform,
       "dark",
       600,
       900,
@@ -255,5 +281,19 @@ describe("artworkCropMath", () => {
     expect(darkResult.base64).toBe("Q1JPUFBFRCA=");
     expect(save).not.toHaveBeenCalled();
     expect(drawImage).toHaveBeenCalledTimes(1); // foreground only over dark background
+    const expectedDarkFg = computeDrawRect(
+      clampCropTransform(darkTransform, "dark", 1920, 1080, 600, 900),
+      1920,
+      1080,
+      600,
+      900,
+    );
+    expect(drawImage).toHaveBeenCalledWith(
+      fakeImg,
+      expectedDarkFg.dx,
+      expectedDarkFg.dy,
+      expectedDarkFg.dw,
+      expectedDarkFg.dh,
+    );
   });
 });

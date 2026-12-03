@@ -66,59 +66,40 @@ const MAX_PREVIEW_ASPECT = 6.0;
 const MAX_PLAY_BAR_EXTRA_PX = 160;
 const HLTB_OVERLAY_HEIGHT_PX = 48;
 
+const REQUIRED_STEAM_HEADER_CLASSES = [
+  ["TopCapsule", "topCapsule"],
+  ["HeaderBackgroundImage", "headerBackgroundImage"],
+  ["ImgContainer", "headerImgContainer"],
+  ["ImgSrc", "headerImgSrc"],
+  ["BoxSizerContainer", "boxSizerContainer"],
+  ["BoxSizerValidRegion", "boxSizerValidRegion"],
+  ["BoxSizer", "boxSizer"],
+  ["TitleImageContainer", "titleImageContainer"],
+  ["TitleLogo", "titleLogo"],
+  ["Loaded", "titleLogoLoaded"],
+] as const;
+
+const OPTIONAL_STEAM_HEADER_CLASSES = [
+  ["TopGradient", "headerTopGradient"],
+  ["UpperLeft", "logoUpperLeft"],
+  ["UpperCenter", "logoUpperCenter"],
+  ["CenterCenter", "logoCenterCenter"],
+  ["BottomLeft", "logoBottomLeft"],
+  ["BottomCenter", "logoBottomCenter"],
+] as const;
+
 export function getSteamHeaderClasses(): SteamHeaderClassMap | null {
   const classes = appDetailsHeaderClasses as Partial<SteamHeaderClassMap> | undefined;
-  const TopCapsule = resolveSteamCssClass(classes?.TopCapsule, "topCapsule");
-  const HeaderBackgroundImage = resolveSteamCssClass(
-    classes?.HeaderBackgroundImage,
-    "headerBackgroundImage",
-  );
-  const ImgContainer = resolveSteamCssClass(classes?.ImgContainer, "headerImgContainer");
-  const ImgSrc = resolveSteamCssClass(classes?.ImgSrc, "headerImgSrc");
-  const BoxSizerContainer = resolveSteamCssClass(classes?.BoxSizerContainer, "boxSizerContainer");
-  const BoxSizerValidRegion = resolveSteamCssClass(
-    classes?.BoxSizerValidRegion,
-    "boxSizerValidRegion",
-  );
-  const BoxSizer = resolveSteamCssClass(classes?.BoxSizer, "boxSizer");
-  const TitleImageContainer = resolveSteamCssClass(
-    classes?.TitleImageContainer,
-    "titleImageContainer",
-  );
-  const TitleLogo = resolveSteamCssClass(classes?.TitleLogo, "titleLogo");
-  const Loaded = resolveSteamCssClass(classes?.Loaded, "titleLogoLoaded");
-  if (
-    !TopCapsule ||
-    !HeaderBackgroundImage ||
-    !ImgContainer ||
-    !ImgSrc ||
-    !BoxSizerContainer ||
-    !BoxSizerValidRegion ||
-    !BoxSizer ||
-    !TitleImageContainer ||
-    !TitleLogo ||
-    !Loaded
-  ) {
-    return null;
+  const resolved: Partial<SteamHeaderClassMap> = {};
+  for (const [prop, key] of REQUIRED_STEAM_HEADER_CLASSES) {
+    const value = resolveSteamCssClass(classes?.[prop], key);
+    if (!value) return null;
+    resolved[prop] = value;
   }
-  return {
-    TopCapsule,
-    HeaderBackgroundImage,
-    ImgContainer,
-    ImgSrc,
-    TopGradient: resolveSteamCssClass(classes?.TopGradient, "headerTopGradient"),
-    BoxSizerContainer,
-    BoxSizerValidRegion,
-    BoxSizer,
-    TitleImageContainer,
-    TitleLogo,
-    Loaded,
-    UpperLeft: resolveSteamCssClass(classes?.UpperLeft, "logoUpperLeft"),
-    UpperCenter: resolveSteamCssClass(classes?.UpperCenter, "logoUpperCenter"),
-    CenterCenter: resolveSteamCssClass(classes?.CenterCenter, "logoCenterCenter"),
-    BottomLeft: resolveSteamCssClass(classes?.BottomLeft, "logoBottomLeft"),
-    BottomCenter: resolveSteamCssClass(classes?.BottomCenter, "logoBottomCenter"),
-  };
+  for (const [prop, key] of OPTIONAL_STEAM_HEADER_CLASSES) {
+    resolved[prop] = resolveSteamCssClass(classes?.[prop], key);
+  }
+  return resolved as SteamHeaderClassMap;
 }
 
 export function computeLogoMiniatureLayout(

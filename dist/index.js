@@ -30986,15 +30986,8 @@ class ArtworkController {
             return getAsset(appId, slot);
         }, () => this.forgetApplied(appId, slot));
     }
-    async applyCroppedAsset(appId, slot, base64, ext, mime) {
-        return this.applyManualSlot(appId, slot, async () => ({
-            slot,
-            base64,
-            ext,
-            mime,
-            file_path: null,
-            sha256: "",
-        }), () => this.forgetApplied(appId, slot));
+    async applyCroppedAsset(appId, slot, base64, ext) {
+        return this.applyManualSlot(appId, slot, async () => ({ base64, ext, file_path: null }), () => this.forgetApplied(appId, slot));
     }
     async applyManualSlot(appId, slot, fetchAsset, afterApply) {
         this.invalidateAutomaticSlot(appId, slot);
@@ -41479,6 +41472,8 @@ const MAX_CROP_ZOOM = 4;
 const MIN_OUTER_ZOOM = 0.2;
 const ZOOM_STEP_FACTOR = 1.12;
 const DEFAULT_PAN_STEP = 0.04;
+const BACKDROP_OVERSCAN = 1.12;
+const CROP_JPEG_QUALITY = 0.94;
 const EPSILON = 1e-6;
 const validSize = (...values) => values.every((value) => Number.isFinite(value) && value > 0);
 function isCroppableArtworkSlot(slot) {
@@ -41551,11 +41546,11 @@ function computeDrawRect(transform, imgWidth, imgHeight, targetWidth, targetHeig
     const dy = (targetHeight - dh) / 2 + transform.offsetY * targetHeight;
     return { dx, dy, dw, dh };
 }
-function computeBackdropCoverRect(imgWidth, imgHeight, targetWidth, targetHeight, overscan = 1.12) {
+function computeBackdropCoverRect(imgWidth, imgHeight, targetWidth, targetHeight) {
     if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
         return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
     }
-    const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * overscan;
+    const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * BACKDROP_OVERSCAN;
     const dw = imgWidth * scale;
     const dh = imgHeight * scale;
     return {
@@ -41565,11 +41560,13 @@ function computeBackdropCoverRect(imgWidth, imgHeight, targetWidth, targetHeight
         dh,
     };
 }
-function stepCropPan(transform, direction, fillMode, imgWidth, imgHeight, frameWidth, frameHeight, step = DEFAULT_PAN_STEP) {
+function stepCropPan(transform, direction, fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
     const candidate = {
         ...transform,
-        offsetX: transform.offsetX + (direction === "right" ? step : direction === "left" ? -step : 0),
-        offsetY: transform.offsetY + (direction === "down" ? step : direction === "up" ? -step : 0),
+        offsetX: transform.offsetX +
+            (direction === "right" ? DEFAULT_PAN_STEP : direction === "left" ? -DEFAULT_PAN_STEP : 0),
+        offsetY: transform.offsetY +
+            (direction === "down" ? DEFAULT_PAN_STEP : direction === "up" ? -DEFAULT_PAN_STEP : 0),
     };
     const clamped = clampCropTransform(candidate, fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
     if (Math.abs(clamped.offsetX - transform.offsetX) < EPSILON &&
@@ -41617,7 +41614,7 @@ function computeSlotStageSize(slot, availableWidth, viewportHeight) {
         stageHeight: Math.round(maxWidth / aspect),
     };
 }
-function renderCroppedArtworkToCanvas(doc, image, imgWidth, imgHeight, transform, fillMode, outputWidth, outputHeight, quality = 0.94) {
+function renderCroppedArtworkToCanvas(doc, image, imgWidth, imgHeight, transform, fillMode, outputWidth, outputHeight) {
     const canvas = doc.createElement("canvas");
     canvas.width = outputWidth;
     canvas.height = outputHeight;
@@ -41642,7 +41639,7 @@ function renderCroppedArtworkToCanvas(doc, image, imgWidth, imgHeight, transform
     }
     const fg = computeDrawRect(clamped, imgWidth, imgHeight, outputWidth, outputHeight);
     ctx.drawImage(image, fg.dx, fg.dy, fg.dw, fg.dh);
-    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    const dataUrl = canvas.toDataURL("image/jpeg", CROP_JPEG_QUALITY);
     const prefix = "data:image/jpeg;base64,";
     if (!dataUrl.startsWith(prefix) || dataUrl.length <= prefix.length) {
         throw new Error("artwork_apply_failed");
@@ -42323,48 +42320,39 @@ const MIN_PREVIEW_ASPECT = 0.5;
 const MAX_PREVIEW_ASPECT = 6.0;
 const MAX_PLAY_BAR_EXTRA_PX = 160;
 const HLTB_OVERLAY_HEIGHT_PX = 48;
+const REQUIRED_STEAM_HEADER_CLASSES = [
+    ["TopCapsule", "topCapsule"],
+    ["HeaderBackgroundImage", "headerBackgroundImage"],
+    ["ImgContainer", "headerImgContainer"],
+    ["ImgSrc", "headerImgSrc"],
+    ["BoxSizerContainer", "boxSizerContainer"],
+    ["BoxSizerValidRegion", "boxSizerValidRegion"],
+    ["BoxSizer", "boxSizer"],
+    ["TitleImageContainer", "titleImageContainer"],
+    ["TitleLogo", "titleLogo"],
+    ["Loaded", "titleLogoLoaded"],
+];
+const OPTIONAL_STEAM_HEADER_CLASSES = [
+    ["TopGradient", "headerTopGradient"],
+    ["UpperLeft", "logoUpperLeft"],
+    ["UpperCenter", "logoUpperCenter"],
+    ["CenterCenter", "logoCenterCenter"],
+    ["BottomLeft", "logoBottomLeft"],
+    ["BottomCenter", "logoBottomCenter"],
+];
 function getSteamHeaderClasses() {
     const classes = DFL.appDetailsHeaderClasses;
-    const TopCapsule = resolveSteamCssClass(classes?.TopCapsule, "topCapsule");
-    const HeaderBackgroundImage = resolveSteamCssClass(classes?.HeaderBackgroundImage, "headerBackgroundImage");
-    const ImgContainer = resolveSteamCssClass(classes?.ImgContainer, "headerImgContainer");
-    const ImgSrc = resolveSteamCssClass(classes?.ImgSrc, "headerImgSrc");
-    const BoxSizerContainer = resolveSteamCssClass(classes?.BoxSizerContainer, "boxSizerContainer");
-    const BoxSizerValidRegion = resolveSteamCssClass(classes?.BoxSizerValidRegion, "boxSizerValidRegion");
-    const BoxSizer = resolveSteamCssClass(classes?.BoxSizer, "boxSizer");
-    const TitleImageContainer = resolveSteamCssClass(classes?.TitleImageContainer, "titleImageContainer");
-    const TitleLogo = resolveSteamCssClass(classes?.TitleLogo, "titleLogo");
-    const Loaded = resolveSteamCssClass(classes?.Loaded, "titleLogoLoaded");
-    if (!TopCapsule ||
-        !HeaderBackgroundImage ||
-        !ImgContainer ||
-        !ImgSrc ||
-        !BoxSizerContainer ||
-        !BoxSizerValidRegion ||
-        !BoxSizer ||
-        !TitleImageContainer ||
-        !TitleLogo ||
-        !Loaded) {
-        return null;
+    const resolved = {};
+    for (const [prop, key] of REQUIRED_STEAM_HEADER_CLASSES) {
+        const value = resolveSteamCssClass(classes?.[prop], key);
+        if (!value)
+            return null;
+        resolved[prop] = value;
     }
-    return {
-        TopCapsule,
-        HeaderBackgroundImage,
-        ImgContainer,
-        ImgSrc,
-        TopGradient: resolveSteamCssClass(classes?.TopGradient, "headerTopGradient"),
-        BoxSizerContainer,
-        BoxSizerValidRegion,
-        BoxSizer,
-        TitleImageContainer,
-        TitleLogo,
-        Loaded,
-        UpperLeft: resolveSteamCssClass(classes?.UpperLeft, "logoUpperLeft"),
-        UpperCenter: resolveSteamCssClass(classes?.UpperCenter, "logoUpperCenter"),
-        CenterCenter: resolveSteamCssClass(classes?.CenterCenter, "logoCenterCenter"),
-        BottomLeft: resolveSteamCssClass(classes?.BottomLeft, "logoBottomLeft"),
-        BottomCenter: resolveSteamCssClass(classes?.BottomCenter, "logoBottomCenter"),
-    };
+    for (const [prop, key] of OPTIONAL_STEAM_HEADER_CLASSES) {
+        resolved[prop] = resolveSteamCssClass(classes?.[prop], key);
+    }
+    return resolved;
 }
 function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
     if (!Number.isFinite(viewportWidth) ||
@@ -42851,10 +42839,12 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
     const handleButtonDown = (evt) => {
         const button = evt.detail.button;
         if (button === DFL.GamepadButton.BUMPER_LEFT || button === DFL.GamepadButton.TRIGGER_LEFT) {
+            evt.preventDefault?.();
             evt.stopPropagation?.();
             applyZoomStep("out");
         }
         else if (button === DFL.GamepadButton.BUMPER_RIGHT || button === DFL.GamepadButton.TRIGGER_RIGHT) {
+            evt.preventDefault?.();
             evt.stopPropagation?.();
             applyZoomStep("in");
         }
@@ -42872,14 +42862,27 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
     const handleApply = async () => {
         const img = loadedImageRef.current;
         const imgEl = imageElRef.current;
-        if (busyRef.current || !img || !imgEl)
+        if (busyRef.current || artworkController.getSnapshot().busy || !img || !imgEl)
             return;
         const doc = stageRef.current?.ownerDocument ?? document;
         busyRef.current = true;
         setApplying(true);
         try {
+            // Wait for the foreground <img> mounted in Big Picture's document to finish decoding before
+            // drawing, so a fast A press right after the SharedJSContext probe loads cannot export blank.
+            if (typeof imgEl.decode === "function") {
+                try {
+                    await imgEl.decode();
+                }
+                catch {
+                    throw new Error(t("editor.artwork.cropLoadFailed"));
+                }
+            }
+            if (imgEl.naturalWidth <= 0 || imgEl.naturalHeight <= 0) {
+                throw new Error(t("editor.artwork.cropLoadFailed"));
+            }
             const rendered = renderCroppedArtworkToCanvas(doc, imgEl, img.width, img.height, transformRef.current, fillModeRef.current, outputSizeRef.current.width, outputSizeRef.current.height);
-            await artworkController.applyCroppedAsset(appId, slot, rendered.base64, rendered.ext, rendered.mime);
+            await artworkController.applyCroppedAsset(appId, slot, rendered.base64, rendered.ext);
             onApplied?.();
             closeModal?.();
         }
@@ -42895,24 +42898,17 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
         if (!busyRef.current)
             closeModal?.();
     };
-    const stageStyle = slot === "hero"
-        ? miniature
-            ? {
-                width: `${miniature.stageWidth}px`,
-                height: `${miniature.stageHeight}px`,
-                aspectRatio: "auto",
-                margin: "0 auto",
-                background: CROP_DARK_BACKGROUND,
-            }
-            : { background: CROP_DARK_BACKGROUND }
-        : slotStage
-            ? {
-                width: `${slotStage.stageWidth}px`,
-                height: `${slotStage.stageHeight}px`,
-                aspectRatio: "auto",
-                margin: "0 auto",
-                background: CROP_DARK_BACKGROUND,
-            }
+    const fixedStage = slot === "hero" ? miniature : slotStage;
+    const stageStyle = fixedStage
+        ? {
+            width: `${fixedStage.stageWidth}px`,
+            height: `${fixedStage.stageHeight}px`,
+            aspectRatio: "auto",
+            margin: "0 auto",
+            background: CROP_DARK_BACKGROUND,
+        }
+        : slot === "hero"
+            ? { background: CROP_DARK_BACKGROUND }
             : {
                 aspectRatio: `${outputSize.width} / ${outputSize.height}`,
                 maxHeight: "56vh",
@@ -42927,7 +42923,8 @@ function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplie
             transformOrigin: "top left",
         }
         : { width: "100vw" };
-    const previewWidth = (slot === "hero" ? miniature?.stageWidth : slotStage?.stageWidth) ??
+    const previewWidth = fixedStage?.stageWidth ||
+        stageRef.current?.clientWidth ||
         Math.round(outputSize.width / 2);
     const fgStyle = loadedImage
         ? rectToPercentStyle(computeDrawRect(transform, loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height)
@@ -43675,7 +43672,7 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
     };
     const openCropModal = (slot, asset) => {
-        if (!isCroppableArtworkSlot(slot) || asset?.animated)
+        if (busy || !isCroppableArtworkSlot(slot) || asset?.animated)
             return;
         const source = asset
             ? { kind: "sgdb", asset }
@@ -43685,7 +43682,9 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
         if (!source)
             return;
         const logoSlot = artworkState?.slots.logo;
-        const logoPreviewUrl = logoSlot?.preview_data_url ?? logoSlot?.steam_url ?? null;
+        // Match ArtworkManageTab: official logo applies only to a Steam game with no custom logo file.
+        const logoPreviewUrl = logoSlot?.preview_data_url ??
+            (isSteamGame && !logoSlot?.present ? logoSlot?.steam_url ?? null : null);
         DFL.showModal(SP_JSX.jsx(ArtworkCropModal, { appId: appId, slot: slot, source: source, logoPreviewUrl: logoPreviewUrl, onApplied: () => toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName })) }));
     };
     const openCardMenu = (slot, asset, target) => {

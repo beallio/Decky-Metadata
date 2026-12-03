@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   fetchSteam: vi.fn(),
   sgdbFetch: vi.fn(),
   applyCropped: vi.fn(),
+  getSnapshot: vi.fn(() => ({ busy: false })),
   getLogoPosition: vi.fn(() => ({ pinnedPosition: "BottomLeft", nWidthPct: 50, nHeightPct: 50 })),
   hltbSnapshot: vi.fn(() => ({
     effectiveEnabled: true,
@@ -86,6 +87,7 @@ vi.mock("@decky/ui", () => ({
 vi.mock("../../../artwork/controller", () => ({
   artworkController: {
     applyCroppedAsset: mocks.applyCropped,
+    getSnapshot: mocks.getSnapshot,
   },
 }));
 
@@ -114,6 +116,7 @@ vi.mock("../../../hltb/gameView", () => ({
 }));
 
 import type { SgdbAsset } from "../../../types";
+import { computeDrawRect, cropPreviewBlurPx } from "./artworkCropMath";
 import { ArtworkCropModal, type ArtworkCropModalProps } from "./ArtworkCropModal";
 
 type Node = { type?: unknown; props?: Record<string, unknown> };
@@ -175,6 +178,10 @@ const renderModal = (props: Partial<ArtworkCropModalProps> = {}) => {
   );
 };
 
+const flush = async () => {
+  for (let i = 0; i < 4; i += 1) await Promise.resolve();
+};
+
 const focusable = (tree: Node[]) => tree.find((node) => node.type === "Focusable")!.props!;
 const invoke = (props: Record<string, unknown>, key: string, ...args: unknown[]) =>
   (props[key] as unknown as (...values: unknown[]) => unknown)(...args);
@@ -202,6 +209,7 @@ beforeEach(() => {
     sha256: "a".repeat(64),
   });
   mocks.applyCropped.mockReset().mockResolvedValue(undefined);
+  mocks.getSnapshot.mockReset().mockReturnValue({ busy: false });
   mocks.toastError.mockReset();
 });
 
@@ -226,14 +234,21 @@ describe("ArtworkCropModal", () => {
     expect(statusChip(tree)).toContain('"zoom":100');
     expect(statusChip(tree)).toContain("editor.artwork.cropModeFill");
 
-    // In fill mode, L1 cannot zoom below 100%
+    // In fill mode, L1 cannot zoom below 100% and consumes the button event
     const stopPropagation = vi.fn();
-    invoke(focusable(tree), "onButtonDown", { detail: { button: 5 }, stopPropagation });
+    const preventDefault = vi.fn();
+    invoke(focusable(tree), "onButtonDown", {
+      detail: { button: 5 },
+      stopPropagation,
+      preventDefault,
+    });
     expect(stopPropagation).toHaveBeenCalledOnce();
+    expect(preventDefault).toHaveBeenCalledOnce();
     tree = renderModal();
     expect(statusChip(tree)).toContain('"zoom":100');
 
-    // X cycles to Blur mode, rendering a blurred backdrop with scaled inline filter
+    // X cycles to Blur mode; uses actual stage clientWidth before fixed fallback
+    hooks.refs[4].current = { clientWidth: 610 };
     invoke(focusable(tree), "onSecondaryButton");
     tree = renderModal();
     expect(statusChip(tree)).toContain("editor.artwork.cropModeBlur");
@@ -243,7 +258,9 @@ describe("ArtworkCropModal", () => {
         node.props.className.includes("crop-img--blur"),
     );
     expect(blurImg).toBeDefined();
-    expect((blurImg?.props?.style as { filter?: string })?.filter).toContain("blur(28px)");
+    expect((blurImg?.props?.style as { filter?: string })?.filter).toContain(
+      `blur(${cropPreviewBlurPx(1920, 610)}px)`,
+    );
 
     // L1 zooms out in Blur mode
     invoke(focusable(tree), "onButtonDown", { detail: { button: 5 }, stopPropagation });
@@ -320,7 +337,7 @@ describe("ArtworkCropModal", () => {
     ).toBe(true);
   });
 
-  it("crops onto an offscreen canvas and applies through artworkController on A", async () => {
+  it("waits for foreground image decode and exports chosen pan/zoom coordinates on A", async () => {
     const closeModal = vi.fn();
     const onApplied = vi.fn();
     const drawImage = vi.fn();
@@ -346,21 +363,122 @@ describe("ArtworkCropModal", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    const tree = renderModal({ slot: "cover", closeModal, onApplied });
+    let tree = renderModal({ slot: "cover", closeModal, onApplied });
+    // Zoom in once (1.12) and pan right once (+0.04) before applying
+    invoke(focusable(tree), "onButtonDown", { detail: { button: 6 } });
+    invoke(focusable(tree), "onGamepadDirection", { detail: { button: 12 } });
+    tree = renderModal({ slot: "cover", closeModal, onApplied });
+
+    let resolveDecode!: () => void;
+    const decode = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveDecode = resolve;
+        }),
+    );
+    const fakeImgEl = { naturalWidth: 1920, naturalHeight: 1080, decode };
     // Attach fake stage ownerDocument & foreground image element refs (ref index 4 = stageRef, 7 = imageElRef)
     hooks.refs[4].current = { ownerDocument: { createElement: () => fakeCanvas } };
-    hooks.refs[7].current = { naturalWidth: 1920, naturalHeight: 1080 };
+    hooks.refs[7].current = fakeImgEl;
 
-    await invoke(focusable(tree), "onActivate");
+    invoke(focusable(tree), "onActivate");
+    expect(decode).toHaveBeenCalledOnce();
+    expect(drawImage).not.toHaveBeenCalled();
+
+    resolveDecode();
+    await flush();
+
+    const expectedRect = computeDrawRect({ zoom: 1.12, offsetX: 0.04, offsetY: 0 }, 1920, 1080, 600, 900);
     expect(fakeCanvas.width).toBe(600);
     expect(fakeCanvas.height).toBe(900);
-    expect(mocks.applyCropped).toHaveBeenCalledWith(
-      1091500,
-      "cover",
-      "Q1JPUFBFRF9KUEc=",
-      "jpg",
-      "image/jpeg",
+    expect(drawImage).toHaveBeenCalledWith(
+      fakeImgEl,
+      expectedRect.dx,
+      expectedRect.dy,
+      expectedRect.dw,
+      expectedRect.dh,
     );
+    expect(mocks.applyCropped).toHaveBeenCalledWith(1091500, "cover", "Q1JPUFBFRF9KUEc=", "jpg");
+    expect(onApplied).toHaveBeenCalledOnce();
+    expect(closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("blocks apply while a bulk run is busy, handles decode/save errors, and allows retry", async () => {
+    const closeModal = vi.fn();
+    const onApplied = vi.fn();
+    const drawImage = vi.fn();
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => ({
+        fillStyle: "",
+        filter: "none",
+        imageSmoothingEnabled: false,
+        imageSmoothingQuality: "low",
+        fillRect: vi.fn(),
+        drawImage,
+        save: vi.fn(),
+        restore: vi.fn(),
+      })),
+      toDataURL: vi.fn(() => "data:image/jpeg;base64,Q1JPUFBFRF9KUEc="),
+    };
+
+    renderModal({ slot: "cover", closeModal, onApplied });
+    hooks.effects[1]();
+    await flush();
+    const tree = renderModal({ slot: "cover", closeModal, onApplied });
+    hooks.refs[4].current = { ownerDocument: { createElement: () => fakeCanvas } };
+
+    // 1. Active bulk run in artworkController must block apply
+    mocks.getSnapshot.mockReturnValue({ busy: true });
+    hooks.refs[7].current = {
+      naturalWidth: 1920,
+      naturalHeight: 1080,
+      decode: vi.fn().mockResolvedValue(undefined),
+    };
+    invoke(focusable(tree), "onActivate");
+    await flush();
+    expect(drawImage).not.toHaveBeenCalled();
+    expect(mocks.applyCropped).not.toHaveBeenCalled();
+
+    // 2. Rejected foreground decode reports toastError without saving or closing
+    mocks.getSnapshot.mockReturnValue({ busy: false });
+    hooks.refs[7].current = {
+      naturalWidth: 1920,
+      naturalHeight: 1080,
+      decode: vi.fn().mockRejectedValue(new Error("decode failed")),
+    };
+    invoke(focusable(tree), "onActivate");
+    await flush();
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      "artwork.toast.failedTitle",
+      "Error: editor.artwork.cropLoadFailed",
+    );
+    expect(mocks.applyCropped).not.toHaveBeenCalled();
+    expect(closeModal).not.toHaveBeenCalled();
+
+    // 3. Rejected applyCroppedAsset shows toastError, stays open, and releases busy lock for retry
+    mocks.toastError.mockClear();
+    hooks.refs[7].current = {
+      naturalWidth: 1920,
+      naturalHeight: 1080,
+      decode: vi.fn().mockResolvedValue(undefined),
+    };
+    mocks.applyCropped.mockRejectedValueOnce(new Error("artwork_apply_failed"));
+    invoke(focusable(tree), "onActivate");
+    await flush();
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      "artwork.toast.failedTitle",
+      "Error: artwork_apply_failed",
+    );
+    expect(onApplied).not.toHaveBeenCalled();
+    expect(closeModal).not.toHaveBeenCalled();
+
+    // Retry succeeds and closes the modal
+    mocks.applyCropped.mockResolvedValueOnce(undefined);
+    invoke(focusable(tree), "onActivate");
+    await flush();
+    expect(mocks.applyCropped).toHaveBeenCalledTimes(2);
     expect(onApplied).toHaveBeenCalledOnce();
     expect(closeModal).toHaveBeenCalledOnce();
   });

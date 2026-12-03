@@ -29,12 +29,14 @@ export const DEFAULT_CROP_TRANSFORM: CropTransform = {
   offsetY: 0,
 };
 
-export const CROP_FILL_MODES: readonly CropFillMode[] = ["fill", "blur", "dark"];
+const CROP_FILL_MODES: readonly CropFillMode[] = ["fill", "blur", "dark"];
 export const CROP_DARK_BACKGROUND = "#0e141b";
-export const MAX_CROP_ZOOM = 4;
+const MAX_CROP_ZOOM = 4;
 const MIN_OUTER_ZOOM = 0.2;
 const ZOOM_STEP_FACTOR = 1.12;
 const DEFAULT_PAN_STEP = 0.04;
+const BACKDROP_OVERSCAN = 1.12;
+const CROP_JPEG_QUALITY = 0.94;
 const EPSILON = 1e-6;
 
 const validSize = (...values: number[]): boolean =>
@@ -150,12 +152,11 @@ export function computeBackdropCoverRect(
   imgHeight: number,
   targetWidth: number,
   targetHeight: number,
-  overscan = 1.12,
 ): CropRect {
   if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
     return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
   }
-  const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * overscan;
+  const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * BACKDROP_OVERSCAN;
   const dw = imgWidth * scale;
   const dh = imgHeight * scale;
   return {
@@ -174,14 +175,15 @@ export function stepCropPan(
   imgHeight: number,
   frameWidth: number,
   frameHeight: number,
-  step = DEFAULT_PAN_STEP,
 ): CropTransform | null {
   const candidate: CropTransform = {
     ...transform,
     offsetX:
-      transform.offsetX + (direction === "right" ? step : direction === "left" ? -step : 0),
+      transform.offsetX +
+      (direction === "right" ? DEFAULT_PAN_STEP : direction === "left" ? -DEFAULT_PAN_STEP : 0),
     offsetY:
-      transform.offsetY + (direction === "down" ? step : direction === "up" ? -step : 0),
+      transform.offsetY +
+      (direction === "down" ? DEFAULT_PAN_STEP : direction === "up" ? -DEFAULT_PAN_STEP : 0),
   };
   const clamped = clampCropTransform(
     candidate,
@@ -283,7 +285,6 @@ export function renderCroppedArtworkToCanvas(
   fillMode: CropFillMode,
   outputWidth: number,
   outputHeight: number,
-  quality = 0.94,
 ): RenderedCropPayload {
   const canvas = doc.createElement("canvas");
   canvas.width = outputWidth;
@@ -320,7 +321,7 @@ export function renderCroppedArtworkToCanvas(
   const fg = computeDrawRect(clamped, imgWidth, imgHeight, outputWidth, outputHeight);
   ctx.drawImage(image, fg.dx, fg.dy, fg.dw, fg.dh);
 
-  const dataUrl = canvas.toDataURL("image/jpeg", quality);
+  const dataUrl = canvas.toDataURL("image/jpeg", CROP_JPEG_QUALITY);
   const prefix = "data:image/jpeg;base64,";
   if (!dataUrl.startsWith(prefix) || dataUrl.length <= prefix.length) {
     throw new Error("artwork_apply_failed");

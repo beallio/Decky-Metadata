@@ -549,7 +549,7 @@ export function ArtworkEditorPage({
   };
 
   const openCropModal = (slot: ArtworkSlot, asset: SgdbAsset | null) => {
-    if (!isCroppableArtworkSlot(slot) || asset?.animated) return;
+    if (busy || !isCroppableArtworkSlot(slot) || asset?.animated) return;
     const source = asset
       ? ({ kind: "sgdb", asset } as const)
       : savedSteamAppId !== null
@@ -557,7 +557,10 @@ export function ArtworkEditorPage({
         : null;
     if (!source) return;
     const logoSlot = artworkState?.slots.logo;
-    const logoPreviewUrl = logoSlot?.preview_data_url ?? logoSlot?.steam_url ?? null;
+    // Match ArtworkManageTab: official logo applies only to a Steam game with no custom logo file.
+    const logoPreviewUrl =
+      logoSlot?.preview_data_url ??
+      (isSteamGame && !logoSlot?.present ? logoSlot?.steam_url ?? null : null);
     showModal(
       <ArtworkCropModal
         appId={appId}

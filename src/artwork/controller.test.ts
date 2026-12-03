@@ -623,19 +623,13 @@ describe("ArtworkController", () => {
     const deps = makeDeps();
     const ctrl = new ArtworkController(deps);
 
-    await ctrl.applyCroppedAsset(1001, "hero", "Q1JPUA==", "jpg", "image/jpeg");
+    await ctrl.applyCroppedAsset(1001, "hero", "Q1JPUA==", "jpg");
 
-    expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(
-      1001,
-      "hero",
-      expect.objectContaining({
-        slot: "hero",
-        base64: "Q1JPUA==",
-        ext: "jpg",
-        mime: "image/jpeg",
-        file_path: null,
-      }),
-    );
+    expect(deps.applySteamArtworkSlot).toHaveBeenCalledWith(1001, "hero", {
+      base64: "Q1JPUA==",
+      ext: "jpg",
+      file_path: null,
+    });
     expect(deps.forgetAppliedArtwork).toHaveBeenCalledWith(1001, "hero");
   });
 });

@@ -283,9 +283,11 @@ export function ArtworkCropModal({
   const handleButtonDown = (evt: GamepadEvent) => {
     const button = evt.detail.button;
     if (button === GamepadButton.BUMPER_LEFT || button === GamepadButton.TRIGGER_LEFT) {
+      evt.preventDefault?.();
       evt.stopPropagation?.();
       applyZoomStep("out");
     } else if (button === GamepadButton.BUMPER_RIGHT || button === GamepadButton.TRIGGER_RIGHT) {
+      evt.preventDefault?.();
       evt.stopPropagation?.();
       applyZoomStep("in");
     }
@@ -304,11 +306,23 @@ export function ArtworkCropModal({
   const handleApply = async () => {
     const img = loadedImageRef.current;
     const imgEl = imageElRef.current;
-    if (busyRef.current || !img || !imgEl) return;
+    if (busyRef.current || artworkController.getSnapshot().busy || !img || !imgEl) return;
     const doc = stageRef.current?.ownerDocument ?? document;
     busyRef.current = true;
     setApplying(true);
     try {
+      // Wait for the foreground <img> mounted in Big Picture's document to finish decoding before
+      // drawing, so a fast A press right after the SharedJSContext probe loads cannot export blank.
+      if (typeof imgEl.decode === "function") {
+        try {
+          await imgEl.decode();
+        } catch {
+          throw new Error(t("editor.artwork.cropLoadFailed"));
+        }
+      }
+      if (imgEl.naturalWidth <= 0 || imgEl.naturalHeight <= 0) {
+        throw new Error(t("editor.artwork.cropLoadFailed"));
+      }
       const rendered = renderCroppedArtworkToCanvas(
         doc,
         imgEl,
@@ -319,13 +333,7 @@ export function ArtworkCropModal({
         outputSizeRef.current.width,
         outputSizeRef.current.height,
       );
-      await artworkController.applyCroppedAsset(
-        appId,
-        slot,
-        rendered.base64,
-        rendered.ext,
-        rendered.mime,
-      );
+      await artworkController.applyCroppedAsset(appId, slot, rendered.base64, rendered.ext);
       onApplied?.();
       closeModal?.();
     } catch (error) {
@@ -340,31 +348,23 @@ export function ArtworkCropModal({
     if (!busyRef.current) closeModal?.();
   };
 
-  const stageStyle: CSSProperties =
-    slot === "hero"
-      ? miniature
-        ? {
-            width: `${miniature.stageWidth}px`,
-            height: `${miniature.stageHeight}px`,
-            aspectRatio: "auto",
-            margin: "0 auto",
-            background: CROP_DARK_BACKGROUND,
-          }
-        : { background: CROP_DARK_BACKGROUND }
-      : slotStage
-        ? {
-            width: `${slotStage.stageWidth}px`,
-            height: `${slotStage.stageHeight}px`,
-            aspectRatio: "auto",
-            margin: "0 auto",
-            background: CROP_DARK_BACKGROUND,
-          }
-        : {
-            aspectRatio: `${outputSize.width} / ${outputSize.height}`,
-            maxHeight: "56vh",
-            margin: "0 auto",
-            background: CROP_DARK_BACKGROUND,
-          };
+  const fixedStage = slot === "hero" ? miniature : slotStage;
+  const stageStyle: CSSProperties = fixedStage
+    ? {
+        width: `${fixedStage.stageWidth}px`,
+        height: `${fixedStage.stageHeight}px`,
+        aspectRatio: "auto",
+        margin: "0 auto",
+        background: CROP_DARK_BACKGROUND,
+      }
+    : slot === "hero"
+      ? { background: CROP_DARK_BACKGROUND }
+      : {
+          aspectRatio: `${outputSize.width} / ${outputSize.height}`,
+          maxHeight: "56vh",
+          margin: "0 auto",
+          background: CROP_DARK_BACKGROUND,
+        };
 
   const viewportStyle: CSSProperties = miniature
     ? {
@@ -376,7 +376,8 @@ export function ArtworkCropModal({
     : { width: "100vw" };
 
   const previewWidth =
-    (slot === "hero" ? miniature?.stageWidth : slotStage?.stageWidth) ??
+    fixedStage?.stageWidth ||
+    stageRef.current?.clientWidth ||
     Math.round(outputSize.width / 2);
 
   const fgStyle = loadedImage
