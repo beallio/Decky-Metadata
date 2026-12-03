@@ -73,10 +73,14 @@ vi.mock("../../../hltb/gameView", () => ({
   useHltbSnapshot: mocks.hltbSnapshot,
 }));
 
+import { appDetailsHeaderClasses, basicAppDetailsSectionStylerClasses } from "@decky/ui";
+import { setNativeCssClasses } from "../../../steam/nativeCssClasses";
 import {
   computeLogoMiniatureLayout,
+  getSteamHeaderClasses,
   LogoPositionerModal,
   logoPreviewBoxStyle,
+  renderGameViewGuides,
 } from "./LogoPositionerModal";
 
 type Node = { type?: unknown; props?: Record<string, unknown> };
@@ -232,5 +236,78 @@ describe("LogoPositionerModal", () => {
     expect(hltbGuide?.props?.style).toMatchObject({ top: "366px", height: "48px" });
     expect(playGuide?.props?.className).toContain("steam-play-section");
     expect(playGuide?.props?.style).toMatchObject({ top: "414px", height: "80px" });
+  });
+
+  it("falls back to css_translations nativeCssClasses when @decky/ui header classes are missing on Steam Beta", () => {
+    const headerClasses = appDetailsHeaderClasses as Record<string, string | undefined>;
+    const playClasses = basicAppDetailsSectionStylerClasses as Record<string, string | undefined>;
+    const savedHeader = { ...headerClasses };
+    const savedPlay = playClasses.PlaySection;
+    try {
+      for (const key of Object.keys(headerClasses)) delete headerClasses[key];
+      delete playClasses.PlaySection;
+      setNativeCssClasses({});
+
+      expect(getSteamHeaderClasses()).toBeNull();
+
+      // Partial translation map still returns null instead of half-styled chrome.
+      setNativeCssClasses({ topCapsule: "beta-top-capsule" });
+      expect(getSteamHeaderClasses()).toBeNull();
+
+      // Full translated map unlocks the live miniature and PlaySection guide.
+      setNativeCssClasses({
+        topCapsule: "beta-top-capsule",
+        headerBackgroundImage: "beta-header-bg",
+        headerImgContainer: "beta-img-container",
+        headerImgSrc: "beta-img-src",
+        headerTopGradient: "beta-top-gradient",
+        boxSizerContainer: "beta-box-sizer-container",
+        boxSizerValidRegion: "beta-box-sizer-region",
+        boxSizer: "beta-box-sizer",
+        titleImageContainer: "beta-title-image-container",
+        titleLogo: "beta-title-logo",
+        titleLogoLoaded: "beta-loaded",
+        logoUpperLeft: "beta-upper-left",
+        logoUpperCenter: "beta-upper-center",
+        logoCenterCenter: "beta-center-center",
+        logoBottomLeft: "beta-bottom-left",
+        logoBottomCenter: "beta-bottom-center",
+        playSection: "beta-play-section",
+      });
+
+      expect(getSteamHeaderClasses()).toEqual({
+        TopCapsule: "beta-top-capsule",
+        HeaderBackgroundImage: "beta-header-bg",
+        ImgContainer: "beta-img-container",
+        ImgSrc: "beta-img-src",
+        TopGradient: "beta-top-gradient",
+        BoxSizerContainer: "beta-box-sizer-container",
+        BoxSizerValidRegion: "beta-box-sizer-region",
+        BoxSizer: "beta-box-sizer",
+        TitleImageContainer: "beta-title-image-container",
+        TitleLogo: "beta-title-logo",
+        Loaded: "beta-loaded",
+        UpperLeft: "beta-upper-left",
+        UpperCenter: "beta-upper-center",
+        CenterCenter: "beta-center-center",
+        BottomLeft: "beta-bottom-left",
+        BottomCenter: "beta-bottom-center",
+      });
+
+      const guides = nodes(
+        renderGameViewGuides(
+          computeLogoMiniatureLayout(854, 534, 610, 414, 494),
+          mocks.hltbSnapshot() as unknown as Parameters<typeof renderGameViewGuides>[1],
+        ),
+      );
+      const playGuide = guides.find(
+        (node) => typeof node.props?.className === "string" && node.props.className.includes("logo-play-guide"),
+      );
+      expect(playGuide?.props?.className).toContain("beta-play-section");
+    } finally {
+      Object.assign(headerClasses, savedHeader);
+      playClasses.PlaySection = savedPlay;
+      setNativeCssClasses({});
+    }
   });
 });

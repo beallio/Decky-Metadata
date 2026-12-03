@@ -42325,19 +42325,46 @@ const MAX_PLAY_BAR_EXTRA_PX = 160;
 const HLTB_OVERLAY_HEIGHT_PX = 48;
 function getSteamHeaderClasses() {
     const classes = DFL.appDetailsHeaderClasses;
-    if (!classes?.TopCapsule ||
-        !classes.HeaderBackgroundImage ||
-        !classes.ImgContainer ||
-        !classes.ImgSrc ||
-        !classes.BoxSizerContainer ||
-        !classes.BoxSizerValidRegion ||
-        !classes.BoxSizer ||
-        !classes.TitleImageContainer ||
-        !classes.TitleLogo ||
-        !classes.Loaded) {
+    const TopCapsule = resolveSteamCssClass(classes?.TopCapsule, "topCapsule");
+    const HeaderBackgroundImage = resolveSteamCssClass(classes?.HeaderBackgroundImage, "headerBackgroundImage");
+    const ImgContainer = resolveSteamCssClass(classes?.ImgContainer, "headerImgContainer");
+    const ImgSrc = resolveSteamCssClass(classes?.ImgSrc, "headerImgSrc");
+    const BoxSizerContainer = resolveSteamCssClass(classes?.BoxSizerContainer, "boxSizerContainer");
+    const BoxSizerValidRegion = resolveSteamCssClass(classes?.BoxSizerValidRegion, "boxSizerValidRegion");
+    const BoxSizer = resolveSteamCssClass(classes?.BoxSizer, "boxSizer");
+    const TitleImageContainer = resolveSteamCssClass(classes?.TitleImageContainer, "titleImageContainer");
+    const TitleLogo = resolveSteamCssClass(classes?.TitleLogo, "titleLogo");
+    const Loaded = resolveSteamCssClass(classes?.Loaded, "titleLogoLoaded");
+    if (!TopCapsule ||
+        !HeaderBackgroundImage ||
+        !ImgContainer ||
+        !ImgSrc ||
+        !BoxSizerContainer ||
+        !BoxSizerValidRegion ||
+        !BoxSizer ||
+        !TitleImageContainer ||
+        !TitleLogo ||
+        !Loaded) {
         return null;
     }
-    return classes;
+    return {
+        TopCapsule,
+        HeaderBackgroundImage,
+        ImgContainer,
+        ImgSrc,
+        TopGradient: resolveSteamCssClass(classes?.TopGradient, "headerTopGradient"),
+        BoxSizerContainer,
+        BoxSizerValidRegion,
+        BoxSizer,
+        TitleImageContainer,
+        TitleLogo,
+        Loaded,
+        UpperLeft: resolveSteamCssClass(classes?.UpperLeft, "logoUpperLeft"),
+        UpperCenter: resolveSteamCssClass(classes?.UpperCenter, "logoUpperCenter"),
+        CenterCenter: resolveSteamCssClass(classes?.CenterCenter, "logoCenterCenter"),
+        BottomLeft: resolveSteamCssClass(classes?.BottomLeft, "logoBottomLeft"),
+        BottomCenter: resolveSteamCssClass(classes?.BottomCenter, "logoBottomCenter"),
+    };
 }
 function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
     if (!Number.isFinite(viewportWidth) ||
@@ -42473,7 +42500,7 @@ function useGameViewMiniature(stageRef, capsuleRef, headerBgRef, enabled) {
     return miniature;
 }
 function renderGameViewGuides(miniature, hltbSnapshot) {
-    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
+    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
     if (!miniature)
         return null;
     const playBarHeight = miniature.playBarHeight;
