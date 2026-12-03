@@ -613,4 +613,36 @@ export const artworkBrowserCss = `
   25%, 75% { transform: translateY(-4px); }
   50% { transform: translateY(4px); }
 }
+
+.${artworkBrowserClass}__crop-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e141b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-status-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: rgba(14, 20, 27, 0.78);
+  color: #dcdedf;
+  font-size: 13px;
+  font-weight: 600;
+}
 `;

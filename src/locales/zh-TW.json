@@ -907,7 +907,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "裁剪並調整…",
+      "cropModalTitle": "裁剪並調整{{slot}}",
+      "cropModeFill": "填滿",
+      "cropModeBlur": "模糊背景",
+      "cropModeDark": "深色背景",
+      "cropModeAction": "邊緣填滿：{{mode}}",
+      "cropApplyAction": "裁剪並套用",
+      "cropResetAction": "重設",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "方向鍵 / 搖桿：移動 · L1 / R1：縮放 · X：邊緣填滿 · 選單：重設",
+      "cropLoading": "正在載入完整解析度圖片…",
+      "cropApplying": "正在裁剪並套用圖片…",
+      "cropLoadFailed": "無法載入要裁剪的圖片。"
     }
   },
   "matchPicker": {

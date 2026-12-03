@@ -910,7 +910,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Oříznout a přizpůsobit…",
+      "cropModalTitle": "Oříznout a přizpůsobit: {{slot}}",
+      "cropModeFill": "Vyplnit",
+      "cropModeBlur": "Rozmazání",
+      "cropModeDark": "Tmavé",
+      "cropModeAction": "Výplň okrajů: {{mode}}",
+      "cropApplyAction": "Oříznout a použít",
+      "cropResetAction": "Obnovit",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / páčka: Posun · L1 / R1: Přiblížení · X: Výplň okrajů · Menu: Obnovit",
+      "cropLoading": "Načítání grafiky v plném rozlišení…",
+      "cropApplying": "Ořezávání a použití grafiky…",
+      "cropLoadFailed": "Grafiku se nepodařilo načíst k oříznutí."
     }
   },
   "matchPicker": {

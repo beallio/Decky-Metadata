@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "Rajaa ja sovita…",
+      "cropModalTitle": "Rajaa ja sovita: {{slot}}",
+      "cropModeFill": "Täytä",
+      "cropModeBlur": "Sumennus",
+      "cropModeDark": "Tumma",
+      "cropModeAction": "Reunatäyttö: {{mode}}",
+      "cropApplyAction": "Rajaa ja käytä",
+      "cropResetAction": "Palauta",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "Ristiohjain / sauva: Siirrä · L1 / R1: Zoomaa · X: Reunatäyttö · Valikko: Palauta",
+      "cropLoading": "Ladataan täyden tarkkuuden kuvaa…",
+      "cropApplying": "Rajataan ja otetaan kuvaa käyttöön…",
+      "cropLoadFailed": "Kuvaa ei voitu ladata rajaamista varten."
     }
   },
   "matchPicker": {

@@ -3778,7 +3778,20 @@ var editor$o = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "قص وملاءمة…",
+		cropModalTitle: "قص وملاءمة {{slot}}",
+		cropModeFill: "ملء",
+		cropModeBlur: "تمويه",
+		cropModeDark: "داكن",
+		cropModeAction: "ملء الحواف: {{mode}}",
+		cropApplyAction: "قص وتطبيق",
+		cropResetAction: "إعادة تعيين",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "الأسهم / العصا: تحريك · L1 / R1: تكبير/تصغير · X: ملء الحواف · القائمة: إعادة تعيين",
+		cropLoading: "جارٍ تحميل العمل الفني بدقة كاملة…",
+		cropApplying: "جارٍ قص العمل الفني وتطبيقه…",
+		cropLoadFailed: "تعذر تحميل العمل الفني للقص."
 	}
 };
 var matchPicker$o = {
@@ -4755,7 +4768,20 @@ var editor$n = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Изрязване и напасване…",
+		cropModalTitle: "Изрязване и напасване: {{slot}}",
+		cropModeFill: "Запълване",
+		cropModeBlur: "Размазване",
+		cropModeDark: "Тъмно",
+		cropModeAction: "Запълване на ръбове: {{mode}}",
+		cropApplyAction: "Изрежи и приложи",
+		cropResetAction: "Нулиране",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / стик: Преместване · L1 / R1: Мащаб · X: Ръбове · Меню: Нулиране",
+		cropLoading: "Зареждане на изображението в пълна резолюция…",
+		cropApplying: "Изрязване и прилагане на изображението…",
+		cropLoadFailed: "Изображението не можа да се зареди за изрязване."
 	}
 };
 var matchPicker$n = {
@@ -5734,7 +5760,20 @@ var editor$m = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Oříznout a přizpůsobit…",
+		cropModalTitle: "Oříznout a přizpůsobit: {{slot}}",
+		cropModeFill: "Vyplnit",
+		cropModeBlur: "Rozmazání",
+		cropModeDark: "Tmavé",
+		cropModeAction: "Výplň okrajů: {{mode}}",
+		cropApplyAction: "Oříznout a použít",
+		cropResetAction: "Obnovit",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / páčka: Posun · L1 / R1: Přiblížení · X: Výplň okrajů · Menu: Obnovit",
+		cropLoading: "Načítání grafiky v plném rozlišení…",
+		cropApplying: "Ořezávání a použití grafiky…",
+		cropLoadFailed: "Grafiku se nepodařilo načíst k oříznutí."
 	}
 };
 var matchPicker$m = {
@@ -6711,7 +6750,20 @@ var editor$l = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Zuschneiden & anpassen…",
+		cropModalTitle: "{{slot}} zuschneiden & anpassen",
+		cropModeFill: "Füllen",
+		cropModeBlur: "Unschärfe",
+		cropModeDark: "Dunkel",
+		cropModeAction: "Randfüllung: {{mode}}",
+		cropApplyAction: "Zuschneiden & anwenden",
+		cropResetAction: "Zurücksetzen",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Steuerkreuz / Stick: Bewegen · L1 / R1: Zoom · X: Randfüllung · Menü: Zurücksetzen",
+		cropLoading: "Artwork in voller Auflösung wird geladen…",
+		cropApplying: "Artwork wird zugeschnitten und angewendet…",
+		cropLoadFailed: "Artwork konnte zum Zuschneiden nicht geladen werden."
 	}
 };
 var matchPicker$l = {
@@ -7688,7 +7740,20 @@ var editor$k = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Περικοπή και προσαρμογή…",
+		cropModalTitle: "Περικοπή και προσαρμογή: {{slot}}",
+		cropModeFill: "Γέμισμα",
+		cropModeBlur: "Θόλωμα",
+		cropModeDark: "Σκούρο",
+		cropModeAction: "Γέμισμα άκρων: {{mode}}",
+		cropApplyAction: "Περικοπή και εφαρμογή",
+		cropResetAction: "Επαναφορά",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / μοχλός: Μετακίνηση · L1 / R1: Ζουμ · X: Γέμισμα άκρων · Μενού: Επαναφορά",
+		cropLoading: "Φόρτωση εικόνας πλήρους ανάλυσης…",
+		cropApplying: "Περικοπή και εφαρμογή εικόνας…",
+		cropLoadFailed: "Δεν ήταν δυνατή η φόρτωση της εικόνας για περικοπή."
 	}
 };
 var matchPicker$k = {
@@ -8665,7 +8730,20 @@ var editor$j = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Crop & fit…",
+		cropModalTitle: "Crop & fit {{slot}}",
+		cropModeFill: "Fill",
+		cropModeBlur: "Blur",
+		cropModeDark: "Dark",
+		cropModeAction: "Edge fill: {{mode}}",
+		cropApplyAction: "Crop & apply",
+		cropResetAction: "Reset",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / stick: Move · L1 / R1: Zoom · X: Edge fill · Menu: Reset",
+		cropLoading: "Loading full-resolution artwork…",
+		cropApplying: "Cropping and applying artwork…",
+		cropLoadFailed: "Could not load artwork for cropping."
 	}
 };
 var matchPicker$j = {
@@ -9643,7 +9721,20 @@ var editor$i = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Recortar y ajustar…",
+		cropModalTitle: "Recortar y ajustar {{slot}}",
+		cropModeFill: "Rellenar",
+		cropModeBlur: "Desenfoque",
+		cropModeDark: "Oscuro",
+		cropModeAction: "Relleno de bordes: {{mode}}",
+		cropApplyAction: "Recortar y aplicar",
+		cropResetAction: "Restablecer",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Cruceta / stick: Mover · L1 / R1: Zoom · X: Relleno de bordes · Menú: Restablecer",
+		cropLoading: "Cargando imagen a resolución completa…",
+		cropApplying: "Recortando y aplicando imagen…",
+		cropLoadFailed: "No se pudo cargar la imagen para recortar."
 	}
 };
 var matchPicker$i = {
@@ -10620,7 +10711,20 @@ var editor$h = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Rajaa ja sovita…",
+		cropModalTitle: "Rajaa ja sovita: {{slot}}",
+		cropModeFill: "Täytä",
+		cropModeBlur: "Sumennus",
+		cropModeDark: "Tumma",
+		cropModeAction: "Reunatäyttö: {{mode}}",
+		cropApplyAction: "Rajaa ja käytä",
+		cropResetAction: "Palauta",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Ristiohjain / sauva: Siirrä · L1 / R1: Zoomaa · X: Reunatäyttö · Valikko: Palauta",
+		cropLoading: "Ladataan täyden tarkkuuden kuvaa…",
+		cropApplying: "Rajataan ja otetaan kuvaa käyttöön…",
+		cropLoadFailed: "Kuvaa ei voitu ladata rajaamista varten."
 	}
 };
 var matchPicker$h = {
@@ -11598,7 +11702,20 @@ var editor$g = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Recadrer et ajuster…",
+		cropModalTitle: "Recadrer et ajuster : {{slot}}",
+		cropModeFill: "Remplir",
+		cropModeBlur: "Flou",
+		cropModeDark: "Sombre",
+		cropModeAction: "Remplissage des bords : {{mode}}",
+		cropApplyAction: "Recadrer et appliquer",
+		cropResetAction: "Réinitialiser",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Croix / stick : Déplacer · L1 / R1 : Zoom · X : Remplissage · Menu : Réinitialiser",
+		cropLoading: "Chargement de l'image en pleine résolution…",
+		cropApplying: "Recadrage et application de l'image…",
+		cropLoadFailed: "Impossible de charger l'image pour le recadrage."
 	}
 };
 var matchPicker$g = {
@@ -12576,7 +12693,20 @@ var editor$f = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Ritaglia e adatta…",
+		cropModalTitle: "Ritaglia e adatta {{slot}}",
+		cropModeFill: "Riempi",
+		cropModeBlur: "Sfocato",
+		cropModeDark: "Scuro",
+		cropModeAction: "Riempimento bordi: {{mode}}",
+		cropApplyAction: "Ritaglia e applica",
+		cropResetAction: "Ripristina",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / stick: Sposta · L1 / R1: Zoom · X: Bordi · Menu: Ripristina",
+		cropLoading: "Caricamento immagine ad alta risoluzione…",
+		cropApplying: "Ritaglio e applicazione immagine…",
+		cropLoadFailed: "Impossibile caricare l'immagine per il ritaglio."
 	}
 };
 var matchPicker$f = {
@@ -13552,7 +13682,20 @@ var editor$e = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "トリミングして調整…",
+		cropModalTitle: "{{slot}}のトリミングと調整",
+		cropModeFill: "塗りつぶし",
+		cropModeBlur: "ぼかし",
+		cropModeDark: "ダーク",
+		cropModeAction: "余白の塗りつぶし: {{mode}}",
+		cropApplyAction: "トリミングして適用",
+		cropResetAction: "リセット",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "十字キー / スティック: 移動 · L1 / R1: ズーム · X: 余白 · メニュー: リセット",
+		cropLoading: "フル解像度のアートワークを読み込み中…",
+		cropApplying: "アートワークをトリミングして適用中…",
+		cropLoadFailed: "トリミング用のアートワークを読み込めませんでした。"
 	}
 };
 var matchPicker$e = {
@@ -14529,7 +14672,20 @@ var editor$d = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "ჩამოჭრა და მორგება…",
+		cropModalTitle: "ჩამოჭრა და მორგება: {{slot}}",
+		cropModeFill: "შევსება",
+		cropModeBlur: "ბუნდოვანი",
+		cropModeDark: "მუქი",
+		cropModeAction: "კიდეების შევსება: {{mode}}",
+		cropApplyAction: "ჩამოჭრა და გამოყენება",
+		cropResetAction: "განულება",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / სტიკი: გადაადგილება · L1 / R1: მასშტაბი · X: კიდეები · მენიუ: განულება",
+		cropLoading: "სრული გარჩევადობის სურათის ჩატვირთვა…",
+		cropApplying: "სურათის ჩამოჭრა და გამოყენება…",
+		cropLoadFailed: "სურათის ჩატვირთვა ჩამოსაჭრელად ვერ მოხერხდა."
 	}
 };
 var matchPicker$d = {
@@ -15505,7 +15661,20 @@ var editor$c = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "자르기 및 맞추기…",
+		cropModalTitle: "{{slot}} 자르기 및 맞추기",
+		cropModeFill: "채우기",
+		cropModeBlur: "흐림",
+		cropModeDark: "어둡게",
+		cropModeAction: "여백 채우기: {{mode}}",
+		cropApplyAction: "자르고 적용",
+		cropResetAction: "초기화",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "방향 패드 / 스틱: 이동 · L1 / R1: 확대/축소 · X: 여백 채우기 · 메뉴: 초기화",
+		cropLoading: "원본 해상도 아트워크 불러오는 중…",
+		cropApplying: "아트워크 자르기 및 적용 중…",
+		cropLoadFailed: "자르기에 사용할 아트워크를 불러오지 못했습니다."
 	}
 };
 var matchPicker$c = {
@@ -16482,7 +16651,20 @@ var editor$b = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Bijsnijden en aanpassen…",
+		cropModalTitle: "{{slot}} bijsnijden en aanpassen",
+		cropModeFill: "Vullen",
+		cropModeBlur: "Vervagen",
+		cropModeDark: "Donker",
+		cropModeAction: "Randvulling: {{mode}}",
+		cropApplyAction: "Bijsnijden en toepassen",
+		cropResetAction: "Herstellen",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / stick: Verplaatsen · L1 / R1: Zoomen · X: Randvulling · Menu: Herstellen",
+		cropLoading: "Artwork in volledige resolutie laden…",
+		cropApplying: "Artwork bijsnijden en toepassen…",
+		cropLoadFailed: "Kan artwork niet laden om bij te snijden."
 	}
 };
 var matchPicker$b = {
@@ -17461,7 +17643,20 @@ var editor$a = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Przytnij i dopasuj…",
+		cropModalTitle: "Przytnij i dopasuj: {{slot}}",
+		cropModeFill: "Wypełnij",
+		cropModeBlur: "Rozmycie",
+		cropModeDark: "Ciemne",
+		cropModeAction: "Wypełnienie krawędzi: {{mode}}",
+		cropApplyAction: "Przytnij i zastosuj",
+		cropResetAction: "Resetuj",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Krzyżak / drążek: Przesuń · L1 / R1: Powiększenie · X: Krawędzie · Menu: Resetuj",
+		cropLoading: "Wczytywanie grafiki w pełnej rozdzielczości…",
+		cropApplying: "Przycinanie i stosowanie grafiki…",
+		cropLoadFailed: "Nie udało się wczytać grafiki do przycięcia."
 	}
 };
 var matchPicker$a = {
@@ -18439,7 +18634,20 @@ var editor$9 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Recortar e ajustar…",
+		cropModalTitle: "Recortar e ajustar {{slot}}",
+		cropModeFill: "Preencher",
+		cropModeBlur: "Desfoque",
+		cropModeDark: "Escuro",
+		cropModeAction: "Preenchimento das bordas: {{mode}}",
+		cropApplyAction: "Recortar e aplicar",
+		cropResetAction: "Redefinir",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Direcional / analógico: Mover · L1 / R1: Zoom · X: Bordas · Menu: Redefinir",
+		cropLoading: "Carregando arte em resolução máxima…",
+		cropApplying: "Recortando e aplicando arte…",
+		cropLoadFailed: "Não foi possível carregar a arte para recortar."
 	}
 };
 var matchPicker$9 = {
@@ -19417,7 +19625,20 @@ var editor$8 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Recortar e ajustar…",
+		cropModalTitle: "Recortar e ajustar {{slot}}",
+		cropModeFill: "Preencher",
+		cropModeBlur: "Desfoque",
+		cropModeDark: "Escuro",
+		cropModeAction: "Preenchimento de margens: {{mode}}",
+		cropApplyAction: "Recortar e aplicar",
+		cropResetAction: "Repor",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / manípulo: Mover · L1 / R1: Zoom · X: Margens · Menu: Repor",
+		cropLoading: "A carregar imagem em resolução total…",
+		cropApplying: "A recortar e aplicar imagem…",
+		cropLoadFailed: "Não foi possível carregar a imagem para recortar."
 	}
 };
 var matchPicker$8 = {
@@ -20395,7 +20616,20 @@ var editor$7 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Decupează și potrivește…",
+		cropModalTitle: "Decupează și potrivește: {{slot}}",
+		cropModeFill: "Umplere",
+		cropModeBlur: "Estompare",
+		cropModeDark: "Întunecat",
+		cropModeAction: "Umplere margini: {{mode}}",
+		cropApplyAction: "Decupează și aplică",
+		cropResetAction: "Resetează",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / stick: Mutare · L1 / R1: Zoom · X: Margini · Meniu: Resetează",
+		cropLoading: "Se încarcă imaginea la rezoluție completă…",
+		cropApplying: "Se decupează și se aplică imaginea…",
+		cropLoadFailed: "Nu s-a putut încărca imaginea pentru decupare."
 	}
 };
 var matchPicker$7 = {
@@ -21374,7 +21608,20 @@ var editor$6 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Обрезать и подогнать…",
+		cropModalTitle: "Обрезать и подогнать: {{slot}}",
+		cropModeFill: "Заполнение",
+		cropModeBlur: "Размытие",
+		cropModeDark: "Тёмный",
+		cropModeAction: "Заливка краёв: {{mode}}",
+		cropApplyAction: "Обрезать и применить",
+		cropResetAction: "Сбросить",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Крестовина / стик: сдвиг · L1 / R1: масштаб · X: заливка краёв · Меню: сброс",
+		cropLoading: "Загрузка изображения в полном разрешении…",
+		cropApplying: "Обрезка и применение изображения…",
+		cropLoadFailed: "Не удалось загрузить изображение для обрезки."
 	}
 };
 var matchPicker$6 = {
@@ -22351,7 +22598,20 @@ var editor$5 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Prit dhe përshtat…",
+		cropModalTitle: "Prit dhe përshtat {{slot}}",
+		cropModeFill: "Mbush",
+		cropModeBlur: "Turbullim",
+		cropModeDark: "Errët",
+		cropModeAction: "Mbushja e skajeve: {{mode}}",
+		cropApplyAction: "Prit dhe zbato",
+		cropResetAction: "Rivendos",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / leva: Lëviz · L1 / R1: Zmadhim · X: Skajet · Menyja: Rivendos",
+		cropLoading: "Duke ngarkuar imazhin me rezolucion të plotë…",
+		cropApplying: "Duke prerë dhe zbatuar imazhin…",
+		cropLoadFailed: "Imazhi nuk u ngarkua për prerje."
 	}
 };
 var matchPicker$5 = {
@@ -23328,7 +23588,20 @@ var editor$4 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Beskär och anpassa…",
+		cropModalTitle: "Beskär och anpassa {{slot}}",
+		cropModeFill: "Fyll",
+		cropModeBlur: "Oskärpa",
+		cropModeDark: "Mörk",
+		cropModeAction: "Kantfyllning: {{mode}}",
+		cropApplyAction: "Beskär och tillämpa",
+		cropResetAction: "Återställ",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Styrkors / spak: Flytta · L1 / R1: Zooma · X: Kantfyllning · Meny: Återställ",
+		cropLoading: "Läser in bild i full upplösning…",
+		cropApplying: "Beskär och tillämpar bild…",
+		cropLoadFailed: "Kunde inte läsa in bilden för beskärning."
 	}
 };
 var matchPicker$4 = {
@@ -24305,7 +24578,20 @@ var editor$3 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Kırp ve sığdır…",
+		cropModalTitle: "{{slot}} kırp ve sığdır",
+		cropModeFill: "Doldur",
+		cropModeBlur: "Bulanık",
+		cropModeDark: "Koyu",
+		cropModeAction: "Kenar dolgusu: {{mode}}",
+		cropApplyAction: "Kırp ve uygula",
+		cropResetAction: "Sıfırla",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "D-pad / çubuk: Taşı · L1 / R1: Yakınlaştır · X: Kenar dolgusu · Menü: Sıfırla",
+		cropLoading: "Tam çözünürlüklü görsel yükleniyor…",
+		cropApplying: "Görsel kırpılıyor ve uygulanıyor…",
+		cropLoadFailed: "Kırpma için görsel yüklenemedi."
 	}
 };
 var matchPicker$3 = {
@@ -25284,7 +25570,20 @@ var editor$2 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "Обрізати й підігнати…",
+		cropModalTitle: "Обрізати й підігнати: {{slot}}",
+		cropModeFill: "Заповнити",
+		cropModeBlur: "Розмиття",
+		cropModeDark: "Темний",
+		cropModeAction: "Заливка країв: {{mode}}",
+		cropApplyAction: "Обрізати й застосувати",
+		cropResetAction: "Скинути",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "Хрестовина / стік: переміщення · L1 / R1: масштаб · X: краї · Меню: скинути",
+		cropLoading: "Завантаження зображення повної роздільності…",
+		cropApplying: "Обрізання та застосування зображення…",
+		cropLoadFailed: "Не вдалося завантажити зображення для обрізання."
 	}
 };
 var matchPicker$2 = {
@@ -26260,7 +26559,20 @@ var editor$1 = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "裁剪并适配…",
+		cropModalTitle: "裁剪并适配{{slot}}",
+		cropModeFill: "填充",
+		cropModeBlur: "模糊背景",
+		cropModeDark: "深色背景",
+		cropModeAction: "边缘填充：{{mode}}",
+		cropApplyAction: "裁剪并应用",
+		cropResetAction: "重置",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "方向键 / 摇杆：移动 · L1 / R1：缩放 · X：边缘填充 · 菜单：重置",
+		cropLoading: "正在加载完整分辨率图片…",
+		cropApplying: "正在裁剪并应用图片…",
+		cropLoadFailed: "无法加载用于裁剪的图片。"
 	}
 };
 var matchPicker$1 = {
@@ -27236,7 +27548,20 @@ var editor = {
 		gameModalTitle: "Change game",
 		gameModalDescription: "Choose the SteamGridDB game whose artwork to show for {{game}}.",
 		resultsHeading: "Results",
-		loadingMore: "Loading more…"
+		loadingMore: "Loading more…",
+		menuCropAndFit: "裁剪並調整…",
+		cropModalTitle: "裁剪並調整{{slot}}",
+		cropModeFill: "填滿",
+		cropModeBlur: "模糊背景",
+		cropModeDark: "深色背景",
+		cropModeAction: "邊緣填滿：{{mode}}",
+		cropApplyAction: "裁剪並套用",
+		cropResetAction: "重設",
+		cropStatusChip: "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+		cropHint: "方向鍵 / 搖桿：移動 · L1 / R1：縮放 · X：邊緣填滿 · 選單：重設",
+		cropLoading: "正在載入完整解析度圖片…",
+		cropApplying: "正在裁剪並套用圖片…",
+		cropLoadFailed: "無法載入要裁剪的圖片。"
 	}
 };
 var matchPicker = {
@@ -30660,6 +30985,9 @@ class ArtworkController {
                 throw new Error("artwork_apply_failed");
             return getAsset(appId, slot);
         }, () => this.forgetApplied(appId, slot));
+    }
+    async applyCroppedAsset(appId, slot, base64, ext) {
+        return this.applyManualSlot(appId, slot, async () => ({ base64, ext, file_path: null }), () => this.forgetApplied(appId, slot));
     }
     async applyManualSlot(appId, slot, fetchAsset, afterApply) {
         this.invalidateAutomaticSlot(appId, slot);
@@ -39982,786 +40310,6 @@ function SteamActionGlyph({ button, className }) {
     return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
 }
 
-const artworkBrowserClass = "decky-metadata-artwork-browser";
-const SLOT_ASPECT_RATIO = {
-    cover: "2 / 3",
-    wide: "460 / 215",
-    hero: "1920 / 620",
-    logo: "16 / 9",
-    icon: "1 / 1",
-};
-const SLOT_GRID_MIN_WIDTH = {
-    cover: 140,
-    wide: 215,
-    hero: 300,
-    logo: 205,
-    icon: 108,
-};
-const mimeLabel = (mime) => {
-    if (mime === "image/png")
-        return "PNG";
-    if (mime === "image/jpeg")
-        return "JPEG";
-    if (mime === "image/webp")
-        return "WebP";
-    if (mime === "image/vnd.microsoft.icon")
-        return "ICO";
-    return mime;
-};
-const artworkBrowserCss = `
-.${artworkBrowserClass} {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 18px;
-}
-
-.${artworkBrowserClass}__tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  position: sticky;
-  top: var(--dm-artwork-tabs-top, 0px);
-  z-index: 5;
-  background: transparent;
-}
-
-/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
-   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
-   bottom of the tabs. */
-.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  top: calc(-1 * var(--dm-artwork-pad, 0px));
-  bottom: 0;
-  background: var(--dm-artwork-bg, #1a1c21);
-  pointer-events: none;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
-}
-
-[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
-}
-
-[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
-  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(100px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
-   is no seam between them and focused cards cannot poke past the side gutters. */
-[data-dm-artwork-sticky-header] {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: transparent;
-}
-
-[data-dm-artwork-sticky-header]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
-  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
-  top: calc(-1 * var(--dm-artwork-pad, 0px));
-  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
-  background: var(--dm-artwork-bg, #1a1c21);
-  pointer-events: none;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
-}
-
-[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
-}
-
-/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
-   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
-[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
-  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
-  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(100px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-.${artworkBrowserClass}__bumper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 32px;
-  height: 34px;
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__bumper img {
-  display: block;
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-}
-
-.${artworkBrowserClass}__tab-list {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 8px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.${artworkBrowserClass}__tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 34px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 64px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: #dcdedf;
-  background: transparent;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
-}
-
-.${artworkBrowserClass}__tab.is-active {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__tab.gpfocus,
-.${artworkBrowserClass}__tab:focus {
-  background: #ffffff;
-  color: #0e141b;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
-  outline: none;
-}
-
-.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
-.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  box-shadow: none;
-}
-
-.${artworkBrowserClass}__status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 14px;
-  margin-top: -6px;
-  color: #8b929a;
-  font-size: 12px;
-}
-
-.${artworkBrowserClass}__pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  background: rgba(255, 255, 255, 0.1);
-  color: #dcdedf;
-  flex: 0 0 auto;
-}
-
-.${artworkBrowserClass}__action-btn.DialogButton {
-  padding: 5px 12px !important;
-  min-width: 0 !important;
-  width: auto !important;
-  font-size: 12px !important;
-  line-height: 1.3 !important;
-}
-
-.${artworkBrowserClass}__grid {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-}
-
-.${artworkBrowserClass}__card {
-  position: relative;
-  display: block;
-  border-radius: 6px;
-  overflow: hidden;
-  background: rgba(16, 22, 30, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-.${artworkBrowserClass}__card.gpfocus,
-.${artworkBrowserClass}__card:focus {
-  transform: scale(1.08);
-  outline: 2px solid #c6c8ca;
-  outline-offset: 3px;
-  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
-  z-index: 2;
-}
-
-.${artworkBrowserClass}__card-media {
-  position: relative;
-  width: 100%;
-  background: rgba(8, 12, 18, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.${artworkBrowserClass}__card-media.is-transparent-bg {
-  background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-}
-
-.${artworkBrowserClass}__card-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.${artworkBrowserClass}__card-media.is-applied::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-shadow: inset 0 0 0 3px #5ba32b;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__notes {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  background: rgba(10, 15, 22, 0.85);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__notes svg {
-  display: block;
-}
-
-
-.${artworkBrowserClass}__badges {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__badges--has-notes {
-  right: 30px;
-}
-
-.${artworkBrowserClass}__badge {
-  position: relative;
-  z-index: 3;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: rgba(10, 15, 22, 0.85);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__badge--official {
-  background: rgba(26, 159, 255, 0.92);
-  color: #06131f;
-}
-.${artworkBrowserClass}__badge--applied {
-  background: #5ba32b;
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__badge--animated {
-  background: rgba(164, 92, 255, 0.92);
-  color: #ffffff;
-}
-
-.${artworkBrowserClass}__overlay {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  box-sizing: border-box;
-  min-height: 32px;
-  padding: 14px 8px 6px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
-  color: #ffffff;
-  font-size: 11px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.${artworkBrowserClass}__overlay-author {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.${artworkBrowserClass}__overlay-size {
-  flex: 0 0 auto;
-  margin-left: auto;
-  white-space: nowrap;
-}
-.${artworkBrowserClass}__loading-more {
-  align-self: center;
-  color: #8b929a;
-  font-size: 12px;
-  padding: 2px 0;
-}
-
-.${artworkBrowserClass}__notice {
-  padding: 14px 16px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-
-.${artworkBrowserClass}__manage-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.${artworkBrowserClass}__manage-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.${artworkBrowserClass}__manage-thumb {
-  width: 96px;
-  height: 58px;
-  border-radius: 4px;
-  background: rgba(10, 15, 22, 0.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex: 0 0 96px;
-}
-
-.${artworkBrowserClass}__manage-thumb img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.${artworkBrowserClass}__manage-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
-.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
-  outline: 2px solid #c6c8ca;
-  outline-offset: 3px;
-}
-
-.${artworkBrowserClass}__logo-stage {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 1920 / 620;
-  border-radius: 6px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.${artworkBrowserClass}__logo-viewport {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-hltb-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 0 36px;
-  background: rgba(14, 20, 27, 0.36);
-  border-top: 1px dashed rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-play-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  min-height: 0;
-  margin: 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 26px;
-  background: rgba(14, 20, 27, 0.36);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-play-pill {
-  width: 185px;
-  height: 46px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.55);
-  display: flex;
-  align-items: center;
-  padding-left: 18px;
-  box-sizing: border-box;
-  font-size: 16px;
-}
-
-.${artworkBrowserClass}__logo-play-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.${artworkBrowserClass}__logo-guide-bar {
-  display: inline-block;
-  width: 84px;
-  height: 10px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.${artworkBrowserClass}__logo-guide-bar.is-short {
-  width: 56px;
-  opacity: 0.7;
-}
-
-.${artworkBrowserClass}__logo-play-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 12px;
-}
-
-.${artworkBrowserClass}__logo-play-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.${artworkBrowserClass}__logo-box {
-  z-index: 1;
-  border: 1px dashed rgba(255, 255, 255, 0.55);
-}
-
-.${artworkBrowserClass}__logo-anchor-dot {
-  position: absolute;
-  z-index: 2;
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  box-sizing: border-box;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
-  background: transparent;
-  /* Dark halo keeps the ring visible on bright hero art. */
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot--active {
-  border-color: #ffffff;
-  background: #1a9fff;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
-  left: 14px;
-  top: 14px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
-  left: 50%;
-  top: 14px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
-  left: 50%;
-  top: 50%;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
-  left: 14px;
-  bottom: 2px;
-}
-
-.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
-  left: 50%;
-  bottom: 2px;
-}
-
-.${artworkBrowserClass}__logo-mode-chip {
-  position: absolute;
-  z-index: 3;
-  top: 10px;
-  right: 10px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.${artworkBrowserClass}__logo-instruction {
-  color: var(--gp-body, #dcdedf);
-  font-size: 13px;
-}
-
-.${artworkBrowserClass}__logo-stage--shake-x {
-  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
-}
-
-.${artworkBrowserClass}__logo-stage--shake-y {
-  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
-}
-
-@keyframes ${artworkBrowserClass}-logo-shake-x {
-  0%, 100% { transform: translateX(0); }
-  25%, 75% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-}
-
-@keyframes ${artworkBrowserClass}-logo-shake-y {
-  0%, 100% { transform: translateY(0); }
-  25%, 75% { transform: translateY(-4px); }
-  50% { transform: translateY(4px); }
-}
-`;
-
-function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
-    const t = useT();
-    const transparentBg = slot === "logo" || slot === "icon";
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.detailsTitle") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-media${transparentBg ? " is-transparent-bg" : ""}`, style: { maxHeight: 280, borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }, children: SP_JSX.jsx("img", { src: asset.url, alt: "", style: { maxWidth: "100%", maxHeight: 280, objectFit: "contain", display: "block" } }) }), SP_JSX.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null, asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: `${asset.width}x${asset.height}` })) : null, asset.style ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: asset.style.replace("_", " ") })) : null, asset.mime ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: mimeLabel(asset.mime) })) : null] }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: colors.textSecondary }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsAuthor"), ": "] }), asset.author.name || t("editor.artwork.unknownAuthor")] }), asset.notes ? (SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsNotes"), ": "] }), asset.notes] })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: () => {
-                                onApply();
-                                closeModal?.();
-                            }, children: t("editor.artwork.applyAction") })] })] }) }));
-}
-
-const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
-function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
-    const t = useT();
-    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
-        dimensions: [...initialFilter.dimensions],
-        styles: [...initialFilter.styles],
-        mimes: [...initialFilter.mimes],
-        types: [...initialFilter.types],
-        nsfw: initialFilter.nsfw,
-        humor: initialFilter.humor,
-        epilepsy: initialFilter.epilepsy,
-    }));
-    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
-    const [saving, setSaving] = SP_REACT.useState(false);
-    const lastRowActivation = SP_REACT.useRef({});
-    const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
-    const styleOptions = SGDB_STYLE_OPTIONS[slot];
-    const mimeOptions = SGDB_MIME_OPTIONS[slot];
-    const apply = async () => {
-        setSaving(true);
-        try {
-            if (await onApply(draftFilter, draftOfficialOnly))
-                closeModal?.();
-        }
-        finally {
-            setSaving(false);
-        }
-    };
-    const reset = () => {
-        setDraftFilter(defaultSlotFilter(slot));
-        setDraftOfficialOnly(false);
-    };
-    const sections = [
-        {
-            label: t("editor.artwork.filterDimensions"),
-            options: dimensionOptions,
-            selected: draftFilter.dimensions,
-            format: (value) => value,
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
-        },
-        {
-            label: t("editor.artwork.filterStyles"),
-            options: styleOptions,
-            selected: draftFilter.styles,
-            format: (value) => value.replace("_", " "),
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
-        },
-        {
-            label: t("editor.artwork.filterFormats"),
-            options: mimeOptions,
-            selected: draftFilter.mimes,
-            format: mimeLabel,
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
-        },
-        {
-            label: t("editor.artwork.filterTypes"),
-            options: ["static", "animated"],
-            selected: draftFilter.types,
-            format: (value) => t(`editor.artwork.type.${value}`),
-            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
-        },
-    ];
-    const rowStyle = {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        width: "100%",
-    };
-    const row = (value, label, description, checked, activate, radio = false) => {
-        const activateOnce = () => {
-            const now = Date.now();
-            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
-                return;
-            lastRowActivation.current[label] = now;
-            activate();
-        };
-        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
-    };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
-}
-
-function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
-    const t = useT();
-    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
-    const [searching, setSearching] = SP_REACT.useState(false);
-    const [searchResults, setSearchResults] = SP_REACT.useState(null);
-    const [searchError, setSearchError] = SP_REACT.useState("");
-    const searchSeqRef = SP_REACT.useRef(0);
-    const savingRef = SP_REACT.useRef(false);
-    const [saving, setSaving] = SP_REACT.useState(false);
-    const runSearch = async () => {
-        const trimmed = searchQuery.trim();
-        if (!trimmed)
-            return;
-        const seq = ++searchSeqRef.current;
-        setSearching(true);
-        setSearchResults(null);
-        setSearchError("");
-        try {
-            const results = await sgdbSearchGames(trimmed);
-            if (seq === searchSeqRef.current)
-                setSearchResults(results);
-        }
-        catch (error) {
-            if (seq === searchSeqRef.current)
-                setSearchError(translateBackendError(error));
-        }
-        finally {
-            if (seq === searchSeqRef.current)
-                setSearching(false);
-        }
-    };
-    const selectGame = async (game) => {
-        if (saving || savingRef.current)
-            return;
-        savingRef.current = true;
-        setSaving(true);
-        try {
-            await setSgdbGameOverride(appId, game.id, game.name);
-            onGameChanged({ ...game, source: "override" }, true);
-            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.gameChangedBody", { game: game.name }));
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            savingRef.current = false;
-            setSaving(false);
-        }
-    };
-    const resetGameOverride = async () => {
-        if (saving || savingRef.current)
-            return;
-        savingRef.current = true;
-        setSaving(true);
-        try {
-            await clearSgdbGameOverride(appId);
-            onGameChanged(null, false);
-            closeModal?.();
-        }
-        catch (error) {
-            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
-        }
-        finally {
-            savingRef.current = false;
-            setSaving(false);
-        }
-    };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
-                                ? t("editor.artwork.currentGameDesc", {
-                                    game: currentGame.name,
-                                    source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
-                                })
-                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
-}
-
 let pending;
 /** One saved-cache read shared by the features that seed from it at startup. */
 const loadProviderCache = () => {
@@ -41913,6 +41461,842 @@ function installHltbGameView() {
 }
 const hltbController = new HltbController({ install: installHltbGameView });
 
+const DEFAULT_CROP_TRANSFORM = {
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+};
+const CROP_FILL_MODES = ["fill", "blur", "dark"];
+const CROP_DARK_BACKGROUND = "#0e141b";
+const MAX_CROP_ZOOM = 4;
+const MIN_OUTER_ZOOM = 0.2;
+const ZOOM_STEP_FACTOR = 1.12;
+const DEFAULT_PAN_STEP = 0.04;
+const BACKDROP_OVERSCAN = 1.12;
+const CROP_JPEG_QUALITY = 0.94;
+const EPSILON = 1e-6;
+const validSize = (...values) => values.every((value) => Number.isFinite(value) && value > 0);
+function isCroppableArtworkSlot(slot) {
+    return slot === "cover" || slot === "wide" || slot === "hero";
+}
+function canCropArtworkCard(slot, asset) {
+    return isCroppableArtworkSlot(slot) && !asset?.animated;
+}
+function cycleCropFillMode(mode) {
+    const index = CROP_FILL_MODES.indexOf(mode);
+    return CROP_FILL_MODES[(index + 1) % CROP_FILL_MODES.length];
+}
+function cropBlurPx(outputWidth) {
+    return Math.max(12, Math.round((28 * outputWidth) / 960));
+}
+function cropPreviewBlurPx(outputWidth, stageWidth) {
+    if (!validSize(outputWidth, stageWidth))
+        return cropBlurPx(960);
+    return Number(((cropBlurPx(outputWidth) * stageWidth) / outputWidth).toFixed(2));
+}
+function computeCropOutputSize(slot, miniature) {
+    if (slot === "cover")
+        return { width: 600, height: 900 };
+    if (slot === "wide")
+        return { width: 920, height: 430 };
+    if (miniature && validSize(miniature.viewportWidth, miniature.previewHeight)) {
+        const height = Math.round((1920 * miniature.previewHeight) / miniature.viewportWidth);
+        return { width: 1920, height: Math.max(320, Math.min(1440, height)) };
+    }
+    return { width: 1920, height: 620 };
+}
+function computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
+    if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
+        return { minZoom: 1, maxZoom: MAX_CROP_ZOOM, containZoom: 1 };
+    }
+    const coverScale = Math.max(frameWidth / imgWidth, frameHeight / imgHeight);
+    const containScale = Math.min(frameWidth / imgWidth, frameHeight / imgHeight);
+    const containZoom = Math.min(1, containScale / coverScale);
+    const minZoom = fillMode === "fill"
+        ? 1
+        : Math.max(MIN_OUTER_ZOOM, Math.min(1, Number((containZoom * 0.5).toFixed(4))));
+    return { minZoom, maxZoom: MAX_CROP_ZOOM, containZoom };
+}
+function clampCropTransform(transform, fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
+    if (!validSize(imgWidth, imgHeight, frameWidth, frameHeight)) {
+        return { ...DEFAULT_CROP_TRANSFORM };
+    }
+    const { minZoom, maxZoom } = computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
+    const rawZoom = Number.isFinite(transform.zoom) ? transform.zoom : 1;
+    const zoom = Math.min(maxZoom, Math.max(minZoom, rawZoom));
+    const coverScale = Math.max(frameWidth / imgWidth, frameHeight / imgHeight);
+    const normW = (imgWidth * coverScale * zoom) / frameWidth;
+    const normH = (imgHeight * coverScale * zoom) / frameHeight;
+    const maxOffsetX = Math.abs(normW - 1) / 2;
+    const maxOffsetY = Math.abs(normH - 1) / 2;
+    const rawX = Number.isFinite(transform.offsetX) ? transform.offsetX : 0;
+    const rawY = Number.isFinite(transform.offsetY) ? transform.offsetY : 0;
+    const offsetX = Math.min(maxOffsetX, Math.max(-maxOffsetX, rawX));
+    const offsetY = Math.min(maxOffsetY, Math.max(-maxOffsetY, rawY));
+    return { zoom, offsetX, offsetY };
+}
+function computeDrawRect(transform, imgWidth, imgHeight, targetWidth, targetHeight) {
+    if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
+        return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
+    }
+    const coverScale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight);
+    const dw = imgWidth * coverScale * transform.zoom;
+    const dh = imgHeight * coverScale * transform.zoom;
+    const dx = (targetWidth - dw) / 2 + transform.offsetX * targetWidth;
+    const dy = (targetHeight - dh) / 2 + transform.offsetY * targetHeight;
+    return { dx, dy, dw, dh };
+}
+function computeBackdropCoverRect(imgWidth, imgHeight, targetWidth, targetHeight) {
+    if (!validSize(imgWidth, imgHeight, targetWidth, targetHeight)) {
+        return { dx: 0, dy: 0, dw: Math.max(0, targetWidth), dh: Math.max(0, targetHeight) };
+    }
+    const scale = Math.max(targetWidth / imgWidth, targetHeight / imgHeight) * BACKDROP_OVERSCAN;
+    const dw = imgWidth * scale;
+    const dh = imgHeight * scale;
+    return {
+        dx: (targetWidth - dw) / 2,
+        dy: (targetHeight - dh) / 2,
+        dw,
+        dh,
+    };
+}
+function stepCropPan(transform, direction, fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
+    const candidate = {
+        ...transform,
+        offsetX: transform.offsetX +
+            (direction === "right" ? DEFAULT_PAN_STEP : direction === "left" ? -DEFAULT_PAN_STEP : 0),
+        offsetY: transform.offsetY +
+            (direction === "down" ? DEFAULT_PAN_STEP : direction === "up" ? -DEFAULT_PAN_STEP : 0),
+    };
+    const clamped = clampCropTransform(candidate, fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
+    if (Math.abs(clamped.offsetX - transform.offsetX) < EPSILON &&
+        Math.abs(clamped.offsetY - transform.offsetY) < EPSILON) {
+        return null;
+    }
+    return clamped;
+}
+function stepCropZoom(transform, direction, fillMode, imgWidth, imgHeight, frameWidth, frameHeight) {
+    const factor = direction === "in" ? ZOOM_STEP_FACTOR : 1 / ZOOM_STEP_FACTOR;
+    let nextZoom = Number((transform.zoom * factor).toFixed(4));
+    // Snap cleanly to 1.0 (exact cover fit) when crossing it from either direction.
+    if ((transform.zoom < 1 && nextZoom > 1) ||
+        (transform.zoom > 1 && nextZoom < 1) ||
+        Math.abs(nextZoom - 1) < 0.025) {
+        nextZoom = 1;
+    }
+    const { minZoom, maxZoom } = computeZoomBounds(fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
+    const cappedZoom = Math.min(maxZoom, Math.max(minZoom, nextZoom));
+    if (Math.abs(cappedZoom - transform.zoom) < EPSILON) {
+        return null;
+    }
+    // Scale pan by the actual capped zoom ratio so the image point at the frame centre stays fixed.
+    const ratio = cappedZoom / transform.zoom;
+    return clampCropTransform({
+        zoom: cappedZoom,
+        offsetX: transform.offsetX * ratio,
+        offsetY: transform.offsetY * ratio,
+    }, fillMode, imgWidth, imgHeight, frameWidth, frameHeight);
+}
+function computeSlotStageSize(slot, availableWidth, viewportHeight) {
+    const output = computeCropOutputSize(slot);
+    const aspect = output.width / output.height;
+    const maxWidth = Math.max(160, Math.min(availableWidth || 640, 680));
+    const maxHeight = Math.max(180, Math.round((viewportHeight || 800) * 0.56));
+    const widthFromHeight = maxHeight * aspect;
+    if (widthFromHeight <= maxWidth) {
+        return {
+            stageWidth: Math.round(widthFromHeight),
+            stageHeight: Math.round(maxHeight),
+        };
+    }
+    return {
+        stageWidth: Math.round(maxWidth),
+        stageHeight: Math.round(maxWidth / aspect),
+    };
+}
+function renderCroppedArtworkToCanvas(doc, image, imgWidth, imgHeight, transform, fillMode, outputWidth, outputHeight) {
+    const canvas = doc.createElement("canvas");
+    canvas.width = outputWidth;
+    canvas.height = outputHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx)
+        throw new Error("artwork_apply_failed");
+    const clamped = clampCropTransform(transform, fillMode, imgWidth, imgHeight, outputWidth, outputHeight);
+    ctx.fillStyle = CROP_DARK_BACKGROUND;
+    ctx.fillRect(0, 0, outputWidth, outputHeight);
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) {
+        ctx.imageSmoothingQuality = "high";
+    }
+    if (fillMode === "blur") {
+        const backdrop = computeBackdropCoverRect(imgWidth, imgHeight, outputWidth, outputHeight);
+        ctx.save();
+        if ("filter" in ctx) {
+            ctx.filter = `blur(${cropBlurPx(outputWidth)}px) brightness(0.65)`;
+        }
+        ctx.drawImage(image, backdrop.dx, backdrop.dy, backdrop.dw, backdrop.dh);
+        ctx.restore();
+    }
+    const fg = computeDrawRect(clamped, imgWidth, imgHeight, outputWidth, outputHeight);
+    ctx.drawImage(image, fg.dx, fg.dy, fg.dw, fg.dh);
+    const dataUrl = canvas.toDataURL("image/jpeg", CROP_JPEG_QUALITY);
+    const prefix = "data:image/jpeg;base64,";
+    if (!dataUrl.startsWith(prefix) || dataUrl.length <= prefix.length) {
+        throw new Error("artwork_apply_failed");
+    }
+    return {
+        base64: dataUrl.slice(prefix.length),
+        ext: "jpg",
+        mime: "image/jpeg",
+    };
+}
+
+const artworkBrowserClass = "decky-metadata-artwork-browser";
+const SLOT_ASPECT_RATIO = {
+    cover: "2 / 3",
+    wide: "460 / 215",
+    hero: "1920 / 620",
+    logo: "16 / 9",
+    icon: "1 / 1",
+};
+const SLOT_GRID_MIN_WIDTH = {
+    cover: 140,
+    wide: 215,
+    hero: 300,
+    logo: 205,
+    icon: 108,
+};
+const mimeLabel = (mime) => {
+    if (mime === "image/png")
+        return "PNG";
+    if (mime === "image/jpeg")
+        return "JPEG";
+    if (mime === "image/webp")
+        return "WebP";
+    if (mime === "image/vnd.microsoft.icon")
+        return "ICO";
+    return mime;
+};
+const artworkBrowserCss = `
+.${artworkBrowserClass} {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.${artworkBrowserClass}__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  position: sticky;
+  top: var(--dm-artwork-tabs-top, 0px);
+  z-index: 5;
+  background: transparent;
+}
+
+/* When no DialogHeader is rendered, the sticky tab strip itself hosts the full-bleed backdrop from
+   the top of the scroller (or right below Steam's 40px status bar in translucent mode) down to the
+   bottom of the tabs. */
+.${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  bottom: 0;
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-dm-artwork-header-style="translucent"] .${artworkBrowserClass}[data-dm-artwork-no-header] > .${artworkBrowserClass}__tabs::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 56px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Pin Steam's page title and paint one full-bleed backdrop behind both the title and tabs so there
+   is no seam between them and focused cards cannot poke past the side gutters. */
+[data-dm-artwork-sticky-header] {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: transparent;
+}
+
+[data-dm-artwork-sticky-header]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--dm-artwork-pad-l, 0px));
+  right: calc(-1 * var(--dm-artwork-pad-r, 0px));
+  top: calc(-1 * var(--dm-artwork-pad, 0px));
+  height: calc(var(--dm-artwork-pad, 0px) + var(--dm-artwork-band-h, 0px));
+  background: var(--dm-artwork-bg, #1a1c21);
+  pointer-events: none;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-dm-artwork-header-style="solid"][data-dm-artwork-scrolled] [data-dm-artwork-sticky-header]::before {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* SteamOS Library-style frosted glass: starts right below Steam's 40px status bar (which already
+   renders rgba(0, 0, 0, 0.5) + blur(100px)) so the top bar isn't double-darkened. */
+[data-dm-artwork-header-style="translucent"] [data-dm-artwork-sticky-header]::before {
+  top: calc(var(--basicui-header-height, 40px) - var(--dm-artwork-pad, 64px));
+  height: calc(var(--dm-artwork-pad, 64px) - var(--basicui-header-height, 40px) + var(--dm-artwork-band-h, 0px));
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(100px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.${artworkBrowserClass}__bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__bumper img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.${artworkBrowserClass}__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__tab.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
+}
+
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab.gpfocus,
+.${artworkBrowserClass}[data-artwork-tab-handoff] .${artworkBrowserClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.${artworkBrowserClass}__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+  margin-top: -6px;
+  color: #8b929a;
+  font-size: 12px;
+}
+
+.${artworkBrowserClass}__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  flex: 0 0 auto;
+}
+
+.${artworkBrowserClass}__action-btn.DialogButton {
+  padding: 5px 12px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+.${artworkBrowserClass}__grid {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.${artworkBrowserClass}__card {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(16, 22, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.${artworkBrowserClass}__card.gpfocus,
+.${artworkBrowserClass}__card:focus {
+  transform: scale(1.08);
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(198, 200, 202, 0.35);
+  z-index: 2;
+}
+
+.${artworkBrowserClass}__card-media {
+  position: relative;
+  width: 100%;
+  background: rgba(8, 12, 18, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.${artworkBrowserClass}__card-media.is-transparent-bg {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.${artworkBrowserClass}__card-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.${artworkBrowserClass}__card-media.is-applied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px #5ba32b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__notes svg {
+  display: block;
+}
+
+
+.${artworkBrowserClass}__badges {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__badges--has-notes {
+  right: 30px;
+}
+
+.${artworkBrowserClass}__badge {
+  position: relative;
+  z-index: 3;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(10, 15, 22, 0.85);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--official {
+  background: rgba(26, 159, 255, 0.92);
+  color: #06131f;
+}
+.${artworkBrowserClass}__badge--applied {
+  background: #5ba32b;
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__badge--animated {
+  background: rgba(164, 92, 255, 0.92);
+  color: #ffffff;
+}
+
+.${artworkBrowserClass}__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 14px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+  color: #ffffff;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.${artworkBrowserClass}__overlay-author {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${artworkBrowserClass}__overlay-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.${artworkBrowserClass}__loading-more {
+  align-self: center;
+  color: #8b929a;
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.${artworkBrowserClass}__notice {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.${artworkBrowserClass}__manage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.${artworkBrowserClass}__manage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${artworkBrowserClass}__manage-thumb {
+  width: 96px;
+  height: 58px;
+  border-radius: 4px;
+  background: rgba(10, 15, 22, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 96px;
+}
+
+.${artworkBrowserClass}__manage-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.${artworkBrowserClass}__manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.${artworkBrowserClass}__logo-focusable.gpfocus .${artworkBrowserClass}__logo-stage,
+.${artworkBrowserClass}__logo-focusable:focus .${artworkBrowserClass}__logo-stage {
+  outline: 2px solid #c6c8ca;
+  outline-offset: 3px;
+}
+
+.${artworkBrowserClass}__logo-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1920 / 620;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #162231 0%, #0d141d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-hltb-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 36px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px dashed rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 26px;
+  background: rgba(14, 20, 27, 0.36);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-play-pill {
+  width: 185px;
+  height: 46px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.${artworkBrowserClass}__logo-play-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${artworkBrowserClass}__logo-guide-bar {
+  display: inline-block;
+  width: 84px;
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.${artworkBrowserClass}__logo-guide-bar.is-short {
+  width: 56px;
+  opacity: 0.7;
+}
+
+.${artworkBrowserClass}__logo-play-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.${artworkBrowserClass}__logo-play-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.${artworkBrowserClass}__logo-box {
+  z-index: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.${artworkBrowserClass}__logo-anchor-dot {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  /* Dark halo keeps the ring visible on bright hero art. */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot--active {
+  border-color: #ffffff;
+  background: #1a9fff;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperLeft"] {
+  left: 14px;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="UpperCenter"] {
+  left: 50%;
+  top: 14px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="CenterCenter"] {
+  left: 50%;
+  top: 50%;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomLeft"] {
+  left: 14px;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-anchor-dot[data-anchor="BottomCenter"] {
+  left: 50%;
+  bottom: 2px;
+}
+
+.${artworkBrowserClass}__logo-mode-chip {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__logo-instruction {
+  color: var(--gp-body, #dcdedf);
+  font-size: 13px;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-x {
+  animation: ${artworkBrowserClass}-logo-shake-x 150ms ease-in-out;
+}
+
+.${artworkBrowserClass}__logo-stage--shake-y {
+  animation: ${artworkBrowserClass}-logo-shake-y 150ms ease-in-out;
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes ${artworkBrowserClass}-logo-shake-y {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+}
+
+.${artworkBrowserClass}__crop-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e141b;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.${artworkBrowserClass}__crop-status-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: rgba(14, 20, 27, 0.78);
+  color: #dcdedf;
+  font-size: 13px;
+  font-weight: 600;
+}
+`;
+
 const ANCHOR_MOVES = {
     UpperLeft: { down: "BottomLeft", right: "UpperCenter" },
     UpperCenter: { down: "CenterCenter", left: "UpperLeft" },
@@ -41936,21 +42320,39 @@ const MIN_PREVIEW_ASPECT = 0.5;
 const MAX_PREVIEW_ASPECT = 6.0;
 const MAX_PLAY_BAR_EXTRA_PX = 160;
 const HLTB_OVERLAY_HEIGHT_PX = 48;
+const REQUIRED_STEAM_HEADER_CLASSES = [
+    ["TopCapsule", "topCapsule"],
+    ["HeaderBackgroundImage", "headerBackgroundImage"],
+    ["ImgContainer", "headerImgContainer"],
+    ["ImgSrc", "headerImgSrc"],
+    ["BoxSizerContainer", "boxSizerContainer"],
+    ["BoxSizerValidRegion", "boxSizerValidRegion"],
+    ["BoxSizer", "boxSizer"],
+    ["TitleImageContainer", "titleImageContainer"],
+    ["TitleLogo", "titleLogo"],
+    ["Loaded", "titleLogoLoaded"],
+];
+const OPTIONAL_STEAM_HEADER_CLASSES = [
+    ["TopGradient", "headerTopGradient"],
+    ["UpperLeft", "logoUpperLeft"],
+    ["UpperCenter", "logoUpperCenter"],
+    ["CenterCenter", "logoCenterCenter"],
+    ["BottomLeft", "logoBottomLeft"],
+    ["BottomCenter", "logoBottomCenter"],
+];
 function getSteamHeaderClasses() {
     const classes = DFL.appDetailsHeaderClasses;
-    if (!classes?.TopCapsule ||
-        !classes.HeaderBackgroundImage ||
-        !classes.ImgContainer ||
-        !classes.ImgSrc ||
-        !classes.BoxSizerContainer ||
-        !classes.BoxSizerValidRegion ||
-        !classes.BoxSizer ||
-        !classes.TitleImageContainer ||
-        !classes.TitleLogo ||
-        !classes.Loaded) {
-        return null;
+    const resolved = {};
+    for (const [prop, key] of REQUIRED_STEAM_HEADER_CLASSES) {
+        const value = resolveSteamCssClass(classes?.[prop], key);
+        if (!value)
+            return null;
+        resolved[prop] = value;
     }
-    return classes;
+    for (const [prop, key] of OPTIONAL_STEAM_HEADER_CLASSES) {
+        resolved[prop] = resolveSteamCssClass(classes?.[prop], key);
+    }
+    return resolved;
 }
 function computeLogoMiniatureLayout(viewportWidth, viewportHeight, availableWidth, capsuleHeight, headerBgHeight = capsuleHeight) {
     if (!Number.isFinite(viewportWidth) ||
@@ -42023,37 +42425,36 @@ function logoPreviewBoxStyle(position, useSteamBoxSizer = false) {
     }
     return style;
 }
-const ANCHOR_LABEL_KEYS = {
-    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
-    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
-    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
-    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
-    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
-};
-function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
-    const t = useT();
-    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
-    const positionRef = SP_REACT.useRef(position);
-    const [mode, setMode] = SP_REACT.useState("move");
+function gamepadEventDirection(evt) {
+    const button = evt.detail.button;
+    if (button === DFL.GamepadButton.DIR_UP)
+        return "up";
+    if (button === DFL.GamepadButton.DIR_DOWN)
+        return "down";
+    if (button === DFL.GamepadButton.DIR_LEFT)
+        return "left";
+    if (button === DFL.GamepadButton.DIR_RIGHT)
+        return "right";
+    return null;
+}
+function triggerStageShake(stage, axis, timeoutRef) {
+    if (!stage)
+        return;
+    const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
+    const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
+    const shakeClass = axis === "x" ? shakeX : shakeY;
+    stage.classList.remove(shakeX, shakeY);
+    stage.classList.add(shakeClass);
+    window.clearTimeout(timeoutRef.current ?? undefined);
+    timeoutRef.current = window.setTimeout(() => {
+        stage.classList.remove(shakeClass);
+        timeoutRef.current = null;
+    }, 150);
+}
+function useGameViewMiniature(stageRef, capsuleRef, headerBgRef, enabled) {
     const [miniature, setMiniature] = SP_REACT.useState(null);
-    const busyRef = SP_REACT.useRef(false);
-    const stageRef = SP_REACT.useRef(null);
-    const capsuleRef = SP_REACT.useRef(null);
-    const headerBgRef = SP_REACT.useRef(null);
-    const shakeTimeoutRef = SP_REACT.useRef(null);
-    const steamClasses = getSteamHeaderClasses();
-    const playSectionClass = DFL.basicAppDetailsSectionStylerClasses?.PlaySection;
-    const hltbSnapshot = useHltbSnapshot();
-    const updatePosition = (next) => {
-        const updated = typeof next === "function" ? next(positionRef.current) : next;
-        positionRef.current = updated;
-        setPositionState(updated);
-    };
-    const setBusyState = (next) => {
-        busyRef.current = next;
-    };
     SP_REACT.useEffect(() => {
-        if (!steamClasses)
+        if (!enabled)
             return;
         const measure = () => {
             const stage = stageRef.current;
@@ -42083,45 +42484,71 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                 cancelAnimationFrame(raf);
             win?.removeEventListener?.("resize", measure);
         };
-    }, [Boolean(steamClasses)]);
+    }, [enabled]);
+    return miniature;
+}
+function renderGameViewGuides(miniature, hltbSnapshot) {
+    const playSectionClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
+    if (!miniature)
+        return null;
+    const playBarHeight = miniature.playBarHeight;
+    const showHltbGuide = Boolean(hltbSnapshot.effectiveEnabled &&
+        (hltbSnapshot.settings.style === "default" ||
+            hltbSnapshot.settings.style === "clean-default") &&
+        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [showHltbGuide ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
+                    top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
+                    height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
+                }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
+                    .filter(Boolean)
+                    .join(" "), style: {
+                    top: `${miniature.capsuleHeight}px`,
+                    height: `${playBarHeight}px`,
+                }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] }));
+}
+const ANCHOR_LABEL_KEYS = {
+    UpperLeft: "editor.artwork.logoAnchorUpperLeft",
+    UpperCenter: "editor.artwork.logoAnchorUpperCenter",
+    CenterCenter: "editor.artwork.logoAnchorCenterCenter",
+    BottomLeft: "editor.artwork.logoAnchorBottomLeft",
+    BottomCenter: "editor.artwork.logoAnchorBottomCenter",
+};
+function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, closeModal, }) {
+    const t = useT();
+    const [position, setPositionState] = SP_REACT.useState(() => getCustomLogoPosition(appId));
+    const positionRef = SP_REACT.useRef(position);
+    const [mode, setMode] = SP_REACT.useState("move");
+    const busyRef = SP_REACT.useRef(false);
+    const stageRef = SP_REACT.useRef(null);
+    const capsuleRef = SP_REACT.useRef(null);
+    const headerBgRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    const steamClasses = getSteamHeaderClasses();
+    const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, Boolean(steamClasses));
+    const hltbSnapshot = useHltbSnapshot();
+    const updatePosition = (next) => {
+        const updated = typeof next === "function" ? next(positionRef.current) : next;
+        positionRef.current = updated;
+        setPositionState(updated);
+    };
+    const setBusyState = (next) => {
+        busyRef.current = next;
+    };
     SP_REACT.useEffect(() => () => {
         window.clearTimeout(shakeTimeoutRef.current ?? undefined);
     }, []);
-    const triggerShake = (direction) => {
-        const stage = stageRef.current;
-        if (!stage)
-            return;
-        const shakeX = `${artworkBrowserClass}__logo-stage--shake-x`;
-        const shakeY = `${artworkBrowserClass}__logo-stage--shake-y`;
-        const shakeClass = direction === "left" || direction === "right" ? shakeX : shakeY;
-        stage.classList.remove(shakeX, shakeY);
-        stage.classList.add(shakeClass);
-        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
-        shakeTimeoutRef.current = window.setTimeout(() => {
-            stage.classList.remove(shakeClass);
-            shakeTimeoutRef.current = null;
-        }, 150);
-    };
     const handleDirection = (evt) => {
         if (busyRef.current)
             return;
-        const button = evt.detail.button;
-        const direction = button === DFL.GamepadButton.DIR_UP
-            ? "up"
-            : button === DFL.GamepadButton.DIR_DOWN
-                ? "down"
-                : button === DFL.GamepadButton.DIR_LEFT
-                    ? "left"
-                    : button === DFL.GamepadButton.DIR_RIGHT
-                        ? "right"
-                        : null;
+        const direction = gamepadEventDirection(evt);
         if (!direction)
             return;
+        const axis = direction === "left" || direction === "right" ? "x" : "y";
         const current = positionRef.current;
         if (mode === "move") {
             const anchor = moveLogoAnchor(current.pinnedPosition, direction);
             if (!anchor) {
-                triggerShake(direction);
+                triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
                 return;
             }
             updatePosition({ ...current, pinnedPosition: anchor });
@@ -42129,7 +42556,7 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         }
         const resized = resizeLogo(current, direction);
         if (!resized) {
-            triggerShake(direction);
+            triggerStageShake(stageRef.current, axis, shakeTimeoutRef);
             return;
         }
         updatePosition(resized);
@@ -42190,12 +42617,6 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
         : {
             width: "100vw",
         };
-    const playBarHeight = miniature?.playBarHeight ?? 0;
-    const showHltbGuide = Boolean(miniature &&
-        hltbSnapshot.effectiveEnabled &&
-        (hltbSnapshot.settings.style === "default" ||
-            hltbSnapshot.settings.style === "clean-default") &&
-        (!hltbSnapshot.settings.pushPlayDown || playBarHeight > 0));
     const anchorLayerStyle = miniature
         ? {
             position: "absolute",
@@ -42238,15 +42659,7 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                                                             `${artworkBrowserClass}__logo-box`,
                                                         ]
                                                             .filter(Boolean)
-                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), showHltbGuide && miniature ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-hltb-guide`, style: {
-                                            top: `${Math.max(0, miniature.capsuleHeight - HLTB_OVERLAY_HEIGHT_PX)}px`,
-                                            height: `${HLTB_OVERLAY_HEIGHT_PX}px`,
-                                        }, children: [SP_JSX.jsx("span", { children: "HLTB" }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` })] })) : null, playBarHeight > 0 && miniature ? (SP_JSX.jsxs("div", { className: [playSectionClass, `${artworkBrowserClass}__logo-play-guide`]
-                                            .filter(Boolean)
-                                            .join(" "), style: {
-                                            top: `${miniature.capsuleHeight}px`,
-                                            height: `${playBarHeight}px`,
-                                        }, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-play-pill`, children: "\u25B6" }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-meta`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-guide-bar is-short` })] }), SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-play-actions`, children: [SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` }), SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-play-icon` })] })] })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
+                                                            .join(" "), style: logoPreviewBoxStyle(position, true), children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` })) : (renderPlaceholder()) }) }) }) }), steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), renderGameViewGuides(miniature, hltbSnapshot)] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [heroPreviewUrl ? (SP_JSX.jsx("img", { src: heroPreviewUrl, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-box`, style: logoPreviewBoxStyle(position), children: logoPreviewUrl ? (SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" } })) : (renderPlaceholder()) })] })), SP_JSX.jsx("div", { style: anchorLayerStyle, children: STEAM_LOGO_ANCHORS.map((anchor) => (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__logo-anchor-dot${position.pinnedPosition === anchor ? ` ${artworkBrowserClass}__logo-anchor-dot--active` : ""}`, "data-anchor": anchor, style: { pointerEvents: "auto" }, onClick: () => {
                                         if (!busyRef.current)
                                             updatePosition({ ...positionRef.current, pinnedPosition: anchor });
                                     } }, anchor))) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: mode === "move"
@@ -42257,6 +42670,462 @@ function LogoPositionerModal({ appId, heroPreviewUrl, logoPreviewUrl, onSaved, c
                                         width: position.nWidthPct,
                                         height: position.nHeightPct,
                                     }) })] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t(mode === "move" ? "editor.artwork.logoMoveHint" : "editor.artwork.logoResizeHint") })] }) }));
+}
+
+const FILL_MODE_LABEL_KEYS = {
+    fill: "editor.artwork.cropModeFill",
+    blur: "editor.artwork.cropModeBlur",
+    dark: "editor.artwork.cropModeDark",
+};
+const rectToPercentStyle = (rect, frameWidth, frameHeight) => ({
+    left: `${(rect.dx / frameWidth) * 100}%`,
+    top: `${(rect.dy / frameHeight) * 100}%`,
+    width: `${(rect.dw / frameWidth) * 100}%`,
+    height: `${(rect.dh / frameHeight) * 100}%`,
+});
+function ArtworkCropModal({ appId, slot, source, logoPreviewUrl = null, onApplied, closeModal, }) {
+    const t = useT();
+    const [loadedImage, setLoadedImage] = SP_REACT.useState(null);
+    const [loadError, setLoadError] = SP_REACT.useState("");
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [applying, setApplying] = SP_REACT.useState(false);
+    const [fillMode, setFillModeState] = SP_REACT.useState("fill");
+    const [transform, setTransformState] = SP_REACT.useState(() => ({
+        ...DEFAULT_CROP_TRANSFORM,
+    }));
+    const [slotStage, setSlotStage] = SP_REACT.useState(null);
+    const transformRef = SP_REACT.useRef(transform);
+    const fillModeRef = SP_REACT.useRef(fillMode);
+    const loadedImageRef = SP_REACT.useRef(null);
+    const busyRef = SP_REACT.useRef(false);
+    const stageRef = SP_REACT.useRef(null);
+    const capsuleRef = SP_REACT.useRef(null);
+    const headerBgRef = SP_REACT.useRef(null);
+    const imageElRef = SP_REACT.useRef(null);
+    const shakeTimeoutRef = SP_REACT.useRef(null);
+    const steamClasses = slot === "hero" ? getSteamHeaderClasses() : null;
+    const isHeroMiniature = slot === "hero" && Boolean(steamClasses);
+    const miniature = useGameViewMiniature(stageRef, capsuleRef, headerBgRef, isHeroMiniature);
+    const hltbSnapshot = useHltbSnapshot();
+    const logoPosition = slot === "hero" ? getCustomLogoPosition(appId) : null;
+    const outputSize = computeCropOutputSize(slot, slot === "hero" ? miniature : null);
+    const outputSizeRef = SP_REACT.useRef(outputSize);
+    outputSizeRef.current = outputSize;
+    const updateTransform = (next) => {
+        transformRef.current = next;
+        setTransformState(next);
+    };
+    const updateFillMode = (next) => {
+        fillModeRef.current = next;
+        setFillModeState(next);
+        const img = loadedImageRef.current;
+        if (img) {
+            updateTransform(clampCropTransform(transformRef.current, next, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height));
+        }
+    };
+    // Download full-resolution image via backend (avoids CORS tainting on canvas export).
+    SP_REACT.useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        setLoadError("");
+        setLoadedImage(null);
+        loadedImageRef.current = null;
+        updateTransform({ ...DEFAULT_CROP_TRANSFORM });
+        const fetchPromise = source.kind === "official"
+            ? fetchSteamArtworkAsset(appId, source.steamAppId, slot)
+            : sgdbFetchAsset(appId, slot, source.asset.url);
+        void fetchPromise
+            .then((fetched) => {
+            if (cancelled)
+                return;
+            const dataUrl = `data:${fetched.mime};base64,${fetched.base64}`;
+            const probe = new Image();
+            probe.onload = () => {
+                if (cancelled)
+                    return;
+                if (probe.naturalWidth <= 0 || probe.naturalHeight <= 0) {
+                    setLoadError(t("editor.artwork.cropLoadFailed"));
+                    setLoading(false);
+                    return;
+                }
+                const ready = { dataUrl, width: probe.naturalWidth, height: probe.naturalHeight };
+                loadedImageRef.current = ready;
+                setLoadedImage(ready);
+                setLoading(false);
+            };
+            probe.onerror = () => {
+                if (cancelled)
+                    return;
+                setLoadError(t("editor.artwork.cropLoadFailed"));
+                setLoading(false);
+            };
+            probe.src = dataUrl;
+        })
+            .catch((error) => {
+            if (cancelled)
+                return;
+            setLoadError(translateBackendError(error));
+            setLoading(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [appId, slot, source.kind === "official" ? source.steamAppId : source.asset.url]);
+    // Measure responsive stage size for cover and wide slots.
+    SP_REACT.useEffect(() => {
+        if (slot === "hero")
+            return;
+        const measure = () => {
+            const stage = stageRef.current;
+            const win = stage?.ownerDocument?.defaultView;
+            if (!stage || !win)
+                return;
+            const availableWidth = stage.parentElement?.clientWidth || stage.clientWidth;
+            const next = computeSlotStageSize(slot, availableWidth, win.innerHeight);
+            setSlotStage((prev) => prev && prev.stageWidth === next.stageWidth && prev.stageHeight === next.stageHeight
+                ? prev
+                : next);
+        };
+        measure();
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
+        const win = stageRef.current?.ownerDocument?.defaultView;
+        win?.addEventListener?.("resize", measure);
+        return () => {
+            if (raf && typeof cancelAnimationFrame === "function")
+                cancelAnimationFrame(raf);
+            win?.removeEventListener?.("resize", measure);
+        };
+    }, [slot]);
+    // Re-clamp transform if the measured hero aspect ratio settles after image load.
+    SP_REACT.useEffect(() => {
+        const img = loadedImageRef.current;
+        if (!img)
+            return;
+        const clamped = clampCropTransform(transformRef.current, fillModeRef.current, img.width, img.height, outputSize.width, outputSize.height);
+        if (clamped.zoom !== transformRef.current.zoom ||
+            clamped.offsetX !== transformRef.current.offsetX ||
+            clamped.offsetY !== transformRef.current.offsetY) {
+            updateTransform(clamped);
+        }
+    }, [outputSize.width, outputSize.height]);
+    SP_REACT.useEffect(() => () => {
+        window.clearTimeout(shakeTimeoutRef.current ?? undefined);
+    }, []);
+    const applyZoomStep = (direction) => {
+        const img = loadedImageRef.current;
+        if (busyRef.current || !img)
+            return;
+        const next = stepCropZoom(transformRef.current, direction, fillModeRef.current, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height);
+        if (!next) {
+            triggerStageShake(stageRef.current, "y", shakeTimeoutRef);
+            return;
+        }
+        updateTransform(next);
+    };
+    const handleDirection = (evt) => {
+        const img = loadedImageRef.current;
+        if (busyRef.current || !img)
+            return;
+        const direction = gamepadEventDirection(evt);
+        if (!direction)
+            return;
+        const next = stepCropPan(transformRef.current, direction, fillModeRef.current, img.width, img.height, outputSizeRef.current.width, outputSizeRef.current.height);
+        if (!next) {
+            triggerStageShake(stageRef.current, direction === "left" || direction === "right" ? "x" : "y", shakeTimeoutRef);
+            return;
+        }
+        updateTransform(next);
+    };
+    const handleButtonDown = (evt) => {
+        const button = evt.detail.button;
+        if (button === DFL.GamepadButton.BUMPER_LEFT || button === DFL.GamepadButton.TRIGGER_LEFT) {
+            evt.preventDefault?.();
+            evt.stopPropagation?.();
+            applyZoomStep("out");
+        }
+        else if (button === DFL.GamepadButton.BUMPER_RIGHT || button === DFL.GamepadButton.TRIGGER_RIGHT) {
+            evt.preventDefault?.();
+            evt.stopPropagation?.();
+            applyZoomStep("in");
+        }
+    };
+    const handleCycleFillMode = () => {
+        if (busyRef.current)
+            return;
+        updateFillMode(cycleCropFillMode(fillModeRef.current));
+    };
+    const handleReset = () => {
+        if (busyRef.current)
+            return;
+        updateTransform({ ...DEFAULT_CROP_TRANSFORM });
+    };
+    const handleApply = async () => {
+        const img = loadedImageRef.current;
+        const imgEl = imageElRef.current;
+        if (busyRef.current || artworkController.getSnapshot().busy || !img || !imgEl)
+            return;
+        const doc = stageRef.current?.ownerDocument ?? document;
+        busyRef.current = true;
+        setApplying(true);
+        try {
+            // Wait for the foreground <img> mounted in Big Picture's document to finish decoding before
+            // drawing, so a fast A press right after the SharedJSContext probe loads cannot export blank.
+            if (typeof imgEl.decode === "function") {
+                try {
+                    await imgEl.decode();
+                }
+                catch {
+                    throw new Error(t("editor.artwork.cropLoadFailed"));
+                }
+            }
+            if (imgEl.naturalWidth <= 0 || imgEl.naturalHeight <= 0) {
+                throw new Error(t("editor.artwork.cropLoadFailed"));
+            }
+            const rendered = renderCroppedArtworkToCanvas(doc, imgEl, img.width, img.height, transformRef.current, fillModeRef.current, outputSizeRef.current.width, outputSizeRef.current.height);
+            await artworkController.applyCroppedAsset(appId, slot, rendered.base64, rendered.ext);
+            onApplied?.();
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            busyRef.current = false;
+            setApplying(false);
+        }
+    };
+    const handleCancel = () => {
+        if (!busyRef.current)
+            closeModal?.();
+    };
+    const fixedStage = slot === "hero" ? miniature : slotStage;
+    const stageStyle = fixedStage
+        ? {
+            width: `${fixedStage.stageWidth}px`,
+            height: `${fixedStage.stageHeight}px`,
+            aspectRatio: "auto",
+            margin: "0 auto",
+            background: CROP_DARK_BACKGROUND,
+        }
+        : slot === "hero"
+            ? { background: CROP_DARK_BACKGROUND }
+            : {
+                aspectRatio: `${outputSize.width} / ${outputSize.height}`,
+                maxHeight: "56vh",
+                margin: "0 auto",
+                background: CROP_DARK_BACKGROUND,
+            };
+    const viewportStyle = miniature
+        ? {
+            width: `${miniature.viewportWidth}px`,
+            height: `${miniature.previewHeight}px`,
+            transform: `scale(${miniature.scale})`,
+            transformOrigin: "top left",
+        }
+        : { width: "100vw" };
+    const previewWidth = fixedStage?.stageWidth ||
+        stageRef.current?.clientWidth ||
+        Math.round(outputSize.width / 2);
+    const fgStyle = loadedImage
+        ? rectToPercentStyle(computeDrawRect(transform, loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height)
+        : undefined;
+    const blurStyle = loadedImage && fillMode === "blur"
+        ? {
+            ...rectToPercentStyle(computeBackdropCoverRect(loadedImage.width, loadedImage.height, outputSize.width, outputSize.height), outputSize.width, outputSize.height),
+            filter: `blur(${cropPreviewBlurPx(outputSize.width, previewWidth)}px) brightness(0.65)`,
+        }
+        : undefined;
+    const zoomPercent = Math.round(transform.zoom * 100);
+    const modeLabel = t(FILL_MODE_LABEL_KEYS[fillMode]);
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: handleCancel, onEscKeypress: handleCancel, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.cropModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx(DFL.Focusable, { className: `${artworkBrowserClass}__logo-focusable`, noFocusRing: true, onGamepadDirection: handleDirection, onButtonDown: handleButtonDown, onSecondaryButton: handleCycleFillMode, onSecondaryActionDescription: t("editor.artwork.cropModeAction", { mode: modeLabel }), onActivate: () => void handleApply(), onOKActionDescription: t("editor.artwork.cropApplyAction"), onCancelButton: handleCancel, onCancelActionDescription: t("editor.artwork.cancelAction"), onMenuButton: handleReset, onMenuActionDescription: t("editor.artwork.cropResetAction"), onClick: (evt) => evt.preventDefault(), children: SP_JSX.jsxs("div", { ref: stageRef, className: `${artworkBrowserClass}__logo-stage`, style: stageStyle, children: [SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__crop-canvas`, children: [loadedImage && blurStyle ? (SP_JSX.jsx("img", { src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img ${artworkBrowserClass}__crop-img--blur`, style: blurStyle })) : null, loadedImage && fgStyle ? (SP_JSX.jsx("img", { ref: imageElRef, src: loadedImage.dataUrl, alt: "", className: `${artworkBrowserClass}__crop-img`, style: fgStyle })) : null] }), isHeroMiniature && steamClasses ? (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__logo-viewport`, style: viewportStyle, children: [SP_JSX.jsxs("div", { ref: capsuleRef, className: steamClasses.TopCapsule, style: {
+                                            position: "relative",
+                                            zIndex: 0,
+                                            width: "100%",
+                                            background: "transparent",
+                                            animation: "none",
+                                            transition: "none",
+                                        }, children: [SP_JSX.jsx("div", { ref: headerBgRef, className: steamClasses.HeaderBackgroundImage, style: { visibility: "hidden", transition: "none" }, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: steamClasses.ImgContainer, children: loadedImage ? (SP_JSX.jsx("img", { src: loadedImage.dataUrl, alt: "", className: steamClasses.ImgSrc })) : null }) }), logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { className: steamClasses.BoxSizerContainer, children: SP_JSX.jsx("div", { className: steamClasses.BoxSizerValidRegion, children: SP_JSX.jsx("div", { className: [
+                                                            steamClasses.BoxSizer,
+                                                            steamClasses[logoPosition.pinnedPosition],
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" "), style: { ...logoPreviewBoxStyle(logoPosition, true), opacity: 0.9 }, children: SP_JSX.jsx("div", { className: steamClasses.TitleImageContainer, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", className: `${steamClasses.TitleLogo} ${steamClasses.Loaded}` }) }) }) }) })) : null, steamClasses.TopGradient ? (SP_JSX.jsx("div", { className: steamClasses.TopGradient })) : null] }), renderGameViewGuides(miniature, hltbSnapshot)] })) : slot === "hero" && logoPosition && logoPreviewUrl ? (SP_JSX.jsx("div", { style: { ...logoPreviewBoxStyle(logoPosition), opacity: 0.9 }, children: SP_JSX.jsx("img", { src: logoPreviewUrl, alt: "", style: {
+                                        maxWidth: "100%",
+                                        maxHeight: "100%",
+                                        objectFit: "contain",
+                                        display: "block",
+                                    } }) })) : null, SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-mode-chip`, children: t("editor.artwork.cropStatusChip", {
+                                    zoom: zoomPercent,
+                                    mode: modeLabel,
+                                    width: outputSize.width,
+                                    height: outputSize.height,
+                                }) }), loading ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropLoading") })) : loadError ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: loadError })) : applying ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__crop-status-overlay`, children: t("editor.artwork.cropApplying") })) : null] }) }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__logo-instruction`, children: t("editor.artwork.cropHint") })] }) }));
+}
+
+function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
+    const t = useT();
+    const transparentBg = slot === "logo" || slot === "icon";
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx("div", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.detailsTitle") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__card-media${transparentBg ? " is-transparent-bg" : ""}`, style: { maxHeight: 280, borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }, children: SP_JSX.jsx("img", { src: asset.url, alt: "", style: { maxWidth: "100%", maxHeight: 280, objectFit: "contain", display: "block" } }) }), SP_JSX.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [asset.animated ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge ${artworkBrowserClass}__badge--animated`, children: t("editor.artwork.badgeAnimated") })) : null, asset.width > 0 && asset.height > 0 ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: `${asset.width}x${asset.height}` })) : null, asset.style ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: asset.style.replace("_", " ") })) : null, asset.mime ? (SP_JSX.jsx("span", { className: `${artworkBrowserClass}__badge`, children: mimeLabel(asset.mime) })) : null] }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: colors.textSecondary }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsAuthor"), ": "] }), asset.author.name || t("editor.artwork.unknownAuthor")] }), asset.notes ? (SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("strong", { style: { color: colors.text }, children: [t("editor.artwork.detailsNotes"), ": "] }), asset.notes] })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: applying, onClick: () => {
+                                onApply();
+                                closeModal?.();
+                            }, children: t("editor.artwork.applyAction") })] })] }) }));
+}
+
+const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
+function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
+    const t = useT();
+    const [draftFilter, setDraftFilter] = SP_REACT.useState(() => ({
+        dimensions: [...initialFilter.dimensions],
+        styles: [...initialFilter.styles],
+        mimes: [...initialFilter.mimes],
+        types: [...initialFilter.types],
+        nsfw: initialFilter.nsfw,
+        humor: initialFilter.humor,
+        epilepsy: initialFilter.epilepsy,
+    }));
+    const [draftOfficialOnly, setDraftOfficialOnly] = SP_REACT.useState(initialOfficialOnly);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const lastRowActivation = SP_REACT.useRef({});
+    const dimensionOptions = SGDB_DIMENSION_OPTIONS[slot];
+    const styleOptions = SGDB_STYLE_OPTIONS[slot];
+    const mimeOptions = SGDB_MIME_OPTIONS[slot];
+    const apply = async () => {
+        setSaving(true);
+        try {
+            if (await onApply(draftFilter, draftOfficialOnly))
+                closeModal?.();
+        }
+        finally {
+            setSaving(false);
+        }
+    };
+    const reset = () => {
+        setDraftFilter(defaultSlotFilter(slot));
+        setDraftOfficialOnly(false);
+    };
+    const sections = [
+        {
+            label: t("editor.artwork.filterDimensions"),
+            options: dimensionOptions,
+            selected: draftFilter.dimensions,
+            format: (value) => value,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, dimensions: toggleArrayItem(prev.dimensions, value) })),
+        },
+        {
+            label: t("editor.artwork.filterStyles"),
+            options: styleOptions,
+            selected: draftFilter.styles,
+            format: (value) => value.replace("_", " "),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, styles: toggleArrayItem(prev.styles, value) })),
+        },
+        {
+            label: t("editor.artwork.filterFormats"),
+            options: mimeOptions,
+            selected: draftFilter.mimes,
+            format: mimeLabel,
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, mimes: toggleArrayItem(prev.mimes, value) })),
+        },
+        {
+            label: t("editor.artwork.filterTypes"),
+            options: ["static", "animated"],
+            selected: draftFilter.types,
+            format: (value) => t(`editor.artwork.type.${value}`),
+            toggle: (value) => setDraftFilter((prev) => ({ ...prev, types: toggleArrayItem(prev.types, value) })),
+        },
+    ];
+    const rowStyle = {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: "100%",
+    };
+    const row = (value, label, description, checked, activate, radio = false) => {
+        const activateOnce = () => {
+            const now = Date.now();
+            if (now - (lastRowActivation.current[label] ?? -Infinity) < 100)
+                return;
+            lastRowActivation.current[label] = now;
+            activate();
+        };
+        return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+}
+
+function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
+    const t = useT();
+    const [searchQuery, setSearchQuery] = SP_REACT.useState(currentGame?.name ?? gameName);
+    const [searching, setSearching] = SP_REACT.useState(false);
+    const [searchResults, setSearchResults] = SP_REACT.useState(null);
+    const [searchError, setSearchError] = SP_REACT.useState("");
+    const searchSeqRef = SP_REACT.useRef(0);
+    const savingRef = SP_REACT.useRef(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const runSearch = async () => {
+        const trimmed = searchQuery.trim();
+        if (!trimmed)
+            return;
+        const seq = ++searchSeqRef.current;
+        setSearching(true);
+        setSearchResults(null);
+        setSearchError("");
+        try {
+            const results = await sgdbSearchGames(trimmed);
+            if (seq === searchSeqRef.current)
+                setSearchResults(results);
+        }
+        catch (error) {
+            if (seq === searchSeqRef.current)
+                setSearchError(translateBackendError(error));
+        }
+        finally {
+            if (seq === searchSeqRef.current)
+                setSearching(false);
+        }
+    };
+    const selectGame = async (game) => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await setSgdbGameOverride(appId, game.id, game.name);
+            onGameChanged({ ...game, source: "override" }, true);
+            toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.gameChangedBody", { game: game.name }));
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    const resetGameOverride = async () => {
+        if (saving || savingRef.current)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            await clearSgdbGameOverride(appId);
+            onGameChanged(null, false);
+            closeModal?.();
+        }
+        catch (error) {
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    };
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.gameModalTitle") }), SP_JSX.jsx("div", { children: t("editor.artwork.gameModalDescription", { game: currentGame?.name ?? gameName }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.artwork.searchGameLabel"), description: currentGame
+                                ? t("editor.artwork.currentGameDesc", {
+                                    game: currentGame.name,
+                                    source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
+                                })
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
 const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
@@ -42802,6 +43671,22 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
     const openDetailsModal = (slot, asset) => {
         DFL.showModal(SP_JSX.jsx(ArtworkDetailsModal, { slot: slot, asset: asset, applying: busy, onApply: () => void applySgdb(slot, asset) }));
     };
+    const openCropModal = (slot, asset) => {
+        if (busy || !isCroppableArtworkSlot(slot) || asset?.animated)
+            return;
+        const source = asset
+            ? { kind: "sgdb", asset }
+            : savedSteamAppId !== null
+                ? { kind: "official", steamAppId: savedSteamAppId }
+                : null;
+        if (!source)
+            return;
+        const logoSlot = artworkState?.slots.logo;
+        // Match ArtworkManageTab: official logo applies only to a Steam game with no custom logo file.
+        const logoPreviewUrl = logoSlot?.preview_data_url ??
+            (isSteamGame && !logoSlot?.present ? logoSlot?.steam_url ?? null : null);
+        DFL.showModal(SP_JSX.jsx(ArtworkCropModal, { appId: appId, slot: slot, source: source, logoPreviewUrl: logoPreviewUrl, onApplied: () => toastSuccess(t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$1(slot)), game: gameName })) }));
+    };
     const openCardMenu = (slot, asset, target) => {
         const title = asset
             ? t("editor.artwork.menuTitleCommunity", {
@@ -42809,12 +43694,13 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                 author: asset.author.name || t("editor.artwork.unknownAuthor"),
             })
             : t("editor.artwork.menuTitleOfficial", { slot: t(slotLabelKey$1(slot)) });
+        const showCrop = canCropArtworkCard(slot, asset);
         DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: title, children: [SP_JSX.jsx(DFL.MenuItem, { tone: "emphasis", onSelected: () => {
                         if (asset)
                             void applySgdb(slot, asset);
                         else
                             void applyOfficial(slot);
-                    }, children: t("editor.artwork.menuApply") }), asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
+                    }, children: t("editor.artwork.menuApply") }), showCrop ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openCropModal(slot, asset), children: t("editor.artwork.menuCropAndFit") })) : null, asset ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openDetailsModal(slot, asset), children: t("editor.artwork.menuViewDetails") })) : null, SP_JSX.jsx(DFL.MenuItem, { onSelected: openFilterModal, children: t("editor.artwork.menuFilter") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: openGameModal, children: t("editor.artwork.menuChangeGame") }), savedSteamAppId !== null ? (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setOfficialOnly((previous) => !previous), children: t(officialOnly ? "editor.artwork.showAllSources" : "editor.artwork.officialOnlyButton") })) : null] }), target ?? window);
     };
     const handleBrowserButtonDown = (evt) => {
         const button = evt.detail.button;

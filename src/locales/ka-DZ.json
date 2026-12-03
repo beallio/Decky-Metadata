@@ -908,7 +908,20 @@
       "gameModalTitle": "Change game",
       "gameModalDescription": "Choose the SteamGridDB game whose artwork to show for {{game}}.",
       "resultsHeading": "Results",
-      "loadingMore": "Loading more…"
+      "loadingMore": "Loading more…",
+      "menuCropAndFit": "ჩამოჭრა და მორგება…",
+      "cropModalTitle": "ჩამოჭრა და მორგება: {{slot}}",
+      "cropModeFill": "შევსება",
+      "cropModeBlur": "ბუნდოვანი",
+      "cropModeDark": "მუქი",
+      "cropModeAction": "კიდეების შევსება: {{mode}}",
+      "cropApplyAction": "ჩამოჭრა და გამოყენება",
+      "cropResetAction": "განულება",
+      "cropStatusChip": "{{zoom}}% · {{mode}} · {{width}}×{{height}}",
+      "cropHint": "D-pad / სტიკი: გადაადგილება · L1 / R1: მასშტაბი · X: კიდეები · მენიუ: განულება",
+      "cropLoading": "სრული გარჩევადობის სურათის ჩატვირთვა…",
+      "cropApplying": "სურათის ჩამოჭრა და გამოყენება…",
+      "cropLoadFailed": "სურათის ჩატვირთვა ჩამოსაჭრელად ვერ მოხერხდა."
     }
   },
   "matchPicker": {
