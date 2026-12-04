@@ -1,0 +1,351 @@
+import { createElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@decky/api", () => ({ callable: () => vi.fn() }));
+vi.mock("@decky/ui", () => ({
+  afterPatch: vi.fn(),
+  findModuleChild: vi.fn(),
+  findModuleExport: vi.fn(),
+}));
+
+import {
+  installRecentsCapsulePatch,
+  isRecentGamesCarouselProps,
+  type RecentsCapsuleDependencies,
+} from "./recentsCapsule";
+
+const makeRecentGamesProps = (
+  games: number[],
+  {
+    showFeaturedItem = true,
+    itemWidth = 175,
+    itemHeight = 314.5,
+    margin = 12,
+    trailingId = "GoToLibrary",
+  }: {
+    showFeaturedItem?: boolean;
+    itemWidth?: number;
+    itemHeight?: number;
+    margin?: number;
+    trailingId?: string;
+  } = {},
+) => {
+  const fnGetId = (index: number) => (index === games.length ? trailingId : String(games[index]));
+  const fnGetColumnWidth = (index: number) => {
+    if (index === 0 && showFeaturedItem) return (690 / 215) * itemWidth;
+    if (games[index] === 0) return 10;
+    return itemWidth;
+  };
+  const fnItemRenderer = (index: number, nWidth: number, nHeight: number, nLeft: number) => {
+    if (index === games.length) {
+      return createElement("div", { "data-testid": "go-to-library", nWidth, nHeight });
+    }
+    if (games[index] === 0) {
+      return createElement("div", { focusable: false, className: "FeaturedSeparator" });
+    }
+    return createElement("div", {
+      appid: games[index],
+      bFeatured: index === 0 && showFeaturedItem,
+      nWidth,
+      nHeight,
+      nLeft,
+    });
+  };
+  return {
+    nNumItems: games.length + 1,
+    nItemHeight: itemHeight,
+    nItemMarginX: margin,
+    fnGetId,
+    fnGetColumnWidth,
+    fnItemRenderer,
+  };
+};
+
+const makeHomeTarget = () => {
+  const target = {
+    render(props: any, ref?: any) {
+      /* VBC_ VirtualizedBoxCarousel forwardRef */
+      return createElement("div", { ...props, ref });
+    },
+  };
+  return target;
+};
+
+describe("isRecentGamesCarouselProps", () => {
+  it("recognizes Steam's BasicGameCarousel with GoToLibrary trailing card", () => {
+    expect(isRecentGamesCarouselProps(makeRecentGamesProps([100, 200]))).toBe(true);
+    expect(isRecentGamesCarouselProps(makeRecentGamesProps([100]))).toBe(true);
+  });
+
+  it("ignores FavoriteFriends and empty carousels", () => {
+    expect(isRecentGamesCarouselProps(makeRecentGamesProps([100, 200], { trailingId: "GoToFriends" }))).toBe(false);
+    expect(isRecentGamesCarouselProps(makeRecentGamesProps([]))).toBe(false);
+    expect(isRecentGamesCarouselProps({})).toBe(false);
+  });
+});
+
+describe("installRecentsCapsulePatch", () => {
+  const cleanups: Array<() => void> = [];
+  afterEach(() => {
+    while (cleanups.length > 0) cleanups.pop()?.();
+  });
+
+  const makeDeps = (
+    homeTarget: any,
+    overrides: Partial<RecentsCapsuleDependencies> = {},
+  ): {
+    deps: Partial<RecentsCapsuleDependencies>;
+    runHandler: (output: any) => any;
+    unpatchSpy: ReturnType<typeof vi.fn>;
+  } => {
+    let installedHandler: ((args: any[], output: any) => any) | undefined;
+    const unpatchSpy = vi.fn(() => {
+      installedHandler = undefined;
+    });
+    const deps: Partial<RecentsCapsuleDependencies> = {
+      findModuleChild: () => (homeTarget ? { Xd: homeTarget } : undefined),
+      findModuleBySource: () => undefined,
+      patchHomeRenderer: (_target, handler) => {
+        installedHandler = handler;
+        return unpatchSpy;
+      },
+      getCardDocument: () => undefined,
+      scheduleRetry: vi.fn(() => 1),
+      cancelRetry: vi.fn(),
+      ...overrides,
+    };
+    return {
+      deps,
+      runHandler: (output: any) => (installedHandler ? installedHandler([], output) : output),
+      unpatchSpy,
+    };
+  };
+
+  it("shrinks column 0 to portrait width and sets bFeatured=false while preserving separators", () => {
+    const homeTarget = makeHomeTarget();
+    const { deps, runHandler, unpatchSpy } = makeDeps(homeTarget);
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    // Games list includes a FeaturedSeparator (0) at index 1.
+    const rawProps = makeRecentGamesProps([570, 0, 730], { itemWidth: 175 });
+    const rawOutput = homeTarget.render(rawProps);
+    const patchedOutput = runHandler(rawOutput);
+
+    expect(patchedOutput.props.fnGetColumnWidth(0)).toBe(175);
+    expect(patchedOutput.props.fnGetColumnWidth(1)).toBe(10);
+    expect(patchedOutput.props.fnGetColumnWidth(2)).toBe(175);
+    expect(patchedOutput.props.fnGetColumnWidth(3)).toBe(175);
+
+    const first = patchedOutput.props.fnItemRenderer(0, 175, 314.5, 0);
+    expect(first.props.bFeatured).toBe(false);
+    expect(first.props.appid).toBe(570);
+
+    const separator = patchedOutput.props.fnItemRenderer(1, 10, 314.5, 187);
+    expect(separator.props.focusable).toBe(false);
+
+    const second = patchedOutput.props.fnItemRenderer(2, 175, 314.5, 209);
+    expect(second.props.bFeatured).toBe(false);
+    expect(second.props.appid).toBe(730);
+
+    // Referential identity stays stable across repeated renders so PureComponent does not churn.
+    const patchedAgain = runHandler(homeTarget.render(rawProps));
+    expect(patchedAgain.props.fnGetColumnWidth).toBe(patchedOutput.props.fnGetColumnWidth);
+    expect(patchedAgain.props.fnItemRenderer).toBe(patchedOutput.props.fnItemRenderer);
+
+    // Works even with a single recent game.
+    const singleOutput = runHandler(homeTarget.render(makeRecentGamesProps([570], { itemWidth: 160 })));
+    expect(singleOutput.props.fnGetColumnWidth(0)).toBe(160);
+    expect(singleOutput.props.fnItemRenderer(0, 160, 300, 0).props.bFeatured).toBe(false);
+
+    // Teardown restores pass-through behavior on any retained wrappers and recomputes tracked grids.
+    const recomputeGridSize = vi.fn();
+    const updateScrollArrows = vi.fn();
+    patchedOutput.props.ref?.({ m_refGrid: { recomputeGridSize }, UpdateScrollArrows: updateScrollArrows });
+
+    dispose();
+    expect(unpatchSpy).toHaveBeenCalledTimes(1);
+    expect(recomputeGridSize).toHaveBeenCalledWith({ columnIndex: 0, rowIndex: 0 });
+    expect(updateScrollArrows).toHaveBeenCalledTimes(1);
+    expect(patchedOutput.props.fnGetColumnWidth(0)).toBeCloseTo((690 / 215) * 175);
+    expect(patchedOutput.props.fnItemRenderer(0, 561, 314.5, 0).props.bFeatured).toBe(true);
+  });
+
+  it("leaves non-featured carousels (such as Play Next) and FavoriteFriends untouched", () => {
+    const homeTarget = makeHomeTarget();
+    const { deps, runHandler } = makeDeps(homeTarget);
+    cleanups.push(installRecentsCapsulePatch(deps));
+
+    const playNextProps = makeRecentGamesProps([10, 20], { showFeaturedItem: false, itemWidth: 175 });
+    const playNextOut = runHandler(homeTarget.render(playNextProps));
+    expect(playNextOut.props.fnGetColumnWidth(0)).toBe(175);
+    expect(playNextOut.props.fnItemRenderer(0, 175, 314.5, 0).props.bFeatured).toBe(false);
+
+    const friendsProps = makeRecentGamesProps([1, 2], { trailingId: "GoToFriends", itemWidth: 120 });
+    const friendsRaw = homeTarget.render(friendsProps);
+    const friendsOut = runHandler(friendsRaw);
+    expect(friendsOut).toBe(friendsRaw);
+  });
+
+  it("patches and cleanly restores an already-mounted Home carousel discovered via DOM fibers", () => {
+    const homeTarget = makeHomeTarget();
+    const rawProps = makeRecentGamesProps([570, 730], { itemWidth: 175, margin: 12 });
+    const recomputeGridSize = vi.fn();
+    const carousel: any = {
+      props: rawProps,
+      m_refGrid: { recomputeGridSize },
+      UpdateScrollArrows: vi.fn(),
+      forceUpdate: vi.fn((cb?: () => void) => cb?.()),
+      GetCellColumnWidth(arg: { index: number }) {
+        return this.props.fnGetColumnWidth(arg.index) + this.props.nItemMarginX;
+      },
+      CellRenderer(arg: { columnIndex: number }) {
+        const w = this.props.fnGetColumnWidth(arg.columnIndex);
+        return createElement(
+          "div",
+          { "data-id": this.props.fnGetId(arg.columnIndex) },
+          this.props.fnItemRenderer(arg.columnIndex, w, this.props.nItemHeight, 0),
+        );
+      },
+    };
+    const origGetWidth = carousel.GetCellColumnWidth;
+    const origCellRenderer = carousel.CellRenderer;
+    const cardEl = {
+      __reactFiber$test: {
+        return: {
+          stateNode: carousel,
+        },
+      },
+    };
+    const fakeDoc = {
+      querySelectorAll: () => [cardEl],
+    };
+
+    const { deps } = makeDeps(homeTarget, { getCardDocument: () => fakeDoc });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    expect(carousel.forceUpdate).toHaveBeenCalledTimes(1);
+    expect(recomputeGridSize).toHaveBeenCalledWith({ columnIndex: 0, rowIndex: 0 });
+    expect(carousel.GetCellColumnWidth({ index: 0 })).toBe(175 + 12);
+    expect(carousel.GetCellColumnWidth({ index: 1 })).toBe(175 + 12);
+
+    const rendered0 = carousel.CellRenderer({ columnIndex: 0 });
+    expect(rendered0.props.children.props.bFeatured).toBe(false);
+    expect(rendered0.props.children.props.nWidth).toBe(175);
+
+    dispose();
+    expect(carousel.GetCellColumnWidth).toBe(origGetWidth);
+    expect(carousel.CellRenderer).toBe(origCellRenderer);
+    expect(carousel.GetCellColumnWidth({ index: 0 })).toBeCloseTo((690 / 215) * 175 + 12);
+    expect(carousel.CellRenderer({ columnIndex: 0 }).props.children.props.bFeatured).toBe(true);
+    expect(carousel.forceUpdate).toHaveBeenCalledTimes(2);
+    expect(recomputeGridSize).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries lazy VBC_ module resolution and cancels timers on dispose", () => {
+    let target: any = undefined;
+    const callbacks: Array<() => void> = [];
+    const cancelRetry = vi.fn();
+    const { deps } = makeDeps(undefined, {
+      findModuleChild: () => (target ? { Xd: target } : undefined),
+      scheduleRetry: (cb) => {
+        callbacks.push(cb);
+        return callbacks.length;
+      },
+      cancelRetry,
+    });
+    const dispose = installRecentsCapsulePatch(deps);
+    expect(callbacks).toHaveLength(1);
+
+    // Disposing while waiting cancels the pending timer.
+    dispose();
+    expect(cancelRetry).toHaveBeenCalledWith(1);
+  });
+
+  it("composes cleanly with a grid.props.cellRenderer wrapper (like libraryCompatibilityIndicators) without recursion", () => {
+    const homeTarget = makeHomeTarget();
+    const rawProps = makeRecentGamesProps([570, 730], { itemWidth: 175, margin: 12 });
+    const recomputeGridSize = vi.fn();
+
+    // Simulate libraryCompatibilityIndicators' grid.props + cellRenderer getter/setter retention.
+    let gridProps: Record<string, any> = {};
+    const wrapWithCompat = (fn: (arg: any) => any) => (arg: any) => {
+      const cell = fn(arg);
+      return createElement("div", { "data-compat-wrapped": true }, cell);
+    };
+    let compatRecord: { original: any; wrapper: any } | undefined;
+    const attachCompatSetter = (propsObj: Record<string, any>) => {
+      const orig = propsObj.cellRenderer;
+      compatRecord = { original: orig, wrapper: wrapWithCompat(orig) };
+      Object.defineProperty(propsObj, "cellRenderer", {
+        configurable: true,
+        enumerable: true,
+        get: () => compatRecord!.wrapper,
+        set: (next) => {
+          if (next === compatRecord!.wrapper || typeof next !== "function") return;
+          compatRecord!.original = next;
+          compatRecord!.wrapper = wrapWithCompat(next);
+        },
+      });
+    };
+
+    const grid: any = { recomputeGridSize };
+    Object.defineProperty(grid, "props", {
+      configurable: true,
+      enumerable: true,
+      get: () => gridProps,
+      set: (nextProps) => {
+        gridProps = nextProps;
+        attachCompatSetter(gridProps);
+      },
+    });
+
+    const carousel: any = {
+      props: rawProps,
+      m_refGrid: grid,
+      GetCellColumnWidth(arg: { index: number }) {
+        return this.props.fnGetColumnWidth(arg.index) + this.props.nItemMarginX;
+      },
+      CellRenderer(arg: { columnIndex: number }) {
+        const w = this.props.fnGetColumnWidth(arg.columnIndex);
+        return createElement(
+          "div",
+          { "data-id": this.props.fnGetId(arg.columnIndex) },
+          this.props.fnItemRenderer(arg.columnIndex, w, this.props.nItemHeight, 0),
+        );
+      },
+      forceUpdate(cb?: () => void) {
+        // React commits fresh grid props referencing this.CellRenderer and this.GetCellColumnWidth.
+        grid.props = {
+          cellRenderer: this.CellRenderer,
+          columnWidth: this.GetCellColumnWidth,
+        };
+        cb?.();
+      },
+    };
+    carousel.GetCellColumnWidth = carousel.GetCellColumnWidth.bind(carousel);
+    carousel.CellRenderer = carousel.CellRenderer.bind(carousel);
+    grid.props = {
+      cellRenderer: carousel.CellRenderer,
+      columnWidth: carousel.GetCellColumnWidth,
+    };
+
+    const cardEl = { __reactFiber$test: { return: { stateNode: carousel } } };
+    const { deps } = makeDeps(homeTarget, { getCardDocument: () => ({ querySelectorAll: () => [cardEl] }) });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    expect(grid.props.columnWidth({ index: 0 })).toBe(175 + 12);
+    const wrappedCell = grid.props.cellRenderer({ columnIndex: 0 });
+    expect(wrappedCell.props["data-compat-wrapped"]).toBe(true);
+    expect(wrappedCell.props.children.props.children.props.bFeatured).toBe(false);
+    expect(wrappedCell.props.children.props.children.props.nWidth).toBe(175);
+
+    dispose();
+    expect(grid.props.columnWidth({ index: 0 })).toBeCloseTo((690 / 215) * 175 + 12);
+    const restoredCell = grid.props.cellRenderer({ columnIndex: 0 });
+    expect(restoredCell.props["data-compat-wrapped"]).toBe(true);
+    expect(restoredCell.props.children.props.children.props.bFeatured).toBe(true);
+  });
+});

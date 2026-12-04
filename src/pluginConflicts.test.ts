@@ -37,17 +37,19 @@ afterEach(() => {
 
 describe("known-plugin feature conflicts", () => {
   it("blocks only the matching dedicated feature, using manifest identity", () => {
-    const fixture = loaderFixture(["ProtonDB Badges", "Decky UI Restored", "protondb-decky"]);
+    const fixture = loaderFixture(["ProtonDB Badges", "Decky UI Restored", "SteamGridDB", "protondb-decky"]);
     const monitor = monitorFor(() => fixture.loader);
     monitor.mount();
     expect(monitor.getConflict("protondb")).toEqual({ pluginName: "ProtonDB Badges", detectionAvailable: true });
     expect(monitor.getConflict("trailers")).toEqual({ pluginName: null, detectionAvailable: true });
     expect(monitor.getConflict("miniAchievements")).toEqual({ pluginName: "Decky UI Restored", detectionAvailable: true });
+    expect(monitor.getConflict("recentsCapsule")).toEqual({ pluginName: "SteamGridDB", detectionAvailable: true });
     fixture.inventory.plugins = [{ name: "TrailerHero" }, { name: "protondb-decky" }];
     fixture.update();
     expect(monitor.getConflict("protondb").pluginName).toBeNull();
     expect(monitor.getConflict("trailers").pluginName).toBe("TrailerHero");
     expect(monitor.getConflict("miniAchievements")).toEqual({ pluginName: null, detectionAvailable: true });
+    expect(monitor.getConflict("recentsCapsule")).toEqual({ pluginName: null, detectionAvailable: true });
   });
 
   it("does not mistake hidden or update-frozen plugins for disabled plugins", () => {

@@ -481,7 +481,11 @@
       "showAssetSizeLabel": "Show image size on artwork",
       "showAssetSizeDescription": "Show the width and height on each image in Edit Metadata → Artwork.",
       "translucentHeaderLabel": "Translucent artwork header",
-      "translucentHeaderDescription": "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+      "translucentHeaderDescription": "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+      "homeHeading": "Home screen",
+      "matchRecentsCapsuleLabel": "Matching recents capsule",
+      "matchRecentsCapsuleDescription": "Make the most recently played game on the Home screen match the rest of the capsules.",
+      "recentsCapsuleConflictFeature": "matching recents capsule"
     }
   },
   "storeRow": {
