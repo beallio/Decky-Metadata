@@ -83,6 +83,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   cache no longer loses data at shutdown, and saves are flushed to disk.
 - **Updater accuracy.** The updater no longer reports "Up to date" when it could
   not check every recent release.
+- **DeckyHub repository identity.** `package.json` now declares this repository
+  (`beallio/Decky-Metadata`) so tools like DeckyHub can verify installed copies
+  and offer updates.
 
 ### Security
 
