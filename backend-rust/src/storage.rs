@@ -64,6 +64,9 @@ impl Storage {
     /// `stamp` is read before loading, so a change during the read causes another reload.
     async fn adopt(&mut self, (mut data, persist): (Value, Persist), stamp: Stamp) -> Result<(), String> {
         let migrated = migrate_release_dates(&mut data)?;
+        if let Some(metadata) = data.get_mut("metadata") {
+            normalize_store_categories(metadata);
+        }
         if migrated || persist == Persist::All {
             write_all(&self.dir, &data).await?;
         } else if persist == Persist::Envelope {
@@ -194,8 +197,7 @@ impl Storage {
         }
     }
 
-    /// `records: None` rewrites every record file. A failed write leaves the stamp stale, so the
-    /// next refresh reloads whatever reached the disk.
+    /// `records: None` rewrites every record file. Failed saves restore those files.
     async fn persist(&mut self, envelope: bool, records: Option<&[String]>) -> Result<(), String> {
         if self.legacy_exported {
             // Until the next load, the single settings file stays the complete store: an older
@@ -205,19 +207,32 @@ impl Storage {
             self.stamp = read_stamp(&self.dir).await?;
             return Ok(());
         }
-        match records {
-            None => write_records_dir(&self.dir, &self.data).await?,
-            Some(keys) => {
-                for key in keys {
-                    write_record(&self.dir, key, self.data["metadata"].get(key)).await?;
+        let snapshot = snapshot_record_files(&self.dir, records, &self.data).await?;
+        let result = async {
+            match records {
+                None => write_records_dir(&self.dir, &self.data).await?,
+                Some(keys) => {
+                    for key in keys {
+                        write_record(&self.dir, key, self.data["metadata"].get(key)).await?;
+                    }
                 }
             }
+            if envelope {
+                write_envelope(&self.dir, &self.data).await?;
+            }
+            read_stamp(&self.dir).await
         }
-        if envelope {
-            write_envelope(&self.dir, &self.data).await?;
+        .await;
+        match result {
+            Ok(stamp) => {
+                self.stamp = stamp;
+                Ok(())
+            }
+            Err(error) => match restore_record_files(&self.dir, snapshot).await {
+                Ok(()) => Err(error),
+                Err(restore_error) => Err(format!("{error}; {restore_error}")),
+            },
         }
-        self.stamp = read_stamp(&self.dir).await?;
-        Ok(())
     }
 
     /// Store normalization remains visible in memory even when its best-effort save fails.
@@ -390,6 +405,9 @@ pub fn default_data() -> Value {
         "metadata": {},
         "steam_overrides": {},
         "shortcut_names": {},
+        "artwork_locks": {},
+        "sgdb_game_overrides": {},
+        "artwork_applied": {},
         "settings": default_settings(),
         "update_settings": {},
         "update_check_cache": {},
@@ -404,6 +422,7 @@ pub fn default_settings() -> Value {
         "mini_achievements_enabled": false,
         "protondb_badges": default_protondb_badge_settings(),
         "editor_header": default_editor_header_settings(),
+        "steam_artwork": default_artwork_settings(),
     })
 }
 
@@ -439,6 +458,90 @@ pub fn default_editor_header_settings() -> Value {
     })
 }
 
+pub const ARTWORK_TABS: [&str; 6] = ["cover", "wide", "hero", "logo", "icon", "manage"];
+pub const ARTWORK_FILTER_SLOTS: [&str; 5] = ["cover", "wide", "hero", "logo", "icon"];
+const SGDB_TYPES: [&str; 2] = ["static", "animated"];
+
+pub fn allowed_sgdb_dimensions(slot: &str) -> &'static [&'static str] {
+    match slot {
+        "cover" => &["600x900", "342x482", "660x930", "512x512", "1024x1024"],
+        "wide" => &["460x215", "920x430", "512x512", "1024x1024"],
+        "hero" => &["1920x620", "3840x1240", "1600x650"],
+        "icon" => &[
+            "16x16", "24x24", "32x32", "48x48", "64x64", "96x96", "128x128", "192x192", "256x256",
+            "512x512", "1024x1024",
+        ],
+        _ => &[],
+    }
+}
+
+pub fn allowed_sgdb_styles(slot: &str) -> &'static [&'static str] {
+    match slot {
+        "cover" | "wide" => &["alternate", "blurred", "white_logo", "material", "no_logo"],
+        "hero" => &["alternate", "blurred", "material"],
+        "logo" => &["official", "white", "black", "custom"],
+        "icon" => &["official", "custom"],
+        _ => &[],
+    }
+}
+
+pub fn allowed_sgdb_mimes(slot: &str) -> &'static [&'static str] {
+    match slot {
+        "cover" | "wide" | "hero" => &["image/png", "image/jpeg", "image/webp"],
+        "logo" => &["image/png", "image/webp"],
+        "icon" => &["image/png", "image/vnd.microsoft.icon"],
+        _ => &[],
+    }
+}
+
+pub fn default_slot_filter(slot: &str) -> Value {
+    let dimensions: Vec<&str> = match slot {
+        "cover" => vec!["600x900", "342x482", "660x930"],
+        "wide" => vec!["460x215", "920x430"],
+        "hero" => vec!["1920x620", "3840x1240", "1600x650"],
+        _ => vec![],
+    };
+    json!({
+        "dimensions": dimensions,
+        "styles": [],
+        "mimes": [],
+        "types": ["static"],
+        "nsfw": false,
+        "humor": true,
+        "epilepsy": false,
+    })
+}
+
+pub fn default_artwork_filters() -> Value {
+    let mut filters = Map::new();
+    for slot in ARTWORK_FILTER_SLOTS {
+        filters.insert(slot.to_owned(), default_slot_filter(slot));
+    }
+    Value::Object(filters)
+}
+
+pub fn default_artwork_settings() -> Value {
+    json!({
+        "autoApply": false,
+        "preserveExisting": true,
+        "showAssetAuthor": false,
+        "showAssetSize": false,
+        "translucentHeader": false,
+        "slots": {
+            "cover": true,
+            "wide": true,
+            "hero": true,
+            "logo": true,
+            "icon": true,
+        },
+        "sgdbApiKey": "",
+        "defaultTab": "cover",
+        "tabOrder": ARTWORK_TABS,
+        "hiddenTabs": [],
+        "filters": default_artwork_filters(),
+    })
+}
+
 pub fn normalize_settings(saved: Option<&Value>) -> Value {
     normalize_settings_owned(saved.cloned())
 }
@@ -456,6 +559,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let mini_achievements = saved.remove("mini_achievements_enabled");
     let protondb = saved.remove("protondb_badges");
     let editor_header = saved.remove("editor_header");
+    let steam_artwork = saved.remove("steam_artwork");
     let hltb = saved.remove("hltb");
     let has_scope = saved.contains_key("deck_compat_default_scope");
     let scope = saved.remove("deck_compat_default_scope");
@@ -504,6 +608,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
         );
     } else {
         normalized.remove("editor_header");
+    }
+    if let Some(value) = steam_artwork {
+        normalized.insert(
+            "steam_artwork".to_owned(),
+            normalize_artwork_settings(&value),
+        );
+    } else {
+        normalized.remove("steam_artwork");
     }
     if let Some(value) = hltb {
         normalized.insert("hltb".to_owned(), normalize_hltb_settings(&value));
@@ -608,6 +720,146 @@ pub fn normalize_editor_header_settings(value: &Value) -> Value {
     for (key, setting) in normalized.iter_mut() {
         if let Some(saved) = value.get(key).filter(|saved| saved.is_boolean()) {
             *setting = saved.clone();
+        }
+    }
+    Value::Object(normalized)
+}
+
+fn normalize_string_list(value: Option<&Value>, allowed: &[&str]) -> Option<Vec<Value>> {
+    let array = value?.as_array()?;
+    let mut seen = Vec::new();
+    for item in array {
+        if let Some(text) = item.as_str() {
+            if allowed.contains(&text) && !seen.iter().any(|existing| existing == text) {
+                seen.push(text.to_owned());
+            }
+        }
+    }
+    Some(seen.into_iter().map(Value::String).collect())
+}
+
+pub fn normalize_slot_filter(slot: &str, value: &Value) -> Value {
+    let mut normalized = default_slot_filter(slot)
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    if let Some(source) = value.as_object() {
+        if let Some(dims) =
+            normalize_string_list(source.get("dimensions"), allowed_sgdb_dimensions(slot))
+        {
+            normalized.insert("dimensions".to_owned(), Value::Array(dims));
+        }
+        if let Some(styles) = normalize_string_list(source.get("styles"), allowed_sgdb_styles(slot))
+        {
+            normalized.insert("styles".to_owned(), Value::Array(styles));
+        }
+        if let Some(mimes) = normalize_string_list(source.get("mimes"), allowed_sgdb_mimes(slot)) {
+            normalized.insert("mimes".to_owned(), Value::Array(mimes));
+        }
+        if let Some(types) = normalize_string_list(source.get("types"), &SGDB_TYPES) {
+            normalized.insert("types".to_owned(), Value::Array(types));
+        }
+        for key in ["nsfw", "humor", "epilepsy"] {
+            if let Some(flag) = source.get(key).and_then(Value::as_bool) {
+                normalized.insert(key.to_owned(), Value::Bool(flag));
+            }
+        }
+    }
+    Value::Object(normalized)
+}
+
+fn normalize_tab_order(value: Option<&Value>) -> Vec<Value> {
+    let mut order: Vec<&str> = Vec::with_capacity(ARTWORK_TABS.len());
+    if let Some(array) = value.and_then(Value::as_array) {
+        for item in array {
+            if let Some(tab) = item.as_str() {
+                if ARTWORK_TABS.contains(&tab) && !order.contains(&tab) {
+                    order.push(tab);
+                }
+            }
+        }
+    }
+    for tab in ARTWORK_TABS {
+        if !order.contains(&tab) {
+            order.push(tab);
+        }
+    }
+    order.into_iter().map(|tab| Value::String(tab.to_owned())).collect()
+}
+
+fn sanitize_sgdb_api_key(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.chars().count() > 256 || trimmed.chars().any(char::is_control) {
+        return None;
+    }
+    Some(trimmed.to_owned())
+}
+
+pub fn normalize_artwork_settings(value: &Value) -> Value {
+    let mut normalized = default_artwork_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    if let Some(source) = value.as_object() {
+        for key in [
+            "autoApply",
+            "preserveExisting",
+            "showAssetAuthor",
+            "showAssetSize",
+            "translucentHeader",
+        ] {
+            if let Some(flag) = source.get(key).and_then(Value::as_bool) {
+                normalized.insert(key.to_owned(), Value::Bool(flag));
+            }
+        }
+        if let Some(saved_slots) = source.get("slots").and_then(Value::as_object) {
+            let mut slots = normalized
+                .get("slots")
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default();
+            for (key, setting) in slots.iter_mut() {
+                if let Some(flag) = saved_slots.get(key).and_then(Value::as_bool) {
+                    *setting = Value::Bool(flag);
+                }
+            }
+            normalized.insert("slots".to_owned(), Value::Object(slots));
+        }
+        if let Some(api_key) = source
+            .get("sgdbApiKey")
+            .and_then(Value::as_str)
+            .and_then(sanitize_sgdb_api_key)
+        {
+            normalized.insert("sgdbApiKey".to_owned(), Value::String(api_key));
+        }
+        if let Some(default_tab) = source
+            .get("defaultTab")
+            .and_then(Value::as_str)
+            .filter(|tab| ARTWORK_TABS.contains(tab))
+        {
+            normalized.insert("defaultTab".to_owned(), Value::String(default_tab.to_owned()));
+        }
+        if source.contains_key("tabOrder") {
+            normalized.insert(
+                "tabOrder".to_owned(),
+                Value::Array(normalize_tab_order(source.get("tabOrder"))),
+            );
+        }
+        if let Some(hidden) =
+            normalize_string_list(source.get("hiddenTabs"), &ARTWORK_FILTER_SLOTS)
+        {
+            normalized.insert("hiddenTabs".to_owned(), Value::Array(hidden));
+        }
+        if let Some(saved_filters) = source.get("filters").and_then(Value::as_object) {
+            let mut filters = Map::new();
+            for slot in ARTWORK_FILTER_SLOTS {
+                let entry = saved_filters
+                    .get(slot)
+                    .map(|raw| normalize_slot_filter(slot, raw))
+                    .unwrap_or_else(|| default_slot_filter(slot));
+                filters.insert(slot.to_owned(), entry);
+            }
+            normalized.insert("filters".to_owned(), Value::Object(filters));
         }
     }
     Value::Object(normalized)
@@ -809,6 +1061,152 @@ pub fn validate_editor_header_settings(value: &Value) -> Result<Value, String> {
     Ok(value.clone())
 }
 
+pub fn validate_artwork_settings(value: &Value) -> Result<Value, String> {
+    let invalid = || "invalid artwork settings".to_owned();
+    let source = value.as_object().ok_or_else(invalid)?;
+    let expected = default_artwork_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    if source.keys().any(|key| !expected.contains_key(key))
+        || !source.get("autoApply").is_some_and(Value::is_boolean)
+        || !source.get("preserveExisting").is_some_and(Value::is_boolean)
+        || source
+            .get("showAssetAuthor")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("showAssetSize")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("translucentHeader")
+            .is_some_and(|value| !value.is_boolean())
+    {
+        return Err(invalid());
+    }
+    let slots = source
+        .get("slots")
+        .and_then(Value::as_object)
+        .ok_or_else(invalid)?;
+    let expected_slots = expected["slots"].as_object().cloned().unwrap_or_default();
+    if slots.len() != expected_slots.len()
+        || expected_slots
+            .keys()
+            .any(|key| !slots.get(key).is_some_and(Value::is_boolean))
+    {
+        return Err(invalid());
+    }
+    if let Some(raw_key) = source.get("sgdbApiKey") {
+        let Some(text) = raw_key.as_str() else {
+            return Err(invalid());
+        };
+        if sanitize_sgdb_api_key(text).is_none() {
+            return Err(invalid());
+        }
+    }
+    if let Some(raw_tab) = source.get("defaultTab") {
+        if !raw_tab
+            .as_str()
+            .is_some_and(|tab| ARTWORK_TABS.contains(&tab))
+        {
+            return Err(invalid());
+        }
+    }
+    if let Some(raw_order) = source.get("tabOrder") {
+        let Some(arr) = raw_order.as_array() else {
+            return Err(invalid());
+        };
+        if arr
+            .iter()
+            .any(|item| !item.as_str().is_some_and(|tab| ARTWORK_TABS.contains(&tab)))
+        {
+            return Err(invalid());
+        }
+    }
+    if let Some(raw_hidden) = source.get("hiddenTabs") {
+        let Some(arr) = raw_hidden.as_array() else {
+            return Err(invalid());
+        };
+        if arr.iter().any(|item| {
+            !item
+                .as_str()
+                .is_some_and(|tab| ARTWORK_FILTER_SLOTS.contains(&tab))
+        }) {
+            return Err(invalid());
+        }
+    }
+    if let Some(raw_filters) = source.get("filters") {
+        let Some(obj) = raw_filters.as_object() else {
+            return Err(invalid());
+        };
+        if obj
+            .keys()
+            .any(|slot| !ARTWORK_FILTER_SLOTS.contains(&slot.as_str()))
+        {
+            return Err(invalid());
+        }
+        for (slot, entry) in obj {
+            let Some(filter_obj) = entry.as_object() else {
+                return Err(invalid());
+            };
+            for key in ["dimensions", "styles", "mimes", "types"] {
+                if let Some(field) = filter_obj.get(key) {
+                    if !field
+                        .as_array()
+                        .is_some_and(|arr| arr.iter().all(Value::is_string))
+                    {
+                        return Err(invalid());
+                    }
+                }
+            }
+            for key in ["nsfw", "humor", "epilepsy"] {
+                if let Some(field) = filter_obj.get(key) {
+                    if !field.is_boolean() {
+                        return Err(invalid());
+                    }
+                }
+            }
+            let _ = slot;
+        }
+    }
+    Ok(normalize_artwork_settings(value))
+}
+
+pub fn validate_sgdb_game_override(value: &Value) -> Result<Value, String> {
+    let source = value
+        .as_object()
+        .ok_or_else(|| "invalid SteamGridDB game override".to_owned())?;
+    let sgdb_game_id = source
+        .get("sgdb_game_id")
+        .and_then(Value::as_u64)
+        .filter(|id| *id > 0)
+        .ok_or_else(|| "sgdb_invalid_game_id".to_owned())?;
+    let name = source
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty() && !name.contains('\0') && name.chars().count() <= 512)
+        .ok_or_else(|| "sgdb_invalid_game_name".to_owned())?;
+    Ok(json!({
+        "sgdb_game_id": sgdb_game_id,
+        "name": name,
+    }))
+}
+
+fn normalize_sgdb_game_overrides(saved: Option<Value>) -> Value {
+    let mut normalized = Map::new();
+    if let Some(Value::Object(entries)) = saved {
+        for (key, value) in entries {
+            let Some(app_id) = positive_shortcut_app_id(&Value::String(key)) else {
+                continue;
+            };
+            if let Ok(entry) = validate_sgdb_game_override(&value) {
+                normalized.insert(app_id.to_string(), entry);
+            }
+        }
+    }
+    Value::Object(normalized)
+}
+
 pub fn validate_shortcut_name(value: &Value) -> Option<&str> {
     let value = value.as_str()?;
     is_safe_shortcut_name(value).then_some(value)
@@ -999,6 +1397,67 @@ pub fn migrate_release_dates(payload: &mut Value) -> Result<bool, String> {
     Ok(true)
 }
 
+fn normalize_store_categories(metadata: &mut Value) {
+    let Some(records) = metadata.as_object_mut() else {
+        return;
+    };
+    for record in records.values_mut().filter_map(Value::as_object_mut) {
+        let Some(categories) = record
+            .get_mut("store_categories")
+            .and_then(Value::as_array_mut)
+        else {
+            continue;
+        };
+        let mut normalized = Vec::with_capacity(categories.len());
+        for category in categories.drain(..) {
+            let category = if category.as_i64() == Some(392) {
+                json!(39)
+            } else {
+                category
+            };
+            if !normalized.contains(&category) {
+                normalized.push(category);
+            }
+        }
+        *categories = normalized;
+    }
+}
+
+fn normalize_artwork_applied(value: Option<Value>) -> Value {
+    let Some(Value::Object(apps)) = value else {
+        return Value::Object(Map::new());
+    };
+    Value::Object(
+        apps.into_iter()
+            .filter_map(|(app_key, slots)| {
+                let app_id = app_key.parse::<u32>().ok().filter(|id| {
+                    *id > 0 && id.to_string() == app_key
+                })?;
+                let Value::Object(slots) = slots else {
+                    return None;
+                };
+                let records: Map<String, Value> = slots
+                    .into_iter()
+                    .filter_map(|(slot_key, record)| {
+                        let slot = crate::artwork::ArtworkSlot::parse(&slot_key)?;
+                        crate::artwork::validate_applied_artwork(
+                            &json!(app_id),
+                            &json!(slot_key),
+                            &record["source"],
+                            &record["sgdb_id"],
+                            &record["steam_appid"],
+                            &record["sha256"],
+                        )
+                        .ok()
+                        .map(|(_, _, normalized)| (slot.as_str().to_owned(), normalized))
+                    })
+                    .collect();
+                (!records.is_empty()).then_some((app_key, Value::Object(records)))
+            })
+            .collect(),
+    )
+}
+
 fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     let Value::Object(mut source) = payload else {
         return Err("metadata settings must be a JSON object".to_owned());
@@ -1006,12 +1465,28 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     let release_date_format = source
         .remove("release_date_format")
         .unwrap_or_else(|| Value::String(RELEASE_DATE_FORMAT.to_owned()));
-    let metadata = truthy_object(source.remove("metadata"), "metadata")?;
+    let mut metadata = truthy_object(source.remove("metadata"), "metadata")?;
+    normalize_store_categories(&mut metadata);
     let steam_overrides = normalize_steam_overrides(source.remove("steam_overrides"));
     let shortcut_names = match source.remove("shortcut_names") {
         Some(Value::Object(shortcut_names)) => Value::Object(shortcut_names),
         _ => Value::Object(Map::new()),
     };
+    let artwork_locks = match source.remove("artwork_locks") {
+        Some(Value::Object(locks)) => Value::Object(
+            locks
+                .into_iter()
+                .filter(|(key, value)| {
+                    positive_shortcut_app_id(&Value::String(key.clone())).is_some()
+                        && value.as_bool() == Some(true)
+                })
+                .collect(),
+        ),
+        _ => Value::Object(Map::new()),
+    };
+    let artwork_applied = normalize_artwork_applied(source.remove("artwork_applied"));
+
+    let sgdb_game_overrides = normalize_sgdb_game_overrides(source.remove("sgdb_game_overrides"));
     let settings = normalize_settings_owned(source.remove("settings"));
     let update_settings = truthy_object(source.remove("update_settings"), "update_settings")?;
     let update_check_cache =
@@ -1021,6 +1496,9 @@ fn normalize_loaded_data(payload: Value) -> Result<Value, String> {
     merged.insert("metadata".to_owned(), metadata);
     merged.insert("steam_overrides".to_owned(), steam_overrides);
     merged.insert("shortcut_names".to_owned(), shortcut_names);
+    merged.insert("artwork_locks".to_owned(), artwork_locks);
+    merged.insert("sgdb_game_overrides".to_owned(), sgdb_game_overrides);
+    merged.insert("artwork_applied".to_owned(), artwork_applied);
     merged.insert("settings".to_owned(), settings);
     merged.insert("update_settings".to_owned(), update_settings);
     merged.insert("update_check_cache".to_owned(), update_check_cache);
@@ -1395,6 +1873,91 @@ async fn write_records_dir(dir: &Path, data: &Value) -> Result<(), String> {
     .await
     .map_err(|error| format!("failed replacing metadata records: {error}"))?
 }
+struct RecordFilesSnapshot {
+    directory_existed: bool,
+    files: Vec<(PathBuf, Option<Vec<u8>>)>,
+}
+
+async fn snapshot_record_files(
+    dir: &Path,
+    records: Option<&[String]>,
+    data: &Value,
+) -> Result<RecordFilesSnapshot, String> {
+    let records_dir = dir.join(RECORDS_DIR_NAME);
+    let directory_existed = match tokio::fs::metadata(&records_dir).await {
+        Ok(metadata) if metadata.is_dir() => true,
+        Ok(_) => return Err("metadata records path is not a directory".to_owned()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(format!("failed reading metadata records: {error}")),
+    };
+    let mut paths = Vec::new();
+    if records.is_none() && directory_existed {
+        let mut entries = tokio::fs::read_dir(&records_dir)
+            .await
+            .map_err(|error| format!("failed reading metadata records: {error}"))?;
+        while let Some(entry) = entries
+            .next_entry()
+            .await
+            .map_err(|error| format!("failed reading metadata records: {error}"))?
+        {
+            paths.push(entry.path());
+        }
+    }
+    let keys = records
+        .map(|keys| keys.iter().map(String::as_str).collect::<Vec<_>>())
+        .unwrap_or_else(|| {
+            data.get("metadata")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flat_map(|metadata| metadata.keys().map(String::as_str))
+                .collect()
+        });
+    for key in keys {
+        let path = records_dir.join(record_file_name(key));
+        if !paths.contains(&path) {
+            paths.push(path);
+        }
+    }
+    let mut files = Vec::with_capacity(paths.len());
+    for path in paths {
+        let previous = match tokio::fs::read(&path).await {
+            Ok(bytes) => Some(bytes),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return Err(format!("failed reading metadata record backup: {error}")),
+        };
+        files.push((path, previous));
+    }
+    Ok(RecordFilesSnapshot { directory_existed, files })
+}
+
+async fn restore_record_files(dir: &Path, snapshot: RecordFilesSnapshot) -> Result<(), String> {
+    let records_dir = dir.join(RECORDS_DIR_NAME);
+    let mut failure = None;
+    for (path, previous) in snapshot.files {
+        let result = match previous {
+            Some(bytes) => match tokio::fs::create_dir_all(&records_dir).await {
+                Ok(()) => write_atomic(path, bytes).await,
+                Err(error) => Err(format!("failed restoring metadata record directory: {error}")),
+            },
+            None => match tokio::fs::remove_file(&path).await {
+                Ok(()) => Ok(()),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+                Err(error) => Err(format!("failed removing metadata record during rollback: {error}")),
+            },
+        };
+        if let Err(error) = result {
+            failure.get_or_insert(error);
+        }
+    }
+    if !snapshot.directory_existed {
+        if let Err(error) = tokio::fs::remove_dir(&records_dir).await {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                failure.get_or_insert_with(|| format!("failed removing metadata records directory during rollback: {error}"));
+            }
+        }
+    }
+    failure.map_or(Ok(()), |error| Err(format!("failed restoring metadata records: {error}")))
+}
 
 fn log_load_failure(path: &Path, error: &str) {
     logging::event(
@@ -1432,13 +1995,22 @@ async fn write_atomic(path: PathBuf, encoded: Vec<u8>) -> Result<(), String> {
             .file_name()
             .ok_or_else(|| "metadata settings path has no file name".to_owned())?;
         let temp_path = path.with_file_name(format!("{}.tmp", name.to_string_lossy()));
-        if let Err(error) = std::fs::write(&temp_path, encoded) {
+        if let Err(error) = std::fs::write(&temp_path, encoded)
+            .and_then(|()| std::fs::OpenOptions::new().write(true).open(&temp_path)?.sync_all())
+        {
             let _ = std::fs::remove_file(&temp_path);
             return Err(format!("failed writing metadata settings: {error}"));
         }
         if let Err(error) = std::fs::rename(&temp_path, &path) {
             let _ = std::fs::remove_file(&temp_path);
             return Err(format!("failed replacing metadata settings: {error}"));
+        }
+        #[cfg(unix)]
+        {
+            let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+            std::fs::File::open(parent)
+                .and_then(|directory| directory.sync_all())
+                .map_err(|error| format!("failed syncing metadata settings directory: {error}"))?;
         }
         Ok(())
     })
@@ -1555,6 +2127,77 @@ mod tests {
         object.insert("metadata".to_owned(), Value::Object(records));
         data
     }
+    #[tokio::test]
+    async fn artwork_applied_normalizes_malformed_records_and_survives_reload() {
+        assert_eq!(default_data()["artwork_applied"], json!({}));
+        let valid = json!({"source": "sgdb", "sgdb_id": 77, "steam_appid": null, "sha256": "a".repeat(64)});
+        let normalized = normalize_loaded_data(json!({
+            "artwork_applied": {
+                "123": {
+                    "cover": valid,
+                    "unknown": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "wide": {"source":"bad","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "hero": {"source":"sgdb","sgdb_id":null,"steam_appid":null,"sha256":"a".repeat(64)},
+                    "logo": {"source":"official","sgdb_id":1,"steam_appid":123,"sha256":"a".repeat(64)},
+                    "icon": {"source":"official","sgdb_id":null,"steam_appid":123,"sha256":"A".repeat(64)}
+                },
+                "bad": {"cover": valid},
+                "0": {"cover": valid},
+                "01": {"cover": valid},
+                "4294967296": {"cover": valid},
+                "456": [valid]
+            }
+        }))
+        .unwrap();
+        assert_eq!(normalized["artwork_applied"], json!({"123":{"cover":valid}}));
+
+        let dir = TempDir::new();
+        let old_official = json!({"source": "official", "sgdb_id": null, "sha256": "b".repeat(64)});
+        let normalized_old = normalize_loaded_data(json!({
+            "artwork_applied": {"123": {"cover": old_official}}
+        }))
+        .unwrap();
+        assert_eq!(normalized_old["artwork_applied"], json!({}));
+        let mut store = Storage::open(dir.0.clone()).await.unwrap();
+        let record = json!({"source": "official", "sgdb_id": null, "steam_appid": 123, "sha256": "b".repeat(64)});
+        store
+            .transaction(|tx| tx.set(&["artwork_applied", "123", "cover"], record.clone()))
+            .await
+            .unwrap();
+        let reopened = Storage::open(dir.0.clone()).await.unwrap();
+        assert_eq!(reopened.data()["artwork_applied"]["123"]["cover"], record);
+    }
+
+
+    #[tokio::test]
+    async fn loaded_records_normalize_legacy_local_coop_categories() {
+        let dir = TempDir::new();
+        std::fs::write(
+            dir.0.join(SETTINGS_FILE_NAME),
+            serde_json::to_vec(&json!({
+                "metadata": {
+                    "1": {"store_categories": [392, 39]},
+                    "2": {"store_categories": [392]}
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let store = Storage::open(dir.0.clone()).await.unwrap();
+        for id in ["1", "2"] {
+            assert_eq!(
+                store.data()["metadata"][id]["store_categories"],
+                json!([39])
+            );
+            let saved: Value = serde_json::from_slice(
+                &std::fs::read(dir.0.join(RECORDS_DIR_NAME).join(format!("{id}.json"))).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(saved["store_categories"], json!([39]));
+        }
+    }
+
 
     #[test]
     fn settings_normalize_per_field_and_validate_strictly() {
@@ -1595,8 +2238,56 @@ mod tests {
             validate_editor_header_settings(&json!({"gameIcon": true, "steamIconFallback": true, "x": true}))
                 .is_err()
         );
-    }
 
+        let artwork = normalize_artwork_settings(&json!({
+            "autoApply": true,
+            "preserveExisting": "yes",
+            "slots": {"cover": false, "logo": "no"}
+        }));
+        assert_eq!(artwork["autoApply"], true);
+        assert_eq!(artwork["preserveExisting"], true);
+        assert_eq!(artwork["showAssetAuthor"], false);
+        assert_eq!(artwork["showAssetSize"], false);
+        assert_eq!(artwork["translucentHeader"], false);
+        assert_eq!(artwork["slots"]["cover"], false);
+        assert_eq!(artwork["slots"]["logo"], true);
+        assert_eq!(validate_artwork_settings(&artwork).unwrap(), artwork);
+        let enabled = normalize_artwork_settings(&json!({
+            "showAssetAuthor": true,
+            "showAssetSize": true,
+            "translucentHeader": true
+        }));
+        assert_eq!(enabled["showAssetAuthor"], true);
+        assert_eq!(enabled["showAssetSize"], true);
+        assert_eq!(enabled["translucentHeader"], true);
+        assert_eq!(validate_artwork_settings(&enabled).unwrap(), enabled);
+        assert!(validate_artwork_settings(&json!({"autoApply": true})).is_err());
+        assert!(validate_artwork_settings(&json!({
+            "autoApply": true,
+            "preserveExisting": true,
+            "slots": {"cover": true, "wide": true, "hero": true, "logo": true, "icon": true, "extra": true}
+        })).is_err());
+    }
+    #[test]
+    fn artwork_settings_accept_legacy_fields_and_reject_non_boolean_display_settings() {
+        let mut legacy = default_artwork_settings();
+        let legacy_object = legacy.as_object_mut().unwrap();
+        legacy_object.remove("showAssetAuthor");
+        legacy_object.remove("showAssetSize");
+        legacy_object.remove("translucentHeader");
+        let normalized = validate_artwork_settings(&legacy).unwrap();
+        assert_eq!(normalized["showAssetAuthor"], false);
+        assert_eq!(normalized["showAssetSize"], false);
+        assert_eq!(normalized["translucentHeader"], false);
+
+        let mut invalid = default_artwork_settings();
+        invalid["showAssetSize"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid).is_err());
+
+        let mut invalid_header = default_artwork_settings();
+        invalid_header["translucentHeader"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid_header).is_err());
+    }
     #[test]
     fn legacy_scopes_and_unknown_settings_follow_loaded_key_presence() {
         let legacy = normalize_settings(Some(&json!({
@@ -2087,6 +2778,34 @@ mod tests {
         assert_eq!(reopened.data()["metadata"]["../escape"]["title"], "../escape");
         assert_eq!(reopened.data()["metadata"]["2"]["title"], "changed");
     }
+
+
+    #[tokio::test]
+    async fn failed_envelope_write_restores_changed_record_files() {
+        let dir = TempDir::new();
+        let mut store = Storage::open(dir.0.clone()).await.unwrap();
+        store
+            .transaction(|tx| tx.set(&["metadata", "1"], json!({"title": "Before"})))
+            .await
+            .unwrap();
+        let record = dir.0.join(RECORDS_DIR_NAME).join("1.json");
+        let previous_record = std::fs::read(&record).unwrap();
+        let previous_data = store.data().clone();
+        let settings = dir.0.join(SETTINGS_FILE_NAME);
+        std::fs::remove_file(&settings).unwrap();
+        std::fs::create_dir(&settings).unwrap();
+
+        let result = store
+            .transaction(|tx| {
+                tx.set(&["metadata", "1", "title"], json!("After"))?;
+                tx.set(&["transaction_test"], json!(true))
+            })
+            .await;
+        assert!(result.is_err());
+        assert_eq!(std::fs::read(record).unwrap(), previous_record);
+        assert_eq!(store.data(), &previous_data);
+    }
+
 
     #[tokio::test]
     async fn legacy_export_serves_an_older_reader_and_converts_back() {

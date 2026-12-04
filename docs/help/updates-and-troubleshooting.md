@@ -1,6 +1,6 @@
 # Updates and troubleshooting
 
-Open Decky Metadata from the Quick Access Menu, then select the gear. Open **Updates** or **Logs** in Settings.
+Open **Decky Metadata** from the Quick Access Menu. Open **Updates** or **Logs** in Settings.
 
 ## Check for updates
 
@@ -20,11 +20,11 @@ The rolling [`dev-build` prerelease](https://github.com/beallio/Decky-Metadata/r
 
 ### Testing tab (pull request builds)
 
-Under **Updates → Developer**, turn on **Enable Testing tab** to add a **Testing** tab to Settings (off by default). The **Testing** tab lists open pull requests from `beallio/Decky-Metadata` and fork pull requests that carry the `test-build` label. Selecting **Install** verifies the build published to the `pr-builds` GitHub prerelease against its manifest and SHA-256 checksum, then hands the direct GitHub Releases ZIP to Decky Loader to install. Because pull request builds are stamped as development versions (`X.Y.Z-dev.pr<number>.g<sha>`), you can return to a stable release afterward from **Updates**.
+Under **Updates → Developer**, turn on **Enable Testing tab** to add a **Testing** tab to Settings (off by default). The **Testing** tab lists open pull requests from `beallio/Decky-Metadata` and fork pull requests that carry the `test-build` label. For fork PRs, a maintainer must run **Publish PR Build** with `workflow_dispatch`, providing the PR number and exact head SHA; publication requires a successful CI `pull_request` run for that SHA. Selecting **Install** verifies the build published to the `pr-builds` GitHub prerelease against its manifest and SHA-256 checksum, then hands the direct GitHub Releases ZIP to Decky Loader to install. Because pull request builds are stamped as development versions (`X.Y.Z-dev.pr<number>.g<sha>`), you can return to a stable release afterward from **Updates**.
 
 ## Mini achievements
 
-1. Open Decky Metadata from the Quick Access Menu, then select the gear.
+1. Open **Decky Metadata** from the Quick Access Menu.
 2. Open the **Mini achievements** tab in Settings.
 3. Turn on **Enable mini achievements**, then open a Steam game that has
    recorded achievement progress.
@@ -38,7 +38,7 @@ progress bar. It uses Steam's own data, look, and behavior. Touch or select it
 with a mouse to open the game's My Achievements page. Like Steam's own row, the
 D-pad does not stop on it.
 
-![Brotato's native achievement progress beside Play Time](../../assets/decky-metadata-mini-achievements.png?cacheBuster=20261113)
+![Brotato's native achievement progress beside Play Time](../../assets/decky-metadata-mini-achievements.png?cacheBuster=20261203)
 
 When **Decky UI Restored** is enabled in Decky Loader, Metadata pauses its mini
 achievements. The panel names the conflict. Detection checks the whole plugin,

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as I18n from "./i18n";
 import { hltbStore } from "./hltb/store";
 import type { HltbEntry } from "./backend";
+import { getSteamOverrideCached, clearSteamOverrideCache } from "./hltb/steamOverrides";
 import { setVerboseLogging } from "./log";
 
 const ui = vi.hoisted(() => ({ showModal: vi.fn() }));
@@ -104,8 +105,17 @@ vi.mock("@decky/ui", () => ({
 }));
 
 vi.mock("./backend", () => backend);
+vi.mock("./artwork/controller", () => ({
+  artworkController: {
+    autoApplyForMatchedGame: vi.fn(),
+  },
+}));
+vi.mock("./components/editor/ArtworkEditorPage", () => ({
+  ArtworkEditorPage: "ArtworkEditorPage",
+}));
 vi.mock("./steam", () => steam);
 vi.mock("./steam/gamepadTextArea", () => ({ getGamepadTextArea: () => textarea.component }));
+vi.mock("./steam/nativeFocus", () => ({ takeNativeFocus: vi.fn(), nativeFocusedElement: vi.fn(() => null) }));
 vi.mock("./toast", () => toast);
 vi.mock("./editorLayout", () => ({
   EditorLayout: ({ title, pages, page, onPageRequested, saveLabel, saveDisabled, onSave }: LayoutProps) => (
@@ -502,6 +512,25 @@ describe("MetadataPage compatibility status", () => {
     expect(toast.toastSuccess).toHaveBeenCalledWith("Metadata saved", "Shortcut");
     expect(dropdown(renderPage()).props.selectedOption).toBe(0);
   });
+  it("applies a saved record to runtime while preserving edits made during the save", async () => {
+    const saved = makeMetadata({ title: "Saved title" });
+    const pendingSave = deferred<MetadataData>();
+    backend.saveMetadata.mockReturnValue(pendingSave.promise);
+    const forgetHltb = vi.spyOn(hltbStore, "forget");
+    hydrateMetadata(makeMetadata());
+
+    editTitle(renderPage(), "Pending save");
+    await clickSave();
+    editTitle(renderPage(), "Unsaved edit");
+    pendingSave.resolve(saved);
+    await flushAsyncWork();
+
+    expect(steam.metadataCache["100"]).toBe(saved);
+    expect(forgetHltb).toHaveBeenCalledWith(100);
+    expect(steam.applyMetadata).toHaveBeenCalledWith(100, { publishCompatibility: false });
+    expect(steam.refreshCompatibilitySurfaces).toHaveBeenCalledWith();
+    expect(state.values[0].title).toBe("Unsaved edit");
+  });
 
   it("does not change cache or runtime compatibility when save fails", async () => {
     const persisted = makeMetadata({ deck_compat_override: 3 });
@@ -529,16 +558,16 @@ describe("MetadataPage compatibility status", () => {
     expect(layoutProps(page).pages.find(({ id }) => id === "compatibility")?.content).toBeNull();
   });
 
-  it.each([true, false])("passes ordered pages with Steam-game HLTB-only visibility (non-Steam: %s)", (nonSteam) => {
+  it.each([true, false])("passes ordered pages with Steam-game Artwork + HLTB visibility (non-Steam: %s)", (nonSteam) => {
     steam.isNonSteamApp.mockReturnValue(nonSteam);
     const layout = layoutProps(renderPage());
 
     expect(layout.title).toBe("Shortcut");
-    expect(layout.page).toBe(nonSteam ? "details" : "hltb");
+    expect(layout.page).toBe(nonSteam ? "details" : "artwork");
     expect(layout.pages.map(({ id }) => id)).toEqual(EDITOR_PAGE_ORDER);
     expect(layout.pages.every(({ icon }) => icon !== undefined)).toBe(true);
     expect(layout.pages.map(({ visible }) => visible)).toEqual(
-      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "hltb")),
+      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "artwork" || id === "hltb")),
     );
     expect(layout.pages.filter(({ separatorBefore }) => separatorBefore === true).map(({ id }) => id)).toEqual(
       nonSteam ? ["advanced"] : [],
@@ -1149,10 +1178,14 @@ describe("MetadataPage compatibility status", () => {
     expect(backend.getMetadata).not.toHaveBeenCalled();
     expect(backend.getShortcutNameManagement).not.toHaveBeenCalled();
 
-    const page = renderPage();
+    const initialPage = renderPage();
+    const initialLayout = layoutProps(initialPage);
+    expect(initialLayout.page).toBe("artwork");
+    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "hltb"]);
+
+    const page = openPage("HowLongToBeat");
     const layout = layoutProps(page);
     expect(layout.page).toBe("hltb");
-    expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["hltb"]);
     expect(walk(page, (node) => node.type === HltbGameSearch)[0].props.disabled).toBe(false);
     expect(textField(page, "HowLongToBeat game").props.disabled).toBeUndefined();
     expect(textField(page, "HowLongToBeat game").props.value).toBe("4031");
@@ -1178,11 +1211,13 @@ describe("MetadataPage compatibility status", () => {
     expect(backend.saveSteamOverride).toHaveBeenLastCalledWith(65540, { hltb_game_id: null });
   });
 
-  it("shows a notice on the Steam game HLTB page when HLTB times are off", () => {
+  it("hides the Steam game HLTB page and shows only Artwork when HLTB times are off", () => {
     steam.isNonSteamApp.mockReturnValue(false);
     hltbMatch.effectiveEnabled = false;
     try {
-      expect(text(renderPage())).toContain("HowLongToBeat times are currently turned off in Settings.");
+      const layout = layoutProps(renderPage());
+      expect(layout.page).toBe("artwork");
+      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork"]);
     } finally {
       hltbMatch.effectiveEnabled = true;
     }
@@ -2652,7 +2687,7 @@ describe("Draft field markers and editor actions", () => {
     backend.saveSteamOverride.mockResolvedValue({ hltb_game_id: 4031 });
     hydrateMetadata(makeMetadata({ hltb_game_id: null }));
 
-    const initial = renderPage();
+    const initial = openPage("HowLongToBeat");
     expect(layoutProps(initial).saveDisabled).toBe(true);
 
     textField(initial, "HowLongToBeat game").props.onChange({ target: { value: "4031" } });
@@ -2663,6 +2698,31 @@ describe("Draft field markers and editor actions", () => {
     await flushAsyncWork();
     expect(backend.saveSteamOverride).toHaveBeenCalledWith(65540, { hltb_game_id: 4031 });
     expect(backend.saveMetadata).not.toHaveBeenCalled();
+  });
+  it("refreshes the Steam HLTB cache when a delayed save finishes after navigation", async () => {
+    route.appid = "65540";
+    steam.isNonSteamApp.mockReturnValue(false);
+    steam.getOverview.mockReturnValue({ app_type: 1, BIsShortcut: () => false });
+    clearSteamOverrideCache();
+    const forgetHltb = vi.spyOn(hltbStore, "forget");
+    const pending = deferred<{ hltb_game_id: number }>();
+    backend.checkHltbGameId.mockResolvedValue({ found: true, game_id: 4031, game_name: "Gothic" });
+    backend.saveSteamOverride.mockReturnValue(pending.promise);
+    hydrateMetadata(makeMetadata({ hltb_game_id: null }));
+
+    textField(openPage("HowLongToBeat"), "HowLongToBeat game").props.onChange({
+      target: { value: "4031" },
+    });
+    saveButton(renderPage()).props.onClick();
+    route.appid = "200";
+    pending.resolve({ hltb_game_id: 4031 });
+    await flushAsyncWork();
+    route.appid = "100";
+
+    expect(getSteamOverrideCached(65540)).toEqual({ hltb_game_id: 4031 });
+    expect(forgetHltb).toHaveBeenCalledWith(65540);
+    forgetHltb.mockRestore();
+    clearSteamOverrideCache();
   });
 });
 

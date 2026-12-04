@@ -4,6 +4,104 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
+Add SteamGridDB artwork browser, Crop & fit, Logo Positioner, direct QAM Settings, and security & stability fixes
+
+### Added
+
+- **Built-in SteamGridDB & Official Steam artwork browser.** Added an **Artwork**
+  tab to both **Settings** and **Edit Metadata** for both Steam games and
+  non-Steam shortcuts (including unmatched shortcuts via automatic name search).
+  Includes a SteamGridDB v2 browser across **Cover**, **Wide cover**, **Hero
+  background**, **Game logo**, **Game icon**, and **Manage** tabs that looks
+  and works like the Steam library: pill tabs with Steam's own `L1`/`R1`
+  button images (they match the controller in use) and D-pad tab switching,
+  library-style image focus, automatic loading of more images as you scroll,
+  `OFFICIAL` and `ANIMATED` badges, an `APPLIED` badge and green frame on the
+  image the slot uses now, a notes icon on SteamGridDB images with notes,
+  **X** Filters (global per-slot filters plus
+  **Official Steam only**), **Y** Change game (per-game SteamGridDB override),
+  an **Options** menu on each image (Apply, **Crop & fit…** on static Cover,
+  Wide cover, and Hero background cards, View details, Filter, Change game,
+  Official Steam only), a controller-driven **Crop & fit** modal (approximates
+  Steam's live Game View with your logo, Play bar, and HLTB guides for heroes,
+  and standard capsule frames for covers; pan with D-pad/stick, zoom with
+  **L1**/**R1**, cycle **Fill** / **Blur** / **Dark** edge modes with **X**,
+  reset with **Menu**, and crop & apply with **A**), optional author and image-size labels on each image
+  (two **Settings → Artwork** toggles, off by default), a **Translucent artwork
+  header** toggle (off by default for a solid header, on for a Steam
+  Library-style frosted header), a native **Logo
+  Positioner** driven by the D-pad or left stick (renders a scaled miniature of
+  Steam's live Game View header including active CSS Loader themes, translucent
+  Play bar, and HLTB overlay guides; snaps to Steam's five logo positions; **X**
+  switches to resize, **A** saves, **B** cancels, **Menu** resets), local file
+  picker, transparent placeholder, and
+  an Artwork-only auto-collapsing editor sidebar (`240px → 64px` icon rail
+  that shows the game icon).
+  Also supports Official Steam automatic artwork on metadata scans and saved
+  Steam matches, **Preserve existing artwork**, per-slot toggles, global **Fill
+  missing** / **Replace all** bulk actions, manual per-game **Lock artwork**,
+  tab order (Decky reorderable list) and visibility (toggles) settings, an unmasked
+  custom SteamGridDB API key input that saves when you leave it (redacted in
+  logs) with optional build-time fallback, and non-blocking
+  coexistence with the standalone SteamGridDB plugin.
+
+### Changed
+
+- **Direct-to-Settings from the Decky Quick Access Menu.** Selecting **Decky
+  Metadata** in the Decky Loader plugin list now opens the full-screen Settings
+  page directly instead of showing an intermediate QAM panel. Pressing **B** to
+  exit Settings returns you straight back to the Decky Loader plugin list (or
+  back to **Edit Metadata** if you opened Settings from there).
+
+### Fixed
+
+- **Keep artwork settings and choices safe.** Saving an artwork filter after a
+  failed settings load no longer wipes the SteamGridDB API key and tab layout;
+  automatic artwork no longer overwrites a cover you just picked or cleared; a
+  failed icon save keeps the old icon; a failed local clear now shows an error
+  instead of success; SteamGridDB errors stay visible when you switch tabs; and
+  search results always belong to the current query.
+- **Use the right Steam account for native-game artwork** on Decks with more
+  than one account, and resolve official Steam artwork faster when the CDN is slow.
+- **Correct the Local co-op category.** Local co-op now uses Steam's category 39;
+  earlier saved values are converted on load.
+- **Accept only real Steam App IDs** in the editor (no shortcut-range or rounded
+  numbers).
+- **Refresh Steam right after a non-Steam save**, even if you leave the editor
+  while it saves, and pick up a changed HLTB match at once.
+- **Steam UI robustness.** A failing optional feature no longer stops the whole
+  plugin from loading; on-screen text with a `%` no longer breaks game detection;
+  reading a news item for more than 15 seconds no longer drops the game page
+  from Back history; removed news no longer stays in Steam's event store; and
+  unloading the plugin no longer removes other plugins' hooks.
+- **Less background work.** Game-page patches no longer pile up on every visit,
+  module scans no longer load every Steam UI module, and the ProtonDB game-page
+  watcher runs only while ProtonDB badges are on.
+- **No more stale settings or stuck errors.** Quick toggles and update settings
+  save in order; HLTB searches drop results for an old query; ProtonDB and HLTB
+  retry after their cooldown; trailers poll quickly only while their settings tab
+  is open.
+- **Safer saving.** A failed save restores metadata files on disk, the provider
+  cache no longer loses data at shutdown, and saves are flushed to disk.
+- **Updater accuracy.** The updater no longer reports "Up to date" when it could
+  not check every recent release.
+- **DeckyHub repository identity.** `package.json` now declares this repository
+  (`beallio/Decky-Metadata`) so tools like DeckyHub can verify installed copies
+  and offer updates.
+
+### Security
+
+- SteamGridDB image downloads and Steam news page fetches no longer follow
+  redirects to other hosts; news pages load only from Steam hosts with a size
+  limit.
+- The updater validates release tags and requires release files to come from
+  this repository's GitHub releases.
+- Pull request CI no longer holds a write token; PR test builds publish only from
+  the trusted workflow, and fork PR builds publish only when a maintainer runs
+  it for the exact PR head commit.
+
 ## [0.6.8] - 2026-11-25
 
 Add Steam HLTB overrides, PR Testing tab, and Settings UI polish

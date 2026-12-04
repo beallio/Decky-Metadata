@@ -131,15 +131,20 @@ test("packages the native allowlist with Unix modes and whole-ZIP identity", () 
     "bin/backend",
   );
 
-  const version = JSON.parse(
+  const packagedPackageJson = JSON.parse(
     entries.get("Decky-Metadata/package.json").bytes.toString("utf8"),
-  ).version;
+  );
+  const version = packagedPackageJson.version;
   assert.equal(
     version,
     JSON.parse(
       fs.readFileSync(path.join(sourceRoot, "package.json"), "utf8"),
     ).version,
   );
+  assert.deepEqual(packagedPackageJson.repository, {
+    type: "git",
+    url: "git+https://github.com/beallio/Decky-Metadata.git",
+  });
   assert.equal(
     fs.existsSync(path.join(fixture.repoRoot, "Decky-Metadata.zip")),
     false,

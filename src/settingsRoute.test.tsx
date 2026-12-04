@@ -2,27 +2,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
 vi.mock("@decky/ui", () => ({
-  DialogButton: "DialogButton",
-  Focusable: "Focusable",
-  staticClasses: { Title: "title" },
+  QuickAccessTab: { Decky: 999 },
   Navigation: {
     CloseSideMenus: () => calls.push("CloseSideMenus"),
     Navigate: (route: string) => calls.push(`Navigate ${route}`),
+    NavigateBack: () => calls.push("NavigateBack"),
+    OpenQuickAccessMenu: (tab?: number) => calls.push(`OpenQuickAccessMenu ${tab}`),
   },
 }));
-vi.mock("./i18n", async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  return { ...actual, useT: () => actual.t };
-});
 
 import {
-  consumeReloadSettingsTab,
+  closeDeckyActivePlugin,
+  consumeSettingsLaunchState,
+  exitSettings,
   openSettings,
   refreshOpenSettingsRoute,
   rememberSettingsTabForReload,
-  setActiveSettingsTab,
+  setActiveSettingsState,
   SETTINGS_ROUTE,
-  SettingsTitleView,
 } from "./settingsRoute";
 
 const store = (pathname: string, replace?: ReturnType<typeof vi.fn>, state?: unknown) => ({
@@ -34,16 +31,26 @@ const setRoute = (pathname: string, replace?: ReturnType<typeof vi.fn>, state?: 
 describe("openSettings", () => {
   beforeEach(() => {
     calls.length = 0;
+    consumeSettingsLaunchState();
   });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("closes the QAM before it opens the Settings route", () => {
+  it("closes the QAM before it opens the Settings route and records launch options", () => {
     setRoute("/library/home");
-    openSettings();
+    openSettings(undefined, { returnToQam: true });
 
     expect(calls).toEqual(["CloseSideMenus", `Navigate ${SETTINGS_ROUTE}`]);
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: true });
+  });
+
+  it("records a requested tab with returnToQam false when opened from Edit Metadata", () => {
+    setRoute("/decky-metadata/12345");
+    openSettings("artwork");
+
+    expect(calls).toEqual(["CloseSideMenus", `Navigate ${SETTINGS_ROUTE}`]);
+    expect(consumeSettingsLaunchState()).toEqual({ tab: "artwork", returnToQam: false });
   });
 
   it("only closes the QAM when Settings is already open, so one B still leaves", () => {
@@ -51,6 +58,7 @@ describe("openSettings", () => {
     openSettings();
 
     expect(calls).toEqual(["CloseSideMenus"]);
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
   });
 
   it.each([
@@ -71,11 +79,47 @@ describe("openSettings", () => {
   });
 });
 
+describe("exitSettings and closeDeckyActivePlugin", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("navigates back and opens the Decky QAM plugin list when returnToQam is true", () => {
+    exitSettings(true);
+    expect(calls).toEqual(["NavigateBack"]);
+
+    vi.advanceTimersByTime(50);
+    expect(calls).toEqual(["NavigateBack", "OpenQuickAccessMenu 999"]);
+  });
+
+  it("only navigates back when returnToQam is false", () => {
+    exitSettings(false);
+    vi.runAllTimers();
+
+    expect(calls).toEqual(["NavigateBack"]);
+  });
+
+  it("clears Decky Loader's active plugin when available and returns false otherwise", () => {
+    expect(closeDeckyActivePlugin()).toBe(false);
+
+    const closeActivePlugin = vi.fn();
+    vi.stubGlobal("DeckyPluginLoader", { deckyState: { closeActivePlugin } });
+    expect(closeDeckyActivePlugin()).toBe(true);
+    expect(closeActivePlugin).toHaveBeenCalledOnce();
+  });
+});
+
 describe("refreshOpenSettingsRoute", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    setActiveSettingsTab(null);
-    consumeReloadSettingsTab();
+    setActiveSettingsState(null, false);
+    consumeSettingsLaunchState();
   });
 
   afterEach(() => {
@@ -131,43 +175,21 @@ describe("refreshOpenSettingsRoute", () => {
     expect(routes.removeRoute).toHaveBeenCalledWith(sentinel);
   });
 
-  it("remembers the active Settings tab across an in-place reload and consumes it once", () => {
+  it("remembers the active Settings tab and returnToQam across an in-place reload and consumes them once", () => {
     setRoute(SETTINGS_ROUTE);
-    setActiveSettingsTab("updates");
+    setActiveSettingsState("updates", true);
     rememberSettingsTabForReload();
 
-    expect(consumeReloadSettingsTab()).toBe("updates");
-    expect(consumeReloadSettingsTab()).toBeNull();
+    expect(consumeSettingsLaunchState()).toEqual({ tab: "updates", returnToQam: true });
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
   });
 
   it("drops a stale saved tab after the reload window expires", () => {
     setRoute(SETTINGS_ROUTE);
-    setActiveSettingsTab("testing");
+    setActiveSettingsState("testing", true);
     rememberSettingsTabForReload();
 
     vi.advanceTimersByTime(20_000);
-    expect(consumeReloadSettingsTab()).toBeNull();
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
   });
 });
-
-describe("SettingsTitleView", () => {
-  it("centers the QAM gear button icon", () => {
-    const tree = SettingsTitleView() as { props?: { children?: unknown } };
-    type TestNode = { type?: unknown; props?: { children?: unknown; style?: unknown } };
-    const nodes = (node: unknown): TestNode[] =>
-      node == null ? [] : Array.isArray(node) ? node.flatMap(nodes) : typeof node === "object"
-        ? [node as TestNode, ...nodes((node as TestNode).props?.children)]
-        : [];
-    const button = nodes(tree).find((node) => node.type === "DialogButton");
-    expect(button.props?.style).toMatchObject({
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "28px",
-      width: "40px",
-      minWidth: 0,
-      padding: 0,
-    });
-  });
-});
-

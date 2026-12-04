@@ -35,7 +35,11 @@ const controller = (name: string) => {
   return store;
 };
 const controllers = vi.hoisted(() => ({} as Record<string, ReturnType<typeof controller>>));
-const navigation = vi.hoisted(() => ({ NavigateBack: vi.fn() }));
+const settingsRoute = vi.hoisted(() => ({
+  consumeSettingsLaunchState: vi.fn(() => ({ tab: null as string | null, returnToQam: false })),
+  setActiveSettingsState: vi.fn(),
+  exitSettings: vi.fn(),
+}));
 
 vi.mock("react", () => ({
   useState: (initial: unknown) => {
@@ -50,15 +54,15 @@ vi.mock("react", () => ({
 vi.mock("@decky/ui", () => ({
   DialogControlsSection: "DialogControlsSection",
   Focusable: "Focusable",
-  Navigation: navigation,
 }));
 vi.mock("react-icons/fa", () => ({
-  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaInfoCircle: "FaInfoCircle",
+  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
   FaPlayCircle: "FaPlayCircle", FaSyncAlt: "FaSyncAlt", FaTrophy: "FaTrophy",
 }));
 vi.mock("react-icons/fa6", () => ({ FaTags: "FaTags" }));
 vi.mock("react-icons/si", () => ({ SiSteamdeck: "SiSteamdeck" }));
 vi.mock("./protondb/Icon", () => ({ ProtonDbIcon: "ProtonDbIcon" }));
+vi.mock("./components/qam/ArtworkSection", () => ({ ArtworkBody: "ArtworkBody" }));
 vi.mock("./components/qam/CompatibilitySection", () => ({ CompatibilityBody: "CompatibilityBody" }));
 vi.mock("./components/qam/ContextMenuSection", () => ({ ContextMenuBody: "ContextMenuBody" }));
 vi.mock("./components/qam/GameTrailersSection", () => ({ GameTrailersBody: "GameTrailersBody" }));
@@ -74,10 +78,7 @@ vi.mock("./components/qam/ProtonDbBadgesSection", () => ({ ProtonDbBadgesBody: "
 vi.mock("./components/qam/TestingSection", () => ({ TestingBody: "TestingBody" }));
 vi.mock("./components/qam/VersionsSection", () => ({ VersionsBody: "VersionsBody" }));
 vi.mock("./settingsLayout", () => ({ SettingsLayout: "SettingsLayout" }));
-vi.mock("./settingsRoute", () => ({
-  consumeReloadSettingsTab: vi.fn(() => null),
-  setActiveSettingsTab: vi.fn(),
-}));
+vi.mock("./settingsRoute", () => settingsRoute);
 vi.mock("./i18n", () => ({
   currentSteamLanguage: vi.fn(),
   refreshLanguage: vi.fn(() => Promise.resolve("en-US")),
@@ -97,6 +98,7 @@ vi.mock("./steam/miniAchievementsController", () => ({
   get miniAchievementsController() { return controllers.miniAchievements; },
 }));
 vi.mock("./protondb/controller", () => ({ get protonDbBadgeController() { return controllers.protonDb; } }));
+vi.mock("./artwork/controller", () => ({ get artworkController() { return controllers.artwork; } }));
 vi.mock("./hltb/gameView", () => ({ get hltbController() { return controllers.hltb; } }));
 
 import { SettingsPage } from "./SettingsPage";
@@ -143,7 +145,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   harness.slots = [];
   hooks.updates.testingTabEnabled = false;
-  for (const name of ["trailers", "miniAchievements", "protonDb", "hltb"]) controllers[name] = controller(name);
+  for (const name of ["trailers", "miniAchievements", "protonDb", "hltb", "artwork"]) controllers[name] = controller(name);
+  (controllers.artwork as any).refreshSummary = vi.fn();
+  (controllers.artwork as any).setSettings = vi.fn();
+  (controllers.artwork as any).runBulk = vi.fn();
 });
 
 describe("SettingsPage", () => {
@@ -151,7 +156,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
       "logs", "updates", "versions",
     ]);
     expect(pages.filter((page) => page.separatorBefore).map((page) => page.id)).toEqual(["logs"]);
@@ -162,7 +167,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
       "logs", "updates", "testing", "versions",
     ]);
 
@@ -203,6 +208,9 @@ describe("SettingsPage", () => {
   });
 
   it("checks trailer status quickly only while the Game trailers tab is shown", () => {
+    const inactive = layout(render()).pages.find((page) => page.id === "trailers")!.content as ReactElement<Record<string, unknown>>;
+    expect(inactive.props.visible).toBe(false);
+    layout(render()).onPageRequested("trailers");
     const trailers = mountTab("trailers");
     expect(controllers.trailers.setPanelVisible).toHaveBeenLastCalledWith(true);
 
@@ -210,9 +218,11 @@ describe("SettingsPage", () => {
     expect(controllers.trailers.setPanelVisible).toHaveBeenLastCalledWith(false);
   });
 
-  it("leaves Settings with B from the tab list", () => {
+  it("leaves Settings with B and forwards returnToQam to exitSettings", () => {
+    settingsRoute.exitSettings.mockReset();
+    settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({ tab: null, returnToQam: true });
     (render().props.onCancelButton as () => void)();
 
-    expect(navigation.NavigateBack).toHaveBeenCalledOnce();
+    expect(settingsRoute.exitSettings).toHaveBeenCalledWith(true);
   });
 });

@@ -8,7 +8,6 @@ import {
   refreshOpenSettingsRoute,
   rememberSettingsTabForReload,
   SETTINGS_ROUTE,
-  SettingsTitleView,
 } from "./settingsRoute";
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
 import { frontendLog, getDebugLogging, getNativeCssClasses } from "./backend";
@@ -20,6 +19,7 @@ import { pluginUpdateController } from "./updater/pluginUpdateController";
 import { startTrailerController } from "./trailers/controller";
 import { startMiniAchievementsController } from "./steam/miniAchievementsController";
 import { protonDbBadgeController } from "./protondb/controller";
+import { artworkController } from "./artwork/controller";
 import { installProtonDbCoverBadges } from "./protondb/covers";
 import { resetProtonDbAppIdResolution } from "./protondb/identity";
 import { installProtonDbGameView } from "./protondb/gameView";
@@ -41,6 +41,19 @@ import {
 } from "./steam";
 
 const METADATA_ROUTE = "/decky-metadata/:appid";
+const noCleanup = () => undefined;
+
+const setupOptional = <T,>(name: string, setup: () => T, fallback: T): T => {
+  try {
+    return setup();
+  } catch (error) {
+    log.warn("bridge", `${name} failed`, error);
+    void frontendLog("patch", `${name} failed`, {
+      error: error instanceof Error ? error.stack || error.message : String(error),
+    }, "error").catch(() => undefined);
+    return fallback;
+  }
+};
 
 const installInPlaceReloadGuard = (onFailedReload: () => void) => {
   const loader = (globalThis as any).DeckyPluginLoader;
@@ -101,6 +114,7 @@ export default definePlugin(() => {
 
   resetProtonDbAppIdResolution();
   protonDbBadgeController.mount();
+  artworkController.mount();
   hltbController.mount();
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
@@ -114,24 +128,32 @@ export default definePlugin(() => {
     }, "error").catch(() => undefined);
   }
   const stopMetadataBootstrap = startMetadataBootstrap();
-  const stopTrailerController = startTrailerController();
-  const stopMiniAchievementsController = startMiniAchievementsController();
-  const stopProtonDbCovers = installProtonDbCoverBadges();
-  const stopProtonDbGameView = installProtonDbGameView();
-  const stopStoreInfoRow = installStoreInfoRow();
-  const menuPatch = contextMenuPatch(LibraryContextMenu);
+  const stopTrailerController = setupOptional("startTrailerController", startTrailerController, noCleanup);
+  const stopMiniAchievementsController = setupOptional(
+    "startMiniAchievementsController",
+    startMiniAchievementsController,
+    noCleanup,
+  );
+  const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
+  const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
+  const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
+  const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
 
-  routerHook.addRoute(METADATA_ROUTE, () => <MetadataPage />, { exact: true });
-  routerHook.addRoute(SETTINGS_ROUTE, () => <SettingsPage />, { exact: true });
-  const cancelSettingsRefresh = refreshOpenSettingsRoute(routerHook);
+  setupOptional("metadata route registration", () =>
+    routerHook.addRoute(METADATA_ROUTE, () => <MetadataPage />, { exact: true }), undefined);
+  setupOptional("settings route registration", () =>
+    routerHook.addRoute(SETTINGS_ROUTE, () => <SettingsPage />, { exact: true }), undefined);
+  const cancelSettingsRefresh = setupOptional(
+    "settings route refresh",
+    () => refreshOpenSettingsRoute(routerHook),
+    noCleanup,
+  );
 
   return {
     // Plugin identity used by Decky Loader (must match plugin.json "name" so
     // find_plugin_folder resolves this install for in-place self-update, and
     // must equal EXPECTED_PLUGIN_NAME + the manifest pluginName discovery checks).
     name: "Decky Metadata",
-    // Display label shown in the QAM header; kept human-readable on purpose.
-    titleView: <SettingsTitleView />,
     content: <Content />,
     icon: <FaTags />,
     onDismount() {
@@ -143,6 +165,7 @@ export default definePlugin(() => {
       stopStoreInfoRow();
       stopProtonDbGameView();
       protonDbBadgeController.stop();
+      artworkController.stop();
       hltbController.stop();
       stopPluginConflicts();
       resetProtonDbAppIdResolution();

@@ -1,8 +1,10 @@
-import { Focusable, Navigation } from "@decky/ui";
+import { Focusable } from "@decky/ui";
 import { useEffect, useState, type ComponentProps } from "react";
-import { FaBars, FaClock, FaFileAlt, FaFlask, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import { FaBars, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
+import { artworkController } from "./artwork/controller";
+import { ArtworkBody } from "./components/qam/ArtworkSection";
 import { CompatibilityBody } from "./components/qam/CompatibilitySection";
 import { ContextMenuBody } from "./components/qam/ContextMenuSection";
 import { GameTrailersBody } from "./components/qam/GameTrailersSection";
@@ -27,7 +29,11 @@ import { useVersions } from "./settings/useVersions";
 import { useScanGames } from "./settings/useScanGames";
 import { scanView } from "./settings/scanView";
 import { SettingsLayout, type SettingsLayoutPage } from "./settingsLayout";
-import { consumeReloadSettingsTab, setActiveSettingsTab } from "./settingsRoute";
+import {
+  consumeSettingsLaunchState,
+  exitSettings,
+  setActiveSettingsState,
+} from "./settingsRoute";
 import { miniAchievementsController } from "./steam/miniAchievementsController";
 import { trailerController } from "./trailers/controller";
 import { usePluginUpdateController } from "./updater/pluginUpdateController";
@@ -39,6 +45,7 @@ const css = `.${rootClassName} { height: 100%; }`;
 // Module constants so page descriptors stay stable across renders.
 const icons = {
   metadata: <FaTags />,
+  artwork: <FaImage />,
   compat: <SiSteamdeck />,
   protondb: <ProtonDbIcon />,
   hltb: <FaClock />,
@@ -62,6 +69,24 @@ function useStoreSnapshot<T>(store: SnapshotStore<T>): T {
     return unsubscribe;
   }, [store]);
   return snapshot;
+}
+
+function ArtworkTab({ games, listReady }: { games: ReturnType<typeof useScanGames>["games"]; listReady: boolean }) {
+  const artwork = useStoreSnapshot(artworkController);
+  useEffect(() => {
+    if (listReady) void artworkController.refreshSummary(games);
+  }, [games, listReady]);
+  return (
+    <ArtworkBody
+      snapshot={artwork}
+      listReady={listReady}
+      onSettingsChange={(update) =>
+        void artworkController.setSettings(update(artworkController.getSnapshot().settings))
+      }
+      onFillMissing={() => void artworkController.runBulk(games, "fill-missing")}
+      onReplaceAll={() => void artworkController.runBulk(games, "replace-all")}
+    />
+  );
 }
 
 // The feature controllers are module singletons, so their state survives a tab switch without a page-level hook.
@@ -98,13 +123,13 @@ function HltbTab() {
   );
 }
 
-function TrailersTab() {
+function TrailersTab({ visible }: { visible: boolean }) {
   const trailers = useStoreSnapshot(trailerController);
   // The tab shows live trailer status, so the controller checks Steam every 2 s while it is open.
   useEffect(() => {
-    trailerController.setPanelVisible(true);
+    trailerController.setPanelVisible(visible);
     return () => trailerController.setPanelVisible(false);
-  }, []);
+  }, [visible]);
   return (
     <GameTrailersBody
       state={trailers}
@@ -137,7 +162,9 @@ function VersionsTab(props: Omit<ComponentProps<typeof VersionsBody>, "pluginVer
 
 export function SettingsPage() {
   const t = useT();
-  const [page, setPage] = useState(() => consumeReloadSettingsTab() ?? "metadata");
+  const [initialLaunch] = useState(() => consumeSettingsLaunchState());
+  const [page, setPage] = useState(() => initialLaunch.tab ?? "metadata");
+  const returnToQam = initialLaunch.returnToQam;
 
   // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
   // so state kept in a page body would reset on a tab switch.
@@ -154,10 +181,11 @@ export function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    setActiveSettingsTab(page);
-    return () => setActiveSettingsTab(null);
-  }, [page]);
+    setActiveSettingsState(page, returnToQam);
+    return () => setActiveSettingsState(null, false);
+  }, [page, returnToQam]);
 
+  const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
   // Each body renders its own Steam settings sections.
   const pages: SettingsLayoutPage[] = [
     {
@@ -179,10 +207,16 @@ export function SettingsPage() {
         </>
       ),
     },
+    {
+      id: "artwork",
+      label: t("qam.artwork.title"),
+      icon: icons.artwork,
+      content: <ArtworkTab games={games} listReady={loaded} />,
+    },
     { id: "compat", label: t("qam.compat.title"), icon: icons.compat, content: <CompatibilityBody {...compatibility} /> },
     { id: "protondb", label: t("qam.protondb.title"), icon: icons.protondb, content: <ProtonDbTab /> },
     { id: "hltb", label: t("qam.hltb.title"), icon: icons.hltb, content: <HltbTab /> },
-    { id: "trailers", label: t("qam.trailers.title"), icon: icons.trailers, content: <TrailersTab /> },
+    { id: "trailers", label: t("qam.trailers.title"), icon: icons.trailers, content: <TrailersTab visible={activePage === "trailers"} /> },
     {
       id: "miniAchievements",
       label: t("qam.miniAchievements.title"),
@@ -197,10 +231,8 @@ export function SettingsPage() {
       : []),
     { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: <VersionsTab {...versions} /> },
   ];
-  const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
-
   return (
-    <Focusable className={rootClassName} onCancelButton={() => Navigation.NavigateBack()}>
+    <Focusable className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
       <style>{css}</style>
       <SettingsLayout pages={pages} page={activePage} onPageRequested={setPage} />
     </Focusable>

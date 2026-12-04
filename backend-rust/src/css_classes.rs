@@ -18,6 +18,20 @@ const TRANSLATION_KEYS: &[(&str, &str)] = &[
     ("appGameInfoContainer", "wh08zlL9_AppGameInfoContainer"),
     ("topCapsule", "ELzXGJn8_TopCapsule"),
     ("headerBackgroundImage", "ELzXGJn8_HeaderBackgroundImage"),
+    ("headerImgContainer", "ELzXGJn8_ImgContainer"),
+    ("headerImgSrc", "ELzXGJn8_ImgSrc"),
+    ("headerTopGradient", "ELzXGJn8_TopGradient"),
+    ("boxSizerContainer", "ELzXGJn8_BoxSizerContainer"),
+    ("boxSizerValidRegion", "ELzXGJn8_BoxSizerValidRegion"),
+    ("boxSizer", "ELzXGJn8_BoxSizer"),
+    ("titleImageContainer", "ELzXGJn8_TitleImageContainer"),
+    ("titleLogo", "ELzXGJn8_TitleLogo"),
+    ("titleLogoLoaded", "ELzXGJn8_Loaded"),
+    ("logoUpperLeft", "ELzXGJn8_UpperLeft"),
+    ("logoUpperCenter", "ELzXGJn8_UpperCenter"),
+    ("logoCenterCenter", "ELzXGJn8_CenterCenter"),
+    ("logoBottomLeft", "ELzXGJn8_BottomLeft"),
+    ("logoBottomCenter", "ELzXGJn8_BottomCenter"),
     ("fullscreenEnterStart", "ELzXGJn8_FullscreenEnterStart"),
     ("fullscreenEnterActive", "ELzXGJn8_FullscreenEnterActive"),
     ("fullscreenEnterDone", "ELzXGJn8_FullscreenEnterDone"),
@@ -207,5 +221,41 @@ mod tests {
         fs::remove_file(&path).unwrap();
         symlink(&target, &path).unwrap();
         assert!(resolve_translated_css_classes(&home).is_empty());
+    }
+
+    #[test]
+    fn resolves_game_view_header_and_logo_box_sizer_classes() {
+        let dir = TempDir::new();
+        let home = dir.0.join("homebrew");
+        let themes = home.join("themes");
+        fs::create_dir_all(&themes).unwrap();
+        fs::write(
+            themes.join("css_translations.json"),
+            r#"{
+                "ELzXGJn8_TopCapsule": ["_topCapsule"],
+                "ELzXGJn8_HeaderBackgroundImage": ["_headerBg"],
+                "ELzXGJn8_ImgContainer": ["_imgContainer"],
+                "ELzXGJn8_ImgSrc": ["_imgSrc"],
+                "ELzXGJn8_TopGradient": ["_topGradient"],
+                "ELzXGJn8_BoxSizerContainer": ["_boxSizerContainer"],
+                "ELzXGJn8_BoxSizerValidRegion": ["_boxSizerRegion"],
+                "ELzXGJn8_BoxSizer": ["_boxSizer"],
+                "ELzXGJn8_TitleImageContainer": ["_titleImgContainer"],
+                "ELzXGJn8_TitleLogo": ["_titleLogo"],
+                "ELzXGJn8_Loaded": ["_loaded"],
+                "ELzXGJn8_UpperLeft": ["_upperLeft"],
+                "ELzXGJn8_UpperCenter": ["_upperCenter"],
+                "ELzXGJn8_CenterCenter": ["_centerCenter"],
+                "ELzXGJn8_BottomLeft": ["_bottomLeft"],
+                "ELzXGJn8_BottomCenter": ["_bottomCenter"]
+            }"#,
+        )
+        .unwrap();
+
+        let resolved = resolve_translated_css_classes(&home);
+        assert_eq!(resolved.len(), 16);
+        assert_eq!(resolved.get("topCapsule").map(String::as_str), Some("_topCapsule"));
+        assert_eq!(resolved.get("boxSizer").map(String::as_str), Some("_boxSizer"));
+        assert_eq!(resolved.get("logoBottomLeft").map(String::as_str), Some("_bottomLeft"));
     }
 }
