@@ -451,27 +451,13 @@ export const installRecentsCapsulePatch = (
       refWrapperCache.set(originalRef, wrapped);
       return wrapped;
     }
-    if (!nullRefWrapper) {
-      let attached: any = null;
-      nullRefWrapper = (instance: any) => {
-        if (!instance) {
-          if (attached) {
-            untrackCarousel(attached);
-            attached = null;
-          }
-          return;
-        }
-        if (attached && attached !== instance) {
-          untrackCarousel(attached);
-        }
-        if (active) {
-          attached = instance;
-          trackCarousel(instance);
-        } else {
-          attached = null;
-        }
-      };
-    }
+    nullRefWrapper ??= (instance: any) => {
+      // No-ref carousels share this stable callback; each instance cleans itself up via
+      // its own componentWillUnmount hook rather than evicting sibling carousels.
+      if (instance && active) {
+        trackCarousel(instance);
+      }
+    };
     return nullRefWrapper;
   };
 
