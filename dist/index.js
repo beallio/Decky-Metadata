@@ -29957,10 +29957,77 @@ const installRecentsCapsulePatch = (provided = {}) => {
     let discoveryAttempts = 0;
     const trackedCarousels = new Set();
     const patchedInstances = new Map();
+    const unmountHooks = new Map();
     const widthWrapperCache = new WeakMap();
     const rendererWrapperCache = new WeakMap();
     const refWrapperCache = new WeakMap();
     let nullRefWrapper;
+    const restoreInstanceMethods = (carousel) => {
+        const record = patchedInstances.get(carousel);
+        if (!record)
+            return false;
+        patchedInstances.delete(carousel);
+        try {
+            if (carousel.GetCellColumnWidth === record.wrappedGetCellColumnWidth) {
+                carousel.GetCellColumnWidth = record.origGetCellColumnWidth;
+            }
+            if (carousel.CellRenderer === record.wrappedCellRenderer) {
+                carousel.CellRenderer = record.origCellRenderer;
+            }
+        }
+        catch {
+            // Best-effort restore.
+        }
+        return true;
+    };
+    const restoreUnmountHook = (carousel) => {
+        const hook = unmountHooks.get(carousel);
+        if (!hook)
+            return;
+        unmountHooks.delete(carousel);
+        try {
+            if (carousel.componentWillUnmount === hook.wrapped) {
+                if (hook.hadOwn) {
+                    carousel.componentWillUnmount = hook.orig;
+                }
+                else {
+                    delete carousel.componentWillUnmount;
+                }
+            }
+        }
+        catch {
+            // Best-effort restore.
+        }
+    };
+    const untrackCarousel = (carousel) => {
+        if (!carousel)
+            return;
+        trackedCarousels.delete(carousel);
+        restoreInstanceMethods(carousel);
+        restoreUnmountHook(carousel);
+    };
+    const trackCarousel = (carousel) => {
+        if (!carousel || typeof carousel !== "object")
+            return;
+        trackedCarousels.add(carousel);
+        if (unmountHooks.has(carousel))
+            return;
+        const hadOwn = Object.prototype.hasOwnProperty.call(carousel, "componentWillUnmount");
+        const orig = typeof carousel.componentWillUnmount === "function"
+            ? carousel.componentWillUnmount
+            : undefined;
+        const wrapped = function (...args) {
+            untrackCarousel(carousel);
+            return orig?.apply(this, args);
+        };
+        try {
+            carousel.componentWillUnmount = wrapped;
+            unmountHooks.set(carousel, { orig, hadOwn, wrapped });
+        }
+        catch {
+            // Non-extensible/read-only instances still untrack via ref(null) when ref-tracked.
+        }
+    };
     const wrapColumnWidth = (original, numItems) => {
         const existing = widthWrapperCache.get(original);
         if (existing) {
@@ -29999,6 +30066,7 @@ const installRecentsCapsulePatch = (provided = {}) => {
             const cached = refWrapperCache.get(originalRef);
             if (cached)
                 return cached;
+            let attached = null;
             const wrapped = (instance) => {
                 try {
                     assignRef$1(originalRef, instance);
@@ -30006,24 +30074,55 @@ const installRecentsCapsulePatch = (provided = {}) => {
                 catch {
                     // Never block Steam's own carousel ref wiring.
                 }
-                if (instance && active) {
-                    trackedCarousels.add(instance);
+                if (!instance) {
+                    if (attached) {
+                        untrackCarousel(attached);
+                        attached = null;
+                    }
+                    return;
+                }
+                if (attached && attached !== instance) {
+                    untrackCarousel(attached);
+                }
+                if (active) {
+                    attached = instance;
+                    trackCarousel(instance);
+                }
+                else {
+                    attached = null;
                 }
             };
             refWrapperCache.set(originalRef, wrapped);
             return wrapped;
         }
-        nullRefWrapper ?? (nullRefWrapper = (instance) => {
-            if (instance && active) {
-                trackedCarousels.add(instance);
-            }
-        });
+        if (!nullRefWrapper) {
+            let attached = null;
+            nullRefWrapper = (instance) => {
+                if (!instance) {
+                    if (attached) {
+                        untrackCarousel(attached);
+                        attached = null;
+                    }
+                    return;
+                }
+                if (attached && attached !== instance) {
+                    untrackCarousel(attached);
+                }
+                if (active) {
+                    attached = instance;
+                    trackCarousel(instance);
+                }
+                else {
+                    attached = null;
+                }
+            };
+        }
         return nullRefWrapper;
     };
     const patchMountedCarouselInstance = (carousel) => {
         if (!active || !carousel || !isRecentGamesCarouselProps(carousel.props))
             return false;
-        trackedCarousels.add(carousel);
+        trackCarousel(carousel);
         const widthFn = carousel.props.fnGetColumnWidth;
         if (widthFn?.[WRAPPED_MARKER] === instanceToken) {
             recomputeCarousel(carousel);
@@ -30212,14 +30311,10 @@ const installRecentsCapsulePatch = (provided = {}) => {
             warn("patch", "recents capsule unpatch failed", error);
         }
         const refreshed = new Set();
-        for (const [carousel, record] of patchedInstances) {
+        for (const carousel of Array.from(patchedInstances.keys())) {
+            restoreInstanceMethods(carousel);
+            restoreUnmountHook(carousel);
             try {
-                if (carousel.GetCellColumnWidth === record.wrappedGetCellColumnWidth) {
-                    carousel.GetCellColumnWidth = record.origGetCellColumnWidth;
-                }
-                if (carousel.CellRenderer === record.wrappedCellRenderer) {
-                    carousel.CellRenderer = record.origCellRenderer;
-                }
                 refreshCarouselAfterInstanceChange(carousel);
                 refreshed.add(carousel);
             }
@@ -30228,10 +30323,14 @@ const installRecentsCapsulePatch = (provided = {}) => {
             }
         }
         patchedInstances.clear();
-        for (const carousel of trackedCarousels) {
+        for (const carousel of Array.from(trackedCarousels)) {
+            restoreUnmountHook(carousel);
             if (refreshed.has(carousel))
                 continue;
             recomputeCarousel(carousel);
+        }
+        for (const carousel of Array.from(unmountHooks.keys())) {
+            restoreUnmountHook(carousel);
         }
         trackedCarousels.clear();
     };

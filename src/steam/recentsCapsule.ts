@@ -220,6 +220,10 @@ export const installRecentsCapsulePatch = (
 
   const trackedCarousels = new Set<any>();
   const patchedInstances = new Map<any, PatchedCarouselInstance>();
+  const unmountHooks = new Map<
+    any,
+    { orig: ((...args: any[]) => unknown) | undefined; hadOwn: boolean; wrapped: (...args: any[]) => unknown }
+  >();
   const widthWrapperCache = new WeakMap<
     (index: number) => number,
     { fn: WrappedColumnWidth; numItems: number }
@@ -230,6 +234,68 @@ export const installRecentsCapsulePatch = (
   >();
   const refWrapperCache = new WeakMap<object, (instance: any) => void>();
   let nullRefWrapper: ((instance: any) => void) | undefined;
+
+  const restoreInstanceMethods = (carousel: any): boolean => {
+    const record = patchedInstances.get(carousel);
+    if (!record) return false;
+    patchedInstances.delete(carousel);
+    try {
+      if (carousel.GetCellColumnWidth === record.wrappedGetCellColumnWidth) {
+        carousel.GetCellColumnWidth = record.origGetCellColumnWidth;
+      }
+      if (carousel.CellRenderer === record.wrappedCellRenderer) {
+        carousel.CellRenderer = record.origCellRenderer;
+      }
+    } catch {
+      // Best-effort restore.
+    }
+    return true;
+  };
+
+  const restoreUnmountHook = (carousel: any): void => {
+    const hook = unmountHooks.get(carousel);
+    if (!hook) return;
+    unmountHooks.delete(carousel);
+    try {
+      if (carousel.componentWillUnmount === hook.wrapped) {
+        if (hook.hadOwn) {
+          carousel.componentWillUnmount = hook.orig;
+        } else {
+          delete carousel.componentWillUnmount;
+        }
+      }
+    } catch {
+      // Best-effort restore.
+    }
+  };
+
+  const untrackCarousel = (carousel: any): void => {
+    if (!carousel) return;
+    trackedCarousels.delete(carousel);
+    restoreInstanceMethods(carousel);
+    restoreUnmountHook(carousel);
+  };
+
+  const trackCarousel = (carousel: any): void => {
+    if (!carousel || typeof carousel !== "object") return;
+    trackedCarousels.add(carousel);
+    if (unmountHooks.has(carousel)) return;
+    const hadOwn = Object.prototype.hasOwnProperty.call(carousel, "componentWillUnmount");
+    const orig =
+      typeof carousel.componentWillUnmount === "function"
+        ? (carousel.componentWillUnmount as (...args: any[]) => unknown)
+        : undefined;
+    const wrapped = function (this: any, ...args: any[]) {
+      untrackCarousel(carousel);
+      return orig?.apply(this, args);
+    };
+    try {
+      carousel.componentWillUnmount = wrapped;
+      unmountHooks.set(carousel, { orig, hadOwn, wrapped });
+    } catch {
+      // Non-extensible/read-only instances still untrack via ref(null) when ref-tracked.
+    }
+  };
 
   const wrapColumnWidth = (
     original: (index: number) => number,
@@ -270,30 +336,60 @@ export const installRecentsCapsulePatch = (
     if (originalRef && (typeof originalRef === "function" || typeof originalRef === "object")) {
       const cached = refWrapperCache.get(originalRef);
       if (cached) return cached;
+      let attached: any = null;
       const wrapped = (instance: any) => {
         try {
           assignRef(originalRef, instance);
         } catch {
           // Never block Steam's own carousel ref wiring.
         }
-        if (instance && active) {
-          trackedCarousels.add(instance);
+        if (!instance) {
+          if (attached) {
+            untrackCarousel(attached);
+            attached = null;
+          }
+          return;
+        }
+        if (attached && attached !== instance) {
+          untrackCarousel(attached);
+        }
+        if (active) {
+          attached = instance;
+          trackCarousel(instance);
+        } else {
+          attached = null;
         }
       };
       refWrapperCache.set(originalRef, wrapped);
       return wrapped;
     }
-    nullRefWrapper ??= (instance: any) => {
-      if (instance && active) {
-        trackedCarousels.add(instance);
-      }
-    };
+    if (!nullRefWrapper) {
+      let attached: any = null;
+      nullRefWrapper = (instance: any) => {
+        if (!instance) {
+          if (attached) {
+            untrackCarousel(attached);
+            attached = null;
+          }
+          return;
+        }
+        if (attached && attached !== instance) {
+          untrackCarousel(attached);
+        }
+        if (active) {
+          attached = instance;
+          trackCarousel(instance);
+        } else {
+          attached = null;
+        }
+      };
+    }
     return nullRefWrapper;
   };
 
   const patchMountedCarouselInstance = (carousel: any): boolean => {
     if (!active || !carousel || !isRecentGamesCarouselProps(carousel.props)) return false;
-    trackedCarousels.add(carousel);
+    trackCarousel(carousel);
 
     const widthFn = carousel.props.fnGetColumnWidth as WrappedColumnWidth;
     if (widthFn?.[WRAPPED_MARKER] === instanceToken) {
@@ -503,14 +599,10 @@ export const installRecentsCapsulePatch = (
       log.warn("patch", "recents capsule unpatch failed", error);
     }
     const refreshed = new Set<any>();
-    for (const [carousel, record] of patchedInstances) {
+    for (const carousel of Array.from(patchedInstances.keys())) {
+      restoreInstanceMethods(carousel);
+      restoreUnmountHook(carousel);
       try {
-        if (carousel.GetCellColumnWidth === record.wrappedGetCellColumnWidth) {
-          carousel.GetCellColumnWidth = record.origGetCellColumnWidth;
-        }
-        if (carousel.CellRenderer === record.wrappedCellRenderer) {
-          carousel.CellRenderer = record.origCellRenderer;
-        }
         refreshCarouselAfterInstanceChange(carousel);
         refreshed.add(carousel);
       } catch {
@@ -518,9 +610,13 @@ export const installRecentsCapsulePatch = (
       }
     }
     patchedInstances.clear();
-    for (const carousel of trackedCarousels) {
+    for (const carousel of Array.from(trackedCarousels)) {
+      restoreUnmountHook(carousel);
       if (refreshed.has(carousel)) continue;
       recomputeCarousel(carousel);
+    }
+    for (const carousel of Array.from(unmountHooks.keys())) {
+      restoreUnmountHook(carousel);
     }
     trackedCarousels.clear();
   };

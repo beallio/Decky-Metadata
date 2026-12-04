@@ -348,4 +348,73 @@ describe("installRecentsCapsulePatch", () => {
     expect(restoredCell.props["data-compat-wrapped"]).toBe(true);
     expect(restoredCell.props.children.props.children.props.bFeatured).toBe(true);
   });
+
+  it("drops unmounted carousels from tracking so cleanup does not refresh stale instances", () => {
+    const homeTarget = makeHomeTarget();
+    const rawProps = makeRecentGamesProps([570, 730], { itemWidth: 175, margin: 12 });
+
+    // 1. DOM-discovered mounted carousel that later unmounts via componentWillUnmount.
+    const discoveredRecompute = vi.fn();
+    const discoveredForceUpdate = vi.fn((cb?: () => void) => cb?.());
+    const origUnmount = vi.fn();
+    const discoveredCarousel: any = {
+      props: rawProps,
+      m_refGrid: { recomputeGridSize: discoveredRecompute },
+      forceUpdate: discoveredForceUpdate,
+      componentWillUnmount: origUnmount,
+      GetCellColumnWidth(arg: { index: number }) {
+        return this.props.fnGetColumnWidth(arg.index) + this.props.nItemMarginX;
+      },
+      CellRenderer(arg: { columnIndex: number }) {
+        const w = this.props.fnGetColumnWidth(arg.columnIndex);
+        return createElement(
+          "div",
+          { "data-id": this.props.fnGetId(arg.columnIndex) },
+          this.props.fnItemRenderer(arg.columnIndex, w, this.props.nItemHeight, 0),
+        );
+      },
+    };
+    const origGetWidth = discoveredCarousel.GetCellColumnWidth;
+    const origCellRenderer = discoveredCarousel.CellRenderer;
+    const cardEl = { __reactFiber$test: { return: { stateNode: discoveredCarousel } } };
+
+    const { deps, runHandler } = makeDeps(homeTarget, {
+      getCardDocument: () => ({ querySelectorAll: () => [cardEl] }),
+    });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    // 2. Ref-tracked carousel that later unmounts via ref(null).
+    const refRecompute = vi.fn();
+    const refUpdateArrows = vi.fn();
+    const hostRef = vi.fn();
+    const patchedOutput = runHandler(homeTarget.render(rawProps, hostRef));
+    const refCarousel = {
+      m_refGrid: { recomputeGridSize: refRecompute },
+      UpdateScrollArrows: refUpdateArrows,
+    };
+    patchedOutput.props.ref(refCarousel);
+    expect(hostRef).toHaveBeenLastCalledWith(refCarousel);
+
+    // Unmount both before dispose().
+    discoveredCarousel.componentWillUnmount();
+    expect(origUnmount).toHaveBeenCalledTimes(1);
+    expect(discoveredCarousel.GetCellColumnWidth).toBe(origGetWidth);
+    expect(discoveredCarousel.CellRenderer).toBe(origCellRenderer);
+    expect(discoveredCarousel.componentWillUnmount).toBe(origUnmount);
+
+    patchedOutput.props.ref(null);
+    expect(hostRef).toHaveBeenLastCalledWith(null);
+
+    discoveredForceUpdate.mockClear();
+    discoveredRecompute.mockClear();
+    refRecompute.mockClear();
+    refUpdateArrows.mockClear();
+
+    dispose();
+    expect(discoveredForceUpdate).not.toHaveBeenCalled();
+    expect(discoveredRecompute).not.toHaveBeenCalled();
+    expect(refRecompute).not.toHaveBeenCalled();
+    expect(refUpdateArrows).not.toHaveBeenCalled();
+  });
 });
