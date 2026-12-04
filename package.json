@@ -1,6 +1,10 @@
 {
   "name": "decky-metadata",
   "version": "0.6.9",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beallio/Decky-Metadata.git"
+  },
   "description": "Add game metadata, Steam activity news, and Steam community controller layouts to non-Steam games in Steam Gaming Mode.",
   "type": "module",
   "scripts": {
