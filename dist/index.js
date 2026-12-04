@@ -29789,6 +29789,7 @@ const steamUiCardDocument$1 = () => findSteamUiDocumentMatch((doc) => (doc.query
 const defaultDependencies$2 = {
     findModuleChild: findLiveModuleChild,
     findModuleBySource: findSteamModuleBySource,
+    findSteamVar,
     patchHomeRenderer: (target, handler) => safeAfterPatch(target, "render", handler).unpatch,
     getCardDocument: steamUiCardDocument$1,
     scheduleRetry: (callback, delayMs) => window.setTimeout(callback, delayMs),
@@ -29810,38 +29811,60 @@ const sourceOfMethod = (target, methodName) => {
     const fn = Reflect.get(target, methodName);
     return typeof fn === "function" ? fn.toString() : "";
 };
-const resolveHomeCarouselTarget = (dependencies) => {
-    let homeModule;
-    try {
-        homeModule = dependencies.findModuleChild((module) => typeof module?.Xd?.render === "function" && module.Xd.render.toString().includes("VBC_")
-            ? module
-            : undefined);
-    }
-    catch {
-        homeModule = undefined;
-    }
-    homeModule ?? (homeModule = dependencies.findModuleBySource(["VBC_"]));
-    if (!homeModule || typeof homeModule !== "object" || Array.isArray(homeModule)) {
+const isHomeCarouselTarget = (candidate) => {
+    if (!hasWritableCallableMethod(candidate, "render"))
+        return false;
+    const src = sourceOfMethod(candidate, "render");
+    return (src.includes("VBC_") ||
+        (src.includes("fnOnFocusedColumnChange") &&
+            src.includes("focusedColumn") &&
+            src.includes("setFocusedColumn")));
+};
+const findTargetInModule = (mod) => {
+    if (!mod || typeof mod !== "object" || Array.isArray(mod))
         return undefined;
-    }
-    const byName = homeModule.Xd;
-    if (hasWritableCallableMethod(byName, "render") && sourceOfMethod(byName, "render").includes("VBC_")) {
+    const byName = Reflect.get(mod, "Xd");
+    if (isHomeCarouselTarget(byName))
         return byName;
-    }
     const matches = [];
-    for (const key of Object.keys(homeModule)) {
+    for (const key of Object.keys(mod)) {
         try {
-            const candidate = Reflect.get(homeModule, key);
-            if (hasWritableCallableMethod(candidate, "render") &&
-                sourceOfMethod(candidate, "render").includes("VBC_")) {
+            const candidate = Reflect.get(mod, key);
+            if (isHomeCarouselTarget(candidate))
                 matches.push(candidate);
-            }
         }
         catch {
             // Ignore lazy module getters.
         }
     }
     return matches.length === 1 ? matches[0] : undefined;
+};
+const resolveHomeCarouselTarget = (dependencies) => {
+    try {
+        const viaChild = dependencies.findModuleChild((module) => findTargetInModule(module));
+        if (isHomeCarouselTarget(viaChild))
+            return viaChild;
+    }
+    catch {
+        // Fall through to source / ESM variable lookups.
+    }
+    try {
+        const bySource = findTargetInModule(dependencies.findModuleBySource(["VBC_"]));
+        if (bySource)
+            return bySource;
+    }
+    catch {
+        // Fall through to ESM variable lookup.
+    }
+    try {
+        const viaVar = dependencies.findSteamVar(isHomeCarouselTarget);
+        if (isHomeCarouselTarget(viaVar))
+            return viaVar;
+    }
+    catch {
+        // Module may not be loaded yet.
+    }
+    return undefined;
 };
 /**
  * Steam's BasicGameCarousel always appends a trailing "GoToLibrary" card at index `nNumItems - 1`
@@ -29886,9 +29909,6 @@ const unfeatureItemElement = (node, overrideWidth) => {
     if (props?.bFeatured !== true)
         return node;
     const nextProps = { bFeatured: false };
-    if (overrideWidth !== undefined && props.nWidth !== overrideWidth) {
-        nextProps.nWidth = overrideWidth;
-    }
     return SP_REACT.cloneElement(node, nextProps);
 };
 const reactFiberFor$1 = (element) => {
@@ -29922,25 +29942,6 @@ const recomputeCarousel = (carousel) => {
         // Optional UI arrow update.
     }
 };
-const refreshCarouselAfterInstanceChange = (carousel) => {
-    if (typeof carousel?.forceUpdate === "function") {
-        try {
-            let callbackRan = false;
-            carousel.forceUpdate(() => {
-                callbackRan = true;
-                recomputeCarousel(carousel);
-            });
-            if (!callbackRan) {
-                recomputeCarousel(carousel);
-            }
-            return;
-        }
-        catch {
-            // Fall back to direct grid recomputation.
-        }
-    }
-    recomputeCarousel(carousel);
-};
 /**
  * Forces the Home screen's Recent Games featured tile (index 0) to use the same portrait
  * capsule component and column width as the rest of the carousel.
@@ -29962,21 +29963,28 @@ const installRecentsCapsulePatch = (provided = {}) => {
     const rendererWrapperCache = new WeakMap();
     const refWrapperCache = new WeakMap();
     let nullRefWrapper;
-    const restoreInstanceMethods = (carousel) => {
+    const restoreMountedProps = (carousel) => {
         const record = patchedInstances.get(carousel);
         if (!record)
             return false;
         patchedInstances.delete(carousel);
         try {
-            if (carousel.GetCellColumnWidth === record.wrappedGetCellColumnWidth) {
-                carousel.GetCellColumnWidth = record.origGetCellColumnWidth;
+            if (record.replacedPropsObj) {
+                if (carousel.props === record.propsObj) {
+                    carousel.props = record.origProps;
+                }
             }
-            if (carousel.CellRenderer === record.wrappedCellRenderer) {
-                carousel.CellRenderer = record.origCellRenderer;
+            else if (carousel.props === record.propsObj) {
+                if (carousel.props.fnGetColumnWidth === record.wrappedGetColumnWidth) {
+                    carousel.props.fnGetColumnWidth = record.origGetColumnWidth;
+                }
+                if (carousel.props.fnItemRenderer === record.wrappedItemRenderer) {
+                    carousel.props.fnItemRenderer = record.origItemRenderer;
+                }
             }
         }
         catch {
-            // Best-effort restore.
+            // Best-effort restore; inactive wrappers already pass through natively.
         }
         return true;
     };
@@ -30003,7 +30011,7 @@ const installRecentsCapsulePatch = (provided = {}) => {
         if (!carousel)
             return;
         trackedCarousels.delete(carousel);
-        restoreInstanceMethods(carousel);
+        restoreMountedProps(carousel);
         restoreUnmountHook(carousel);
     };
     const trackCarousel = (carousel) => {
@@ -30128,66 +30136,78 @@ const installRecentsCapsulePatch = (provided = {}) => {
             recomputeCarousel(carousel);
             return true;
         }
-        if (patchedInstances.has(carousel)) {
-            recomputeCarousel(carousel);
-            return true;
-        }
-        if (typeof carousel.GetCellColumnWidth !== "function" ||
-            typeof carousel.CellRenderer !== "function") {
-            return false;
-        }
-        const origGetCellColumnWidth = carousel.GetCellColumnWidth;
-        const origCellRenderer = carousel.CellRenderer;
-        const wrappedGetCellColumnWidth = (arg) => {
-            if (!active ||
-                arg?.index !== 0 ||
-                carousel.props?.fnGetColumnWidth?.[WRAPPED_MARKER] === instanceToken ||
-                !isRecentGamesCarouselProps(carousel.props)) {
-                return origGetCellColumnWidth.call(carousel, arg);
-            }
-            const origWidth = carousel.props.fnGetColumnWidth(0);
-            const normalWidth = resolveNormalColumnWidth(carousel.props.fnGetColumnWidth, Number(carousel.props.nNumItems));
-            if (!shouldShrinkFeaturedWidth(origWidth, normalWidth)) {
-                return origGetCellColumnWidth.call(carousel, arg);
-            }
-            const margin = Number(carousel.props.nItemMarginX) || 0;
-            return normalWidth + margin;
-        };
-        const wrappedCellRenderer = (arg) => {
-            const cell = origCellRenderer.call(carousel, arg);
-            if (!active ||
-                arg?.columnIndex !== 0 ||
-                carousel.props?.fnGetColumnWidth?.[WRAPPED_MARKER] === instanceToken ||
-                !isRecentGamesCarouselProps(carousel.props) ||
-                !SP_REACT.isValidElement(cell)) {
-                return cell;
-            }
-            const origWidth = carousel.props.fnGetColumnWidth(0);
-            const normalWidth = resolveNormalColumnWidth(carousel.props.fnGetColumnWidth, Number(carousel.props.nNumItems));
-            if (!shouldShrinkFeaturedWidth(origWidth, normalWidth)) {
-                return cell;
-            }
-            const cellProps = cell.props;
-            const updatedChild = unfeatureItemElement(cellProps?.children, normalWidth);
-            if (updatedChild === cellProps?.children)
-                return cell;
-            return SP_REACT.cloneElement(cell, { children: updatedChild });
-        };
+        const origProps = carousel.props;
+        const origGetColumnWidth = origProps.fnGetColumnWidth;
+        const origItemRenderer = origProps.fnItemRenderer;
+        const numItems = Number(origProps.nNumItems);
+        const wrappedGetColumnWidth = wrapColumnWidth(origGetColumnWidth, numItems);
+        const wrappedItemRenderer = wrapItemRenderer(origItemRenderer);
+        // Steam's @bind defines GetCellColumnWidth/CellRenderer as non-writable own properties,
+        // while carousel.props and its fnGetColumnWidth/fnItemRenderer properties are writable.
+        let propsObj = origProps;
+        let replacedPropsObj = false;
         try {
-            carousel.GetCellColumnWidth = wrappedGetCellColumnWidth;
-            carousel.CellRenderer = wrappedCellRenderer;
+            if (Object.isFrozen(origProps)) {
+                propsObj = {
+                    ...origProps,
+                    fnGetColumnWidth: wrappedGetColumnWidth,
+                    fnItemRenderer: wrappedItemRenderer,
+                };
+                carousel.props = propsObj;
+                replacedPropsObj = true;
+            }
+            else {
+                origProps.fnGetColumnWidth = wrappedGetColumnWidth;
+                origProps.fnItemRenderer = wrappedItemRenderer;
+            }
         }
         catch {
             return false;
         }
+        if (carousel.props?.fnGetColumnWidth !== wrappedGetColumnWidth) {
+            return false;
+        }
         patchedInstances.set(carousel, {
-            origGetCellColumnWidth,
-            wrappedGetCellColumnWidth,
-            origCellRenderer,
-            wrappedCellRenderer,
+            propsObj,
+            replacedPropsObj,
+            origProps,
+            origGetColumnWidth,
+            wrappedGetColumnWidth,
+            origItemRenderer,
+            wrappedItemRenderer,
         });
-        refreshCarouselAfterInstanceChange(carousel);
+        recomputeCarousel(carousel);
         return true;
+    };
+    const patchTarget = (target) => {
+        if (!active || homeUnpatch || !target)
+            return false;
+        try {
+            const unpatch = dependencies.patchHomeRenderer(target, (_args, output) => {
+                if (!active || !SP_REACT.isValidElement(output))
+                    return output;
+                const props = output.props;
+                if (!isRecentGamesCarouselProps(props))
+                    return output;
+                const numItems = Number(props.nNumItems);
+                const originalRef = props.ref !== undefined
+                    ? props.ref
+                    : Object.getOwnPropertyDescriptor(output, "ref")?.value;
+                return SP_REACT.cloneElement(output, {
+                    ref: wrapRef(originalRef),
+                    fnGetColumnWidth: wrapColumnWidth(props.fnGetColumnWidth, numItems),
+                    fnItemRenderer: wrapItemRenderer(props.fnItemRenderer),
+                });
+            });
+            if (typeof unpatch === "function") {
+                homeUnpatch = unpatch;
+                return true;
+            }
+        }
+        catch (error) {
+            warn("patch", "recents capsule patch install failed", error);
+        }
+        return false;
     };
     const discoverMountedCarousels = () => {
         if (!active)
@@ -30208,6 +30228,13 @@ const installRecentsCapsulePatch = (provided = {}) => {
                         carousel.m_refGrid &&
                         isRecentGamesCarouselProps(carousel.props)) {
                         seenCarousels.add(carousel);
+                        if (!homeUnpatch) {
+                            for (let anc = fiber.return, steps = 0; anc && steps < 4; anc = anc.return, steps += 1) {
+                                if (isHomeCarouselTarget(anc.type) && patchTarget(anc.type)) {
+                                    break;
+                                }
+                            }
+                        }
                         if (patchMountedCarouselInstance(carousel)) {
                             foundAny = true;
                         }
@@ -30254,37 +30281,14 @@ const installRecentsCapsulePatch = (provided = {}) => {
             return;
         resolutionAttempts += 1;
         const target = resolveHomeCarouselTarget(dependencies);
-        if (!target) {
-            scheduleResolutionRetry();
+        if (target && patchTarget(target)) {
+            if (!discoverMountedCarousels()) {
+                scheduleDiscoveryRetry();
+            }
             return;
         }
-        try {
-            const unpatch = dependencies.patchHomeRenderer(target, (_args, output) => {
-                if (!active || !SP_REACT.isValidElement(output))
-                    return output;
-                const props = output.props;
-                if (!isRecentGamesCarouselProps(props))
-                    return output;
-                const numItems = Number(props.nNumItems);
-                const originalRef = props.ref !== undefined
-                    ? props.ref
-                    : Object.getOwnPropertyDescriptor(output, "ref")?.value;
-                return SP_REACT.cloneElement(output, {
-                    ref: wrapRef(originalRef),
-                    fnGetColumnWidth: wrapColumnWidth(props.fnGetColumnWidth, numItems),
-                    fnItemRenderer: wrapItemRenderer(props.fnItemRenderer),
-                });
-            });
-            if (typeof unpatch === "function") {
-                homeUnpatch = unpatch;
-                if (!discoverMountedCarousels()) {
-                    scheduleDiscoveryRetry();
-                }
-                return;
-            }
-        }
-        catch (error) {
-            warn("patch", "recents capsule patch install failed", error);
+        if (discoverMountedCarousels() && homeUnpatch) {
+            return;
         }
         scheduleResolutionRetry();
     };
@@ -30312,15 +30316,10 @@ const installRecentsCapsulePatch = (provided = {}) => {
         }
         const refreshed = new Set();
         for (const carousel of Array.from(patchedInstances.keys())) {
-            restoreInstanceMethods(carousel);
+            restoreMountedProps(carousel);
             restoreUnmountHook(carousel);
-            try {
-                refreshCarouselAfterInstanceChange(carousel);
-                refreshed.add(carousel);
-            }
-            catch {
-                // Best-effort cleanup of mounted carousel.
-            }
+            recomputeCarousel(carousel);
+            refreshed.add(carousel);
         }
         patchedInstances.clear();
         for (const carousel of Array.from(trackedCarousels)) {

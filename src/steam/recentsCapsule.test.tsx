@@ -103,8 +103,9 @@ describe("installRecentsCapsulePatch", () => {
       installedHandler = undefined;
     });
     const deps: Partial<RecentsCapsuleDependencies> = {
-      findModuleChild: () => (homeTarget ? { Xd: homeTarget } : undefined),
+      findModuleChild: (predicate) => (homeTarget ? predicate({ Xd: homeTarget }) : undefined),
       findModuleBySource: () => undefined,
+      findSteamVar: () => undefined,
       patchHomeRenderer: (_target, handler) => {
         installedHandler = handler;
         return unpatchSpy;
@@ -187,29 +188,37 @@ describe("installRecentsCapsulePatch", () => {
     expect(friendsOut).toBe(friendsRaw);
   });
 
-  it("patches and cleanly restores an already-mounted Home carousel discovered via DOM fibers", () => {
+  it("patches and cleanly restores an already-mounted Home carousel even when @bind methods are non-writable", () => {
     const homeTarget = makeHomeTarget();
     const rawProps = makeRecentGamesProps([570, 730], { itemWidth: 175, margin: 12 });
+    const origFnWidth = rawProps.fnGetColumnWidth;
+    const origFnRenderer = rawProps.fnItemRenderer;
     const recomputeGridSize = vi.fn();
     const carousel: any = {
       props: rawProps,
       m_refGrid: { recomputeGridSize },
       UpdateScrollArrows: vi.fn(),
-      forceUpdate: vi.fn((cb?: () => void) => cb?.()),
-      GetCellColumnWidth(arg: { index: number }) {
-        return this.props.fnGetColumnWidth(arg.index) + this.props.nItemMarginX;
-      },
-      CellRenderer(arg: { columnIndex: number }) {
-        const w = this.props.fnGetColumnWidth(arg.columnIndex);
-        return createElement(
-          "div",
-          { "data-id": this.props.fnGetId(arg.columnIndex) },
-          this.props.fnItemRenderer(arg.columnIndex, w, this.props.nItemHeight, 0),
-        );
-      },
     };
-    const origGetWidth = carousel.GetCellColumnWidth;
-    const origCellRenderer = carousel.CellRenderer;
+    Object.defineProperties(carousel, {
+      GetCellColumnWidth: {
+        writable: false,
+        configurable: false,
+        value: (arg: { index: number }) =>
+          carousel.props.fnGetColumnWidth(arg.index) + carousel.props.nItemMarginX,
+      },
+      CellRenderer: {
+        writable: false,
+        configurable: false,
+        value: (arg: { columnIndex: number }) => {
+          const w = carousel.props.fnGetColumnWidth(arg.columnIndex);
+          return createElement(
+            "div",
+            { "data-id": carousel.props.fnGetId(arg.columnIndex) },
+            carousel.props.fnItemRenderer(arg.columnIndex, w, carousel.props.nItemHeight, 0),
+          );
+        },
+      },
+    });
     const cardEl = {
       __reactFiber$test: {
         return: {
@@ -225,7 +234,6 @@ describe("installRecentsCapsulePatch", () => {
     const dispose = installRecentsCapsulePatch(deps);
     cleanups.push(dispose);
 
-    expect(carousel.forceUpdate).toHaveBeenCalledTimes(1);
     expect(recomputeGridSize).toHaveBeenCalledWith({ columnIndex: 0, rowIndex: 0 });
     expect(carousel.GetCellColumnWidth({ index: 0 })).toBe(175 + 12);
     expect(carousel.GetCellColumnWidth({ index: 1 })).toBe(175 + 12);
@@ -235,11 +243,10 @@ describe("installRecentsCapsulePatch", () => {
     expect(rendered0.props.children.props.nWidth).toBe(175);
 
     dispose();
-    expect(carousel.GetCellColumnWidth).toBe(origGetWidth);
-    expect(carousel.CellRenderer).toBe(origCellRenderer);
+    expect(carousel.props.fnGetColumnWidth).toBe(origFnWidth);
+    expect(carousel.props.fnItemRenderer).toBe(origFnRenderer);
     expect(carousel.GetCellColumnWidth({ index: 0 })).toBeCloseTo((690 / 215) * 175 + 12);
     expect(carousel.CellRenderer({ columnIndex: 0 }).props.children.props.bFeatured).toBe(true);
-    expect(carousel.forceUpdate).toHaveBeenCalledTimes(2);
     expect(recomputeGridSize).toHaveBeenCalledTimes(2);
   });
 
@@ -357,6 +364,8 @@ describe("installRecentsCapsulePatch", () => {
     const discoveredRecompute = vi.fn();
     const discoveredForceUpdate = vi.fn((cb?: () => void) => cb?.());
     const origUnmount = vi.fn();
+    const origFnWidth = rawProps.fnGetColumnWidth;
+    const origFnRenderer = rawProps.fnItemRenderer;
     const discoveredCarousel: any = {
       props: rawProps,
       m_refGrid: { recomputeGridSize: discoveredRecompute },
@@ -374,8 +383,6 @@ describe("installRecentsCapsulePatch", () => {
         );
       },
     };
-    const origGetWidth = discoveredCarousel.GetCellColumnWidth;
-    const origCellRenderer = discoveredCarousel.CellRenderer;
     const cardEl = { __reactFiber$test: { return: { stateNode: discoveredCarousel } } };
 
     const { deps, runHandler } = makeDeps(homeTarget, {
@@ -399,8 +406,8 @@ describe("installRecentsCapsulePatch", () => {
     // Unmount both before dispose().
     discoveredCarousel.componentWillUnmount();
     expect(origUnmount).toHaveBeenCalledTimes(1);
-    expect(discoveredCarousel.GetCellColumnWidth).toBe(origGetWidth);
-    expect(discoveredCarousel.CellRenderer).toBe(origCellRenderer);
+    expect(discoveredCarousel.props.fnGetColumnWidth).toBe(origFnWidth);
+    expect(discoveredCarousel.props.fnItemRenderer).toBe(origFnRenderer);
     expect(discoveredCarousel.componentWillUnmount).toBe(origUnmount);
 
     patchedOutput.props.ref(null);
@@ -416,5 +423,29 @@ describe("installRecentsCapsulePatch", () => {
     expect(discoveredRecompute).not.toHaveBeenCalled();
     expect(refRecompute).not.toHaveBeenCalled();
     expect(refUpdateArrows).not.toHaveBeenCalled();
+  });
+
+  it("resolves Steam's Vite/Rolldown forwardRef carousel via findSteamVar when VBC_ is delegated to a helper", () => {
+    const viteTarget = {
+      render(props: any, ref?: any) {
+        const { name, initialColumn, fnOnFocusedColumnChange } = props;
+        const [focusedColumn, setFocusedColumn] = [initialColumn ?? 0, () => undefined];
+        void name;
+        void fnOnFocusedColumnChange;
+        return createElement("div", { ...props, ref, focusedColumn, setFocusedColumn });
+      },
+    };
+    const { deps, runHandler } = makeDeps(undefined, {
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findSteamVar: (predicate) => (predicate(viteTarget) ? viteTarget : undefined),
+    });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    const rawProps = makeRecentGamesProps([1942280, 460810], { itemWidth: 134, margin: 12 });
+    const patchedOutput = runHandler(viteTarget.render(rawProps));
+    expect(patchedOutput.props.fnGetColumnWidth(0)).toBe(134);
+    expect(patchedOutput.props.fnItemRenderer(0, 134, 314.5, 0).props.bFeatured).toBe(false);
   });
 });
