@@ -11,6 +11,9 @@ vi.mock("@decky/ui", () => ({
 import {
   installRecentsCapsulePatch,
   isRecentGamesCarouselProps,
+  RECENTS_CAPSULE_ATTR,
+  RECENTS_CAPSULE_CSS,
+  RECENTS_CAPSULE_STYLE_ID,
   type RecentsCapsuleDependencies,
 } from "./recentsCapsule";
 
@@ -447,5 +450,175 @@ describe("installRecentsCapsulePatch", () => {
     const patchedOutput = runHandler(viteTarget.render(rawProps));
     expect(patchedOutput.props.fnGetColumnWidth(0)).toBe(134);
     expect(patchedOutput.props.fnItemRenderer(0, 134, 314.5, 0).props.bFeatured).toBe(false);
+  });
+
+  it("marks only featured Recent Games carousel containers, preserves markers across sibling carousels, matches only card 0 media, and cleans up on unmount/dispose", () => {
+    const homeTarget = makeHomeTarget();
+    const styles: any[] = [];
+    const fakeDoc: any = {
+      head: {
+        appendChild: (node: any) => {
+          styles.push(node);
+          return node;
+        },
+      },
+      getElementById: (id: string) => styles.find((s) => s.id === id) ?? null,
+      createElement: (tag: string) => ({
+        tagName: tag.toUpperCase(),
+        id: "",
+        textContent: "",
+        remove() {
+          const idx = styles.indexOf(this);
+          if (idx >= 0) styles.splice(idx, 1);
+        },
+      }),
+    };
+    type FakeEl = {
+      tag: string;
+      attrs: Map<string, string>;
+      children: FakeEl[];
+      parent: FakeEl | null;
+      ownerDocument: any;
+      setAttribute: (k: string, v: string) => void;
+      getAttribute: (k: string) => string | null;
+      removeAttribute: (k: string) => void;
+    };
+    const makeEl = (tag: string, initAttrs: Record<string, string> = {}, children: FakeEl[] = []): FakeEl => {
+      const attrs = new Map<string, string>(Object.entries(initAttrs));
+      const el: FakeEl = {
+        tag,
+        attrs,
+        children,
+        parent: null,
+        ownerDocument: fakeDoc,
+        setAttribute: (k: string, v: string) => attrs.set(k, v),
+        getAttribute: (k: string) => attrs.get(k) ?? null,
+        removeAttribute: (k: string) => attrs.delete(k),
+      };
+      for (const child of children) child.parent = el;
+      return el;
+    };
+
+    // Minimal matcher for the injected CSS selector (tag, [a="v"], [a*="v"], descendant, >).
+    const matchesSimple = (el: FakeEl, simple: string): boolean => {
+      const tagMatch = simple.match(/^[a-z]+/i);
+      if (tagMatch && el.tag.toLowerCase() !== tagMatch[0].toLowerCase()) return false;
+      for (const [, name, op, val] of simple.matchAll(/\[([^\]=*]+)([*]?=)"([^"]*)"\]/g)) {
+        const actual = el.getAttribute(name);
+        if (actual === null) return false;
+        if (op === "=" && actual !== val) return false;
+        if (op === "*=" && !actual.includes(val)) return false;
+      }
+      return true;
+    };
+    const matchesSelector = (el: FakeEl, selector: string): boolean => {
+      const tokens = selector.trim().split(/\s+/);
+      const step = (node: FakeEl | null, idx: number): boolean => {
+        if (!node || idx < 0) return false;
+        const tok = tokens[idx];
+        if (!matchesSimple(node, tok)) return false;
+        if (idx === 0) return true;
+        if (tokens[idx - 1] === ">") {
+          return step(node.parent, idx - 2);
+        }
+        let anc = node.parent;
+        while (anc) {
+          if (step(anc, idx - 1)) return true;
+          anc = anc.parent;
+        }
+        return false;
+      };
+      return step(el, tokens.length - 1);
+    };
+    const allElements = (root: FakeEl): FakeEl[] => [root, ...root.children.flatMap(allElements)];
+
+    const { deps, runHandler } = makeDeps(homeTarget, { getCardDocument: () => fakeDoc });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    // 1. Featured Recent Games carousel (no original ref) gets marked and injects the scoped style.
+    const recentProps = makeRecentGamesProps([1942280, 460810], { itemWidth: 134, margin: 12 });
+    const recentOut = runHandler(homeTarget.render(recentProps));
+    const card0Media = makeEl("div", { style: "width: 134px; height: 253px" }, [
+      makeEl("div", { style: "height: 201px" }),
+    ]);
+    const card0Label = makeEl("div", { class: "label" });
+    const card1Media = makeEl("div", { style: "width: 134px; height: 253px" });
+    const recentContainer = makeEl("div", {}, [
+      makeEl("div", { role: "listitem", "aria-posinset": "1" }, [
+        makeEl("div", {}, [card0Label, card0Media]),
+      ]),
+      makeEl("div", { role: "listitem", "aria-posinset": "2" }, [
+        makeEl("div", {}, [card1Media]),
+      ]),
+    ]);
+    const recentCarousel: any = {
+      props: recentOut.props,
+      m_refContainer: { current: recentContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+      componentWillUnmount: vi.fn(),
+    };
+    recentOut.props.ref(recentCarousel);
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    expect(styles).toHaveLength(1);
+    expect(styles[0].id).toBe(RECENTS_CAPSULE_STYLE_ID);
+    expect(styles[0].textContent).toBe(RECENTS_CAPSULE_CSS);
+
+    // 2. Mounting a second no-ref carousel (Play Next) must NOT strip Recent Games' marker.
+    const playNextProps = makeRecentGamesProps([10, 20], { showFeaturedItem: false, itemWidth: 134 });
+    const playNextOut = runHandler(homeTarget.render(playNextProps));
+    const playNextCard0Media = makeEl("div", { style: "width: 134px; height: 253px" });
+    const playNextContainer = makeEl("div", {}, [
+      makeEl("div", { role: "listitem", "aria-posinset": "1" }, [
+        makeEl("div", {}, [playNextCard0Media]),
+      ]),
+    ]);
+    const playNextCarousel: any = {
+      props: playNextOut.props,
+      m_refContainer: { current: playNextContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    playNextOut.props.ref(playNextCarousel);
+    expect(playNextContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+
+    // 3. The actual CSS selector in the injected <style> matches ONLY card 0's media container.
+    const selector = styles[0].textContent.split("{")[0].trim();
+    const matched = [
+      ...allElements(recentContainer),
+      ...allElements(playNextContainer),
+    ].filter((el) => matchesSelector(el, selector));
+    expect(matched).toEqual([card0Media]);
+    expect(styles[0].textContent).toContain("transform-origin: left bottom;");
+
+    // 4. Unmounting via componentWillUnmount removes the marker BEFORE dispose().
+    recentCarousel.componentWillUnmount();
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+
+    // 5. Unmounting a ref-tracked carousel via ref(null) also removes the marker BEFORE dispose().
+    const hostRef = vi.fn();
+    const refOut = runHandler(homeTarget.render(recentProps, hostRef));
+    const refContainer = makeEl("div");
+    const refCarousel: any = {
+      props: refOut.props,
+      m_refContainer: { current: refContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    refOut.props.ref(refCarousel);
+    expect(refContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    refOut.props.ref(null);
+    expect(refContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+
+    // 6. Dispose cleans up any still-mounted container markers and removes the injected <style>.
+    const liveContainer = makeEl("div");
+    recentOut.props.ref({
+      props: recentOut.props,
+      m_refContainer: { current: liveContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    });
+    expect(liveContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    dispose();
+    expect(liveContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+    expect(styles).toHaveLength(0);
   });
 });
