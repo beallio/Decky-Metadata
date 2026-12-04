@@ -11,6 +11,9 @@ vi.mock("@decky/ui", () => ({
 import {
   installRecentsCapsulePatch,
   isRecentGamesCarouselProps,
+  RECENTS_CAPSULE_ATTR,
+  RECENTS_CAPSULE_CSS,
+  RECENTS_CAPSULE_STYLE_ID,
   type RecentsCapsuleDependencies,
 } from "./recentsCapsule";
 
@@ -447,5 +450,73 @@ describe("installRecentsCapsulePatch", () => {
     const patchedOutput = runHandler(viteTarget.render(rawProps));
     expect(patchedOutput.props.fnGetColumnWidth(0)).toBe(134);
     expect(patchedOutput.props.fnItemRenderer(0, 134, 314.5, 0).props.bFeatured).toBe(false);
+  });
+
+  it("marks only featured Recent Games carousel containers for left-bottom transform-origin and cleans up on unmount/dispose", () => {
+    const homeTarget = makeHomeTarget();
+    const styles: any[] = [];
+    const fakeDoc: any = {
+      head: {
+        appendChild: (node: any) => {
+          styles.push(node);
+          return node;
+        },
+      },
+      getElementById: (id: string) => styles.find((s) => s.id === id) ?? null,
+      createElement: (tag: string) => ({
+        tagName: tag.toUpperCase(),
+        id: "",
+        textContent: "",
+        remove() {
+          const idx = styles.indexOf(this);
+          if (idx >= 0) styles.splice(idx, 1);
+        },
+      }),
+    };
+    const makeContainer = () => {
+      const attrs = new Map<string, string>();
+      return {
+        ownerDocument: fakeDoc,
+        setAttribute: (k: string, v: string) => attrs.set(k, v),
+        getAttribute: (k: string) => attrs.get(k) ?? null,
+        removeAttribute: (k: string) => attrs.delete(k),
+      };
+    };
+
+    const { deps, runHandler } = makeDeps(homeTarget, { getCardDocument: () => fakeDoc });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    // Featured Recent Games carousel gets marked and injects the scoped style.
+    const recentProps = makeRecentGamesProps([1942280, 460810], { itemWidth: 134, margin: 12 });
+    const recentOut = runHandler(homeTarget.render(recentProps));
+    const recentContainer = makeContainer();
+    const recentCarousel: any = {
+      props: recentOut.props,
+      m_refContainer: { current: recentContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    recentOut.props.ref(recentCarousel);
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    expect(styles).toHaveLength(1);
+    expect(styles[0].id).toBe(RECENTS_CAPSULE_STYLE_ID);
+    expect(styles[0].textContent).toBe(RECENTS_CAPSULE_CSS);
+
+    // Non-featured Play Next carousel is NOT marked.
+    const playNextProps = makeRecentGamesProps([10, 20], { showFeaturedItem: false, itemWidth: 134 });
+    const playNextOut = runHandler(homeTarget.render(playNextProps));
+    const playNextContainer = makeContainer();
+    const playNextCarousel: any = {
+      props: playNextOut.props,
+      m_refContainer: { current: playNextContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    playNextOut.props.ref(playNextCarousel);
+    expect(playNextContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+
+    // Dispose cleans up both the container attribute and injected style.
+    dispose();
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+    expect(styles).toHaveLength(0);
   });
 });

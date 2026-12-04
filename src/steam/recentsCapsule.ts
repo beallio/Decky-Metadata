@@ -25,6 +25,12 @@ export type RecentsCapsuleDependencies = {
 
 const WRAPPED_MARKER = Symbol("deckyMetadataRecentsCapsule");
 const FEATURED_WIDTH_RATIO_THRESHOLD = 1.1;
+export const RECENTS_CAPSULE_ATTR = "data-dm-recents-capsule";
+export const RECENTS_CAPSULE_STYLE_ID = "decky-metadata-recents-capsule-style";
+// Specificity (0, 4, 2) beats CSS Loader zoom themes (typically 2-3 classes) without !important,
+// keeping card 0 anchored to its left margin when bFeatured is disabled while still letting
+// explicit !important user overrides win.
+export const RECENTS_CAPSULE_CSS = `[${RECENTS_CAPSULE_ATTR}="1"] [role="listitem"][aria-posinset="1"] > div > div[style*="width"] { transform-origin: left bottom; }`;
 
 type WrappedColumnWidth = ((index: number) => number) & {
   [WRAPPED_MARKER]?: symbol;
@@ -223,6 +229,8 @@ export const installRecentsCapsulePatch = (
 
   const trackedCarousels = new Set<any>();
   const patchedInstances = new Map<any, PatchedCarouselProps>();
+  const markedContainers = new Map<any, any>();
+  const injectedStyles = new Set<any>();
   const unmountHooks = new Map<
     any,
     { orig: ((...args: any[]) => unknown) | undefined; hadOwn: boolean; wrapped: (...args: any[]) => unknown }
@@ -231,12 +239,80 @@ export const installRecentsCapsulePatch = (
     (index: number) => number,
     { fn: WrappedColumnWidth; numItems: number }
   >();
+  const rawWidthByWrapper = new WeakMap<Function, (index: number) => number>();
   const rendererWrapperCache = new WeakMap<
     (...args: any[]) => any,
     (...args: any[]) => any
   >();
   const refWrapperCache = new WeakMap<object, (instance: any) => void>();
   let nullRefWrapper: ((instance: any) => void) | undefined;
+
+  const ensureStyleInDocument = (doc: any): void => {
+    if (!active || !doc || typeof doc.createElement !== "function") return;
+    try {
+      const existing = doc.getElementById?.(RECENTS_CAPSULE_STYLE_ID);
+      if (existing) {
+        if (existing.textContent !== RECENTS_CAPSULE_CSS) {
+          existing.textContent = RECENTS_CAPSULE_CSS;
+        }
+        injectedStyles.add(existing);
+        return;
+      }
+      const host = doc.head ?? doc.documentElement;
+      if (!host || typeof host.appendChild !== "function") return;
+      const style = doc.createElement("style");
+      style.id = RECENTS_CAPSULE_STYLE_ID;
+      style.textContent = RECENTS_CAPSULE_CSS;
+      host.appendChild(style);
+      injectedStyles.add(style);
+    } catch {
+      // Optional style injection; core width/bFeatured patch still applies.
+    }
+  };
+
+  const isFeaturedCarousel = (carousel: any): boolean => {
+    const props = carousel?.props;
+    if (!isRecentGamesCarouselProps(props)) return false;
+    const rawWidth = rawWidthByWrapper.get(props.fnGetColumnWidth) ?? props.fnGetColumnWidth;
+    try {
+      const origWidth = rawWidth(0);
+      const normalWidth = resolveNormalColumnWidth(rawWidth, Number(props.nNumItems));
+      return shouldShrinkFeaturedWidth(origWidth, normalWidth);
+    } catch {
+      return false;
+    }
+  };
+
+  const unmarkCarouselContainer = (carousel: any): void => {
+    const container = markedContainers.get(carousel);
+    if (!container) return;
+    markedContainers.delete(carousel);
+    try {
+      container.removeAttribute?.(RECENTS_CAPSULE_ATTR);
+    } catch {
+      // Best-effort DOM cleanup.
+    }
+  };
+
+  const markCarouselContainer = (carousel: any): void => {
+    if (!active || !isFeaturedCarousel(carousel)) {
+      unmarkCarouselContainer(carousel);
+      return;
+    }
+    const container = carousel?.m_refContainer?.current ?? carousel?.m_refGridElement;
+    const previous = markedContainers.get(carousel);
+    if (previous && previous !== container) {
+      unmarkCarouselContainer(carousel);
+    }
+    if (!container || typeof container.setAttribute !== "function") return;
+    try {
+      container.setAttribute(RECENTS_CAPSULE_ATTR, "1");
+      markedContainers.set(carousel, container);
+      ensureStyleInDocument(container.ownerDocument ?? dependencies.getCardDocument());
+    } catch {
+      // Optional left-edge anchor styling.
+    }
+  };
 
   const restoreMountedProps = (carousel: any): boolean => {
     const record = patchedInstances.get(carousel);
@@ -281,6 +357,7 @@ export const installRecentsCapsulePatch = (
   const untrackCarousel = (carousel: any): void => {
     if (!carousel) return;
     trackedCarousels.delete(carousel);
+    unmarkCarouselContainer(carousel);
     restoreMountedProps(carousel);
     restoreUnmountHook(carousel);
   };
@@ -288,6 +365,7 @@ export const installRecentsCapsulePatch = (
   const trackCarousel = (carousel: any): void => {
     if (!carousel || typeof carousel !== "object") return;
     trackedCarousels.add(carousel);
+    markCarouselContainer(carousel);
     if (unmountHooks.has(carousel)) return;
     const hadOwn = Object.prototype.hasOwnProperty.call(carousel, "componentWillUnmount");
     const orig =
@@ -326,6 +404,7 @@ export const installRecentsCapsulePatch = (
     };
     entry.fn[WRAPPED_MARKER] = instanceToken;
     widthWrapperCache.set(original, entry);
+    rawWidthByWrapper.set(entry.fn, original);
     return entry.fn;
   };
 
@@ -601,6 +680,18 @@ export const installRecentsCapsulePatch = (
       if (refreshed.has(carousel)) continue;
       recomputeCarousel(carousel);
     }
+    for (const carousel of Array.from(markedContainers.keys())) {
+      unmarkCarouselContainer(carousel);
+    }
+    markedContainers.clear();
+    for (const style of Array.from(injectedStyles)) {
+      try {
+        style.remove?.();
+      } catch {
+        // Best-effort style cleanup.
+      }
+    }
+    injectedStyles.clear();
     for (const carousel of Array.from(unmountHooks.keys())) {
       restoreUnmountHook(carousel);
     }
