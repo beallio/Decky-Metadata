@@ -1,6 +1,6 @@
 import { t } from "./i18n";
 
-export type ConflictingFeature = "protondb" | "trailers" | "miniAchievements" | "hltb";
+export type ConflictingFeature = "protondb" | "trailers" | "miniAchievements" | "hltb" | "recentsCapsule";
 
 export type FeatureConflict = Readonly<{
   pluginName: string | null;
@@ -19,8 +19,9 @@ const KNOWN_CONFLICTS: Record<ConflictingFeature, FeatureConflict> = {
   trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
   miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
   hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
+  recentsCapsule: Object.freeze({ pluginName: "SteamGridDB", detectionAvailable: true }),
 };
-const FEATURES: readonly ConflictingFeature[] = ["protondb", "trailers", "miniAchievements", "hltb"];
+const FEATURES: readonly ConflictingFeature[] = ["protondb", "trailers", "miniAchievements", "hltb", "recentsCapsule"];
 const FALLBACK_POLL_MS = 1_000;
 
 type StateEvents = Pick<EventTarget, "addEventListener" | "removeEventListener">;
@@ -50,6 +51,7 @@ export class PluginConflictMonitor implements PluginConflictSource {
     trailers: UNAVAILABLE,
     miniAchievements: UNAVAILABLE,
     hltb: UNAVAILABLE,
+    recentsCapsule: UNAVAILABLE,
   };
   private readonly handleUpdate = () => this.refresh();
 

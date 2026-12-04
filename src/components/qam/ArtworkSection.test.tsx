@@ -51,7 +51,7 @@ vi.mock("@decky/ui", () => ({
 vi.mock("../../i18n", () => {
   // Stable like the real `t`, which the list entries depend on.
   const t = (key: string) => key;
-  return { useT: () => t, currentLocale: () => "en-US" };
+  return { t, useT: () => t, currentLocale: () => "en-US" };
 });
 vi.mock("../../styles", () => ({
   ButtonLabel: "ButtonLabel",
@@ -90,6 +90,8 @@ const makeSnapshot = (overrides: Partial<ArtworkControllerSnapshot> = {}): Artwo
   busy: false,
   progress: null,
   sgdbInstalled: false,
+  recentsCapsuleConflict: { pluginName: null, detectionAvailable: true },
+  effectiveMatchRecentsCapsule: false,
   revision: 0,
   ...overrides,
 });
@@ -114,12 +116,13 @@ describe("ArtworkBody", () => {
 
     const tree = nodes(root);
     const toggles = tree.filter((n) => n.type === "ToggleField");
-    // 2 automation toggles + 5 slot toggles + 3 display toggles = 10
-    expect(toggles).toHaveLength(10);
+    // 2 automation toggles + 5 slot toggles + 3 browser display toggles + 1 home recents capsule toggle = 11
+    expect(toggles).toHaveLength(11);
     const preserve = toggles.find((t) => t.props?.label === "qam.artwork.preserveExistingLabel")!;
     expect(preserve.props?.disabled).toBe(true);
     expect(preserve.props?.checked).toBe(true);
     for (const [label, setting, initial, next] of [
+      ["qam.artwork.matchRecentsCapsuleLabel", "matchRecentsCapsule", false, true],
       ["qam.artwork.showAssetAuthorLabel", "showAssetAuthor", false, true],
       ["qam.artwork.showAssetSizeLabel", "showAssetSize", false, true],
       ["qam.artwork.translucentHeaderLabel", "translucentHeader", false, true],
@@ -289,5 +292,44 @@ describe("ArtworkBody", () => {
     const modal = ui.showModal.mock.calls[0][0] as ReactElement<{ onOK: () => void }>;
     modal.props.onOK();
     expect(onReplaceAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables enabling Matching recents capsule when SteamGridDB conflicts, while still allowing turning off a saved setting", () => {
+    const conflict = { pluginName: "SteamGridDB", detectionAvailable: true } as const;
+    const offTree = nodes(renderBody({
+      snapshot: makeSnapshot({
+        sgdbInstalled: true,
+        recentsCapsuleConflict: conflict,
+      }),
+      listReady: true,
+      onSettingsChange: vi.fn(),
+      onFillMissing: vi.fn(),
+      onReplaceAll: vi.fn(),
+    }));
+    const offToggle = offTree.find(
+      (n) => n.type === "ToggleField" && n.props?.label === "qam.artwork.matchRecentsCapsuleLabel",
+    )!;
+    expect(offToggle.props?.disabled).toBe(true);
+    expect(offTree.some((n) => n.props?.children === "conflicts.pluginConflict")).toBe(true);
+
+    const savedSettings = { ...structuredClone(DEFAULT_ARTWORK_SETTINGS), matchRecentsCapsule: true };
+    const onTree = nodes(renderBody({
+      snapshot: makeSnapshot({
+        settings: savedSettings,
+        sgdbInstalled: true,
+        recentsCapsuleConflict: conflict,
+      }),
+      listReady: true,
+      onSettingsChange: vi.fn(),
+      onFillMissing: vi.fn(),
+      onReplaceAll: vi.fn(),
+    }));
+    const onToggle = onTree.find(
+      (n) => n.type === "ToggleField" && n.props?.label === "qam.artwork.matchRecentsCapsuleLabel",
+    )!;
+    expect(onToggle.props?.disabled).toBe(false);
+    expect(
+      onTree.some((n) => n.props?.children === "conflicts.pluginConflict conflicts.pluginConflictSaved"),
+    ).toBe(true);
   });
 });

@@ -24,6 +24,7 @@ import {
   type ArtworkControllerSnapshot,
 } from "../../artwork/controller";
 import { currentLocale, useT } from "../../i18n";
+import { featureConflictNotice } from "../../pluginConflicts";
 import { ARTWORK_SLOT_ORDER } from "../../steam/customArtwork";
 import { ButtonLabel, inlineStatusStyle } from "../../styles";
 import type { ArtworkSettings, ArtworkSlot, ArtworkTabId } from "../../types";
@@ -86,8 +87,16 @@ export function ArtworkBody({
     busy,
     progress,
     sgdbInstalled,
+    recentsCapsuleConflict,
   } = snapshot;
   const controlsDisabled = !settingsLoaded || busy;
+  const recentsCapsuleDisabled =
+    controlsDisabled || (Boolean(recentsCapsuleConflict.pluginName) && !settings.matchRecentsCapsule);
+  const recentsCapsuleConflictNotice = featureConflictNotice(
+    recentsCapsuleConflict,
+    t("qam.artwork.recentsCapsuleConflictFeature"),
+    settings.matchRecentsCapsule,
+  );
   const enabledSlots = ARTWORK_SLOT_ORDER.filter((slot) => settings.slots[slot]);
   const bulkDisabled = !listReady || controlsDisabled || enabledSlots.length === 0 || summary.matched === 0;
   const [apiKeyDraft, setApiKeyDraft] = useState(settings.sgdbApiKey ?? "");
@@ -181,6 +190,24 @@ export function ArtworkBody({
         {settingsError ? (
           <Field focusable={false} childrenLayout="below" padding="none">
             <div style={inlineStatusStyle("error")}>{settingsError}</div>
+          </Field>
+        ) : null}
+      </DialogControlsSection>
+
+      <DialogControlsSection>
+        <DialogControlsSectionHeader>{t("qam.artwork.homeHeading")}</DialogControlsSectionHeader>
+        <ToggleField
+          label={t("qam.artwork.matchRecentsCapsuleLabel")}
+          description={t("qam.artwork.matchRecentsCapsuleDescription")}
+          checked={settings.matchRecentsCapsule}
+          disabled={recentsCapsuleDisabled}
+          onChange={(matchRecentsCapsule) =>
+            onSettingsChange((current) => ({ ...current, matchRecentsCapsule }))
+          }
+        />
+        {recentsCapsuleConflictNotice ? (
+          <Field focusable={false} childrenLayout="below" padding="none">
+            <div style={inlineStatusStyle("warning")}>{recentsCapsuleConflictNotice}</div>
           </Field>
         ) : null}
       </DialogControlsSection>

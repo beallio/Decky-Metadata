@@ -4,6 +4,15 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- **Matching recents capsule.** Added a **Matching recents capsule** toggle
+  under **Settings → Artwork → Home screen** (off by default) that makes the
+  most recently played game on the Home screen render with the same portrait
+  capsule and column width as the rest of the Recent Games carousel.
+  Automatically yields when the SteamGridDB plugin is active in Decky Loader,
+  preserving any saved setting until SteamGridDB is disabled.
+
 ## [0.7.0] - 2026-12-04
 
 Add SteamGridDB artwork browser, Crop & fit, Logo Positioner, direct QAM Settings, and security & stability fixes

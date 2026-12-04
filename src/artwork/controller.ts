@@ -17,9 +17,10 @@ import {
 } from "../backend";
 import { t, translateBackendError } from "../i18n";
 import * as log from "../log";
-import { pluginConflicts } from "../pluginConflicts";
+import { pluginConflicts, type FeatureConflict } from "../pluginConflicts";
 import { metadataCache } from "../steam/core";
 import { matchedSteamAppId } from "../steam/detailsReassert";
+import { installRecentsCapsulePatch } from "../steam/recentsCapsule";
 import {
   ARTWORK_SLOT_ORDER,
   applySteamArtworkSlot,
@@ -104,6 +105,7 @@ export const DEFAULT_ARTWORK_SETTINGS: ArtworkSettings = {
   showAssetAuthor: false,
   showAssetSize: false,
   translucentHeader: false,
+  matchRecentsCapsule: false,
   slots: {
     cover: true,
     wide: true,
@@ -172,6 +174,7 @@ export function normalizeArtworkSettings(raw?: Partial<ArtworkSettings> | null):
       typeof raw.translucentHeader === "boolean"
         ? raw.translucentHeader
         : defaults.translucentHeader,
+    matchRecentsCapsule: raw.matchRecentsCapsule === true,
     slots: {
       cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
       wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
@@ -223,6 +226,8 @@ export type ArtworkControllerSnapshot = {
   busy: boolean;
   progress: ArtworkProgress | null;
   sgdbInstalled: boolean;
+  recentsCapsuleConflict: FeatureConflict;
+  effectiveMatchRecentsCapsule: boolean;
   revision: number;
 };
 
@@ -278,6 +283,8 @@ export type ArtworkControllerDeps = {
   clearSteamArtworkSlot: (appId: number, slot: ArtworkSlot) => Promise<void>;
   getMetadataCache: () => Record<string, MetadataData>;
   isSteamGridDbActive: () => boolean;
+  getRecentsCapsuleConflict?: () => FeatureConflict;
+  installRecentsCapsulePatch?: () => () => void;
   subscribePluginConflicts: (listener: () => void) => () => void;
   toastSuccess: (title: string, body: string) => void;
   toastError: (title: string, body: string) => void;
@@ -290,6 +297,7 @@ export class ArtworkController {
   private readonly listeners = new Set<() => void>();
   private mounted = false;
   private unsubscribeConflicts: (() => void) | null = null;
+  private disposeRecentsCapsule: (() => void) | undefined;
   private settingsLoadPromise: Promise<ArtworkSettings> | null = null;
   private lastGames: GameOption[] = [];
   /** Last settings the backend confirmed; a failed save shows these again. */
@@ -308,8 +316,35 @@ export class ArtworkController {
       busy: false,
       progress: null,
       sgdbInstalled: deps.isSteamGridDbActive(),
+      recentsCapsuleConflict: this.resolveRecentsCapsuleConflict(),
+      effectiveMatchRecentsCapsule: false,
       revision: 0,
     };
+  }
+
+  private resolveRecentsCapsuleConflict(): FeatureConflict {
+    if (this.deps.getRecentsCapsuleConflict) {
+      return this.deps.getRecentsCapsuleConflict();
+    }
+    return this.deps.isSteamGridDbActive()
+      ? { pluginName: "SteamGridDB", detectionAvailable: true }
+      : { pluginName: null, detectionAvailable: true };
+  }
+
+  private applyRecentsCapsuleRuntime(effective: boolean): void {
+    try {
+      if (effective) {
+        this.disposeRecentsCapsule ??= (
+          this.deps.installRecentsCapsulePatch ?? installRecentsCapsulePatch
+        )();
+      } else {
+        const dispose = this.disposeRecentsCapsule;
+        this.disposeRecentsCapsule = undefined;
+        dispose?.();
+      }
+    } catch (error) {
+      log.error("patch", "recents capsule runtime transition failed", error);
+    }
   }
 
   getSnapshot(): ArtworkControllerSnapshot {
@@ -329,11 +364,19 @@ export class ArtworkController {
     this.mounted = true;
     this.unsubscribeConflicts = this.deps.subscribePluginConflicts(() => {
       const sgdbInstalled = this.deps.isSteamGridDbActive();
-      if (sgdbInstalled !== this.snapshot.sgdbInstalled) {
-        this.publish({ sgdbInstalled });
+      const recentsCapsuleConflict = this.resolveRecentsCapsuleConflict();
+      if (
+        sgdbInstalled !== this.snapshot.sgdbInstalled ||
+        recentsCapsuleConflict.pluginName !== this.snapshot.recentsCapsuleConflict.pluginName ||
+        recentsCapsuleConflict.detectionAvailable !== this.snapshot.recentsCapsuleConflict.detectionAvailable
+      ) {
+        this.publish({ sgdbInstalled, recentsCapsuleConflict });
       }
     });
-    this.publish({ sgdbInstalled: this.deps.isSteamGridDbActive() });
+    this.publish({
+      sgdbInstalled: this.deps.isSteamGridDbActive(),
+      recentsCapsuleConflict: this.resolveRecentsCapsuleConflict(),
+    });
     void this.ensureSettingsLoaded();
   }
 
@@ -341,6 +384,8 @@ export class ArtworkController {
     this.mounted = false;
     this.unsubscribeConflicts?.();
     this.unsubscribeConflicts = null;
+    this.applyRecentsCapsuleRuntime(false);
+    this.snapshot = { ...this.snapshot, effectiveMatchRecentsCapsule: false };
   }
 
   async ensureSettingsLoaded(): Promise<ArtworkSettings> {
@@ -399,6 +444,13 @@ export class ArtworkController {
     // While idle, the snapshot is what the backend last confirmed.
     if (!this.saving) this.confirmed = this.snapshot.settings;
     const requested = normalizeArtworkSettings(next);
+    if (
+      requested.matchRecentsCapsule &&
+      !this.snapshot.settings.matchRecentsCapsule &&
+      this.snapshot.recentsCapsuleConflict.pluginName
+    ) {
+      return false;
+    }
     this.publish({ settings: requested, settingsError: "" });
     return new Promise<boolean>((resolve) => {
       if (this.queued) {
@@ -776,7 +828,15 @@ export class ArtworkController {
   }
 
   private publish(update: Partial<ArtworkControllerSnapshot>): void {
-    this.snapshot = { ...this.snapshot, ...update };
+    const next: ArtworkControllerSnapshot = { ...this.snapshot, ...update };
+    const effective =
+      this.mounted &&
+      next.settingsLoaded &&
+      next.settings.matchRecentsCapsule &&
+      !next.recentsCapsuleConflict.pluginName;
+    next.effectiveMatchRecentsCapsule = effective;
+    this.snapshot = next;
+    this.applyRecentsCapsuleRuntime(effective);
     for (const listener of this.listeners) listener();
   }
   private async recordApplied(
@@ -824,6 +884,8 @@ export const artworkController = new ArtworkController({
   clearSteamArtworkSlot,
   getMetadataCache: () => metadataCache,
   isSteamGridDbActive: () => pluginConflicts.isPluginActive("SteamGridDB"),
+  getRecentsCapsuleConflict: () => pluginConflicts.getConflict("recentsCapsule"),
+  installRecentsCapsulePatch,
   subscribePluginConflicts: (listener) => pluginConflicts.subscribe(listener),
   toastSuccess,
   toastError,

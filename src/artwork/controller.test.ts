@@ -19,6 +19,9 @@ vi.mock("../backend", () => ({
   forgetAppliedArtwork: vi.fn().mockResolvedValue(true),
 }));
 vi.mock("../steam/core", () => ({ metadataCache: {} }));
+vi.mock("../steam/recentsCapsule", () => ({
+  installRecentsCapsulePatch: vi.fn(() => vi.fn()),
+}));
 vi.mock("../toast", () => ({ toastSuccess: vi.fn(), toastError: vi.fn() }));
 vi.mock("../i18n", () => ({
   t: (key: string) => key,
@@ -27,6 +30,7 @@ vi.mock("../i18n", () => ({
 vi.mock("../pluginConflicts", () => ({
   pluginConflicts: {
     isPluginActive: () => false,
+    getConflict: () => ({ pluginName: null, detectionAvailable: true }),
     subscribe: () => () => undefined,
   },
 }));
@@ -148,6 +152,8 @@ const makeDeps = (settings: Partial<ArtworkSettings> = DEFAULT_ARTWORK_SETTINGS)
     "1002": { title: "Celeste", id: 1002, description: "", store_categories: [], steam_dlc_appids: [], has_points_shop: false, steam_appid: 504230 },
   }),
   isSteamGridDbActive: vi.fn().mockReturnValue(true),
+  getRecentsCapsuleConflict: vi.fn().mockReturnValue({ pluginName: null, detectionAvailable: true }),
+  installRecentsCapsulePatch: vi.fn(() => vi.fn()),
   subscribePluginConflicts: vi.fn().mockReturnValue(() => undefined),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
@@ -158,19 +164,37 @@ describe("ArtworkController", () => {
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetAuthor).toBe(false);
     expect(DEFAULT_ARTWORK_SETTINGS.showAssetSize).toBe(false);
     expect(DEFAULT_ARTWORK_SETTINGS.translucentHeader).toBe(false);
+    expect(DEFAULT_ARTWORK_SETTINGS.matchRecentsCapsule).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetAuthor).toBe(false);
     expect(normalizeArtworkSettings({}).showAssetSize).toBe(false);
     expect(normalizeArtworkSettings({}).translucentHeader).toBe(false);
+    expect(normalizeArtworkSettings({}).matchRecentsCapsule).toBe(false);
     expect(
       normalizeArtworkSettings({
         showAssetAuthor: "yes" as never,
         showAssetSize: 1 as never,
         translucentHeader: "yes" as never,
+        matchRecentsCapsule: "yes" as never,
       }),
-    ).toMatchObject({ showAssetAuthor: false, showAssetSize: false, translucentHeader: false });
+    ).toMatchObject({
+      showAssetAuthor: false,
+      showAssetSize: false,
+      translucentHeader: false,
+      matchRecentsCapsule: false,
+    });
     expect(
-      normalizeArtworkSettings({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true }),
-    ).toMatchObject({ showAssetAuthor: true, showAssetSize: true, translucentHeader: true });
+      normalizeArtworkSettings({
+        showAssetAuthor: true,
+        showAssetSize: true,
+        translucentHeader: true,
+        matchRecentsCapsule: true,
+      }),
+    ).toMatchObject({
+      showAssetAuthor: true,
+      showAssetSize: true,
+      translucentHeader: true,
+      matchRecentsCapsule: true,
+    });
   });
   it("preserves existing slots and skips unavailable or disabled slots in fill-missing mode", async () => {
     const deps = makeDeps({
@@ -631,5 +655,62 @@ describe("ArtworkController", () => {
       file_path: null,
     });
     expect(deps.forgetAppliedArtwork).toHaveBeenCalledWith(1001, "hero");
+  });
+
+  it("manages the recents capsule patch lifecycle and pauses/blocks on SteamGridDB conflict", async () => {
+    let conflict = { pluginName: null as string | null, detectionAvailable: true };
+    let onConflictChange: (() => void) | undefined;
+    const disposePatch = vi.fn();
+    const installPatch = vi.fn(() => disposePatch);
+    const deps = makeDeps({ matchRecentsCapsule: false });
+    deps.isSteamGridDbActive = () => Boolean(conflict.pluginName);
+    deps.getRecentsCapsuleConflict = () => conflict;
+    deps.installRecentsCapsulePatch = installPatch;
+    deps.subscribePluginConflicts = (listener) => {
+      onConflictChange = listener;
+      return () => {
+        onConflictChange = undefined;
+      };
+    };
+
+    const ctrl = new ArtworkController(deps);
+    ctrl.mount();
+    await ctrl.ensureSettingsLoaded();
+    expect(installPatch).not.toHaveBeenCalled();
+    expect(ctrl.getSnapshot().effectiveMatchRecentsCapsule).toBe(false);
+
+    // Enabling installs the patch.
+    await expect(
+      ctrl.setSettings({ ...ctrl.getSnapshot().settings, matchRecentsCapsule: true }),
+    ).resolves.toBe(true);
+    expect(installPatch).toHaveBeenCalledTimes(1);
+    expect(ctrl.getSnapshot().effectiveMatchRecentsCapsule).toBe(true);
+
+    // SteamGridDB activating pauses the live patch while preserving the saved setting.
+    conflict = { pluginName: "SteamGridDB", detectionAvailable: true };
+    onConflictChange?.();
+    expect(disposePatch).toHaveBeenCalledTimes(1);
+    expect(ctrl.getSnapshot().effectiveMatchRecentsCapsule).toBe(false);
+    expect(ctrl.getSnapshot().settings.matchRecentsCapsule).toBe(true);
+
+    // Turning it off while SteamGridDB is active is still allowed, but turning it back on is blocked.
+    await expect(
+      ctrl.setSettings({ ...ctrl.getSnapshot().settings, matchRecentsCapsule: false }),
+    ).resolves.toBe(true);
+    await expect(
+      ctrl.setSettings({ ...ctrl.getSnapshot().settings, matchRecentsCapsule: true }),
+    ).resolves.toBe(false);
+    expect(ctrl.getSnapshot().settings.matchRecentsCapsule).toBe(false);
+
+    // Once SteamGridDB is disabled, enabling resumes cleanly, and stop() disposes the patch.
+    conflict = { pluginName: null, detectionAvailable: true };
+    onConflictChange?.();
+    await expect(
+      ctrl.setSettings({ ...ctrl.getSnapshot().settings, matchRecentsCapsule: true }),
+    ).resolves.toBe(true);
+    expect(installPatch).toHaveBeenCalledTimes(2);
+    ctrl.stop();
+    expect(disposePatch).toHaveBeenCalledTimes(2);
+    expect(ctrl.getSnapshot().effectiveMatchRecentsCapsule).toBe(false);
   });
 });

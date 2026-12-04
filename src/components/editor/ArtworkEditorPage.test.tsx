@@ -10,6 +10,7 @@ const defaultSettings = vi.hoisted(() => ({
   showAssetAuthor: false,
   showAssetSize: false,
   translucentHeader: false,
+  matchRecentsCapsule: false,
   defaultTab: "cover" as const,
   tabOrder: ["cover", "wide", "hero", "logo", "icon", "manage"] as const,
   hiddenTabs: [] as ("cover" | "wide" | "hero" | "logo" | "icon")[],
