@@ -4,6 +4,10 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
+Add SteamGridDB artwork browser, Crop & fit, Logo Positioner, direct QAM Settings, and security & stability fixes
+
 ### Added
 
 - **Built-in SteamGridDB & Official Steam artwork browser.** Added an **Artwork**
