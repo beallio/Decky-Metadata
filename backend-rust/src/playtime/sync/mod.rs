@@ -1,22 +1,430 @@
+pub mod config;
 pub mod device_id;
+mod engine;
 pub mod r2;
 pub mod snapshot;
 pub mod syncthing;
 
-use crate::state::AppState;
+use crate::{playtime::db::DbState, state::AppState};
+use config::{R2State, account_dir, config_path};
 use decky_plugin::MethodResult;
-use serde_json::Value;
+use serde_json::{Value, json};
+use std::{
+    fs::{self, OpenOptions},
+    io::Read,
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::Duration,
+};
+use tokio::{
+    task::JoinHandle,
+    time::{Instant, sleep_until, timeout},
+};
+use tokio::sync::Mutex as AsyncMutex;
+use tokio::sync::Notify;
+use tokio_util::sync::CancellationToken;
 use std::sync::Arc;
 
-pub const METHODS: &[&str] = &[];
+pub const METHODS: &[&str] = &[
+    "playtime_sync_status",
+    "playtime_sync_syncthing_detect",
+    "playtime_sync_syncthing_setup",
+    "playtime_sync_r2_import_config",
+    "playtime_sync_r2_test",
+    "playtime_sync_disconnect",
+    "playtime_sync_now",
+];
 
-#[derive(Default)]
-pub struct SyncState;
+const DEBOUNCE: Duration = Duration::from_secs(60);
+const MAX_R2_CONFIG_BYTES: u64 = 16 * 1024;
+
+pub struct SyncState {
+    runtime_root: PathBuf,
+    background: Mutex<Option<JoinHandle<()>>>,
+    cancel: CancellationToken,
+    cycle_lock: Arc<AsyncMutex<()>>,
+}
+
+impl Default for SyncState {
+    fn default() -> Self {
+        Self::new(PathBuf::new())
+    }
+}
 
 impl SyncState {
-    pub async fn shutdown(&self) {}
+    pub fn new(runtime_root: PathBuf) -> Self {
+        Self {
+            runtime_root,
+            background: Mutex::new(None),
+            cancel: CancellationToken::new(),
+            cycle_lock: Arc::new(AsyncMutex::new(())),
+        }
+    }
+
+    pub fn start_background(&self, db: DbState) {
+        if self.runtime_root.as_os_str().is_empty() {
+            return;
+        }
+        let Ok(handle) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        let mut task = self.background.lock().unwrap_or_else(|error| error.into_inner());
+        if task.is_some() || self.cancel.is_cancelled() {
+            return;
+        }
+        let root = self.runtime_root.clone();
+        let cancel = self.cancel.clone();
+        let cycle_lock = Arc::clone(&self.cycle_lock);
+        let notify = db.write_notify();
+        *task = Some(handle.spawn(async move {
+            background_loop(root, db, notify, cancel, cycle_lock).await;
+        }));
+    }
+
+    pub async fn shutdown(&self, db: &DbState) {
+        self.cancel.cancel();
+        let task = self.background.lock().unwrap_or_else(|error| error.into_inner()).take();
+        if let Some(task) = task {
+            task.abort();
+            let _ = task.await;
+        }
+
+        let Some(user) = db.current_user() else { return };
+        let Ok(config) = config::load(&config_path(&self.runtime_root, &user)) else { return };
+        if config.mode != "syncthing" {
+            return;
+        }
+        let Some(folder) = config.syncthing.path else { return };
+        let device_id = db.device_id();
+        if device_id.is_empty() {
+            return;
+        }
+        if let Err(error) = timeout(
+            Duration::from_secs(1),
+            publish_syncthing(db, &user, &device_id, &folder),
+        ).await.unwrap_or_else(|_| Err("shutdown sync publish timed out".to_owned())) {
+            log::warn!("Unable to publish PlayTime snapshot during shutdown: {error}");
+        }
+    }
+
+    async fn run_now(&self, db: &DbState, user: &str) -> Result<engine::CycleResult, String> {
+        let _guard = self.cycle_lock.lock().await;
+        perform_cycle(db, &self.runtime_root, user).await
+    }
+
+    async fn status(&self, db: &DbState, user: &str) -> Result<Value, String> {
+        let path = config_path(&self.runtime_root, user);
+        let config = config::load(&path)?;
+        let peers = db.with_conn_for_user(user.to_owned(), |connection| {
+            Ok(snapshot::peer_freshness(connection).into_iter().map(|peer| json!({
+                "device_id": peer.device_id,
+                "imported_at": peer.imported_at,
+                "mtime": peer.mtime,
+            })).collect::<Vec<_>>())
+        }).await?;
+        let detected = syncthing_endpoint().is_ok();
+        let credentials = if config.r2.configured {
+            Some(r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json"))
+                .map_err(|error| error.to_string())?)
+        } else {
+            None
+        };
+        let r2_summary = credentials.as_ref().map(|credentials| r2_summary(credentials));
+        Ok(json!({
+            "device_id": db.device_id(),
+            "mode": config.mode,
+            "syncthing": {
+                "detected": detected,
+                "folder_id": config.syncthing.folder_id,
+                "path": config.syncthing.path.map(|path| path.to_string_lossy().into_owned()),
+                "device_ids": config.syncthing.device_ids,
+            },
+            "r2": {
+                "configured": credentials.is_some(),
+                "bucket": r2_summary.as_ref().and_then(|summary| summary.get("bucket")).cloned().unwrap_or(Value::Null),
+                "endpoint_host": r2_summary.as_ref().and_then(|summary| summary.get("endpoint_host")).cloned().unwrap_or(Value::Null),
+            },
+            "peers": peers,
+            "last_publish_at": config.last_publish_at,
+            "last_sync_at": config.last_sync_at,
+            "last_error": config.last_error,
+        }))
+    }
+
+    async fn detect_syncthing(&self) -> Result<Value, String> {
+        let Ok(endpoint) = syncthing_endpoint() else {
+            return Ok(json!({"detected": false, "devices": []}));
+        };
+        let my_id = endpoint.status().await?;
+        let devices = endpoint.list_devices().await?.into_iter().map(|device| json!({
+            "device_id": device.device_id,
+            "name": device.name,
+        })).collect::<Vec<_>>();
+        Ok(json!({"detected": true, "my_id": my_id, "devices": devices}))
+    }
+
+    async fn setup_syncthing(&self, user: &str, args: &[Value]) -> Result<Value, String> {
+        let payload = arg(args, 0)?;
+        let input = payload.as_object().ok_or("setup argument must be an object")?;
+        let ids = input.get("device_ids").and_then(Value::as_array).ok_or("device_ids must be an array")?
+            .iter().map(|value| value.as_str().map(str::to_owned).ok_or("device_ids must contain strings"))
+            .collect::<Result<Vec<_>, _>>()?;
+        let folder_id = syncthing::folder_id_for_account(user);
+        let home = user_home().ok_or("DECKY_USER_HOME is not set")?;
+        let path = match input.get("path") {
+            None | Some(Value::Null) => home.join("PlayTime Sync").join(&folder_id),
+            Some(Value::String(path)) if !path.is_empty() => PathBuf::from(path),
+            _ => return Err("path must be a non-empty string".to_owned()),
+        };
+        fs::create_dir_all(&path).map_err(|error| error.to_string())?;
+        syncthing::ensure_stignore(&path).map_err(|error| error.to_string())?;
+        let endpoint = syncthing_endpoint().map_err(|error| error.to_string())?;
+        let my_id = endpoint.status().await?;
+        let mut device_ids = ids;
+        if !device_ids.contains(&my_id) {
+            device_ids.push(my_id);
+        }
+        endpoint.ensure_folder(&folder_id, "PlayTime", &path, &device_ids).await?;
+
+        let _guard = self.cycle_lock.lock().await;
+        let mut config = config::load(&config_path(&self.runtime_root, user))?;
+        config.mode = "syncthing".to_owned();
+        config.syncthing.folder_id = Some(folder_id.clone());
+        config.syncthing.path = Some(path.clone());
+        config.syncthing.device_ids = device_ids.clone();
+        config.last_error = None;
+        config::save(&config_path(&self.runtime_root, user), &config)?;
+        Ok(json!({
+            "folder_id": folder_id,
+            "path": path.to_string_lossy(),
+            "device_ids": device_ids,
+        }))
+    }
+
+    async fn import_r2_config(&self, user: &str, source: &Path) -> Result<Value, String> {
+        let credentials = read_r2_config(source)?;
+        let _guard = self.cycle_lock.lock().await;
+        let account = account_dir(&self.runtime_root, user);
+        let mut config = config::load(&account.join("sync.json"))?;
+        credentials.save(account.join("r2.json")).map_err(|error| error.to_string())?;
+        config.mode = "r2".to_owned();
+        config.r2.configured = true;
+        config.last_error = None;
+        config::save(&account.join("sync.json"), &config)?;
+        Ok(r2_summary(&credentials))
+    }
+
+    async fn test_r2(&self, user: &str) -> Value {
+        let credentials = r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json"));
+        match credentials.and_then(|config| r2::R2Client::new(config)) {
+            Ok(client) => match client.list_objects_v2("").await {
+                Ok(_) => json!({"ok": true}),
+                Err(error) => json!({"ok": false, "error": error.to_string()}),
+            },
+            Err(error) => json!({"ok": false, "error": error.to_string()}),
+        }
+    }
+
+    async fn disconnect(&self, user: &str) -> Result<Value, String> {
+        let _guard = self.cycle_lock.lock().await;
+        let account = account_dir(&self.runtime_root, user);
+        let mut config = config::load(&account.join("sync.json"))?;
+        config.mode = "none".to_owned();
+        config.r2 = R2State::default();
+        config.last_error = None;
+        config::save(&account.join("sync.json"), &config)?;
+        match fs::remove_file(account.join("r2.json")) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.to_string()),
+        }
+        Ok(json!({"mode": "none"}))
+    }
 }
 
-pub async fn dispatch(_state: Arc<AppState>, method: &str, _args: Vec<Value>) -> MethodResult {
-    Err(format!("Plugin has no method {method}"))
+async fn perform_cycle(db: &DbState, runtime_root: &Path, user: &str) -> Result<engine::CycleResult, String> {
+    let device_id = db.device_id();
+    if device_id.is_empty() {
+        return Err("playtime_device_unknown".to_owned());
+    }
+    let path = config_path(runtime_root, user);
+    let mut config = config::load(&path)?;
+    match engine::run(db, runtime_root, user, &device_id, &mut config).await {
+        Ok(result) => {
+            if let Err(error) = config::save(&path, &config) {
+                record_error(&path, &error);
+                return Err(error);
+            }
+            Ok(result)
+        }
+        Err(error) => {
+            config.last_error = Some(error.clone());
+            if let Err(save_error) = config::save(&path, &config) {
+                log::warn!("Unable to record PlayTime sync error: {save_error}");
+            }
+            Err(error)
+        }
+    }
 }
+
+fn record_error(path: &Path, error: &str) {
+    match config::load(path) {
+        Ok(mut config) => {
+            config.last_error = Some(error.to_owned());
+            if let Err(save_error) = config::save(path, &config) {
+                log::warn!("Unable to record PlayTime sync error: {save_error}");
+            }
+        }
+        Err(load_error) => log::warn!("Unable to read PlayTime sync config to record error: {load_error}"),
+    }
+}
+
+async fn background_loop(
+    runtime_root: PathBuf,
+    db: DbState,
+    notify: Arc<Notify>,
+    cancel: CancellationToken,
+    cycle_lock: Arc<AsyncMutex<()>>,
+) {
+    let mut last_cycle = None;
+    loop {
+        tokio::select! {
+            _ = cancel.cancelled() => return,
+            _ = notify.notified() => {}
+        }
+        if db.current_user().is_none() {
+            continue;
+        }
+        let ready = debounce_window(&db, &notify, &cancel, last_cycle, DEBOUNCE).await;
+        if !ready {
+            if cancel.is_cancelled() { return; }
+            continue;
+        }
+        if cancel.is_cancelled() { return; }
+        let Some(user) = db.current_user() else { continue };
+        let _guard = cycle_lock.lock().await;
+        if db.current_user().as_deref() != Some(user.as_str()) {
+            continue;
+        }
+        if let Err(error) = perform_cycle(&db, &runtime_root, &user).await {
+            log::warn!("Automatic PlayTime sync failed: {error}");
+        }
+        last_cycle = Some(Instant::now());
+    }
+}
+
+async fn debounce_window(
+    db: &DbState,
+    notify: &Notify,
+    cancel: &CancellationToken,
+    last_cycle: Option<Instant>,
+    delay: Duration,
+) -> bool {
+    let mut quiet_until = Instant::now() + delay;
+    loop {
+        let due = last_cycle.map_or(quiet_until, |last| quiet_until.max(last + delay));
+        tokio::select! {
+            _ = cancel.cancelled() => return false,
+            _ = notify.notified() => {
+                if db.current_user().is_none() {
+                    return false;
+                }
+                quiet_until = Instant::now() + delay;
+            }
+            _ = sleep_until(due) => return db.current_user().is_some(),
+        }
+    }
+}
+
+async fn publish_syncthing(db: &DbState, user: &str, device_id: &str, folder: &Path) -> Result<(), String> {
+    let folder = folder.to_path_buf();
+    let device_id = device_id.to_owned();
+    db.with_conn_for_user(user.to_owned(), move |connection| {
+        snapshot::publish(connection, &folder, &device_id).map(|_| ())
+    }).await
+}
+
+pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> MethodResult {
+    let db = &state.playtime.db;
+    state.playtime.sync.start_background(db.clone());
+    let user = db.current_user().ok_or("playtime_no_user")?;
+    match method {
+        "playtime_sync_status" => state.playtime.sync.status(db, &user).await,
+        "playtime_sync_syncthing_detect" => state.playtime.sync.detect_syncthing().await,
+        "playtime_sync_syncthing_setup" => state.playtime.sync.setup_syncthing(&user, &args).await,
+        "playtime_sync_r2_import_config" => {
+            let path = arg(&args, 0)?.as_str().ok_or("file_path must be a string")?;
+            state.playtime.sync.import_r2_config(&user, Path::new(path)).await
+        }
+        "playtime_sync_r2_test" => Ok(state.playtime.sync.test_r2(&user).await),
+        "playtime_sync_disconnect" => state.playtime.sync.disconnect(&user).await,
+        "playtime_sync_now" => {
+            let result = state.playtime.sync.run_now(db, &user).await?;
+            Ok(json!({"published": result.published, "peers": report_json(result.peers)}))
+        }
+        _ => Err(format!("Plugin has no method {method}")),
+    }
+}
+
+fn report_json(report: snapshot::ImportReport) -> Value {
+    json!({"peers": report.peers.into_iter().map(|peer| json!({
+        "device_id": peer.device_id,
+        "rows": peer.rows,
+        "status": peer.status,
+        "error": peer.error,
+    })).collect::<Vec<_>>()})
+}
+
+fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
+    args.get(index).ok_or_else(|| format!("argument {index} is required"))
+}
+
+fn user_home() -> Option<PathBuf> {
+    std::env::var_os("DECKY_USER_HOME").map(PathBuf::from)
+}
+
+fn syncthing_endpoint() -> Result<syncthing::SyncthingEndpoint, String> {
+    let home = user_home().ok_or("DECKY_USER_HOME is not set")?;
+    let state = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from);
+    syncthing::SyncthingEndpoint::discover(&home, state.as_deref()).map_err(|error| error.to_string())
+}
+
+fn r2_summary(credentials: &r2::R2Config) -> Value {
+    let endpoint = credentials.endpoint.clone().or_else(|| {
+        credentials.account_id.as_ref().map(|id| format!("https://{id}.r2.cloudflarestorage.com"))
+    });
+    let host = endpoint.and_then(|endpoint| reqwest::Url::parse(&endpoint).ok())
+        .and_then(|url| url.host_str().map(str::to_owned));
+    json!({
+        "bucket": credentials.bucket,
+        "endpoint_host": host,
+        "access_key_prefix": credentials.access_key_id.chars().take(4).collect::<String>(),
+    })
+}
+
+fn read_r2_config(path: &Path) -> Result<r2::R2Config, String> {
+    let before = fs::symlink_metadata(path).map_err(|error| error.to_string())?;
+    if !before.file_type().is_file() || before.len() > MAX_R2_CONFIG_BYTES {
+        return Err("R2 config must be a regular file no larger than 16 KiB".to_owned());
+    }
+    let mut options = OpenOptions::new();
+    options.read(true);
+    // Linux O_NOFOLLOW prevents a symlink swap between metadata and open.
+    options.custom_flags(0x20000);
+    let file = options.open(path).map_err(|error| error.to_string())?;
+    let after = file.metadata().map_err(|error| error.to_string())?;
+    if !after.is_file() || before.dev() != after.dev() || before.ino() != after.ino() || after.len() > MAX_R2_CONFIG_BYTES {
+        return Err("R2 config must be a regular file no larger than 16 KiB".to_owned());
+    }
+    let mut bytes = Vec::with_capacity(after.len() as usize);
+    file.take(MAX_R2_CONFIG_BYTES + 1).read_to_end(&mut bytes).map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_R2_CONFIG_BYTES {
+        return Err("R2 config must be a regular file no larger than 16 KiB".to_owned());
+    }
+    let value: Value = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    r2::R2Config::from_json(&value).map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod tests;
