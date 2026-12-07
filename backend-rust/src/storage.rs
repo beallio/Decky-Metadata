@@ -949,14 +949,135 @@ pub fn validate_hltb_settings(value: &Value) -> Result<Value, String> {
     }
     Ok(normalize_hltb_settings(value))
 }
+const PLAYTIME_CHART_STYLES: [i64; 2] = [0, 1];
+const PLAYTIME_BREAK_INTERVALS: [i64; 5] = [-1, 15, 30, 60, 120];
+const PLAYTIME_PIE_LIMITS: [i64; 7] = [5, 10, 15, 25, 50, 100, -1];
+const PLAYTIME_PIE_HEIGHTS: [i64; 3] = [200, 250, 300];
+const PLAYTIME_WEEK_STARTS: [i64; 2] = [0, 1];
+const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
+    "name",
+    "recentlyLaunched",
+    "firstPlaytime",
+    "mostPlayed",
+    "leastPlayed",
+    "mostLaunched",
+    "leastLaunched",
+    "mostAverageTimePlayed",
+    "leastAverageTimePlayed",
+];
+const PLAYTIME_SWATCHES: [&str; 6] = [
+    "Vibrant",
+    "DarkVibrant",
+    "LightVibrant",
+    "Muted",
+    "DarkMuted",
+    "LightMuted",
+];
+const PLAYTIME_LEGENDS: [&str; 4] = ["none", "pie", "bar", "both"];
+
 pub fn default_playtime_settings() -> Value {
-    json!({"enabled": false})
+    json!({
+        "enabled": false,
+        "gameChartStyle": 1,
+        "reminderToTakeBreaksInterval": -1,
+        "displayTime": {"showTimeInHours": true, "showSeconds": false},
+        "coverScale": 1,
+        "selectedSortByOption": "mostPlayed",
+        "isEnabledDetectionOfGamesByFileChecksum": false,
+        "isMergedPlaytimeEnabled": false,
+        "isStackedBarsPerGameEnabled": false,
+        "pieViewGamesLimit": -1,
+        "chartColorSwatch": "Vibrant",
+        "chartLegendDisplay": "none",
+        "pieViewQAMHeight": 300,
+        "weekStartsOn": 1,
+        "scope": "all",
+        "import_settings_done": false
+    })
+}
+
+fn playtime_choice(value: Option<&Value>, choices: &[i64]) -> Option<i64> {
+    let value = value?.as_f64()?;
+    choices
+        .iter()
+        .copied()
+        .find(|choice| value == *choice as f64)
 }
 
 pub fn normalize_playtime_settings(value: &Value) -> Value {
     let mut normalized = default_playtime_settings();
-    if let Some(enabled) = value.get("enabled").and_then(Value::as_bool) {
-        normalized["enabled"] = Value::Bool(enabled);
+    let Some(source) = value.as_object() else {
+        return normalized;
+    };
+    for key in [
+        "enabled",
+        "isEnabledDetectionOfGamesByFileChecksum",
+        "isMergedPlaytimeEnabled",
+        "isStackedBarsPerGameEnabled",
+        "import_settings_done",
+    ] {
+        if let Some(flag) = source.get(key).and_then(Value::as_bool) {
+            normalized[key] = Value::Bool(flag);
+        }
+    }
+    if let Some(style) = playtime_choice(source.get("gameChartStyle"), &PLAYTIME_CHART_STYLES) {
+        normalized["gameChartStyle"] = json!(style);
+    }
+    if let Some(interval) =
+        playtime_choice(source.get("reminderToTakeBreaksInterval"), &PLAYTIME_BREAK_INTERVALS)
+    {
+        normalized["reminderToTakeBreaksInterval"] = json!(interval);
+    }
+    if source
+        .get("coverScale")
+        .and_then(Value::as_f64)
+        .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+    {
+        normalized["coverScale"] = source["coverScale"].clone();
+    }
+    if let Some(option) = source
+        .get("selectedSortByOption")
+        .and_then(Value::as_str)
+        .filter(|option| PLAYTIME_SORT_OPTIONS.contains(option))
+    {
+        normalized["selectedSortByOption"] = json!(option);
+    }
+    if let Some(limit) = playtime_choice(source.get("pieViewGamesLimit"), &PLAYTIME_PIE_LIMITS) {
+        normalized["pieViewGamesLimit"] = json!(limit);
+    }
+    if let Some(swatch) = source
+        .get("chartColorSwatch")
+        .and_then(Value::as_str)
+        .filter(|swatch| PLAYTIME_SWATCHES.contains(swatch))
+    {
+        normalized["chartColorSwatch"] = json!(swatch);
+    }
+    if let Some(legend) = source
+        .get("chartLegendDisplay")
+        .and_then(Value::as_str)
+        .filter(|legend| PLAYTIME_LEGENDS.contains(legend))
+    {
+        normalized["chartLegendDisplay"] = json!(legend);
+    }
+    if let Some(height) = playtime_choice(source.get("pieViewQAMHeight"), &PLAYTIME_PIE_HEIGHTS) {
+        normalized["pieViewQAMHeight"] = json!(height);
+    }
+    if let Some(day) = playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS) {
+        normalized["weekStartsOn"] = json!(day);
+    }
+    if let Some(scope) = source
+        .get("scope")
+        .and_then(Value::as_str)
+        .filter(|scope| matches!(*scope, "device" | "all"))
+    {
+        normalized["scope"] = json!(scope);
+    }
+    if let Some(display_time) = source.get("displayTime").and_then(Value::as_object) {
+        for key in ["showTimeInHours", "showSeconds"] {
+            if let Some(flag) = display_time.get(key).and_then(Value::as_bool) {
+                normalized["displayTime"][key] = Value::Bool(flag);
+            }
+        }
     }
     normalized
 }
@@ -964,7 +1085,59 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
 pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
     let invalid = || "invalid PlayTime settings".to_owned();
     let source = value.as_object().ok_or_else(invalid)?;
-    if source.len() != 1 || !source.get("enabled").is_some_and(Value::is_boolean) {
+    let defaults = default_playtime_settings();
+    let same_keys = |actual: &Map<String, Value>, expected: &Value| {
+        let expected = expected.as_object().expect("fixed PlayTime defaults");
+        actual.len() == expected.len() && expected.keys().all(|key| actual.contains_key(key))
+    };
+    let display_time = source
+        .get("displayTime")
+        .and_then(Value::as_object)
+        .ok_or_else(invalid)?;
+    if !same_keys(source, &defaults)
+        || !same_keys(display_time, &defaults["displayTime"])
+        || ![
+            "enabled",
+            "isEnabledDetectionOfGamesByFileChecksum",
+            "isMergedPlaytimeEnabled",
+            "isStackedBarsPerGameEnabled",
+            "import_settings_done",
+        ]
+        .iter()
+        .all(|key| source.get(*key).is_some_and(Value::is_boolean))
+        || !["showTimeInHours", "showSeconds"]
+            .iter()
+            .all(|key| display_time.get(*key).is_some_and(Value::is_boolean))
+        || playtime_choice(source.get("gameChartStyle"), &PLAYTIME_CHART_STYLES).is_none()
+        || playtime_choice(
+            source.get("reminderToTakeBreaksInterval"),
+            &PLAYTIME_BREAK_INTERVALS,
+        )
+        .is_none()
+        || !source
+            .get("coverScale")
+            .and_then(Value::as_f64)
+            .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+        || !source
+            .get("selectedSortByOption")
+            .and_then(Value::as_str)
+            .is_some_and(|option| PLAYTIME_SORT_OPTIONS.contains(&option))
+        || playtime_choice(source.get("pieViewGamesLimit"), &PLAYTIME_PIE_LIMITS).is_none()
+        || !source
+            .get("chartColorSwatch")
+            .and_then(Value::as_str)
+            .is_some_and(|swatch| PLAYTIME_SWATCHES.contains(&swatch))
+        || !source
+            .get("chartLegendDisplay")
+            .and_then(Value::as_str)
+            .is_some_and(|legend| PLAYTIME_LEGENDS.contains(&legend))
+        || playtime_choice(source.get("pieViewQAMHeight"), &PLAYTIME_PIE_HEIGHTS).is_none()
+        || playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS).is_none()
+        || !source
+            .get("scope")
+            .and_then(Value::as_str)
+            .is_some_and(|scope| matches!(scope, "device" | "all"))
+    {
         return Err(invalid());
     }
     Ok(normalize_playtime_settings(value))
@@ -2120,17 +2293,67 @@ mod tests {
     #[test]
     fn playtime_settings_default_disabled_and_validate_exactly() {
         let defaults = default_playtime_settings();
-        assert_eq!(defaults, json!({"enabled": false}));
-        assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
         assert_eq!(
-            normalize_playtime_settings(&json!({"enabled": true, "extra": true})),
-            json!({"enabled": true})
+            defaults,
+            json!({
+                "enabled": false,
+                "gameChartStyle": 1,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isEnabledDetectionOfGamesByFileChecksum": false,
+                "isMergedPlaytimeEnabled": false,
+                "isStackedBarsPerGameEnabled": false,
+                "pieViewGamesLimit": -1,
+                "chartColorSwatch": "Vibrant",
+                "chartLegendDisplay": "none",
+                "pieViewQAMHeight": 300,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
+        );
+        assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
+        let mut changed = defaults.clone();
+        changed["enabled"] = json!(true);
+        changed["displayTime"]["showSeconds"] = json!(true);
+        changed["scope"] = json!("device");
+        changed["import_settings_done"] = json!(true);
+        changed["coverScale"] = json!(1.25);
+        assert_eq!(validate_playtime_settings(&changed).unwrap(), changed);
+        assert_eq!(
+            normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
+            json!({
+                "enabled": true,
+                "gameChartStyle": 1,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isEnabledDetectionOfGamesByFileChecksum": false,
+                "isMergedPlaytimeEnabled": false,
+                "isStackedBarsPerGameEnabled": false,
+                "pieViewGamesLimit": -1,
+                "chartColorSwatch": "Vibrant",
+                "chartLegendDisplay": "none",
+                "pieViewQAMHeight": 300,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
         );
         for invalid in [
             Value::Null,
             json!({}),
             json!({"enabled": "false"}),
             json!({"enabled": false, "extra": true}),
+            json!({"enabled": false, "scope": "unknown"}),
+            {
+                let mut value = defaults.clone();
+                value["coverScale"] = json!(2.01);
+                value
+            },
         ] {
             assert!(validate_playtime_settings(&invalid).is_err());
         }

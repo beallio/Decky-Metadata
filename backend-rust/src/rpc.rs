@@ -1399,6 +1399,7 @@ mod tests {
     #[tokio::test]
     async fn playtime_settings_round_trip_and_calls_are_disabled_by_default() {
         let (root, state) = test_state(None).await;
+        let defaults = storage::default_playtime_settings();
         assert_eq!(
             dispatch(
                 Arc::clone(&state),
@@ -1407,7 +1408,7 @@ mod tests {
             )
             .await
             .unwrap(),
-            json!({"enabled": false})
+            defaults
         );
         assert_eq!(
             crate::playtime::rpc::dispatch(
@@ -1418,7 +1419,10 @@ mod tests {
             .await,
             Err("playtime_disabled".to_owned())
         );
-        let settings = json!({"enabled": true});
+        let mut settings = defaults;
+        settings["enabled"] = json!(true);
+        settings["displayTime"]["showSeconds"] = json!(true);
+        settings["scope"] = json!("device");
         assert_eq!(
             dispatch(
                 Arc::clone(&state),
