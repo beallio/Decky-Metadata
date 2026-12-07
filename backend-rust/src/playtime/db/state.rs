@@ -208,9 +208,7 @@ impl DbState {
         if game_id.is_empty() {
             return Err("game_id must be a non-empty string".to_owned());
         }
-        if ended_at <= started_at {
-            return Err("ended_at must be after started_at".to_owned());
-        }
+        let intervals = split_intervals(started_at, ended_at)?;
         let device_id = self.device_id();
         let expected_user = steam_user_id.to_owned();
         let result = self
@@ -247,7 +245,6 @@ impl DbState {
                     tx.commit().map_err(|error| error.to_string())?;
                     return Ok(());
                 }
-                let intervals = split_intervals(started_at, ended_at)?;
                 tx.execute(
                     "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
                  ON CONFLICT(game_id) DO UPDATE SET name = excluded.name
@@ -398,6 +395,7 @@ fn local_midnight_timestamp(date: chrono::NaiveDate) -> Result<i64, String> {
     })
 }
 
+const MAX_SESSION_SECONDS: i64 = 7 * 24 * 60 * 60;
 fn split_intervals(started_at: i64, ended_at: i64) -> Result<Vec<(i64, i64)>, String> {
     if ended_at <= started_at {
         return Err("ended_at must be after started_at".to_owned());
@@ -406,6 +404,13 @@ fn split_intervals(started_at: i64, ended_at: i64) -> Result<Vec<(i64, i64)>, St
         .timestamp_opt(started_at, 0)
         .single()
         .ok_or_else(|| "Invalid started_at timestamp".to_owned())?;
+    Local
+        .timestamp_opt(ended_at, 0)
+        .single()
+        .ok_or_else(|| "Invalid ended_at timestamp".to_owned())?;
+    if ended_at.saturating_sub(started_at) > MAX_SESSION_SECONDS {
+        return Err("session duration exceeds 7 days".to_owned());
+    }
     let mut current = started_at;
     let mut intervals = Vec::new();
     while current < ended_at {
@@ -517,7 +522,7 @@ mod tests {
         fs::create_dir_all(broken.parent().unwrap()).unwrap();
         let bad = Connection::open(broken).unwrap();
         bad.execute_batch(
-            "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);",
+            "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (13);",
         )
         .unwrap();
         assert!(db.set_current_user(&root, "400").await.is_err());
@@ -910,5 +915,37 @@ mod tests {
         );
         db.clear_current_user().await.unwrap();
         fs::remove_dir_all(root).unwrap();
+    }
+    #[tokio::test]
+    async fn add_time_rejects_bad_timing_before_database_access() {
+        let db = DbState::default();
+        let started_at = 1_700_000_000;
+        assert_eq!(
+            db.add_time(
+                "100",
+                started_at,
+                i64::MAX,
+                "game".into(),
+                "Game".into(),
+                0,
+            )
+            .await
+            .unwrap_err(),
+            "Invalid ended_at timestamp"
+        );
+        assert!(split_intervals(started_at, started_at + 7 * 24 * 60 * 60).is_ok());
+        assert_eq!(
+            db.add_time(
+                "100",
+                started_at,
+                started_at + 7 * 24 * 60 * 60 + 1,
+                "game".into(),
+                "Game".into(),
+                0,
+            )
+            .await
+            .unwrap_err(),
+            "session duration exceeds 7 days"
+        );
     }
 }
