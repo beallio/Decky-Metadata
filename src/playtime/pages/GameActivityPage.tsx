@@ -38,7 +38,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [loading, setLoading] = useState(true);
   const [totalLoading, setTotalLoading] = useState(true);
   const [error, setError] = useState("");
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setTotalLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, refreshCount, snapshot.scope]);
+  }, [available, gameId, refreshCount, snapshot.currentUser, snapshot.scope]);
 
   useEffect(() => {
     if (!available || !gameId) {
@@ -82,7 +82,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, offset, range, refreshCount, snapshot.scope]);
+  }, [available, gameId, offset, range, refreshCount, snapshot.currentUser, snapshot.scope]);
 
   const game = overall.find((item) => item.game.id === gameId);
   const monthTotals = Array.from({ length: 12 }, () => 0);
@@ -131,7 +131,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
           { data: "device", label: t("playtimeScreens.thisDevice") },
           { data: "all", label: t("playtimeScreens.allDevices") },
         ]}
-        onChange={(option) => { void playtimeController.setScope(option.data as PlaytimeScope); }}
+        onChange={(option) => { setOffset(0); void playtimeController.setScope(option.data as PlaytimeScope); }}
       />
       <Field
         label={game?.game.name ?? gameId}
@@ -169,14 +169,15 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
             {sessionRows.length ? sessionRows.map((session) => {
               const start = new Date(session.date);
               const end = new Date(start.getTime() + session.duration * 1000);
+              const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
               const details = [
-                formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
+                session.duration < 0 ? `−${formatPlaytimeDuration(Math.abs(session.duration), snapshot.settings.displayTime)}` : formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
                 session.deviceId ? session.deviceId.slice(0, 8) : "",
                 session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
               ].filter(Boolean).join(" · ");
               return <Field
                 key={`${session.date}-${session.duration}`}
-                label={`${formatDateTime(start)} – ${formatDateTime(end)}`}
+                label={validDates ? session.duration < 0 ? formatDateTime(start) : `${formatDateTime(start)} – ${formatDateTime(end)}` : session.date}
                 description={details}
                 focusable
                 highlightOnFocus

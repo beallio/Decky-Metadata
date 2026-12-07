@@ -32,6 +32,8 @@ export function createPlaytimeSetupStore(api: PlaytimeSetupApi = { importScan, s
   const listeners = new Set<Listener>();
   let syncStarted = false;
   let scanStarted = false;
+  let syncGeneration = 0;
+  let scanGeneration = 0;
 
   const update = (changes: Partial<PlaytimeSetupSnapshot>) => {
     snapshot = { ...snapshot, ...changes };
@@ -40,25 +42,29 @@ export function createPlaytimeSetupStore(api: PlaytimeSetupApi = { importScan, s
 
   const refreshSyncStatus = async () => {
     syncStarted = true;
+    const generation = ++syncGeneration;
     update({ syncLoading: true, syncError: "" });
     try {
-      update({ syncStatus: await api.syncStatus() });
+      const syncStatus = await api.syncStatus();
+      if (generation === syncGeneration) update({ syncStatus });
     } catch (error) {
-      update({ syncError: translateBackendError(error) });
+      if (generation === syncGeneration) update({ syncError: translateBackendError(error) });
     } finally {
-      update({ syncLoading: false });
+      if (generation === syncGeneration) update({ syncLoading: false });
     }
   };
 
   const refreshImportScan = async () => {
     scanStarted = true;
+    const generation = ++scanGeneration;
     update({ scanLoading: true, scanError: "" });
     try {
-      update({ scan: await api.importScan() });
+      const scan = await api.importScan();
+      if (generation === scanGeneration) update({ scan });
     } catch (error) {
-      update({ scanError: translateBackendError(error) });
+      if (generation === scanGeneration) update({ scanError: translateBackendError(error) });
     } finally {
-      update({ scanLoading: false });
+      if (generation === scanGeneration) update({ scanLoading: false });
     }
   };
 

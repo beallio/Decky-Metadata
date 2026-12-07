@@ -84,7 +84,7 @@ export function TrackingStatusPage(): JSX.Element {
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
 
   useEffect(() => {
     if (!available) {
@@ -106,7 +106,7 @@ export function TrackingStatusPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, refreshCount]);
+  }, [available, refreshCount, snapshot.currentUser]);
 
   const refresh = () => setRefreshCount((count) => count + 1);
   const performAction = async (action: () => Promise<void>) => {

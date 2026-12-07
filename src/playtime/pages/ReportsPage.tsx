@@ -286,7 +286,7 @@ export function ReportsPage(): JSX.Element {
   const [recentIds, setRecentIds] = useState<ReadonlySet<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
 
   useEffect(() => {
@@ -313,7 +313,7 @@ export function ReportsPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, range, refreshCount, snapshot.scope]);
+  }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope]);
 
   const changeTab = (next: string) => {
     setTab(next as ReportTab);
@@ -352,8 +352,8 @@ export function ReportsPage(): JSX.Element {
       tabs={scopeOptions.map((item) => ({
         id: item.data,
         title: item.title,
-        content: reportBody({
-          tab: item.data as ReportTab,
+        content: item.data === tab ? reportBody({
+          tab,
           range,
           daily,
           overall,
@@ -374,7 +374,7 @@ export function ReportsPage(): JSX.Element {
           onPrevious: () => setOffset((value) => value - 1),
           onNext: () => setOffset((value) => value + 1),
           onRefresh: () => setRefreshCount((value) => value + 1),
-        }),
+        }) : null,
       }))}
     />;
   }

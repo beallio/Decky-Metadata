@@ -85,10 +85,10 @@ function AssociationEditorModal({
     let cancelled = false;
     setLoading(true);
     setError("");
-    void getGameAssociationComponent({ anchor_game_id: anchorId }).then((result) => {
+    void getGameAssociationComponent(anchorId).then((result) => {
       if (cancelled) return;
       if (result.success === false) {
-        setError(translateBackendError(result.message));
+        setError(translateBackendError(result.error.message));
         setComponent(null);
         setLoading(false);
         return;
@@ -143,7 +143,7 @@ function AssociationEditorModal({
         selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
       });
       if (result.success === false) {
-        setError(translateBackendError(result.message));
+        setError(translateBackendError(result.error.message));
         return;
       }
       onSaved();
@@ -219,7 +219,7 @@ export function AssociationsPage(): JSX.Element {
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const groups = groupsFromRecords(records);
 
   useEffect(() => {
@@ -240,7 +240,7 @@ export function AssociationsPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, refreshCount]);
+  }, [available, refreshCount, snapshot.currentUser]);
 
   const refresh = () => setRefreshCount((count) => count + 1);
   const performAction = async (action: () => Promise<void>) => {
@@ -281,8 +281,8 @@ export function AssociationsPage(): JSX.Element {
       bCancelDisabled={busy}
       onOK={() => {
         void performAction(async () => {
-          const result = await detachGameAssociationMember({ child_game_id: record.childGameId });
-          if (result.success === false) throw new Error(result.message);
+          const result = await detachGameAssociationMember(record.childGameId);
+          if (result.success === false) throw new Error(result.error.message);
           refresh();
         });
       }}
@@ -297,8 +297,8 @@ export function AssociationsPage(): JSX.Element {
       bCancelDisabled={busy}
       onOK={() => {
         void performAction(async () => {
-          const result = await dissolveGameAssociationComponent({ anchor_game_id: group.parentGameId });
-          if (result.success === false) throw new Error(result.message);
+          const result = await dissolveGameAssociationComponent(group.parentGameId);
+          if (result.success === false) throw new Error(result.error.message);
           refresh();
         });
       }}

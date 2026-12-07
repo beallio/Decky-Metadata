@@ -314,7 +314,7 @@ describe("PlayTime screens", () => {
     expect(modal.props.bDestructiveWarning).toBe(true);
     modal.props.onOK();
     await Promise.resolve();
-    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith({ anchor_game_id: "parent" });
+    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("parent");
   });
   it("sorts report games by the selected PlayTime option and persists changes", async () => {
     const earlier = { date: "2026-01-01T10:00:00", duration: 120, migrated: null, checksum: null, deviceId: "device-a" };
