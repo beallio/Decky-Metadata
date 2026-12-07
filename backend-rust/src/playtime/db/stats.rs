@@ -10,16 +10,21 @@ struct Session {
     duration: f64,
     migrated: Option<String>,
     checksum: Option<String>,
+    device_id: Option<String>,
 }
 
 impl Session {
     fn value(&self) -> Value {
-        json!({
+        let mut value = json!({
             "date": self.date,
             "duration": self.duration,
             "migrated": self.migrated,
             "checksum": self.checksum,
-        })
+        });
+        if let Some(device_id) = &self.device_id {
+            value["deviceId"] = json!(device_id);
+        }
+        value
     }
 }
 
@@ -62,6 +67,7 @@ fn row_session(row: &rusqlite::Row<'_>, date_index: usize) -> rusqlite::Result<S
         duration: row.get(date_index + 1)?,
         migrated: row.get(date_index + 2)?,
         checksum: row.get(date_index + 3)?,
+        device_id: None,
     })
 }
 
@@ -387,6 +393,7 @@ fn all_time_rows(
                     duration: row.get(5)?,
                     migrated: row.get(6)?,
                     checksum: row.get(7)?,
+                    device_id: None,
                 })
             } else {
                 None
@@ -739,7 +746,7 @@ pub fn game_sessions(
         .map_err(|error| error.to_string())?;
     let checksum = session_checksum_sql("pt.game_id");
     let query = format!(
-        "SELECT pt.date_time, pt.duration, pt.migrated, {checksum}
+        "SELECT pt.date_time, pt.duration, pt.migrated, {checksum}, pt.device_id
          FROM play_time pt WHERE {filter}
          ORDER BY pt.date_time DESC, pt.rowid DESC LIMIT ?{} OFFSET ?{}",
         values.len() + 1,
@@ -752,7 +759,9 @@ pub fn game_sessions(
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map(params_from_iter(values.iter()), |row| {
-            Ok(row_session(row, 0)?.value())
+            let mut session = row_session(row, 0)?;
+            session.device_id = Some(row.get(4)?);
+            Ok(session.value())
         })
         .map_err(|error| error.to_string())?;
     let sessions = rows
@@ -961,6 +970,7 @@ mod tests {
         assert_eq!(result["sessions"].as_array().unwrap().len(), 1);
         assert_eq!(result["hasNext"], true);
         assert_eq!(result["sessions"][0]["date"], "2025-01-02T10:00:00");
+        assert_eq!(result["sessions"][0]["deviceId"], "a");
     }
 
     #[test]
