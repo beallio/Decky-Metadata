@@ -209,8 +209,10 @@ async fn missing_r2_credentials_do_not_hide_status_or_disconnect() {
     let peer_dir = account.join("r2-peers");
     fs::create_dir_all(&peer_dir).unwrap();
     fs::write(peer_dir.join(format!("{DEVICE_B}.db")), b"cached").unwrap();
-    let mut config = SyncConfig::default();
-    config.mode = "r2".to_owned();
+    let mut config = SyncConfig {
+        mode: "r2".to_owned(),
+        ..SyncConfig::default()
+    };
     config.r2.configured = true;
     config.r2.etags.insert(DEVICE_B.to_owned(), "\"etag\"".to_owned());
     config::save(&account.join("sync.json"), &config).unwrap();
@@ -273,8 +275,10 @@ async fn three_device_sync_keeps_only_owner_rows_across_two_rounds() {
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 7200.0).await;
     let db_b = active_db(root_b.path(), "100", DEVICE_B, "2", 1800.0).await;
     let db_c = active_db(root_c.path(), "100", DEVICE_C, "3", 3600.0).await;
-    let mut config_a = SyncConfig::default();
-    config_a.mode = "syncthing".to_owned();
+    let mut config_a = SyncConfig {
+        mode: "syncthing".to_owned(),
+        ..SyncConfig::default()
+    };
     config_a.syncthing.path = Some(shared.path().to_path_buf());
     let mut config_b = config_a.clone();
     let mut config_c = config_a.clone();
@@ -648,8 +652,10 @@ async fn r2_download_error_does_not_skip_other_peers() {
     test_r2_config(format!("http://{}", server.address))
         .save(account_dir(root_a.path(), "100").join("r2.json"))
         .unwrap();
-    let mut config = SyncConfig::default();
-    config.mode = "r2".to_owned();
+    let mut config = SyncConfig {
+        mode: "r2".to_owned(),
+        ..SyncConfig::default()
+    };
     config.r2.configured = true;
 
     let result = engine::run(&db_a, root_a.path(), "100", DEVICE_A, &mut config)

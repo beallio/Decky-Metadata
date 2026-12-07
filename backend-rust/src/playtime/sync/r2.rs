@@ -289,15 +289,16 @@ impl R2Client {
                 Ok(Some((chunk, file)))
             }
         });
+        let content_length = size.to_string();
+        let extras = [("content-length", content_length.as_str())];
         let response = self
             .request_body(
                 Method::PUT,
                 key,
                 &[],
-                &[],
+                &extras,
                 Body::wrap_stream(stream),
                 &payload_hash,
-                Some(size),
             )
             .await?;
         let response = ensure_success(response).await?;
@@ -490,7 +491,6 @@ impl R2Client {
             extras,
             Body::from(body.to_vec()),
             &payload_hash,
-            None,
         )
         .await
     }
@@ -503,7 +503,6 @@ impl R2Client {
         extras: &[(&str, &str)],
         body: Body,
         payload_hash: &str,
-        content_length: Option<u64>,
     ) -> Result<Response, R2Error> {
         let path = if key.is_empty() {
             self.base.path().to_owned()
@@ -553,9 +552,6 @@ impl R2Client {
             .header("x-amz-content-sha256", payload_hash)
             .header("authorization", authorization)
             .body(body);
-        if let Some(length) = content_length {
-            req = req.header(reqwest::header::CONTENT_LENGTH, length);
-        }
         for (name, value) in extras {
             req = req.header(*name, *value);
         }
