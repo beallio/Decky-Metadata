@@ -196,7 +196,7 @@ export type PlaytimeImportScan = {
     last_played: string | null;
     already_imported: boolean;
   }>;
-  legacy: null | { present: true; sessions: number; games: number };
+  legacy: null | { present: true; sessions: number; games: number; claimed_by: string | null };
 };
 export type PlaytimeImportReport = {
   sources: Array<{ source: string; target: string; rows: number; status: string }>;

@@ -4,7 +4,8 @@ use ring::digest::{SHA256, digest};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, backup::Backup, params};
 use serde_json::{Value, json};
 use std::{
-    fs,
+    fs::{self, OpenOptions},
+    io::Write,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -12,6 +13,62 @@ use std::{
 
 const NOT_ACTIVE_CONNECTION: &str = "playtime_import_not_active_connection";
 static NEXT_TEMP_FILE: AtomicU64 = AtomicU64::new(0);
+static LEGACY_IMPORT_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+const LEGACY_CLAIM_FILE: &str = "legacy-root-claim.json";
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct LegacyClaim {
+    target: String,
+    rows: i64,
+    claimed_at: i64,
+}
+
+fn legacy_claim_path(runtime_root: &Path) -> PathBuf {
+    runtime_root.join(LEGACY_CLAIM_FILE)
+}
+
+fn read_legacy_claim(runtime_root: &Path) -> Result<Option<LegacyClaim>, String> {
+    let bytes = match fs::read(legacy_claim_path(runtime_root)) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(database_error(error)),
+    };
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(database_error)
+}
+
+fn write_legacy_claim(runtime_root: &Path, target: &str, rows: i64) -> Result<(), String> {
+    fs::create_dir_all(runtime_root).map_err(database_error)?;
+    let claim_path = legacy_claim_path(runtime_root);
+    let temp_path = runtime_root.join(format!(
+        ".{LEGACY_CLAIM_FILE}.{}-{}.tmp",
+        std::process::id(),
+        NEXT_TEMP_FILE.fetch_add(1, Ordering::Relaxed)
+    ));
+    let claim = LegacyClaim {
+        target: target.to_owned(),
+        rows,
+        claimed_at: now(),
+    };
+    let result = (|| {
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp_path)
+            .map_err(database_error)?;
+        file.write_all(&serde_json::to_vec(&claim).map_err(database_error)?)
+            .map_err(database_error)?;
+        file.sync_all().map_err(database_error)?;
+        drop(file);
+        fs::hard_link(&temp_path, &claim_path).map_err(database_error)?;
+        fs::File::open(runtime_root)
+            .and_then(|directory| directory.sync_all())
+            .map_err(database_error)
+    })();
+    let _ = fs::remove_file(temp_path);
+    result
+}
 
 fn database_error(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -293,13 +350,19 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
             Err(error) => return Err(database_error(error)),
         }
     }
+    let claim = read_legacy_claim(runtime_root)?;
     let legacy_path = source_root.join("storage.db");
     let legacy = if legacy_path.is_file() {
         let snapshot = snapshot_source(&legacy_path, runtime_root)?;
         let connection = Connection::open(&snapshot.path).map_err(database_error)?;
         integrity_check(&connection)?;
         let (sessions, games, _) = source_stats(&connection)?;
-        json!({"present": true, "sessions": sessions, "games": games})
+        json!({
+            "present": true,
+            "sessions": sessions,
+            "games": games,
+            "claimed_by": claim.map(|claim| claim.target)
+        })
     } else {
         Value::Null
     };
@@ -590,6 +653,7 @@ pub async fn run(
     legacy_target: Option<String>,
     device_id: &str,
 ) -> Result<Value, String> {
+    let _guard = LEGACY_IMPORT_LOCK.lock().await;
     if device_id.is_empty() {
         return Err("playtime_device_unknown".to_owned());
     }
@@ -613,7 +677,50 @@ pub async fn run(
     }
     let mut sources = Vec::with_capacity(requests.len());
     for request in requests {
-        sources.push(import_one(runtime_root, db_state, request, device_id).await?);
+        if request.source_key == "legacy-root" {
+            if let Some(claim) = read_legacy_claim(runtime_root)? {
+                sources.push(if claim.target == request.target {
+                    report("legacy-root", &request.target, claim.rows, "already_imported")
+                } else {
+                    json!({
+                        "source": "legacy-root",
+                        "target": request.target,
+                        "rows": 0,
+                        "status": "claimed_by_other",
+                        "claimed_by": claim.target
+                    })
+                });
+                continue;
+            }
+            let result = import_one(runtime_root, db_state, request.clone(), device_id).await?;
+            if result["status"] == "imported" || result["status"] == "already_imported" {
+                let rows = result["rows"]
+                    .as_i64()
+                    .ok_or_else(|| "invalid_playtime_import_rows".to_owned())?;
+                match write_legacy_claim(runtime_root, &request.target, rows) {
+                    Ok(()) => {}
+                    Err(error) if legacy_claim_path(runtime_root).exists() => {
+                        let claim = read_legacy_claim(runtime_root)?.ok_or(error)?;
+                        sources.push(if claim.target == request.target {
+                            report("legacy-root", &request.target, claim.rows, "already_imported")
+                        } else {
+                            json!({
+                                "source": "legacy-root",
+                                "target": request.target,
+                                "rows": 0,
+                                "status": "claimed_by_other",
+                                "claimed_by": claim.target
+                            })
+                        });
+                        continue;
+                    }
+                    Err(error) => return Err(error),
+                }
+            }
+            sources.push(result);
+        } else {
+            sources.push(import_one(runtime_root, db_state, request, device_id).await?);
+        }
     }
     Ok(json!({"sources": sources}))
 }
@@ -763,7 +870,7 @@ mod tests {
         assert_eq!(scan_result["accounts"][0]["already_imported"], false);
         assert_eq!(
             scan_result["legacy"],
-            json!({"present": true, "sessions": 1, "games": 2})
+            json!({"present": true, "sessions": 1, "games": 2, "claimed_by": null})
         );
 
         let db_state = DbState::default();
@@ -814,8 +921,112 @@ mod tests {
 
         let scanned_after = scan(&root.runtime_root()).unwrap();
         assert_eq!(scanned_after["accounts"][0]["already_imported"], true);
+        assert_eq!(scanned_after["legacy"]["claimed_by"], "200");
         assert_eq!(hashes[0], file_hashes(&account_path));
         assert_eq!(hashes[1], file_hashes(&legacy_path));
+    }
+    #[tokio::test]
+    async fn legacy_import_is_claimed_by_only_one_account() {
+        let root = TestRoot::new();
+        let legacy_path = root.source_root().join("storage.db");
+        let legacy = create_source(&legacy_path, "Legacy game");
+        insert_session(&legacy, "legacy-session", "parent", 1_735_689_660);
+        drop(legacy);
+        let db_state = DbState::default();
+        db_state.set_device_id(DEVICE_ID);
+
+        let first = run(
+            &root.runtime_root(),
+            &db_state,
+            Vec::new(),
+            Some("200".to_owned()),
+            DEVICE_ID,
+        )
+        .await
+        .unwrap();
+        assert_eq!(first["sources"][0]["status"], "imported");
+
+        let second = run(
+            &root.runtime_root(),
+            &db_state,
+            Vec::new(),
+            Some("300".to_owned()),
+            DEVICE_ID,
+        )
+        .await
+        .unwrap();
+        assert_eq!(second["sources"][0]["status"], "claimed_by_other");
+        assert_eq!(second["sources"][0]["claimed_by"], "200");
+        assert_eq!(count_rows(&root.target("200"), "play_time"), 1);
+        assert!(
+            !root.target("300").exists()
+                || count_rows(&root.target("300"), "play_time") == 0
+        );
+    }
+    #[tokio::test]
+    async fn invalid_legacy_source_does_not_create_claim() {
+        let root = TestRoot::new();
+        let legacy_path = root.source_root().join("storage.db");
+        fs::create_dir_all(legacy_path.parent().unwrap()).unwrap();
+        fs::write(&legacy_path, b"not a SQLite database").unwrap();
+        let db_state = DbState::default();
+        db_state.set_device_id(DEVICE_ID);
+        let result = run(
+            &root.runtime_root(),
+            &db_state,
+            Vec::new(),
+            Some("400".to_owned()),
+            DEVICE_ID,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["sources"][0]["status"], "invalid");
+        assert!(!legacy_claim_path(&root.runtime_root()).exists());
+    }
+
+    #[tokio::test]
+    async fn concurrent_legacy_imports_claim_exactly_one_account() {
+        let root = TestRoot::new();
+        let legacy_path = root.source_root().join("storage.db");
+        let legacy = create_source(&legacy_path, "Legacy game");
+        insert_session(&legacy, "legacy-session", "parent", 1_735_689_660);
+        drop(legacy);
+        let db_state = DbState::default();
+        db_state.set_device_id(DEVICE_ID);
+        let runtime_root = root.runtime_root();
+        let (a, b) = tokio::join!(
+            run(
+                &runtime_root,
+                &db_state,
+                Vec::new(),
+                Some("500".to_owned()),
+                DEVICE_ID,
+            ),
+            run(
+                &runtime_root,
+                &db_state,
+                Vec::new(),
+                Some("600".to_owned()),
+                DEVICE_ID,
+            )
+        );
+        let a = a.unwrap()["sources"][0].clone();
+        let b = b.unwrap()["sources"][0].clone();
+        let imported = [a.clone(), b.clone()]
+            .into_iter()
+            .filter(|result| result["status"] == "imported")
+            .count();
+        assert_eq!(imported, 1);
+        assert!(
+            a["status"] == "claimed_by_other" || b["status"] == "claimed_by_other"
+        );
+        let claim = read_legacy_claim(&root.runtime_root()).unwrap().unwrap();
+        let other = if claim.target == "500" { "600" } else { "500" };
+        assert_eq!(count_rows(&root.target(&claim.target), "play_time"), 1);
+        assert!(
+            !root.target(other).exists()
+                || count_rows(&root.target(other), "play_time") == 0
+        );
     }
 
     #[tokio::test]
