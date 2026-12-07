@@ -115,4 +115,23 @@ describe("PlaytimeController", () => {
     expect(harness.settingsStore.set).not.toHaveBeenCalled();
     harness.controller.stop();
   });
+  it("provides high-ID shortcut time when merged Steam playtime is disabled", async () => {
+    const appId = 2155012430;
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.api.fetchPlaytimeInformation.mockResolvedValue([{
+      game: { id: String(appId), name: "Shortcut" },
+      totalTime: 90,
+      lastPlayedDate: "2026-12-01T12:00:00",
+      aliasesId: null,
+    }]);
+    harness.controller.start();
+    await flush();
+
+    const provider = getPlaytimeOverviewProvider();
+    expect(provider?.get(appId)).toMatchObject({ secondsForever: 90, isMerged: false });
+    expect([...provider!.appIds()]).toContain(appId);
+    expect(provider?.isMergedPlaytimeEnabled()).toBe(false);
+
+    harness.controller.stop();
+  });
 });

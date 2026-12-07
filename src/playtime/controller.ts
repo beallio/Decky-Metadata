@@ -151,7 +151,7 @@ function normalizeSettings(settings: PlaytimeSettings): PlaytimeSettings {
 function nativeAppId(gameId: string): number | null {
   if (!/^\d+$/.test(gameId)) return null;
   const appId = Number(gameId);
-  return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
+  return Number.isSafeInteger(appId) && appId > 0 ? appId : null;
 }
 
 function unixSeconds(date: string | null): number {
@@ -179,7 +179,11 @@ export class PlaytimeController {
   private saving = false;
   private providerRegistered = false;
   private overview = new Map<number, PlaytimeOverviewEntry>();
-  private readonly provider = { get: (appId: number) => this.overview.get(appId) };
+  private readonly provider = {
+    get: (appId: number) => this.overview.get(appId),
+    appIds: () => this.overview.keys(),
+    isMergedPlaytimeEnabled: () => this.snapshot.settings.isMergedPlaytimeEnabled,
+  };
 
   constructor(options: PlaytimeControllerOptions = {}) {
     this.conflicts = options.conflicts ?? pluginConflicts;
@@ -297,6 +301,7 @@ export class PlaytimeController {
           secondsForever: game.totalTime,
           secondsLastTwoWeeks: recent.get(appId) ?? 0,
           lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+          isMerged: Boolean(game.aliasesId),
         });
       }
       this.overview = entries;
@@ -371,16 +376,18 @@ export class PlaytimeController {
   private applyRuntime(): void {
     if (!this.snapshot.settingsLoaded) return;
     this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
-    if (this.shouldProvideOverview()) void this.refreshOverview();
-    else this.clearProvider();
+    if (this.shouldProvideOverview()) {
+      if (this.providerRegistered) notifyPlaytimeOverviewChanged();
+      void this.refreshOverview();
+    } else this.clearProvider();
   }
 
   private isOverviewEnabled(): boolean {
-    return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && this.snapshot.settings.isMergedPlaytimeEnabled;
+    return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName;
   }
 
   private shouldProvideOverview(): boolean {
-    return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null && !this.snapshot.conflict.pluginName;
+    return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null;
   }
 
   private clearProvider(): void {
