@@ -2509,7 +2509,7 @@ const warnOnce = (i18n, code, msg, rest) => {
   if (isString(msg)) {
     let warned = warnedWithoutInstance;
     const owner = i18n?.services?.logger || i18n;
-    if (isObject(owner)) {
+    if (isObject$1(owner)) {
       warned = warnedFor.get(owner);
       if (!warned) warnedFor.set(owner, warned = new Set());
     }
@@ -2558,7 +2558,7 @@ const hasLoadedNamespace = (ns, i18n, options = {}) => {
   });
 };
 const isString = obj => typeof obj === 'string';
-const isObject = obj => typeof obj === 'object' && obj !== null;
+const isObject$1 = obj => typeof obj === 'object' && obj !== null;
 
 const matchHtmlEntity = /&(?:amp|#38|lt|#60|gt|#62|apos|#39|quot|#34|nbsp|#160|copy|#169|reg|#174|hellip|#8230|#x2F|#47);/g;
 const htmlEntities = {
@@ -2629,7 +2629,7 @@ class ReportNamespaces {
 
 const notReadyT = (k, optsOrDefaultValue) => {
   if (isString(optsOrDefaultValue)) return optsOrDefaultValue;
-  if (isObject(optsOrDefaultValue) && isString(optsOrDefaultValue.defaultValue)) return optsOrDefaultValue.defaultValue;
+  if (isObject$1(optsOrDefaultValue) && isString(optsOrDefaultValue.defaultValue)) return optsOrDefaultValue.defaultValue;
   if (typeof k === 'function') return '';
   if (Array.isArray(k)) {
     const last = k[k.length - 1];
@@ -2946,6 +2946,18 @@ var controllerTypes$o = {
 var quickLinks$o = {
 	dlc: "DLC",
 	pointsShop: "متجر النقاط"
+};
+var playtimeCore$o = {
+	breakReminder: {
+		title: "حان وقت الاستراحة",
+		body: "لقد لعبت لمدة {{minutes}} دقيقة. خذ استراحة قصيرة."
+	},
+	units: {
+		daysShort: "{{value}} يوم",
+		hoursShort: "{{value}} س",
+		minutesShort: "{{value}} د",
+		secondsShort: "{{value}} ث"
+	}
 };
 var qam$o = {
 	hltb: {
@@ -3773,6 +3785,7 @@ var arAA = {
 	miniAchievements: miniAchievements$o,
 	controllerTypes: controllerTypes$o,
 	quickLinks: quickLinks$o,
+	playtimeCore: playtimeCore$o,
 	qam: qam$o,
 	storeRow: storeRow$o,
 	trailers: trailers$o,
@@ -3940,6 +3953,18 @@ var controllerTypes$n = {
 var quickLinks$n = {
 	dlc: "DLC",
 	pointsShop: "Магазин за точки"
+};
+var playtimeCore$n = {
+	breakReminder: {
+		title: "Време е за почивка",
+		body: "Играете от {{minutes}} мин. Направете кратка почивка."
+	},
+	units: {
+		daysShort: "{{value}} д",
+		hoursShort: "{{value}} ч",
+		minutesShort: "{{value}} мин",
+		secondsShort: "{{value}} сек"
+	}
 };
 var qam$n = {
 	hltb: {
@@ -4767,6 +4792,7 @@ var bgBG = {
 	miniAchievements: miniAchievements$n,
 	controllerTypes: controllerTypes$n,
 	quickLinks: quickLinks$n,
+	playtimeCore: playtimeCore$n,
 	qam: qam$n,
 	storeRow: storeRow$n,
 	trailers: trailers$n,
@@ -4936,6 +4962,18 @@ var controllerTypes$m = {
 var quickLinks$m = {
 	dlc: "DLC",
 	pointsShop: "Věrnostní obchod"
+};
+var playtimeCore$m = {
+	breakReminder: {
+		title: "Je čas na přestávku",
+		body: "Hrajete už {{minutes}} min. Dejte si krátkou přestávku."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$m = {
 	hltb: {
@@ -5763,6 +5801,7 @@ var csCZ = {
 	miniAchievements: miniAchievements$m,
 	controllerTypes: controllerTypes$m,
 	quickLinks: quickLinks$m,
+	playtimeCore: playtimeCore$m,
 	qam: qam$m,
 	storeRow: storeRow$m,
 	trailers: trailers$m,
@@ -5930,6 +5969,18 @@ var controllerTypes$l = {
 var quickLinks$l = {
 	dlc: "DLC",
 	pointsShop: "Punkteshop"
+};
+var playtimeCore$l = {
+	breakReminder: {
+		title: "Zeit für eine Pause",
+		body: "Du spielst seit {{minutes}} Min. Mach eine kurze Pause."
+	},
+	units: {
+		daysShort: "{{value}} T",
+		hoursShort: "{{value}} Std.",
+		minutesShort: "{{value}} Min.",
+		secondsShort: "{{value}} Sek."
+	}
 };
 var qam$l = {
 	hltb: {
@@ -6757,6 +6808,7 @@ var deDE = {
 	miniAchievements: miniAchievements$l,
 	controllerTypes: controllerTypes$l,
 	quickLinks: quickLinks$l,
+	playtimeCore: playtimeCore$l,
 	qam: qam$l,
 	storeRow: storeRow$l,
 	trailers: trailers$l,
@@ -6924,6 +6976,18 @@ var controllerTypes$k = {
 var quickLinks$k = {
 	dlc: "DLC",
 	pointsShop: "Κατάστημα πόντων"
+};
+var playtimeCore$k = {
+	breakReminder: {
+		title: "Ώρα για διάλειμμα",
+		body: "Παίζετε εδώ και {{minutes}} λεπτά. Κάντε ένα σύντομο διάλειμμα."
+	},
+	units: {
+		daysShort: "{{value}} ημ.",
+		hoursShort: "{{value}} ώρ.",
+		minutesShort: "{{value}} λεπ.",
+		secondsShort: "{{value}} δευτ."
+	}
 };
 var qam$k = {
 	hltb: {
@@ -7751,6 +7815,7 @@ var elGR = {
 	miniAchievements: miniAchievements$k,
 	controllerTypes: controllerTypes$k,
 	quickLinks: quickLinks$k,
+	playtimeCore: playtimeCore$k,
 	qam: qam$k,
 	storeRow: storeRow$k,
 	trailers: trailers$k,
@@ -7918,6 +7983,18 @@ var controllerTypes$j = {
 var quickLinks$j = {
 	dlc: "DLC",
 	pointsShop: "Points Shop"
+};
+var playtimeCore$j = {
+	breakReminder: {
+		title: "Time for a break",
+		body: "You have played for {{minutes}} min. Take a short break."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$j = {
 	hltb: {
@@ -8745,6 +8822,7 @@ var enUS = {
 	miniAchievements: miniAchievements$j,
 	controllerTypes: controllerTypes$j,
 	quickLinks: quickLinks$j,
+	playtimeCore: playtimeCore$j,
 	qam: qam$j,
 	storeRow: storeRow$j,
 	trailers: trailers$j,
@@ -8913,6 +8991,18 @@ var controllerTypes$i = {
 var quickLinks$i = {
 	dlc: "DLC",
 	pointsShop: "Tienda de puntos"
+};
+var playtimeCore$i = {
+	breakReminder: {
+		title: "Hora de descansar",
+		body: "Llevas jugando {{minutes}} min. Tómate un breve descanso."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$i = {
 	hltb: {
@@ -9740,6 +9830,7 @@ var esES = {
 	miniAchievements: miniAchievements$i,
 	controllerTypes: controllerTypes$i,
 	quickLinks: quickLinks$i,
+	playtimeCore: playtimeCore$i,
 	qam: qam$i,
 	storeRow: storeRow$i,
 	trailers: trailers$i,
@@ -9907,6 +9998,18 @@ var controllerTypes$h = {
 var quickLinks$h = {
 	dlc: "DLC",
 	pointsShop: "Pistekauppa"
+};
+var playtimeCore$h = {
+	breakReminder: {
+		title: "On tauon aika",
+		body: "Olet pelannut {{minutes}} min. Pidä pieni tauko."
+	},
+	units: {
+		daysShort: "{{value}} pv",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$h = {
 	hltb: {
@@ -10734,6 +10837,7 @@ var fiFI = {
 	miniAchievements: miniAchievements$h,
 	controllerTypes: controllerTypes$h,
 	quickLinks: quickLinks$h,
+	playtimeCore: playtimeCore$h,
 	qam: qam$h,
 	storeRow: storeRow$h,
 	trailers: trailers$h,
@@ -10902,6 +11006,18 @@ var controllerTypes$g = {
 var quickLinks$g = {
 	dlc: "DLC",
 	pointsShop: "Boutique de points"
+};
+var playtimeCore$g = {
+	breakReminder: {
+		title: "C’est l’heure de faire une pause",
+		body: "Vous jouez depuis {{minutes}} min. Faites une petite pause."
+	},
+	units: {
+		daysShort: "{{value}} j",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$g = {
 	hltb: {
@@ -11729,6 +11845,7 @@ var frFR = {
 	miniAchievements: miniAchievements$g,
 	controllerTypes: controllerTypes$g,
 	quickLinks: quickLinks$g,
+	playtimeCore: playtimeCore$g,
 	qam: qam$g,
 	storeRow: storeRow$g,
 	trailers: trailers$g,
@@ -11897,6 +12014,18 @@ var controllerTypes$f = {
 var quickLinks$f = {
 	dlc: "DLC",
 	pointsShop: "Negozio dei punti"
+};
+var playtimeCore$f = {
+	breakReminder: {
+		title: "È ora di fare una pausa",
+		body: "Hai giocato per {{minutes}} min. Fai una breve pausa."
+	},
+	units: {
+		daysShort: "{{value}} g",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$f = {
 	hltb: {
@@ -12724,6 +12853,7 @@ var itIT = {
 	miniAchievements: miniAchievements$f,
 	controllerTypes: controllerTypes$f,
 	quickLinks: quickLinks$f,
+	playtimeCore: playtimeCore$f,
 	qam: qam$f,
 	storeRow: storeRow$f,
 	trailers: trailers$f,
@@ -12890,6 +13020,18 @@ var controllerTypes$e = {
 var quickLinks$e = {
 	dlc: "DLC",
 	pointsShop: "ポイントショップ"
+};
+var playtimeCore$e = {
+	breakReminder: {
+		title: "休憩の時間です",
+		body: "{{minutes}} 分プレイしました。少し休憩しましょう。"
+	},
+	units: {
+		daysShort: "{{value}} 日",
+		hoursShort: "{{value}} 時間",
+		minutesShort: "{{value}} 分",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam$e = {
 	hltb: {
@@ -13717,6 +13859,7 @@ var jaJP = {
 	miniAchievements: miniAchievements$e,
 	controllerTypes: controllerTypes$e,
 	quickLinks: quickLinks$e,
+	playtimeCore: playtimeCore$e,
 	qam: qam$e,
 	storeRow: storeRow$e,
 	trailers: trailers$e,
@@ -13884,6 +14027,18 @@ var controllerTypes$d = {
 var quickLinks$d = {
 	dlc: "DLC",
 	pointsShop: "ქულების მაღაზია"
+};
+var playtimeCore$d = {
+	breakReminder: {
+		title: "შესვენების დროა",
+		body: "{{minutes}} წუთია თამაშობთ. დაისვენეთ ცოტა ხნით."
+	},
+	units: {
+		daysShort: "{{value}} დღე",
+		hoursShort: "{{value}} სთ",
+		minutesShort: "{{value}} წთ",
+		secondsShort: "{{value}} წმ"
+	}
 };
 var qam$d = {
 	hltb: {
@@ -14711,6 +14866,7 @@ var kaDZ = {
 	miniAchievements: miniAchievements$d,
 	controllerTypes: controllerTypes$d,
 	quickLinks: quickLinks$d,
+	playtimeCore: playtimeCore$d,
 	qam: qam$d,
 	storeRow: storeRow$d,
 	trailers: trailers$d,
@@ -14877,6 +15033,18 @@ var controllerTypes$c = {
 var quickLinks$c = {
 	dlc: "DLC",
 	pointsShop: "포인트 상점"
+};
+var playtimeCore$c = {
+	breakReminder: {
+		title: "휴식 시간입니다",
+		body: "{{minutes}}분 동안 플레이했습니다. 잠시 휴식을 취하세요."
+	},
+	units: {
+		daysShort: "{{value}}일",
+		hoursShort: "{{value}}시간",
+		minutesShort: "{{value}}분",
+		secondsShort: "{{value}}초"
+	}
 };
 var qam$c = {
 	hltb: {
@@ -15704,6 +15872,7 @@ var koKR = {
 	miniAchievements: miniAchievements$c,
 	controllerTypes: controllerTypes$c,
 	quickLinks: quickLinks$c,
+	playtimeCore: playtimeCore$c,
 	qam: qam$c,
 	storeRow: storeRow$c,
 	trailers: trailers$c,
@@ -15871,6 +16040,18 @@ var controllerTypes$b = {
 var quickLinks$b = {
 	dlc: "DLC",
 	pointsShop: "Puntenwinkel"
+};
+var playtimeCore$b = {
+	breakReminder: {
+		title: "Tijd voor een pauze",
+		body: "Je speelt al {{minutes}} min. Neem even pauze."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} u",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$b = {
 	hltb: {
@@ -16698,6 +16879,7 @@ var nlNL = {
 	miniAchievements: miniAchievements$b,
 	controllerTypes: controllerTypes$b,
 	quickLinks: quickLinks$b,
+	playtimeCore: playtimeCore$b,
 	qam: qam$b,
 	storeRow: storeRow$b,
 	trailers: trailers$b,
@@ -16867,6 +17049,18 @@ var controllerTypes$a = {
 var quickLinks$a = {
 	dlc: "DLC",
 	pointsShop: "Sklep punktów"
+};
+var playtimeCore$a = {
+	breakReminder: {
+		title: "Czas na przerwę",
+		body: "Grasz już {{minutes}} min. Zrób krótką przerwę."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} godz.",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$a = {
 	hltb: {
@@ -17694,6 +17888,7 @@ var plPL = {
 	miniAchievements: miniAchievements$a,
 	controllerTypes: controllerTypes$a,
 	quickLinks: quickLinks$a,
+	playtimeCore: playtimeCore$a,
 	qam: qam$a,
 	storeRow: storeRow$a,
 	trailers: trailers$a,
@@ -17862,6 +18057,18 @@ var controllerTypes$9 = {
 var quickLinks$9 = {
 	dlc: "DLC",
 	pointsShop: "Loja de Pontos"
+};
+var playtimeCore$9 = {
+	breakReminder: {
+		title: "Hora de fazer uma pausa",
+		body: "Você está jogando há {{minutes}} min. Faça uma pausa rápida."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$9 = {
 	hltb: {
@@ -18689,6 +18896,7 @@ var ptBR = {
 	miniAchievements: miniAchievements$9,
 	controllerTypes: controllerTypes$9,
 	quickLinks: quickLinks$9,
+	playtimeCore: playtimeCore$9,
 	qam: qam$9,
 	storeRow: storeRow$9,
 	trailers: trailers$9,
@@ -18857,6 +19065,18 @@ var controllerTypes$8 = {
 var quickLinks$8 = {
 	dlc: "DLC",
 	pointsShop: "Loja de Pontos"
+};
+var playtimeCore$8 = {
+	breakReminder: {
+		title: "Está na hora de fazer uma pausa",
+		body: "Está a jogar há {{minutes}} min. Faça uma pequena pausa."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$8 = {
 	hltb: {
@@ -19684,6 +19904,7 @@ var ptPT = {
 	miniAchievements: miniAchievements$8,
 	controllerTypes: controllerTypes$8,
 	quickLinks: quickLinks$8,
+	playtimeCore: playtimeCore$8,
 	qam: qam$8,
 	storeRow: storeRow$8,
 	trailers: trailers$8,
@@ -19852,6 +20073,18 @@ var controllerTypes$7 = {
 var quickLinks$7 = {
 	dlc: "DLC",
 	pointsShop: "Magazinul cu puncte"
+};
+var playtimeCore$7 = {
+	breakReminder: {
+		title: "E timpul pentru o pauză",
+		body: "Te joci de {{minutes}} min. Ia o pauză scurtă."
+	},
+	units: {
+		daysShort: "{{value}} z",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$7 = {
 	hltb: {
@@ -20679,6 +20912,7 @@ var roRO = {
 	miniAchievements: miniAchievements$7,
 	controllerTypes: controllerTypes$7,
 	quickLinks: quickLinks$7,
+	playtimeCore: playtimeCore$7,
 	qam: qam$7,
 	storeRow: storeRow$7,
 	trailers: trailers$7,
@@ -20848,6 +21082,18 @@ var controllerTypes$6 = {
 var quickLinks$6 = {
 	dlc: "DLC",
 	pointsShop: "Магазин очков"
+};
+var playtimeCore$6 = {
+	breakReminder: {
+		title: "Пора сделать перерыв",
+		body: "Вы играете уже {{minutes}} мин. Сделайте небольшой перерыв."
+	},
+	units: {
+		daysShort: "{{value}} дн.",
+		hoursShort: "{{value}} ч",
+		minutesShort: "{{value}} мин",
+		secondsShort: "{{value}} с"
+	}
 };
 var qam$6 = {
 	hltb: {
@@ -21675,6 +21921,7 @@ var ruRU = {
 	miniAchievements: miniAchievements$6,
 	controllerTypes: controllerTypes$6,
 	quickLinks: quickLinks$6,
+	playtimeCore: playtimeCore$6,
 	qam: qam$6,
 	storeRow: storeRow$6,
 	trailers: trailers$6,
@@ -21842,6 +22089,18 @@ var controllerTypes$5 = {
 var quickLinks$5 = {
 	dlc: "DLC",
 	pointsShop: "Dyqani i pikëve"
+};
+var playtimeCore$5 = {
+	breakReminder: {
+		title: "Koha për një pushim",
+		body: "Ke luajtur për {{minutes}} min. Bëj një pushim të shkurtër."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} o",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$5 = {
 	hltb: {
@@ -22669,6 +22928,7 @@ var sqAL = {
 	miniAchievements: miniAchievements$5,
 	controllerTypes: controllerTypes$5,
 	quickLinks: quickLinks$5,
+	playtimeCore: playtimeCore$5,
 	qam: qam$5,
 	storeRow: storeRow$5,
 	trailers: trailers$5,
@@ -22836,6 +23096,18 @@ var controllerTypes$4 = {
 var quickLinks$4 = {
 	dlc: "DLC",
 	pointsShop: "Poängbutiken"
+};
+var playtimeCore$4 = {
+	breakReminder: {
+		title: "Dags för en paus",
+		body: "Du har spelat i {{minutes}} min. Ta en kort paus."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$4 = {
 	hltb: {
@@ -23663,6 +23935,7 @@ var svSE = {
 	miniAchievements: miniAchievements$4,
 	controllerTypes: controllerTypes$4,
 	quickLinks: quickLinks$4,
+	playtimeCore: playtimeCore$4,
 	qam: qam$4,
 	storeRow: storeRow$4,
 	trailers: trailers$4,
@@ -23830,6 +24103,18 @@ var controllerTypes$3 = {
 var quickLinks$3 = {
 	dlc: "DLC",
 	pointsShop: "Puan Dükkânı"
+};
+var playtimeCore$3 = {
+	breakReminder: {
+		title: "Mola zamanı",
+		body: "{{minutes}} dakikadır oynuyorsun. Kısa bir mola ver."
+	},
+	units: {
+		daysShort: "{{value}} g",
+		hoursShort: "{{value}} sa",
+		minutesShort: "{{value}} dk",
+		secondsShort: "{{value}} sn"
+	}
 };
 var qam$3 = {
 	hltb: {
@@ -24657,6 +24942,7 @@ var trTR = {
 	miniAchievements: miniAchievements$3,
 	controllerTypes: controllerTypes$3,
 	quickLinks: quickLinks$3,
+	playtimeCore: playtimeCore$3,
 	qam: qam$3,
 	storeRow: storeRow$3,
 	trailers: trailers$3,
@@ -24826,6 +25112,18 @@ var controllerTypes$2 = {
 var quickLinks$2 = {
 	dlc: "DLC",
 	pointsShop: "Крамниця жетонів"
+};
+var playtimeCore$2 = {
+	breakReminder: {
+		title: "Час зробити перерву",
+		body: "Ви граєте вже {{minutes}} хв. Зробіть коротку перерву."
+	},
+	units: {
+		daysShort: "{{value}} дн.",
+		hoursShort: "{{value}} год",
+		minutesShort: "{{value}} хв",
+		secondsShort: "{{value}} с"
+	}
 };
 var qam$2 = {
 	hltb: {
@@ -25653,6 +25951,7 @@ var ukUA = {
 	miniAchievements: miniAchievements$2,
 	controllerTypes: controllerTypes$2,
 	quickLinks: quickLinks$2,
+	playtimeCore: playtimeCore$2,
 	qam: qam$2,
 	storeRow: storeRow$2,
 	trailers: trailers$2,
@@ -25819,6 +26118,18 @@ var controllerTypes$1 = {
 var quickLinks$1 = {
 	dlc: "DLC",
 	pointsShop: "点数商店"
+};
+var playtimeCore$1 = {
+	breakReminder: {
+		title: "该休息一下了",
+		body: "你已经玩了 {{minutes}} 分钟，休息一会儿吧。"
+	},
+	units: {
+		daysShort: "{{value}} 天",
+		hoursShort: "{{value}} 小时",
+		minutesShort: "{{value}} 分钟",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam$1 = {
 	hltb: {
@@ -26646,6 +26957,7 @@ var zhCN = {
 	miniAchievements: miniAchievements$1,
 	controllerTypes: controllerTypes$1,
 	quickLinks: quickLinks$1,
+	playtimeCore: playtimeCore$1,
 	qam: qam$1,
 	storeRow: storeRow$1,
 	trailers: trailers$1,
@@ -26812,6 +27124,18 @@ var controllerTypes = {
 var quickLinks = {
 	dlc: "DLC",
 	pointsShop: "點數商店"
+};
+var playtimeCore = {
+	breakReminder: {
+		title: "該休息一下了",
+		body: "你已經玩了 {{minutes}} 分鐘，休息一下吧。"
+	},
+	units: {
+		daysShort: "{{value}} 天",
+		hoursShort: "{{value}} 小時",
+		minutesShort: "{{value}} 分鐘",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam = {
 	hltb: {
@@ -27639,6 +27963,7 @@ var zhTW = {
 	miniAchievements: miniAchievements,
 	controllerTypes: controllerTypes,
 	quickLinks: quickLinks,
+	playtimeCore: playtimeCore,
 	qam: qam,
 	storeRow: storeRow,
 	trailers: trailers,
@@ -31547,7 +31872,7 @@ const nativeFocusedElement = () => {
 const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
 const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
 let translatedClasses = {};
-const listeners$1 = new Set();
+const listeners$2 = new Set();
 function isValidCssIdentifier(value) {
     return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
 }
@@ -31579,7 +31904,7 @@ function setNativeCssClasses(raw) {
     }
     translatedClasses = next;
     mirrorToSteamWindow(next);
-    for (const listener of Array.from(listeners$1)) {
+    for (const listener of Array.from(listeners$2)) {
         try {
             listener();
         }
@@ -31598,9 +31923,9 @@ function resolveSteamCssClass(primary, key) {
     return getNativeCssClass(key);
 }
 function subscribeNativeCssClasses(listener) {
-    listeners$1.add(listener);
+    listeners$2.add(listener);
     return () => {
-        listeners$1.delete(listener);
+        listeners$2.delete(listener);
     };
 }
 
@@ -31660,9 +31985,9 @@ const validPositiveId = (value) => {
     return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
 };
 const overrides = new Map();
-const listeners = new Set();
+const listeners$1 = new Set();
 const notify = () => {
-    for (const listener of listeners) {
+    for (const listener of listeners$1) {
         try {
             listener();
         }
@@ -31713,9 +32038,9 @@ const clearSteamOverrideCache = () => {
     notify();
 };
 const subscribeSteamOverrides = (listener) => {
-    listeners.add(listener);
+    listeners$1.add(listener);
     return () => {
-        listeners.delete(listener);
+        listeners$1.delete(listener);
     };
 };
 
@@ -37186,6 +37511,182 @@ const refreshNativeReleaseDateView = (appId) => {
     }) ?? false;
 };
 
+let provider = null;
+const listeners = new Set();
+/** The tracker registers its data here; `null` (feature off, conflict, logout) restores Steam's values. */
+function setPlaytimeOverviewProvider(next) {
+    provider = next;
+    notifyPlaytimeOverviewChanged();
+}
+function getPlaytimeOverviewProvider() {
+    return provider;
+}
+/** Call after the provider's data changed so the bridge re-applies overview fields. */
+function notifyPlaytimeOverviewChanged() {
+    for (const listener of [...listeners])
+        listener();
+}
+function subscribePlaytimeOverview(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+const OVERVIEW_FIELDS = [
+    "minutes_playtime_forever",
+    "minutes_playtime_last_two_weeks",
+    "rt_last_time_locally_played",
+    "rt_last_time_played",
+    "rt_last_time_played_or_installed",
+];
+const overviewSnapshots = new Map();
+const detailsSnapshots = new Map();
+const readField = (target, field) => {
+    try {
+        const value = target?.[field];
+        return typeof value === "function" ? value.call(target) : value;
+    }
+    catch {
+        return undefined;
+    }
+};
+const writeField = (target, field, value) => {
+    try {
+        const setter = target[`set_${field}`];
+        if (typeof setter === "function")
+            setter.call(target, value);
+        else
+            target[field] = value;
+        return Object.is(readField(target, field), value);
+    }
+    catch {
+        return false;
+    }
+};
+const eligibleOverview = (appId, overview) => {
+    const rawType = overview.app_type;
+    const identity = typeof rawType === "function"
+        ? {
+            appid: appId,
+            app_type: readField(overview, "app_type"),
+            BIsShortcut: typeof overview.BIsShortcut === "function"
+                ? overview.BIsShortcut.bind(overview)
+                : undefined,
+        }
+        : overview;
+    return isNativeNonSteamShortcut(identity) || isNativeSteamGame(identity);
+};
+const valuesFor = (entry) => {
+    if (!entry || !Number.isFinite(entry.secondsForever) || entry.secondsForever <= 0 ||
+        !Number.isFinite(entry.secondsLastTwoWeeks) || entry.secondsLastTwoWeeks < 0 ||
+        !Number.isFinite(entry.lastPlayedUnix))
+        return null;
+    return {
+        minutes_playtime_forever: +(entry.secondsForever / 60).toFixed(1),
+        minutes_playtime_last_two_weeks: +(entry.secondsLastTwoWeeks / 60).toFixed(1),
+        rt_last_time_locally_played: entry.lastPlayedUnix,
+        rt_last_time_played: entry.lastPlayedUnix,
+        rt_last_time_played_or_installed: entry.lastPlayedUnix,
+    };
+};
+const restoreOverview = (appId, overview, snapshot) => {
+    let changed = false;
+    for (const field of OVERVIEW_FIELDS) {
+        const current = readField(overview, field);
+        if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+            Object.is(current, snapshot.applied[field]) &&
+            !Object.is(current, snapshot.original[field]))
+            changed = writeField(overview, field, snapshot.original[field]) || changed;
+    }
+    overviewSnapshots.delete(appId);
+    return changed;
+};
+/** Apply provider fields to native Steam overview objects, retaining Steam's values for restoration. */
+const applyPlaytimeToOverview = (appId, overview) => {
+    if (!Number.isFinite(appId) || appId <= 0 || !overview)
+        return false;
+    const entry = eligibleOverview(appId, overview) ? getPlaytimeOverviewProvider()?.get(appId) : undefined;
+    const values = valuesFor(entry);
+    let snapshot = overviewSnapshots.get(appId);
+    if (!values)
+        return snapshot ? restoreOverview(appId, overview, snapshot) : false;
+    if (!snapshot) {
+        const original = {};
+        for (const field of OVERVIEW_FIELDS)
+            original[field] = readField(overview, field);
+        snapshot = { target: overview, original, applied: {} };
+        overviewSnapshots.set(appId, snapshot);
+    }
+    else {
+        for (const field of OVERVIEW_FIELDS) {
+            const current = readField(overview, field);
+            if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+                !Object.is(current, snapshot.applied[field]))
+                snapshot.original[field] = current;
+        }
+        snapshot.target = overview;
+    }
+    let changed = false;
+    for (const field of OVERVIEW_FIELDS) {
+        const value = values[field];
+        if (!Object.is(readField(overview, field), value) && writeField(overview, field, value))
+            changed = true;
+        if (Object.is(readField(overview, field), value))
+            snapshot.applied[field] = value;
+    }
+    return changed;
+};
+/** Apply merged/shortcut time to a details object when its native overview is eligible. */
+const applyPlaytimeToDetails = (appId, details, overview) => {
+    if (!Number.isFinite(appId) || appId <= 0)
+        return false;
+    const entry = details && overview && eligibleOverview(appId, overview)
+        ? getPlaytimeOverviewProvider()?.get(appId)
+        : undefined;
+    const value = valuesFor(entry)?.minutes_playtime_forever;
+    const snapshot = detailsSnapshots.get(appId);
+    if (typeof value !== "number") {
+        if (!snapshot)
+            return false;
+        const target = details ?? snapshot.target;
+        const current = readField(target, "nPlaytimeForever");
+        const restored = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
+            ? writeField(target, "nPlaytimeForever", snapshot.original)
+            : false;
+        detailsSnapshots.delete(appId);
+        return restored;
+    }
+    const current = readField(details, "nPlaytimeForever");
+    const original = snapshot && Object.is(current, snapshot.applied) ? snapshot.original : current;
+    if (!snapshot)
+        detailsSnapshots.set(appId, { target: details, original, applied: value });
+    else
+        Object.assign(snapshot, { target: details, original, applied: value });
+    return Object.is(current, value) ? false : writeField(details, "nPlaytimeForever", value);
+};
+/** Restore and forget one overview snapshot, including when its app left Steam's map. */
+const restorePlaytimeOverview = (appId, overview) => {
+    const snapshot = overviewSnapshots.get(appId);
+    return snapshot ? restoreOverview(appId, overview ?? snapshot.target, snapshot) : false;
+};
+/** Restore and forget one details snapshot, including after Steam drops its details object. */
+const restorePlaytimeDetails = (appId, details) => {
+    const snapshot = detailsSnapshots.get(appId);
+    if (!snapshot)
+        return false;
+    const target = details ?? snapshot.target;
+    const current = readField(target, "nPlaytimeForever");
+    const changed = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
+        ? writeField(target, "nPlaytimeForever", snapshot.original)
+        : false;
+    detailsSnapshots.delete(appId);
+    return changed;
+};
+/** Drop snapshots for stale native objects after metadata patches are removed. */
+const clearPlaytimeSnapshots = () => {
+    overviewSnapshots.clear();
+    detailsSnapshots.clear();
+};
+
 let bypassTraceEnabled = false;
 const bypassArmTraceAt = {};
 const bIsModTraceAt = {};
@@ -37621,9 +38122,10 @@ const publishCompatibilityReplacements = (updates) => {
         const overviews = appStore?.m_mapApps;
         if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function")
             return false;
-        for (const { appId, overview } of updates) {
-            // Never publish a stale entry, an alias, or an official Steam overview.
-            if (overviews.get(appId) !== overview || !isNativeNonSteamShortcut(overview))
+        for (const { appId, overview, allowNativeSteamGame } of updates) {
+            // Never publish a stale entry, an alias, or an ineligible Steam overview.
+            if (overviews.get(appId) !== overview ||
+                (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview))))
                 continue;
             const replacement = createCompatibilityReplacement(overview);
             if (!replacement)
@@ -38047,8 +38549,9 @@ const syncStoreCategories = (overview, categories) => {
     pluginStoreCategories.set(native, added);
 };
 const applyMetadataToOverview = (appId, overview) => {
+    const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
     if (!isNativeNonSteamShortcut(overview))
-        return false;
+        return playtimeChanged;
     const metadata = metadataCache[String(appId)];
     // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
     if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -38063,7 +38566,7 @@ const applyMetadataToOverview = (appId, overview) => {
             // Steam objects are not always writable during early bootstrap.
         }
         const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-        return compatibilityChanged;
+        return playtimeChanged || compatibilityChanged;
     }
     let compatibilityChanged = false;
     try {
@@ -38079,7 +38582,7 @@ const applyMetadataToOverview = (appId, overview) => {
     applyReleaseDateToOverview(appId, overview);
     const appData = appDetailsStore?.GetAppData?.(appId);
     if (!appData) {
-        return compatibilityChanged;
+        return playtimeChanged || compatibilityChanged;
     }
     ensureDetailsOverviewSafeFields(appId);
     const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
@@ -38098,7 +38601,7 @@ const applyMetadataToOverview = (appId, overview) => {
             // Cache writes can fail if the page has not finished creating app data.
         }
     }
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
 };
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
 const applyMetadataBatch = (appIds) => {
@@ -38312,6 +38815,7 @@ const installMetadataPatches = (unpatchers) => {
     const infoStore = globalThis.appInfoStore;
     if (!overviewProto || !detailsProto)
         return;
+    const knownPlaytimeDetails = new Map();
     const settings = typeof SteamClient === "undefined" ? undefined : SteamClient.Settings;
     if (settings?.RegisterForTimeZoneChange) {
         const registration = settings.RegisterForTimeZoneChange(() => {
@@ -38328,7 +38832,7 @@ const installMetadataPatches = (unpatchers) => {
         });
         unpatchers.push(() => registration.unregister());
     }
-    let incomingCompatibilityChanged = false;
+    let incomingOverviewChanged = false;
     let updateOverviewPatched = false;
     let fallbackRevisionQueued = false;
     const publishFallbackCompatibilityRevision = () => {
@@ -38337,21 +38841,23 @@ const installMetadataPatches = (unpatchers) => {
         fallbackRevisionQueued = true;
         queueMicrotask(() => {
             fallbackRevisionQueued = false;
-            if (!incomingCompatibilityChanged)
+            if (!incomingOverviewChanged)
                 return;
-            incomingCompatibilityChanged = false;
+            incomingOverviewChanged = false;
             notifyCompatibilityRevision();
         });
     };
     if (infoStore?.OnAppOverviewChange) {
         unpatchers.push(patchMethod(infoStore, "OnAppOverviewChange", (_thisValue, original, args) => {
             const incoming = Array.isArray(args[0]) ? args[0] : [];
-            incomingCompatibilityChanged = incoming.reduce((changed, overview) => applyCompatibilityToIncomingOverview(overview) || changed, incomingCompatibilityChanged);
+            incomingOverviewChanged = incoming.reduce((changed, overview) => applyCompatibilityToIncomingOverview(overview) ||
+                applyPlaytimeToOverview(Number(overview?.appid?.()), overview) ||
+                changed, incomingOverviewChanged);
             const result = original(...args);
             // Some Steam builds expose UpdateAppOverview as a read-only native
             // method. Publish once in a microtask after this input batch instead
             // of allowing that optional lifecycle hook to abort every Steam patch.
-            if (!updateOverviewPatched && incomingCompatibilityChanged) {
+            if (!updateOverviewPatched && incomingOverviewChanged) {
                 publishFallbackCompatibilityRevision();
             }
             return result;
@@ -38360,9 +38866,9 @@ const installMetadataPatches = (unpatchers) => {
     if (appStore?.UpdateAppOverview) {
         try {
             unpatchers.push(patchMethod(appStore, "UpdateAppOverview", (_thisValue, original, args) => {
-                incomingCompatibilityChanged = false;
+                incomingOverviewChanged = false;
                 const result = original(...args);
-                if (incomingCompatibilityChanged)
+                if (incomingOverviewChanged)
                     notifyCompatibilityRevision();
                 return result;
             }));
@@ -38377,19 +38883,23 @@ const installMetadataPatches = (unpatchers) => {
     // SteamUI caller can observe the transient shortcut-only version. The
     // identity guard keeps ordinary reads and renders allocation-free.
     if (detailsProto?.GetAppData) {
-        const observedDetails = new Map();
         unpatchers.push(patchMethod(detailsProto, "GetAppData", (_thisValue, original, args) => {
             const appId = Number(args[0]);
             const appData = original(...args);
             const details = appData?.details;
-            if (!Number.isFinite(appId) || appId <= 0 || !details) {
-                if (Number.isFinite(appId))
-                    observedDetails.delete(appId);
+            if (!Number.isFinite(appId) || appId <= 0)
+                return appData;
+            const nativeOverview = getNativeOverview(appId);
+            if (!details) {
+                knownPlaytimeDetails.delete(appId);
+                applyPlaytimeToDetails(appId, details, nativeOverview);
                 return appData;
             }
-            if (observedDetails.get(appId) === details)
+            const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
+            knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
+            applyPlaytimeToDetails(appId, details, nativeOverview);
+            if (detailsWereObserved)
                 return appData;
-            observedDetails.set(appId, details);
             const metadata = metadataCache[String(appId)];
             const overview = getOverview(appId);
             if (hasMatchedSteamAppId(metadata) && isNonSteamAppWithoutPatchedMethod(overview)) {
@@ -38603,6 +39113,51 @@ const installMetadataPatches = (unpatchers) => {
     catch (error) {
         warn("patch", "app details sections patch skipped", error);
     }
+    const refreshPlaytimeOverviews = () => {
+        const overviews = appStore?.m_mapApps;
+        if (!overviews || typeof overviews.entries !== "function")
+            return;
+        const publications = [];
+        for (const [key, overview] of overviews.entries()) {
+            const appId = Number(overview?.appid ?? key);
+            if (!Number.isFinite(appId) || appId <= 0)
+                continue;
+            if (applyPlaytimeToOverview(appId, overview)) {
+                publications.push({ appId, overview, allowNativeSteamGame: true });
+            }
+        }
+        publishCompatibilityReplacements(publications);
+        for (const [appId, known] of knownPlaytimeDetails) {
+            if (known.details && typeof known.details === "object" && known.overview && typeof known.overview === "object") {
+                applyPlaytimeToDetails(appId, known.details, known.overview);
+            }
+        }
+    };
+    const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
+    refreshPlaytimeOverviews();
+    unpatchers.push(() => {
+        unsubscribePlaytimeOverview();
+        const overviews = appStore?.m_mapApps;
+        if (overviews && typeof overviews.entries === "function") {
+            const publications = [];
+            for (const [key, overview] of overviews.entries()) {
+                const appId = Number(overview?.appid ?? key);
+                if (!Number.isFinite(appId) || appId <= 0)
+                    continue;
+                if (restorePlaytimeOverview(appId, overview)) {
+                    publications.push({ appId, overview, allowNativeSteamGame: true });
+                }
+            }
+            publishCompatibilityReplacements(publications);
+            for (const [appId, known] of knownPlaytimeDetails) {
+                if (known.details && typeof known.details === "object") {
+                    restorePlaytimeDetails(appId, known.details);
+                }
+            }
+            knownPlaytimeDetails.clear();
+        }
+        clearPlaytimeSnapshots();
+    });
 };
 const allNonSteamGames = async () => {
     const byId = new Map();
@@ -49658,7 +50213,7 @@ function installMiniAchievementsPatch() {
     };
 }
 
-const initialSnapshot = (conflict) => ({
+const initialSnapshot$1 = (conflict) => ({
     enabled: false,
     conflict,
     effectiveEnabled: false,
@@ -49726,14 +50281,14 @@ class MiniAchievementsController {
                 return () => { this.listeners.delete(listener); };
             }
         });
-        this.snapshot = initialSnapshot(conflicts.getConflict("miniAchievements"));
+        this.snapshot = initialSnapshot$1(conflicts.getConflict("miniAchievements"));
     }
     mount() {
         if (this.mounted)
             return;
         this.mounted = true;
         const generation = ++this.generation;
-        this.snapshot = initialSnapshot(this.conflicts.getConflict("miniAchievements"));
+        this.snapshot = initialSnapshot$1(this.conflicts.getConflict("miniAchievements"));
         this.unsubscribeConflicts = this.conflicts.subscribe(() => {
             this.snapshot = { ...this.snapshot, conflict: this.conflicts.getConflict("miniAchievements") };
             this.applyRuntime();
@@ -49772,7 +50327,7 @@ class MiniAchievementsController {
         catch (error$1) {
             error("patch", "mini-achievements cleanup failed", error$1);
         }
-        this.snapshot = initialSnapshot(this.conflicts.getConflict("miniAchievements"));
+        this.snapshot = initialSnapshot$1(this.conflicts.getConflict("miniAchievements"));
         this.emit();
         this.listeners.clear();
     }
@@ -52679,7 +53234,7 @@ const runtimeTranslations = () => ({
 const sameSnapshot = (a, b) => Object.keys(b).every((key) => key === "settings"
     ? Object.keys(b.settings).every((field) => a.settings[field] === b.settings[field])
     : a[key] === b[key]);
-const normalizeSettings = (value) => {
+const normalizeSettings$1 = (value) => {
     if (value === null || typeof value !== "object" || Array.isArray(value))
         return { ...DEFAULT_TRAILER_SETTINGS };
     const enabled = "enabled" in value ? value.enabled : undefined;
@@ -53290,7 +53845,7 @@ class TrailerController {
     }
     async loadSettings() {
         try {
-            const loaded = normalizeSettings(await getTrailerSettings());
+            const loaded = normalizeSettings$1(await getTrailerSettings());
             if (!this.mounted)
                 return;
             this.settings = loaded;
@@ -53318,7 +53873,7 @@ class TrailerController {
         if (change.enabled === true && !this.settings.enabled && this.conflict.pluginName)
             return false;
         const previous = { ...this.settings };
-        const next = normalizeSettings({ ...this.settings, ...change });
+        const next = normalizeSettings$1({ ...this.settings, ...change });
         if (next.enabled === previous.enabled && next.detailEnabled === previous.detailEnabled &&
             next.homeEnabled === previous.homeEnabled && next.audioEnabled === previous.audioEnabled &&
             next.hideLogoDuringTrailer === previous.hideLogoDuringTrailer && next.quality === previous.quality &&
@@ -55374,6 +55929,1150 @@ const installStoreInfoRow = () => {
     };
 };
 
+const setCurrentUser = callable("playtime_set_current_user");
+const clearCurrentUser = callable("playtime_clear_current_user");
+const getCurrentUser = callable("playtime_get_current_user");
+const addTime = callable("playtime_add_time");
+const applyManualTimeCorrection = callable("playtime_apply_manual_time_correction");
+callable("playtime_get_game");
+callable("playtime_get_games_dictionary");
+callable("playtime_has_data_before_batch");
+callable("playtime_get_all_tracking_configs");
+callable("playtime_set_game_tracking_status");
+callable("playtime_remove_game_tracking_status");
+callable("playtime_get_game_tracking_status");
+callable("playtime_save_game_checksum");
+callable("playtime_save_game_checksum_bulk");
+callable("playtime_remove_game_checksum");
+callable("playtime_remove_all_game_checksum");
+callable("playtime_remove_all_checksums");
+callable("playtime_get_games_checksum");
+callable("playtime_link_game_to_game_with_checksum");
+callable("playtime_daily_statistics_for_period");
+const statisticsForLastTwoWeeks = callable("playtime_statistics_for_last_two_weeks");
+const fetchPlaytimeInformation = callable("playtime_fetch_playtime_information");
+callable("playtime_per_game_overall_statistics");
+callable("playtime_short_per_game_overall_statistics");
+callable("playtime_game_sessions");
+callable("playtime_get_association_candidates");
+callable("playtime_create_game_association");
+callable("playtime_get_game_association_component");
+callable("playtime_confirm_game_association_component");
+callable("playtime_detach_game_association_member");
+callable("playtime_dissolve_game_association_component");
+callable("playtime_remove_game_association");
+callable("playtime_get_all_game_associations");
+callable("playtime_get_game_association");
+callable("playtime_can_game_be_parent");
+callable("playtime_can_game_be_child");
+callable("playtime_import_scan");
+callable("playtime_import_run");
+callable("playtime_get_game_checksum");
+callable("playtime_resolve_game_payloads");
+callable("playtime_is_flatpak_app_installed");
+callable("playtime_get_shortcut_app_details");
+callable("playtime_sync_status");
+callable("playtime_sync_syncthing_detect");
+callable("playtime_sync_syncthing_setup");
+callable("playtime_sync_r2_import_config");
+callable("playtime_sync_r2_test");
+callable("playtime_sync_disconnect");
+callable("playtime_sync_now");
+
+/** Reminds once per configured play interval while a game is running. */
+class BreakReminder {
+    constructor(getIntervalMinutes, notify = (_kind, heading, body) => toastWarn(heading, body)) {
+        Object.defineProperty(this, "getIntervalMinutes", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: getIntervalMinutes
+        });
+        Object.defineProperty(this, "notify", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: notify
+        });
+        Object.defineProperty(this, "active", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "timer", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+    }
+    setActive(active) {
+        if (this.active === active)
+            return;
+        this.active = active;
+        this.refresh();
+    }
+    refresh() {
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.timer = setTimeout(() => this.onTime(), minutes * 60 * 1000);
+    }
+    stop() {
+        this.active = false;
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+    }
+    onTime() {
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.notify("warning", t("playtimeCore.breakReminder.title"), t("playtimeCore.breakReminder.body", { minutes: formatNumber(minutes) }));
+        this.refresh();
+    }
+}
+
+const defaultApi$1 = { setCurrentUser, clearCurrentUser, getCurrentUser };
+/** Keeps the active PlayTime account aligned with Steam while serializing account switches. */
+class UserStateManager {
+    constructor(api = defaultApi$1) {
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: api
+        });
+        Object.defineProperty(this, "currentUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "loaded", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "loading", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "pending", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "applying", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+    }
+    getAccountId(steamUserId) {
+        if (!/^\d+$/.test(steamUserId))
+            throw new Error("Invalid Steam user ID");
+        return BigInt.asUintN(32, BigInt(steamUserId));
+    }
+    setCurrentUser(steamUserId) {
+        if (this.getAccountId(steamUserId) === 0n)
+            return Promise.reject(new Error("Invalid Steam user ID"));
+        if (this.loaded && this.currentUserId === steamUserId && !this.applying && !this.pending) {
+            return Promise.resolve();
+        }
+        return this.enqueue(steamUserId);
+    }
+    clear() {
+        return this.enqueue(null);
+    }
+    async getCurrentUser() {
+        if (this.loaded)
+            return this.currentUserId;
+        if (!this.loading) {
+            this.loading = this.api.getCurrentUser().then((steamId) => {
+                this.currentUserId = steamId;
+                this.loaded = true;
+                return steamId;
+            }).finally(() => { this.loading = undefined; });
+        }
+        return this.loading;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+    }
+    enqueue(steamId) {
+        const promise = new Promise((resolve, reject) => {
+            if (this.pending) {
+                this.pending.steamId = steamId;
+                this.pending.waiters.push({ resolve, reject });
+            }
+            else {
+                this.pending = { steamId, waiters: [{ resolve, reject }] };
+            }
+        });
+        void this.drain();
+        return promise;
+    }
+    async drain() {
+        if (this.applying)
+            return;
+        this.applying = true;
+        try {
+            while (this.pending) {
+                const pending = this.pending;
+                this.pending = undefined;
+                try {
+                    if (pending.steamId === null)
+                        await this.api.clearCurrentUser();
+                    else
+                        await this.api.setCurrentUser(pending.steamId);
+                    this.currentUserId = pending.steamId;
+                    this.loaded = true;
+                    const event = pending.steamId === null
+                        ? { type: "UserCleared", createdAt: Date.now() }
+                        : { type: "UserInitialized", createdAt: Date.now(), steamId: pending.steamId };
+                    for (const listener of this.listeners) {
+                        try {
+                            listener(event);
+                        }
+                        catch { /* State listeners cannot block account changes. */ }
+                    }
+                    pending.waiters.forEach(({ resolve }) => resolve());
+                }
+                catch (error) {
+                    pending.waiters.forEach(({ reject }) => reject(error));
+                }
+            }
+        }
+        finally {
+            this.applying = false;
+            if (this.pending)
+                void this.drain();
+        }
+    }
+}
+
+const defaultApi = { addTime, setCurrentUser, clearCurrentUser, getCurrentUser };
+const globals = () => globalThis;
+const toGames = (apps) => Array.isArray(apps)
+    ? apps.flatMap((app) => {
+        if (!app || typeof app !== "object")
+            return [];
+        const { appid, display_name } = app;
+        return typeof appid === "number" && appid > 0 && typeof display_name === "string"
+            ? [{ id: String(appid), name: display_name }]
+            : [];
+    })
+    : [];
+function steamRuntime() {
+    return {
+        getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
+        getCurrentSteamUserId: () => globals().App?.m_CurrentUser?.strSteamID ?? null,
+        subscribeRunningApps(listener) {
+            const store = globals().SteamUIStore;
+            if (!store)
+                return () => undefined;
+            const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
+            if (!symbol)
+                return () => undefined;
+            const admin = store[symbol];
+            const observable = admin.values_?.get("RunningApps");
+            if (typeof observable?.observe_ !== "function")
+                return () => undefined;
+            return observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps))) ?? (() => undefined);
+        },
+        subscribeLoginState(listener) {
+            const register = globals().SteamClient?.User?.RegisterForLoginStateChange;
+            if (typeof register !== "function")
+                return () => undefined;
+            const hook = register((username) => listener(username ? globals().App?.m_CurrentUser?.strSteamID ?? null : null));
+            return () => hook.unregister();
+        },
+        subscribeSuspendResume(listener) {
+            const client = globals().SteamClient;
+            const system = client?.System;
+            if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
+                const suspend = system.RegisterForOnSuspendRequest(listener.onSuspend);
+                const resume = system.RegisterForOnResumeFromSuspend(listener.onResume);
+                return () => { suspend.unregister(); resume.unregister(); };
+            }
+            const user = client?.User;
+            if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
+                const suspend = user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend);
+                const resume = user.RegisterForResumeSuspendedGamesProgress(listener.onResume);
+                return () => { suspend.unregister(); resume.unregister(); };
+            }
+            return () => undefined;
+        },
+    };
+}
+/** Records running-game intervals with the Steam account captured when each interval starts. */
+class PlaytimeSessionTracker {
+    constructor(options = {}) {
+        Object.defineProperty(this, "runtime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "userState", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getEnabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getConflict", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getReminderInterval", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onCommitted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onError", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "now", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "breakReminder", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "activeIntervals", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "knownRunning", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "hooks", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: []
+        });
+        Object.defineProperty(this, "userListeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "enabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "conflicted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "started", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "suspended", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "switching", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "failedSwitch", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "activeUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "requestedUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "switchPromise", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "stoppedCommit", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: Promise.resolve()
+        });
+        Object.defineProperty(this, "lifecycle", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        this.runtime = options.runtime ?? steamRuntime();
+        this.api = options.api ?? defaultApi;
+        this.userState = new UserStateManager(this.api);
+        this.getEnabled = options.getEnabled ?? (() => false);
+        this.getConflict = options.hasConflict ?? (() => false);
+        this.getReminderInterval = options.getReminderInterval ?? (() => -1);
+        this.onCommitted = options.onCommitted ?? (() => undefined);
+        this.onError = options.onError ?? (() => undefined);
+        this.now = options.now ?? Date.now;
+        this.breakReminder = new BreakReminder(this.getReminderInterval, options.notify);
+    }
+    async start() {
+        if (this.started)
+            return;
+        await this.stoppedCommit;
+        if (this.started)
+            return;
+        const lifecycle = ++this.lifecycle;
+        this.started = true;
+        this.enabled = this.getEnabled();
+        this.conflicted = this.getConflict();
+        this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
+        this.hooks.push(this.runtime.subscribeLoginState((steamId) => { void this.handleUserChange(steamId); }));
+        this.hooks.push(this.runtime.subscribeSuspendResume({
+            onSuspend: () => { void this.suspend(); },
+            onResume: () => this.resume(),
+        }));
+        this.onRunningApps(this.runtime.getRunningApps());
+        await this.initializeUser();
+        if (this.started && this.lifecycle === lifecycle)
+            this.beginIntervalsForRunningGames();
+    }
+    stop() {
+        if (!this.started)
+            return;
+        const canCommit = this.enabled && !this.conflicted;
+        const endedAt = this.now();
+        this.started = false;
+        ++this.lifecycle;
+        for (const unregister of this.hooks.splice(0)) {
+            try {
+                unregister();
+            }
+            catch (error) {
+                this.onError(error);
+            }
+        }
+        this.breakReminder.stop();
+        this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
+    }
+    setEligibility(enabled, conflicted) {
+        const wasAllowed = this.enabled && !this.conflicted;
+        this.enabled = enabled;
+        this.conflicted = conflicted;
+        const allowed = this.enabled && !this.conflicted;
+        if (!allowed) {
+            this.activeIntervals.clear();
+            this.breakReminder.setActive(false);
+            return;
+        }
+        if (!wasAllowed && this.started) {
+            void this.initializeUser().then(() => this.beginIntervalsForRunningGames()).catch(this.onError);
+        }
+        else {
+            this.beginIntervalsForRunningGames();
+        }
+        this.syncBreakReminder();
+    }
+    getCurrentUser() {
+        return this.activeUserId;
+    }
+    subscribeUser(listener) {
+        this.userListeners.add(listener);
+        return () => { this.userListeners.delete(listener); };
+    }
+    async handleUserChange(steamId) {
+        if (steamId !== null && !this.enabled) {
+            this.activeUserId = steamId;
+            this.publishUser();
+            return;
+        }
+        this.requestedUserId = steamId;
+        this.failedSwitch = false;
+        if (!this.switchPromise) {
+            this.switchPromise = this.drainUserChanges().finally(() => { this.switchPromise = undefined; });
+        }
+        return this.switchPromise;
+    }
+    async initializeUser() {
+        if (!this.enabled) {
+            this.activeUserId = this.runtime.getCurrentSteamUserId();
+            this.publishUser();
+            return;
+        }
+        const steamId = this.runtime.getCurrentSteamUserId();
+        let storedUser = null;
+        try {
+            storedUser = await this.userState.getCurrentUser();
+        }
+        catch (error) {
+            this.onError(error);
+        }
+        const target = steamId ?? storedUser;
+        if (target !== null && target !== storedUser)
+            await this.userState.setCurrentUser(target);
+        this.activeUserId = target;
+        this.publishUser();
+    }
+    async drainUserChanges() {
+        this.switching = true;
+        this.syncBreakReminder();
+        let failed = false;
+        try {
+            while (this.requestedUserId !== undefined) {
+                const nextUser = this.requestedUserId;
+                this.requestedUserId = undefined;
+                try {
+                    await this.commitAll(this.now(), this.enabled && !this.conflicted);
+                    if (nextUser === null)
+                        await this.userState.clear();
+                    else if (nextUser !== this.activeUserId)
+                        await this.userState.setCurrentUser(nextUser);
+                    this.activeUserId = nextUser;
+                    failed = false;
+                }
+                catch (error) {
+                    this.onError(error);
+                    failed = true;
+                    if (this.requestedUserId !== undefined)
+                        continue;
+                    if (nextUser === null)
+                        this.activeUserId = null;
+                    else {
+                        try {
+                            this.activeUserId = await this.userState.getCurrentUser();
+                        }
+                        catch { /* Preserve the last known user. */ }
+                    }
+                }
+            }
+        }
+        finally {
+            this.switching = false;
+            this.failedSwitch = failed;
+            this.publishUser();
+            if (!failed)
+                this.beginIntervalsForRunningGames();
+            this.syncBreakReminder();
+        }
+    }
+    onRunningApps(games) {
+        const next = new Map(games.map((game) => [game.id, game]));
+        const endedAt = this.now();
+        for (const [id] of this.knownRunning) {
+            if (!next.has(id))
+                void this.commitInterval(id, endedAt, this.enabled && !this.conflicted).catch(this.onError);
+        }
+        this.knownRunning.clear();
+        for (const [id, game] of next)
+            this.knownRunning.set(id, game);
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    beginIntervalsForRunningGames() {
+        if (!this.canRecord())
+            return;
+        const startedAt = this.now();
+        for (const [id, game] of this.knownRunning) {
+            if (!this.activeIntervals.has(id)) {
+                this.activeIntervals.set(id, { startedAt, game, steamUserId: this.activeUserId });
+            }
+        }
+    }
+    canRecord() {
+        return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
+    }
+    async commitInterval(gameId, endedAt, allowed) {
+        const interval = this.activeIntervals.get(gameId);
+        if (!interval)
+            return;
+        if (!allowed || endedAt - interval.startedAt < 5000) {
+            this.activeIntervals.delete(gameId);
+            return;
+        }
+        await this.api.addTime({
+            steam_user_id: interval.steamUserId,
+            started_at: Math.floor(interval.startedAt / 1000),
+            ended_at: Math.floor(endedAt / 1000),
+            game_id: interval.game.id,
+            game_name: interval.game.name,
+            tz_offset_min: -new Date().getTimezoneOffset(),
+        });
+        this.activeIntervals.delete(gameId);
+        this.onCommitted();
+    }
+    async commitAll(endedAt, allowed) {
+        for (const gameId of this.activeIntervals.keys()) {
+            await this.commitInterval(gameId, endedAt, allowed);
+        }
+    }
+    async suspend() {
+        if (this.suspended)
+            return;
+        this.suspended = true;
+        this.breakReminder.setActive(false);
+        try {
+            await this.commitAll(this.now(), this.enabled && !this.conflicted);
+        }
+        catch (error) {
+            this.onError(error);
+        }
+    }
+    resume() {
+        this.suspended = false;
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    syncBreakReminder() {
+        this.breakReminder.setActive(this.canRecord() && this.knownRunning.size > 0 && this.getReminderInterval() > 0);
+    }
+    publishUser() {
+        for (const listener of this.userListeners) {
+            try {
+                listener(this.activeUserId);
+            }
+            catch { /* Store subscribers cannot block tracking. */ }
+        }
+    }
+}
+
+const DEFAULT_PLAYTIME_SETTINGS = {
+    enabled: false,
+    reminderToTakeBreaksInterval: -1,
+    displayTime: { showTimeInHours: true, showSeconds: false },
+    coverScale: 1,
+    selectedSortByOption: "mostPlayed",
+    isEnabledDetectionOfGamesByFileChecksum: false,
+    isMergedPlaytimeEnabled: false,
+    weekStartsOn: 1,
+    scope: "all",
+    import_settings_done: false,
+};
+const settingsStore = {
+    get: async () => await getPlaytimeSettings(),
+    set: async (settings) => await setPlaytimeSettings(settings),
+};
+const overviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks, applyManualTimeCorrection };
+const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
+const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
+function initialSnapshot(conflict) {
+    return Object.freeze({
+        settings: DEFAULT_PLAYTIME_SETTINGS,
+        settingsLoaded: false,
+        busy: false,
+        conflict,
+        currentUser: null,
+        scope: DEFAULT_PLAYTIME_SETTINGS.scope,
+        lastError: "",
+    });
+}
+function defaultLegacySettings() {
+    const storage = globalThis.SteamClient?.Storage;
+    return typeof storage?.GetJSON === "function" ? storage.GetJSON(LEGACY_SETTINGS_KEY) : Promise.resolve(undefined);
+}
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function legacyBoolean(value) {
+    if (typeof value === "boolean")
+        return value;
+    if (value === 1 || value === "1" || value === "true")
+        return true;
+    if (value === 0 || value === "0" || value === "false")
+        return false;
+    return undefined;
+}
+function legacyNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value))
+        return value;
+    if (typeof value !== "string" || value.trim() === "")
+        return undefined;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : undefined;
+}
+function importLegacySettings(current, raw) {
+    if (!isObject(raw))
+        return current;
+    const next = { ...current, displayTime: { ...current.displayTime } };
+    const enabled = legacyBoolean(raw.enabled);
+    if (enabled !== undefined)
+        next.enabled = enabled;
+    if (BREAK_INTERVALS.includes(raw.reminderToTakeBreaksInterval)) {
+        next.reminderToTakeBreaksInterval = raw.reminderToTakeBreaksInterval;
+    }
+    if (isObject(raw.displayTime)) {
+        const showTimeInHours = legacyBoolean(raw.displayTime.showTimeInHours);
+        const showSeconds = legacyBoolean(raw.displayTime.showSeconds);
+        if (showTimeInHours !== undefined)
+            next.displayTime.showTimeInHours = showTimeInHours;
+        if (showSeconds !== undefined)
+            next.displayTime.showSeconds = showSeconds;
+    }
+    const coverScale = legacyNumber(raw.coverScale);
+    if (coverScale !== undefined && coverScale >= 0.5 && coverScale <= 2)
+        next.coverScale = coverScale;
+    if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
+        next.selectedSortByOption = raw.selectedSortByOption;
+    }
+    const detectionEnabled = legacyBoolean(raw.isEnabledDetectionOfGamesByFileChecksum);
+    if (detectionEnabled !== undefined)
+        next.isEnabledDetectionOfGamesByFileChecksum = detectionEnabled;
+    const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
+    if (mergedEnabled !== undefined)
+        next.isMergedPlaytimeEnabled = mergedEnabled;
+    if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1)
+        next.weekStartsOn = raw.weekStartsOn;
+    if (raw.scope === "device" || raw.scope === "all")
+        next.scope = raw.scope;
+    return next;
+}
+function normalizeSettings(settings) {
+    return {
+        ...DEFAULT_PLAYTIME_SETTINGS,
+        ...settings,
+        displayTime: { ...DEFAULT_PLAYTIME_SETTINGS.displayTime, ...settings.displayTime },
+    };
+}
+function nativeAppId(gameId) {
+    if (!/^\d+$/.test(gameId))
+        return null;
+    const appId = Number(gameId);
+    return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
+}
+function unixSeconds(date) {
+    if (!date)
+        return 0;
+    const timestamp = new Date(date).getTime();
+    return Number.isFinite(timestamp) ? Math.floor(timestamp / 1000) : 0;
+}
+/** Owns PlayTime settings, account state, conflicts, and Steam's overview provider. */
+class PlaytimeController {
+    constructor(options = {}) {
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "overviewGeneration", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "settingsBackend", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "tracker", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "readLegacySettings", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeUser", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "providerRegistered", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "overview", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "provider", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: { get: (appId) => this.overview.get(appId) }
+        });
+        Object.defineProperty(this, "getSnapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.snapshot
+        });
+        Object.defineProperty(this, "subscribe", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (listener) => {
+                this.listeners.add(listener);
+                return () => { this.listeners.delete(listener); };
+            }
+        });
+        this.conflicts = options.conflicts ?? pluginConflicts;
+        this.snapshot = initialSnapshot(this.conflicts.getConflict("playtime"));
+        this.settingsBackend = options.settingsStore ?? settingsStore;
+        this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
+        this.api = options.api ?? overviewApi;
+        this.tracker = options.tracker ?? new PlaytimeSessionTracker({
+            getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
+            hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
+            getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
+            onCommitted: () => { void this.refreshOverview(); },
+            onError: (error) => this.publish({ lastError: translateBackendError(error) }),
+        });
+    }
+    start() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const generation = ++this.generation;
+        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+            this.publish({ conflict: this.conflicts.getConflict("playtime") });
+            this.applyRuntime();
+        });
+        this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
+            this.publish({ currentUser });
+            void this.refreshOverview();
+        });
+        void this.loadSettings(generation);
+    }
+    stop() {
+        if (!this.mounted)
+            return;
+        this.mounted = false;
+        this.generation += 1;
+        this.overviewGeneration += 1;
+        this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = undefined;
+        this.unsubscribeUser?.();
+        this.unsubscribeUser = undefined;
+        this.tracker.stop();
+        this.clearProvider();
+        this.publish({ settingsLoaded: false, busy: false });
+        this.listeners.clear();
+    }
+    async setSettings(next) {
+        if (!this.mounted || !this.snapshot.settingsLoaded)
+            return false;
+        const settings = normalizeSettings(next);
+        if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName)
+            return false;
+        this.publish({ settings, scope: settings.scope, busy: true, lastError: "" });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                this.queued.settings = settings;
+                this.queued.waiters.push({ resolve });
+            }
+            else {
+                this.queued = { settings, waiters: [{ resolve }] };
+            }
+            if (!this.saving) {
+                this.saving = true;
+                void this.drainSaves();
+            }
+        });
+    }
+    setScope(scope) {
+        return this.setSettings({ ...this.snapshot.settings, scope });
+    }
+    async applyManualTimeCorrection(entries) {
+        if (!this.isOverviewEnabled())
+            return false;
+        try {
+            await this.api.applyManualTimeCorrection(entries);
+            await this.refreshOverview();
+            return true;
+        }
+        catch (error) {
+            this.publish({ lastError: translateBackendError(error) });
+            return false;
+        }
+    }
+    async refreshOverview() {
+        if (!this.shouldProvideOverview()) {
+            this.clearProvider();
+            return;
+        }
+        const generation = ++this.overviewGeneration;
+        const scope = this.snapshot.scope;
+        try {
+            const [allTime, lastTwoWeeks] = await Promise.all([
+                this.api.fetchPlaytimeInformation(scope),
+                this.api.statisticsForLastTwoWeeks(scope),
+            ]);
+            if (!this.mounted || generation !== this.overviewGeneration || !this.shouldProvideOverview())
+                return;
+            const recent = new Map();
+            for (const game of lastTwoWeeks) {
+                const appId = nativeAppId(game.game.id);
+                if (appId !== null)
+                    recent.set(appId, game.totalTime);
+            }
+            const entries = new Map();
+            for (const game of allTime) {
+                const appId = nativeAppId(game.game.id);
+                if (appId === null)
+                    continue;
+                entries.set(appId, {
+                    secondsForever: game.totalTime,
+                    secondsLastTwoWeeks: recent.get(appId) ?? 0,
+                    lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+                });
+            }
+            this.overview = entries;
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
+            else {
+                setPlaytimeOverviewProvider(this.provider);
+                this.providerRegistered = true;
+            }
+        }
+        catch (error) {
+            if (this.mounted && generation === this.overviewGeneration) {
+                this.publish({ lastError: translateBackendError(error) });
+            }
+        }
+    }
+    async loadSettings(generation) {
+        try {
+            let settings = normalizeSettings(await this.settingsBackend.get());
+            if (!settings.import_settings_done) {
+                const legacy = await this.readLegacySettings();
+                settings = { ...importLegacySettings(settings, legacy), import_settings_done: true };
+                settings = normalizeSettings(await this.settingsBackend.set(settings));
+            }
+            if (!this.isCurrent(generation))
+                return;
+            this.confirmed = settings;
+            this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
+            this.applyRuntime();
+            await this.tracker.start();
+            if (this.isCurrent(generation))
+                await this.refreshOverview();
+        }
+        catch (error) {
+            if (!this.isCurrent(generation))
+                return;
+            this.publish({ busy: false, lastError: translateBackendError(error) });
+            this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
+            try {
+                await this.tracker.start();
+            }
+            catch (trackerError) {
+                this.publish({ lastError: translateBackendError(trackerError) });
+            }
+        }
+    }
+    async drainSaves() {
+        const generation = this.generation;
+        while (this.queued && this.isCurrent(generation)) {
+            const { settings, waiters } = this.queued;
+            this.queued = undefined;
+            let saved = false;
+            try {
+                const confirmed = normalizeSettings(await this.settingsBackend.set(settings));
+                if (this.isCurrent(generation)) {
+                    this.confirmed = confirmed;
+                    saved = true;
+                    if (!this.queued) {
+                        this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
+                        this.applyRuntime();
+                    }
+                }
+            }
+            catch (error) {
+                if (this.isCurrent(generation)) {
+                    this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+                    this.queued = undefined;
+                    this.publish({
+                        settings: this.confirmed ?? this.snapshot.settings,
+                        scope: (this.confirmed ?? this.snapshot.settings).scope,
+                        busy: false,
+                        lastError: translateBackendError(error),
+                    });
+                    this.applyRuntime();
+                }
+            }
+            waiters.forEach(({ resolve }) => resolve(saved));
+        }
+        if (this.isCurrent(generation))
+            this.saving = false;
+    }
+    applyRuntime() {
+        if (!this.snapshot.settingsLoaded)
+            return;
+        this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+        if (this.shouldProvideOverview())
+            void this.refreshOverview();
+        else
+            this.clearProvider();
+    }
+    isOverviewEnabled() {
+        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && this.snapshot.settings.isMergedPlaytimeEnabled;
+    }
+    shouldProvideOverview() {
+        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null && !this.snapshot.conflict.pluginName;
+    }
+    clearProvider() {
+        this.overviewGeneration += 1;
+        this.overview.clear();
+        if (this.providerRegistered) {
+            setPlaytimeOverviewProvider(null);
+            this.providerRegistered = false;
+        }
+    }
+    isCurrent(generation) {
+        return this.mounted && generation === this.generation;
+    }
+    publish(update) {
+        this.snapshot = Object.freeze({ ...this.snapshot, ...update });
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch { /* A closing settings view cannot block the controller. */ }
+        }
+    }
+}
+const playtimeController = new PlaytimeController();
+
 const METADATA_ROUTE = "/decky-metadata/:appid";
 const noCleanup = () => undefined;
 const setupOptional = (name, setup, fallback) => {
@@ -55453,6 +57152,7 @@ var index = DFL.definePlugin(() => {
     protonDbBadgeController.mount();
     artworkController.mount();
     hltbController.mount();
+    playtimeController.start();
     // Both features started their one shared read of the saved cache.
     releaseProviderCache();
     let unpatchSteam;
@@ -55493,6 +57193,7 @@ var index = DFL.definePlugin(() => {
             protonDbBadgeController.stop();
             artworkController.stop();
             hltbController.stop();
+            playtimeController.stop();
             stopPluginConflicts();
             resetProtonDbAppIdResolution();
             try {
