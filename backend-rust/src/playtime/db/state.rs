@@ -7,7 +7,7 @@ use std::{
     sync::{Arc, Mutex},
     time::Duration,
 };
-use tokio::sync::Mutex as AsyncMutex;
+use tokio::sync::{Mutex as AsyncMutex, Notify};
 
 #[derive(Default)]
 struct ActiveAccount {
@@ -15,18 +15,21 @@ struct ActiveAccount {
     connection: Option<Connection>,
 }
 
+#[derive(Clone)]
 pub struct DbState {
     active: Arc<Mutex<ActiveAccount>>,
-    switch: AsyncMutex<()>,
-    device_id: Mutex<String>,
+    switch: Arc<AsyncMutex<()>>,
+    device_id: Arc<Mutex<String>>,
+    write_notify: Arc<Notify>,
 }
 
 impl Default for DbState {
     fn default() -> Self {
         Self {
             active: Arc::new(Mutex::new(ActiveAccount::default())),
-            switch: AsyncMutex::new(()),
-            device_id: Mutex::new(String::new()),
+            switch: Arc::new(AsyncMutex::new(())),
+            device_id: Arc::new(Mutex::new(String::new())),
+            write_notify: Arc::new(Notify::new()),
         }
     }
 }
@@ -58,11 +61,23 @@ impl DbState {
             .clone()
     }
 
+    pub fn write_notify(&self) -> Arc<Notify> {
+        Arc::clone(&self.write_notify)
+    }
+
     pub async fn with_conn<T: Send + 'static>(
         &self,
         f: impl FnOnce(&Connection) -> Result<T, String> + Send + 'static,
     ) -> Result<T, String> {
         self.with_account(None, f).await
+    }
+
+    pub async fn with_conn_for_user<T: Send + 'static>(
+        &self,
+        steam_id: String,
+        f: impl FnOnce(&Connection) -> Result<T, String> + Send + 'static,
+    ) -> Result<T, String> {
+        self.with_account(Some(steam_id), f).await
     }
 
     async fn with_account<T: Send + 'static>(
@@ -139,6 +154,8 @@ impl DbState {
         }
         active.connection = Some(connection);
         active.steam_id = Some(steam_id);
+        drop(active);
+        self.write_notify.notify_one();
         Ok(())
     }
 
@@ -151,6 +168,8 @@ impl DbState {
         let checkpoint_result = active.connection.as_ref().map(checkpoint).transpose();
         active.connection.take();
         active.steam_id.take();
+        drop(active);
+        self.write_notify.notify_one();
         checkpoint_result.map(|_| ())
     }
 
@@ -171,7 +190,7 @@ impl DbState {
     ) -> Result<(), String> {
         let device_id = self.device_id();
         let expected_user = steam_user_id.to_owned();
-        self.with_account(Some(expected_user), move |connection| {
+        let result = self.with_account(Some(expected_user), move |connection| {
             if device_id.is_empty() {
                 return Err("playtime_device_unknown".to_owned());
             }
@@ -210,8 +229,11 @@ impl DbState {
                 )?;
             }
             tx.commit().map_err(|error| error.to_string())
-        })
-        .await
+        }).await;
+        if result.is_ok() {
+            self.write_notify.notify_one();
+        }
+        result
     }
 
     pub async fn apply_manual_time_correction(
@@ -219,7 +241,7 @@ impl DbState {
         entries: Vec<(String, String, f64)>,
     ) -> Result<(), String> {
         let device_id = self.device_id();
-        self.with_conn(move |connection| {
+        let result = self.with_conn(move |connection| {
             let now = Local::now();
             let date_time = now
                 .naive_local()
@@ -258,8 +280,11 @@ impl DbState {
                 }
             }
             tx.commit().map_err(|error| error.to_string())
-        })
-        .await
+        }).await;
+        if result.is_ok() {
+            self.write_notify.notify_one();
+        }
+        result
     }
 }
 
