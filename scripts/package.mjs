@@ -4,7 +4,13 @@ import { execSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
-import { buildBackend, resolvedTmpDir } from "./build_backend.mjs";
+import {
+  BACKEND_TARGETS,
+  assertStaticExecutable,
+  buildBackend,
+  getFlagValue,
+  resolvedTmpDir,
+} from "./build_backend.mjs";
 
 const PLUGIN_FOLDER_NAME = "Decky-Metadata";
 const CRC_TABLE = makeCrcTable();
@@ -48,8 +54,35 @@ function main() {
     throw new Error("Missing dist/index.js. Run npm run build before packaging.");
   }
 
-  // Cargo's named artifact is validated before staging or replacing any ZIP.
-  const backendPath = buildBackend(repoRoot);
+  // Validate and resolve native backend artifacts before staging or replacing any ZIP.
+  const prebuiltX64 = getFlagValue("--backend-x86_64");
+  const prebuiltArm64 = getFlagValue("--backend-aarch64");
+  const requireAllArches = process.argv.includes("--require-all-arches");
+  if (requireAllArches && prebuiltArm64 === null) {
+    throw new Error("--require-all-arches requires --backend-aarch64 <path>");
+  }
+
+  const backendArtifacts = [];
+  const x64Path =
+    prebuiltX64 !== null
+      ? validatePrebuiltBackend(prebuiltX64, BACKEND_TARGETS.x86_64)
+      : buildBackend(repoRoot, BACKEND_TARGETS.x86_64);
+  backendArtifacts.push({ target: BACKEND_TARGETS.x86_64, path: x64Path });
+
+  if (prebuiltArm64 !== null) {
+    const arm64Path = validatePrebuiltBackend(
+      prebuiltArm64,
+      BACKEND_TARGETS.aarch64,
+    );
+    backendArtifacts.push({ target: BACKEND_TARGETS.aarch64, path: arm64Path });
+  }
+
+  const backendsManifest =
+    backendArtifacts.length > 1
+      ? Object.fromEntries(
+          backendArtifacts.map(({ target }) => [target.arch, target.archivePath]),
+        )
+      : null;
   const stagingBase = resolvedTmpDir();
   const stagingRoot = fs.mkdtempSync(
     path.join(stagingBase, "decky-metadata-package-"),
@@ -85,21 +118,46 @@ function main() {
     ];
 
     for (const [sourceRelative, targetRelative] of files) {
-      stageFile(repoRoot, stagingPlugin, sourceRelative, targetRelative, version);
+      stageFile(
+        repoRoot,
+        stagingPlugin,
+        sourceRelative,
+        targetRelative,
+        version,
+        backendsManifest,
+      );
     }
 
     const stagedFiles = [...files];
     for (const [sourceRelative, targetRelative] of optionalFiles) {
       if (fs.existsSync(path.join(repoRoot, sourceRelative))) {
-        stageFile(repoRoot, stagingPlugin, sourceRelative, targetRelative, version);
+        stageFile(
+          repoRoot,
+          stagingPlugin,
+          sourceRelative,
+          targetRelative,
+          version,
+          backendsManifest,
+        );
         stagedFiles.push([sourceRelative, targetRelative]);
       }
     }
 
-    const nativePath = path.join(stagingPlugin, "bin", "backend");
-    fs.mkdirSync(path.dirname(nativePath), { recursive: true });
-    fs.copyFileSync(backendPath, nativePath);
-    fs.chmodSync(nativePath, 0o755);
+    const backendEntries = [];
+    for (const { target, path: sourceBackendPath } of backendArtifacts) {
+      const nativePath = path.join(stagingPlugin, target.archivePath);
+      fs.mkdirSync(path.dirname(nativePath), { recursive: true });
+      fs.copyFileSync(sourceBackendPath, nativePath);
+      fs.chmodSync(nativePath, 0o755);
+      backendEntries.push({
+        archiveName: `${PLUGIN_FOLDER_NAME}/${target.archivePath}`.replaceAll(
+          path.sep,
+          "/",
+        ),
+        filePath: nativePath,
+        mode: 0o100755,
+      });
+    }
 
     const entries = [
       ...stagedFiles.map(([, targetRelative]) => ({
@@ -110,11 +168,7 @@ function main() {
         filePath: path.join(stagingPlugin, targetRelative),
         mode: 0o100644,
       })),
-      {
-        archiveName: `${PLUGIN_FOLDER_NAME}/bin/backend`,
-        filePath: nativePath,
-        mode: 0o100755,
-      },
+      ...backendEntries,
     ];
 
     // Build beside the destination, then atomically replace it only when the
@@ -194,19 +248,6 @@ function emitReleaseMetadata({
   console.log(shaPath);
 }
 
-function getFlagValue(flag) {
-  const argv = process.argv;
-  const inline = argv.find((arg) => arg.startsWith(`${flag}=`));
-  if (inline) {
-    return inline.slice(flag.length + 1);
-  }
-  const index = argv.indexOf(flag);
-  if (index !== -1 && index + 1 < argv.length) {
-    return argv[index + 1];
-  }
-  return null;
-}
-
 function resolveReleaseVersion(releaseVersion, baseVersion) {
   const match = VERSION_RE.exec(releaseVersion);
   if (!match) {
@@ -249,13 +290,29 @@ function getGitShortHash(repoRoot) {
   }
 }
 
-function stageFile(repoRoot, stagingPlugin, sourceRelative, targetRelative, version) {
+function validatePrebuiltBackend(inputPath, target) {
+  const resolved = path.resolve(inputPath);
+  assertStaticExecutable(resolved, target);
+  return resolved;
+}
+
+function stageFile(
+  repoRoot,
+  stagingPlugin,
+  sourceRelative,
+  targetRelative,
+  version,
+  backendsManifest = null,
+) {
   const sourcePath = path.join(repoRoot, sourceRelative);
   const targetPath = path.join(stagingPlugin, targetRelative);
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   if (sourceRelative === "package.json" || sourceRelative === "plugin.json") {
     const data = readJson(sourcePath);
     data.version = version;
+    if (sourceRelative === "plugin.json" && backendsManifest !== null) {
+      data.backends = backendsManifest;
+    }
     fs.writeFileSync(targetPath, `${JSON.stringify(data, null, 2)}\n`);
   } else {
     fs.copyFileSync(sourcePath, targetPath);

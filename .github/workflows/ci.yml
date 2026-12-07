@@ -59,13 +59,13 @@ jobs:
       - name: Test frontend
         run: ./run.sh npm test
 
-      - name: Test Rust backend
+      - name: Test Rust backend (x86_64)
         run: ./run.sh npm run test:backend
 
-      - name: Build locked static Rust backend
+      - name: Build locked static Rust backend (x86_64)
         env:
           DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
-        run: ./run.sh npm run build:backend
+        run: ./run.sh node scripts/build_backend.mjs --target x86_64-unknown-linux-musl --output "${{ runner.temp }}/backend-x86_64"
 
       - name: Build host diagnostics binary
         run: ./run.sh cargo build --locked --manifest-path backend-rust/Cargo.toml --bin backend-diagnostics
@@ -82,22 +82,112 @@ jobs:
       - name: Check release version drift
         run: ./run.sh python3 scripts/version_guard.py check-drift "$(node -p "require('./package.json').version")"
 
-      # Fork build publication is authorized in publish-pr-build.yml.
-      - name: Package PR testing artifact
+      - name: Upload x86_64 backend for PR package
         if: >-
           github.event_name == 'pull_request' &&
           (
             github.event.pull_request.head.repo.full_name == github.repository ||
             contains(github.event.pull_request.labels.*.name, 'test-build')
           )
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-x86_64
+          path: ${{ runner.temp }}/backend-x86_64
+          retention-days: 1
+          if-no-files-found: error
+
+  arm64-backend:
+    if: github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'test-build'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install pinned Rust and ARM64 musl target
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          rustup toolchain install 1.99.0 --profile minimal --target aarch64-unknown-linux-musl
+
+      - name: Test Rust backend (aarch64)
+        run: ./run.sh npm run test:backend
+
+      - name: Build locked static Rust backend (aarch64)
+        env:
+          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+        run: ./run.sh node scripts/build_backend.mjs --target aarch64-unknown-linux-musl --output "${{ runner.temp }}/backend-aarch64"
+
+      - name: Upload aarch64 backend for PR package
+        if: >-
+          github.event_name == 'pull_request' &&
+          (
+            github.event.pull_request.head.repo.full_name == github.repository ||
+            contains(github.event.pull_request.labels.*.name, 'test-build')
+          )
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-aarch64
+          path: ${{ runner.temp }}/backend-aarch64
+          retention-days: 1
+          if-no-files-found: error
+
+  # Fork build publication is authorized in publish-pr-build.yml.
+  package-pr:
+    needs: [quality-gates, arm64-backend]
+    if: >-
+      github.event_name == 'pull_request' &&
+      (
+        github.event.pull_request.head.repo.full_name == github.repository ||
+        contains(github.event.pull_request.labels.*.name, 'test-build')
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Download x86_64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-x86_64
+          path: ${{ runner.temp }}/backends
+
+      - name: Download aarch64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-aarch64
+          path: ${{ runner.temp }}/backends
+
+      - name: Package universal PR testing artifact
         shell: bash
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           DECKY_PACKAGE_DIR: ${{ runner.temp }}/pr-package
-          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+          BACKENDS_DIR: ${{ runner.temp }}/backends
         run: |
           set -euo pipefail
+          chmod 0755 "$BACKENDS_DIR/backend-x86_64" "$BACKENDS_DIR/backend-aarch64"
           base="$(node -p "require('./package.json').version")"
           short_sha="${PR_HEAD_SHA::7}"
           pr_version="${base}-dev.pr${PR_NUMBER}.g${short_sha}"
@@ -105,6 +195,9 @@ jobs:
             --release-version "$pr_version" \
             --release-tag "v$pr_version" \
             --channel dev \
+            --backend-x86_64 "$BACKENDS_DIR/backend-x86_64" \
+            --backend-aarch64 "$BACKENDS_DIR/backend-aarch64" \
+            --require-all-arches \
             --emit-release-metadata
           cp "$DECKY_PACKAGE_DIR/Decky-Metadata-v${pr_version}.zip.sha256" "$DECKY_PACKAGE_DIR/Decky-Metadata.zip.sha256"
           python3 - "$DECKY_PACKAGE_DIR/Decky-Metadata-v${pr_version}.manifest.json" "$DECKY_PACKAGE_DIR/Decky-Metadata.manifest.json" "$PR_NUMBER" "$PR_HEAD_SHA" <<'PY'
@@ -119,12 +212,6 @@ jobs:
           (cd "$DECKY_PACKAGE_DIR" && sha256sum -c Decky-Metadata.zip.sha256)
 
       - name: Upload PR testing artifact
-        if: >-
-          github.event_name == 'pull_request' &&
-          (
-            github.event.pull_request.head.repo.full_name == github.repository ||
-            contains(github.event.pull_request.labels.*.name, 'test-build')
-          )
         uses: actions/upload-artifact@v7
         with:
           name: decky-metadata-pr

@@ -4,8 +4,45 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const BINARY_NAME = "decky-metadata-backend";
-const TARGET_TRIPLE = "x86_64-unknown-linux-musl";
-const MUSL_CC_ENV = "CC_x86_64_unknown_linux_musl";
+
+export const BACKEND_TARGETS = Object.freeze({
+  x86_64: Object.freeze({
+    arch: "x86_64",
+    triple: "x86_64-unknown-linux-musl",
+    ccEnv: "CC_x86_64_unknown_linux_musl",
+    elfMachine: 62,
+    archivePath: "bin/backend",
+    hostNodeArch: "x64",
+    crossCc: "x86_64-linux-musl-gcc",
+  }),
+  aarch64: Object.freeze({
+    arch: "aarch64",
+    triple: "aarch64-unknown-linux-musl",
+    ccEnv: "CC_aarch64_unknown_linux_musl",
+    elfMachine: 183,
+    archivePath: "bin/backend-aarch64",
+    hostNodeArch: "arm64",
+    crossCc: "aarch64-linux-musl-gcc",
+  }),
+});
+
+export function resolveBackendTarget(spec = "x86_64") {
+  if (spec && typeof spec === "object" && typeof spec.triple === "string") {
+    return spec;
+  }
+  switch (spec) {
+    case "x86_64":
+    case "x64":
+    case "x86_64-unknown-linux-musl":
+      return BACKEND_TARGETS.x86_64;
+    case "aarch64":
+    case "arm64":
+    case "aarch64-unknown-linux-musl":
+      return BACKEND_TARGETS.aarch64;
+    default:
+      throw new Error(`Unsupported backend target: ${spec}`);
+  }
+}
 
 export function resolvedTmpDir() {
   const configured = process.env.TMPDIR?.trim();
@@ -30,20 +67,22 @@ export function resolvedTmpDir() {
   return fs.realpathSync(candidate);
 }
 
-function cargoEnvironment(tmpDir) {
+function cargoEnvironment(tmpDir, target) {
   const env = { ...process.env, TMPDIR: tmpDir };
   env.CARGO_HOME ||= path.join(tmpDir, "cargo-home");
   env.CARGO_TARGET_DIR ||= path.join(tmpDir, "cargo-target", "Decky-Metadata");
-  env[MUSL_CC_ENV] ||= "musl-gcc";
+  env[target.ccEnv] ||=
+    process.arch === target.hostNodeArch ? "musl-gcc" : target.crossCc;
   fs.mkdirSync(env.CARGO_HOME, { recursive: true });
   fs.mkdirSync(env.CARGO_TARGET_DIR, { recursive: true });
   return env;
 }
 
-export function buildBackend(repoRoot) {
+export function buildBackend(repoRoot, targetSpec = "x86_64") {
+  const target = resolveBackendTarget(targetSpec);
   const root = path.resolve(repoRoot);
   const tmpDir = resolvedTmpDir();
-  const env = cargoEnvironment(tmpDir);
+  const env = cargoEnvironment(tmpDir, target);
   const result = spawnSync(
     process.env.CARGO || "cargo",
     [
@@ -51,7 +90,7 @@ export function buildBackend(repoRoot) {
       "--locked",
       "--release",
       "--target",
-      TARGET_TRIPLE,
+      target.triple,
       "--manifest-path",
       path.join(root, "backend-rust", "Cargo.toml"),
       "--bin",
@@ -63,14 +102,14 @@ export function buildBackend(repoRoot) {
   if (result.error) throw new Error(`Could not run Cargo: ${result.error.message}`);
   if (result.status !== 0) {
     throw new Error(
-      `Cargo static backend build failed${result.status === null ? "" : ` (exit ${result.status})`}:\n${result.stderr || result.stdout}`,
+      `Cargo static backend build (${target.triple}) failed${result.status === null ? "" : ` (exit ${result.status})`}:\n${result.stderr || result.stdout}`,
     );
   }
 
   const targetDirectory = path.resolve(root, env.CARGO_TARGET_DIR);
   const targetArtifact = path.join(
     targetDirectory,
-    TARGET_TRIPLE,
+    target.triple,
     "release",
     BINARY_NAME,
   );
@@ -105,7 +144,7 @@ export function buildBackend(repoRoot) {
     const artifact = path.resolve(root, message.executable);
     if (artifact !== targetArtifact) {
       throw new Error(
-        `Cargo reported ${BINARY_NAME} outside ${TARGET_TRIPLE}/release: ${artifact}`,
+        `Cargo reported ${BINARY_NAME} outside ${target.triple}/release: ${artifact}`,
       );
     }
     if (
@@ -119,14 +158,15 @@ export function buildBackend(repoRoot) {
   if (!buildFinished) throw new Error("Cargo did not report a successful build completion");
   if (artifacts.length !== 1) {
     throw new Error(
-      `Cargo did not report exactly one executable artifact for ${BINARY_NAME} (${TARGET_TRIPLE})`,
+      `Cargo did not report exactly one executable artifact for ${BINARY_NAME} (${target.triple})`,
     );
   }
-  assertStaticX64Executable(artifacts[0]);
+  assertStaticExecutable(artifacts[0], target);
   return artifacts[0];
 }
 
-export function assertStaticX64Executable(filePath) {
+export function assertStaticExecutable(filePath, targetSpec = "x86_64") {
+  const target = resolveBackendTarget(targetSpec);
   let stat;
   let bytes;
   try {
@@ -145,11 +185,13 @@ export function assertStaticX64Executable(filePath) {
     bytes[4] !== 2 ||
     bytes[5] !== 1 ||
     bytes[6] !== 1 ||
-    bytes.readUInt16LE(18) !== 62 ||
+    bytes.readUInt16LE(18) !== target.elfMachine ||
     ![2, 3].includes(bytes.readUInt16LE(16)) ||
     bytes.readBigUInt64LE(24) === 0n
   ) {
-    throw new Error(`Invalid Cargo executable artifact ${filePath}: expected little-endian x86_64 ELF executable`);
+    throw new Error(
+      `Invalid Cargo executable artifact ${filePath}: expected little-endian ${target.arch} ELF executable`,
+    );
   }
 
   const programOffset = bytes.readBigUInt64LE(32);
@@ -183,10 +225,34 @@ export function assertStaticX64Executable(filePath) {
   }
 }
 
+export function getFlagValue(flag) {
+  const argv = process.argv;
+  const inline = argv.find((arg) => arg.startsWith(`${flag}=`));
+  if (inline) {
+    return inline.slice(flag.length + 1);
+  }
+  const index = argv.indexOf(flag);
+  if (index !== -1 && index + 1 < argv.length) {
+    return argv[index + 1];
+  }
+  return null;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-    console.log(buildBackend(repoRoot));
+    const targetSpec = getFlagValue("--target") ?? "x86_64";
+    const outputPath = getFlagValue("--output");
+    const builtPath = buildBackend(repoRoot, targetSpec);
+    if (outputPath) {
+      const resolvedOutput = path.resolve(outputPath);
+      fs.mkdirSync(path.dirname(resolvedOutput), { recursive: true });
+      fs.copyFileSync(builtPath, resolvedOutput);
+      fs.chmodSync(resolvedOutput, 0o755);
+      console.log(resolvedOutput);
+    } else {
+      console.log(builtPath);
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

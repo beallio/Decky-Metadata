@@ -6,6 +6,11 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
+- **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
+  packages now bundle static `x86_64` and `aarch64` native backends in a single
+  universal `Decky-Metadata.zip` and dispatch automatically by host
+  architecture, fixing startup (`Exec format error`) on ARM64 environments such
+  as DroidDeck.
 - **Matching recents capsule.** Added a **Matching recents capsule** toggle
   under **Settings → Artwork → Home screen** (off by default) that makes the
   most recently played game on the Home screen render with the same portrait

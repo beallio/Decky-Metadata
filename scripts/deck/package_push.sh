@@ -87,12 +87,12 @@ def require(condition):
     if not condition:
         raise SystemExit(1)
 
-def static_x64_elf(data):
+def static_elf(data, expected_machine=62):
     if (
         len(data) < 64
         or data[:7] != b"\x7fELF\x02\x01\x01"
         or struct.unpack_from("<H", data, 16)[0] not in (2, 3)
-        or struct.unpack_from("<H", data, 18)[0] != 62
+        or struct.unpack_from("<H", data, 18)[0] != expected_machine
         or struct.unpack_from("<Q", data, 24)[0] == 0
     ):
         return False
@@ -131,7 +131,24 @@ with zipfile.ZipFile(path) as archive:
     require(native_info.create_system == 3)
     require(mode == stat.S_IFREG | 0o755)
     native = archive.read(native_name)
-    require(static_x64_elf(native))
+    require(static_elf(native, 62))
+    arm64_digest = "-"
+    if "backends" in plugin:
+        backends = plugin["backends"]
+        require(isinstance(backends, dict) and bool(backends) and backends.get("x86_64") == "bin/backend")
+        arch_machines = {"x86_64": 62, "aarch64": 183}
+        for arch, rel_path in backends.items():
+            require(arch in arch_machines)
+            if arch == "x86_64":
+                continue
+            require(rel_path == f"bin/backend-{arch}")
+            arch_info = archive.getinfo(f"Decky-Metadata/{rel_path}")
+            require(arch_info.create_system == 3)
+            require((arch_info.external_attr >> 16) == stat.S_IFREG | 0o755)
+            arch_bytes = archive.read(f"Decky-Metadata/{rel_path}")
+            require(static_elf(arch_bytes, arch_machines[arch]))
+            if arch == "aarch64":
+                arm64_digest = hashlib.sha256(arch_bytes).hexdigest()
 print(
     package["version"],
     hashlib.sha256(open(path, "rb").read()).hexdigest(),
@@ -140,6 +157,7 @@ print(
     hashlib.sha256(shim).hexdigest(),
     hashlib.sha256(manifest_bytes).hexdigest(),
     hashlib.sha256(package_bytes).hexdigest(),
+    arm64_digest,
 )
 PY
   )" || {
@@ -147,7 +165,7 @@ PY
     error="archive metadata or native backend mismatch"
     return 1
   }
-  read -r version digest bundle_digest backend_digest shim_digest manifest_digest package_digest <<<"$meta"
+  read -r version digest bundle_digest backend_digest shim_digest manifest_digest package_digest arm64_digest <<<"$meta"
   head="$(git rev-parse --short HEAD)"
   [[ "$version" == *"+$head" ]] || {
     local_validation=FAIL
@@ -161,7 +179,7 @@ PY
 }
 
 inspect_installed() {
-  local installed installed_version installed_bundle_digest installed_backend_digest installed_shim_digest installed_manifest_digest installed_package_digest installed_backend_mode
+  local installed installed_version installed_bundle_digest installed_backend_digest installed_shim_digest installed_manifest_digest installed_package_digest installed_backend_mode installed_arm64_digest installed_arm64_mode
   local remote_code
   remote_code='
 import hashlib,json,os,stat
@@ -175,10 +193,20 @@ for name in names:
     hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())
 manifest=json.loads((root/"plugin.json").read_bytes())
 mode=stat.S_IMODE((root/"bin/backend").lstat().st_mode)
-print(manifest.get("version",""),*hashes,format(mode,"o"))
+arm64_hash="-"
+arm64_mode="-"
+if isinstance(manifest.get("backends"), dict) and "aarch64" in manifest["backends"]:
+    arm64_path=root/manifest["backends"]["aarch64"]
+    if arm64_path.exists() and stat.S_ISREG(arm64_path.lstat().st_mode):
+        arm64_hash=hashlib.sha256(arm64_path.read_bytes()).hexdigest()
+        arm64_mode=format(stat.S_IMODE(arm64_path.lstat().st_mode),"o")
+    else:
+        arm64_hash="missing"
+        arm64_mode="missing"
+print(manifest.get("version",""),*hashes,format(mode,"o"),arm64_hash,arm64_mode)
 '
   installed="$(ssh "$host" "python3 -c '$remote_code'" 2>/dev/null || true)"
-  read -r installed_version installed_bundle_digest installed_backend_digest installed_shim_digest installed_manifest_digest installed_package_digest installed_backend_mode <<<"$installed"
+  read -r installed_version installed_bundle_digest installed_backend_digest installed_shim_digest installed_manifest_digest installed_package_digest installed_backend_mode installed_arm64_digest installed_arm64_mode <<<"$installed"
   if [[
     "$installed_version" == "$version" &&
     "$installed_bundle_digest" == "$bundle_digest" &&
@@ -186,7 +214,8 @@ print(manifest.get("version",""),*hashes,format(mode,"o"))
     "$installed_shim_digest" == "$shim_digest" &&
     "$installed_manifest_digest" == "$manifest_digest" &&
     "$installed_package_digest" == "$package_digest" &&
-    "$installed_backend_mode" == 755
+    "$installed_backend_mode" == 755 &&
+    ( "$arm64_digest" == "-" || ( "$installed_arm64_digest" == "$arm64_digest" && "$installed_arm64_mode" == 755 ) )
   ]]; then
     installed_state=CURRENT
   else
