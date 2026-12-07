@@ -680,7 +680,12 @@ pub async fn run(
         if request.source_key == "legacy-root" {
             if let Some(claim) = read_legacy_claim(runtime_root)? {
                 sources.push(if claim.target == request.target {
-                    report("legacy-root", &request.target, claim.rows, "already_imported")
+                    report(
+                        "legacy-root",
+                        &request.target,
+                        claim.rows,
+                        "already_imported",
+                    )
                 } else {
                     json!({
                         "source": "legacy-root",
@@ -702,7 +707,12 @@ pub async fn run(
                     Err(error) if legacy_claim_path(runtime_root).exists() => {
                         let claim = read_legacy_claim(runtime_root)?.ok_or(error)?;
                         sources.push(if claim.target == request.target {
-                            report("legacy-root", &request.target, claim.rows, "already_imported")
+                            report(
+                                "legacy-root",
+                                &request.target,
+                                claim.rows,
+                                "already_imported",
+                            )
                         } else {
                             json!({
                                 "source": "legacy-root",
@@ -958,10 +968,7 @@ mod tests {
         assert_eq!(second["sources"][0]["status"], "claimed_by_other");
         assert_eq!(second["sources"][0]["claimed_by"], "200");
         assert_eq!(count_rows(&root.target("200"), "play_time"), 1);
-        assert!(
-            !root.target("300").exists()
-                || count_rows(&root.target("300"), "play_time") == 0
-        );
+        assert!(!root.target("300").exists() || count_rows(&root.target("300"), "play_time") == 0);
     }
     #[tokio::test]
     async fn invalid_legacy_source_does_not_create_claim() {
@@ -1017,16 +1024,11 @@ mod tests {
             .filter(|result| result["status"] == "imported")
             .count();
         assert_eq!(imported, 1);
-        assert!(
-            a["status"] == "claimed_by_other" || b["status"] == "claimed_by_other"
-        );
+        assert!(a["status"] == "claimed_by_other" || b["status"] == "claimed_by_other");
         let claim = read_legacy_claim(&root.runtime_root()).unwrap().unwrap();
         let other = if claim.target == "500" { "600" } else { "500" };
         assert_eq!(count_rows(&root.target(&claim.target), "play_time"), 1);
-        assert!(
-            !root.target(other).exists()
-                || count_rows(&root.target(other), "play_time") == 0
-        );
+        assert!(!root.target(other).exists() || count_rows(&root.target(other), "play_time") == 0);
     }
 
     #[tokio::test]

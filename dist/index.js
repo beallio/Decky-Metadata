@@ -53386,7 +53386,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const t = useT();
     const accounts = scan.accounts.filter((account) => !account.already_imported);
     const [selectedAccounts, setSelectedAccounts] = SP_REACT.useState(accounts.map((account) => account.steam_id));
-    const [legacyTarget, setLegacyTarget] = SP_REACT.useState(currentUser ?? "");
+    const [legacyTarget, setLegacyTarget] = SP_REACT.useState(scan.legacy?.claimed_by ?? currentUser ?? "");
     const [busy, setBusy] = SP_REACT.useState(false);
     const [progress, setProgress] = SP_REACT.useState(null);
     const [result, setResult] = SP_REACT.useState(null);
@@ -53401,7 +53401,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         try {
             const report = await importRun({
                 accounts: selectedAccounts,
-                legacy_target: scan.legacy?.present ? legacyTarget || null : null,
+                legacy_target: scan.legacy?.present ? scan.legacy.claimed_by ?? (legacyTarget || null) : null,
             });
             setProgress(100);
             setResult(report);
@@ -53431,7 +53431,10 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
                                     : current.filter((id) => id !== account.steam_id)) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }), children: t("playtimeSetup.importAccountSummary", {
                                     sessions: formatNumber(account.sessions),
                                     games: formatNumber(account.games),
-                                }) })] }, account.steam_id)), scan.legacy?.present ? SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) }) : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : null] }) }) });
+                                }) })] }, account.steam_id)), scan.legacy?.present ? scan.legacy.claimed_by
+                        ? SP_JSX.jsx(DFL.Field, { focusable: false, description: scan.legacy.claimed_by, children: t("playtimeSetup.legacyTarget") })
+                        : SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) })
+                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : null] }) }) });
 }
 
 const ModalScrollPanel$1 = DFL.ScrollPanelGroup;
