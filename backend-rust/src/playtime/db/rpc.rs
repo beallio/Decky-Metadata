@@ -1,9 +1,10 @@
+use super::{associations, identity, stats};
 use crate::state::AppState;
 use chrono::NaiveDate;
 use decky_plugin::MethodResult;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> MethodResult {
@@ -222,15 +223,14 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 let parent_name: Option<Option<String>> = connection
                     .query_row(
                         "SELECT gd.name FROM game_dict gd
-                         INNER JOIN (SELECT DISTINCT game_id FROM play_time) pt
-                             ON pt.game_id = gd.game_id
-                         WHERE gd.game_id = ?1",
+                         WHERE gd.game_id = ?1 AND
+                             EXISTS(SELECT 1 FROM overall_time WHERE game_id = gd.game_id)",
                         [&parent_game_id],
                         |row| row.get(0),
                     )
                     .optional()
                     .map_err(|error| error.to_string())?;
-                if !parent_name.flatten().is_some_and(|name| !name.is_empty()) {
+                if parent_name.flatten().is_none() {
                     return Err(format!(
                         "Cannot link game '{child_game_id}' to parent '{parent_game_id}'. Parent game does not exist or has invalid name."
                     ));
@@ -247,37 +247,199 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             })
             .await
         }
+        "playtime_daily_statistics_for_period" => {
+            let request = arg(&args, 0)?;
+            let start = parse_naive_date(field_str(request, "start_date")?)?;
+            let end = parse_naive_date(field_str(request, "end_date")?)?;
+            let game_id = match request.get("game_id") {
+                None | Some(Value::Null) => None,
+                Some(Value::String(game_id)) => Some(game_id.clone()),
+                _ => return Err("game_id must be a string or null".to_owned()),
+            };
+            let scope = optional_scope(&args, 1)?;
+            let device_id = db.device_id();
+            db.with_conn(move |connection| {
+                stats::daily_statistics(
+                    connection,
+                    start,
+                    end,
+                    game_id.as_deref(),
+                    &scope,
+                    &device_id,
+                )
+            })
+            .await
+        }
+        "playtime_statistics_for_last_two_weeks" => {
+            let scope = optional_scope(&args, 0)?;
+            let device_id = db.device_id();
+            db.with_conn(move |connection| {
+                stats::statistics_for_last_two_weeks(connection, &scope, &device_id)
+            })
+            .await
+        }
+        "playtime_fetch_playtime_information" => {
+            let scope = optional_scope(&args, 0)?;
+            let device_id = db.device_id();
+            db.with_conn(move |connection| {
+                stats::playtime_information(connection, &scope, &device_id)
+            })
+            .await
+        }
+        "playtime_per_game_overall_statistics"
+        | "playtime_short_per_game_overall_statistics" => {
+            let scope = optional_scope(&args, 0)?;
+            let device_id = db.device_id();
+            db.with_conn(move |connection| {
+                stats::per_game_overall_statistics(connection, &scope, &device_id)
+            })
+            .await
+        }
+        "playtime_game_sessions" => {
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
+            let start = optional_date(&args, 1, "start_date")?;
+            let end = optional_date(&args, 2, "end_date")?;
+            let scope = optional_scope(&args, 3)?;
+            let offset = optional_u64(&args, 4, "offset", 0)?;
+            let limit = optional_u64(&args, 5, "limit", 500)?;
+            let device_id = db.device_id();
+            db.with_conn(move |connection| {
+                stats::game_sessions(
+                    connection,
+                    &game_id,
+                    start,
+                    end,
+                    &scope,
+                    &device_id,
+                    offset,
+                    limit,
+                )
+            })
+            .await
+        }
+        "playtime_get_association_candidates" => {
+            db.with_conn(associations::candidates).await
+        }
+        "playtime_create_game_association" => {
+            let request = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::create(connection, &request))
+                .await
+        }
+        "playtime_get_game_association_component" => {
+            let anchor = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::get_component(connection, &anchor))
+                .await
+        }
+        "playtime_confirm_game_association_component" => {
+            let request = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| {
+                associations::confirm_component(connection, &request)
+            })
+            .await
+        }
+        "playtime_detach_game_association_member" => {
+            let child = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::detach_member(connection, &child))
+                .await
+        }
+        "playtime_dissolve_game_association_component" => {
+            let anchor = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| {
+                associations::dissolve_component(connection, &anchor)
+            })
+            .await
+        }
+        "playtime_remove_game_association" => {
+            let child = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::remove(connection, &child))
+                .await
+        }
+        "playtime_get_all_game_associations" => db.with_conn(associations::all).await,
+        "playtime_get_game_association" => {
+            let game_id = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::for_game(connection, &game_id))
+                .await
+        }
+        "playtime_can_game_be_parent" => {
+            let game_id = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::can_be_parent(connection, &game_id))
+                .await
+        }
+        "playtime_can_game_be_child" => {
+            let game_id = arg(&args, 0)?.clone();
+            db.with_conn(move |connection| associations::can_be_child(connection, &game_id))
+                .await
+        }
         _ => Err(format!("Plugin has no method {method}")),
     }
 }
 
 fn get_game(connection: &Connection, game_id: &str) -> Result<Value, String> {
-    // overall_time remains for older clients; current totals come from play_time.
-    let game: Option<(Option<String>, f64)> = connection
-        .query_row(
-            "SELECT gd.name, COALESCE(SUM(pt.duration), 0)
-             FROM game_dict gd LEFT JOIN play_time pt ON pt.game_id = gd.game_id
-             WHERE gd.game_id = ?1 GROUP BY gd.game_id",
-            [game_id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()
+    let identities = identity::load(connection)?;
+    let component = identities.component(game_id);
+    let canonical_id = component.map_or(game_id, |component| component.canonical_id.as_str());
+    let member_ids = component
+        .map(|component| component.members.clone())
+        .unwrap_or_else(|| vec![game_id.to_owned()]);
+    let placeholders = (1..=member_ids.len())
+        .map(|index| format!("?{index}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut statement = connection
+        .prepare(&format!(
+            "SELECT gd.game_id, gd.name, COALESCE(ot.duration, 0)
+             FROM game_dict gd LEFT JOIN overall_time ot ON ot.game_id = gd.game_id
+             WHERE gd.game_id IN ({placeholders})"
+        ))
         .map_err(|error| error.to_string())?;
-    Ok(game.map_or(Value::Null, |(name, total_time)| {
-        json!({
-            "game": {"id": game_id, "name": name.filter(|name| !name.is_empty()).unwrap_or_else(|| "Unknown Game".to_owned())},
-            "totalTime": total_time
+    let games = statement
+        .query_map(params_from_iter(member_ids.iter()), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, Option<String>>(1)?,
+                row.get::<_, f64>(2)?,
+            ))
         })
+        .map_err(|error| error.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| error.to_string())?;
+    let Some(canonical) = games.iter().find(|game| game.0 == canonical_id) else {
+        return Ok(Value::Null);
+    };
+    let total_time: f64 = games.iter().map(|game| game.2).sum();
+    let name = component.map_or_else(
+        || {
+            canonical
+                .1
+                .as_deref()
+                .filter(|name| !name.is_empty())
+                .unwrap_or("Unknown Game")
+                .to_owned()
+        },
+        |component| identities.canonical_name(component),
+    );
+    Ok(json!({
+        "game": {"id": canonical_id, "name": name},
+        "totalTime": total_time,
     }))
 }
 
 fn get_games_dictionary(connection: &Connection) -> Result<Value, String> {
+    let identities = identity::load(connection)?;
     let games = {
         let mut statement = connection
             .prepare("SELECT game_id, name FROM game_dict ORDER BY game_id")
             .map_err(|error| error.to_string())?;
         statement
-            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?)))
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, Option<String>>(1)?,
+                ))
+            })
             .map_err(|error| error.to_string())?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| error.to_string())?
@@ -316,17 +478,48 @@ fn get_games_dictionary(connection: &Connection) -> Result<Value, String> {
             "updatedAt": updated_at
         }));
     }
-    Ok(Value::Array(
-        games
-            .into_iter()
-            .map(|(id, name)| {
-                json!({
-                    "game": {"id": id, "name": name.filter(|name| !name.is_empty()).unwrap_or_else(|| "Unknown Game".to_owned())},
-                    "files": checksums.remove(&id).unwrap_or_default()
-                })
-            })
-            .collect(),
-    ))
+    let mut result = Vec::new();
+    for (game_id, name) in games {
+        let component = identities.component(&game_id);
+        if component.is_some_and(|component| component.canonical_id != game_id) {
+            continue;
+        }
+        let member_ids = component
+            .map(|component| component.members.clone())
+            .unwrap_or_else(|| vec![game_id.clone()]);
+        let mut files = Vec::new();
+        for member_id in member_ids {
+            if let Some(mut member_checksums) = checksums.remove(&member_id) {
+                files.append(&mut member_checksums);
+            }
+        }
+        files.sort_by(|left, right| {
+            (
+                left["game"]["id"].as_str(),
+                left["checksum"].as_str(),
+                left["algorithm"].as_str(),
+            )
+                .cmp(&(
+                    right["game"]["id"].as_str(),
+                    right["checksum"].as_str(),
+                    right["algorithm"].as_str(),
+                ))
+        });
+        let name = component.map_or_else(
+            || {
+                name.as_deref()
+                    .filter(|name| !name.is_empty())
+                    .unwrap_or("Unknown Game")
+                    .to_owned()
+            },
+            |component| identities.canonical_name(component),
+        );
+        result.push(json!({
+            "game": {"id": game_id, "name": name},
+            "files": files,
+        }));
+    }
+    Ok(Value::Array(result))
 }
 
 fn get_all_tracking_configs(connection: &Connection) -> Result<Value, String> {
@@ -352,32 +545,71 @@ fn get_all_tracking_configs(connection: &Connection) -> Result<Value, String> {
 }
 
 fn get_games_checksum(connection: &Connection) -> Result<Value, String> {
+    let identities = identity::load(connection)?;
+    let mut children = HashSet::new();
+    let mut statement = connection
+        .prepare("SELECT child_game_id FROM game_association")
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([], |row| row.get::<_, String>(0))
+        .map_err(|error| error.to_string())?;
+    for row in rows {
+        children.insert(row.map_err(|error| error.to_string())?);
+    }
     let mut statement = connection
         .prepare(
             "SELECT gfc.game_id, gd.name, gfc.checksum, gfc.algorithm, gfc.chunk_size,
                     gfc.created_at, gfc.updated_at
-             FROM game_file_checksum gfc LEFT JOIN game_dict gd ON gd.game_id = gfc.game_id
-             ORDER BY gfc.game_id, gfc.checksum, gfc.algorithm",
+             FROM game_file_checksum gfc LEFT JOIN game_dict gd ON gd.game_id = gfc.game_id",
         )
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map([], |row| {
-            Ok(json!({
-                "game": {
-                    "id": row.get::<_, String>(0)?,
-                    "name": row.get::<_, Option<String>>(1)?.unwrap_or_else(|| "[Unknown name]".to_owned())
-                },
-                "checksum": row.get::<_, String>(2)?,
-                "algorithm": row.get::<_, String>(3)?,
-                "chunkSize": row.get::<_, i64>(4)?,
-                "createdAt": row.get::<_, Option<String>>(5)?,
-                "updatedAt": row.get::<_, Option<String>>(6)?
-            }))
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, Option<String>>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, Option<String>>(5)?,
+                row.get::<_, Option<String>>(6)?,
+            ))
         })
         .map_err(|error| error.to_string())?;
-    rows.collect::<Result<Vec<_>, _>>()
-        .map(Value::Array)
-        .map_err(|error| error.to_string())
+    let mut checksums = rows
+        .map(|row| row.map_err(|error| error.to_string()))
+        .collect::<Result<Vec<_>, _>>()?;
+    checksums.retain(|checksum| !children.contains(&checksum.0));
+    checksums.sort_by(|left, right| {
+        let left_canonical = identities
+            .component(&left.0)
+            .map_or(left.0.as_str(), |component| component.canonical_id.as_str());
+        let right_canonical = identities
+            .component(&right.0)
+            .map_or(right.0.as_str(), |component| component.canonical_id.as_str());
+        (left_canonical, &left.0, &left.2, &left.3)
+            .cmp(&(right_canonical, &right.0, &right.2, &right.3))
+    });
+    Ok(Value::Array(
+        checksums
+            .into_iter()
+            .map(
+                |(game_id, name, checksum, algorithm, chunk_size, created_at, updated_at)| {
+                    json!({
+                        "game": {
+                            "id": game_id,
+                            "name": name.unwrap_or_else(|| "[Unknown name]".to_owned())
+                        },
+                        "checksum": checksum,
+                        "algorithm": algorithm,
+                        "chunkSize": chunk_size,
+                        "createdAt": created_at,
+                        "updatedAt": updated_at
+                    })
+                },
+            )
+            .collect(),
+    ))
 }
 
 #[derive(Clone)]
@@ -446,6 +678,40 @@ fn save_checksums_bulk(connection: &Connection, checksums: &[Checksum]) -> Resul
     tx.commit().map_err(|error| error.to_string())
 }
 
+fn optional_scope(args: &[Value], index: usize) -> Result<String, String> {
+    match args.get(index) {
+        None | Some(Value::Null) => Ok("all".to_owned()),
+        Some(Value::String(scope)) if matches!(scope.as_str(), "all" | "device") => {
+            Ok(scope.clone())
+        }
+        _ => Err("scope must be 'device' or 'all'".to_owned()),
+    }
+}
+
+fn parse_naive_date(value: &str) -> Result<chrono::NaiveDate, String> {
+    chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d").map_err(|error| error.to_string())
+}
+
+fn optional_date(
+    args: &[Value],
+    index: usize,
+    field: &str,
+) -> Result<Option<chrono::NaiveDate>, String> {
+    match args.get(index) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(value)) => parse_naive_date(value).map(Some),
+        _ => Err(format!("{field} must be a date string or null")),
+    }
+}
+
+fn optional_u64(args: &[Value], index: usize, field: &str, default: u64) -> Result<u64, String> {
+    match args.get(index) {
+        None | Some(Value::Null) => Ok(default),
+        Some(value) => value
+            .as_u64()
+            .ok_or_else(|| format!("{field} must be a non-negative integer")),
+    }
+}
 fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
     args.get(index)
         .ok_or_else(|| format!("missing positional argument {index}"))
@@ -509,5 +775,40 @@ mod tests {
             .query_row("SELECT count(*) FROM game_file_checksum", [], |row| row.get(0))
             .unwrap();
         assert_eq!(count, 1);
+    }
+    #[test]
+    fn game_projections_use_canonical_identity_and_hide_associated_children() {
+        let connection = Connection::open_in_memory().unwrap();
+        super::super::migrate(&connection, "device").unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child'), ('other', 'Other');
+                 INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('parent', 'child');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES ('2025-01-01T10:00:00', 10, 'parent', 'device'),
+                            ('2025-01-02T10:00:00', 20, 'child', 'device');
+                 INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
+                     VALUES ('parent', 'p-hash', 'SHA256', 1), ('child', 'c-hash', 'SHA256', 1);",
+            )
+            .unwrap();
+
+        connection
+            .execute_batch("INSERT INTO overall_time VALUES ('parent', 10), ('child', 20);")
+            .unwrap();
+        let summary = get_game(&connection, "child").unwrap();
+        assert_eq!(summary["game"]["id"], "parent");
+        assert_eq!(summary["totalTime"], 30.0);
+        let dictionary = get_games_dictionary(&connection).unwrap();
+        assert_eq!(dictionary.as_array().unwrap().len(), 2);
+        let parent = dictionary
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|game| game["game"]["id"] == "parent")
+            .unwrap();
+        assert_eq!(parent["files"].as_array().unwrap().len(), 2);
+        let checksums = get_games_checksum(&connection).unwrap();
+        assert_eq!(checksums.as_array().unwrap().len(), 1);
+        assert_eq!(checksums[0]["game"]["id"], "parent");
     }
 }
