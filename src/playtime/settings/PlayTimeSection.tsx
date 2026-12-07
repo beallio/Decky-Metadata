@@ -61,6 +61,8 @@ export function PlayTimeSection() {
     if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
       void playtimeSetupStore.refreshSyncStatus();
       void playtimeSetupStore.refreshImportScan();
+    } else {
+      playtimeSetupStore.reset();
     }
   }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
   const [syncBusy, setSyncBusy] = useState(false);
@@ -254,18 +256,18 @@ export function PlayTimeSection() {
         status={syncStatus}
         peerStatuses={setup.peerStatuses}
         scope={settings.scope}
-        disabled={controlsDisabled}
+        disabled={toolsDisabled || !snapshot.currentUser}
         onScopeChange={(scope) => updateSetting("scope", scope)}
       /> : null}
       {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
       {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={!settings.enabled || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={!settings.enabled || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
       {syncStatus?.r2.configured ? <>
-        <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
-        <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
+        <ButtonItem layout="inline" label={t("playtimeSetup.testConnection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
+        <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
       </> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={!settings.enabled || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
         <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>
       </ButtonItem>
       {syncResult ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult}</div></Field> : null}
@@ -275,11 +277,11 @@ export function PlayTimeSection() {
       <DialogControlsSectionHeader>{t("playtimeSetup.importHeading")}</DialogControlsSectionHeader>
       {scanLoading ? <Field focusable={false}>{t("playtimeSetup.importScanLoading")}</Field> : null}
       {scanError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
-      {!scanLoading && !scanError && !canImport ? <Field focusable={false}>{t("playtimeSetup.importScanEmpty")}</Field> : null}
+      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable={false}>{t("playtimeSetup.importScanEmpty")}</Field> : null}
       {canImport ? <ButtonItem
         layout="inline"
         label={t("playtimeSetup.importHeading")}
-        disabled={!settings.enabled || !snapshot.currentUser || Boolean(snapshot.conflict.pluginName)}
+        disabled={toolsDisabled || !snapshot.currentUser}
         onClick={openImportWizard}
       >{t("playtimeSetup.importFromPlayTime")}</ButtonItem> : null}
       {canImport && snapshot.conflict.pluginName ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}

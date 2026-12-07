@@ -173,7 +173,8 @@ function reportBody(props: {
     : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
   const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
   const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
-  const gameStart = gamePage * GAME_PAGE_SIZE;
+  const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(periodGames.length / GAME_PAGE_SIZE) - 1));
+  const gameStart = safeGamePage * GAME_PAGE_SIZE;
   const shownGames = periodGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
 
   const dailyRows = (() => {
@@ -280,10 +281,10 @@ function reportBody(props: {
             {periodGames.length > GAME_PAGE_SIZE ? (
               <PeriodPager
                 label={`${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`}
-                hasPrevious={gamePage > 0}
+                hasPrevious={safeGamePage > 0}
                 hasNext={gameStart + GAME_PAGE_SIZE < periodGames.length}
-                onPrevious={() => onGamePage(gamePage - 1)}
-                onNext={() => onGamePage(gamePage + 1)}
+                onPrevious={() => onGamePage(safeGamePage - 1)}
+                onNext={() => onGamePage(safeGamePage + 1)}
               />
             ) : null}
           </DialogControlsSection>
@@ -311,7 +312,7 @@ export function ReportsPage(): JSX.Element {
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
   const [gamePage, setGamePage] = useState(0);
-  useEffect(() => setGamePage(0), [range, refreshCount, snapshot.scope, snapshot.settings.selectedSortByOption]);
+  useEffect(() => setGamePage(0), [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption]);
 
   useEffect(() => {
     if (!available) {

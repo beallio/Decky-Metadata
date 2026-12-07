@@ -299,6 +299,83 @@ describe("PlayTime screens", () => {
     const previousDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
     expect(previousDate).not.toBe(initialDate);
   });
+  it("clamps report pages after switching to a shorter tab and resets on account change", async () => {
+    const longList = Array.from({ length: 120 }, (_, index) => ({
+      game: { id: String(index), name: `Game ${index}` },
+      totalTime: 1000 - index,
+      totalSessions: 1,
+      lastSession: session,
+    }));
+    state.api.perGameOverallStatistics.mockResolvedValue(longList);
+    let switched = false;
+    const newAccountGame = { id: "new", name: "New account game" };
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [{ date: start_date, games: switched
+        ? [{ game: newAccountGame, totalTime: 60, sessions: [session], lastSession: session }]
+        : longList.slice(0, 60).map((item) => ({
+          game: item.game, totalTime: item.totalTime, sessions: [session], lastSession: session,
+        })), total: 60 }],
+      hasPrev: false,
+      hasNext: false,
+    }));
+    let root = nodes(await renderWithEffects(() => ReportsPage()));
+    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
+    let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+    for (let page = 0; page < 2; page += 1) {
+      (tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!.props.onButtonDown as (event: ButtonDownEvent) => void)({
+        detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn(),
+      });
+      tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+    }
+    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("weekly");
+    tree = reportPanel(renderOnce(() => ReportsPage()), "weekly");
+    expect(tree.some((node) => node.type === "Field" && String(node.props.label).includes("101–"))).toBe(false);
+    switched = true;
+    state.snapshot.currentUser = "other-user";
+    state.api.perGameOverallStatistics.mockResolvedValue([{ ...overall[0]!, game: newAccountGame }]);
+    tree = reportPanel(await renderWithEffects(() => ReportsPage()), "weekly");
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "New account game")).toBe(true);
+  });
+
+  it("keeps daily-statistics failures visible when session paging loads", async () => {
+    state.api.dailyStatisticsForPeriod.mockRejectedValueOnce(new Error("daily read failed"));
+    const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    expect(tree.some((node) => node.type === "Field"
+      && node.props.label === "playtimeScreens.monthlyActivity"
+      && nodes(node.props.children as React.ReactNode).some((child) => child.props.children === "daily read failed"))).toBe(true);
+  });
+
+  it("resets game-session paging when the game or account changes", async () => {
+    let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
+    (next.props.onClick as () => void)();
+    await renderWithEffects(() => GameActivityPage({ gameId: game.id }));
+    state.snapshot.currentUser = "other-user";
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: "99" })));
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith("99", expect.any(String), expect.any(String), "device", 0, 50);
+  });
+
+  it("disables the session pager while its next page is loading", async () => {
+    let resolvePage!: (page: { sessions: typeof session[]; offset: number; limit: number; hasPrev: boolean; hasNext: boolean }) => void;
+    state.api.gameSessions.mockImplementationOnce(async () => ({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolvePage = resolve; }));
+    let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    (tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!.props.onClick as () => void)();
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    expect(tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")?.props.disabled).toBe(true);
+    resolvePage({ sessions: [], offset: 50, limit: 50, hasPrev: true, hasNext: false });
+  });
+
+  it("clears manual adjustment input when the active account changes", async () => {
+    let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    (tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!.props.onChange as (option: SelectEvent) => void)({ data: game.id });
+    tree = nodes(renderOnce(() => ManualAdjustPage()));
+    (tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "3" } } as unknown as React.ChangeEvent<HTMLInputElement>);
+    state.snapshot.currentUser = "other-user";
+    tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")?.props.selectedOption).toBe("");
+    expect(tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")?.props.value).toBe("");
+  });
 
   it("paginates game sessions and shows the device short id and manual tag", async () => {
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));

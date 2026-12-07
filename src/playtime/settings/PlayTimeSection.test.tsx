@@ -8,7 +8,6 @@ const harness = vi.hoisted(() => {
       displayTime: { showTimeInHours: true, showSeconds: false },
       coverScale: 1,
       selectedSortByOption: "mostPlayed",
-      isEnabledDetectionOfGamesByFileChecksum: false,
       isMergedPlaytimeEnabled: false,
       weekStartsOn: 1,
       scope: "all" as "all" | "device",
@@ -172,12 +171,11 @@ beforeEach(async () => {
   harness.closeModal.mockClear();
   harness.snapshot = {
     settings: {
-      enabled: false,
+      enabled: true,
       reminderToTakeBreaksInterval: -1,
       displayTime: { showTimeInHours: true, showSeconds: false },
       coverScale: 1,
       selectedSortByOption: "mostPlayed",
-      isEnabledDetectionOfGamesByFileChecksum: false,
       isMergedPlaytimeEnabled: false,
       weekStartsOn: 1,
       scope: "all",
@@ -225,8 +223,22 @@ describe("PlayTime settings setup", () => {
     expect(harness.api.syncStatus).toHaveBeenCalledOnce();
     expect(harness.api.importScan).toHaveBeenCalledOnce();
   });
+
+  it("does not show stuck loading states or active sync controls while PlayTime is off", async () => {
+    harness.syncStatusValue.r2.configured = true;
+    harness.snapshot.settings.enabled = false;
+    const tree = renderSection();
+    expect(nodes(tree).some((node) => node.type === "Field" && [
+      "playtimeSetup.loading",
+      "playtimeSetup.importScanLoading",
+      "playtimeSetup.importScanEmpty",
+    ].includes(String(node.props?.children)))).toBe(false);
+    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")?.props?.disabled).toBe(true);
+    expect(control(tree, "ButtonItem", "playtimeSetup.disconnectR2")?.props?.disabled).toBe(true);
+  });
   it("blocks enabling PlayTime while a conflicting plugin is active", async () => {
     harness.snapshot.conflict.pluginName = "PlayTime";
+    harness.snapshot.settings.enabled = false;
     const tree = await mountedSection();
     const toggle = control(tree, "ToggleField", "playtimeSetup.enableLabel")!;
 
@@ -336,6 +348,7 @@ describe("PlayTime settings setup", () => {
     expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
   });
   it("disables all PlayTime tools and explains that PlayTime must be enabled", async () => {
+    harness.snapshot.settings.enabled = false;
     const tree = await mountedSection();
     const toolButtons = nodes(tree).filter((node) => node.type === "ButtonItem"
       && ["playtimeSetup.reports", "playtimeSetup.trackingStatus", "playtimeSetup.associations", "playtimeSetup.manualAdjust"].includes(node.props?.label));

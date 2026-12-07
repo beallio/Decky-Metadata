@@ -54,6 +54,14 @@ export function ManualAdjustPage(): JSX.Element {
   const delta = targetTotal === null ? null : targetTotal - currentTotal;
 
   useEffect(() => {
+    setGameId("");
+    setHours("");
+    setMinutes("");
+    setSeconds("");
+    setSaved(false);
+  }, [available, snapshot.currentUser]);
+
+  useEffect(() => {
     if (!available) {
       setLoading(false);
       return;
