@@ -87,7 +87,7 @@ describe("PlaytimeController", () => {
 
   it("loads settings when Steam storage has no legacy PlayTime settings", async () => {
     const harness = setup({ enabled: false, import_settings_done: false });
-    harness.readLegacySettings.mockRejectedValueOnce(new Error("Not found"));
+    harness.readLegacySettings.mockRejectedValueOnce({ result: 2, message: "Not found" });
     harness.controller.start();
     await flush();
     expect(harness.controller.getSnapshot().settingsLoaded).toBe(true);
