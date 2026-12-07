@@ -1,6 +1,6 @@
 import { Focusable } from "@decky/ui";
 import { useEffect, useState, type ComponentProps } from "react";
-import { FaBars, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import { FaBars, FaClock, FaFileAlt, FaFlask, FaHistory, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
@@ -15,6 +15,7 @@ import { MiniAchievementsBody } from "./components/qam/MiniAchievementsSection";
 import { PluginUpdateBody } from "./components/qam/PluginUpdateSection";
 import { ProtonDbBadgesBody } from "./components/qam/ProtonDbBadgesSection";
 import { TestingBody } from "./components/qam/TestingSection";
+import { PlayTimeSection } from "./playtime/settings/PlayTimeSection";
 import { VersionsBody } from "./components/qam/VersionsSection";
 import { hltbController } from "./hltb/gameView";
 import { currentSteamLanguage, refreshLanguage, useT } from "./i18n";
@@ -51,8 +52,9 @@ const icons = {
   hltb: <FaClock />,
   trailers: <FaPlayCircle />,
   miniAchievements: <FaTrophy />,
-  contextMenu: <FaBars />,
+  playtime: <FaHistory />,
   logs: <FaFileAlt />,
+  contextMenu: <FaBars />,
   updates: <FaSyncAlt />,
   testing: <FaFlask />,
   versions: <FaInfoCircle />,
@@ -223,6 +225,7 @@ export function SettingsPage() {
       icon: icons.miniAchievements,
       content: <MiniAchievementsTab />,
     },
+    { id: "playtime", label: t("playtimeSetup.title"), icon: icons.playtime, content: <PlayTimeSection /> },
     { id: "contextMenu", label: t("qam.contextMenu.title"), icon: icons.contextMenu, content: <ContextMenuBody {...contextMenu} /> },
     { id: "logs", label: t("qam.logs.title"), icon: icons.logs, separatorBefore: true, content: <LogsBody {...logs} /> },
     { id: "updates", label: t("qam.update.title"), icon: icons.updates, content: <PluginUpdateBody /> },
