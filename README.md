@@ -3,7 +3,7 @@
 [![Latest release](https://img.shields.io/github/v/release/beallio/Decky-Metadata)](https://github.com/beallio/Decky-Metadata/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-Decky Metadata brings Steam game details and artwork tools to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), ProtonDB ratings, HowLongToBeat times, game trailers, and Steam's mini achievement progress bar.
+Decky Metadata brings Steam game details, artwork tools, and play-time tracking to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), ProtonDB ratings, HowLongToBeat times, game trailers, and Steam's mini achievement progress bar.
 
 ![Decky Metadata Settings page on the Metadata tab](assets/decky-metadata-settings.png?cacheBuster=20261203)
 
@@ -66,6 +66,10 @@ Turn on **Enable ProtonDB badges** under **Settings → ProtonDB badges** (off b
 Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by default) to see Main Story, Main + Extras, Completionist, and All Styles completion times on Library game pages and Steam Store pages. Includes Clean Gameview-matched styles, appearance options, and per-game HLTB overrides in **Edit Metadata...**. When enabled, only game titles and HowLongToBeat IDs are sent to howlongtobeat.com (never your Steam account or library). See the [HLTB guide](docs/help/hltb.md).
 
 ![HowLongToBeat completion times on the Hades game page](assets/decky-metadata-hltb.png?cacheBuster=20261203)
+
+### Play-time tracking
+
+Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non-Steam games, view reports, and manage individual games. PlayTime is off by default. See the [PlayTime guide](docs/help/playtime.md) and [sync guide](docs/help/playtime-sync.md) to sync across devices with Syncthing or Cloudflare R2.
 
 ### Game trailers
 

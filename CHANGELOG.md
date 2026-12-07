@@ -6,6 +6,10 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
+- **Play-time tracking.** Added optional, per-Steam-account play-time tracking
+  for Steam and non-Steam games, with reports, per-game controls, import from
+  the separate PlayTime plugin, and device sync with Syncthing or Cloudflare R2.
+
 - **Matching recents capsule.** Added a **Matching recents capsule** toggle
   under **Settings → Artwork → Home screen** (off by default) that makes the
   most recently played game on the Home screen render with the same portrait
