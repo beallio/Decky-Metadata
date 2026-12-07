@@ -1,0 +1,14 @@
+/** Full-screen PlayTime routes. Kept apart from `/decky-metadata/:appid` so they cannot collide. */
+export const PLAYTIME_ROUTES = {
+  reports: "/decky-metadata-playtime/reports",
+  game: "/decky-metadata-playtime/game/:gameId",
+  tracking: "/decky-metadata-playtime/tracking",
+  associations: "/decky-metadata-playtime/associations",
+  adjust: "/decky-metadata-playtime/adjust",
+} as const;
+
+export type PlaytimeRouteKey = keyof typeof PLAYTIME_ROUTES;
+
+export function playtimeGameRoute(gameId: string): string {
+  return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
+}
