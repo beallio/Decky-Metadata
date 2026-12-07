@@ -53237,7 +53237,8 @@ class PlaytimeController {
             return { read: true, value: await this.readLegacySettings() };
         }
         catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
+            // Steam rejects with a plain object like {result: 2, message: "Not found"}, not an Error.
+            const message = error !== null && typeof error === "object" && "message" in error ? String(error.message) : String(error);
             if (/not found/i.test(message))
                 return { read: true };
             return { read: false };
