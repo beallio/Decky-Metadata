@@ -54,10 +54,7 @@ fn read_only_uri(path: &Path) -> String {
     uri
 }
 
-pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
-    if !valid_device_id(device_id) {
-        return Err("invalid device id".to_owned());
-    }
+pub(crate) fn create_snapshot(conn: &Connection, sync_dir: &Path) -> Result<PathBuf, String> {
     fs::create_dir_all(sync_dir).map_err(database_error)?;
     let mut random = [0u8; 16];
     SystemRandom::new()
@@ -68,18 +65,51 @@ pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<Pa
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let temp = sync_dir.join(format!(".playtime-tmp-{random}.db"));
-    let final_path = sync_dir.join(format!("{device_id}.db"));
     let escaped = temp.to_string_lossy().replace('\'', "''");
-    let result = conn.execute_batch(&format!("VACUUM INTO '{escaped}'"));
-    if let Err(error) = result {
+    if let Err(error) = conn.execute_batch(&format!("VACUUM INTO '{escaped}'")) {
         let _ = fs::remove_file(&temp);
         return Err(database_error(error));
     }
-    if let Err(error) = fs::rename(&temp, &final_path) {
-        let _ = fs::remove_file(&temp);
+    Ok(temp)
+}
+
+pub(crate) fn finish_publish(
+    temp: &Path,
+    sync_dir: &Path,
+    device_id: &str,
+) -> Result<PathBuf, String> {
+    if !valid_device_id(device_id) {
+        let _ = fs::remove_file(temp);
+        return Err("invalid device id".to_owned());
+    }
+    let final_path = sync_dir.join(format!("{device_id}.db"));
+    let filtered = (|| -> rusqlite::Result<()> {
+        let snapshot = Connection::open(temp)?;
+        snapshot.execute("DELETE FROM play_time WHERE device_id<>?1", [device_id])?;
+        snapshot.execute(
+            "DELETE FROM game_dict WHERE game_id NOT IN
+             (SELECT DISTINCT game_id FROM play_time WHERE device_id=?1)",
+            [device_id],
+        )?;
+        Ok(())
+    })();
+    if let Err(error) = filtered {
+        let _ = fs::remove_file(temp);
+        return Err(database_error(error));
+    }
+    if let Err(error) = fs::rename(temp, &final_path) {
+        let _ = fs::remove_file(temp);
         return Err(database_error(error));
     }
     Ok(final_path)
+}
+
+pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
+    if !valid_device_id(device_id) {
+        return Err("invalid device id".to_owned());
+    }
+    let temp = create_snapshot(conn, sync_dir)?;
+    finish_publish(&temp, sync_dir, device_id)
 }
 
 fn has_columns(conn: &Connection, table: &str, required: &[&str]) -> Result<bool, String> {
@@ -134,25 +164,34 @@ fn invalid(device_id: String, error: String) -> PeerImport {
     }
 }
 
-pub fn import_peers(
-    conn: &Connection,
-    sync_dir: &Path,
-    local_device_id: &str,
-) -> Result<ImportReport, String> {
+#[derive(Clone)]
+pub(crate) struct PeerFile {
+    pub(crate) device_id: String,
+    pub(crate) path: PathBuf,
+    pub(crate) mtime: i64,
+    pub(crate) size: i64,
+    error: Option<String>,
+}
+
+fn ensure_peer_state(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS sync_peer_state(
             device_id TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, imported_at INTEGER
         )",
     )
-    .map_err(database_error)?;
+    .map_err(database_error)
+}
+
+pub(crate) fn peer_files(
+    sync_dir: &Path,
+    local_device_id: &str,
+) -> Result<Vec<PeerFile>, String> {
     let entries = match fs::read_dir(sync_dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(ImportReport { peers: Vec::new() });
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(database_error(error)),
     };
-    let mut peers = Vec::new();
+    let mut files = Vec::new();
     for entry in entries {
         let entry = entry.map_err(database_error)?;
         let path = entry.path();
@@ -165,66 +204,132 @@ pub fn import_peers(
         if !valid_device_id(device_id) || device_id == local_device_id {
             continue;
         }
-        let metadata = match entry.metadata() {
-            Ok(metadata) if metadata.is_file() => metadata,
+        let (mtime, size, error) = match entry.metadata() {
+            Ok(metadata) if metadata.is_file() => (
+                metadata
+                    .modified()
+                    .unwrap_or(UNIX_EPOCH)
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_nanos() as i64,
+                metadata.len() as i64,
+                None,
+            ),
             Ok(_) => continue,
-            Err(error) => {
-                peers.push(invalid(device_id.to_owned(), database_error(error)));
-                continue;
-            }
+            Err(error) => (0, 0, Some(database_error(error))),
         };
-        let mtime = metadata
-            .modified()
-            .unwrap_or(UNIX_EPOCH)
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos() as i64;
-        let size = metadata.len() as i64;
+        files.push(PeerFile {
+            device_id: device_id.to_owned(),
+            path,
+            mtime,
+            size,
+            error,
+        });
+    }
+    Ok(files)
+}
+
+pub(crate) fn changed_peer_files(
+    conn: &Connection,
+    files: Vec<PeerFile>,
+) -> Result<(Vec<PeerFile>, ImportReport), String> {
+    ensure_peer_state(conn)?;
+    let mut changed = Vec::new();
+    let mut peers = Vec::new();
+    for file in files {
+        if let Some(error) = file.error.as_ref() {
+            peers.push(invalid(file.device_id, error.clone()));
+            continue;
+        }
         let previous: Option<(i64, i64)> = conn
             .query_row(
                 "SELECT mtime, size FROM sync_peer_state WHERE device_id=?1",
-                [device_id],
+                [&file.device_id],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
             .ok();
-        if previous == Some((mtime, size)) {
+        if previous == Some((file.mtime, file.size)) {
             peers.push(PeerImport {
-                device_id: device_id.to_owned(),
+                device_id: file.device_id,
                 rows: 0,
                 status: "unchanged",
                 error: None,
             });
+        } else {
+            changed.push(file);
+        }
+    }
+    Ok((changed, ImportReport { peers }))
+}
+
+pub(crate) fn validate_peer_files(mut files: Vec<PeerFile>) -> Vec<PeerFile> {
+    for file in &mut files {
+        if file.error.is_none()
+            && let Err(error) = validate_peer(&file.path)
+        {
+            file.error = Some(error);
+        }
+    }
+    files
+}
+
+pub(crate) fn import_validated_peer_files(
+    conn: &Connection,
+    files: Vec<PeerFile>,
+    mut report: ImportReport,
+) -> Result<ImportReport, String> {
+    ensure_peer_state(conn)?;
+    for file in files {
+        if let Some(error) = file.error {
+            report.peers.push(invalid(file.device_id, error));
             continue;
         }
-        let peer = match validate_peer(&path) {
-            Ok(peer) => peer,
-            Err(error) => {
-                peers.push(invalid(device_id.to_owned(), error));
-                continue;
-            }
-        };
-        drop(peer);
-        let attached = read_only_uri(&path);
+        let attached = read_only_uri(&file.path);
         if let Err(error) = conn.execute("ATTACH DATABASE ?1 AS peer", [attached.as_str()]) {
-            peers.push(invalid(device_id.to_owned(), database_error(error)));
+            report
+                .peers
+                .push(invalid(file.device_id, database_error(error)));
             continue;
         }
         let transaction = (|| -> rusqlite::Result<usize> {
             conn.execute_batch("BEGIN IMMEDIATE")?;
-            conn.execute("DELETE FROM play_time WHERE device_id=?1", [device_id])?;
+            conn.execute(
+                "DELETE FROM play_time WHERE device_id=?1 AND NOT EXISTS (
+                    SELECT 1 FROM peer.play_time
+                    WHERE peer.play_time.device_id=?1
+                      AND peer.play_time.session_id=main.play_time.session_id
+                 )",
+                [&file.device_id],
+            )?;
             let rows = conn.execute(
                 "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
-                 SELECT date_time,duration,game_id,migrated,session_id,?1,started_at_utc,tz_offset_min FROM peer.play_time",
-                [device_id],
+                 SELECT date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min
+                 FROM peer.play_time WHERE device_id=?1
+                 ON CONFLICT(session_id) DO UPDATE SET
+                    date_time=excluded.date_time,duration=excluded.duration,game_id=excluded.game_id,
+                    migrated=excluded.migrated,device_id=excluded.device_id,
+                    started_at_utc=excluded.started_at_utc,tz_offset_min=excluded.tz_offset_min
+                 WHERE play_time.device_id=excluded.device_id AND
+                    (play_time.date_time IS NOT excluded.date_time OR
+                     play_time.duration IS NOT excluded.duration OR
+                     play_time.game_id IS NOT excluded.game_id OR
+                     play_time.migrated IS NOT excluded.migrated OR
+                     play_time.started_at_utc IS NOT excluded.started_at_utc OR
+                     play_time.tz_offset_min IS NOT excluded.tz_offset_min)",
+                [&file.device_id],
             )?;
             conn.execute(
-                "INSERT OR IGNORE INTO game_dict(game_id,name) SELECT game_id,name FROM peer.game_dict",
-                [],
+                "INSERT OR IGNORE INTO game_dict(game_id,name)
+                 SELECT game_id,name FROM peer.game_dict
+                 WHERE game_id IN (
+                    SELECT DISTINCT game_id FROM peer.play_time WHERE device_id=?1
+                 )",
+                [&file.device_id],
             )?;
             conn.execute(
                 "INSERT INTO sync_peer_state(device_id,mtime,size,imported_at) VALUES(?1,?2,?3,?4)
                  ON CONFLICT(device_id) DO UPDATE SET mtime=excluded.mtime,size=excluded.size,imported_at=excluded.imported_at",
-                params![device_id, mtime, size, now()],
+                params![file.device_id, file.mtime, file.size, now()],
             )?;
             conn.execute_batch("COMMIT")?;
             Ok(rows)
@@ -238,18 +343,30 @@ pub fn import_peers(
         };
         let detached = conn.execute_batch("DETACH DATABASE peer");
         match (outcome, detached) {
-            (Ok(rows), Ok(())) => peers.push(PeerImport {
-                device_id: device_id.to_owned(),
+            (Ok(rows), Ok(())) => report.peers.push(PeerImport {
+                device_id: file.device_id,
                 rows,
                 status: "imported",
                 error: None,
             }),
             (Err(error), _) | (Ok(_), Err(error)) => {
-                peers.push(invalid(device_id.to_owned(), database_error(error)));
+                report
+                    .peers
+                    .push(invalid(file.device_id, database_error(error)));
             }
         }
     }
-    Ok(ImportReport { peers })
+    Ok(report)
+}
+
+pub fn import_peers(
+    conn: &Connection,
+    sync_dir: &Path,
+    local_device_id: &str,
+) -> Result<ImportReport, String> {
+    let files = peer_files(sync_dir, local_device_id)?;
+    let (changed, report) = changed_peer_files(conn, files)?;
+    import_validated_peer_files(conn, validate_peer_files(changed), report)
 }
 
 pub fn peer_freshness(conn: &Connection) -> Vec<PeerFreshness> {
@@ -316,11 +433,11 @@ mod tests {
             .pragma_update(None, "journal_mode", "WAL")
             .unwrap();
         schema(&connection);
-        play(&connection, "local", "local-game", 5);
-        let concurrent = Connection::open(&source).unwrap();
-        play(&concurrent, "local", "new-game", 9);
-
         let device_id = "0123456789abcdef0123456789abcdef";
+        play(&connection, device_id, "local-game", 5);
+        let concurrent = Connection::open(&source).unwrap();
+        play(&concurrent, device_id, "new-game", 9);
+        play(&concurrent, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "peer-game", 2);
         let path = publish(&connection, &dir, device_id).unwrap();
         assert_eq!(path, dir.join(format!("{device_id}.db")));
         assert_eq!(
@@ -348,6 +465,16 @@ mod tests {
                 .unwrap(),
             2
         );
+        assert_eq!(
+            snapshot
+                .query_row(
+                    "SELECT count(*) FROM play_time WHERE device_id<>?1",
+                    [device_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            0
+        );
         drop(snapshot);
         drop(concurrent);
         drop(connection);
@@ -362,8 +489,12 @@ mod tests {
         let peer = Connection::open(&peer_path).unwrap();
         schema(&peer);
         play(&peer, peer_id, "peer-game", 42);
-        peer.execute("INSERT INTO game_dict VALUES('peer-game','Peer')", [])
-            .unwrap();
+        play(&peer, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "foreign-game", 17);
+        peer.execute_batch(
+            "INSERT INTO game_dict VALUES('peer-game','Peer');
+             INSERT INTO game_dict VALUES('foreign-game','Foreign')",
+        )
+        .unwrap();
         drop(peer);
 
         let local = Connection::open_in_memory().unwrap();
@@ -387,9 +518,77 @@ mod tests {
                 .unwrap(),
             "Peer"
         );
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT count(*) FROM game_dict WHERE game_id='foreign-game'",
+                    [],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            0
+        );
         let second = import_peers(&local, &dir, "local").unwrap();
         assert_eq!(second.peers[0].status, "unchanged");
         assert_eq!(peer_freshness(&local).len(), 1);
+        let peer = Connection::open(&peer_path).unwrap();
+        peer.execute(
+            "UPDATE play_time SET duration=84 WHERE game_id='peer-game'",
+            [],
+        )
+        .unwrap();
+        play(&peer, peer_id, "new-peer-game", 11);
+        drop(peer);
+        let changed = import_peers(&local, &dir, "local").unwrap();
+        assert_eq!(changed.peers[0].status, "imported");
+        assert_eq!(
+            changed.peers[0].rows,
+            2
+        );
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT SUM(duration) FROM play_time WHERE device_id=?1",
+                    [peer_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            95
+        );
+
+        let peer = Connection::open(&peer_path).unwrap();
+        peer.execute(
+            "DELETE FROM play_time WHERE game_id='new-peer-game'",
+            [],
+        )
+        .unwrap();
+        peer.execute(
+            "UPDATE play_time SET duration=90 WHERE game_id='peer-game'",
+            [],
+        )
+        .unwrap();
+        drop(peer);
+        import_peers(&local, &dir, "local").unwrap();
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT COUNT(*) FROM play_time WHERE device_id=?1",
+                    [peer_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            1
+        );
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT SUM(duration) FROM play_time WHERE device_id=?1",
+                    [peer_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            90
+        );
         drop(local);
         fs::remove_dir_all(dir).unwrap();
     }

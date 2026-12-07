@@ -1,20 +1,24 @@
 //! R2-compatible S3 client with SigV4 request signing.
 
 use chrono::Utc;
-use reqwest::{Client, Method, Response, StatusCode, Url};
+use futures_util::StreamExt;
+use reqwest::{Body, Client, Method, Response, StatusCode, Url};
 use ring::{digest, hmac};
 use serde_json::{Map, Value};
 use std::{
+    collections::HashSet,
     error::Error as StdError,
     fmt,
     fs::{self, OpenOptions},
-    io::Write,
+    io::{Read, Write},
     os::unix::fs::OpenOptionsExt,
     path::Path,
     sync::atomic::{AtomicU64, Ordering},
 };
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const EMPTY_SHA256: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const MAX_LIST_PAGES: usize = 1000;
 static TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone)]
@@ -219,6 +223,11 @@ pub enum GetResult {
         etag: Option<String>,
     },
 }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FileGetResult {
+    NotModified,
+    Body { etag: Option<String> },
+}
 
 #[derive(Clone)]
 pub struct R2Client {
@@ -242,9 +251,14 @@ impl R2Client {
             uri_encode(&config.bucket, false)
         );
         base.set_path(&path);
+        let client = Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(10))
+            .timeout(std::time::Duration::from_secs(120))
+            .redirect(reqwest::redirect::Policy::none())
+            .build()?;
         Ok(Self {
             config,
-            client: Client::new(),
+            client,
             base,
         })
     }
@@ -258,6 +272,111 @@ impl R2Client {
             .and_then(|v| v.to_str().ok())
             .unwrap_or("")
             .to_owned())
+    }
+    pub async fn put_object_file(&self, key: &str, path: &Path) -> Result<String, R2Error> {
+        let hash_path = path.to_path_buf();
+        let (payload_hash, size) = tokio::task::spawn_blocking(move || hash_file(&hash_path))
+            .await
+            .map_err(|error| R2Error::config(error.to_string()))??;
+        let file = tokio::fs::File::open(path).await.map_err(R2Error::io)?;
+        let stream = futures_util::stream::try_unfold(file, |mut file| async move {
+            let mut chunk = vec![0u8; 64 * 1024];
+            let read = file.read(&mut chunk).await?;
+            if read == 0 {
+                Ok::<_, std::io::Error>(None)
+            } else {
+                chunk.truncate(read);
+                Ok(Some((chunk, file)))
+            }
+        });
+        let content_length = size.to_string();
+        let extras = [("content-length", content_length.as_str())];
+        let response = self
+            .request_body(
+                Method::PUT,
+                key,
+                &[],
+                &extras,
+                Body::wrap_stream(stream),
+                &payload_hash,
+            )
+            .await?;
+        let response = ensure_success(response).await?;
+        Ok(response
+            .headers()
+            .get(reqwest::header::ETAG)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("")
+            .to_owned())
+    }
+
+    pub async fn get_object_to_file(
+        &self,
+        key: &str,
+        if_none_match: Option<&str>,
+        path: &Path,
+        max_bytes: u64,
+    ) -> Result<FileGetResult, R2Error> {
+        let mut headers = Vec::new();
+        if let Some(value) = if_none_match {
+            headers.push(("if-none-match", value));
+        }
+        let response = self.request(Method::GET, key, &[], &headers, &[]).await?;
+        if response.status() == StatusCode::NOT_MODIFIED {
+            return Ok(FileGetResult::NotModified);
+        }
+        let response = ensure_success(response).await?;
+        if response.content_length().is_some_and(|length| length > max_bytes) {
+            return Err(R2Error::config("peer snapshot exceeds the download size limit"));
+        }
+        let etag = response
+            .headers()
+            .get(reqwest::header::ETAG)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let parent = path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        fs::create_dir_all(parent).map_err(R2Error::io)?;
+        let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
+        let temp = parent.join(format!(".playtime-r2-download-{}-{id}.tmp", std::process::id()));
+        let output = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&temp)
+            .map_err(R2Error::io)?;
+        let temp_for_download = temp.clone();
+        let path_for_download = path.to_path_buf();
+        let result = async move {
+            let mut output = tokio::fs::File::from_std(output);
+            let mut stream = response.bytes_stream();
+            let mut size = 0u64;
+            while let Some(chunk) = stream.next().await {
+                let chunk = chunk?;
+                size = size
+                    .checked_add(chunk.len() as u64)
+                    .ok_or_else(|| R2Error::config("peer snapshot size overflow"))?;
+                if size > max_bytes {
+                    return Err(R2Error::config(
+                        "peer snapshot exceeds the download size limit",
+                    ));
+                }
+                output.write_all(&chunk).await.map_err(R2Error::io)?;
+            }
+            output.sync_all().await.map_err(R2Error::io)?;
+            drop(output);
+            tokio::fs::rename(&temp_for_download, path_for_download)
+                .await
+                .map_err(R2Error::io)?;
+            Ok(FileGetResult::Body { etag })
+        }
+        .await;
+        if result.is_err() {
+            let _ = tokio::fs::remove_file(&temp).await;
+        }
+        result
     }
     pub async fn get_object(
         &self,
@@ -311,7 +430,8 @@ impl R2Client {
     pub async fn list_objects_v2(&self, prefix: &str) -> Result<Vec<ObjectInfo>, R2Error> {
         let mut all = Vec::new();
         let mut token: Option<String> = None;
-        loop {
+        let mut seen = HashSet::new();
+        for _ in 0..MAX_LIST_PAGES {
             let mut query = vec![("list-type", "2".to_owned()), ("prefix", prefix.to_owned())];
             if let Some(token) = &token {
                 query.push(("continuation-token", token.clone()));
@@ -323,11 +443,28 @@ impl R2Client {
             let page = parse_list_xml(&xml)?;
             all.extend(page.objects);
             match page.next_token {
-                Some(next) if !next.is_empty() && page.truncated => token = Some(next),
-                _ => break,
+                Some(next) if page.truncated => {
+                    if !seen.insert(next.clone()) {
+                        return Err(R2Error::config(
+                            "repeated ListObjectsV2 continuation token",
+                        ));
+                    }
+                    token = Some(next);
+                }
+                _ => return Ok(all),
             }
         }
-        Ok(all)
+        Err(R2Error::config(
+            "ListObjectsV2 exceeded the maximum page count",
+        ))
+    }
+
+    pub async fn test_connection(&self) -> Result<(), R2Error> {
+        let query = [("list-type", "2"), ("max-keys", "1")];
+        let response =
+            ensure_success(self.request(Method::GET, "", &query, &[], &[]).await?).await?;
+        parse_list_xml(&response.text().await?)?;
+        Ok(())
     }
     pub async fn delete_object(&self, key: &str) -> Result<(), R2Error> {
         ensure_success(self.request(Method::DELETE, key, &[], &[], &[]).await?).await?;
@@ -341,6 +478,31 @@ impl R2Client {
         query: &[(&str, &str)],
         extras: &[(&str, &str)],
         body: &[u8],
+    ) -> Result<Response, R2Error> {
+        let payload_hash = if body.is_empty() {
+            EMPTY_SHA256.to_owned()
+        } else {
+            sha256(body)
+        };
+        self.request_body(
+            method,
+            key,
+            query,
+            extras,
+            Body::from(body.to_vec()),
+            &payload_hash,
+        )
+        .await
+    }
+
+    async fn request_body(
+        &self,
+        method: Method,
+        key: &str,
+        query: &[(&str, &str)],
+        extras: &[(&str, &str)],
+        body: Body,
+        payload_hash: &str,
     ) -> Result<Response, R2Error> {
         let path = if key.is_empty() {
             self.base.path().to_owned()
@@ -360,15 +522,10 @@ impl R2Client {
             .ok_or_else(|| R2Error::config("endpoint has no host"))?
             .to_owned()
             + &url.port().map(|p| format!(":{p}")).unwrap_or_default();
-        let payload_hash = if body.is_empty() {
-            EMPTY_SHA256.to_owned()
-        } else {
-            sha256(body)
-        };
         let timestamp = Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
         let mut headers = vec![
             ("host".to_owned(), authority),
-            ("x-amz-content-sha256".to_owned(), payload_hash.clone()),
+            ("x-amz-content-sha256".to_owned(), payload_hash.to_owned()),
             ("x-amz-date".to_owned(), timestamp.clone()),
         ];
         headers.extend(
@@ -386,7 +543,7 @@ impl R2Client {
             &path,
             &query,
             &headers,
-            &payload_hash,
+            payload_hash,
         );
         let mut req = self
             .client
@@ -394,14 +551,14 @@ impl R2Client {
             .header("x-amz-date", timestamp)
             .header("x-amz-content-sha256", payload_hash)
             .header("authorization", authorization)
-            .body(body.to_vec());
+            .body(body);
         for (name, value) in extras {
             req = req.header(*name, *value);
         }
         Ok(req.send().await?)
     }
-}
 
+}
 async fn ensure_success(response: Response) -> Result<Response, R2Error> {
     if response.status().is_success() {
         Ok(response)
@@ -421,6 +578,23 @@ fn hex(bytes: &[u8]) -> String {
 }
 fn sha256(bytes: &[u8]) -> String {
     hex(digest::digest(&digest::SHA256, bytes).as_ref())
+}
+fn hash_file(path: &Path) -> Result<(String, u64), R2Error> {
+    let mut file = fs::File::open(path).map_err(R2Error::io)?;
+    let mut context = digest::Context::new(&digest::SHA256);
+    let mut buffer = [0u8; 64 * 1024];
+    let mut size = 0u64;
+    loop {
+        let read = file.read(&mut buffer).map_err(R2Error::io)?;
+        if read == 0 {
+            break;
+        }
+        size = size
+            .checked_add(read as u64)
+            .ok_or_else(|| R2Error::config("snapshot size overflow"))?;
+        context.update(&buffer[..read]);
+    }
+    Ok((hex(context.finish().as_ref()), size))
 }
 fn hmac_sha256(key: &[u8], message: &[u8]) -> Vec<u8> {
     hmac::sign(&hmac::Key::new(hmac::HMAC_SHA256, key), message)
@@ -515,10 +689,15 @@ fn parse_list_xml(xml: &str) -> Result<ListPage, R2Error> {
         while let Some(start) = rest.find(&open) {
             rest = &rest[start + open.len()..];
             let Some(end) = rest.find(&close) else { break };
-            result.push(xml_unescape(&rest[..end]));
+            result.push(xml_unescape(&rest[..end]).trim().to_owned());
             rest = &rest[end + close.len()..];
         }
         result
+    }
+    if !xml.contains("<ListBucketResult") {
+        return Err(R2Error::config(
+            "malformed ListObjectsV2 XML: missing ListBucketResult",
+        ));
     }
     let mut objects = Vec::new();
     let mut rest = xml;
@@ -673,6 +852,14 @@ mod tests {
             parse_list_xml("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>")
                 .unwrap();
         assert!(!final_page.truncated);
+        assert!(parse_list_xml("<html><IsTruncated>false</IsTruncated></html>").is_err());
+        let spaced = parse_list_xml(
+            "<ListBucketResult><IsTruncated> false </IsTruncated><Contents><Key> peer.db </Key><ETag> \"tag\" </ETag><Size> 42 </Size><LastModified> today </LastModified></Contents></ListBucketResult>",
+        )
+        .unwrap();
+        assert!(!spaced.truncated);
+        assert_eq!(spaced.objects[0].key, "peer.db");
+        assert_eq!(spaced.objects[0].size, 42);
     }
     #[test]
     fn validates_config_and_redacts_secret() {
