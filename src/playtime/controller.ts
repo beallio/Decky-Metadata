@@ -321,9 +321,11 @@ export class PlaytimeController {
     try {
       let settings = normalizeSettings(await this.settingsBackend.get());
       if (!settings.import_settings_done) {
-        const legacy = await this.readLegacySettings();
-        settings = { ...importLegacySettings(settings, legacy), import_settings_done: true };
-        settings = normalizeSettings(await this.settingsBackend.set(settings));
+        const legacy = await this.readLegacySettingsSafely();
+        if (legacy.read) {
+          settings = { ...importLegacySettings(settings, legacy.value), import_settings_done: true };
+          settings = normalizeSettings(await this.settingsBackend.set(settings));
+        }
       }
       if (!this.isCurrent(generation)) return;
       this.confirmed = settings;
@@ -336,6 +338,17 @@ export class PlaytimeController {
       this.publish({ busy: false, lastError: translateBackendError(error) });
       this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
       try { await this.tracker.start(); } catch (trackerError) { this.publish({ lastError: translateBackendError(trackerError) }); }
+    }
+  }
+
+  /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */
+  private async readLegacySettingsSafely(): Promise<{ read: boolean; value?: unknown }> {
+    try {
+      return { read: true, value: await this.readLegacySettings() };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not found/i.test(message)) return { read: true };
+      return { read: false };
     }
   }
 

@@ -85,6 +85,27 @@ describe("PlaytimeController", () => {
     harness.controller.stop();
   });
 
+  it("loads settings when Steam storage has no legacy PlayTime settings", async () => {
+    const harness = setup({ enabled: false, import_settings_done: false });
+    harness.readLegacySettings.mockRejectedValueOnce(new Error("Not found"));
+    harness.controller.start();
+    await flush();
+    expect(harness.controller.getSnapshot().settingsLoaded).toBe(true);
+    expect(harness.controller.getSnapshot().lastError).toBe("");
+    expect(harness.settingsStore.set).toHaveBeenCalledWith(expect.objectContaining({ import_settings_done: true }));
+    harness.controller.stop();
+  });
+
+  it("loads settings and retries the legacy import later when Steam storage fails", async () => {
+    const harness = setup({ enabled: false, import_settings_done: false });
+    harness.readLegacySettings.mockRejectedValueOnce(new Error("storage unavailable"));
+    harness.controller.start();
+    await flush();
+    expect(harness.controller.getSnapshot().settingsLoaded).toBe(true);
+    expect(harness.settingsStore.set).not.toHaveBeenCalled();
+    harness.controller.stop();
+  });
+
   it("registers scope-aware overview values and clears them for conflicts and logout", async () => {
     const harness = setup({ enabled: true, isMergedPlaytimeEnabled: true, import_settings_done: true, scope: "device" });
     harness.controller.start();
