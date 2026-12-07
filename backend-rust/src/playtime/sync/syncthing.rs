@@ -47,7 +47,14 @@ impl SyncthingEndpoint {
         let response = request.send().await.map_err(|e| e.to_string())?;
         let status = response.status();
         let text = response.text().await.map_err(|e| e.to_string())?;
-        let value = if text.is_empty() { Value::Null } else { serde_json::from_str(&text).map_err(|e| format!("invalid Syncthing response: {e}"))? };
+        let value = if text.is_empty() {
+            Value::Null
+        } else {
+            match serde_json::from_str(&text) {
+                Ok(value) => value,
+                Err(_) => Value::String(text),
+            }
+        };
         Ok((status, value))
     }
 
@@ -162,9 +169,9 @@ mod tests {
                 assert!(req.to_ascii_lowercase().contains("x-api-key: secret"));
                 let (status, body) = if req.starts_with("GET /rest/system/status") { ("200 OK", r#"{"myID":"self"}"#) }
                 else if req.starts_with("GET /rest/config/devices") { ("200 OK", r#"[{"deviceID":"self","name":"me"},{"deviceID":"peer","name":"Peer"}]"#) }
-                else if req.starts_with("GET /rest/config/folders/f") { folder_reads += 1; if folder_reads == 1 { ("404 Not Found", "") } else { ("200 OK", r#"{"id":"f","devices":[{"deviceID":"old"}]}"#) } }
+                else if req.starts_with("GET /rest/config/folders/f") { folder_reads += 1; if folder_reads == 1 { ("404 Not Found", "folder not found") } else { ("200 OK", r#"{"id":"f","devices":[{"deviceID":"old"}]}"#) } }
                 else if req.starts_with("GET /rest/config/defaults/folder") { ("200 OK", r#"{"type":"sendreceive","devices":[]}"#) }
-                else if req.starts_with("POST /rest/config/folders") || req.starts_with("PATCH /rest/config/folders/f") { ("200 OK", "") }
+                else if req.starts_with("POST /rest/config/folders") || req.starts_with("PATCH /rest/config/folders/f") { ("200 OK", "OK") }
                 else { panic!("unexpected request: {req}"); };
                 requests.push(req.clone()); let response = format!("HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()); sock.write_all(response.as_bytes()).await.unwrap();
             } requests
