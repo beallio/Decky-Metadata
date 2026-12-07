@@ -16,7 +16,7 @@ export interface SessionTrackerApi extends UserStateApi {
 export interface TrackerPort {
   start(): void | Promise<void>;
   stop(): void;
-  setEligibility(enabled: boolean, conflicted: boolean): void;
+  setEligibility(enabled: boolean, conflicted: boolean): void | Promise<void>;
   getCurrentUser(): string | null;
   subscribeUser(listener: (steamId: string | null) => void): () => void;
 }
@@ -65,11 +65,16 @@ const toGames = (apps: unknown): PlaytimeGame[] => Array.isArray(apps)
         : [];
     })
   : [];
+function validSteamUserId(steamId: string | undefined): string | null {
+  if (!steamId || !/^\d+$/.test(steamId)) return null;
+  return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
+}
+
 
 function steamRuntime(): SessionRuntime {
   return {
     getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
-    getCurrentSteamUserId: () => globals().App?.m_CurrentUser?.strSteamID ?? null,
+    getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
     subscribeRunningApps(listener) {
       const store = globals().SteamUIStore;
       if (!store) return () => undefined;
@@ -85,7 +90,7 @@ function steamRuntime(): SessionRuntime {
     subscribeLoginState(listener) {
       const register = globals().SteamClient?.User?.RegisterForLoginStateChange;
       if (typeof register !== "function") return () => undefined;
-      const hook = register((username) => listener(username ? globals().App?.m_CurrentUser?.strSteamID ?? null : null));
+      const hook = register((username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
       return () => hook.unregister();
     },
     subscribeSuspendResume(listener) {
@@ -180,7 +185,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
   }
 
-  setEligibility(enabled: boolean, conflicted: boolean): void {
+  setEligibility(enabled: boolean, conflicted: boolean): void | Promise<void> {
     const wasAllowed = this.enabled && !this.conflicted;
     this.enabled = enabled;
     this.conflicted = conflicted;
@@ -191,10 +196,9 @@ export class PlaytimeSessionTracker implements TrackerPort {
       return;
     }
     if (!wasAllowed && this.started) {
-      void this.initializeUser().then(() => this.beginIntervalsForRunningGames()).catch(this.onError);
-    } else {
-      this.beginIntervalsForRunningGames();
+      return this.initializeUser().then(() => this.beginIntervalsForRunningGames());
     }
+    this.beginIntervalsForRunningGames();
     this.syncBreakReminder();
   }
 
@@ -208,7 +212,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   async handleUserChange(steamId: string | null): Promise<void> {
-    if (steamId !== null && !this.enabled) {
+    if (!this.enabled) {
       this.activeUserId = steamId;
       this.publishUser();
       return;
@@ -246,6 +250,10 @@ export class PlaytimeSessionTracker implements TrackerPort {
         this.requestedUserId = undefined;
         try {
           await this.commitAll(this.now(), this.enabled && !this.conflicted);
+        } catch (error) {
+          this.onError(error);
+        }
+        try {
           if (nextUser === null) await this.userState.clear();
           else if (nextUser !== this.activeUserId) await this.userState.setCurrentUser(nextUser);
           this.activeUserId = nextUser;
@@ -298,10 +306,8 @@ export class PlaytimeSessionTracker implements TrackerPort {
   private async commitInterval(gameId: string, endedAt: number, allowed: boolean): Promise<void> {
     const interval = this.activeIntervals.get(gameId);
     if (!interval) return;
-    if (!allowed || endedAt - interval.startedAt < 5_000) {
-      this.activeIntervals.delete(gameId);
-      return;
-    }
+    this.activeIntervals.delete(gameId);
+    if (!allowed || endedAt - interval.startedAt < 5_000) return;
     await this.api.addTime({
       steam_user_id: interval.steamUserId,
       started_at: Math.floor(interval.startedAt / 1000),
@@ -310,12 +316,11 @@ export class PlaytimeSessionTracker implements TrackerPort {
       game_name: interval.game.name,
       tz_offset_min: -new Date().getTimezoneOffset(),
     });
-    this.activeIntervals.delete(gameId);
     this.onCommitted();
   }
 
   private async commitAll(endedAt: number, allowed: boolean): Promise<void> {
-    for (const gameId of this.activeIntervals.keys()) {
+    for (const gameId of [...this.activeIntervals.keys()]) {
       await this.commitInterval(gameId, endedAt, allowed);
     }
   }
