@@ -71,14 +71,28 @@ function validSteamUserId(steamId: string | undefined): string | null {
 }
 
 /** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
-function registerWhenReady(register: () => Unregisterable): () => void {
+function registerWhenReady(register: () => Unregisterable, onRetry?: () => void): () => void {
   let hook: Unregisterable | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let attempts = 0;
+  let disposed = false;
   const attempt = () => {
-    try { hook = register(); } catch { timer = setTimeout(attempt, 1000); }
+    if (disposed) return;
+    attempts += 1;
+    try {
+      hook = register();
+    } catch {
+      if (attempts < 30) timer = setTimeout(attempt, 1000);
+      return;
+    }
+    if (attempts > 1) onRetry?.();
   };
   attempt();
-  return () => { clearTimeout(timer); hook?.unregister(); };
+  return () => {
+    disposed = true;
+    clearTimeout(timer);
+    hook?.unregister();
+  };
 }
 
 function registerPair(first: () => Unregisterable, second: () => Unregisterable): Unregisterable {
@@ -97,40 +111,56 @@ function steamRuntime(): SessionRuntime {
     getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
     getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
     subscribeRunningApps(listener) {
-      const store = globals().SteamUIStore;
-      if (!store) return () => undefined;
-      const symbol = Object.getOwnPropertySymbols(store).find((item) =>
-        item.description?.includes("mobx administration"),
-      );
-      if (!symbol) return () => undefined;
-      const admin = (store as unknown as Record<symbol, { values_?: Map<string, unknown> }>)[symbol];
-      const observable = admin.values_?.get("RunningApps") as MobxRunningApps | undefined;
-      if (typeof observable?.observe_ !== "function") return () => undefined;
-      return observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps))) ?? (() => undefined);
+      const register = () => {
+        const store = globals().SteamUIStore;
+        if (!store) throw new Error("Steam running-apps store is not ready");
+        const symbol = Object.getOwnPropertySymbols(store).find((item) =>
+          item.description?.includes("mobx administration"),
+        );
+        if (!symbol) throw new Error("Steam running-apps store is not observable yet");
+        const admin = (store as unknown as Record<symbol, { values_?: Map<string, unknown> }>)[symbol];
+        const observable = admin.values_?.get("RunningApps") as MobxRunningApps | undefined;
+        if (typeof observable?.observe_ !== "function") throw new Error("Steam running-apps observer is not ready");
+        const unobserve = observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps)));
+        return { unregister: () => unobserve?.() };
+      };
+      return registerWhenReady(register, () => listener(toGames(globals().SteamUIStore?.RunningApps)));
     },
     subscribeLoginState(listener) {
-      const register = globals().SteamClient?.User?.RegisterForLoginStateChange;
-      if (typeof register !== "function") return () => undefined;
-      return registerWhenReady(() =>
-        register((username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null)));
+      const register = () => {
+        const user = globals().SteamClient?.User;
+        const method = user?.RegisterForLoginStateChange;
+        if (typeof method !== "function") throw new Error("Steam login hook is not ready");
+        return method.call(user, (username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
+      };
+      return registerWhenReady(register, () => listener(validSteamUserId(globals().App?.m_CurrentUser?.strSteamID)));
     },
     subscribeSuspendResume(listener) {
-      const client = globals().SteamClient;
-      const system = client?.System;
-      if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
-        return registerWhenReady(() => registerPair(
-          () => system.RegisterForOnSuspendRequest!(listener.onSuspend),
-          () => system.RegisterForOnResumeFromSuspend!(listener.onResume),
-        ));
-      }
-      const user = client?.User;
-      if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
-        return registerWhenReady(() => registerPair(
-          () => user.RegisterForPrepareForSystemSuspendProgress!(listener.onSuspend),
-          () => user.RegisterForResumeSuspendedGamesProgress!(listener.onResume),
-        ));
-      }
-      return () => undefined;
+      const register = () => {
+        const client = globals().SteamClient;
+        const system = client?.System;
+        const user = client?.User;
+        if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
+          try {
+            return registerPair(
+              () => system.RegisterForOnSuspendRequest!(listener.onSuspend),
+              () => system.RegisterForOnResumeFromSuspend!(listener.onResume),
+            );
+          } catch (error) {
+            if (typeof user?.RegisterForPrepareForSystemSuspendProgress !== "function" || typeof user.RegisterForResumeSuspendedGamesProgress !== "function") {
+              throw error;
+            }
+          }
+        }
+        if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
+          return registerPair(
+            () => user.RegisterForPrepareForSystemSuspendProgress!(listener.onSuspend),
+            () => user.RegisterForResumeSuspendedGamesProgress!(listener.onResume),
+          );
+        }
+        throw new Error("Steam suspend hooks are not ready");
+      };
+      return registerWhenReady(register);
     },
   };
 }
@@ -148,6 +178,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
   private readonly now: () => number;
   private readonly breakReminder: BreakReminder;
   private readonly activeIntervals = new Map<string, ActiveInterval>();
+  private readonly inFlightCommits = new Set<Promise<void>>();
   private readonly knownRunning = new Map<string, PlaytimeGame>();
   private readonly hooks: Array<() => void> = [];
   private readonly userListeners = new Set<UserListener>();
@@ -185,7 +216,9 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.enabled = this.getEnabled();
     this.conflicted = this.getConflict();
     this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
-    this.hooks.push(this.runtime.subscribeLoginState((steamId) => { void this.handleUserChange(steamId); }));
+    this.hooks.push(this.runtime.subscribeLoginState((steamId) => {
+      void this.handleUserChange(steamId).then(() => this.onRunningApps(this.runtime.getRunningApps()));
+    }));
     this.hooks.push(this.runtime.subscribeSuspendResume({
       onSuspend: () => { void this.suspend(); },
       onResume: () => this.resume(),
@@ -205,6 +238,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
       try { unregister(); } catch (error) { this.onError(error); }
     }
     this.breakReminder.stop();
+    this.userState.reset();
     this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
   }
 
@@ -214,6 +248,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.conflicted = conflicted;
     const allowed = this.enabled && !this.conflicted;
     if (!allowed) {
+      this.userState.reset();
       this.activeIntervals.clear();
       this.breakReminder.setActive(false);
       return;
@@ -235,7 +270,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   async handleUserChange(steamId: string | null): Promise<void> {
-    if (!this.enabled) {
+    if (!this.enabled || this.conflicted) {
       this.activeUserId = steamId;
       this.publishUser();
       return;
@@ -249,7 +284,7 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   private async initializeUser(): Promise<void> {
-    if (!this.enabled) {
+    if (!this.enabled || this.conflicted) {
       this.activeUserId = this.runtime.getCurrentSteamUserId();
       this.publishUser();
       return;
@@ -304,7 +339,11 @@ export class PlaytimeSessionTracker implements TrackerPort {
     const next = new Map(games.map((game) => [game.id, game]));
     const endedAt = this.now();
     for (const [id] of this.knownRunning) {
-      if (!next.has(id)) void this.commitInterval(id, endedAt, this.enabled && !this.conflicted).catch(this.onError);
+      if (!next.has(id)) {
+        const commit = this.commitInterval(id, endedAt, this.enabled && !this.conflicted);
+        this.inFlightCommits.add(commit);
+        void commit.catch(this.onError).finally(() => this.inFlightCommits.delete(commit));
+      }
     }
     this.knownRunning.clear();
     for (const [id, game] of next) this.knownRunning.set(id, game);
@@ -326,10 +365,14 @@ export class PlaytimeSessionTracker implements TrackerPort {
     return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
   }
 
-  private async commitInterval(gameId: string, endedAt: number, allowed: boolean): Promise<void> {
-    const interval = this.activeIntervals.get(gameId);
+  private async commitInterval(
+    gameId: string,
+    endedAt: number,
+    allowed: boolean,
+    interval = this.activeIntervals.get(gameId),
+  ): Promise<void> {
     if (!interval) return;
-    this.activeIntervals.delete(gameId);
+    if (this.activeIntervals.get(gameId) === interval) this.activeIntervals.delete(gameId);
     if (!allowed || endedAt - interval.startedAt < 5_000) return;
     await this.api.addTime({
       steam_user_id: interval.steamUserId,
@@ -343,9 +386,13 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   private async commitAll(endedAt: number, allowed: boolean): Promise<void> {
-    for (const gameId of [...this.activeIntervals.keys()]) {
-      await this.commitInterval(gameId, endedAt, allowed);
-    }
+    const intervals = [...this.activeIntervals];
+    this.activeIntervals.clear();
+    const pending = [...this.inFlightCommits];
+    const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
+    const results = await Promise.allSettled([...pending, ...commits]);
+    const failed = results.slice(pending.length).find((result) => result.status === "rejected");
+    if (failed?.status === "rejected") throw failed.reason;
   }
 
   private async suspend(): Promise<void> {
