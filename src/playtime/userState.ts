@@ -41,6 +41,11 @@ export class UserStateManager {
     return this.enqueue(null);
   }
 
+  reset(): void {
+    this.currentUserId = null;
+    this.loaded = false;
+  }
+
   async getCurrentUser(): Promise<string | null> {
     if (this.loaded) return this.currentUserId;
     if (!this.loading) {

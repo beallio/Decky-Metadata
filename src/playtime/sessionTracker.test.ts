@@ -25,9 +25,9 @@ function setup(options: { enabled?: boolean; conflict?: boolean } = {}) {
   let loginListener: ((steamId: string | null) => void) | undefined;
   let suspendResumeListener: { onSuspend: () => void; onResume: () => void } | undefined;
   const api = {
-    setCurrentUser: vi.fn(async () => null),
+    setCurrentUser: vi.fn(async (_id: string) => null),
     clearCurrentUser: vi.fn(async () => null),
-    getCurrentUser: vi.fn(async () => USER_A),
+    getCurrentUser: vi.fn(async (): Promise<string | null> => USER_A),
     addTime: vi.fn(async (_payload: AddTimeRequest) => null),
   };
   const runtime: SessionRuntime = {
@@ -110,6 +110,27 @@ describe("PlaytimeSessionTracker", () => {
     expect(harness.api.addTime).not.toHaveBeenCalled();
     harness.tracker.stop();
   });
+
+  it("reopens the backend user after PlayTime is re-enabled", async () => {
+    const harness = setup();
+    harness.api.getCurrentUser.mockResolvedValue(null);
+    await harness.tracker.start();
+    expect(harness.api.setCurrentUser).toHaveBeenCalledOnce();
+
+    harness.tracker.setEligibility(false, false);
+    await harness.tracker.setEligibility(true, false);
+
+    expect(harness.api.setCurrentUser).toHaveBeenCalledTimes(2);
+    expect(harness.api.setCurrentUser).toHaveBeenNthCalledWith(2, USER_A);
+
+    const reads = harness.api.getCurrentUser.mock.calls.length;
+    harness.api.getCurrentUser.mockResolvedValue(USER_A);
+    harness.tracker.stop();
+    await harness.tracker.start();
+    expect(harness.api.getCurrentUser).toHaveBeenCalledTimes(reads + 1);
+    expect(harness.api.setCurrentUser).toHaveBeenCalledTimes(2);
+    harness.tracker.stop();
+  });
   it("does not double-commit an interval while its first save is in flight", async () => {
     const harness = setup();
     const first = deferred<null>();
@@ -119,11 +140,11 @@ describe("PlaytimeSessionTracker", () => {
     harness.setNow(11_000);
 
     harness.setApps([]);
-    await harness.tracker.handleUserChange(USER_B);
-
     expect(harness.api.addTime).toHaveBeenCalledOnce();
     first.resolve(null);
     await flush();
+    await harness.tracker.handleUserChange(USER_B);
+    expect(harness.api.addTime).toHaveBeenCalledOnce();
     harness.tracker.stop();
   });
 
@@ -179,6 +200,87 @@ describe("PlaytimeSessionTracker", () => {
 
     expect(harness.api.setCurrentUser).toHaveBeenCalledWith(USER_B);
     expect(harness.tracker.getCurrentUser()).toBe(USER_B);
+    harness.tracker.stop();
+  });
+
+  it("does not open the database while initializing in a conflict", async () => {
+    const harness = setup({ conflict: true });
+    await harness.tracker.start();
+    expect(harness.api.getCurrentUser).not.toHaveBeenCalled();
+    harness.tracker.stop();
+  });
+
+  it("handles login changes locally while conflicted", async () => {
+    const harness = setup({ conflict: true });
+    await harness.tracker.start();
+
+    await harness.tracker.handleUserChange(USER_B);
+
+    expect(harness.api.getCurrentUser).not.toHaveBeenCalled();
+    expect(harness.api.setCurrentUser).not.toHaveBeenCalled();
+    expect(harness.api.clearCurrentUser).not.toHaveBeenCalled();
+    expect(harness.tracker.getCurrentUser()).toBe(USER_B);
+    harness.tracker.stop();
+  });
+
+  it("commits every running game when one commit fails", async () => {
+    const harness = setup();
+    harness.api.addTime.mockRejectedValueOnce(new Error("save failed"));
+    await harness.tracker.start();
+    harness.setApps([{ id: "440", name: "Team Fortress 2" }, { id: "730", name: "Counter-Strike 2" }]);
+    harness.setNow(11_000);
+
+    harness.suspend();
+    await flush();
+
+    expect(harness.api.addTime.mock.calls.map(([request]) => request.game_id)).toEqual(["440", "730"]);
+    harness.tracker.stop();
+  });
+
+  it("starts fresh intervals for every game when resuming during a commit", async () => {
+    const harness = setup();
+    const first = deferred<null>();
+    harness.api.addTime.mockReturnValueOnce(first.promise);
+    const games = [{ id: "440", name: "Team Fortress 2" }, { id: "730", name: "Counter-Strike 2" }];
+    await harness.tracker.start();
+    harness.setApps(games);
+    harness.setNow(11_000);
+
+    harness.suspend();
+    await flush();
+    expect(harness.api.addTime).toHaveBeenCalledTimes(2);
+    harness.setNow(100_000);
+    harness.resume();
+    first.resolve(null);
+    await flush();
+    harness.setNow(110_000);
+    harness.setApps([]);
+    await flush();
+
+    expect(harness.api.addTime.mock.calls.slice(2).map(([request]) => request))
+      .toEqual(expect.arrayContaining([
+        expect.objectContaining({ game_id: "440", started_at: 100, ended_at: 110 }),
+        expect.objectContaining({ game_id: "730", started_at: 100, ended_at: 110 }),
+      ]));
+    harness.tracker.stop();
+  });
+
+  it("waits for running-app commits before switching accounts", async () => {
+    const harness = setup();
+    const saving = deferred<null>();
+    harness.api.addTime.mockReturnValueOnce(saving.promise);
+    await harness.tracker.start();
+    harness.setApps([{ id: "440", name: "Team Fortress 2" }]);
+    harness.setNow(11_000);
+    harness.setApps([]);
+
+    const switching = harness.tracker.handleUserChange(USER_B);
+    await flush();
+    expect(harness.api.setCurrentUser).not.toHaveBeenCalledWith(USER_B);
+
+    saving.resolve(null);
+    await switching;
+    expect(harness.api.setCurrentUser).toHaveBeenCalledWith(USER_B);
     harness.tracker.stop();
   });
 
@@ -240,6 +342,146 @@ describe("PlaytimeSessionTracker", () => {
       else Reflect.deleteProperty(globalThis, "App");
       if (originalSteamClient) Object.defineProperty(globalThis, "SteamClient", originalSteamClient);
       else Reflect.deleteProperty(globalThis, "SteamClient");
+    }
+  });
+
+  it("refreshes the current user and running games when Steam hooks become available", async () => {
+    let now = 1_000;
+    let runningAppsObserver: ((change: { newValue?: unknown }) => void) | undefined;
+    const originalApp = Object.getOwnPropertyDescriptor(globalThis, "App");
+    const originalSteamClient = Object.getOwnPropertyDescriptor(globalThis, "SteamClient");
+    const originalSteamUIStore = Object.getOwnPropertyDescriptor(globalThis, "SteamUIStore");
+    const app = { m_CurrentUser: { strSteamID: USER_A } };
+    const steamStore = { RunningApps: [{ appid: 730, display_name: "Counter-Strike 2" }] };
+    Object.defineProperty(globalThis, "App", { configurable: true, writable: true, value: app });
+    Reflect.deleteProperty(globalThis, "SteamClient");
+    Reflect.deleteProperty(globalThis, "SteamUIStore");
+    vi.useFakeTimers();
+    const api = {
+      setCurrentUser: vi.fn(async (_steamId: string) => null),
+      clearCurrentUser: vi.fn(async () => null),
+      getCurrentUser: vi.fn(async (): Promise<string | null> => null),
+      addTime: vi.fn(async (_payload: AddTimeRequest) => null),
+    };
+    const tracker = new PlaytimeSessionTracker({ api, getEnabled: () => true, now: () => now });
+    try {
+      await tracker.start();
+      now = 11_000;
+      app.m_CurrentUser.strSteamID = USER_B;
+      Object.defineProperty(steamStore, Symbol("mobx administration"), {
+        value: {
+          values_: new Map([["RunningApps", {
+            observe_: (listener: (change: { newValue?: unknown }) => void) => {
+              runningAppsObserver = listener;
+              return () => { runningAppsObserver = undefined; };
+            },
+          }]]),
+        },
+      });
+      Object.defineProperty(globalThis, "SteamUIStore", { configurable: true, writable: true, value: steamStore });
+      Object.defineProperty(globalThis, "SteamClient", {
+        configurable: true,
+        writable: true,
+        value: {
+          User: {
+            RegisterForLoginStateChange: () => ({ unregister: () => undefined }),
+          },
+        },
+      });
+
+      await vi.advanceTimersByTimeAsync(1_000);
+      await flush();
+      expect(runningAppsObserver).toBeDefined();
+      now = 21_000;
+      steamStore.RunningApps = [];
+      runningAppsObserver?.({ newValue: [] });
+      await flush();
+      tracker.stop();
+      await flush();
+
+      expect(api.setCurrentUser.mock.calls.map(([steamId]) => steamId)).toEqual([USER_A, USER_B]);
+      expect(api.addTime.mock.calls.map(([request]) => [request.steam_user_id, request.game_id]))
+        .toEqual([[USER_B, "730"]]);
+    } finally {
+      tracker.stop();
+      vi.useRealTimers();
+      if (originalApp) Object.defineProperty(globalThis, "App", originalApp);
+      else Reflect.deleteProperty(globalThis, "App");
+      if (originalSteamClient) Object.defineProperty(globalThis, "SteamClient", originalSteamClient);
+      else Reflect.deleteProperty(globalThis, "SteamClient");
+      if (originalSteamUIStore) Object.defineProperty(globalThis, "SteamUIStore", originalSteamUIStore);
+      else Reflect.deleteProperty(globalThis, "SteamUIStore");
+    }
+  });
+
+  it("stops retrying a Steam registration after thirty attempts", async () => {
+    const originalApp = Object.getOwnPropertyDescriptor(globalThis, "App");
+    const originalSteamClient = Object.getOwnPropertyDescriptor(globalThis, "SteamClient");
+    const originalSteamUIStore = Object.getOwnPropertyDescriptor(globalThis, "SteamUIStore");
+    const attempts = vi.fn(() => { throw new Error("Unknown method"); });
+    Object.defineProperty(globalThis, "App", { configurable: true, writable: true, value: { m_CurrentUser: { strSteamID: USER_A } } });
+    Object.defineProperty(globalThis, "SteamClient", { configurable: true, writable: true, value: { User: { RegisterForLoginStateChange: attempts } } });
+    Object.defineProperty(globalThis, "SteamUIStore", { configurable: true, writable: true, value: {} });
+    vi.useFakeTimers();
+    const tracker = new PlaytimeSessionTracker({ getEnabled: () => true });
+    try {
+      await tracker.start();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(attempts).toHaveBeenCalledTimes(30);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(attempts).toHaveBeenCalledTimes(30);
+    } finally {
+      tracker.stop();
+      vi.useRealTimers();
+      if (originalApp) Object.defineProperty(globalThis, "App", originalApp);
+      else Reflect.deleteProperty(globalThis, "App");
+      if (originalSteamClient) Object.defineProperty(globalThis, "SteamClient", originalSteamClient);
+      else Reflect.deleteProperty(globalThis, "SteamClient");
+      if (originalSteamUIStore) Object.defineProperty(globalThis, "SteamUIStore", originalSteamUIStore);
+      else Reflect.deleteProperty(globalThis, "SteamUIStore");
+    }
+  });
+
+  it("falls back to Steam User suspend hooks when System registration fails", async () => {
+    const originalApp = Object.getOwnPropertyDescriptor(globalThis, "App");
+    const originalSteamClient = Object.getOwnPropertyDescriptor(globalThis, "SteamClient");
+    const originalSteamUIStore = Object.getOwnPropertyDescriptor(globalThis, "SteamUIStore");
+    const registerUserSuspend = vi.fn(() => ({ unregister: () => undefined }));
+    const registerUserResume = vi.fn(() => ({ unregister: () => undefined }));
+    const registerSystemSuspend = vi.fn(() => { throw new Error("Unknown method"); });
+    const registerSystemResume = vi.fn(() => ({ unregister: () => undefined }));
+    Object.defineProperty(globalThis, "App", { configurable: true, writable: true, value: { m_CurrentUser: { strSteamID: USER_A } } });
+    Object.defineProperty(globalThis, "SteamUIStore", { configurable: true, writable: true, value: {} });
+    Object.defineProperty(globalThis, "SteamClient", {
+      configurable: true,
+      writable: true,
+      value: {
+        User: {
+          RegisterForLoginStateChange: () => ({ unregister: () => undefined }),
+          RegisterForPrepareForSystemSuspendProgress: registerUserSuspend,
+          RegisterForResumeSuspendedGamesProgress: registerUserResume,
+        },
+        System: {
+          RegisterForOnSuspendRequest: registerSystemSuspend,
+          RegisterForOnResumeFromSuspend: registerSystemResume,
+        },
+      },
+    });
+    const tracker = new PlaytimeSessionTracker({ getEnabled: () => true });
+    try {
+      await tracker.start();
+      expect(registerSystemSuspend).toHaveBeenCalledOnce();
+      expect(registerSystemResume).not.toHaveBeenCalled();
+      expect(registerUserSuspend).toHaveBeenCalledOnce();
+      expect(registerUserResume).toHaveBeenCalledOnce();
+    } finally {
+      tracker.stop();
+      if (originalApp) Object.defineProperty(globalThis, "App", originalApp);
+      else Reflect.deleteProperty(globalThis, "App");
+      if (originalSteamClient) Object.defineProperty(globalThis, "SteamClient", originalSteamClient);
+      else Reflect.deleteProperty(globalThis, "SteamClient");
+      if (originalSteamUIStore) Object.defineProperty(globalThis, "SteamUIStore", originalSteamUIStore);
+      else Reflect.deleteProperty(globalThis, "SteamUIStore");
     }
   });
 
