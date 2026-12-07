@@ -70,6 +70,27 @@ function validSteamUserId(steamId: string | undefined): string | null {
   return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
 }
 
+/** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
+function registerWhenReady(register: () => Unregisterable): () => void {
+  let hook: Unregisterable | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const attempt = () => {
+    try { hook = register(); } catch { timer = setTimeout(attempt, 1000); }
+  };
+  attempt();
+  return () => { clearTimeout(timer); hook?.unregister(); };
+}
+
+function registerPair(first: () => Unregisterable, second: () => Unregisterable): Unregisterable {
+  const a = first();
+  try {
+    const b = second();
+    return { unregister: () => { a.unregister(); b.unregister(); } };
+  } catch (error) {
+    a.unregister();
+    throw error;
+  }
+}
 
 function steamRuntime(): SessionRuntime {
   return {
@@ -90,22 +111,24 @@ function steamRuntime(): SessionRuntime {
     subscribeLoginState(listener) {
       const register = globals().SteamClient?.User?.RegisterForLoginStateChange;
       if (typeof register !== "function") return () => undefined;
-      const hook = register((username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
-      return () => hook.unregister();
+      return registerWhenReady(() =>
+        register((username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null)));
     },
     subscribeSuspendResume(listener) {
       const client = globals().SteamClient;
       const system = client?.System;
       if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
-        const suspend = system.RegisterForOnSuspendRequest(listener.onSuspend);
-        const resume = system.RegisterForOnResumeFromSuspend(listener.onResume);
-        return () => { suspend.unregister(); resume.unregister(); };
+        return registerWhenReady(() => registerPair(
+          () => system.RegisterForOnSuspendRequest!(listener.onSuspend),
+          () => system.RegisterForOnResumeFromSuspend!(listener.onResume),
+        ));
       }
       const user = client?.User;
       if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
-        const suspend = user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend);
-        const resume = user.RegisterForResumeSuspendedGamesProgress(listener.onResume);
-        return () => { suspend.unregister(); resume.unregister(); };
+        return registerWhenReady(() => registerPair(
+          () => user.RegisterForPrepareForSystemSuspendProgress!(listener.onSuspend),
+          () => user.RegisterForResumeSuspendedGamesProgress!(listener.onResume),
+        ));
       }
       return () => undefined;
     },

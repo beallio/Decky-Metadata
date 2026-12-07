@@ -242,4 +242,50 @@ describe("PlaytimeSessionTracker", () => {
       else Reflect.deleteProperty(globalThis, "SteamClient");
     }
   });
+
+  it("retries login-state registration that Steam rejects right after a CEF reload", async () => {
+    let attempts = 0;
+    let loginListener: ((username: string, ...rest: unknown[]) => void) | undefined;
+    const originalApp = Object.getOwnPropertyDescriptor(globalThis, "App");
+    const originalSteamClient = Object.getOwnPropertyDescriptor(globalThis, "SteamClient");
+    Object.defineProperty(globalThis, "App", { configurable: true, writable: true, value: { m_CurrentUser: { strSteamID: USER_A } } });
+    Object.defineProperty(globalThis, "SteamClient", {
+      configurable: true,
+      writable: true,
+      value: {
+        User: {
+          RegisterForLoginStateChange: (listener: (username: string, ...rest: unknown[]) => void) => {
+            attempts += 1;
+            if (attempts === 1) throw new Error("Unknown method");
+            loginListener = listener;
+            return { unregister: () => { loginListener = undefined; } };
+          },
+        },
+      },
+    });
+    vi.useFakeTimers();
+    const api = {
+      setCurrentUser: vi.fn(async () => null),
+      clearCurrentUser: vi.fn(async () => null),
+      getCurrentUser: vi.fn(async () => null),
+      addTime: vi.fn(async (_payload: AddTimeRequest) => null),
+    };
+    const tracker = new PlaytimeSessionTracker({ api, getEnabled: () => true });
+    try {
+      await expect(tracker.start()).resolves.toBeUndefined();
+      expect(tracker.getCurrentUser()).toBe(USER_A);
+      expect(loginListener).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(loginListener).toBeDefined();
+      tracker.stop();
+      expect(loginListener).toBeUndefined();
+    } finally {
+      tracker.stop();
+      vi.useRealTimers();
+      if (originalApp) Object.defineProperty(globalThis, "App", originalApp);
+      else Reflect.deleteProperty(globalThis, "App");
+      if (originalSteamClient) Object.defineProperty(globalThis, "SteamClient", originalSteamClient);
+      else Reflect.deleteProperty(globalThis, "SteamClient");
+    }
+  });
 });
