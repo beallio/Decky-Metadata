@@ -1,6 +1,6 @@
 use chrono::{Days, Local, TimeZone};
 use ring::rand::{SecureRandom, SystemRandom};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params, params_from_iter};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -11,13 +11,13 @@ use tokio::sync::{Mutex as AsyncMutex, Notify};
 
 #[derive(Default)]
 struct ActiveAccount {
-    steam_id: Option<String>,
     connection: Option<Connection>,
 }
 
 #[derive(Clone)]
 pub struct DbState {
     active: Arc<Mutex<ActiveAccount>>,
+    steam_id: Arc<Mutex<Option<String>>>,
     switch: Arc<AsyncMutex<()>>,
     device_id: Arc<Mutex<String>>,
     write_notify: Arc<Notify>,
@@ -27,6 +27,7 @@ impl Default for DbState {
     fn default() -> Self {
         Self {
             active: Arc::new(Mutex::new(ActiveAccount::default())),
+            steam_id: Arc::new(Mutex::new(None)),
             switch: Arc::new(AsyncMutex::new(())),
             device_id: Arc::new(Mutex::new(String::new())),
             write_notify: Arc::new(Notify::new()),
@@ -57,10 +58,9 @@ impl DbState {
     }
 
     pub fn current_user(&self) -> Option<String> {
-        self.active
+        self.steam_id
             .lock()
             .unwrap_or_else(|error| error.into_inner())
-            .steam_id
             .clone()
     }
 
@@ -89,12 +89,14 @@ impl DbState {
         f: impl FnOnce(&Connection) -> Result<T, String> + Send + 'static,
     ) -> Result<T, String> {
         let active = Arc::clone(&self.active);
+        let steam_id = Arc::clone(&self.steam_id);
         tokio::task::spawn_blocking(move || {
             let active = active
                 .lock()
                 .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
             if let Some(expected) = expected_user {
-                if active.steam_id.as_deref() != Some(expected.as_str()) {
+                let current = steam_id.lock().unwrap_or_else(|error| error.into_inner());
+                if current.as_deref() != Some(expected.as_str()) {
                     return Err("playtime_user_mismatch".to_owned());
                 }
             }
@@ -148,32 +150,44 @@ impl DbState {
         .await
         .map_err(|error| error.to_string())??;
 
-        let mut active = self
-            .active
-            .lock()
-            .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
-        if let Some(previous) = active.connection.as_ref() {
-            checkpoint(previous)?;
-        }
-        active.connection = Some(connection);
-        active.steam_id = Some(steam_id);
-        drop(active);
+        let active = Arc::clone(&self.active);
+        let active_steam_id = Arc::clone(&self.steam_id);
+        tokio::task::spawn_blocking(move || {
+            let mut active = active
+                .lock()
+                .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
+            if let Some(previous) = active.connection.as_ref() {
+                checkpoint(previous)?;
+            }
+            active.connection = Some(connection);
+            *active_steam_id
+                .lock()
+                .unwrap_or_else(|error| error.into_inner()) = Some(steam_id);
+            Ok::<(), String>(())
+        })
+        .await
+        .map_err(|error| error.to_string())??;
         self.write_notify.notify_one();
         Ok(())
     }
 
     pub async fn clear_current_user(&self) -> Result<(), String> {
         let _switch = self.switch.lock().await;
-        let mut active = self
-            .active
-            .lock()
-            .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
-        let checkpoint_result = active.connection.as_ref().map(checkpoint).transpose();
-        active.connection.take();
-        active.steam_id.take();
-        drop(active);
+        let active = Arc::clone(&self.active);
+        let steam_id = Arc::clone(&self.steam_id);
+        let result = tokio::task::spawn_blocking(move || {
+            let mut active = active
+                .lock()
+                .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
+            let checkpoint_result = active.connection.as_ref().map(checkpoint).transpose();
+            active.connection.take();
+            *steam_id.lock().unwrap_or_else(|error| error.into_inner()) = None;
+            checkpoint_result.map(|_| ())
+        })
+        .await
+        .map_err(|error| error.to_string())?;
         self.write_notify.notify_one();
-        checkpoint_result.map(|_| ())
+        result
     }
 
     pub async fn shutdown(&self) {
@@ -191,6 +205,12 @@ impl DbState {
         game_name: String,
         tz_offset_min: i64,
     ) -> Result<(), String> {
+        if game_id.is_empty() {
+            return Err("game_id must be a non-empty string".to_owned());
+        }
+        if ended_at <= started_at {
+            return Err("ended_at must be after started_at".to_owned());
+        }
         let device_id = self.device_id();
         let expected_user = steam_user_id.to_owned();
         let result = self
@@ -201,15 +221,29 @@ impl DbState {
                 let tx = connection
                     .unchecked_transaction()
                     .map_err(|error| error.to_string())?;
-                let status: Option<String> = tx
+                let identities = super::identity::load(&tx)?;
+                let member_ids: Vec<&str> = identities
+                    .component(&game_id)
+                    .map(|component| component.members.iter().map(String::as_str).collect())
+                    .unwrap_or_else(|| vec![game_id.as_str()]);
+                let placeholders = (1..=member_ids.len())
+                    .map(|index| format!("?{index}"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let tracking_paused: bool = tx
                     .query_row(
-                        "SELECT status FROM game_tracking_status WHERE game_id = ?1",
-                        [&game_id],
+                        &format!(
+                            "SELECT EXISTS(
+                                 SELECT 1 FROM game_tracking_status
+                                 WHERE game_id IN ({placeholders})
+                                   AND status IN ('pause', 'ignore')
+                             )"
+                        ),
+                        params_from_iter(member_ids.iter().copied()),
                         |row| row.get(0),
                     )
-                    .optional()
                     .map_err(|error| error.to_string())?;
-                if status.as_deref() == Some("ignore") {
+                if tracking_paused {
                     tx.commit().map_err(|error| error.to_string())?;
                     return Ok(());
                 }
@@ -248,6 +282,14 @@ impl DbState {
         entries: Vec<(String, String, f64)>,
     ) -> Result<(), String> {
         let device_id = self.device_id();
+        if device_id.is_empty() {
+            return Err("playtime_device_unknown".to_owned());
+        }
+        if entries.iter().any(|(game_id, _, new_total)| {
+            game_id.is_empty() || !new_total.is_finite() || *new_total < 0.0
+        }) {
+            return Err("manual time correction totals must be finite and non-negative".to_owned());
+        }
         let result = self
             .with_conn(move |connection| {
                 let now = Local::now();
@@ -257,18 +299,30 @@ impl DbState {
                 let tx = connection
                     .unchecked_transaction()
                     .map_err(|error| error.to_string())?;
+                let identities = super::identity::load(&tx)?;
                 for (game_id, game_name, new_total) in entries {
                     tx.execute(
                         "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
-                     ON CONFLICT(game_id) DO UPDATE SET name = excluded.name
-                     WHERE game_dict.name IS NOT excluded.name",
+                         ON CONFLICT(game_id) DO UPDATE SET name = excluded.name
+                         WHERE game_dict.name IS NOT excluded.name",
                         params![game_id, game_name],
                     )
                     .map_err(|error| error.to_string())?;
+                    let member_ids: Vec<&str> = identities
+                        .component(&game_id)
+                        .map(|component| component.members.iter().map(String::as_str).collect())
+                        .unwrap_or_else(|| vec![game_id.as_str()]);
+                    let placeholders = (1..=member_ids.len())
+                        .map(|index| format!("?{index}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
                     let current_total: f64 = tx
                         .query_row(
-                            "SELECT COALESCE(SUM(duration), 0) FROM play_time WHERE game_id = ?1",
-                            [&game_id],
+                            &format!(
+                                "SELECT COALESCE(SUM(duration), 0) FROM play_time
+                                 WHERE game_id IN ({placeholders})"
+                            ),
+                            params_from_iter(member_ids.iter().copied()),
                             |row| row.get(0),
                         )
                         .map_err(|error| error.to_string())?;
@@ -308,26 +362,70 @@ fn checkpoint(connection: &Connection) -> Result<(), String> {
     Ok(())
 }
 
+fn first_valid_local_timestamp(
+    mut local_time: chrono::NaiveDateTime,
+    mut resolve: impl FnMut(&chrono::NaiveDateTime) -> chrono::LocalResult<i64>,
+) -> Result<i64, String> {
+    let date = local_time.date();
+    for _ in 0..86_400 {
+        match resolve(&local_time) {
+            chrono::LocalResult::Single(timestamp) => return Ok(timestamp),
+            chrono::LocalResult::Ambiguous(first, second) => return Ok(first.min(second)),
+            chrono::LocalResult::None => {}
+        }
+        local_time = local_time
+            .checked_add_signed(chrono::Duration::seconds(1))
+            .ok_or_else(|| "Invalid local date".to_owned())?;
+        if local_time.date() != date {
+            break;
+        }
+    }
+    Err("Invalid local midnight".to_owned())
+}
+
+fn local_midnight_timestamp(date: chrono::NaiveDate) -> Result<i64, String> {
+    let midnight = date
+        .and_hms_opt(0, 0, 0)
+        .ok_or_else(|| "Invalid local date".to_owned())?;
+    first_valid_local_timestamp(midnight, |local_time| {
+        match Local.from_local_datetime(local_time) {
+            chrono::LocalResult::Single(value) => chrono::LocalResult::Single(value.timestamp()),
+            chrono::LocalResult::Ambiguous(first, second) => {
+                chrono::LocalResult::Ambiguous(first.timestamp(), second.timestamp())
+            }
+            chrono::LocalResult::None => chrono::LocalResult::None,
+        }
+    })
+}
+
 fn split_intervals(started_at: i64, ended_at: i64) -> Result<Vec<(i64, i64)>, String> {
-    let start = Local
+    if ended_at <= started_at {
+        return Err("ended_at must be after started_at".to_owned());
+    }
+    Local
         .timestamp_opt(started_at, 0)
         .single()
         .ok_or_else(|| "Invalid started_at timestamp".to_owned())?;
-    let next_day = start
-        .date_naive()
-        .checked_add_days(Days::new(1))
-        .and_then(|date| date.and_hms_opt(0, 0, 0))
-        .ok_or_else(|| "Invalid local date".to_owned())?;
-    let boundary = match Local.from_local_datetime(&next_day) {
-        chrono::LocalResult::Single(value) => value.timestamp(),
-        chrono::LocalResult::Ambiguous(first, second) => first.timestamp().min(second.timestamp()),
-        chrono::LocalResult::None => return Err("Invalid local midnight".to_owned()),
-    };
-    if started_at < boundary - 1 && ended_at > boundary - 1 {
-        Ok(vec![(started_at, boundary), (boundary, ended_at)])
-    } else {
-        Ok(vec![(started_at, ended_at)])
+    let mut current = started_at;
+    let mut intervals = Vec::new();
+    while current < ended_at {
+        let local_date = Local
+            .timestamp_opt(current, 0)
+            .single()
+            .ok_or_else(|| "Invalid started_at timestamp".to_owned())?
+            .date_naive();
+        let next_day = local_date
+            .checked_add_days(Days::new(1))
+            .ok_or_else(|| "Invalid local date".to_owned())?;
+        let boundary = local_midnight_timestamp(next_day)?;
+        if boundary <= current {
+            return Err("Invalid local midnight".to_owned());
+        }
+        let interval_end = ended_at.min(boundary);
+        intervals.push((current, interval_end));
+        current = interval_end;
     }
+    Ok(intervals)
 }
 
 fn local_datetime(timestamp: i64) -> Result<String, String> {
@@ -588,5 +686,229 @@ mod tests {
             split_intervals(started, boundary + 30).unwrap(),
             vec![(started, boundary), (boundary, boundary + 30)]
         );
+    }
+    #[tokio::test]
+    async fn add_time_honors_pause_and_ignore_across_identity_members() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("0123456789abcdef0123456789abcdef");
+        db.set_current_user(&root, "100").await.unwrap();
+        db.with_conn(|connection| {
+            connection
+                .execute_batch(
+                    "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child');
+                     INSERT INTO game_association(parent_game_id, child_game_id)
+                         VALUES ('parent', 'child');
+                     INSERT INTO game_tracking_status(game_id, status)
+                         VALUES ('parent', 'pause');",
+                )
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap();
+
+        for status in ["pause", "ignore"] {
+            let status = status.to_owned();
+            db.with_conn(move |connection| {
+                connection
+                    .execute(
+                        "UPDATE game_tracking_status SET status = ?1 WHERE game_id = 'parent'",
+                        [status],
+                    )
+                    .map_err(|error| error.to_string())?;
+                Ok(())
+            })
+            .await
+            .unwrap();
+            db.add_time(
+                "100",
+                1_700_000_000,
+                1_700_000_060,
+                "child".into(),
+                "Child".into(),
+                0,
+            )
+            .await
+            .unwrap();
+        }
+
+        let count: i64 = db
+            .with_conn(|connection| {
+                connection
+                    .query_row("SELECT COUNT(*) FROM play_time", [], |row| row.get(0))
+                    .map_err(|error| error.to_string())
+            })
+            .await
+            .unwrap();
+        assert_eq!(count, 0);
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn manual_time_correction_uses_component_totals_and_validates_inputs() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        db.with_conn(|connection| {
+            connection
+                .execute_batch(
+                    "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child');
+                     INSERT INTO game_association(parent_game_id, child_game_id)
+                         VALUES ('parent', 'child');
+                     INSERT INTO play_time(date_time, duration, game_id, device_id)
+                         VALUES ('2025-01-01T10:00:00', 7200, 'parent', 'local-device'),
+                                ('2025-01-01T11:00:00', 36000, 'child', 'remote-device');",
+                )
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap();
+
+        db.apply_manual_time_correction(vec![("parent".into(), "Parent".into(), 13.0 * 3600.0)])
+            .await
+            .unwrap();
+        let total: f64 = db
+            .with_conn(|connection| {
+                connection
+                    .query_row("SELECT SUM(duration) FROM play_time", [], |row| row.get(0))
+                    .map_err(|error| error.to_string())
+            })
+            .await
+            .unwrap();
+        assert_eq!(total, 13.0 * 3600.0);
+
+        db.set_device_id("");
+        assert!(
+            db.apply_manual_time_correction(vec![("parent".into(), "Parent".into(), 14.0 * 3600.0)])
+                .await
+                .is_err()
+        );
+        db.set_device_id("local-device");
+        for invalid_total in [-1.0, f64::NAN, f64::INFINITY] {
+            assert!(
+                db.apply_manual_time_correction(vec![(
+                    "parent".into(),
+                    "Parent".into(),
+                    invalid_total
+                )])
+                .await
+                .is_err()
+            );
+        }
+        let unchanged_total: f64 = db
+            .with_conn(|connection| {
+                connection
+                    .query_row("SELECT SUM(duration) FROM play_time", [], |row| row.get(0))
+                    .map_err(|error| error.to_string())
+            })
+            .await
+            .unwrap();
+        assert_eq!(unchanged_total, total);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    fn local_timestamp(date: chrono::NaiveDate, hour: u32, minute: u32, second: u32) -> i64 {
+        match Local.from_local_datetime(&date.and_hms_opt(hour, minute, second).unwrap()) {
+            chrono::LocalResult::Single(value) => value.timestamp(),
+            chrono::LocalResult::Ambiguous(first, second) => {
+                first.timestamp().min(second.timestamp())
+            }
+            chrono::LocalResult::None => panic!("test time does not exist in the local timezone"),
+        }
+    }
+
+    #[test]
+    fn splits_each_day_of_a_multi_day_session() {
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let started = local_timestamp(day, 12, 0, 0);
+        let ended = local_timestamp(day.checked_add_days(Days::new(3)).unwrap(), 6, 0, 0);
+        let boundaries = [
+            local_timestamp(day.checked_add_days(Days::new(1)).unwrap(), 0, 0, 0),
+            local_timestamp(day.checked_add_days(Days::new(2)).unwrap(), 0, 0, 0),
+            local_timestamp(day.checked_add_days(Days::new(3)).unwrap(), 0, 0, 0),
+        ];
+        assert_eq!(
+            split_intervals(started, ended).unwrap(),
+            vec![
+                (started, boundaries[0]),
+                (boundaries[0], boundaries[1]),
+                (boundaries[1], boundaries[2]),
+                (boundaries[2], ended),
+            ]
+        );
+    }
+
+    #[test]
+    fn splits_sessions_starting_one_second_before_midnight() {
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let started = local_timestamp(day, 23, 59, 59);
+        let boundary = local_timestamp(day.succ_opt().unwrap(), 0, 0, 0);
+        assert_eq!(
+            split_intervals(started, boundary + 1).unwrap(),
+            vec![(started, boundary), (boundary, boundary + 1)]
+        );
+    }
+
+    #[test]
+    fn exact_midnight_end_does_not_create_an_empty_next_day_interval() {
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let started = local_timestamp(day, 23, 0, 0);
+        let boundary = local_timestamp(day.succ_opt().unwrap(), 0, 0, 0);
+        assert_eq!(
+            split_intervals(started, boundary).unwrap(),
+            vec![(started, boundary)]
+        );
+    }
+
+    #[test]
+    fn missing_local_midnight_advances_to_first_valid_local_instant() {
+        let midnight = chrono::NaiveDate::from_ymd_opt(2025, 3, 9)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        let first_valid = midnight
+            .checked_add_signed(chrono::Duration::hours(1))
+            .unwrap();
+        let timestamp = first_valid_local_timestamp(midnight, |local_time| {
+            if *local_time < first_valid {
+                chrono::LocalResult::None
+            } else {
+                chrono::LocalResult::Single(local_time.and_utc().timestamp())
+            }
+        })
+        .unwrap();
+        assert_eq!(timestamp, first_valid.and_utc().timestamp());
+    }
+    #[test]
+    fn rejects_zero_or_negative_session_duration() {
+        assert!(split_intervals(10, 10).is_err());
+        assert!(split_intervals(11, 10).is_err());
+    }
+
+    #[tokio::test]
+    async fn add_time_rejects_an_empty_game_id() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("0123456789abcdef0123456789abcdef");
+        db.set_current_user(&root, "100").await.unwrap();
+        assert_eq!(
+            db.add_time(
+                "100",
+                1_700_000_000,
+                1_700_000_060,
+                String::new(),
+                "Game".into(),
+                0,
+            )
+            .await
+            .unwrap_err(),
+            "game_id must be a non-empty string"
+        );
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
     }
 }
