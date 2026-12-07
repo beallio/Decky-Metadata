@@ -123,6 +123,7 @@ export const gameSessions = callable<[
   offset?: number,
   limit?: number,
 ], GameSessionsPage>("playtime_game_sessions");
+export const earliestSessionDate = callable<[scope?: PlaytimeScope], string | null>("playtime_earliest_session_date");
 export const getAssociationCandidates = callable<[], GameAssociationCandidate[]>("playtime_get_association_candidates");
 export const createGameAssociation = callable<[
   request: { parent_game_id: string; child_game_id: string },

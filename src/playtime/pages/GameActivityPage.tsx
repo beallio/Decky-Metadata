@@ -36,6 +36,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [sessions, setSessions] = useState<GameSessionsPage | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dailyLoading, setDailyLoading] = useState(true);
   const [totalLoading, setTotalLoading] = useState(true);
   const [error, setError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
@@ -62,18 +63,33 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
   useEffect(() => {
     if (!available || !gameId) {
+      setDailyLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setDailyLoading(true);
+    void dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end), game_id: gameId }, snapshot.scope).then((period) => {
+      if (cancelled) return;
+      setDaily(period);
+      setDailyLoading(false);
+    }).catch((cause: unknown) => {
+      if (cancelled) return;
+      setError(translateBackendError(cause));
+      setDailyLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [available, gameId, range, refreshCount, snapshot.currentUser, snapshot.scope]);
+
+  useEffect(() => {
+    if (!available || !gameId) {
       setLoading(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all([
-      dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end), game_id: gameId }, snapshot.scope),
-      gameSessions(gameId, dateKey(range.start), dateKey(range.end), snapshot.scope, offset, SESSION_LIMIT),
-    ]).then(([period, page]) => {
+    void gameSessions(gameId, dateKey(range.start), dateKey(range.end), snapshot.scope, offset, SESSION_LIMIT).then((page) => {
       if (cancelled) return;
-      setDaily(period);
       setSessions(page);
       setLoading(false);
     }).catch((cause: unknown) => {
@@ -145,7 +161,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
       />
-      {loading || totalLoading ? <BusySpinner /> : error ? (
+      {loading || dailyLoading || totalLoading ? <BusySpinner /> : error ? (
         <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
           <div style={inlineStatusStyle("error")}>{error}</div>
         </Field>
@@ -203,7 +219,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       <ButtonItem
         label={t("playtimeScreens.gameActivity")}
         layout="inline"
-        disabled={loading || totalLoading}
+        disabled={loading || dailyLoading || totalLoading}
         onClick={() => setRefreshCount((count) => count + 1)}
       >
         {t("settings.action.refresh")}

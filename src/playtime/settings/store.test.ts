@@ -46,4 +46,19 @@ describe("PlayTime setup store", () => {
     expect(api.importScan).toHaveBeenCalledOnce();
     remountUnsubscribe();
   });
+  it("ignores an older sync reply after a newer refresh completes", async () => {
+    let resolveFirst!: (value: { mode: string }) => void;
+    const firstReply = new Promise<{ mode: string }>((resolve) => { resolveFirst = resolve; });
+    const store = createPlaytimeSetupStore({
+      importScan: vi.fn(async () => ({ available: false, accounts: [], legacy: null })),
+      syncStatus: vi.fn()
+        .mockReturnValueOnce(firstReply)
+        .mockResolvedValueOnce({ mode: "new" }),
+    });
+    const first = store.refreshSyncStatus();
+    await store.refreshSyncStatus();
+    resolveFirst({ mode: "old" });
+    await first;
+    expect(store.getSnapshot().syncStatus?.mode).toBe("new");
+  });
 });
