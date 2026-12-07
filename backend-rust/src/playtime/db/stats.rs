@@ -1,5 +1,5 @@
 use super::identity::{self, GameIdentityComponent, GameIdentityMap};
-use chrono::{Days, Datelike, Duration, Local, NaiveDate, NaiveDateTime};
+use chrono::{Datelike, Days, Duration, Local, NaiveDate, NaiveDateTime};
 use rusqlite::{Connection, params, params_from_iter, types::Value as SqlValue};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -66,9 +66,7 @@ fn row_session(row: &rusqlite::Row<'_>, date_index: usize) -> rusqlite::Result<S
 }
 
 fn session_checksum_sql(game_id_expr: &str) -> String {
-    format!(
-        "(SELECT MIN(checksum) FROM game_file_checksum WHERE game_id = {game_id_expr})"
-    )
+    format!("(SELECT MIN(checksum) FROM game_file_checksum WHERE game_id = {game_id_expr})")
 }
 
 fn latest_sessions(
@@ -111,7 +109,9 @@ fn latest_sessions(
         .collect::<Vec<_>>();
     values.push(SqlValue::Integer(scope_flag));
     values.push(SqlValue::Text(device_id.to_owned()));
-    let mut statement = connection.prepare(&query).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&query)
+        .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map(params_from_iter(values.iter()), |row| {
             Ok((row.get::<_, String>(0)?, row_session(row, 1)?))
@@ -136,10 +136,21 @@ fn hidden_games(connection: &Connection) -> Result<HashSet<String>, String> {
         .collect()
 }
 
-fn report_name(identities: &GameIdentityMap, component: Option<&GameIdentityComponent>, fallback: &str) -> String {
+fn report_name(
+    identities: &GameIdentityMap,
+    component: Option<&GameIdentityComponent>,
+    fallback: &str,
+) -> String {
     component
         .map(|component| identities.canonical_name(component))
-        .unwrap_or_else(|| if fallback.is_empty() { "Unknown Game" } else { fallback }.to_owned())
+        .unwrap_or_else(|| {
+            if fallback.is_empty() {
+                "Unknown Game"
+            } else {
+                fallback
+            }
+            .to_owned()
+        })
 }
 
 pub fn daily_statistics(
@@ -198,7 +209,9 @@ pub fn daily_statistics(
 
     let mut reports: BTreeMap<String, Vec<(String, String, f64)>> = BTreeMap::new();
     if !empty_filter {
-        let mut statement = connection.prepare(&report_sql).map_err(|error| error.to_string())?;
+        let mut statement = connection
+            .prepare(&report_sql)
+            .map_err(|error| error.to_string())?;
         let rows = statement
             .query_map(params_from_iter(base_values.iter()), |row| {
                 Ok((
@@ -211,16 +224,25 @@ pub fn daily_statistics(
             .map_err(|error| error.to_string())?;
         for row in rows {
             let (date, game_id, name, total) = row.map_err(|error| error.to_string())?;
-            reports.entry(date).or_default().push((game_id, name, total));
+            reports
+                .entry(date)
+                .or_default()
+                .push((game_id, name, total));
         }
     }
 
     let mut sessions: BTreeMap<(String, String), Vec<Session>> = BTreeMap::new();
     if !empty_filter {
-        let mut statement = connection.prepare(&session_sql).map_err(|error| error.to_string())?;
+        let mut statement = connection
+            .prepare(&session_sql)
+            .map_err(|error| error.to_string())?;
         let rows = statement
             .query_map(params_from_iter(base_values.iter()), |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row_session(row, 2)?))
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row_session(row, 2)?,
+                ))
             })
             .map_err(|error| error.to_string())?;
         for row in rows {
@@ -259,7 +281,9 @@ pub fn daily_statistics(
                     EXISTS(SELECT 1 FROM play_time WHERE date_time >= ?2{device_filter}{filter})"
         );
         before_after = connection
-            .query_row(&query, params_from_iter(values.iter()), |row| Ok((row.get(0)?, row.get(1)?)))
+            .query_row(&query, params_from_iter(values.iter()), |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
             .map_err(|error| error.to_string())?;
     }
 
@@ -290,7 +314,9 @@ pub fn daily_statistics(
                 let mut game_sessions = Vec::new();
                 let mut last_session: Option<&Session> = None;
                 for (raw_game_id, _, _) in &group {
-                    if let Some(raw_sessions) = sessions.remove(&(date.clone(), raw_game_id.clone())) {
+                    if let Some(raw_sessions) =
+                        sessions.remove(&(date.clone(), raw_game_id.clone()))
+                    {
                         game_sessions.extend(raw_sessions);
                     }
                     if let Some(session) = last_sessions.get(raw_game_id)
@@ -350,7 +376,9 @@ fn all_time_rows(
            )
          ORDER BY totals.game_id"
     );
-    let mut statement = connection.prepare(&query).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&query)
+        .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map(params![scope_flag, device_id], |row| {
             let session = if row.get::<_, Option<String>>(4)?.is_some() {
@@ -385,9 +413,10 @@ fn canonical_totals(
         let canonical_id = identities
             .component(&game_id)
             .map_or(game_id.clone(), |component| component.canonical_id.clone());
-        let group = groups
-            .entry(canonical_id)
-            .or_insert((0.0, 0_i64, String::new(), None::<Session>));
+        let group =
+            groups
+                .entry(canonical_id)
+                .or_insert((0.0, 0_i64, String::new(), None::<Session>));
         group.0 += total;
         group.1 += sessions;
         if group.2.is_empty() || game_id < group.2 {
@@ -413,15 +442,17 @@ pub fn per_game_overall_statistics(
     let result = groups
         .into_iter()
         .filter(|(game_id, _)| !hidden.contains(game_id))
-        .map(|(game_id, (total_time, total_sessions, fallback, last_session))| {
-            let name = report_name(&identities, identities.component(&game_id), &fallback);
-            json!({
-                "game": {"id": game_id, "name": name},
-                "totalTime": total_time,
-                "totalSessions": total_sessions,
-                "lastSession": last_session.map(|session| session.value()),
-            })
-        })
+        .map(
+            |(game_id, (total_time, total_sessions, fallback, last_session))| {
+                let name = report_name(&identities, identities.component(&game_id), &fallback);
+                json!({
+                    "game": {"id": game_id, "name": name},
+                    "totalTime": total_time,
+                    "totalSessions": total_sessions,
+                    "lastSession": last_session.map(|session| session.value()),
+                })
+            },
+        )
         .collect::<Vec<_>>();
     Ok(Value::Array(result))
 }
@@ -444,7 +475,9 @@ pub fn playtime_information(
                  WHERE pt.game_id = gd.game_id AND (?1 = 0 OR pt.device_id = ?2))
          FROM game_dict gd LEFT JOIN totals ON totals.game_id = gd.game_id"
     );
-    let mut statement = connection.prepare(&query).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&query)
+        .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map(params![scope_flag, device_id], |row| {
             Ok((
@@ -485,22 +518,33 @@ pub fn playtime_information(
             .iter()
             .find(|row| row.0 == game_id)
             .map(|row| row.1.as_str())
-            .or_else(|| group.iter().map(|row| row.1.as_str()).filter(|name| !name.is_empty()).min())
+            .or_else(|| {
+                group
+                    .iter()
+                    .map(|row| row.1.as_str())
+                    .filter(|name| !name.is_empty())
+                    .min()
+            })
             .unwrap_or("Unknown Game");
         let name = report_name(&identities, identities.component(&game_id), fallback);
-        result.push((game_id.clone(), json!({
-            "game": {"id": game_id, "name": name},
-            "totalTime": total_time,
-            "lastPlayedDate": last_played_date,
-            "aliasesId": aliases_id,
-        })));
+        result.push((
+            game_id.clone(),
+            json!({
+                "game": {"id": game_id, "name": name},
+                "totalTime": total_time,
+                "lastPlayedDate": last_played_date,
+                "aliasesId": aliases_id,
+            }),
+        ));
     }
     result.sort_by(|left, right| {
         let left_date = left.1["lastPlayedDate"].as_str();
         let right_date = right.1["lastPlayedDate"].as_str();
         (right_date.is_some(), right_date, &right.0).cmp(&(left_date.is_some(), left_date, &left.0))
     });
-    Ok(Value::Array(result.into_iter().map(|(_, value)| value).collect()))
+    Ok(Value::Array(
+        result.into_iter().map(|(_, value)| value).collect(),
+    ))
 }
 
 fn format_datetime(value: NaiveDateTime) -> String {
@@ -537,16 +581,21 @@ fn period_information(
                  WHERE last.game_id = period.game_id AND (?3 = 0 OR last.device_id = ?4))
          FROM period LEFT JOIN game_dict gd ON gd.game_id = period.game_id"
     );
-    let mut statement = connection.prepare(&query).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&query)
+        .map_err(|error| error.to_string())?;
     let rows = statement
-        .query_map(params![start_text, end_text, scope_flag, device_id], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, f64>(2)?,
-                row.get::<_, Option<String>>(3)?,
-            ))
-        })
+        .query_map(
+            params![start_text, end_text, scope_flag, device_id],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, f64>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                ))
+            },
+        )
         .map_err(|error| error.to_string())?;
     let mut groups: BTreeMap<String, Vec<(String, String, f64, Option<String>)>> = BTreeMap::new();
     for row in rows {
@@ -575,7 +624,13 @@ fn period_information(
             .iter()
             .find(|row| row.0 == game_id)
             .map(|row| row.1.as_str())
-            .or_else(|| group.iter().map(|row| row.1.as_str()).filter(|name| !name.is_empty()).min())
+            .or_else(|| {
+                group
+                    .iter()
+                    .map(|row| row.1.as_str())
+                    .filter(|name| !name.is_empty())
+                    .min()
+            })
             .unwrap_or("Unknown Game");
         reports.push((
             game_id.clone(),
@@ -589,13 +644,22 @@ fn period_information(
         ));
     }
     reports.sort_by(|left, right| {
-        (right.1.is_some(), right.1.as_deref(), &right.0)
-            .cmp(&(left.1.is_some(), left.1.as_deref(), &left.0))
+        (right.1.is_some(), right.1.as_deref(), &right.0).cmp(&(
+            left.1.is_some(),
+            left.1.as_deref(),
+            &left.0,
+        ))
     });
-    Ok(Value::Array(reports.into_iter().map(|report| report.2).collect()))
+    Ok(Value::Array(
+        reports.into_iter().map(|report| report.2).collect(),
+    ))
 }
 
-pub fn statistics_for_last_two_weeks(connection: &Connection, scope: &str, device_id: &str) -> Result<Value, String> {
+pub fn statistics_for_last_two_weeks(
+    connection: &Connection,
+    scope: &str,
+    device_id: &str,
+) -> Result<Value, String> {
     let now = Local::now().naive_local();
     let days_from_monday = i64::from(now.weekday().num_days_from_monday());
     let start_current_week = now
@@ -638,14 +702,20 @@ pub fn game_sessions(
     let mut filters = Vec::new();
     if let Some(start) = start {
         filters.push(format!("pt.date_time >= ?{}", values.len() + 1));
-        values.push(SqlValue::Text(format!("{}T00:00:00", start.format("%Y-%m-%d"))));
+        values.push(SqlValue::Text(format!(
+            "{}T00:00:00",
+            start.format("%Y-%m-%d")
+        )));
     }
     if let Some(end) = end {
         let end = end
             .checked_add_days(Days::new(1))
             .ok_or_else(|| "statistics end date is out of range".to_owned())?;
         filters.push(format!("pt.date_time < ?{}", values.len() + 1));
-        values.push(SqlValue::Text(format!("{}T00:00:00", end.format("%Y-%m-%d"))));
+        values.push(SqlValue::Text(format!(
+            "{}T00:00:00",
+            end.format("%Y-%m-%d")
+        )));
     }
     let scope_index = values.len() + 1;
     let device_index = values.len() + 2;
@@ -663,7 +733,9 @@ pub fn game_sessions(
     let filter = filters.join(" AND ");
     let count_query = format!("SELECT COUNT(*) FROM play_time pt WHERE {filter}");
     let total: i64 = connection
-        .query_row(&count_query, params_from_iter(values.iter()), |row| row.get(0))
+        .query_row(&count_query, params_from_iter(values.iter()), |row| {
+            row.get(0)
+        })
         .map_err(|error| error.to_string())?;
     let checksum = session_checksum_sql("pt.game_id");
     let query = format!(
@@ -675,9 +747,13 @@ pub fn game_sessions(
     );
     values.push(SqlValue::Integer(limit));
     values.push(SqlValue::Integer(offset));
-    let mut statement = connection.prepare(&query).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&query)
+        .map_err(|error| error.to_string())?;
     let rows = statement
-        .query_map(params_from_iter(values.iter()), |row| Ok(row_session(row, 0)?.value()))
+        .query_map(params_from_iter(values.iter()), |row| {
+            Ok(row_session(row, 0)?.value())
+        })
         .map_err(|error| error.to_string())?;
     let sessions = rows
         .map(|row| row.map_err(|error| error.to_string()))
@@ -707,22 +783,51 @@ mod tests {
     #[test]
     fn daily_statistics_excludes_manual_corrections_and_scopes_devices() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('g', 'Game');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('g', 'Game');
              INSERT INTO play_time(date_time, duration, game_id, migrated, device_id)
                  VALUES ('2025-01-01T10:00:00', 10, 'g', NULL, 'a'),
                         ('2025-01-01T11:00:00', 20, 'g', 'manually-changed', 'a'),
                         ('2025-01-01T12:00:00', 30, 'g', NULL, 'b');",
-        ).unwrap();
+            )
+            .unwrap();
 
-        let device = daily_statistics(&connection, NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(), NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(), Some("g"), "device", "a").unwrap();
+        let device = daily_statistics(
+            &connection,
+            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(),
+            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(),
+            Some("g"),
+            "device",
+            "a",
+        )
+        .unwrap();
         assert_eq!(device["data"][0]["games"][0]["totalTime"], 10.0);
-        assert_eq!(device["data"][0]["games"][0]["sessions"].as_array().unwrap().len(), 1);
-        let all = daily_statistics(&connection, NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(), NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(), Some("g"), "all", "a").unwrap();
+        assert_eq!(
+            device["data"][0]["games"][0]["sessions"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        let all = daily_statistics(
+            &connection,
+            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(),
+            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(),
+            Some("g"),
+            "all",
+            "a",
+        )
+        .unwrap();
         assert_eq!(all["data"][0]["games"][0]["totalTime"], 40.0);
-        assert_eq!(all["data"][0]["games"][0]["sessions"].as_array().unwrap().len(), 2);
-        let device_overall =
-            per_game_overall_statistics(&connection, "device", "a").unwrap();
+        assert_eq!(
+            all["data"][0]["games"][0]["sessions"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        let device_overall = per_game_overall_statistics(&connection, "device", "a").unwrap();
         assert_eq!(device_overall[0]["totalTime"], 30.0);
         assert_eq!(device_overall[0]["totalSessions"], 2);
         let all_overall = per_game_overall_statistics(&connection, "all", "a").unwrap();
@@ -732,13 +837,15 @@ mod tests {
     #[test]
     fn identity_projections_share_totals_and_keep_last_played_all_time() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child');
              INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('parent', 'child');
              INSERT INTO play_time(date_time, duration, game_id, device_id)
                  VALUES ('2024-01-01T10:00:00', 5, 'parent', 'device-a'),
                         ('2025-01-01T10:00:00', 7, 'child', 'device-a');",
-        ).unwrap();
+            )
+            .unwrap();
         let overall = per_game_overall_statistics(&connection, "all", "device-a").unwrap();
         assert_eq!(overall.as_array().unwrap().len(), 1);
         assert_eq!(overall[0]["game"]["id"], "parent");
@@ -747,8 +854,14 @@ mod tests {
         assert!(overall[0].get("sessions").is_none());
         let information = playtime_information(&connection, "all", "device-a").unwrap();
         assert_eq!(information[0]["lastPlayedDate"], "2025-01-01T10:00:00");
-        let start = NaiveDate::from_ymd_opt(2025, 1, 1).unwrap().and_hms_opt(0, 0, 0).unwrap();
-        let end = NaiveDate::from_ymd_opt(2025, 1, 2).unwrap().and_hms_opt(0, 0, 0).unwrap();
+        let start = NaiveDate::from_ymd_opt(2025, 1, 1)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        let end = NaiveDate::from_ymd_opt(2025, 1, 2)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
         let period = period_information(&connection, start, end, "all", "device-a").unwrap();
         assert_eq!(period[0]["totalTime"], 7.0);
         assert_eq!(period[0]["lastPlayedDate"], "2025-01-01T10:00:00");
@@ -790,7 +903,10 @@ mod tests {
                 .map(Result::unwrap)
                 .collect::<Vec<_>>()
                 .join(" ");
-            assert!(plan.contains("SEARCH play_time USING INDEX play_time_date_time_idx"), "{plan}");
+            assert!(
+                plan.contains("SEARCH play_time USING INDEX play_time_date_time_idx"),
+                "{plan}"
+            );
             assert!(!plan.contains("SCAN play_time"), "{plan}");
         }
         let plan: String = connection
@@ -807,13 +923,14 @@ mod tests {
     #[test]
     fn daily_period_returns_empty_days_and_outside_range_flags() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('g', 'Game');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('g', 'Game');
              INSERT INTO play_time(date_time, duration, game_id, device_id)
                  VALUES ('2025-01-01T10:00:00', 10, 'g', 'device-a'),
                         ('2025-01-03T10:00:00', 20, 'g', 'device-a');",
-        )
-        .unwrap();
+            )
+            .unwrap();
         let result = daily_statistics(
             &connection,
             NaiveDate::from_ymd_opt(2025, 1, 2).unwrap(),
@@ -831,13 +948,15 @@ mod tests {
     #[test]
     fn game_sessions_are_pageable_and_scope_filtered() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('g', 'Game');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('g', 'Game');
              INSERT INTO play_time(date_time, duration, game_id, device_id)
                  VALUES ('2025-01-01T10:00:00', 10, 'g', 'a'),
                         ('2025-01-02T10:00:00', 20, 'g', 'a'),
                         ('2025-01-03T10:00:00', 30, 'g', 'b');",
-        ).unwrap();
+            )
+            .unwrap();
         let result = game_sessions(&connection, "g", None, None, "device", "a", 0, 1).unwrap();
         assert_eq!(result["sessions"].as_array().unwrap().len(), 1);
         assert_eq!(result["hasNext"], true);
@@ -856,8 +975,12 @@ mod tests {
                 now.weekday().num_days_from_monday(),
             )))
             .unwrap();
-        let start = start_current_week.checked_sub_signed(Duration::weeks(1)).unwrap();
-        let end = start_current_week.checked_add_signed(Duration::days(6)).unwrap();
+        let start = start_current_week
+            .checked_sub_signed(Duration::weeks(1))
+            .unwrap();
+        let end = start_current_week
+            .checked_add_signed(Duration::days(6))
+            .unwrap();
         let before = start.checked_sub_signed(Duration::days(1)).unwrap();
         let period = start.checked_add_signed(Duration::days(3)).unwrap();
         let after = end.checked_add_signed(Duration::days(1)).unwrap();
@@ -875,19 +998,31 @@ mod tests {
     }
     #[test]
     fn fifty_thousand_row_statistics_smoke_test() {
-        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
         let path = std::env::temp_dir().join(format!("playtime-stats-{unique}.db"));
         let mut connection = Connection::open(&path).unwrap();
         super::super::migrate(&connection, "device").unwrap();
-        connection.execute("INSERT INTO game_dict VALUES ('g', 'Game')", []).unwrap();
+        connection
+            .execute("INSERT INTO game_dict VALUES ('g', 'Game')", [])
+            .unwrap();
         {
-            let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+            let tx = connection
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .unwrap();
             {
                 let mut insert = tx.prepare("INSERT INTO play_time(date_time, duration, game_id, device_id) VALUES (?1, 1, 'g', 'device')").unwrap();
                 let today = Local::now().date_naive();
                 for index in 0..50_000_u64 {
                     let day = today.checked_sub_days(Days::new(index % 30)).unwrap();
-                    let date_time = format!("{}T{:02}:{:02}:00", day.format("%Y-%m-%d"), (index / 60) % 24, index % 60);
+                    let date_time = format!(
+                        "{}T{:02}:{:02}:00",
+                        day.format("%Y-%m-%d"),
+                        (index / 60) % 24,
+                        index % 60
+                    );
                     insert.execute([date_time]).unwrap();
                 }
             }
@@ -904,7 +1039,9 @@ mod tests {
         let two_week_time = Instant::now();
         statistics_for_last_two_weeks(&connection, "all", "device").unwrap();
         let two_weeks = two_week_time.elapsed();
-        eprintln!("50k stats smoke: summary={summary:?}, daily-month={daily:?}, two-week={two_weeks:?}");
+        eprintln!(
+            "50k stats smoke: summary={summary:?}, daily-month={daily:?}, two-week={two_weeks:?}"
+        );
         assert!(summary.as_millis() < 250, "summary took {summary:?}");
         assert!(daily.as_millis() < 250, "daily-month took {daily:?}");
         assert!(two_weeks.as_millis() < 250, "two-week took {two_weeks:?}");

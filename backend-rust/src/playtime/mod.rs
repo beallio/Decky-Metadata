@@ -14,7 +14,9 @@ pub struct Playtime {
 
 impl Playtime {
     pub fn new(runtime_dir: Option<PathBuf>) -> Self {
-        let runtime_root = runtime_dir.map(|path| path.join("playtime")).unwrap_or_default();
+        let runtime_root = runtime_dir
+            .map(|path| path.join("playtime"))
+            .unwrap_or_default();
         let db = db::DbState::default();
         if !runtime_root.as_os_str().is_empty() {
             match sync::device_id::local_device_id_with_fallback(
@@ -27,7 +29,11 @@ impl Playtime {
         }
         let sync = sync::SyncState::new(runtime_root.clone());
         sync.start_background(db.clone());
-        Self { runtime_root, db, sync }
+        Self {
+            runtime_root,
+            db,
+            sync,
+        }
     }
 
     pub async fn shutdown(&self) {

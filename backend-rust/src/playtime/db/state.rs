@@ -43,7 +43,10 @@ pub fn db_path(runtime_root: &Path, steam_id: &str) -> PathBuf {
 
 impl DbState {
     pub fn set_device_id(&self, id: &str) {
-        *self.device_id.lock().unwrap_or_else(|error| error.into_inner()) = id.to_owned();
+        *self
+            .device_id
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()) = id.to_owned();
     }
 
     pub fn device_id(&self) -> String {
@@ -190,46 +193,50 @@ impl DbState {
     ) -> Result<(), String> {
         let device_id = self.device_id();
         let expected_user = steam_user_id.to_owned();
-        let result = self.with_account(Some(expected_user), move |connection| {
-            if device_id.is_empty() {
-                return Err("playtime_device_unknown".to_owned());
-            }
-            let tx = connection.unchecked_transaction().map_err(|error| error.to_string())?;
-            let status: Option<String> = tx
-                .query_row(
-                    "SELECT status FROM game_tracking_status WHERE game_id = ?1",
-                    [&game_id],
-                    |row| row.get(0),
-                )
-                .optional()
-                .map_err(|error| error.to_string())?;
-            if status.as_deref() == Some("ignore") {
-                tx.commit().map_err(|error| error.to_string())?;
-                return Ok(());
-            }
-            let intervals = split_intervals(started_at, ended_at)?;
-            tx.execute(
-                "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
+        let result = self
+            .with_account(Some(expected_user), move |connection| {
+                if device_id.is_empty() {
+                    return Err("playtime_device_unknown".to_owned());
+                }
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                let status: Option<String> = tx
+                    .query_row(
+                        "SELECT status FROM game_tracking_status WHERE game_id = ?1",
+                        [&game_id],
+                        |row| row.get(0),
+                    )
+                    .optional()
+                    .map_err(|error| error.to_string())?;
+                if status.as_deref() == Some("ignore") {
+                    tx.commit().map_err(|error| error.to_string())?;
+                    return Ok(());
+                }
+                let intervals = split_intervals(started_at, ended_at)?;
+                tx.execute(
+                    "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
                  ON CONFLICT(game_id) DO UPDATE SET name = excluded.name
                  WHERE game_dict.name IS NOT excluded.name",
-                params![game_id, game_name],
-            )
-            .map_err(|error| error.to_string())?;
-            for (interval_start, interval_end) in intervals {
-                let started = local_datetime(interval_start)?;
-                insert_play_time(
-                    &tx,
-                    &game_id,
-                    &started,
-                    interval_start,
-                    interval_end - interval_start,
-                    None,
-                    &device_id,
-                    tz_offset_min,
-                )?;
-            }
-            tx.commit().map_err(|error| error.to_string())
-        }).await;
+                    params![game_id, game_name],
+                )
+                .map_err(|error| error.to_string())?;
+                for (interval_start, interval_end) in intervals {
+                    let started = local_datetime(interval_start)?;
+                    insert_play_time(
+                        &tx,
+                        &game_id,
+                        &started,
+                        interval_start,
+                        interval_end - interval_start,
+                        None,
+                        &device_id,
+                        tz_offset_min,
+                    )?;
+                }
+                tx.commit().map_err(|error| error.to_string())
+            })
+            .await;
         if result.is_ok() {
             self.write_notify.notify_one();
         }
@@ -241,46 +248,47 @@ impl DbState {
         entries: Vec<(String, String, f64)>,
     ) -> Result<(), String> {
         let device_id = self.device_id();
-        let result = self.with_conn(move |connection| {
-            let now = Local::now();
-            let date_time = now
-                .naive_local()
-                .format("%Y-%m-%dT%H:%M:%S%.f")
-                .to_string();
-            let started_at = now.timestamp();
-            let tz_offset_min = i64::from(now.offset().local_minus_utc() / 60);
-            let tx = connection.unchecked_transaction().map_err(|error| error.to_string())?;
-            for (game_id, game_name, new_total) in entries {
-                tx.execute(
-                    "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
+        let result = self
+            .with_conn(move |connection| {
+                let now = Local::now();
+                let date_time = now.naive_local().format("%Y-%m-%dT%H:%M:%S%.f").to_string();
+                let started_at = now.timestamp();
+                let tz_offset_min = i64::from(now.offset().local_minus_utc() / 60);
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                for (game_id, game_name, new_total) in entries {
+                    tx.execute(
+                        "INSERT INTO game_dict(game_id, name) VALUES (?1, ?2)
                      ON CONFLICT(game_id) DO UPDATE SET name = excluded.name
                      WHERE game_dict.name IS NOT excluded.name",
-                    params![game_id, game_name],
-                )
-                .map_err(|error| error.to_string())?;
-                let current_total: f64 = tx
-                    .query_row(
-                        "SELECT COALESCE(SUM(duration), 0) FROM play_time WHERE game_id = ?1",
-                        [&game_id],
-                        |row| row.get(0),
+                        params![game_id, game_name],
                     )
                     .map_err(|error| error.to_string())?;
-                let delta = new_total - current_total;
-                if delta != 0.0 {
-                    insert_play_time(
-                        &tx,
-                        &game_id,
-                        &date_time,
-                        started_at,
-                        delta,
-                        Some("manually-changed"),
-                        &device_id,
-                        tz_offset_min,
-                    )?;
+                    let current_total: f64 = tx
+                        .query_row(
+                            "SELECT COALESCE(SUM(duration), 0) FROM play_time WHERE game_id = ?1",
+                            [&game_id],
+                            |row| row.get(0),
+                        )
+                        .map_err(|error| error.to_string())?;
+                    let delta = new_total - current_total;
+                    if delta != 0.0 {
+                        insert_play_time(
+                            &tx,
+                            &game_id,
+                            &date_time,
+                            started_at,
+                            delta,
+                            Some("manually-changed"),
+                            &device_id,
+                            tz_offset_min,
+                        )?;
+                    }
                 }
-            }
-            tx.commit().map_err(|error| error.to_string())
-        }).await;
+                tx.commit().map_err(|error| error.to_string())
+            })
+            .await;
         if result.is_ok() {
             self.write_notify.notify_one();
         }
@@ -378,7 +386,10 @@ fn random_session_id() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{sync::atomic::{AtomicUsize, Ordering}, time::SystemTime};
+    use std::{
+        sync::atomic::{AtomicUsize, Ordering},
+        time::SystemTime,
+    };
 
     fn test_root() -> PathBuf {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -407,8 +418,10 @@ mod tests {
         let broken = db_path(&root, "400");
         fs::create_dir_all(broken.parent().unwrap()).unwrap();
         let bad = Connection::open(broken).unwrap();
-        bad.execute_batch("CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);")
-            .unwrap();
+        bad.execute_batch(
+            "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);",
+        )
+        .unwrap();
         assert!(db.set_current_user(&root, "400").await.is_err());
         assert_eq!(db.current_user().as_deref(), Some("100"));
         let still_usable = db
@@ -431,7 +444,10 @@ mod tests {
         db.set_current_user(&root, "100").await.unwrap();
         db.clear_current_user().await.unwrap();
         assert_eq!(db.current_user(), None);
-        assert_eq!(db.with_conn(|_| Ok(())).await.unwrap_err(), "playtime_no_current_user");
+        assert_eq!(
+            db.with_conn(|_| Ok(())).await.unwrap_err(),
+            "playtime_no_current_user"
+        );
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -442,9 +458,16 @@ mod tests {
         db.set_device_id("0123456789abcdef0123456789abcdef");
         db.set_current_user(&root, "100").await.unwrap();
         assert_eq!(
-            db.add_time("200", 1_700_000_000, 1_700_000_060, "game".into(), "Game".into(), 0)
-                .await
-                .unwrap_err(),
+            db.add_time(
+                "200",
+                1_700_000_000,
+                1_700_000_060,
+                "game".into(),
+                "Game".into(),
+                0
+            )
+            .await
+            .unwrap_err(),
             "playtime_user_mismatch"
         );
         db.with_conn(|connection| {
@@ -471,7 +494,9 @@ mod tests {
         let count = db
             .with_conn(|connection| {
                 connection
-                    .query_row("SELECT count(*) FROM play_time", [], |row| row.get::<_, i64>(0))
+                    .query_row("SELECT count(*) FROM play_time", [], |row| {
+                        row.get::<_, i64>(0)
+                    })
                     .map_err(|error| error.to_string())
             })
             .await
@@ -501,7 +526,11 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(row.0.len(), 32);
-        assert!(row.0.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()));
+        assert!(
+            row.0
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        );
         assert_eq!(row.1, "0123456789abcdef0123456789abcdef");
         assert_eq!(row.2, 1_700_000_000);
         assert_eq!(row.3, 0);
@@ -509,7 +538,9 @@ mod tests {
         let overall_count = db
             .with_conn(|connection| {
                 connection
-                    .query_row("SELECT count(*) FROM overall_time", [], |row| row.get::<_, i64>(0))
+                    .query_row("SELECT count(*) FROM overall_time", [], |row| {
+                        row.get::<_, i64>(0)
+                    })
                     .map_err(|error| error.to_string())
             })
             .await
@@ -525,9 +556,16 @@ mod tests {
         let db = DbState::default();
         db.set_current_user(&root, "100").await.unwrap();
         assert_eq!(
-            db.add_time("100", 1_700_000_000, 1_700_000_060, "game".into(), "Game".into(), 0)
-                .await
-                .unwrap_err(),
+            db.add_time(
+                "100",
+                1_700_000_000,
+                1_700_000_060,
+                "game".into(),
+                "Game".into(),
+                0
+            )
+            .await
+            .unwrap_err(),
             "playtime_device_unknown"
         );
         db.clear_current_user().await.unwrap();

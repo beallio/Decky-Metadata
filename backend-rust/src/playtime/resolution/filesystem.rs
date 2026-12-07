@@ -35,7 +35,9 @@ impl Default for FilesystemProbe {
 impl FilesystemProbe {
     #[cfg(test)]
     pub fn with_mounts(mounts: impl Fn() -> Option<Vec<PathBuf>> + Send + Sync + 'static) -> Self {
-        Self { mounts: Arc::new(mounts) }
+        Self {
+            mounts: Arc::new(mounts),
+        }
     }
 
     pub fn probe_regular_file(&self, candidate: &Path) -> ProbeResult {
@@ -151,11 +153,19 @@ fn file_mode(metadata: &fs::Metadata) -> Option<u32> {
 }
 
 fn expected_removable_volume(candidate: &Path) -> Option<PathBuf> {
-    let parts: Vec<_> = candidate.strip_prefix("/run/media").ok()?.components().collect();
+    let parts: Vec<_> = candidate
+        .strip_prefix("/run/media")
+        .ok()?
+        .components()
+        .collect();
     if parts.len() < 2 {
         return None;
     }
-    Some(Path::new("/run/media").join(parts[0].as_os_str()).join(parts[1].as_os_str()))
+    Some(
+        Path::new("/run/media")
+            .join(parts[0].as_os_str())
+            .join(parts[1].as_os_str()),
+    )
 }
 
 fn read_mount_table() -> Option<Vec<PathBuf>> {
@@ -183,25 +193,40 @@ fn link_target_evidence(candidate: &Path) -> SymlinkEvidence {
     let mut current = candidate.to_path_buf();
     for _ in 0..8 {
         let Some(link) = first_symlink_component(&current) else {
-            return SymlinkEvidence { path: Some(current), exceeded_hop_limit: false };
+            return SymlinkEvidence {
+                path: Some(current),
+                exceeded_hop_limit: false,
+            };
         };
         let Ok(target) = fs::read_link(&link) else {
-            return SymlinkEvidence { path: None, exceeded_hop_limit: false };
+            return SymlinkEvidence {
+                path: None,
+                exceeded_hop_limit: false,
+            };
         };
         let resolved = if target.is_absolute() {
             target
         } else {
-            absolute_lexical(&link.parent().unwrap_or(Path::new("/" )).join(target))
+            absolute_lexical(&link.parent().unwrap_or(Path::new("/")).join(target))
         };
         let Ok(suffix) = current.strip_prefix(&link) else {
-            return SymlinkEvidence { path: None, exceeded_hop_limit: false };
+            return SymlinkEvidence {
+                path: None,
+                exceeded_hop_limit: false,
+            };
         };
         current = resolved.join(suffix);
     }
     if first_symlink_component(&current).is_some() {
-        SymlinkEvidence { path: None, exceeded_hop_limit: true }
+        SymlinkEvidence {
+            path: None,
+            exceeded_hop_limit: true,
+        }
     } else {
-        SymlinkEvidence { path: Some(current), exceeded_hop_limit: false }
+        SymlinkEvidence {
+            path: Some(current),
+            exceeded_hop_limit: false,
+        }
     }
 }
 
@@ -212,9 +237,7 @@ fn first_symlink_component(candidate: &Path) -> Option<PathBuf> {
     let mut current = PathBuf::from("/");
     for component in candidate.components().skip(1) {
         current.push(component.as_os_str());
-        if fs::symlink_metadata(&current)
-            .is_ok_and(|metadata| metadata.file_type().is_symlink())
-        {
+        if fs::symlink_metadata(&current).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
             return Some(current);
         }
     }
@@ -227,7 +250,9 @@ fn absolute_lexical(path: &Path) -> PathBuf {
         match component {
             std::path::Component::RootDir => result.push("/"),
             std::path::Component::CurDir => {}
-            std::path::Component::ParentDir => { result.pop(); }
+            std::path::Component::ParentDir => {
+                result.pop();
+            }
             std::path::Component::Normal(part) => result.push(part),
             std::path::Component::Prefix(_) => {}
         }
@@ -247,7 +272,11 @@ mod tests {
     static NEXT: AtomicU64 = AtomicU64::new(0);
 
     fn temp_dir() -> PathBuf {
-        let path = std::env::temp_dir().join(format!("playtime-probe-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!(
+            "playtime-probe-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         fs::create_dir(&path).unwrap();
         path
     }
@@ -261,17 +290,30 @@ mod tests {
         let result = probe.probe_regular_file(&file);
         assert_eq!(result.reason_code, None);
         assert_eq!(result.file_header, Some(b"MZpa".to_vec()));
-        assert_eq!(probe.probe_regular_file(&root).reason_code.as_deref(), Some("kind_mismatch"));
+        assert_eq!(
+            probe.probe_regular_file(&root).reason_code.as_deref(),
+            Some("kind_mismatch")
+        );
         fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
     fn missing_removable_payload_uses_mount_table_evidence() {
         let missing = Path::new("/run/media/deck/games/Missing.exe");
-        assert_eq!(FilesystemProbe::with_mounts(|| Some(vec![])).missing_reason(missing), "drive_disconnected");
+        assert_eq!(
+            FilesystemProbe::with_mounts(|| Some(vec![])).missing_reason(missing),
+            "drive_disconnected"
+        );
         let mounted = PathBuf::from("/run/media/deck/games");
-        assert_eq!(FilesystemProbe::with_mounts(move || Some(vec![mounted.clone()])).missing_reason(missing), "payload_missing");
-        assert_eq!(FilesystemProbe::with_mounts(|| None).missing_reason(missing), "probe_failure");
+        assert_eq!(
+            FilesystemProbe::with_mounts(move || Some(vec![mounted.clone()]))
+                .missing_reason(missing),
+            "payload_missing"
+        );
+        assert_eq!(
+            FilesystemProbe::with_mounts(|| None).missing_reason(missing),
+            "probe_failure"
+        );
     }
 
     #[test]
@@ -280,7 +322,14 @@ mod tests {
         let file = root.join("game");
         fs::write(&file, b"\x7fELFrest").unwrap();
         fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
-        assert_eq!(FilesystemProbe::default().probe_regular_file(&file).file_mode.unwrap() & 0o111, 0);
+        assert_eq!(
+            FilesystemProbe::default()
+                .probe_regular_file(&file)
+                .file_mode
+                .unwrap()
+                & 0o111,
+            0
+        );
         fs::remove_dir_all(root).unwrap();
     }
 }

@@ -40,7 +40,6 @@ fn bounded_id<'a>(value: &'a Value, field: &str) -> Result<&'a str, AssociationE
         })
 }
 
-
 fn snapshot(connection: &Connection, anchor: &str) -> Result<Snapshot, AssociationError> {
     let identities = identity::load(connection).map_err(|error| AssociationError {
         code: "ASSOCIATION_UPDATE_FAILED",
@@ -60,10 +59,12 @@ fn snapshot_with_identities(
             message: "anchor_game_id must be a non-empty string".to_owned(),
         });
     }
-    let component = identities.component(anchor).ok_or_else(|| AssociationError {
-        code: "ANCHOR_NOT_FOUND",
-        message: "The association component anchor no longer exists.".to_owned(),
-    })?;
+    let component = identities
+        .component(anchor)
+        .ok_or_else(|| AssociationError {
+            code: "ANCHOR_NOT_FOUND",
+            message: "The association component anchor no longer exists.".to_owned(),
+        })?;
     let member_ids = component.members.clone();
     if member_ids.len() > MAX_COMPONENT_MEMBERS {
         return Err(AssociationError {
@@ -141,7 +142,6 @@ fn snapshot_value(snapshot: Snapshot) -> Value {
         "aliases": snapshot.aliases,
     })
 }
-
 
 pub fn candidates(connection: &Connection) -> Result<Value, String> {
     let mut statement = connection
@@ -287,11 +287,7 @@ struct SelectedMember {
     game_name: String,
 }
 
-fn request_string<'a>(
-    value: &'a Value,
-    field: &str,
-    max_len: usize,
-) -> Result<&'a str, ()> {
+fn request_string<'a>(value: &'a Value, field: &str, max_len: usize) -> Result<&'a str, ()> {
     value
         .get(field)
         .and_then(Value::as_str)
@@ -381,7 +377,9 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
             return Ok(error.value());
         }
     };
-    if expected_fingerprint != current.fingerprint || expected_parent != current.expected_parent_game_id.as_deref() {
+    if expected_fingerprint != current.fingerprint
+        || expected_parent != current.expected_parent_game_id.as_deref()
+    {
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(AssociationError {
             code: "STALE_COMPONENT",
@@ -424,7 +422,8 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(AssociationError {
             code: "UNEXPECTED_MEMBER",
-            message: "Selected additions must not already belong to another identity component.".to_owned(),
+            message: "Selected additions must not already belong to another identity component."
+                .to_owned(),
         }
         .value());
     }
@@ -475,7 +474,10 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(update_failed());
     }
-    for child in selected_by_id.keys().filter(|game_id| game_id.as_str() != proposed_parent) {
+    for child in selected_by_id
+        .keys()
+        .filter(|game_id| game_id.as_str() != proposed_parent)
+    {
         if tx
             .execute(
                 "INSERT INTO game_association(parent_game_id, child_game_id) VALUES (?1, ?2)",
@@ -526,7 +528,9 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
         Ok(child) => child,
         Err(error) => return Ok(error.value()),
     };
-    let tx = connection.unchecked_transaction().map_err(|error| error.to_string())?;
+    let tx = connection
+        .unchecked_transaction()
+        .map_err(|error| error.to_string())?;
     if let Err(error) = snapshot(&tx, child) {
         tx.rollback().map_err(|rollback| rollback.to_string())?;
         return Ok(error.value());
@@ -542,12 +546,17 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(AssociationError {
             code: "PARENT_REQUIRES_CONFIRMATION",
-            message: "Removing a parent requires a replacement confirmation or explicit dissolution.".to_owned(),
+            message:
+                "Removing a parent requires a replacement confirmation or explicit dissolution."
+                    .to_owned(),
         }
         .value());
     }
     let removed = tx
-        .execute("DELETE FROM game_association WHERE child_game_id = ?1", [child])
+        .execute(
+            "DELETE FROM game_association WHERE child_game_id = ?1",
+            [child],
+        )
         .map_err(|error| error.to_string())?;
     if removed == 0 {
         tx.rollback().map_err(|error| error.to_string())?;
@@ -566,7 +575,9 @@ pub fn dissolve_component(connection: &Connection, value: &Value) -> Result<Valu
         Ok(anchor) => anchor,
         Err(error) => return Ok(error.value()),
     };
-    let tx = connection.unchecked_transaction().map_err(|error| error.to_string())?;
+    let tx = connection
+        .unchecked_transaction()
+        .map_err(|error| error.to_string())?;
     let current = match snapshot(&tx, anchor) {
         Ok(current) => current,
         Err(error) => {
@@ -605,7 +616,10 @@ pub fn remove(connection: &Connection, value: &Value) -> Result<Value, String> {
         .value());
     };
     let removed = connection
-        .execute("DELETE FROM game_association WHERE child_game_id = ?1", [child])
+        .execute(
+            "DELETE FROM game_association WHERE child_game_id = ?1",
+            [child],
+        )
         .map_err(|error| error.to_string())?;
     if removed == 0 {
         return Ok(AssociationError {
@@ -722,7 +736,6 @@ pub fn can_be_child(connection: &Connection, value: &Value) -> Result<Value, Str
     Ok(Value::Bool(can))
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -736,11 +749,13 @@ mod tests {
     #[test]
     fn confirmation_replaces_checksum_edges_atomically_and_is_idempotent() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B'), ('c', 'C');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B'), ('c', 'C');
              INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
                  VALUES ('a', 'same', 'SHA256', 1), ('b', 'same', 'SHA256', 1);",
-        ).unwrap();
+            )
+            .unwrap();
         let before = get_component(&connection, &json!("a")).unwrap();
         let fingerprint = before["data"]["fingerprint"].as_str().unwrap();
         assert_eq!(before["data"]["existingMembers"][0]["gameId"], "a");
@@ -761,17 +776,25 @@ mod tests {
             "selected_members":[{"game_id":"a","game_name":"A"},{"game_id":"b","game_name":"B"}]
         })).unwrap();
         assert_eq!(again["success"], true);
-        assert_eq!(connection.query_row("SELECT COUNT(*) FROM game_association", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
+        assert_eq!(
+            connection
+                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row
+                    .get::<_, i64>(0))
+                .unwrap(),
+            1
+        );
     }
 
     #[test]
     fn confirmation_can_add_a_new_zero_time_parent_to_the_component() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B');
              INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
                  VALUES ('a', 'shared', 'SHA256', 1), ('b', 'shared', 'SHA256', 1);",
-        ).unwrap();
+            )
+            .unwrap();
         let snapshot = get_component(&connection, &json!("a")).unwrap();
         let confirmed = confirm_component(
             &connection,
@@ -787,14 +810,25 @@ mod tests {
                     {"game_id":"new-parent","game_name":"New Parent"}
                 ]
             }),
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(confirmed["success"], true);
         assert_eq!(confirmed["data"]["confirmedParent"]["gameId"], "new-parent");
-        assert_eq!(confirmed["data"]["existingMembers"].as_array().unwrap().len(), 3);
+        assert_eq!(
+            confirmed["data"]["existingMembers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
         assert_eq!(confirmed["data"]["existingMembers"][0]["gameId"], "a");
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM overall_time WHERE game_id = 'new-parent'", [], |row| row.get::<_, i64>(0))
+                .query_row(
+                    "SELECT COUNT(*) FROM overall_time WHERE game_id = 'new-parent'",
+                    [],
+                    |row| row.get::<_, i64>(0)
+                )
                 .unwrap(),
             0
         );
@@ -831,13 +865,18 @@ mod tests {
         assert_eq!(result["error"]["code"], "ASSOCIATION_UPDATE_FAILED");
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row.get::<_, i64>(0))
+                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row
+                    .get::<_, i64>(0))
                 .unwrap(),
             0
         );
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM game_dict WHERE game_id = 'new-parent'", [], |row| row.get::<_, i64>(0))
+                .query_row(
+                    "SELECT COUNT(*) FROM game_dict WHERE game_id = 'new-parent'",
+                    [],
+                    |row| row.get::<_, i64>(0)
+                )
                 .unwrap(),
             0
         );
@@ -854,10 +893,24 @@ mod tests {
         connection
             .execute_batch("INSERT INTO overall_time VALUES ('parent', 1), ('child', 2);")
             .unwrap();
-        let absent = create(&connection, &json!({"parent_game_id":"zero", "child_game_id":"child"})).unwrap();
+        let absent = create(
+            &connection,
+            &json!({"parent_game_id":"zero", "child_game_id":"child"}),
+        )
+        .unwrap();
         assert_eq!(absent["error"]["code"], "PARENT_NOT_FOUND");
-        assert_eq!(create(&connection, &json!({"parent_game_id":"parent", "child_game_id":"child"})).unwrap()["success"], true);
-        assert_eq!(for_game(&connection, &json!("child")).unwrap()["role"], "child");
+        assert_eq!(
+            create(
+                &connection,
+                &json!({"parent_game_id":"parent", "child_game_id":"child"})
+            )
+            .unwrap()["success"],
+            true
+        );
+        assert_eq!(
+            for_game(&connection, &json!("child")).unwrap()["role"],
+            "child"
+        );
         assert_eq!(can_be_parent(&connection, &json!("child")).unwrap(), false);
         assert_eq!(can_be_child(&connection, &json!("parent")).unwrap(), false);
     }
@@ -865,28 +918,43 @@ mod tests {
     #[test]
     fn component_reads_and_detach_reject_parent_removal() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('p', 'Parent'), ('c', 'Child');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('p', 'Parent'), ('c', 'Child');
              INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('p', 'c');",
-        ).unwrap();
+            )
+            .unwrap();
         let component = get_component(&connection, &json!("c")).unwrap();
         assert_eq!(component["success"], true);
-        assert_eq!(component["data"]["existingMembers"].as_array().unwrap().len(), 2);
-        assert_eq!(detach_member(&connection, &json!("p")).unwrap()["error"]["code"], "PARENT_REQUIRES_CONFIRMATION");
-        assert_eq!(detach_member(&connection, &json!("c")).unwrap()["success"], true);
+        assert_eq!(
+            component["data"]["existingMembers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            detach_member(&connection, &json!("p")).unwrap()["error"]["code"],
+            "PARENT_REQUIRES_CONFIRMATION"
+        );
+        assert_eq!(
+            detach_member(&connection, &json!("c")).unwrap()["success"],
+            true
+        );
     }
     #[test]
     fn conflict_and_stale_confirmation_errors_leave_edges_unchanged() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('p1', 'Parent 1'), ('p2', 'Parent 2'),
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('p1', 'Parent 1'), ('p2', 'Parent 2'),
                                           ('c1', 'Child 1'), ('c2', 'Child 2');
              INSERT INTO game_association(parent_game_id, child_game_id)
                  VALUES ('p1', 'c1'), ('p2', 'c2');
              INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
                  VALUES ('c1', 'bridge', 'SHA256', 1), ('c2', 'bridge', 'SHA256', 1);",
-        )
-        .unwrap();
+            )
+            .unwrap();
         let snapshot = get_component(&connection, &json!("p1")).unwrap();
         let fingerprint = snapshot["data"]["fingerprint"].as_str().unwrap();
         let selected = json!([
@@ -927,7 +995,8 @@ mod tests {
         assert_eq!(incomplete["error"]["code"], "COMPONENT_CONFLICT");
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row.get::<_, i64>(0))
+                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row
+                    .get::<_, i64>(0))
                 .unwrap(),
             2
         );
@@ -936,14 +1005,15 @@ mod tests {
     #[test]
     fn association_replies_include_candidates_and_dissolve_only_edges() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('p', 'Parent'), ('c', 'Child'), ('zero', 'Zero');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('p', 'Parent'), ('c', 'Child'), ('zero', 'Zero');
              INSERT INTO play_time(date_time, duration, game_id, device_id)
                  VALUES ('2025-01-01T10:00:00', 10, 'p', 'device'),
                         ('2025-01-01T11:00:00', 20, 'c', 'device');
              INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('p', 'c');",
-        )
-        .unwrap();
+            )
+            .unwrap();
         connection
             .execute_batch("INSERT INTO overall_time VALUES ('p', 10), ('c', 20);")
             .unwrap();
@@ -955,18 +1025,30 @@ mod tests {
         assert_eq!(parent["children"][0]["gameName"], "Child");
         assert_eq!(all(&connection).unwrap()[0]["childGameId"], "c");
         assert_eq!(remove(&connection, &json!("c")).unwrap()["success"], true);
-        assert_eq!(remove(&connection, &json!("c")).unwrap()["error"]["code"], "NOT_A_CHILD");
-        create(&connection, &json!({"parent_game_id":"p","child_game_id":"c"})).unwrap();
-        assert_eq!(dissolve_component(&connection, &json!("c")).unwrap()["success"], true);
+        assert_eq!(
+            remove(&connection, &json!("c")).unwrap()["error"]["code"],
+            "NOT_A_CHILD"
+        );
+        create(
+            &connection,
+            &json!({"parent_game_id":"p","child_game_id":"c"}),
+        )
+        .unwrap();
+        assert_eq!(
+            dissolve_component(&connection, &json!("c")).unwrap()["success"],
+            true
+        );
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row.get::<_, i64>(0))
+                .query_row("SELECT COUNT(*) FROM game_association", [], |row| row
+                    .get::<_, i64>(0))
                 .unwrap(),
             0
         );
         assert_eq!(
             connection
-                .query_row("SELECT COUNT(*) FROM play_time", [], |row| row.get::<_, i64>(0))
+                .query_row("SELECT COUNT(*) FROM play_time", [], |row| row
+                    .get::<_, i64>(0))
                 .unwrap(),
             2
         );
@@ -994,40 +1076,60 @@ mod tests {
                             ('owner-2', 'parent-child');",
             )
             .unwrap();
-        connection.execute_batch(
-            "INSERT INTO overall_time VALUES
+        connection
+            .execute_batch(
+                "INSERT INTO overall_time VALUES
                  ('p2', 1), ('owner', 1), ('already', 1),
                  ('has-children', 1), ('sub', 1), ('owner-2', 1),
                  ('parent-child', 1);",
-        ).unwrap();
+            )
+            .unwrap();
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"p2", "child_game_id":"p2"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"p2", "child_game_id":"p2"})
+            )
+            .unwrap()["error"]["code"],
             "SELF_ASSOCIATION"
         );
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"missing", "child_game_id":"p2"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"missing", "child_game_id":"p2"})
+            )
+            .unwrap()["error"]["code"],
             "PARENT_NOT_FOUND"
         );
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"p2", "child_game_id":"missing"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"p2", "child_game_id":"missing"})
+            )
+            .unwrap()["error"]["code"],
             "CHILD_NOT_FOUND"
         );
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"p2", "child_game_id":"already"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"p2", "child_game_id":"already"})
+            )
+            .unwrap()["error"]["code"],
             "ALREADY_CHILD"
         );
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"p2", "child_game_id":"has-children"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"p2", "child_game_id":"has-children"})
+            )
+            .unwrap()["error"]["code"],
             "IS_PARENT"
         );
         assert_eq!(
-            create(&connection, &json!({"parent_game_id":"parent-child", "child_game_id":"p2"}))
-                .unwrap()["error"]["code"],
+            create(
+                &connection,
+                &json!({"parent_game_id":"parent-child", "child_game_id":"p2"})
+            )
+            .unwrap()["error"]["code"],
             "PARENT_IS_CHILD"
         );
     }

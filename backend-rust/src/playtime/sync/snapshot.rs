@@ -24,7 +24,10 @@ pub struct PeerFreshness {
 }
 
 fn valid_device_id(id: &str) -> bool {
-    id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    id.len() == 32
+        && id
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
 }
 
 fn now() -> i64 {
@@ -51,7 +54,6 @@ fn read_only_uri(path: &Path) -> String {
     uri
 }
 
-
 pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
     if !valid_device_id(device_id) {
         return Err("invalid device id".to_owned());
@@ -61,7 +63,10 @@ pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<Pa
     SystemRandom::new()
         .fill(&mut random)
         .map_err(|_| "generating snapshot temporary name failed".to_owned())?;
-    let random = random.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let random = random
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     let temp = sync_dir.join(format!(".playtime-tmp-{random}.db"));
     let final_path = sync_dir.join(format!("{device_id}.db"));
     let escaped = temp.to_string_lossy().replace('\'', "''");
@@ -86,7 +91,9 @@ fn has_columns(conn: &Connection, table: &str, required: &[&str]) -> Result<bool
         .map_err(database_error)?
         .collect::<Result<Vec<_>, _>>()
         .map_err(database_error)?;
-    Ok(required.iter().all(|column| columns.iter().any(|found| found == column)))
+    Ok(required
+        .iter()
+        .all(|column| columns.iter().any(|found| found == column)))
 }
 
 fn validate_peer(path: &Path) -> Result<Connection, String> {
@@ -119,7 +126,12 @@ fn validate_peer(path: &Path) -> Result<Connection, String> {
 }
 
 fn invalid(device_id: String, error: String) -> PeerImport {
-    PeerImport { device_id, rows: 0, status: "invalid", error: Some(error) }
+    PeerImport {
+        device_id,
+        rows: 0,
+        status: "invalid",
+        error: Some(error),
+    }
 }
 
 pub fn import_peers(
@@ -144,8 +156,12 @@ pub fn import_peers(
     for entry in entries {
         let entry = entry.map_err(database_error)?;
         let path = entry.path();
-        let Some(name) = path.file_name().and_then(|name| name.to_str()) else { continue };
-        let Some(device_id) = name.strip_suffix(".db") else { continue };
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        let Some(device_id) = name.strip_suffix(".db") else {
+            continue;
+        };
         if !valid_device_id(device_id) || device_id == local_device_id {
             continue;
         }
@@ -172,7 +188,12 @@ pub fn import_peers(
             )
             .ok();
         if previous == Some((mtime, size)) {
-            peers.push(PeerImport { device_id: device_id.to_owned(), rows: 0, status: "unchanged", error: None });
+            peers.push(PeerImport {
+                device_id: device_id.to_owned(),
+                rows: 0,
+                status: "unchanged",
+                error: None,
+            });
             continue;
         }
         let peer = match validate_peer(&path) {
@@ -218,7 +239,10 @@ pub fn import_peers(
         let detached = conn.execute_batch("DETACH DATABASE peer");
         match (outcome, detached) {
             (Ok(rows), Ok(())) => peers.push(PeerImport {
-                device_id: device_id.to_owned(), rows, status: "imported", error: None,
+                device_id: device_id.to_owned(),
+                rows,
+                status: "imported",
+                error: None,
             }),
             (Err(error), _) | (Ok(_), Err(error)) => {
                 peers.push(invalid(device_id.to_owned(), database_error(error)));
@@ -229,9 +253,9 @@ pub fn import_peers(
 }
 
 pub fn peer_freshness(conn: &Connection) -> Vec<PeerFreshness> {
-    let Ok(mut statement) = conn.prepare(
-        "SELECT device_id, imported_at, mtime FROM sync_peer_state ORDER BY device_id",
-    ) else {
+    let Ok(mut statement) = conn
+        .prepare("SELECT device_id, imported_at, mtime FROM sync_peer_state ORDER BY device_id")
+    else {
         return Vec::new();
     };
     statement
@@ -288,7 +312,9 @@ mod tests {
         let dir = temp_dir();
         let source = dir.join("local.db");
         let connection = Connection::open(&source).unwrap();
-        connection.pragma_update(None, "journal_mode", "WAL").unwrap();
+        connection
+            .pragma_update(None, "journal_mode", "WAL")
+            .unwrap();
         schema(&connection);
         play(&connection, "local", "local-game", 5);
         let concurrent = Connection::open(&source).unwrap();
@@ -297,13 +323,31 @@ mod tests {
         let device_id = "0123456789abcdef0123456789abcdef";
         let path = publish(&connection, &dir, device_id).unwrap();
         assert_eq!(path, dir.join(format!("{device_id}.db")));
-        assert_eq!(fs::read_dir(&dir).unwrap().filter_map(Result::ok).filter(|entry| {
-            entry.file_name().to_string_lossy().contains("playtime-tmp")
-                || entry.file_name().to_string_lossy().starts_with(device_id)
-        }).count(), 1);
+        assert_eq!(
+            fs::read_dir(&dir)
+                .unwrap()
+                .filter_map(Result::ok)
+                .filter(|entry| {
+                    entry.file_name().to_string_lossy().contains("playtime-tmp")
+                        || entry.file_name().to_string_lossy().starts_with(device_id)
+                })
+                .count(),
+            1
+        );
         let snapshot = Connection::open(&path).unwrap();
-        assert_eq!(snapshot.query_row("PRAGMA integrity_check", [], |row| row.get::<_, String>(0)).unwrap(), "ok");
-        assert_eq!(snapshot.query_row("SELECT count(*) FROM play_time", [], |row| row.get::<_, i64>(0)).unwrap(), 2);
+        assert_eq!(
+            snapshot
+                .query_row("PRAGMA integrity_check", [], |row| row.get::<_, String>(0))
+                .unwrap(),
+            "ok"
+        );
+        assert_eq!(
+            snapshot
+                .query_row("SELECT count(*) FROM play_time", [], |row| row
+                    .get::<_, i64>(0))
+                .unwrap(),
+            2
+        );
         drop(snapshot);
         drop(concurrent);
         drop(connection);
@@ -318,7 +362,8 @@ mod tests {
         let peer = Connection::open(&peer_path).unwrap();
         schema(&peer);
         play(&peer, peer_id, "peer-game", 42);
-        peer.execute("INSERT INTO game_dict VALUES('peer-game','Peer')", []).unwrap();
+        peer.execute("INSERT INTO game_dict VALUES('peer-game','Peer')", [])
+            .unwrap();
         drop(peer);
 
         let local = Connection::open_in_memory().unwrap();
@@ -332,7 +377,16 @@ mod tests {
             local.query_row("SELECT group_concat(game_id, ',') FROM (SELECT game_id FROM play_time ORDER BY game_id)", [], |row| row.get::<_, String>(0)).unwrap(),
             "local-game,peer-game"
         );
-        assert_eq!(local.query_row("SELECT name FROM game_dict WHERE game_id='peer-game'", [], |row| row.get::<_, String>(0)).unwrap(), "Peer");
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT name FROM game_dict WHERE game_id='peer-game'",
+                    [],
+                    |row| row.get::<_, String>(0)
+                )
+                .unwrap(),
+            "Peer"
+        );
         let second = import_peers(&local, &dir, "local").unwrap();
         assert_eq!(second.peers[0].status, "unchanged");
         assert_eq!(peer_freshness(&local).len(), 1);
@@ -350,7 +404,13 @@ mod tests {
         play(&local, "local", "keep-me", 1);
         let report = import_peers(&local, &dir, "local").unwrap();
         assert_eq!(report.peers[0].status, "invalid");
-        assert_eq!(local.query_row("SELECT game_id FROM play_time", [], |row| row.get::<_, String>(0)).unwrap(), "keep-me");
+        assert_eq!(
+            local
+                .query_row("SELECT game_id FROM play_time", [], |row| row
+                    .get::<_, String>(0))
+                .unwrap(),
+            "keep-me"
+        );
         drop(local);
         fs::remove_dir_all(dir).unwrap();
     }

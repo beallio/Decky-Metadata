@@ -50,7 +50,9 @@ pub fn load(connection: &Connection) -> Result<GameIdentityMap, String> {
         .prepare("SELECT game_id, name FROM game_dict")
         .map_err(|error| error.to_string())?;
     let rows = statement
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?)))
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+        })
         .map_err(|error| error.to_string())?;
     for row in rows {
         let (game_id, name) = row.map_err(|error| error.to_string())?;
@@ -88,7 +90,9 @@ pub fn load(connection: &Connection) -> Result<GameIdentityMap, String> {
         .prepare("SELECT parent_game_id, child_game_id FROM game_association")
         .map_err(|error| error.to_string())?;
     let rows = statement
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
         .map_err(|error| error.to_string())?;
     for row in rows {
         let (parent, child) = row.map_err(|error| error.to_string())?;
@@ -160,12 +164,19 @@ struct UnionFind {
 impl UnionFind {
     fn new(members: impl IntoIterator<Item = String>) -> Self {
         Self {
-            parents: members.into_iter().map(|member| (member.clone(), member)).collect(),
+            parents: members
+                .into_iter()
+                .map(|member| (member.clone(), member))
+                .collect(),
         }
     }
 
     fn find(&mut self, member: &str) -> String {
-        let parent = self.parents.get(member).cloned().unwrap_or_else(|| member.to_owned());
+        let parent = self
+            .parents
+            .get(member)
+            .cloned()
+            .unwrap_or_else(|| member.to_owned());
         if parent == member {
             return parent;
         }
@@ -202,12 +213,14 @@ mod tests {
     #[test]
     fn checksum_and_association_edges_share_one_deterministic_identity() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('z', 'Zulu'), ('a', 'Alpha'), ('p', 'Parent');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('z', 'Zulu'), ('a', 'Alpha'), ('p', 'Parent');
              INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
                  VALUES ('z', 'shared', 'SHA256', 1), ('a', 'shared', 'SHA256', 1);
              INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('p', 'z');",
-        ).unwrap();
+            )
+            .unwrap();
 
         let identities = load(&connection).unwrap();
         let component = identities.component("a").unwrap();
@@ -221,13 +234,15 @@ mod tests {
     #[test]
     fn conflicting_parents_use_lexical_fallback() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B'), ('c', 'C'), ('d', 'D');
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('a', 'A'), ('b', 'B'), ('c', 'C'), ('d', 'D');
              INSERT INTO game_association(parent_game_id, child_game_id)
                  VALUES ('a', 'c'), ('b', 'd');
              INSERT INTO game_file_checksum(game_id, checksum, algorithm, chunk_size)
                  VALUES ('c', 'shared', 'SHA256', 1), ('d', 'shared', 'SHA256', 1);",
-        ).unwrap();
+            )
+            .unwrap();
 
         let component = load(&connection).unwrap().component("c").unwrap().clone();
         assert_eq!(component.canonical_id, "a");

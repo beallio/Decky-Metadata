@@ -61,7 +61,11 @@ impl TempSnapshot {
         loop {
             let id = NEXT_TEMP_FILE.fetch_add(1, Ordering::Relaxed);
             let path = directory.join(format!(".playtime-import-{}-{id}.db", std::process::id()));
-            match fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+            {
                 Ok(_) => return Ok(Self { path }),
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(error) => return Err(database_error(error)),
@@ -125,9 +129,7 @@ fn check_rows(
     check: impl FnMut(&Row<'_>) -> rusqlite::Result<()>,
 ) -> Result<(), String> {
     let mut statement = connection.prepare(query).map_err(database_error)?;
-    let rows = statement
-        .query_map([], check)
-        .map_err(database_error)?;
+    let rows = statement.query_map([], check).map_err(database_error)?;
     for row in rows {
         row.map_err(database_error)?;
     }
@@ -478,7 +480,9 @@ fn merge_direct(
         .busy_timeout(Duration::from_secs(5))
         .map_err(database_error)?;
     target
-        .execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;")
+        .execute_batch(
+            "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;",
+        )
         .map_err(database_error)?;
     db::migrate(&target, device_id)?;
     merge_snapshot(&target, snapshot_path, source_key, source_path)
@@ -551,9 +555,7 @@ async fn import_one(
         .await;
     let result = match active_result {
         Ok(result) => Ok(result),
-        Err(error)
-            if error == NOT_ACTIVE_CONNECTION || error == "playtime_no_current_user" =>
-        {
+        Err(error) if error == NOT_ACTIVE_CONNECTION || error == "playtime_no_current_user" => {
             let target_path = target_path.clone();
             let snapshot_path = snapshot_path.clone();
             let source_key = source_key.clone();
@@ -637,10 +639,8 @@ mod tests {
     impl TestRoot {
         fn new() -> Self {
             let id = NEXT_ROOT.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "playtime-import-{}-{id}",
-                std::process::id()
-            ));
+            let path =
+                std::env::temp_dir().join(format!("playtime-import-{}-{id}", std::process::id()));
             fs::create_dir_all(&path).unwrap();
             Self(path)
         }
@@ -674,7 +674,9 @@ mod tests {
     fn create_source(path: &Path, name: &str) -> Connection {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         let connection = Connection::open(path).unwrap();
-        connection.execute_batch("PRAGMA journal_mode = WAL;").unwrap();
+        connection
+            .execute_batch("PRAGMA journal_mode = WAL;")
+            .unwrap();
         db::migrate(&connection, DEVICE_ID).unwrap();
         connection
             .execute(
@@ -713,20 +715,26 @@ mod tests {
     }
 
     fn file_hashes(path: &Path) -> Vec<(PathBuf, Vec<u8>)> {
-        [path.to_path_buf(), PathBuf::from(format!("{}-wal", path.display())), PathBuf::from(format!("{}-shm", path.display()))]
-            .into_iter()
-            .filter(|path| path.exists())
-            .map(|path| {
-                let bytes = fs::read(&path).unwrap();
-                (path, digest(&SHA256, &bytes).as_ref().to_vec())
-            })
-            .collect()
+        [
+            path.to_path_buf(),
+            PathBuf::from(format!("{}-wal", path.display())),
+            PathBuf::from(format!("{}-shm", path.display())),
+        ]
+        .into_iter()
+        .filter(|path| path.exists())
+        .map(|path| {
+            let bytes = fs::read(&path).unwrap();
+            (path, digest(&SHA256, &bytes).as_ref().to_vec())
+        })
+        .collect()
     }
 
     fn count_rows(path: &Path, table: &str) -> i64 {
         let connection = Connection::open(path).unwrap();
         connection
-            .query_row(&format!("SELECT count(*) FROM {table}"), [], |row| row.get(0))
+            .query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                row.get(0)
+            })
             .unwrap()
     }
 
@@ -748,9 +756,15 @@ mod tests {
         assert_eq!(scan_result["accounts"][0]["steam_id"], "100");
         assert_eq!(scan_result["accounts"][0]["sessions"], 1);
         assert_eq!(scan_result["accounts"][0]["games"], 2);
-        assert_eq!(scan_result["accounts"][0]["last_played"], "2025-01-01T00:00:00");
+        assert_eq!(
+            scan_result["accounts"][0]["last_played"],
+            "2025-01-01T00:00:00"
+        );
         assert_eq!(scan_result["accounts"][0]["already_imported"], false);
-        assert_eq!(scan_result["legacy"], json!({"present": true, "sessions": 1, "games": 2}));
+        assert_eq!(
+            scan_result["legacy"],
+            json!({"present": true, "sessions": 1, "games": 2})
+        );
 
         let db_state = DbState::default();
         db_state.set_device_id(DEVICE_ID);
@@ -769,7 +783,10 @@ mod tests {
         assert_eq!(first["sources"][1]["target"], "200");
         assert_eq!(first["sources"][1]["status"], "imported");
         assert_eq!(count_rows(&root.target("100"), "play_time"), 1);
-        assert!(!root.target("100").exists() || count_rows(&root.target("100"), "playtime_import_log") == 1);
+        assert!(
+            !root.target("100").exists()
+                || count_rows(&root.target("100"), "playtime_import_log") == 1
+        );
         assert_eq!(count_rows(&root.target("100"), "game_file_checksum"), 1);
         assert_eq!(count_rows(&root.target("100"), "game_tracking_status"), 1);
         assert_eq!(count_rows(&root.target("100"), "game_association"), 1);
@@ -821,7 +838,12 @@ mod tests {
         assert_eq!(result["sources"][0]["status"], "invalid");
         assert_eq!(result["sources"][0]["rows"], 0);
         assert!(!root.target("300").exists());
-        assert_eq!(fs::read_dir(root.runtime_root().join("import-tmp")).unwrap().count(), 0);
+        assert_eq!(
+            fs::read_dir(root.runtime_root().join("import-tmp"))
+                .unwrap()
+                .count(),
+            0
+        );
     }
 
     #[tokio::test]
@@ -859,7 +881,9 @@ mod tests {
         let writer = thread::spawn(move || {
             let connection = Connection::open(writer_path).unwrap();
             connection.busy_timeout(Duration::from_secs(5)).unwrap();
-            connection.execute_batch("PRAGMA journal_mode = WAL;").unwrap();
+            connection
+                .execute_batch("PRAGMA journal_mode = WAL;")
+                .unwrap();
             let mut sequence = 0_u64;
             while writer_running.load(Ordering::Relaxed) {
                 let game_id = format!("writer-game-{sequence}");
@@ -1025,7 +1049,10 @@ mod tests {
             .unwrap();
         assert!(!has_import_log(&connection, "legacy-root").unwrap());
         connection
-            .execute("INSERT INTO playtime_import_log(source_key) VALUES ('legacy-root')", [])
+            .execute(
+                "INSERT INTO playtime_import_log(source_key) VALUES ('legacy-root')",
+                [],
+            )
             .unwrap();
         assert!(has_import_log(&connection, "legacy-root").unwrap());
     }

@@ -4,7 +4,12 @@ use decky_plugin::MethodResult;
 use serde_json::Value;
 use std::sync::Arc;
 
-pub const METHOD_GROUPS: &[&[&str]] = &[db::METHODS, import::METHODS, resolution::METHODS, sync::METHODS];
+pub const METHOD_GROUPS: &[&[&str]] = &[
+    db::METHODS,
+    import::METHODS,
+    resolution::METHODS,
+    sync::METHODS,
+];
 
 pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> MethodResult {
     let enabled = state.store().await?.data()["settings"]["playtime"]["enabled"]

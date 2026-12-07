@@ -12,16 +12,15 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
     match method {
         "playtime_set_current_user" => {
             let steam_id = arg(&args, 0)?.as_str().ok_or("steam_id must be a string")?;
-            db.set_current_user(&state.playtime.runtime_root, steam_id).await?;
+            db.set_current_user(&state.playtime.runtime_root, steam_id)
+                .await?;
             Ok(Value::Null)
         }
         "playtime_clear_current_user" => {
             db.clear_current_user().await?;
             Ok(Value::Null)
         }
-        "playtime_get_current_user" => Ok(db
-            .current_user()
-            .map_or(Value::Null, Value::String)),
+        "playtime_get_current_user" => Ok(db.current_user().map_or(Value::Null, Value::String)),
         "playtime_add_time" => {
             let payload = arg(&args, 0)?;
             let steam_user_id = payload
@@ -58,13 +57,14 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             Ok(Value::Null)
         }
         "playtime_get_game" => {
-            let game_id = arg(&args, 0)?.as_str().ok_or("game_id must be a string")?.to_owned();
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
             db.with_conn(move |connection| get_game(connection, &game_id))
                 .await
         }
-        "playtime_get_games_dictionary" => {
-            db.with_conn(get_games_dictionary).await
-        }
+        "playtime_get_games_dictionary" => db.with_conn(get_games_dictionary).await,
         "playtime_has_data_before_batch" => {
             let requests = arg(&args, 0)?
                 .as_array()
@@ -105,20 +105,23 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             })
             .await
         }
-        "playtime_get_all_tracking_configs" => {
-            db.with_conn(get_all_tracking_configs).await
-        }
+        "playtime_get_all_tracking_configs" => db.with_conn(get_all_tracking_configs).await,
         "playtime_set_game_tracking_status" => {
             let payload = arg(&args, 0)?;
             let game_id = field_str(payload, "game_id")?.to_owned();
             let status = field_str(payload, "status")?.to_owned();
             if !matches!(status.as_str(), "default" | "pause" | "hidden" | "ignore") {
-                return Err(format!("Invalid status '{status}'. Must be one of: default, pause, hidden, ignore"));
+                return Err(format!(
+                    "Invalid status '{status}'. Must be one of: default, pause, hidden, ignore"
+                ));
             }
             db.with_conn(move |connection| {
                 if status == "default" {
                     connection
-                        .execute("DELETE FROM game_tracking_status WHERE game_id = ?1", [&game_id])
+                        .execute(
+                            "DELETE FROM game_tracking_status WHERE game_id = ?1",
+                            [&game_id],
+                        )
                         .map_err(|error| error.to_string())?;
                 } else {
                     connection
@@ -136,17 +139,26 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             .await
         }
         "playtime_remove_game_tracking_status" => {
-            let game_id = arg(&args, 0)?.as_str().ok_or("game_id must be a string")?.to_owned();
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
             db.with_conn(move |connection| {
                 connection
-                    .execute("DELETE FROM game_tracking_status WHERE game_id = ?1", [&game_id])
+                    .execute(
+                        "DELETE FROM game_tracking_status WHERE game_id = ?1",
+                        [&game_id],
+                    )
                     .map_err(|error| error.to_string())?;
                 Ok(Value::Bool(true))
             })
             .await
         }
         "playtime_get_game_tracking_status" => {
-            let game_id = arg(&args, 0)?.as_str().ok_or("game_id must be a string")?.to_owned();
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
             db.with_conn(move |connection| {
                 let status: Option<String> = connection
                     .query_row(
@@ -156,7 +168,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     )
                     .optional()
                     .map_err(|error| error.to_string())?;
-                Ok(Value::String(status.unwrap_or_else(|| "default".to_owned())))
+                Ok(Value::String(
+                    status.unwrap_or_else(|| "default".to_owned()),
+                ))
             })
             .await
         }
@@ -197,10 +211,16 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             .await
         }
         "playtime_remove_all_game_checksum" => {
-            let game_id = arg(&args, 0)?.as_str().ok_or("game_id must be a string")?.to_owned();
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
             db.with_conn(move |connection| {
                 connection
-                    .execute("DELETE FROM game_file_checksum WHERE game_id = ?1", [&game_id])
+                    .execute(
+                        "DELETE FROM game_file_checksum WHERE game_id = ?1",
+                        [&game_id],
+                    )
                     .map_err(|error| error.to_string())?;
                 Ok(Value::Null)
             })
@@ -217,8 +237,14 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "playtime_get_games_checksum" => db.with_conn(get_games_checksum).await,
         "playtime_link_game_to_game_with_checksum" => {
-            let child_game_id = arg(&args, 0)?.as_str().ok_or("child_game_id must be a string")?.to_owned();
-            let parent_game_id = arg(&args, 1)?.as_str().ok_or("parent_game_id must be a string")?.to_owned();
+            let child_game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("child_game_id must be a string")?
+                .to_owned();
+            let parent_game_id = arg(&args, 1)?
+                .as_str()
+                .ok_or("parent_game_id must be a string")?
+                .to_owned();
             db.with_conn(move |connection| {
                 let parent_name: Option<Option<String>> = connection
                     .query_row(
@@ -286,8 +312,7 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             })
             .await
         }
-        "playtime_per_game_overall_statistics"
-        | "playtime_short_per_game_overall_statistics" => {
+        "playtime_per_game_overall_statistics" | "playtime_short_per_game_overall_statistics" => {
             let scope = optional_scope(&args, 0)?;
             let device_id = db.device_id();
             db.with_conn(move |connection| {
@@ -308,21 +333,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             let device_id = db.device_id();
             db.with_conn(move |connection| {
                 stats::game_sessions(
-                    connection,
-                    &game_id,
-                    start,
-                    end,
-                    &scope,
-                    &device_id,
-                    offset,
-                    limit,
+                    connection, &game_id, start, end, &scope, &device_id, offset, limit,
                 )
             })
             .await
         }
-        "playtime_get_association_candidates" => {
-            db.with_conn(associations::candidates).await
-        }
+        "playtime_get_association_candidates" => db.with_conn(associations::candidates).await,
         "playtime_create_game_association" => {
             let request = arg(&args, 0)?.clone();
             db.with_conn(move |connection| associations::create(connection, &request))
@@ -335,10 +351,8 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "playtime_confirm_game_association_component" => {
             let request = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| {
-                associations::confirm_component(connection, &request)
-            })
-            .await
+            db.with_conn(move |connection| associations::confirm_component(connection, &request))
+                .await
         }
         "playtime_detach_game_association_member" => {
             let child = arg(&args, 0)?.clone();
@@ -347,10 +361,8 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "playtime_dissolve_game_association_component" => {
             let anchor = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| {
-                associations::dissolve_component(connection, &anchor)
-            })
-            .await
+            db.with_conn(move |connection| associations::dissolve_component(connection, &anchor))
+                .await
         }
         "playtime_remove_game_association" => {
             let child = arg(&args, 0)?.clone();
@@ -435,10 +447,7 @@ fn get_games_dictionary(connection: &Connection) -> Result<Value, String> {
             .map_err(|error| error.to_string())?;
         statement
             .query_map([], |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, Option<String>>(1)?,
-                ))
+                Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
             })
             .map_err(|error| error.to_string())?
             .collect::<Result<Vec<_>, _>>()
@@ -586,9 +595,15 @@ fn get_games_checksum(connection: &Connection) -> Result<Value, String> {
             .map_or(left.0.as_str(), |component| component.canonical_id.as_str());
         let right_canonical = identities
             .component(&right.0)
-            .map_or(right.0.as_str(), |component| component.canonical_id.as_str());
-        (left_canonical, &left.0, &left.2, &left.3)
-            .cmp(&(right_canonical, &right.0, &right.2, &right.3))
+            .map_or(right.0.as_str(), |component| {
+                component.canonical_id.as_str()
+            });
+        (left_canonical, &left.0, &left.2, &left.3).cmp(&(
+            right_canonical,
+            &right.0,
+            &right.2,
+            &right.3,
+        ))
     });
     Ok(Value::Array(
         checksums
@@ -653,7 +668,9 @@ fn save_checksum(connection: &Connection, checksum: &Checksum) -> Result<(), Str
 }
 
 fn save_checksums_bulk(connection: &Connection, checksums: &[Checksum]) -> Result<(), String> {
-    let tx = connection.unchecked_transaction().map_err(|error| error.to_string())?;
+    let tx = connection
+        .unchecked_transaction()
+        .map_err(|error| error.to_string())?;
     {
         let mut statement = tx
             .prepare(
@@ -760,7 +777,10 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         super::super::migrate(&connection, "device").unwrap();
         connection
-            .execute("INSERT INTO game_dict(game_id, name) VALUES ('game', 'Game')", [])
+            .execute(
+                "INSERT INTO game_dict(game_id, name) VALUES ('game', 'Game')",
+                [],
+            )
             .unwrap();
         let input = Checksum {
             game_id: "game".into(),
@@ -772,7 +792,9 @@ mod tests {
         };
         save_checksums_bulk(&connection, &[input.clone(), input]).unwrap();
         let count: i64 = connection
-            .query_row("SELECT count(*) FROM game_file_checksum", [], |row| row.get(0))
+            .query_row("SELECT count(*) FROM game_file_checksum", [], |row| {
+                row.get(0)
+            })
             .unwrap();
         assert_eq!(count, 1);
     }

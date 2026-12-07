@@ -6,7 +6,7 @@ mod state;
 mod stats;
 
 pub use migrations::migrate;
-pub use state::{db_path, DbState};
+pub use state::{DbState, db_path};
 
 pub const METHODS: &[&str] = &[
     "playtime_set_current_user",

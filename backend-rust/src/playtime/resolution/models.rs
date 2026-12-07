@@ -85,12 +85,14 @@ impl ResolutionRequest {
             .get("classificationStatus")
             .and_then(Value::as_str)
             .ok_or("malformed")?;
-        if !matches!(classification_status, "recognized" | "unknown" | "ambiguous") {
+        if !matches!(
+            classification_status,
+            "recognized" | "unknown" | "ambiguous"
+        ) {
             return Err("malformed");
         }
-        let normalized = NormalizedShortcutEvidence::from_value(
-            object.get("normalized").ok_or("malformed")?,
-        )?;
+        let normalized =
+            NormalizedShortcutEvidence::from_value(object.get("normalized").ok_or("malformed")?)?;
         let metadata = object
             .get("metadataCandidates")
             .and_then(Value::as_array)

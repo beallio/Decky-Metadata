@@ -129,19 +129,19 @@ pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> 
     migrate_through(connection, device_id, MAX_VERSION)
 }
 
-fn migrate_through(
-    connection: &Connection,
-    device_id: &str,
-    through: i64,
-) -> Result<i64, String> {
+fn migrate_through(connection: &Connection, device_id: &str, through: i64) -> Result<i64, String> {
     connection
         .execute_batch("CREATE TABLE IF NOT EXISTS migration (id INT PRIMARY KEY);")
         .map_err(|error| error.to_string())?;
     let current: i64 = connection
-        .query_row("SELECT COALESCE(MAX(id), 0) FROM migration", [], |row| row.get(0))
+        .query_row("SELECT COALESCE(MAX(id), 0) FROM migration", [], |row| {
+            row.get(0)
+        })
         .map_err(|error| error.to_string())?;
     if current > MAX_VERSION {
-        return Err("Database have been updated with latest version. Please update plugin".to_owned());
+        return Err(
+            "Database have been updated with latest version. Please update plugin".to_owned(),
+        );
     }
 
     let mut version = current;
@@ -202,10 +202,16 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         assert_eq!(migrate_through(&connection, "", 10).unwrap(), 10);
         connection
-            .execute("INSERT INTO game_dict(game_id, name) VALUES ('42', 'Example')", [])
+            .execute(
+                "INSERT INTO game_dict(game_id, name) VALUES ('42', 'Example')",
+                [],
+            )
             .unwrap();
         connection
-            .execute("INSERT INTO game_dict(game_id, name) VALUES ('43', 'Child')", [])
+            .execute(
+                "INSERT INTO game_dict(game_id, name) VALUES ('43', 'Child')",
+                [],
+            )
             .unwrap();
         connection
             .execute(
@@ -214,7 +220,10 @@ mod tests {
             )
             .unwrap();
         connection
-            .execute("INSERT INTO overall_time(game_id, duration) VALUES ('42', 90)", [])
+            .execute(
+                "INSERT INTO overall_time(game_id, duration) VALUES ('42', 90)",
+                [],
+            )
             .unwrap();
         connection
             .execute(
@@ -223,12 +232,21 @@ mod tests {
             )
             .unwrap();
         connection
-            .execute("INSERT INTO game_tracking_status(game_id, status) VALUES ('42', 'pause')", [])
+            .execute(
+                "INSERT INTO game_tracking_status(game_id, status) VALUES ('42', 'pause')",
+                [],
+            )
             .unwrap();
         connection
-            .execute("INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('42', '43')", [])
+            .execute(
+                "INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('42', '43')",
+                [],
+            )
             .unwrap();
-        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 11);
+        assert_eq!(
+            migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(),
+            11
+        );
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
             .query_row(
@@ -238,14 +256,20 @@ mod tests {
             )
             .unwrap();
         assert_eq!(row.0.len(), 32);
-        assert!(row.0.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()));
+        assert!(
+            row.0
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        );
         assert_eq!(row.1, "abcdef0123456789abcdef0123456789");
         assert_eq!(row.2, None);
         assert_eq!(row.3, None);
         assert_eq!(row.4, 90);
         assert_eq!(row.5, "2025-01-02T03:04:05");
         let association_count: i64 = connection
-            .query_row("SELECT count(*) FROM game_association", [], |row| row.get(0))
+            .query_row("SELECT count(*) FROM game_association", [], |row| {
+                row.get(0)
+            })
             .unwrap();
         assert_eq!(association_count, 1);
         let indexes: Vec<String> = connection
@@ -266,7 +290,10 @@ mod tests {
             "idx_game_file_checksum_game_id",
             "idx_play_time_migrated",
         ] {
-            assert!(!indexes.contains(&removed.to_owned()), "still present: {removed}");
+            assert!(
+                !indexes.contains(&removed.to_owned()),
+                "still present: {removed}"
+            );
         }
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
@@ -278,8 +305,14 @@ mod tests {
     fn rejects_a_database_newer_than_this_plugin() {
         let connection = Connection::open_in_memory().unwrap();
         connection
-            .execute_batch("CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);")
+            .execute_batch(
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);",
+            )
             .unwrap();
-        assert!(migrate(&connection, "device").unwrap_err().contains("latest version"));
+        assert!(
+            migrate(&connection, "device")
+                .unwrap_err()
+                .contains("latest version")
+        );
     }
 }

@@ -80,10 +80,18 @@ pub fn local_device_id_with_fallback(root: &Path, fallback_file: &Path) -> Resul
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     let id = hex(&bytes);
-    if let Some(parent) = fallback_file.parent().filter(|parent| !parent.as_os_str().is_empty()) {
-        fs::create_dir_all(parent).map_err(|error| format!("creating fallback directory: {error}"))?;
+    if let Some(parent) = fallback_file
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("creating fallback directory: {error}"))?;
     }
-    match OpenOptions::new().write(true).create_new(true).open(fallback_file) {
+    match OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(fallback_file)
+    {
         Ok(mut file) => match file.write_all(id.as_bytes()) {
             Ok(()) => Ok(id),
             Err(error) => {
@@ -116,7 +124,10 @@ mod tests {
     #[test]
     fn matches_systemd_when_available() {
         if !Path::new("/etc/machine-id").exists()
-            || Command::new("systemd-id128").arg("--version").output().is_err()
+            || Command::new("systemd-id128")
+                .arg("--version")
+                .output()
+                .is_err()
         {
             eprintln!("skipping systemd comparison: machine-id or systemd-id128 unavailable");
             return;
@@ -147,7 +158,11 @@ mod tests {
         let fallback = dir.join("device-id");
         let first = local_device_id_with_fallback(&dir.join("missing-root"), &fallback).unwrap();
         assert_eq!(first.len(), 32);
-        assert!(first.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()));
+        assert!(
+            first
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        );
         assert_eq!(
             local_device_id_with_fallback(&dir.join("missing-root"), &fallback).unwrap(),
             first
