@@ -34,7 +34,7 @@ const state = vi.hoisted(() => ({
   } as TestSnapshot,
   api: {
     dailyStatisticsForPeriod: vi.fn(),
-    earliestSessionDate: vi.fn(),
+    allTimeSummary: vi.fn(),
     perGameOverallStatistics: vi.fn(),
     statisticsForLastTwoWeeks: vi.fn(),
     gameSessions: vi.fn(),
@@ -214,7 +214,7 @@ beforeEach(() => {
   };
   vi.clearAllMocks();
   state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => daily(start_date));
-  state.api.earliestSessionDate.mockResolvedValue("1982-04-03");
+  state.api.allTimeSummary.mockResolvedValue({ active_days: 3, first_sessions: { "42": session.date } });
   state.api.perGameOverallStatistics.mockResolvedValue(overall);
   state.api.statisticsForLastTwoWeeks.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date, aliasesId: null }]);
   state.api.gameSessions.mockResolvedValue({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true });
@@ -248,16 +248,14 @@ describe("PlayTime screens", () => {
     expect(state.api.perGameOverallStatistics).toHaveBeenLastCalledWith("all");
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenLastCalledWith("all");
   });
-  it("loads All Time from the earliest session date instead of Unix epoch", async () => {
+  it("loads All Time summary without requesting daily buckets", async () => {
     const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    const dailyCalls = state.api.dailyStatisticsForPeriod.mock.calls.length;
     const tabs = tree.find((node) => node.type === "Tabs")!;
     (tabs.props.onShowTab as (tab: string) => void)("allTime");
     await renderWithEffects(() => ReportsPage());
-    expect(state.api.earliestSessionDate).toHaveBeenCalledWith("device");
-    expect(state.api.dailyStatisticsForPeriod).toHaveBeenLastCalledWith(
-      { start_date: "1982-04-03", end_date: expect.any(String) }, "device",
-    );
-    expect(state.api.dailyStatisticsForPeriod.mock.calls.every(([request]) => request.start_date !== "1970-01-01")).toBe(true);
+    expect(state.api.allTimeSummary).toHaveBeenCalledWith("device");
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(dailyCalls);
   });
 
   it("does not load page data without a current user and reloads when the user changes", async () => {

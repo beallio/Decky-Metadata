@@ -11,7 +11,7 @@ import {
   Tabs,
 } from "@decky/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { dailyStatisticsForPeriod, earliestSessionDate, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
+import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
@@ -129,6 +129,7 @@ function reportBody(props: {
   range: ReportRange;
   daily: DailyStatistics | null;
   overall: PlaytimeOverallStats[];
+  allTimeSummary: { active_days: number; first_sessions: Record<string, string> } | null;
   recentIds: ReadonlySet<string>;
   loading: boolean;
   error: string;
@@ -145,10 +146,14 @@ function reportBody(props: {
   onNext(): void;
   onRefresh(): void;
 }) {
-  const { tab, range, daily, overall, recentIds, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
-  const activeDays = daily?.data.filter((day) => day.total > 0).length ?? 0;
+  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
+  const activeDays = tab === "allTime"
+    ? allTimeSummary?.active_days ?? 0
+    : daily?.data.filter((day) => day.total > 0).length ?? 0;
   const aggregatedGames = aggregatePeriodGames(daily?.data ?? []);
-  const firstSessions = new Map(aggregatedGames.map((item) => [item.game.id, item.firstSession]));
+  const firstSessions = tab === "allTime"
+    ? new Map(Object.entries(allTimeSummary?.first_sessions ?? {}))
+    : new Map(aggregatedGames.map((item) => [item.game.id, item.firstSession]));
   const periodGames = sortPeriodGames(tab === "allTime"
     ? overall.map((item) => ({
       game: item.game,
@@ -283,6 +288,7 @@ export function ReportsPage(): JSX.Element {
   const [refreshCount, setRefreshCount] = useState(0);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
+  const [allTimeSummaryData, setAllTimeSummaryData] = useState<{ active_days: number; first_sessions: Record<string, string> } | null>(null);
   const [recentIds, setRecentIds] = useState<ReadonlySet<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -297,23 +303,21 @@ export function ReportsPage(): JSX.Element {
     let cancelled = false;
     setLoading(true);
     setError("");
-    void (async () => {
-      const earliest = tab === "allTime" ? await earliestSessionDate(snapshot.scope) : dateKey(range.start);
-      if (cancelled) return;
-      const periodPromise = earliest
-        ? dailyStatisticsForPeriod({ start_date: earliest, end_date: dateKey(range.end) }, snapshot.scope)
-        : Promise.resolve(null);
-      const [period, allTime, recent] = await Promise.all([
-        periodPromise,
-        perGameOverallStatistics(snapshot.scope),
-        statisticsForLastTwoWeeks(snapshot.scope),
-      ]);
+    void Promise.all([
+      tab === "allTime"
+        ? Promise.resolve(null)
+        : dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end) }, snapshot.scope),
+      perGameOverallStatistics(snapshot.scope),
+      statisticsForLastTwoWeeks(snapshot.scope),
+      tab === "allTime" ? allTimeSummary(snapshot.scope) : Promise.resolve(null),
+    ]).then(([period, allTime, recent, summary]) => {
       if (cancelled) return;
       setDaily(period);
       setOverall(allTime);
       setRecentIds(new Set(recent.map((item) => item.game.id)));
+      setAllTimeSummaryData(summary);
       setLoading(false);
-    })().catch((cause: unknown) => {
+    }).catch((cause: unknown) => {
       if (cancelled) return;
       setError(translateBackendError(cause));
       setLoading(false);
@@ -363,6 +367,7 @@ export function ReportsPage(): JSX.Element {
           range,
           daily,
           overall,
+          allTimeSummary: allTimeSummaryData,
           recentIds,
           loading,
           error,
