@@ -949,10 +949,7 @@ pub fn validate_hltb_settings(value: &Value) -> Result<Value, String> {
     }
     Ok(normalize_hltb_settings(value))
 }
-const PLAYTIME_CHART_STYLES: [i64; 2] = [0, 1];
 const PLAYTIME_BREAK_INTERVALS: [i64; 5] = [-1, 15, 30, 60, 120];
-const PLAYTIME_PIE_LIMITS: [i64; 7] = [5, 10, 15, 25, 50, 100, -1];
-const PLAYTIME_PIE_HEIGHTS: [i64; 3] = [200, 250, 300];
 const PLAYTIME_WEEK_STARTS: [i64; 2] = [0, 1];
 const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
     "name",
@@ -965,31 +962,16 @@ const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
     "mostAverageTimePlayed",
     "leastAverageTimePlayed",
 ];
-const PLAYTIME_SWATCHES: [&str; 6] = [
-    "Vibrant",
-    "DarkVibrant",
-    "LightVibrant",
-    "Muted",
-    "DarkMuted",
-    "LightMuted",
-];
-const PLAYTIME_LEGENDS: [&str; 4] = ["none", "pie", "bar", "both"];
 
 pub fn default_playtime_settings() -> Value {
     json!({
         "enabled": false,
-        "gameChartStyle": 1,
         "reminderToTakeBreaksInterval": -1,
         "displayTime": {"showTimeInHours": true, "showSeconds": false},
         "coverScale": 1,
         "selectedSortByOption": "mostPlayed",
         "isEnabledDetectionOfGamesByFileChecksum": false,
         "isMergedPlaytimeEnabled": false,
-        "isStackedBarsPerGameEnabled": false,
-        "pieViewGamesLimit": -1,
-        "chartColorSwatch": "Vibrant",
-        "chartLegendDisplay": "none",
-        "pieViewQAMHeight": 300,
         "weekStartsOn": 1,
         "scope": "all",
         "import_settings_done": false
@@ -1013,15 +995,11 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
         "enabled",
         "isEnabledDetectionOfGamesByFileChecksum",
         "isMergedPlaytimeEnabled",
-        "isStackedBarsPerGameEnabled",
         "import_settings_done",
     ] {
         if let Some(flag) = source.get(key).and_then(Value::as_bool) {
             normalized[key] = Value::Bool(flag);
         }
-    }
-    if let Some(style) = playtime_choice(source.get("gameChartStyle"), &PLAYTIME_CHART_STYLES) {
-        normalized["gameChartStyle"] = json!(style);
     }
     if let Some(interval) =
         playtime_choice(source.get("reminderToTakeBreaksInterval"), &PLAYTIME_BREAK_INTERVALS)
@@ -1041,26 +1019,6 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
         .filter(|option| PLAYTIME_SORT_OPTIONS.contains(option))
     {
         normalized["selectedSortByOption"] = json!(option);
-    }
-    if let Some(limit) = playtime_choice(source.get("pieViewGamesLimit"), &PLAYTIME_PIE_LIMITS) {
-        normalized["pieViewGamesLimit"] = json!(limit);
-    }
-    if let Some(swatch) = source
-        .get("chartColorSwatch")
-        .and_then(Value::as_str)
-        .filter(|swatch| PLAYTIME_SWATCHES.contains(swatch))
-    {
-        normalized["chartColorSwatch"] = json!(swatch);
-    }
-    if let Some(legend) = source
-        .get("chartLegendDisplay")
-        .and_then(Value::as_str)
-        .filter(|legend| PLAYTIME_LEGENDS.contains(legend))
-    {
-        normalized["chartLegendDisplay"] = json!(legend);
-    }
-    if let Some(height) = playtime_choice(source.get("pieViewQAMHeight"), &PLAYTIME_PIE_HEIGHTS) {
-        normalized["pieViewQAMHeight"] = json!(height);
     }
     if let Some(day) = playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS) {
         normalized["weekStartsOn"] = json!(day);
@@ -1100,7 +1058,6 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
             "enabled",
             "isEnabledDetectionOfGamesByFileChecksum",
             "isMergedPlaytimeEnabled",
-            "isStackedBarsPerGameEnabled",
             "import_settings_done",
         ]
         .iter()
@@ -1108,7 +1065,6 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
         || !["showTimeInHours", "showSeconds"]
             .iter()
             .all(|key| display_time.get(*key).is_some_and(Value::is_boolean))
-        || playtime_choice(source.get("gameChartStyle"), &PLAYTIME_CHART_STYLES).is_none()
         || playtime_choice(
             source.get("reminderToTakeBreaksInterval"),
             &PLAYTIME_BREAK_INTERVALS,
@@ -1122,16 +1078,6 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
             .get("selectedSortByOption")
             .and_then(Value::as_str)
             .is_some_and(|option| PLAYTIME_SORT_OPTIONS.contains(&option))
-        || playtime_choice(source.get("pieViewGamesLimit"), &PLAYTIME_PIE_LIMITS).is_none()
-        || !source
-            .get("chartColorSwatch")
-            .and_then(Value::as_str)
-            .is_some_and(|swatch| PLAYTIME_SWATCHES.contains(&swatch))
-        || !source
-            .get("chartLegendDisplay")
-            .and_then(Value::as_str)
-            .is_some_and(|legend| PLAYTIME_LEGENDS.contains(&legend))
-        || playtime_choice(source.get("pieViewQAMHeight"), &PLAYTIME_PIE_HEIGHTS).is_none()
         || playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS).is_none()
         || !source
             .get("scope")
@@ -2297,18 +2243,12 @@ mod tests {
             defaults,
             json!({
                 "enabled": false,
-                "gameChartStyle": 1,
                 "reminderToTakeBreaksInterval": -1,
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
                 "isEnabledDetectionOfGamesByFileChecksum": false,
                 "isMergedPlaytimeEnabled": false,
-                "isStackedBarsPerGameEnabled": false,
-                "pieViewGamesLimit": -1,
-                "chartColorSwatch": "Vibrant",
-                "chartLegendDisplay": "none",
-                "pieViewQAMHeight": 300,
                 "weekStartsOn": 1,
                 "scope": "all",
                 "import_settings_done": false
@@ -2326,18 +2266,12 @@ mod tests {
             normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
             json!({
                 "enabled": true,
-                "gameChartStyle": 1,
                 "reminderToTakeBreaksInterval": -1,
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
                 "isEnabledDetectionOfGamesByFileChecksum": false,
                 "isMergedPlaytimeEnabled": false,
-                "isStackedBarsPerGameEnabled": false,
-                "pieViewGamesLimit": -1,
-                "chartColorSwatch": "Vibrant",
-                "chartLegendDisplay": "none",
-                "pieViewQAMHeight": 300,
                 "weekStartsOn": 1,
                 "scope": "all",
                 "import_settings_done": false
