@@ -3322,7 +3322,7 @@ var playtimeScreens$o = {
 	manual: "يدوي",
 	disabledNotice: "فعّل PlayTime من الإعدادات لعرض هذه الصفحة.",
 	featureName: "PlayTime",
-	manualAdjust: "تعديل وقت اللعب",
+	manualAdjust: "تعديل وقت اللعب يدويًا",
 	currentTotal: "الإجمالي الحالي",
 	newTotal: "الإجمالي الجديد",
 	hours: "الساعات",
@@ -3357,7 +3357,13 @@ var playtimeScreens$o = {
 	changeParent: "تغيير اللعبة الأصل",
 	dissolve: "حل المجموعة",
 	dissolveTitle: "حل مجموعة الارتباط؟",
-	dissolveBody: "سيؤدي هذا إلى إزالة جميع الارتباطات في المجموعة."
+	dissolveBody: "سيؤدي هذا إلى إزالة كل الارتباطات في المجموعة.",
+	back: "رجوع",
+	missingGameId: "معرّف اللعبة مفقود من هذا الرابط.",
+	adjustmentSaved: "تم حفظ تعديل وقت اللعب اليدوي.",
+	trackingLegend: "إيقاف مؤقت: يوقف التتبع. مخفي: يخفي الوقت من التقارير. تجاهل: يستثني اللعبة.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -3549,7 +3555,7 @@ var playtimeSetup$o = {
 	syncthingNotDetected: "لم يتم اكتشاف Syncthing",
 	syncthingNotDetectedHint: "شغّل Syncthing وأقرن الأجهزة قبل إعداد مجلد مشترك.",
 	syncthingFolderPath: "مسار المجلد",
-	syncthingDefaultFolderPath: "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "لم يتم العثور على أجهزة مقترنة.",
 	r2ReviewTitle: "مراجعة إعدادات Cloudflare R2",
 	r2Bucket: "الحاوية",
@@ -4480,7 +4486,7 @@ var playtimeScreens$n = {
 	manual: "Ръчно",
 	disabledNotice: "Включете PlayTime в настройките, за да видите тази страница.",
 	featureName: "PlayTime",
-	manualAdjust: "Коригиране на времето за игра",
+	manualAdjust: "Ръчна корекция на времето за игра",
 	currentTotal: "Текущо общо време",
 	newTotal: "Ново общо време",
 	hours: "Часове",
@@ -4515,7 +4521,13 @@ var playtimeScreens$n = {
 	changeParent: "Смяна на родител",
 	dissolve: "Разпускане",
 	dissolveTitle: "Разпускане на групата?",
-	dissolveBody: "Това ще премахне всички свързвания в групата."
+	dissolveBody: "Това ще премахне всички асоциации в групата.",
+	back: "Назад",
+	missingGameId: "В тази връзка липсва идентификатор на играта.",
+	adjustmentSaved: "Ръчната корекция на времето за игра е запазена.",
+	trackingLegend: "Пауза: спира проследяването. Скрито: скрива времето от отчетите. Игнорирай: изключва играта.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -4707,7 +4719,7 @@ var playtimeSetup$n = {
 	syncthingNotDetected: "Syncthing не е открит",
 	syncthingNotDetectedHint: "Стартирайте Syncthing и сдвоете устройствата, преди да настроите споделена папка.",
 	syncthingFolderPath: "Път до папката",
-	syncthingDefaultFolderPath: "Ще бъде създадена автоматично в ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Ще бъде създадена автоматично в ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Не са открити сдвоени устройства.",
 	r2ReviewTitle: "Преглед на настройките на Cloudflare R2",
 	r2Bucket: "Кофа",
@@ -5640,7 +5652,7 @@ var playtimeScreens$m = {
 	manual: "Ručně",
 	disabledNotice: "Tuto stránku zobrazíte po zapnutí PlayTime v Nastavení.",
 	featureName: "PlayTime",
-	manualAdjust: "Upravit dobu hraní",
+	manualAdjust: "Ruční úprava doby hraní",
 	currentTotal: "Aktuální celkový čas",
 	newTotal: "Nový celkový čas",
 	hours: "Hodiny",
@@ -5675,7 +5687,13 @@ var playtimeScreens$m = {
 	changeParent: "Změnit nadřazenou hru",
 	dissolve: "Zrušit skupinu",
 	dissolveTitle: "Zrušit skupinu asociací?",
-	dissolveBody: "Tím se odstraní všechny asociace ve skupině."
+	dissolveBody: "Tímto odeberete všechna propojení ve skupině.",
+	back: "Zpět",
+	missingGameId: "V tomto odkazu chybí ID hry.",
+	adjustmentSaved: "Ruční úprava doby hraní byla uložena.",
+	trackingLegend: "Pozastavit: zastaví sledování. Skrýt: skryje čas v přehledech. Ignorovat: vyloučí hru.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -5867,7 +5885,7 @@ var playtimeSetup$m = {
 	syncthingNotDetected: "Syncthing nebyl nalezen",
 	syncthingNotDetectedHint: "Před nastavením sdílené složky spusťte Syncthing a spárujte zařízení.",
 	syncthingFolderPath: "Cesta ke složce",
-	syncthingDefaultFolderPath: "Automaticky vytvořeno v ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Automaticky vytvořeno v ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nenašla se žádná spárovaná zařízení.",
 	r2ReviewTitle: "Kontrola nastavení Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -6798,7 +6816,7 @@ var playtimeScreens$l = {
 	manual: "Manuell",
 	disabledNotice: "Aktiviere PlayTime in den Einstellungen, um diese Seite zu sehen.",
 	featureName: "PlayTime",
-	manualAdjust: "Spielzeit anpassen",
+	manualAdjust: "Manuelle Spielzeitanpassung",
 	currentTotal: "Aktuelle Gesamtzeit",
 	newTotal: "Neue Gesamtzeit",
 	hours: "Stunden",
@@ -6833,7 +6851,13 @@ var playtimeScreens$l = {
 	changeParent: "Elternspiel ändern",
 	dissolve: "Auflösen",
 	dissolveTitle: "Spielgruppe auflösen?",
-	dissolveBody: "Dadurch werden alle Verknüpfungen in der Gruppe entfernt."
+	dissolveBody: "Dadurch werden alle Zuordnungen in der Gruppe entfernt.",
+	back: "Zurück",
+	missingGameId: "In diesem Link fehlt eine Spiel-ID.",
+	adjustmentSaved: "Manuelle Spielzeitanpassung gespeichert.",
+	trackingLegend: "Pausiert: stoppt die Aufzeichnung. Ausgeblendet: blendet die Zeit in Berichten aus. Ignorieren: schließt das Spiel aus.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -7025,7 +7049,7 @@ var playtimeSetup$l = {
 	syncthingNotDetected: "Syncthing nicht erkannt",
 	syncthingNotDetectedHint: "Starte Syncthing und kopple Geräte, bevor du einen gemeinsamen Ordner einrichtest.",
 	syncthingFolderPath: "Ordnerpfad",
-	syncthingDefaultFolderPath: "Wird automatisch unter ~/PlayTime Sync erstellt",
+	syncthingDefaultFolderPath: "Wird automatisch unter ~/PlayTime Sync/<id> erstellt",
 	syncthingNoDevices: "Keine gekoppelten Geräte gefunden.",
 	r2ReviewTitle: "Cloudflare-R2-Einstellungen prüfen",
 	r2Bucket: "Bucket",
@@ -7956,7 +7980,7 @@ var playtimeScreens$k = {
 	manual: "Μη αυτόματο",
 	disabledNotice: "Ενεργοποιήστε το PlayTime στις Ρυθμίσεις για να δείτε αυτή τη σελίδα.",
 	featureName: "PlayTime",
-	manualAdjust: "Προσαρμογή χρόνου παιχνιδιού",
+	manualAdjust: "Χειροκίνητη προσαρμογή χρόνου παιχνιδιού",
 	currentTotal: "Τρέχον σύνολο",
 	newTotal: "Νέο σύνολο",
 	hours: "Ώρες",
@@ -7991,7 +8015,13 @@ var playtimeScreens$k = {
 	changeParent: "Αλλαγή γονικού παιχνιδιού",
 	dissolve: "Διάλυση",
 	dissolveTitle: "Διάλυση ομάδας συσχετίσεων;",
-	dissolveBody: "Αυτό θα αφαιρέσει όλες τις συσχετίσεις στην ομάδα."
+	dissolveBody: "Αυτό θα καταργήσει όλες τις συσχετίσεις στην ομάδα.",
+	back: "Πίσω",
+	missingGameId: "Λείπει το αναγνωριστικό παιχνιδιού από αυτόν τον σύνδεσμο.",
+	adjustmentSaved: "Η χειροκίνητη προσαρμογή χρόνου παιχνιδιού αποθηκεύτηκε.",
+	trackingLegend: "Παύση: σταματά την καταγραφή. Απόκρυψη: κρύβει τον χρόνο από τις αναφορές. Αγνόηση: εξαιρεί το παιχνίδι.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -8183,7 +8213,7 @@ var playtimeSetup$k = {
 	syncthingNotDetected: "Δεν εντοπίστηκε το Syncthing",
 	syncthingNotDetectedHint: "Ξεκίνα το Syncthing και σύζευξε συσκευές πριν ρυθμίσεις κοινόχρηστο φάκελο.",
 	syncthingFolderPath: "Διαδρομή φακέλου",
-	syncthingDefaultFolderPath: "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Δεν βρέθηκαν συζευγμένες συσκευές.",
 	r2ReviewTitle: "Έλεγχος ρυθμίσεων Cloudflare R2",
 	r2Bucket: "Κάδος",
@@ -9114,7 +9144,7 @@ var playtimeScreens$j = {
 	manual: "Manual",
 	disabledNotice: "Enable PlayTime in Settings to view this page.",
 	featureName: "PlayTime",
-	manualAdjust: "Adjust playtime",
+	manualAdjust: "Manual time adjustment",
 	currentTotal: "Current total",
 	newTotal: "New total",
 	hours: "Hours",
@@ -9149,7 +9179,13 @@ var playtimeScreens$j = {
 	changeParent: "Change parent",
 	dissolve: "Dissolve",
 	dissolveTitle: "Dissolve association group?",
-	dissolveBody: "This will remove every association in the group."
+	dissolveBody: "This will remove every association in the group.",
+	back: "Back",
+	missingGameId: "A game ID is missing from this link.",
+	adjustmentSaved: "Manual time adjustment saved.",
+	trackingLegend: "Pause: stop tracking. Hidden: hide time from reports. Ignore: exclude the game.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -9271,9 +9307,9 @@ var playtimeSetup$j = {
 	loading: "Loading...",
 	toolsHeading: "Reports & tools",
 	reports: "Reports",
-	trackingStatus: "Tracking Status",
-	associations: "Associations",
-	manualAdjust: "Manual Adjust",
+	trackingStatus: "Tracking status",
+	associations: "Game associations",
+	manualAdjust: "Manual time adjustment",
 	preferencesHeading: "Display & tracking",
 	timeInHours: "Show time in hours",
 	showSeconds: "Show seconds",
@@ -9341,7 +9377,7 @@ var playtimeSetup$j = {
 	syncthingNotDetected: "Syncthing not detected",
 	syncthingNotDetectedHint: "Start Syncthing and pair devices before setting up a shared folder.",
 	syncthingFolderPath: "Folder path",
-	syncthingDefaultFolderPath: "Created automatically under ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Created automatically under ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "No paired devices found.",
 	r2ReviewTitle: "Review Cloudflare R2 settings",
 	r2Bucket: "Bucket",
@@ -10273,7 +10309,7 @@ var playtimeScreens$i = {
 	manual: "Manual",
 	disabledNotice: "Activa PlayTime en Ajustes para ver esta página.",
 	featureName: "PlayTime",
-	manualAdjust: "Ajustar tiempo de juego",
+	manualAdjust: "Ajuste manual del tiempo de juego",
 	currentTotal: "Total actual",
 	newTotal: "Nuevo total",
 	hours: "Horas",
@@ -10308,7 +10344,13 @@ var playtimeScreens$i = {
 	changeParent: "Cambiar juego principal",
 	dissolve: "Disolver",
 	dissolveTitle: "¿Disolver grupo de asociaciones?",
-	dissolveBody: "Esto eliminará todas las asociaciones del grupo."
+	dissolveBody: "Esto eliminará todas las asociaciones del grupo.",
+	back: "Atrás",
+	missingGameId: "Falta el ID del juego en este enlace.",
+	adjustmentSaved: "Se ha guardado el ajuste manual del tiempo de juego.",
+	trackingLegend: "Pausar: detiene el seguimiento. Oculto: oculta el tiempo en los informes. Ignorar: excluye el juego.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -10500,7 +10542,7 @@ var playtimeSetup$i = {
 	syncthingNotDetected: "Syncthing no detectado",
 	syncthingNotDetectedHint: "Inicia Syncthing y vincula los dispositivos antes de configurar una carpeta compartida.",
 	syncthingFolderPath: "Ruta de la carpeta",
-	syncthingDefaultFolderPath: "Se creará automáticamente en ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Se creará automáticamente en ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "No se encontraron dispositivos vinculados.",
 	r2ReviewTitle: "Revisar la configuración de Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -11431,7 +11473,7 @@ var playtimeScreens$h = {
 	manual: "Manuaalinen",
 	disabledNotice: "Ota PlayTime käyttöön asetuksissa nähdäksesi tämän sivun.",
 	featureName: "PlayTime",
-	manualAdjust: "Muokkaa peliaikaa",
+	manualAdjust: "Peliajan manuaalinen säätö",
 	currentTotal: "Nykyinen kokonaisaika",
 	newTotal: "Uusi kokonaisaika",
 	hours: "Tunnit",
@@ -11466,7 +11508,13 @@ var playtimeScreens$h = {
 	changeParent: "Vaihda emopeli",
 	dissolve: "Hajoita",
 	dissolveTitle: "Hajoitetaanko yhteysryhmä?",
-	dissolveBody: "Tämä poistaa ryhmän kaikki yhteydet."
+	dissolveBody: "Tämä poistaa kaikki ryhmän yhteydet.",
+	back: "Takaisin",
+	missingGameId: "Tästä linkistä puuttuu pelin tunnus.",
+	adjustmentSaved: "Peliajan manuaalinen säätö tallennettiin.",
+	trackingLegend: "Keskeytä: pysäyttää seurannan. Piilotettu: piilottaa ajan raporteista. Ohita: jättää pelin pois.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -11658,7 +11706,7 @@ var playtimeSetup$h = {
 	syncthingNotDetected: "Syncthingiä ei havaittu",
 	syncthingNotDetectedHint: "Käynnistä Syncthing ja muodosta laiteparit ennen jaetun kansion määritystä.",
 	syncthingFolderPath: "Kansion polku",
-	syncthingDefaultFolderPath: "Luodaan automaattisesti kansioon ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Luodaan automaattisesti kansioon ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Laitepareja ei löytynyt.",
 	r2ReviewTitle: "Tarkista Cloudflare R2 -asetukset",
 	r2Bucket: "Säilö",
@@ -12590,7 +12638,7 @@ var playtimeScreens$g = {
 	manual: "Manuel",
 	disabledNotice: "Activez PlayTime dans les paramètres pour afficher cette page.",
 	featureName: "PlayTime",
-	manualAdjust: "Ajuster le temps de jeu",
+	manualAdjust: "Ajustement manuel du temps de jeu",
 	currentTotal: "Total actuel",
 	newTotal: "Nouveau total",
 	hours: "Heures",
@@ -12625,7 +12673,13 @@ var playtimeScreens$g = {
 	changeParent: "Changer de parent",
 	dissolve: "Dissoudre",
 	dissolveTitle: "Dissoudre le groupe d’associations ?",
-	dissolveBody: "Cela supprimera toutes les associations du groupe."
+	dissolveBody: "Cela supprimera toutes les associations du groupe.",
+	back: "Retour",
+	missingGameId: "L’identifiant du jeu est absent de ce lien.",
+	adjustmentSaved: "L’ajustement manuel du temps de jeu a été enregistré.",
+	trackingLegend: "Pause : arrête le suivi. Masqué : masque le temps dans les rapports. Ignorer : exclut le jeu.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -12817,7 +12871,7 @@ var playtimeSetup$g = {
 	syncthingNotDetected: "Syncthing n'est pas détecté",
 	syncthingNotDetectedHint: "Démarrez Syncthing et associez les appareils avant de configurer un dossier partagé.",
 	syncthingFolderPath: "Chemin du dossier",
-	syncthingDefaultFolderPath: "Créé automatiquement dans ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Créé automatiquement dans ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Aucun appareil associé trouvé.",
 	r2ReviewTitle: "Vérifier les paramètres Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -13749,7 +13803,7 @@ var playtimeScreens$f = {
 	manual: "Manuale",
 	disabledNotice: "Attiva PlayTime nelle impostazioni per visualizzare questa pagina.",
 	featureName: "PlayTime",
-	manualAdjust: "Modifica tempo di gioco",
+	manualAdjust: "Regolazione manuale del tempo di gioco",
 	currentTotal: "Totale attuale",
 	newTotal: "Nuovo totale",
 	hours: "Ore",
@@ -13784,7 +13838,13 @@ var playtimeScreens$f = {
 	changeParent: "Cambia gioco principale",
 	dissolve: "Sciogli",
 	dissolveTitle: "Sciogliere il gruppo di associazioni?",
-	dissolveBody: "Questo rimuoverà tutte le associazioni del gruppo."
+	dissolveBody: "Questo rimuoverà tutte le associazioni nel gruppo.",
+	back: "Indietro",
+	missingGameId: "In questo link manca l’ID del gioco.",
+	adjustmentSaved: "Regolazione manuale del tempo di gioco salvata.",
+	trackingLegend: "Pausa: interrompe il tracciamento. Nascosto: nasconde il tempo dai report. Ignora: esclude il gioco.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -13976,7 +14036,7 @@ var playtimeSetup$f = {
 	syncthingNotDetected: "Syncthing non rilevato",
 	syncthingNotDetectedHint: "Avvia Syncthing e associa i dispositivi prima di configurare una cartella condivisa.",
 	syncthingFolderPath: "Percorso cartella",
-	syncthingDefaultFolderPath: "Creata automaticamente in ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Creata automaticamente in ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nessun dispositivo associato trovato.",
 	r2ReviewTitle: "Verifica le impostazioni Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -14906,7 +14966,7 @@ var playtimeScreens$e = {
 	manual: "手動",
 	disabledNotice: "このページを表示するには設定でPlayTimeを有効にしてください。",
 	featureName: "PlayTime",
-	manualAdjust: "プレイ時間を調整",
+	manualAdjust: "プレイ時間の手動調整",
 	currentTotal: "現在の合計",
 	newTotal: "新しい合計",
 	hours: "時間",
@@ -14941,7 +15001,13 @@ var playtimeScreens$e = {
 	changeParent: "親を変更",
 	dissolve: "グループを解除",
 	dissolveTitle: "関連付けグループを解除しますか？",
-	dissolveBody: "グループ内のすべての関連付けが削除されます。"
+	dissolveBody: "グループ内のすべての関連付けが削除されます。",
+	back: "戻る",
+	missingGameId: "このリンクにはゲーム ID がありません。",
+	adjustmentSaved: "プレイ時間の手動調整を保存しました。",
+	trackingLegend: "一時停止: 記録を停止します。非表示: レポートで時間を隠します。無視: ゲームを除外します。",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -15133,7 +15199,7 @@ var playtimeSetup$e = {
 	syncthingNotDetected: "Syncthingが見つかりません",
 	syncthingNotDetectedHint: "共有フォルダーを設定する前にSyncthingを起動し、デバイスをペアリングしてください。",
 	syncthingFolderPath: "フォルダーのパス",
-	syncthingDefaultFolderPath: "~/PlayTime Syncに自動作成されます",
+	syncthingDefaultFolderPath: "~/PlayTime Sync/<id>に自動作成されます",
 	syncthingNoDevices: "ペアリングされたデバイスがありません。",
 	r2ReviewTitle: "Cloudflare R2設定を確認",
 	r2Bucket: "バケット",
@@ -16064,7 +16130,7 @@ var playtimeScreens$d = {
 	manual: "ხელით",
 	disabledNotice: "ამ გვერდის სანახავად პარამეტრებში ჩართეთ PlayTime.",
 	featureName: "PlayTime",
-	manualAdjust: "თამაშის დროის შეცვლა",
+	manualAdjust: "თამაშის დროის ხელით შესწორება",
 	currentTotal: "მიმდინარე ჯამი",
 	newTotal: "ახალი ჯამი",
 	hours: "საათები",
@@ -16099,7 +16165,13 @@ var playtimeScreens$d = {
 	changeParent: "მშობლის შეცვლა",
 	dissolve: "დაშლა",
 	dissolveTitle: "ასოციაციების ჯგუფის დაშლა?",
-	dissolveBody: "ეს წაშლის ჯგუფის ყველა ასოციაციას."
+	dissolveBody: "ეს ჯგუფში ყველა კავშირს წაშლის.",
+	back: "უკან",
+	missingGameId: "ამ ბმულში თამაშის ID არ არის.",
+	adjustmentSaved: "თამაშის დროის ხელით შესწორება შენახულია.",
+	trackingLegend: "შეჩერება: აჩერებს თვალყურის დევნებას. დამალული: მალავს დროს ანგარიშებიდან. იგნორირება: გამორიცხავს თამაშს.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -16291,7 +16363,7 @@ var playtimeSetup$d = {
 	syncthingNotDetected: "Syncthing ვერ მოიძებნა",
 	syncthingNotDetectedHint: "გაზიარებული საქაღალდის დაყენებამდე გაუშვით Syncthing და დააწყვილეთ მოწყობილობები.",
 	syncthingFolderPath: "საქაღალდის მისამართი",
-	syncthingDefaultFolderPath: "ავტომატურად შეიქმნება ~/PlayTime Sync-ში",
+	syncthingDefaultFolderPath: "ავტომატურად შეიქმნება ~/PlayTime Sync/<id>-ში",
 	syncthingNoDevices: "დაწყვილებული მოწყობილობები ვერ მოიძებნა.",
 	r2ReviewTitle: "Cloudflare R2 პარამეტრების შემოწმება",
 	r2Bucket: "საცავი",
@@ -17221,7 +17293,7 @@ var playtimeScreens$c = {
 	manual: "수동",
 	disabledNotice: "이 페이지를 보려면 설정에서 PlayTime을 활성화하세요.",
 	featureName: "PlayTime",
-	manualAdjust: "플레이 시간 조정",
+	manualAdjust: "플레이 시간 수동 조정",
 	currentTotal: "현재 합계",
 	newTotal: "새 합계",
 	hours: "시간",
@@ -17256,7 +17328,13 @@ var playtimeScreens$c = {
 	changeParent: "상위 게임 변경",
 	dissolve: "해제",
 	dissolveTitle: "연결 그룹을 해제할까요?",
-	dissolveBody: "그룹의 모든 연결이 제거됩니다."
+	dissolveBody: "그룹의 모든 연결이 삭제됩니다.",
+	back: "뒤로",
+	missingGameId: "이 링크에 게임 ID가 없습니다.",
+	adjustmentSaved: "플레이 시간 수동 조정이 저장되었습니다.",
+	trackingLegend: "일시 중지: 추적을 중지합니다. 숨김: 보고서에서 시간을 숨깁니다. 무시: 게임을 제외합니다.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -17448,7 +17526,7 @@ var playtimeSetup$c = {
 	syncthingNotDetected: "Syncthing을 찾을 수 없음",
 	syncthingNotDetectedHint: "공유 폴더를 설정하기 전에 Syncthing을 시작하고 기기를 페어링하세요.",
 	syncthingFolderPath: "폴더 경로",
-	syncthingDefaultFolderPath: "~/PlayTime Sync에 자동으로 생성됩니다",
+	syncthingDefaultFolderPath: "~/PlayTime Sync/<id>에 자동으로 생성됩니다",
 	syncthingNoDevices: "페어링된 기기가 없습니다.",
 	r2ReviewTitle: "Cloudflare R2 설정 검토",
 	r2Bucket: "버킷",
@@ -18379,7 +18457,7 @@ var playtimeScreens$b = {
 	manual: "Handmatig",
 	disabledNotice: "Schakel PlayTime in Instellingen in om deze pagina te bekijken.",
 	featureName: "PlayTime",
-	manualAdjust: "Speeltijd aanpassen",
+	manualAdjust: "Handmatige aanpassing van speeltijd",
 	currentTotal: "Huidig totaal",
 	newTotal: "Nieuw totaal",
 	hours: "Uren",
@@ -18414,7 +18492,13 @@ var playtimeScreens$b = {
 	changeParent: "Oudergame wijzigen",
 	dissolve: "Opheffen",
 	dissolveTitle: "Associatiegroep opheffen?",
-	dissolveBody: "Hiermee worden alle associaties in de groep verwijderd."
+	dissolveBody: "Hierdoor worden alle associaties in de groep verwijderd.",
+	back: "Terug",
+	missingGameId: "De game-ID ontbreekt in deze link.",
+	adjustmentSaved: "De handmatige aanpassing van de speeltijd is opgeslagen.",
+	trackingLegend: "Pauzeren: stopt het bijhouden. Verborgen: verbergt tijd in rapporten. Negeren: sluit de game uit.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -18606,7 +18690,7 @@ var playtimeSetup$b = {
 	syncthingNotDetected: "Syncthing niet gevonden",
 	syncthingNotDetectedHint: "Start Syncthing en koppel apparaten voordat je een gedeelde map instelt.",
 	syncthingFolderPath: "Mappad",
-	syncthingDefaultFolderPath: "Wordt automatisch aangemaakt in ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Wordt automatisch aangemaakt in ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Geen gekoppelde apparaten gevonden.",
 	r2ReviewTitle: "Cloudflare R2-instellingen controleren",
 	r2Bucket: "Bucket",
@@ -19539,7 +19623,7 @@ var playtimeScreens$a = {
 	manual: "Ręcznie",
 	disabledNotice: "Włącz PlayTime w Ustawieniach, aby wyświetlić tę stronę.",
 	featureName: "PlayTime",
-	manualAdjust: "Dostosuj czas gry",
+	manualAdjust: "Ręczna korekta czasu gry",
 	currentTotal: "Bieżąca suma",
 	newTotal: "Nowa suma",
 	hours: "Godziny",
@@ -19574,7 +19658,13 @@ var playtimeScreens$a = {
 	changeParent: "Zmień grę nadrzędną",
 	dissolve: "Rozwiąż",
 	dissolveTitle: "Rozwiązać grupę powiązań?",
-	dissolveBody: "Spowoduje to usunięcie wszystkich powiązań w grupie."
+	dissolveBody: "Spowoduje to usunięcie wszystkich powiązań w grupie.",
+	back: "Wstecz",
+	missingGameId: "W tym linku brakuje identyfikatora gry.",
+	adjustmentSaved: "Zapisano ręczną korektę czasu gry.",
+	trackingLegend: "Wstrzymaj: zatrzymuje śledzenie. Ukryte: ukrywa czas w raportach. Ignoruj: wyklucza grę.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -19766,7 +19856,7 @@ var playtimeSetup$a = {
 	syncthingNotDetected: "Nie wykryto Syncthing",
 	syncthingNotDetectedHint: "Uruchom Syncthing i sparuj urządzenia przed skonfigurowaniem folderu współdzielonego.",
 	syncthingFolderPath: "Ścieżka folderu",
-	syncthingDefaultFolderPath: "Zostanie automatycznie utworzony w ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Zostanie automatycznie utworzony w ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nie znaleziono sparowanych urządzeń.",
 	r2ReviewTitle: "Sprawdź ustawienia Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -20698,7 +20788,7 @@ var playtimeScreens$9 = {
 	manual: "Manual",
 	disabledNotice: "Ative o PlayTime nas configurações para ver esta página.",
 	featureName: "PlayTime",
-	manualAdjust: "Ajustar tempo de jogo",
+	manualAdjust: "Ajuste manual do tempo de jogo",
 	currentTotal: "Total atual",
 	newTotal: "Novo total",
 	hours: "Horas",
@@ -20733,7 +20823,13 @@ var playtimeScreens$9 = {
 	changeParent: "Alterar jogo principal",
 	dissolve: "Dissolver",
 	dissolveTitle: "Dissolver grupo de associações?",
-	dissolveBody: "Isso removerá todas as associações do grupo."
+	dissolveBody: "Isso removerá todas as associações do grupo.",
+	back: "Voltar",
+	missingGameId: "Falta o ID do jogo neste link.",
+	adjustmentSaved: "Ajuste manual do tempo de jogo salvo.",
+	trackingLegend: "Pausar: interrompe o registro. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -20925,7 +21021,7 @@ var playtimeSetup$9 = {
 	syncthingNotDetected: "Syncthing não detectado",
 	syncthingNotDetectedHint: "Inicie o Syncthing e pareie os dispositivos antes de configurar uma pasta compartilhada.",
 	syncthingFolderPath: "Caminho da pasta",
-	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nenhum dispositivo pareado foi encontrado.",
 	r2ReviewTitle: "Revisar as configurações do Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -21857,7 +21953,7 @@ var playtimeScreens$8 = {
 	manual: "Manual",
 	disabledNotice: "Ative o PlayTime nas Definições para ver esta página.",
 	featureName: "PlayTime",
-	manualAdjust: "Ajustar tempo de jogo",
+	manualAdjust: "Ajuste manual do tempo de jogo",
 	currentTotal: "Total atual",
 	newTotal: "Novo total",
 	hours: "Horas",
@@ -21892,7 +21988,13 @@ var playtimeScreens$8 = {
 	changeParent: "Alterar jogo principal",
 	dissolve: "Dissolver",
 	dissolveTitle: "Dissolver grupo de associações?",
-	dissolveBody: "Isto removerá todas as associações do grupo."
+	dissolveBody: "Isto removerá todas as associações do grupo.",
+	back: "Voltar",
+	missingGameId: "Falta o ID do jogo nesta ligação.",
+	adjustmentSaved: "Ajuste manual do tempo de jogo guardado.",
+	trackingLegend: "Pausa: para o registo. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -22084,7 +22186,7 @@ var playtimeSetup$8 = {
 	syncthingNotDetected: "Syncthing não detetado",
 	syncthingNotDetectedHint: "Inicie o Syncthing e emparelhe os dispositivos antes de configurar uma pasta partilhada.",
 	syncthingFolderPath: "Caminho da pasta",
-	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Não foram encontrados dispositivos emparelhados.",
 	r2ReviewTitle: "Rever as definições do Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -23016,7 +23118,7 @@ var playtimeScreens$7 = {
 	manual: "Manual",
 	disabledNotice: "Activează PlayTime în Setări pentru a vedea această pagină.",
 	featureName: "PlayTime",
-	manualAdjust: "Ajustează timpul de joc",
+	manualAdjust: "Ajustare manuală a timpului de joc",
 	currentTotal: "Total curent",
 	newTotal: "Total nou",
 	hours: "Ore",
@@ -23051,7 +23153,13 @@ var playtimeScreens$7 = {
 	changeParent: "Schimbă părintele",
 	dissolve: "Desființează",
 	dissolveTitle: "Desființezi grupul de asocieri?",
-	dissolveBody: "Aceasta va elimina toate asocierile din grup."
+	dissolveBody: "Aceasta va elimina toate asocierile din grup.",
+	back: "Înapoi",
+	missingGameId: "Acest link nu conține ID-ul jocului.",
+	adjustmentSaved: "Ajustarea manuală a timpului de joc a fost salvată.",
+	trackingLegend: "Pauză: oprește urmărirea. Ascuns: ascunde timpul din rapoarte. Ignoră: exclude jocul.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -23243,7 +23351,7 @@ var playtimeSetup$7 = {
 	syncthingNotDetected: "Syncthing nu a fost detectat",
 	syncthingNotDetectedHint: "Pornește Syncthing și asociază dispozitivele înainte de a configura un folder partajat.",
 	syncthingFolderPath: "Calea folderului",
-	syncthingDefaultFolderPath: "Creat automat în ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Creat automat în ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nu s-au găsit dispozitive asociate.",
 	r2ReviewTitle: "Verifică setările Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -24176,7 +24284,7 @@ var playtimeScreens$6 = {
 	manual: "Вручную",
 	disabledNotice: "Включите PlayTime в настройках, чтобы открыть эту страницу.",
 	featureName: "PlayTime",
-	manualAdjust: "Изменить время игры",
+	manualAdjust: "Ручная корректировка игрового времени",
 	currentTotal: "Текущее общее время",
 	newTotal: "Новое общее время",
 	hours: "Часы",
@@ -24211,7 +24319,13 @@ var playtimeScreens$6 = {
 	changeParent: "Изменить родительскую игру",
 	dissolve: "Распустить",
 	dissolveTitle: "Распустить группу связей?",
-	dissolveBody: "Это удалит все связи в группе."
+	dissolveBody: "Это удалит все связи в группе.",
+	back: "Назад",
+	missingGameId: "В этой ссылке отсутствует идентификатор игры.",
+	adjustmentSaved: "Ручная корректировка игрового времени сохранена.",
+	trackingLegend: "Пауза: остановить отслеживание. Скрыто: убрать время из отчётов. Игнорировать: исключить игру.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -24403,7 +24517,7 @@ var playtimeSetup$6 = {
 	syncthingNotDetected: "Syncthing не обнаружен",
 	syncthingNotDetectedHint: "Запустите Syncthing и объедините устройства в пару перед настройкой общей папки.",
 	syncthingFolderPath: "Путь к папке",
-	syncthingDefaultFolderPath: "Будет создана автоматически в ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Будет создана автоматически в ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Сопряжённые устройства не найдены.",
 	r2ReviewTitle: "Проверка настроек Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -25334,7 +25448,7 @@ var playtimeScreens$5 = {
 	manual: "Manuale",
 	disabledNotice: "Aktivizo PlayTime te Cilësimet për të parë këtë faqe.",
 	featureName: "PlayTime",
-	manualAdjust: "Rregullo kohën e lojës",
+	manualAdjust: "Rregullim manual i kohës së lojës",
 	currentTotal: "Gjithsej aktuale",
 	newTotal: "Gjithsej e re",
 	hours: "Orë",
@@ -25369,7 +25483,13 @@ var playtimeScreens$5 = {
 	changeParent: "Ndrysho lojën prind",
 	dissolve: "Shpërbëje",
 	dissolveTitle: "Të shpërbëhet grupi i lidhjeve?",
-	dissolveBody: "Kjo do të heqë të gjitha lidhjet e grupit."
+	dissolveBody: "Kjo do të heqë çdo lidhje në grup.",
+	back: "Prapa",
+	missingGameId: "Mungon ID-ja e lojës në këtë lidhje.",
+	adjustmentSaved: "Rregullimi manual i kohës së lojës u ruajt.",
+	trackingLegend: "Pauzë: ndalon gjurmimin. E fshehur: fsheh kohën nga raportet. Injoro: përjashton lojën.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -25561,7 +25681,7 @@ var playtimeSetup$5 = {
 	syncthingNotDetected: "Syncthing nuk u zbulua",
 	syncthingNotDetectedHint: "Nis Syncthing dhe çifto pajisjet para se të konfigurosh një dosje të përbashkët.",
 	syncthingFolderPath: "Shtegu i dosjes",
-	syncthingDefaultFolderPath: "Do të krijohet automatikisht te ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Do të krijohet automatikisht te ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Nuk u gjetën pajisje të çiftuara.",
 	r2ReviewTitle: "Shqyrto cilësimet e Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -26492,7 +26612,7 @@ var playtimeScreens$4 = {
 	manual: "Manuellt",
 	disabledNotice: "Aktivera PlayTime i Inställningar för att visa den här sidan.",
 	featureName: "PlayTime",
-	manualAdjust: "Justera speltid",
+	manualAdjust: "Manuell justering av speltid",
 	currentTotal: "Aktuell total",
 	newTotal: "Ny total",
 	hours: "Timmar",
@@ -26527,7 +26647,13 @@ var playtimeScreens$4 = {
 	changeParent: "Byt föräldraspel",
 	dissolve: "Lös upp",
 	dissolveTitle: "Lösa upp associationsgruppen?",
-	dissolveBody: "Detta tar bort alla associationer i gruppen."
+	dissolveBody: "Detta tar bort alla kopplingar i gruppen.",
+	back: "Tillbaka",
+	missingGameId: "Spel-ID saknas i den här länken.",
+	adjustmentSaved: "Manuell justering av speltid har sparats.",
+	trackingLegend: "Pausa: stoppar spårning. Dold: döljer tid i rapporter. Ignorera: utesluter spelet.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -26719,7 +26845,7 @@ var playtimeSetup$4 = {
 	syncthingNotDetected: "Syncthing hittades inte",
 	syncthingNotDetectedHint: "Starta Syncthing och parkoppla enheter innan du konfigurerar en delad mapp.",
 	syncthingFolderPath: "Sökväg till mapp",
-	syncthingDefaultFolderPath: "Skapas automatiskt under ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Skapas automatiskt under ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Inga parkopplade enheter hittades.",
 	r2ReviewTitle: "Granska Cloudflare R2-inställningar",
 	r2Bucket: "Bucket",
@@ -27650,7 +27776,7 @@ var playtimeScreens$3 = {
 	manual: "Manuel",
 	disabledNotice: "Bu sayfayı görmek için Ayarlar'da PlayTime'ı etkinleştirin.",
 	featureName: "PlayTime",
-	manualAdjust: "Oyun süresini ayarla",
+	manualAdjust: "Oyun süresini manuel olarak ayarlama",
 	currentTotal: "Mevcut toplam",
 	newTotal: "Yeni toplam",
 	hours: "Saat",
@@ -27685,7 +27811,13 @@ var playtimeScreens$3 = {
 	changeParent: "Üst oyunu değiştir",
 	dissolve: "Dağıt",
 	dissolveTitle: "İlişki grubu dağıtılsın mı?",
-	dissolveBody: "Bu, gruptaki tüm ilişkileri kaldırır."
+	dissolveBody: "Bu, gruptaki tüm ilişkileri kaldırır.",
+	back: "Geri",
+	missingGameId: "Bu bağlantıda oyun kimliği eksik.",
+	adjustmentSaved: "Oyun süresi için manuel ayarlama kaydedildi.",
+	trackingLegend: "Duraklat: takibi durdurur. Gizli: süreyi raporlardan gizler. Yoksay: oyunu hariç tutar.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -27877,7 +28009,7 @@ var playtimeSetup$3 = {
 	syncthingNotDetected: "Syncthing algılanmadı",
 	syncthingNotDetectedHint: "Paylaşılan klasör kurmadan önce Syncthing'i başlatıp cihazları eşleştir.",
 	syncthingFolderPath: "Klasör yolu",
-	syncthingDefaultFolderPath: "~/PlayTime Sync altında otomatik oluşturulur",
+	syncthingDefaultFolderPath: "~/PlayTime Sync/<id> altında otomatik oluşturulur",
 	syncthingNoDevices: "Eşleştirilmiş cihaz bulunamadı.",
 	r2ReviewTitle: "Cloudflare R2 ayarlarını gözden geçir",
 	r2Bucket: "Bucket",
@@ -28810,7 +28942,7 @@ var playtimeScreens$2 = {
 	manual: "Вручну",
 	disabledNotice: "Увімкніть PlayTime у налаштуваннях, щоб переглянути цю сторінку.",
 	featureName: "PlayTime",
-	manualAdjust: "Змінити ігровий час",
+	manualAdjust: "Ручне коригування часу гри",
 	currentTotal: "Поточний підсумок",
 	newTotal: "Новий підсумок",
 	hours: "Години",
@@ -28845,7 +28977,13 @@ var playtimeScreens$2 = {
 	changeParent: "Змінити батьківську гру",
 	dissolve: "Розпустити",
 	dissolveTitle: "Розпустити групу асоціацій?",
-	dissolveBody: "Це видалить усі асоціації в групі."
+	dissolveBody: "Це видалить усі зв’язки в групі.",
+	back: "Назад",
+	missingGameId: "У цьому посиланні немає ідентифікатора гри.",
+	adjustmentSaved: "Ручне коригування часу гри збережено.",
+	trackingLegend: "Пауза: зупиняє відстеження. Приховано: приховує час у звітах. Ігнорувати: виключає гру.",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -29037,7 +29175,7 @@ var playtimeSetup$2 = {
 	syncthingNotDetected: "Syncthing не виявлено",
 	syncthingNotDetectedHint: "Запустіть Syncthing і з’єднайте пристрої перед налаштуванням спільної папки.",
 	syncthingFolderPath: "Шлях до папки",
-	syncthingDefaultFolderPath: "Буде створено автоматично в ~/PlayTime Sync",
+	syncthingDefaultFolderPath: "Буде створено автоматично в ~/PlayTime Sync/<id>",
 	syncthingNoDevices: "Не знайдено з’єднаних пристроїв.",
 	r2ReviewTitle: "Перевірити налаштування Cloudflare R2",
 	r2Bucket: "Bucket",
@@ -29967,7 +30105,7 @@ var playtimeScreens$1 = {
 	manual: "手动",
 	disabledNotice: "在设置中启用 PlayTime 以查看此页面。",
 	featureName: "PlayTime",
-	manualAdjust: "调整游戏时间",
+	manualAdjust: "手动调整游戏时间",
 	currentTotal: "当前总计",
 	newTotal: "新总计",
 	hours: "小时",
@@ -30002,7 +30140,13 @@ var playtimeScreens$1 = {
 	changeParent: "更改父游戏",
 	dissolve: "解散",
 	dissolveTitle: "解散关联分组？",
-	dissolveBody: "这将移除组中的所有关联。"
+	dissolveBody: "这将移除组中的所有关联。",
+	back: "返回",
+	missingGameId: "此链接缺少游戏 ID。",
+	adjustmentSaved: "手动游戏时间调整已保存。",
+	trackingLegend: "暂停：停止追踪。隐藏：不在报告中显示时间。忽略：排除该游戏。",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -30194,7 +30338,7 @@ var playtimeSetup$1 = {
 	syncthingNotDetected: "未检测到 Syncthing",
 	syncthingNotDetectedHint: "请先启动 Syncthing 并配对设备，再设置共享文件夹。",
 	syncthingFolderPath: "文件夹路径",
-	syncthingDefaultFolderPath: "将在 ~/PlayTime Sync 下自动创建",
+	syncthingDefaultFolderPath: "将在 ~/PlayTime Sync/<id> 下自动创建",
 	syncthingNoDevices: "未找到已配对的设备。",
 	r2ReviewTitle: "检查 Cloudflare R2 设置",
 	r2Bucket: "存储桶",
@@ -31124,7 +31268,7 @@ var playtimeScreens = {
 	manual: "手動",
 	disabledNotice: "請在設定中啟用 PlayTime 以檢視此頁面。",
 	featureName: "PlayTime",
-	manualAdjust: "調整遊戲時間",
+	manualAdjust: "手動調整遊戲時間",
 	currentTotal: "目前總計",
 	newTotal: "新總計",
 	hours: "小時",
@@ -31159,7 +31303,13 @@ var playtimeScreens = {
 	changeParent: "變更父遊戲",
 	dissolve: "解散",
 	dissolveTitle: "解散關聯群組？",
-	dissolveBody: "這會移除群組中的所有關聯。"
+	dissolveBody: "這將移除群組中的所有關聯。",
+	back: "返回",
+	missingGameId: "此連結缺少遊戲 ID。",
+	adjustmentSaved: "手動遊戲時間調整已儲存。",
+	trackingLegend: "暫停：停止追蹤。隱藏：不在報告中顯示時間。忽略：排除此遊戲。",
+	leftTrigger: "L2",
+	rightTrigger: "R2"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -31351,7 +31501,7 @@ var playtimeSetup = {
 	syncthingNotDetected: "找不到 Syncthing",
 	syncthingNotDetectedHint: "請先啟動 Syncthing 並配對裝置，再設定共用資料夾。",
 	syncthingFolderPath: "資料夾路徑",
-	syncthingDefaultFolderPath: "將在 ~/PlayTime Sync 中自動建立",
+	syncthingDefaultFolderPath: "將在 ~/PlayTime Sync/<id> 中自動建立",
 	syncthingNoDevices: "找不到已配對的裝置。",
 	r2ReviewTitle: "檢查 Cloudflare R2 設定",
 	r2Bucket: "儲存貯體",
@@ -41320,6 +41470,12 @@ const OVERVIEW_FIELDS = [
 ];
 const overviewSnapshots = new Map();
 const detailsSnapshots = new Map();
+const getPlaytimeOverviewAppIds = () => {
+    const appIds = new Set(getPlaytimeOverviewProvider()?.appIds() ?? []);
+    for (const appId of overviewSnapshots.keys())
+        appIds.add(appId);
+    return appIds;
+};
 const readField = (target, field) => {
     try {
         const value = target?.[field];
@@ -41342,7 +41498,7 @@ const writeField = (target, field, value) => {
         return false;
     }
 };
-const eligibleOverview = (appId, overview) => {
+const eligibleOverview = (appId, overview, entry, mergedPlaytimeEnabled) => {
     const rawType = overview.app_type;
     const identity = typeof rawType === "function"
         ? {
@@ -41353,7 +41509,8 @@ const eligibleOverview = (appId, overview) => {
                 : undefined,
         }
         : overview;
-    return isNativeNonSteamShortcut(identity) || isNativeSteamGame(identity);
+    return isNativeNonSteamShortcut(identity) ||
+        (mergedPlaytimeEnabled && entry.isMerged && isNativeSteamGame(identity));
 };
 const valuesFor = (entry) => {
     if (!entry || !Number.isFinite(entry.secondsForever) || entry.secondsForever <= 0 ||
@@ -41384,8 +41541,9 @@ const restoreOverview = (appId, overview, snapshot) => {
 const applyPlaytimeToOverview = (appId, overview) => {
     if (!Number.isFinite(appId) || appId <= 0 || !overview)
         return false;
-    const entry = eligibleOverview(appId, overview) ? getPlaytimeOverviewProvider()?.get(appId) : undefined;
-    const values = valuesFor(entry);
+    const provider = getPlaytimeOverviewProvider();
+    const entry = provider?.get(appId);
+    const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
     let snapshot = overviewSnapshots.get(appId);
     if (!values)
         return snapshot ? restoreOverview(appId, overview, snapshot) : false;
@@ -41419,10 +41577,10 @@ const applyPlaytimeToOverview = (appId, overview) => {
 const applyPlaytimeToDetails = (appId, details, overview) => {
     if (!Number.isFinite(appId) || appId <= 0)
         return false;
-    const entry = details && overview && eligibleOverview(appId, overview)
-        ? getPlaytimeOverviewProvider()?.get(appId)
-        : undefined;
-    const value = valuesFor(entry)?.minutes_playtime_forever;
+    const provider = getPlaytimeOverviewProvider();
+    const entry = details && overview ? provider?.get(appId) : undefined;
+    const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
+    const value = values?.minutes_playtime_forever;
     const snapshot = detailsSnapshots.get(appId);
     if (typeof value !== "number") {
         if (!snapshot)
@@ -42630,9 +42788,11 @@ const installMetadataPatches = (unpatchers) => {
     if (infoStore?.OnAppOverviewChange) {
         unpatchers.push(patchMethod(infoStore, "OnAppOverviewChange", (_thisValue, original, args) => {
             const incoming = Array.isArray(args[0]) ? args[0] : [];
-            incomingOverviewChanged = incoming.reduce((changed, overview) => applyCompatibilityToIncomingOverview(overview) ||
-                applyPlaytimeToOverview(Number(overview?.appid?.()), overview) ||
-                changed, incomingOverviewChanged);
+            incomingOverviewChanged = incoming.reduce((changed, overview) => {
+                const compatibilityChanged = applyCompatibilityToIncomingOverview(overview);
+                const playtimeChanged = applyPlaytimeToOverview(Number(overview?.appid?.()), overview);
+                return compatibilityChanged || playtimeChanged || changed;
+            }, incomingOverviewChanged);
             const result = original(...args);
             // Some Steam builds expose UpdateAppOverview as a read-only native
             // method. Publish once in a microtask after this input batch instead
@@ -42669,17 +42829,17 @@ const installMetadataPatches = (unpatchers) => {
             const details = appData?.details;
             if (!Number.isFinite(appId) || appId <= 0)
                 return appData;
-            const nativeOverview = getNativeOverview(appId);
             if (!details) {
                 knownPlaytimeDetails.delete(appId);
-                applyPlaytimeToDetails(appId, details, nativeOverview);
+                applyPlaytimeToDetails(appId, details, getNativeOverview(appId));
                 return appData;
             }
             const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
-            knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
-            applyPlaytimeToDetails(appId, details, nativeOverview);
             if (detailsWereObserved)
                 return appData;
+            const nativeOverview = getNativeOverview(appId);
+            knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
+            applyPlaytimeToDetails(appId, details, nativeOverview);
             const metadata = metadataCache[String(appId)];
             const overview = getOverview(appId);
             if (hasMatchedSteamAppId(metadata) && isNonSteamAppWithoutPatchedMethod(overview)) {
@@ -42893,15 +43053,20 @@ const installMetadataPatches = (unpatchers) => {
     catch (error) {
         warn("patch", "app details sections patch skipped", error);
     }
-    const refreshPlaytimeOverviews = () => {
+    const playtimeOverviewForId = (appId) => {
         const overviews = appStore?.m_mapApps;
-        if (!overviews || typeof overviews.entries !== "function")
-            return;
+        return typeof overviews?.get === "function"
+            ? overviews.get(appId) ?? null
+            : getNativeOverview(appId);
+    };
+    const refreshPlaytimeOverviews = () => {
         const publications = [];
-        for (const [key, overview] of overviews.entries()) {
-            const appId = Number(overview?.appid ?? key);
-            if (!Number.isFinite(appId) || appId <= 0)
+        for (const appId of getPlaytimeOverviewAppIds()) {
+            const overview = playtimeOverviewForId(appId);
+            if (!overview) {
+                restorePlaytimeOverview(appId);
                 continue;
+            }
             if (applyPlaytimeToOverview(appId, overview)) {
                 publications.push({ appId, overview, allowNativeSteamGame: true });
             }
@@ -42917,25 +43082,20 @@ const installMetadataPatches = (unpatchers) => {
     refreshPlaytimeOverviews();
     unpatchers.push(() => {
         unsubscribePlaytimeOverview();
-        const overviews = appStore?.m_mapApps;
-        if (overviews && typeof overviews.entries === "function") {
-            const publications = [];
-            for (const [key, overview] of overviews.entries()) {
-                const appId = Number(overview?.appid ?? key);
-                if (!Number.isFinite(appId) || appId <= 0)
-                    continue;
-                if (restorePlaytimeOverview(appId, overview)) {
-                    publications.push({ appId, overview, allowNativeSteamGame: true });
-                }
+        const publications = [];
+        for (const appId of getPlaytimeOverviewAppIds()) {
+            const overview = playtimeOverviewForId(appId);
+            if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
+                publications.push({ appId, overview, allowNativeSteamGame: true });
             }
-            publishCompatibilityReplacements(publications);
-            for (const [appId, known] of knownPlaytimeDetails) {
-                if (known.details && typeof known.details === "object") {
-                    restorePlaytimeDetails(appId, known.details);
-                }
-            }
-            knownPlaytimeDetails.clear();
         }
+        publishCompatibilityReplacements(publications);
+        for (const [appId, known] of knownPlaytimeDetails) {
+            if (known.details && typeof known.details === "object") {
+                restorePlaytimeDetails(appId, known.details);
+            }
+        }
+        knownPlaytimeDetails.clear();
         clearPlaytimeSnapshots();
     });
 };
@@ -52772,7 +52932,7 @@ function nativeAppId(gameId) {
     if (!/^\d+$/.test(gameId))
         return null;
     const appId = Number(gameId);
-    return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
+    return Number.isSafeInteger(appId) && appId > 0 ? appId : null;
 }
 function unixSeconds(date) {
     if (!date)
@@ -52889,7 +53049,11 @@ class PlaytimeController {
             enumerable: true,
             configurable: true,
             writable: true,
-            value: { get: (appId) => this.overview.get(appId) }
+            value: {
+                get: (appId) => this.overview.get(appId),
+                appIds: () => this.overview.keys(),
+                isMergedPlaytimeEnabled: () => this.snapshot.settings.isMergedPlaytimeEnabled,
+            }
         });
         Object.defineProperty(this, "getSnapshot", {
             enumerable: true,
@@ -53018,6 +53182,7 @@ class PlaytimeController {
                     secondsForever: game.totalTime,
                     secondsLastTwoWeeks: recent.get(appId) ?? 0,
                     lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+                    isMerged: Boolean(game.aliasesId),
                 });
             }
             this.overview = entries;
@@ -53103,16 +53268,19 @@ class PlaytimeController {
         if (!this.snapshot.settingsLoaded)
             return;
         this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
-        if (this.shouldProvideOverview())
+        if (this.shouldProvideOverview()) {
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
             void this.refreshOverview();
+        }
         else
             this.clearProvider();
     }
     isOverviewEnabled() {
-        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && this.snapshot.settings.isMergedPlaytimeEnabled;
+        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName;
     }
     shouldProvideOverview() {
-        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null && !this.snapshot.conflict.pluginName;
+        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null;
     }
     clearProvider() {
         this.overviewGeneration += 1;
@@ -53149,6 +53317,41 @@ function playtimeGameRoute(gameId) {
     return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
 }
 
+const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }) {
+    const t = useT();
+    const options = [
+        { data: "device", label: t("playtimeSetup.thisDevice") },
+        { data: "all", label: t("playtimeSetup.allDevices") },
+    ];
+    const failedPeers = new Set(peerStatuses
+        .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
+        .map((peer) => peer.device_id));
+    const devices = status
+        ? [
+            { device_id: status.device_id, last_seen: status.last_sync_at, failed: false },
+            ...status.peers.map((peer) => ({
+                device_id: peer.device_id,
+                last_seen: peer.imported_at,
+                failed: failedPeers.has(peer.device_id),
+            })),
+            ...[...failedPeers].map((device_id) => ({ device_id, last_seen: null, failed: true })),
+        ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
+        : [];
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !status ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.noDeviceData") })) : devices.map((device) => {
+                const timestamp = Number(device.last_seen);
+                const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
+                const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+                const freshnessText = device.failed
+                    ? t("playtimeSetup.freshnessFailed")
+                    : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+                const lastSynced = Number.isFinite(timestamp) && timestamp > 0
+                    ? formatDateTime(new Date(timestamp * 1000))
+                    : t("playtimeSetup.neverSynced");
+                return SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.deviceLabel"), description: `${shortDeviceId(device.device_id)} · ${t("playtimeSetup.lastSynced", { value: lastSynced })}`, focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+            })] });
+}
+
 function formatPlaytimeDuration(seconds, display) {
     const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
     const days = display.showTimeInHours ? 0 : Math.floor(total / 86400);
@@ -53166,7 +53369,7 @@ function formatPlaytimeDuration(seconds, display) {
     if (display.showSeconds)
         add("secondsShort", remainderSeconds);
     if (parts.length === 0)
-        add("secondsShort", 0);
+        parts.push(t(`playtimeCore.units.${display.showSeconds ? "secondsShort" : "minutesShort"}`, { value: formatNumber(0) }));
     return parts.join(" ");
 }
 function formatPlaytimeDate(value) {
@@ -53176,36 +53379,9 @@ function formatPlaytimeDate(value) {
     return Number.isNaN(date.getTime()) ? "" : formatDate(date);
 }
 
-const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
-function DeviceFreshnessList({ status, scope, disabled = false, onScopeChange }) {
-    const t = useT();
-    const options = [
-        { data: "device", label: t("playtimeSetup.thisDevice") },
-        { data: "all", label: t("playtimeSetup.allDevices") },
-    ];
-    const devices = status
-        ? [
-            { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error) },
-            ...status.peers.map((peer) => ({
-                device_id: peer.device_id,
-                last_seen: peer.mtime || peer.imported_at,
-                failed: Boolean(status.last_error),
-            })),
-        ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
-        : [];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !status ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.noDeviceData") })) : devices.map((device) => {
-                const timestamp = Number(device.last_seen);
-                const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
-                const freshness = device.failed ? "error" : fresh ? "success" : "warning";
-                const freshnessText = device.failed
-                    ? t("playtimeSetup.freshnessFailed")
-                    : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-                const lastSynced = formatPlaytimeDate(Number.isFinite(timestamp) ? timestamp : null) || t("playtimeSetup.neverSynced");
-                return SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.deviceLabel"), description: `${shortDeviceId(device.device_id)} · ${t("playtimeSetup.lastSynced", { value: lastSynced })}`, focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
-            })] });
-}
-
 const ProgressField = DFL.ProgressBarWithInfo;
+const ModalScrollPanel$2 = DFL.ScrollPanelGroup;
+const modalScrollStyle$2 = { maxHeight: "60vh", overflowY: "auto" };
 function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const t = useT();
     const accounts = scan.accounts.filter((account) => !account.already_imported);
@@ -53215,8 +53391,9 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const [progress, setProgress] = SP_REACT.useState(null);
     const [result, setResult] = SP_REACT.useState(null);
     const [error, setError] = SP_REACT.useState("");
+    const canImport = selectedAccounts.length > 0 || Boolean(scan.legacy?.present && legacyTarget);
     const runImport = async () => {
-        if (busy || result)
+        if (busy || result || !canImport)
             return;
         setBusy(true);
         setError("");
@@ -53224,7 +53401,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         try {
             const report = await importRun({
                 accounts: selectedAccounts,
-                legacy_target: legacyTarget || null,
+                legacy_target: scan.legacy?.present ? legacyTarget || null : null,
             });
             setProgress(100);
             setResult(report);
@@ -53232,6 +53409,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         }
         catch (reason) {
             setError(translateBackendError(reason));
+            setProgress(null);
         }
         finally {
             setBusy(false);
@@ -53246,16 +53424,18 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         { data: "", label: t("playtimeSetup.legacyDoNotImport") },
         ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamId })),
     ];
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importFromPlayTime"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && selectedAccounts.length === 0 && !scan.legacy?.present), onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importFromPlayTime"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : accounts.map((account) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx(DFL.ToggleField, { label: account.steam_id, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
-                                ? [...new Set([...current, account.steam_id])]
-                                : current.filter((id) => id !== account.steam_id)) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }), children: t("playtimeSetup.importAccountSummary", {
-                                sessions: formatNumber(account.sessions),
-                                games: formatNumber(account.games),
-                            }) })] }, account.steam_id)), scan.legacy?.present ? SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) }) : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : null] }) });
+            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$2, { style: modalScrollStyle$2, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : accounts.map((account) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx(DFL.ToggleField, { label: account.steam_id, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
+                                    ? [...new Set([...current, account.steam_id])]
+                                    : current.filter((id) => id !== account.steam_id)) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }), children: t("playtimeSetup.importAccountSummary", {
+                                    sessions: formatNumber(account.sessions),
+                                    games: formatNumber(account.games),
+                                }) })] }, account.steam_id)), scan.legacy?.present ? SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) }) : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : null] }) }) });
 }
 
+const ModalScrollPanel$1 = DFL.ScrollPanelGroup;
+const modalScrollStyle$1 = { maxHeight: "60vh", overflowY: "auto" };
 function R2SetupModal({ summary, closeModal }) {
     const t = useT();
     const [busy, setBusy] = SP_REACT.useState(false);
@@ -53265,6 +53445,7 @@ function R2SetupModal({ summary, closeModal }) {
         if (busy)
             return;
         setBusy(true);
+        setFailed(false);
         setResult("");
         try {
             const tested = await syncR2Test();
@@ -53284,9 +53465,14 @@ function R2SetupModal({ summary, closeModal }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), onOK: () => closeModal?.(), onCancel: () => closeModal?.(), onEscKeypress: () => closeModal?.(), bDisableBackgroundDismiss: busy, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }), SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: t("playtimeSetup.testConnection") }), busy ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.testingConnection") }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) });
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, onOK: () => { if (!busy)
+            closeModal?.(); }, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(ModalScrollPanel$1, { style: modalScrollStyle$1, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
 }
 
+const ModalScrollPanel = DFL.ScrollPanelGroup;
+const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" };
 function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const t = useT();
     const [detection, setDetection] = SP_REACT.useState(null);
@@ -53335,10 +53521,79 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
         : [];
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureSyncthing"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, detection && !detection.detected ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: t("playtimeSetup.syncthingNotDetected") }), SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetectedHint") })] }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNoDevices") }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
-                        ? [...new Set([...current, device.device_id])]
-                        : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) });
+            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel, { style: modalScrollStyle, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, detection && !detection.detected ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: t("playtimeSetup.syncthingNotDetected") }), SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetectedHint") })] }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNoDevices") }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
+                            ? [...new Set([...current, device.device_id])]
+                            : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
+
+function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
+    let snapshot = {
+        syncStatus: null,
+        syncLoading: true,
+        syncError: "",
+        scan: null,
+        scanLoading: true,
+        scanError: "",
+        peerStatuses: [],
+    };
+    const listeners = new Set();
+    let syncStarted = false;
+    let scanStarted = false;
+    const update = (changes) => {
+        snapshot = { ...snapshot, ...changes };
+        listeners.forEach((listener) => listener());
+    };
+    const refreshSyncStatus = async () => {
+        syncStarted = true;
+        update({ syncLoading: true, syncError: "" });
+        try {
+            update({ syncStatus: await api.syncStatus() });
+        }
+        catch (error) {
+            update({ syncError: translateBackendError(error) });
+        }
+        finally {
+            update({ syncLoading: false });
+        }
+    };
+    const refreshImportScan = async () => {
+        scanStarted = true;
+        update({ scanLoading: true, scanError: "" });
+        try {
+            update({ scan: await api.importScan() });
+        }
+        catch (error) {
+            update({ scanError: translateBackendError(error) });
+        }
+        finally {
+            update({ scanLoading: false });
+        }
+    };
+    return {
+        getSnapshot: () => snapshot,
+        subscribe(listener) {
+            listeners.add(listener);
+            return () => { listeners.delete(listener); };
+        },
+        ensureLoaded() {
+            const loads = [];
+            if (!syncStarted)
+                loads.push(refreshSyncStatus());
+            if (!scanStarted)
+                loads.push(refreshImportScan());
+            return Promise.all(loads).then(() => undefined);
+        },
+        refreshSyncStatus,
+        refreshImportScan,
+        setSyncError(syncError) {
+            update({ syncError });
+        },
+        setPeerStatuses(peerStatuses) {
+            update({ peerStatuses });
+        },
+    };
+}
+const playtimeSetupStore = createPlaytimeSetupStore();
 
 function usePlaytimeSnapshot() {
     const [snapshot, setSnapshot] = SP_REACT.useState(playtimeController.getSnapshot());
@@ -53349,55 +53604,37 @@ function usePlaytimeSnapshot() {
     }, []);
     return snapshot;
 }
-const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+function usePlaytimeSetupSnapshot() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(playtimeSetupStore.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const unsubscribe = playtimeSetupStore.subscribe(() => setSnapshot(playtimeSetupStore.getSnapshot()));
+        setSnapshot(playtimeSetupStore.getSnapshot());
+        void playtimeSetupStore.ensureLoaded();
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+const sortOptions$1 = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
 const coverScales = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const breakIntervals = [-1, 15, 30, 60, 120];
 function PlayTimeSection() {
     const t = useT();
     const snapshot = usePlaytimeSnapshot();
-    const [syncStatus$1, setSyncStatus] = SP_REACT.useState(null);
-    const [syncLoading, setSyncLoading] = SP_REACT.useState(true);
-    const [syncError, setSyncError] = SP_REACT.useState("");
+    const setup = usePlaytimeSetupSnapshot();
     const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
     const [syncResult, setSyncResult] = SP_REACT.useState("");
     const [r2Busy, setR2Busy] = SP_REACT.useState(false);
-    const [scan, setScan] = SP_REACT.useState(null);
-    const [scanLoading, setScanLoading] = SP_REACT.useState(true);
-    const [scanError, setScanError] = SP_REACT.useState("");
+    const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
     const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
     const preferenceDisabled = controlsDisabled || !snapshot.settings.enabled;
     const settings = snapshot.settings;
     const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
-    const refreshSyncStatus = async () => {
-        setSyncLoading(true);
-        setSyncError("");
-        try {
-            setSyncStatus(await syncStatus());
-        }
-        catch (error) {
-            setSyncError(translateBackendError(error));
-        }
-        finally {
-            setSyncLoading(false);
-        }
-    };
-    const refreshImportScan = async () => {
-        setScanLoading(true);
-        setScanError("");
-        try {
-            setScan(await importScan());
-        }
-        catch (error) {
-            setScanError(translateBackendError(error));
-        }
-        finally {
-            setScanLoading(false);
-        }
-    };
-    SP_REACT.useEffect(() => {
-        void refreshSyncStatus();
-        void refreshImportScan();
-    }, []);
+    const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
+    const toolsDisabledReason = snapshot.conflict.pluginName
+        ? notice
+        : !settings.enabled ? t("playtimeSetup.enableLabel") : t("playtimeSetup.loading");
+    const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
+    const refreshImportScan = playtimeSetupStore.refreshImportScan;
     const updateSettings = (update) => {
         const current = playtimeController.getSnapshot();
         if (!current.settingsLoaded)
@@ -53411,7 +53648,7 @@ function PlayTimeSection() {
     const updateDisplayTime = (key, value) => updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
     const openSyncthingSetup = () => {
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus$1, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
+        modal = DFL.showModal(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
     };
     const openImportWizard = () => {
         if (!scan || snapshot.conflict.pluginName)
@@ -53419,17 +53656,23 @@ function PlayTimeSection() {
         let modal;
         modal = DFL.showModal(SP_JSX.jsx(ImportWizardModal, { scan: scan, currentUser: snapshot.currentUser, onComplete: async () => { await refreshImportScan(); }, closeModal: () => modal?.Close() }));
     };
+    const openR2Test = () => {
+        if (!syncStatus?.r2.configured)
+            return;
+        let modal;
+        modal = DFL.showModal(SP_JSX.jsx(R2SetupModal, { summary: { bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }, closeModal: () => { modal?.Close(); void refreshSyncStatus(); } }));
+    };
     const importR2Credentials = async () => {
         if (r2Busy)
             return;
         setR2Busy(true);
-        setSyncError("");
+        playtimeSetupStore.setSyncError("");
         try {
             const picker = typeof openFilePicker === "function"
                 ? openFilePicker
                 : globalThis.DeckyPluginLoader?.openFilePicker;
             if (!picker) {
-                setSyncError(t("playtimeSetup.filePickerUnavailable"));
+                playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
                 return;
             }
             const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"]);
@@ -53448,7 +53691,7 @@ function PlayTimeSection() {
         catch (error) {
             const message = error instanceof Error ? error.message : String(error ?? "");
             if (message && !/cancel/i.test(message))
-                setSyncError(translateBackendError(error));
+                playtimeSetupStore.setSyncError(translateBackendError(error));
         }
         finally {
             setR2Busy(false);
@@ -53458,10 +53701,12 @@ function PlayTimeSection() {
         if (syncBusy)
             return;
         setSyncBusy(true);
-        setSyncError("");
+        playtimeSetupStore.setSyncError("");
+        playtimeSetupStore.setPeerStatuses([]);
         setSyncResult("");
         try {
             const result = await syncNow();
+            playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
             setSyncResult(result.published
                 ? t("playtimeSetup.syncPublished", { count: formatNumber(peers) })
@@ -53469,7 +53714,7 @@ function PlayTimeSection() {
             await refreshSyncStatus();
         }
         catch (error) {
-            setSyncError(translateBackendError(error));
+            playtimeSetupStore.setSyncError(translateBackendError(error));
         }
         finally {
             setSyncBusy(false);
@@ -53484,12 +53729,12 @@ function PlayTimeSection() {
                     modal?.Close();
                 }
                 catch (error) {
-                    setSyncError(translateBackendError(error));
+                    playtimeSetupStore.setSyncError(translateBackendError(error));
                 }
             }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
     };
     const canImport = Boolean(scan?.available && (scan.accounts.some((account) => !account.already_imported) || scan.legacy?.present));
-    const sortOptionsTranslated = sortOptions.map((value) => ({
+    const sortOptionsTranslated = sortOptions$1.map((value) => ({
         data: value,
         label: t(`playtimeSetup.sort_${value}`),
     }));
@@ -53505,7 +53750,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), focusable: false, children: snapshot.currentUser || t("common.unknown") }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.checksumDetection"), checked: settings.isEnabledDetectionOfGamesByFileChecksum, disabled: preferenceDisabled, onChange: (value) => updateSetting("isEnabledDetectionOfGamesByFileChecksum", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : syncStatus$1 ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus$1.mode}`) }) : SP_JSX.jsx(DFL.Field, { focusable: false, children: t("common.unknown") }), syncStatus$1 ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus$1, scope: settings.scope, disabled: controlsDisabled, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus$1?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus$1.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureSyncthing") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: r2Busy, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus$1?.r2.configured ? SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Bucket"), onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: syncBusy || syncLoading || syncStatus$1?.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanLoading") }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanEmpty") }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importHeading"), disabled: Boolean(snapshot.conflict.pluginName), onClick: openImportWizard, children: t("playtimeSetup.importFromPlayTime") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), focusable: false, children: snapshot.currentUser || t("common.unknown") }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") }), toolsDisabled ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: toolsDisabledReason }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.checksumDetection"), checked: settings.isEnabledDetectionOfGamesByFileChecksum, disabled: preferenceDisabled, onChange: (value) => updateSetting("isEnabledDetectionOfGamesByFileChecksum", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNotDetected") }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: controlsDisabled, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureSyncthing") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: syncBusy || syncLoading || syncStatus?.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanLoading") }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanEmpty") }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importHeading"), disabled: Boolean(snapshot.conflict.pluginName), onClick: openImportWizard, children: t("playtimeSetup.importFromPlayTime") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -61239,7 +61484,7 @@ function groupsFromRecords(records) {
     }
     return [...groups.values()].sort((left, right) => left.parentGameName.localeCompare(right.parentGameName));
 }
-function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame, onSaved, }) {
+function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame, onSaved, closeModal, }) {
     const t = useT();
     const [anchorId, setAnchorId] = SP_REACT.useState(initialAnchorId);
     const [component, setComponent] = SP_REACT.useState(null);
@@ -61247,6 +61492,7 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
     const [selectedIds, setSelectedIds] = SP_REACT.useState(new Set());
     const [parentId, setParentId] = SP_REACT.useState(initialAnchorId);
     const [loading, setLoading] = SP_REACT.useState(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
     SP_REACT.useEffect(() => {
         if (!anchorId) {
@@ -61303,41 +61549,50 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
             return next;
         });
     };
-    const confirm = () => {
-        if (!component || !parentId || selected.length < 2)
+    const confirm = async () => {
+        if (!component || !parentId || selected.length < 2 || saving)
             return;
         const parent = memberById.get(parentId);
         if (!parent)
             return;
-        void confirmGameAssociationComponent({
-            anchor_game_id: component.anchorGameId,
-            proposed_parent_game_id: parent.gameId,
-            proposed_parent_game_name: parent.gameName,
-            expected_parent_game_id: component.expectedParentGameId,
-            expected_fingerprint: component.fingerprint,
-            selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
-        }).then((result) => {
+        setSaving(true);
+        setError("");
+        try {
+            const result = await confirmGameAssociationComponent({
+                anchor_game_id: component.anchorGameId,
+                proposed_parent_game_id: parent.gameId,
+                proposed_parent_game_name: parent.gameName,
+                expected_parent_game_id: component.expectedParentGameId,
+                expected_fingerprint: component.fingerprint,
+                selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
+            });
             if (result.success === false) {
                 setError(translateBackendError(result.message));
                 return;
             }
             onSaved();
-        }).catch((cause) => setError(translateBackendError(cause)));
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setSaving(false);
+        }
     };
     const editorGames = candidates.map(({ game }) => game);
     if (initialGame && !editorGames.some((game) => game.id === initialGame.id))
         editorGames.unshift(initialGame);
     const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.associations"), onOK: confirm, bOKDisabled: loading || !component || selected.length < 2 || !parentId, children: SP_JSX.jsxs("div", { style: { maxHeight: "60vh", overflowY: "auto" }, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId), rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.associations"), onOK: confirm, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, closeModal: closeModal, children: SP_JSX.jsxs("div", { style: { maxHeight: "60vh", overflowY: "auto" }, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
                         setAnchorId(String(option.data));
                         setComponent(null);
                         setSelectedIds(new Set());
                         setParentId(String(option.data));
-                    } }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { label: error, focusable: false }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, rgOptions: parentOptions, onChange: (option) => {
+                    } }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: parentOptions, onChange: (option) => {
                                 const nextId = String(option.data);
                                 setSelectedIds((previous) => new Set(previous).add(nextId));
                                 setParentId(nextId);
-                            } }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => !existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, checked: selectedIds.has(member.gameId), onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))), selected.map((member) => SP_JSX.jsx(DFL.Field, { label: member.gameName, focusable: false }, member.gameId))] })] }) : null] }) });
+                            } }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, focusable: false }, member.gameId))), members.filter((member) => !existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId)))] })] }) : null] }) });
 }
 function AssociationsPage() {
     const t = useT();
@@ -61346,6 +61601,7 @@ function AssociationsPage() {
     const [loading, setLoading] = SP_REACT.useState(true);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
+    const [busy, setBusy] = SP_REACT.useState(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
     const groups = groupsFromRecords(records);
     SP_REACT.useEffect(() => {
@@ -61370,44 +61626,63 @@ function AssociationsPage() {
         return () => { cancelled = true; };
     }, [available, refreshCount]);
     const refresh = () => setRefreshCount((count) => count + 1);
-    const openEditor = (initialGame) => {
+    const performAction = async (action) => {
+        if (busy)
+            return;
+        setBusy(true);
         setError("");
-        void getAssociationCandidates().then((candidates) => {
+        try {
+            await action();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const openEditor = (initialGame) => {
+        if (busy)
+            return;
+        void performAction(async () => {
+            const candidates = await getAssociationCandidates();
             if (!candidates.length && !initialGame) {
                 setError(t("playtimeScreens.emptyCandidates"));
                 return;
             }
             DFL.showModal(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, initialAnchorId: initialGame?.id, initialGame: initialGame, onSaved: refresh }));
-        }).catch((cause) => setError(translateBackendError(cause)));
+        });
     };
-    const detach = (record) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, onOK: () => {
-            void detachGameAssociationMember({ child_game_id: record.childGameId }).then((result) => {
+    const detach = (record) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const result = await detachGameAssociationMember({ child_game_id: record.childGameId });
                 if (result.success === false)
                     throw new Error(result.message);
                 refresh();
-            }).catch((cause) => setError(translateBackendError(cause)));
+            });
         } }));
-    const dissolve = (group) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, onOK: () => {
-            void dissolveGameAssociationComponent({ anchor_game_id: group.parentGameId }).then((result) => {
+    const dissolve = (group) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const result = await dissolveGameAssociationComponent({ anchor_game_id: group.parentGameId });
                 if (result.success === false)
                     throw new Error(result.message);
                 refresh();
-            }).catch((cause) => setError(translateBackendError(cause)));
+            });
         } }));
     let content;
     if (!snapshot.settingsLoaded) {
-        content = snapshot.lastError ? SP_JSX.jsx(DFL.Field, { label: snapshot.lastError, focusable: false }) : SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (!available) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                : t("playtimeScreens.disabledNotice"), focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (loading) {
-        content = SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.associations") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", onClick: () => openEditor() }), SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: refresh }), error ? SP_JSX.jsx(DFL.Field, { label: error, focusable: false }) : null, groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), description: group.parentGameName, focusable: false }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(DFL.DialogButton, { onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.changeParent"), layout: "inline", onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.dissolve"), layout: "inline", onClick: () => dissolve(group) })] }, group.parentGameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noAssociations"), focusable: false }) : null] }) });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.associations") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: () => openEditor(), children: t("playtimeScreens.createGroup") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }), groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), description: group.parentGameName, focusable: false }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: group.parentGameName, layout: "inline", disabled: busy, onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: group.parentGameName, layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId))) : !error && !loading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noAssociations"), focusable: false }) : null, error && !groups.length ? SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) : null] });
     }
     return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.associations") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
 }
@@ -61425,30 +61700,34 @@ const trackStyle = {
     borderRadius: 3,
     background: "rgba(255,255,255,0.08)",
 };
-function PlayTimeBarRow({ title, seconds, maxSeconds, displayTime, detail, gameId, emptyLabel, onActivate, }) {
+function PlayTimeBarRow({ title, seconds, maxSeconds, displayTime, detail, gameId, coverScale = 1, emptyLabel, focusable, onActivate, }) {
     const positive = Number.isFinite(seconds) && seconds > 0;
     const width = positive && maxSeconds > 0
         ? `${Math.min(100, Math.max(4, (seconds / maxSeconds) * 100))}%`
         : "0%";
-    const coverUrl = gameId && /^\d+$/.test(gameId)
+    const coverWidth = 36 * coverScale;
+    const coverHeight = 54 * coverScale;
+    const coverUrl = gameId && /^\d+$/.test(gameId) && Number(gameId) < 0x80000000
         ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`
         : undefined;
-    return (SP_JSX.jsx(DFL.Field, { label: title, description: detail, icon: coverUrl ? SP_JSX.jsx("img", { src: coverUrl, alt: "", style: { width: 36, height: 54, objectFit: "cover", borderRadius: 2 } }) : undefined, focusable: Boolean(onActivate), highlightOnFocus: Boolean(onActivate), onActivate: onActivate, onClick: onActivate, bottomSeparator: "standard", childrenLayout: "below", children: SP_JSX.jsxs("div", { style: rowStyle, children: [SP_JSX.jsx("span", { style: { fontWeight: fontWeight.semibold }, children: positive ? formatPlaytimeDuration(seconds, displayTime) : emptyLabel ?? formatPlaytimeDuration(0, displayTime) }), SP_JSX.jsx("div", { style: trackStyle, children: SP_JSX.jsx("div", { style: { height: "100%", width, background: colors.accent } }) })] }) }));
+    const coverIcon = gameId ? (SP_JSX.jsxs("span", { style: { position: "relative", display: "block", flexShrink: 0, width: coverWidth, height: coverHeight, overflow: "hidden", borderRadius: 2 }, children: [SP_JSX.jsx("span", { "aria-hidden": "true", style: { display: "block", width: coverWidth, height: coverHeight, background: colors.surfaceKnockout } }), coverUrl ? SP_JSX.jsx("img", { src: coverUrl, alt: "", style: { position: "absolute", inset: 0, width: coverWidth, height: coverHeight, objectFit: "cover", borderRadius: 2 }, onError: (event) => { event.currentTarget.style.display = "none"; } }, gameId) : null] })) : undefined;
+    const isFocusable = focusable ?? Boolean(onActivate);
+    return (SP_JSX.jsx(DFL.Field, { label: title, description: detail, icon: coverIcon, focusable: isFocusable, highlightOnFocus: isFocusable, onActivate: onActivate, onClick: onActivate, bottomSeparator: "standard", childrenLayout: "below", children: SP_JSX.jsxs("div", { style: rowStyle, children: [SP_JSX.jsx("span", { style: { fontWeight: fontWeight.semibold }, children: positive ? formatPlaytimeDuration(seconds, displayTime) : emptyLabel ?? formatPlaytimeDuration(0, displayTime) }), SP_JSX.jsx("div", { style: trackStyle, children: SP_JSX.jsx("div", { style: { height: "100%", width, background: colors.accent } }) })] }) }));
 }
 
 function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }) {
     const t = useT();
     const handleButtonDown = (event) => {
-        if (event.detail.button === DFL.GamepadButton.BUMPER_LEFT && hasPrevious) {
+        if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && hasPrevious) {
             event.preventDefault();
             onPrevious();
         }
-        else if (event.detail.button === DFL.GamepadButton.BUMPER_RIGHT && hasNext) {
+        else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && hasNext) {
             event.preventDefault();
             onNext();
         }
     };
-    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", onButtonDown: handleButtonDown, children: [SP_JSX.jsxs(DFL.DialogButton, { disabled: !hasPrevious, onClick: onPrevious, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }), " ", t("playtimeScreens.previous")] }), SP_JSX.jsx(DFL.Field, { label: label, focusable: false, bottomSeparator: "none" }), SP_JSX.jsxs(DFL.DialogButton, { disabled: !hasNext, onClick: onNext, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }), " ", t("playtimeScreens.next")] })] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", onButtonDown: handleButtonDown, children: [SP_JSX.jsx(FocusableButton, { disabled: !hasPrevious, onClick: onPrevious, children: `${t("playtimeScreens.leftTrigger")} ${t("playtimeScreens.previous")}` }), SP_JSX.jsx(DFL.Field, { label: label, focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(FocusableButton, { disabled: !hasNext, onClick: onNext, children: `${t("playtimeScreens.rightTrigger")} ${t("playtimeScreens.next")}` })] }));
 }
 
 const SESSION_LIMIT = 50;
@@ -61522,37 +61801,34 @@ function GameActivityPage({ gameId }) {
     const activeMonths = monthTotals.flatMap((seconds, month) => seconds > 0 ? [{ month, seconds }] : []);
     const maxMonth = Math.max(0, ...activeMonths.map((item) => item.seconds));
     const monthLabel = (month) => formatDate(new Date(2024, month, 1), { month: "long" });
-    const currentYear = new Date().getFullYear();
+    new Date().getFullYear();
     let content;
     if (!snapshot.settingsLoaded) {
-        content = snapshot.lastError ? SP_JSX.jsx(DFL.Field, { label: snapshot.lastError, focusable: false }) : SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (!available) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                : t("playtimeScreens.disabledNotice"), focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
-    else if (loading || totalLoading) {
-        content = SP_JSX.jsx(BusySpinner, {});
-    }
-    else if (error) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), description: error, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: () => setRefreshCount((count) => count + 1) })] });
+    else if (!gameId) {
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: t("playtimeScreens.missingGameId") }) }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else {
         const sessionRows = sessions?.sessions ?? [];
         content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: snapshot.scope, rgOptions: [
                         { data: "device", label: t("playtimeScreens.thisDevice") },
                         { data: "all", label: t("playtimeScreens.allDevices") },
-                    ], onChange: (option) => { void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, description: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: year > 1970, hasNext: year < currentYear, onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); } }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
-                            const start = new Date(session.date);
-                            const end = new Date(start.getTime() + session.duration * 1000);
-                            const details = [
-                                formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
-                                session.deviceId ? session.deviceId.slice(0, 8) : "",
-                                session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
-                            ].filter(Boolean).join(" · ");
-                            return SP_JSX.jsx(DFL.Field, { label: `${formatDateTime(start)} – ${formatDateTime(end)}`, description: details, focusable: false }, `${session.date}-${session.duration}`);
-                        }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false }), sessions ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(DFL.DialogButton, { disabled: !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx(DFL.Field, { label: `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}`, focusable: false }), SP_JSX.jsx(DFL.DialogButton, { disabled: !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: () => setRefreshCount((count) => count + 1) })] });
+                    ], onChange: (option) => { void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, description: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: Boolean(daily?.hasPrev), hasNext: Boolean(daily?.hasNext), onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); } }), loading || totalLoading ? SP_JSX.jsx(BusySpinner, {}) : error ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime, focusable: true }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
+                                    const start = new Date(session.date);
+                                    const end = new Date(start.getTime() + session.duration * 1000);
+                                    const details = [
+                                        formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
+                                        session.deviceId ? session.deviceId.slice(0, 8) : "",
+                                        session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
+                                    ].filter(Boolean).join(" · ");
+                                    return SP_JSX.jsx(DFL.Field, { label: `${formatDateTime(start)} – ${formatDateTime(end)}`, description: details, focusable: true, highlightOnFocus: true }, `${session.date}-${session.duration}`);
+                                }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false })] })] })), sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(FocusableButton, { disabled: !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx(DFL.Field, { label: sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0), focusable: false }), SP_JSX.jsx(FocusableButton, { disabled: !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), layout: "inline", disabled: loading || totalLoading, onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
     }
     return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.gameActivity") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
 }
@@ -61578,8 +61854,10 @@ function ManualAdjustPage() {
     const [minutes, setMinutes] = SP_REACT.useState("");
     const [seconds, setSeconds] = SP_REACT.useState("");
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [busy, setBusy] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
+    const [saved, setSaved] = SP_REACT.useState(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
     const currentTotal = overall.find((item) => item.game.id === gameId)?.totalTime ?? 0;
     const targetTotal = secondsFromFields(hours, minutes, seconds);
@@ -61606,7 +61884,7 @@ function ManualAdjustPage() {
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, snapshot.scope]);
+    }, [available, refreshCount, snapshot.scope]);
     const selectedGame = games.find((game) => game.id === gameId);
     const setSelectedGame = (nextId) => {
         setGameId(nextId);
@@ -61616,16 +61894,24 @@ function ManualAdjustPage() {
         setMinutes(nextMinutes);
         setSeconds(nextSeconds);
         setError("");
+        setSaved(false);
     };
     const apply = async () => {
-        if (!selectedGame || targetTotal === null)
+        if (!selectedGame || targetTotal === null || delta === 0 || busy)
             return;
         setBusy(true);
         setError("");
+        setSaved(false);
         try {
             await applyManualTimeCorrection([{ game: selectedGame, time: targetTotal }]);
+            setOverall((items) => {
+                const existing = items.find((item) => item.game.id === selectedGame.id);
+                return existing
+                    ? items.map((item) => item.game.id === selectedGame.id ? { ...item, totalTime: targetTotal } : item)
+                    : [...items, { game: selectedGame, totalTime: targetTotal, totalSessions: 0, lastSession: null }];
+            });
+            setSaved(true);
             await playtimeController.refreshOverview();
-            setOverall((items) => items.map((item) => item.game.id === selectedGame.id ? { ...item, totalTime: targetTotal } : item));
         }
         catch (cause) {
             setError(translateBackendError(cause));
@@ -61635,29 +61921,30 @@ function ManualAdjustPage() {
         }
     };
     const review = () => {
-        if (!selectedGame || targetTotal === null) {
-            setError(t("playtimeScreens.invalidTime"));
+        if (!selectedGame || targetTotal === null || delta === null || delta === 0) {
+            if (targetTotal === null)
+                setError(t("playtimeScreens.invalidTime"));
             return;
         }
-        DFL.showModal(SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.manualReviewTitle"), strDescription: t("playtimeScreens.manualReviewBody"), onOK: () => { void apply(); }, bOKDisabled: busy, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.newTotal"), description: formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime), focusable: false })] }));
+        DFL.showModal(SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.manualReviewTitle"), strDescription: t("playtimeScreens.manualReviewBody"), onOK: () => { void apply(); }, bOKDisabled: busy, bCancelDisabled: busy, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.newTotal"), description: formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime), focusable: false })] }));
     };
     let content;
     if (!snapshot.settingsLoaded) {
-        content = snapshot.lastError ? SP_JSX.jsx(DFL.Field, { label: snapshot.lastError, focusable: false }) : SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (!available) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                : t("playtimeScreens.disabledNotice"), focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (loading) {
-        content = SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (error && games.length === 0) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.manualAdjust"), description: error, focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.manualAdjust"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), layout: "inline", onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.manualAdjust") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: !games.length, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setSelectedGame(String(option.data)) }), games.length === 0 ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, value: hours, onChange: (event) => setHours(event.currentTarget.value) }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, value: minutes, onChange: (event) => setMinutes(event.currentTarget.value) }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.seconds"), mustBeNumeric: true, value: seconds, onChange: (event) => setSeconds(event.currentTarget.value) })] }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.delta"), description: delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reviewApply"), layout: "inline", disabled: !selectedGame || targetTotal === null || busy, onClick: review }), error ? SP_JSX.jsx(DFL.Field, { label: error, focusable: false }) : null] }) });
+        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.manualAdjust") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: !games.length || busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setSelectedGame(String(option.data)) }), games.length === 0 ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, disabled: busy, value: hours, onChange: (event) => { setHours(event.currentTarget.value); setSaved(false); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, disabled: busy, value: minutes, onChange: (event) => { setMinutes(event.currentTarget.value); setSaved(false); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.seconds"), mustBeNumeric: true, disabled: busy, value: seconds, onChange: (event) => { setSeconds(event.currentTarget.value); setSaved(false); } })] }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.delta"), description: delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), layout: "inline", disabled: !selectedGame || targetTotal === null || delta === 0 || busy, onClick: review, children: t("playtimeScreens.reviewApply") }), saved ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeScreens.adjustmentSaved") }) }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) });
     }
     return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.manualAdjust") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
 }
@@ -61692,16 +61979,59 @@ function aggregatePeriodGames(days) {
                 totalTime: 0,
                 sessions: 0,
                 lastSession: null,
+                firstSession: null,
             };
             current.totalTime += entry.totalTime;
             current.sessions += entry.sessions.length;
             if (entry.lastSession && (!current.lastSession || entry.lastSession.date > current.lastSession)) {
                 current.lastSession = entry.lastSession.date;
             }
+            for (const session of entry.sessions) {
+                if (!current.firstSession || session.date < current.firstSession)
+                    current.firstSession = session.date;
+            }
             games.set(entry.game.id, current);
         }
     }
-    return [...games.values()].sort((left, right) => right.totalTime - left.totalTime);
+    return [...games.values()];
+}
+const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+function sortPeriodGames(games, selected) {
+    return games.slice().sort((left, right) => {
+        const byName = left.game.name.localeCompare(right.game.name);
+        let comparison;
+        switch (selected) {
+            case "name":
+                comparison = byName;
+                break;
+            case "recentlyLaunched":
+                comparison = (right.lastSession ?? "").localeCompare(left.lastSession ?? "");
+                break;
+            case "firstPlaytime":
+                comparison = (left.firstSession ?? "\uffff").localeCompare(right.firstSession ?? "\uffff");
+                break;
+            case "leastPlayed":
+                comparison = left.totalTime - right.totalTime;
+                break;
+            case "mostLaunched":
+                comparison = right.sessions - left.sessions;
+                break;
+            case "leastLaunched":
+                comparison = left.sessions - right.sessions;
+                break;
+            case "mostAverageTimePlayed":
+                comparison = right.totalTime / Math.max(1, right.sessions) - left.totalTime / Math.max(1, left.sessions);
+                break;
+            case "leastAverageTimePlayed":
+                comparison = left.totalTime / Math.max(1, left.sessions) - right.totalTime / Math.max(1, right.sessions);
+                break;
+            case "mostPlayed":
+            default:
+                comparison = right.totalTime - left.totalTime;
+                break;
+        }
+        return comparison || byName;
+    });
 }
 function displayDate(date) {
     const [year, month, day] = date.split("-").map(Number);
@@ -61711,23 +62041,26 @@ function reportLabel(range) {
     return `${formatDate(range.start)} – ${formatDate(range.end)}`;
 }
 function reportBody(props) {
-    const { tab, range, daily, overall, recentIds, loading, error, scope, displayTime, translate: t, onScopeChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
+    const { tab, range, daily, overall, recentIds, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
     const activeDays = daily?.data.filter((day) => day.total > 0).length ?? 0;
-    const periodGames = tab === "allTime"
+    const aggregatedGames = aggregatePeriodGames(daily?.data ?? []);
+    const firstSessions = new Map(aggregatedGames.map((item) => [item.game.id, item.firstSession]));
+    const periodGames = sortPeriodGames(tab === "allTime"
         ? overall.map((item) => ({
             game: item.game,
             totalTime: item.totalTime,
             sessions: item.totalSessions,
             lastSession: item.lastSession?.date ?? null,
+            firstSession: firstSessions.get(item.game.id) ?? null,
         }))
-        : aggregatePeriodGames(daily?.data ?? []);
+        : aggregatedGames, sortBy);
     const totalTime = tab === "allTime"
         ? overall.reduce((total, item) => total + item.totalTime, 0)
         : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
     const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
     const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
     const dailyRows = (() => {
-        if (!daily || tab === "allTime")
+        if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0)))
             return [];
         const byDate = new Map(daily.data.map((day) => [day.date, day]));
         if (tab === "monthly")
@@ -61743,17 +62076,17 @@ function reportBody(props) {
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: scope, rgOptions: [
                     { data: "device", label: t("playtimeScreens.thisDevice") },
                     { data: "all", label: t("playtimeScreens.allDevices") },
-                ], onChange: (option) => onScopeChange(option.data) }), tab !== "allTime" ? (SP_JSX.jsx(PeriodPager, { label: reportLabel(range), hasPrevious: hasPrevious, hasNext: hasNext, onPrevious: onPrevious, onNext: onNext })) : null, loading ? SP_JSX.jsx(BusySpinner, {}) : error ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.reports"), description: error, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: onRefresh })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.reports") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.total"), description: formatPlaytimeDuration(totalTime, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.dailyAverage"), description: formatPlaytimeDuration(dailyAverage, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.activeDays"), description: formatNumber(activeDays), focusable: false })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byDay") }), dailyRows.length ? dailyRows.map((day) => {
+                ], onChange: (option) => onScopeChange(option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), selectedOption: sortBy, rgOptions: sortOptions.map((value) => ({ data: value, label: t(`playtimeSetup.sort_${value}`) })), onChange: (option) => onSortChange(String(option.data)) }), tab !== "allTime" ? (SP_JSX.jsx(PeriodPager, { label: reportLabel(range), hasPrevious: hasPrevious, hasNext: hasNext, onPrevious: onPrevious, onNext: onNext })) : null, loading ? SP_JSX.jsx(BusySpinner, {}) : error ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.reports"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.reports") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.total"), description: formatPlaytimeDuration(totalTime, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.dailyAverage"), description: formatPlaytimeDuration(dailyAverage, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.activeDays"), description: formatNumber(activeDays), focusable: false })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byDay") }), dailyRows.length ? dailyRows.map((day) => {
                                 const topGame = day.games.slice().sort((left, right) => right.totalTime - left.totalTime)[0]?.game.name;
                                 return (SP_JSX.jsx(PlayTimeBarRow, { title: formatDate(displayDate(day.date), { weekday: "short", month: "short", day: "numeric" }), detail: topGame, seconds: day.total, maxSeconds: maxDayTime, displayTime: displayTime, emptyLabel: t("playtimeScreens.noTime") }, day.date));
-                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byGame") }), periodGames.length ? periodGames.map((item) => {
+                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), description: scope === "device" ? `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` : undefined, focusable: false })] })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byGame") }), periodGames.length ? periodGames.map((item) => {
                                 const detail = [
                                     `${t("playtimeScreens.sessions")}: ${formatNumber(item.sessions)}`,
                                     item.lastSession ? `${t("playtimeScreens.lastPlayed")}: ${formatPlaytimeDate(item.lastSession)}` : "",
                                     tab === "allTime" && recentIds.has(item.game.id) ? t("playtimeScreens.recent") : "",
                                 ].filter(Boolean).join(" · ");
-                                return (SP_JSX.jsx(PlayTimeBarRow, { gameId: item.game.id, title: item.game.name, detail: detail, seconds: item.totalTime, maxSeconds: maxGameTime, displayTime: displayTime, onActivate: () => DFL.Navigation.Navigate(playtimeGameRoute(item.game.id)) }, item.game.id));
-                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false })] }), error ? SP_JSX.jsx(DFL.Field, { label: error, focusable: false }) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: onRefresh })] }))] }));
+                                return (SP_JSX.jsx(PlayTimeBarRow, { gameId: item.game.id, coverScale: coverScale, title: item.game.name, detail: detail, seconds: item.totalTime, maxSeconds: maxGameTime, displayTime: displayTime, onActivate: () => DFL.Navigation.Navigate(playtimeGameRoute(item.game.id)) }, item.game.id));
+                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false })] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] }))] }));
 }
 function ReportsPage() {
     const t = useT();
@@ -61806,12 +62139,12 @@ function ReportsPage() {
     ];
     let content;
     if (!snapshot.settingsLoaded) {
-        content = snapshot.lastError ? SP_JSX.jsx(DFL.Field, { label: snapshot.lastError, focusable: false }) : SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (!available) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                : t("playtimeScreens.disabledNotice"), focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else {
         content = SP_JSX.jsx(DFL.Tabs, { activeTab: tab, onShowTab: changeTab, autoFocusContents: true, tabs: scopeOptions.map((item) => ({
@@ -61827,10 +62160,15 @@ function ReportsPage() {
                     error,
                     scope: snapshot.scope,
                     displayTime: snapshot.settings.displayTime,
+                    coverScale: snapshot.settings.coverScale,
+                    sortBy: snapshot.settings.selectedSortByOption,
                     translate: t,
-                    hasPrevious: range.start > new Date(1970, 0, 1),
-                    hasNext: offset < 0,
+                    hasPrevious: Boolean(daily?.hasPrev),
+                    hasNext: Boolean(daily?.hasNext),
                     onScopeChange: (scope) => { void playtimeController.setScope(scope); },
+                    onSortChange: (selectedSortByOption) => {
+                        void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
+                    },
                     onPrevious: () => setOffset((value) => value - 1),
                     onNext: () => setOffset((value) => value + 1),
                     onRefresh: () => setRefreshCount((value) => value + 1),
@@ -61847,12 +62185,24 @@ const statusKeys = {
     ignore: "playtimeScreens.ignore",
 };
 const statusOptions = ["default", "pause", "hidden", "ignore"];
-function AddRuleModal({ games, onSave }) {
+const newRuleOptions = ["pause", "hidden", "ignore"];
+function AddRuleModal({ games, onSave, closeModal, }) {
     const t = useT();
     const [gameId, setGameId] = SP_REACT.useState("");
     const [status, setStatus] = SP_REACT.useState("pause");
-    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: () => { if (gameId && status !== "default")
-            onSave(gameId, status); }, bOKDisabled: !gameId || status === "default", children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, rgOptions: statusOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) })] });
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const save = async () => {
+        if (!gameId || busy)
+            return;
+        setBusy(true);
+        try {
+            await onSave(gameId, status);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: save, bOKDisabled: !gameId || busy, bCancelDisabled: busy, closeModal: closeModal, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, disabled: busy, rgOptions: newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) })] });
 }
 function TrackingStatusPage() {
     const t = useT();
@@ -61862,6 +62212,7 @@ function TrackingStatusPage() {
     const [loading, setLoading] = SP_REACT.useState(true);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
+    const [busy, setBusy] = SP_REACT.useState(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
     SP_REACT.useEffect(() => {
         if (!available) {
@@ -61887,12 +62238,28 @@ function TrackingStatusPage() {
         return () => { cancelled = true; };
     }, [available, refreshCount]);
     const refresh = () => setRefreshCount((count) => count + 1);
-    const remove = (config) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, onOK: () => {
-            void removeGameTrackingStatus(config.gameId).then((removed) => {
+    const performAction = async (action) => {
+        if (busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await action();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const remove = (config) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const removed = await removeGameTrackingStatus(config.gameId);
                 if (!removed)
                     throw new Error(t("playtimeScreens.ruleFailure"));
                 refresh();
-            }).catch((cause) => setError(translateBackendError(cause)));
+            });
         } }));
     const update = (gameId, status) => {
         if (status === "default") {
@@ -61901,20 +62268,22 @@ function TrackingStatusPage() {
                 remove(config);
             return;
         }
-        void setGameTrackingStatus({ game_id: gameId, status }).then((saved) => {
+        void performAction(async () => {
+            const saved = await setGameTrackingStatus({ game_id: gameId, status });
             if (!saved)
                 throw new Error(t("playtimeScreens.ruleFailure"));
             refresh();
-        }).catch((cause) => setError(translateBackendError(cause)));
+        });
     };
-    const add = (gameId, status) => {
-        void setGameTrackingStatus({ game_id: gameId, status }).then((saved) => {
-            if (!saved)
-                throw new Error(t("playtimeScreens.ruleFailure"));
-            refresh();
-        }).catch((cause) => setError(translateBackendError(cause)));
-    };
+    const add = (gameId, status) => performAction(async () => {
+        const saved = await setGameTrackingStatus({ game_id: gameId, status });
+        if (!saved)
+            throw new Error(t("playtimeScreens.ruleFailure"));
+        refresh();
+    });
     const openAddRule = () => {
+        if (busy)
+            return;
         const configured = new Set(configs.map((config) => config.gameId));
         const candidates = games.filter((game) => !configured.has(game.id));
         if (!candidates.length) {
@@ -61925,23 +62294,33 @@ function TrackingStatusPage() {
     };
     let content;
     if (!snapshot.settingsLoaded) {
-        content = snapshot.lastError ? SP_JSX.jsx(DFL.Field, { label: snapshot.lastError, focusable: false }) : SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (!available) {
-        content = SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                : t("playtimeScreens.disabledNotice"), focusable: false });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else if (loading) {
-        content = SP_JSX.jsx(BusySpinner, {});
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.trackingStatus") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.addGameRule"), layout: "inline", onClick: openAddRule }), error ? SP_JSX.jsx(DFL.Field, { label: error, focusable: false }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.allDefault"), focusable: false }) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("settings.action.refresh"), layout: "inline", onClick: refresh })] }) });
+        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.trackingStatus") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.trackingStatus"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addGameRule") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.allDefault"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.trackingStatus"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.trackingStatus"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
     }
     return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.trackingStatus") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
 }
 
-const GameRoute = ({ match }) => (SP_JSX.jsx(GameActivityPage, { gameId: match?.params?.gameId ?? "" }));
+const GameRoute = () => {
+    const { gameId = "" } = DFL.useParams();
+    let decodedGameId = "";
+    try {
+        decodedGameId = decodeURIComponent(gameId);
+    }
+    catch {
+        // A malformed route parameter is treated as a missing game ID.
+    }
+    return SP_JSX.jsx(GameActivityPage, { gameId: decodedGameId });
+};
 const routes = [
     [PLAYTIME_ROUTES.reports, ReportsPage],
     [PLAYTIME_ROUTES.game, GameRoute],
