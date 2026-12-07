@@ -172,4 +172,13 @@ describe("known-plugin feature conflicts", () => {
     first.update();
     expect(monitor.getConflict("protondb").pluginName).toBe("ProtonDB Badges");
   });
+  it("blocks PlayTime only while the standalone plugin is enabled", () => {
+    const fixture = loaderFixture(["PlayTime"]);
+    const monitor = monitorFor(() => fixture.loader);
+    monitor.mount();
+    expect(monitor.getConflict("playtime")).toEqual({ pluginName: "PlayTime", detectionAvailable: true });
+    fixture.inventory.disabledPlugins = [{ name: "PlayTime" }];
+    fixture.update();
+    expect(monitor.getConflict("playtime")).toEqual({ pluginName: null, detectionAvailable: true });
+  });
 });

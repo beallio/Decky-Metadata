@@ -57,6 +57,8 @@ pub const METHODS: &[&str] = &[
     "put_protondb_cache",
     "get_hltb_settings",
     "set_hltb_settings",
+    "get_playtime_settings",
+    "set_playtime_settings",
     "get_hltb_stats",
     "check_hltb_game_id",
     "search_hltb_games",
@@ -224,6 +226,20 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         "set_hltb_settings" => {
             arity(&args, 1, 1)?;
             state.set_setting("hltb", storage::validate_hltb_settings(&args[0])?).await
+        }
+        "get_playtime_settings" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::normalize_playtime_settings(
+                &loaded_store(&state, "playtime_settings_unavailable")
+                    .await?
+                    .data()["settings"]["playtime"],
+            ))
+        }
+        "set_playtime_settings" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting("playtime", storage::validate_playtime_settings(&args[0])?)
+                .await
         }
         "get_hltb_stats" => {
             arity(&args, 3, 4)?;
@@ -1376,6 +1392,49 @@ mod tests {
         .await
         .is_err());
 
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn playtime_settings_round_trip_and_calls_are_disabled_by_default() {
+        let (root, state) = test_state(None).await;
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "get_playtime_settings",
+                Vec::new(),
+            )
+            .await
+            .unwrap(),
+            json!({"enabled": false})
+        );
+        assert_eq!(
+            crate::playtime::rpc::dispatch(
+                Arc::clone(&state),
+                "playtime_test_method",
+                Vec::new(),
+            )
+            .await,
+            Err("playtime_disabled".to_owned())
+        );
+        let settings = json!({"enabled": true});
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "set_playtime_settings",
+                vec![settings.clone()],
+            )
+            .await
+            .unwrap(),
+            settings
+        );
+        assert_eq!(
+            dispatch(state.clone(), "get_playtime_settings", Vec::new())
+                .await
+                .unwrap(),
+            settings
+        );
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);
     }

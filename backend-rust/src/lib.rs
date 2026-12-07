@@ -8,6 +8,7 @@ pub mod matching;
 pub mod metadata;
 pub mod provider_cache;
 pub mod providers;
+pub mod playtime;
 pub mod rpc;
 pub mod scan_runner;
 pub mod shortcuts_vdf;
@@ -38,6 +39,15 @@ pub fn plugin(state: Arc<AppState>) -> Plugin {
                 async move { rpc::dispatch(state, method, args).await }
             })
         };
+    }
+    for group in playtime::rpc::METHOD_GROUPS {
+        for &method in *group {
+            let state = Arc::clone(&state);
+            plugin = plugin.method(method, move |_, args| {
+                let state = Arc::clone(&state);
+                async move { playtime::rpc::dispatch(state, method, args).await }
+            });
+        }
     }
     plugin
         .on_migration(move |_| async move {

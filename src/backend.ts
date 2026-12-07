@@ -361,6 +361,12 @@ export const saveSteamOverride = callable<
   SteamOverride | null
 >("save_steam_override");
 export const getHltbSettings = callable<[], HltbSettings>("get_hltb_settings");
+export type PlaytimeSettings = { enabled: boolean };
+export const getPlaytimeSettings = callable<[], PlaytimeSettings>("get_playtime_settings");
+export const setPlaytimeSettings = callable<
+  [settings: PlaytimeSettings],
+  PlaytimeSettings
+>("set_playtime_settings");
 export const setHltbSettings = callable<[settings: HltbSettings], HltbSettings>("set_hltb_settings");
 export const getHltbStats = callable<
   [appId: number, isShortcut: boolean, title: string, usePinned?: boolean],

@@ -24,6 +24,7 @@ pub struct AppState {
     /// Bumped by HLTB Clear cache and Remove metadata; a lookup that saw another value is not saved.
     pub hltb_epoch: std::sync::atomic::AtomicU64,
     pub hltb: crate::providers::hltb::HltbClient,
+    pub playtime: crate::playtime::Playtime,
     /// Per-app time before another HLTB lookup after a failure.
     pub hltb_retry: Mutex<std::collections::HashMap<u32, tokio::time::Instant>>,
     pub jobs: crate::scan_runner::Jobs,
@@ -36,6 +37,9 @@ impl AppState {
         let cancel = CancellationToken::new();
         let http = Http::new(cancel.clone())?;
         let cef = crate::cef_bridge::BigPictureEvaluator::new(cancel.child_token())?;
+        let runtime_dir = (!env.plugin_runtime_dir.as_os_str().is_empty())
+            .then(|| env.plugin_runtime_dir.clone());
+        let playtime = crate::playtime::Playtime::new(runtime_dir);
         Ok(Arc::new(Self {
             env,
             cancel,
@@ -48,6 +52,7 @@ impl AppState {
             provider_cache_save_scheduled: std::sync::atomic::AtomicBool::new(false),
             hltb_epoch: std::sync::atomic::AtomicU64::new(0),
             hltb: crate::providers::hltb::HltbClient::default(),
+            playtime,
             hltb_retry: Mutex::new(std::collections::HashMap::new()),
             jobs: crate::scan_runner::Jobs::new(),
             artwork_asset_cache: Mutex::new(crate::artwork::AssetCache::default()),
@@ -267,6 +272,7 @@ impl AppState {
         self.cef.close().await;
         // A replacement already in progress must finish its atomic section.
         tokio::time::timeout(Duration::from_secs(4), async {
+            self.playtime.shutdown().await;
             self.jobs.drain().await;
             if let Some(storage) = self.storage.get() {
                 let _write = storage.lock().await;

@@ -423,6 +423,7 @@ pub fn default_settings() -> Value {
         "protondb_badges": default_protondb_badge_settings(),
         "editor_header": default_editor_header_settings(),
         "steam_artwork": default_artwork_settings(),
+        "playtime": default_playtime_settings(),
     })
 }
 
@@ -562,6 +563,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let editor_header = saved.remove("editor_header");
     let steam_artwork = saved.remove("steam_artwork");
     let hltb = saved.remove("hltb");
+    let playtime = saved.remove("playtime");
     let has_scope = saved.contains_key("deck_compat_default_scope");
     let scope = saved.remove("deck_compat_default_scope");
     let legacy_scope = saved.remove("deck_compat_default_matched_only");
@@ -620,6 +622,9 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     }
     if let Some(value) = hltb {
         normalized.insert("hltb".to_owned(), normalize_hltb_settings(&value));
+    }
+    if let Some(value) = playtime {
+        normalized.insert("playtime".to_owned(), normalize_playtime_settings(&value));
     }
 
     if has_scope || has_legacy_scope {
@@ -944,6 +949,27 @@ pub fn validate_hltb_settings(value: &Value) -> Result<Value, String> {
     }
     Ok(normalize_hltb_settings(value))
 }
+pub fn default_playtime_settings() -> Value {
+    json!({"enabled": false})
+}
+
+pub fn normalize_playtime_settings(value: &Value) -> Value {
+    let mut normalized = default_playtime_settings();
+    if let Some(enabled) = value.get("enabled").and_then(Value::as_bool) {
+        normalized["enabled"] = Value::Bool(enabled);
+    }
+    normalized
+}
+
+pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
+    let invalid = || "invalid PlayTime settings".to_owned();
+    let source = value.as_object().ok_or_else(invalid)?;
+    if source.len() != 1 || !source.get("enabled").is_some_and(Value::is_boolean) {
+        return Err(invalid());
+    }
+    Ok(normalize_playtime_settings(value))
+}
+
 
 pub fn compatibility_default(value: &Value) -> Option<i64> {
     if value.is_boolean() {
@@ -2089,6 +2115,25 @@ mod tests {
         assert_eq!(repaired["appearance"]["blur"], "match");
         assert!(repaired.get("hiddenAppIds").is_none() && repaired["appearance"].get("linkColor").is_none());
         assert_eq!(normalize_hltb_settings(&Value::Null), defaults);
+    }
+
+    #[test]
+    fn playtime_settings_default_disabled_and_validate_exactly() {
+        let defaults = default_playtime_settings();
+        assert_eq!(defaults, json!({"enabled": false}));
+        assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
+        assert_eq!(
+            normalize_playtime_settings(&json!({"enabled": true, "extra": true})),
+            json!({"enabled": true})
+        );
+        for invalid in [
+            Value::Null,
+            json!({}),
+            json!({"enabled": "false"}),
+            json!({"enabled": false, "extra": true}),
+        ] {
+            assert!(validate_playtime_settings(&invalid).is_err());
+        }
     }
 
     static NEXT_DIR: AtomicU64 = AtomicU64::new(0);

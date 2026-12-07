@@ -28214,6 +28214,8 @@ const getAllSteamOverrides = callable("get_all_steam_overrides");
 const getSteamOverride = callable("get_steam_override");
 const saveSteamOverride = callable("save_steam_override");
 const getHltbSettings = callable("get_hltb_settings");
+const getPlaytimeSettings = callable("get_playtime_settings");
+const setPlaytimeSettings = callable("set_playtime_settings");
 const setHltbSettings = callable("set_hltb_settings");
 const getHltbStats = callable("get_hltb_stats");
 const checkHltbGameId = callable("check_hltb_game_id");
@@ -28262,6 +28264,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getMiniAchievementsEnabled: getMiniAchievementsEnabled,
     getMissingMetadataCount: getMissingMetadataCount,
     getNativeCssClasses: getNativeCssClasses,
+    getPlaytimeSettings: getPlaytimeSettings,
     getPluginLogs: getPluginLogs,
     getPluginVersion: getPluginVersion,
     getProtonDbBadgeSettings: getProtonDbBadgeSettings,
@@ -28305,6 +28308,7 @@ var backend = /*#__PURE__*/Object.freeze({
     setEditorHeaderSettings: setEditorHeaderSettings,
     setHltbSettings: setHltbSettings,
     setMiniAchievementsEnabled: setMiniAchievementsEnabled,
+    setPlaytimeSettings: setPlaytimeSettings,
     setProtonDbBadgeSettings: setProtonDbBadgeSettings,
     setSgdbGameOverride: setSgdbGameOverride,
     setTestingTabEnabled: setTestingTabEnabled,
@@ -28345,9 +28349,10 @@ const KNOWN_CONFLICTS = {
     trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
     miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
     hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
+    playtime: Object.freeze({ pluginName: "PlayTime", detectionAvailable: true }),
     recentsCapsule: Object.freeze({ pluginName: "SteamGridDB", detectionAvailable: true }),
 };
-const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb", "recentsCapsule"];
+const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb", "playtime", "recentsCapsule"];
 const FALLBACK_POLL_MS = 1000;
 const isPluginList = (value) => Array.isArray(value) && value.every((entry) => entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string");
 const isStateEvents = (value) => value !== null && typeof value === "object" && "addEventListener" in value &&
@@ -28402,6 +28407,7 @@ class PluginConflictMonitor {
                 trailers: UNAVAILABLE,
                 miniAchievements: UNAVAILABLE,
                 hltb: UNAVAILABLE,
+                playtime: UNAVAILABLE,
                 recentsCapsule: UNAVAILABLE,
             }
         });
