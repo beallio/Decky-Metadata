@@ -17,7 +17,7 @@ describe("PlayTime RPC bindings", () => {
       "playtime_apply_manual_time_correction", "playtime_get_games_dictionary", "playtime_get_all_tracking_configs",
       "playtime_set_game_tracking_status", "playtime_remove_game_tracking_status", "playtime_get_game_tracking_status",
       "playtime_daily_statistics_for_period", "playtime_statistics_for_last_two_weeks", "playtime_fetch_playtime_information",
-      "playtime_per_game_overall_statistics", "playtime_game_sessions", "playtime_earliest_session_date", "playtime_get_association_candidates",
+      "playtime_per_game_overall_statistics", "playtime_game_sessions", "playtime_all_time_summary", "playtime_get_association_candidates",
       "playtime_create_game_association", "playtime_get_game_association_component", "playtime_confirm_game_association_component",
       "playtime_detach_game_association_member", "playtime_dissolve_game_association_component", "playtime_get_all_game_associations",
       "playtime_import_scan", "playtime_import_run", "playtime_sync_status", "playtime_sync_syncthing_detect",
