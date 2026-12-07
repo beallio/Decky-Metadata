@@ -526,7 +526,7 @@
     "manual": "Manuale",
     "disabledNotice": "Aktivizo PlayTime te Cilësimet për të parë këtë faqe.",
     "featureName": "PlayTime",
-    "manualAdjust": "Rregullo kohën e lojës",
+    "manualAdjust": "Rregullim manual i kohës së lojës",
     "currentTotal": "Gjithsej aktuale",
     "newTotal": "Gjithsej e re",
     "hours": "Orë",
@@ -561,7 +561,13 @@
     "changeParent": "Ndrysho lojën prind",
     "dissolve": "Shpërbëje",
     "dissolveTitle": "Të shpërbëhet grupi i lidhjeve?",
-    "dissolveBody": "Kjo do të heqë të gjitha lidhjet e grupit."
+    "dissolveBody": "Kjo do të heqë çdo lidhje në grup.",
+    "back": "Prapa",
+    "missingGameId": "Mungon ID-ja e lojës në këtë lidhje.",
+    "adjustmentSaved": "Rregullimi manual i kohës së lojës u ruajt.",
+    "trackingLegend": "Pauzë: ndalon gjurmimin. E fshehur: fsheh kohën nga raportet. Injoro: përjashton lojën.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Kohët e HowLongToBeat",

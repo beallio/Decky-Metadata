@@ -16,7 +16,7 @@ export function formatPlaytimeDuration(seconds: number, display: PlaytimeDisplay
   add("hoursShort", hours);
   add("minutesShort", minutes);
   if (display.showSeconds) add("secondsShort", remainderSeconds);
-  if (parts.length === 0) add("secondsShort", 0);
+  if (parts.length === 0) parts.push(t(`playtimeCore.units.${display.showSeconds ? "secondsShort" : "minutesShort"}`, { value: formatNumber(0) }));
   return parts.join(" ");
 }
 

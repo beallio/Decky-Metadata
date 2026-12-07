@@ -526,7 +526,7 @@
     "manual": "ხელით",
     "disabledNotice": "ამ გვერდის სანახავად პარამეტრებში ჩართეთ PlayTime.",
     "featureName": "PlayTime",
-    "manualAdjust": "თამაშის დროის შეცვლა",
+    "manualAdjust": "თამაშის დროის ხელით შესწორება",
     "currentTotal": "მიმდინარე ჯამი",
     "newTotal": "ახალი ჯამი",
     "hours": "საათები",
@@ -561,7 +561,13 @@
     "changeParent": "მშობლის შეცვლა",
     "dissolve": "დაშლა",
     "dissolveTitle": "ასოციაციების ჯგუფის დაშლა?",
-    "dissolveBody": "ეს წაშლის ჯგუფის ყველა ასოციაციას."
+    "dissolveBody": "ეს ჯგუფში ყველა კავშირს წაშლის.",
+    "back": "უკან",
+    "missingGameId": "ამ ბმულში თამაშის ID არ არის.",
+    "adjustmentSaved": "თამაშის დროის ხელით შესწორება შენახულია.",
+    "trackingLegend": "შეჩერება: აჩერებს თვალყურის დევნებას. დამალული: მალავს დროს ანგარიშებიდან. იგნორირება: გამორიცხავს თამაშს.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-ის დროები",

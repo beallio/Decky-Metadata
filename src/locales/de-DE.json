@@ -526,7 +526,7 @@
     "manual": "Manuell",
     "disabledNotice": "Aktiviere PlayTime in den Einstellungen, um diese Seite zu sehen.",
     "featureName": "PlayTime",
-    "manualAdjust": "Spielzeit anpassen",
+    "manualAdjust": "Manuelle Spielzeitanpassung",
     "currentTotal": "Aktuelle Gesamtzeit",
     "newTotal": "Neue Gesamtzeit",
     "hours": "Stunden",
@@ -561,7 +561,13 @@
     "changeParent": "Elternspiel ändern",
     "dissolve": "Auflösen",
     "dissolveTitle": "Spielgruppe auflösen?",
-    "dissolveBody": "Dadurch werden alle Verknüpfungen in der Gruppe entfernt."
+    "dissolveBody": "Dadurch werden alle Zuordnungen in der Gruppe entfernt.",
+    "back": "Zurück",
+    "missingGameId": "In diesem Link fehlt eine Spiel-ID.",
+    "adjustmentSaved": "Manuelle Spielzeitanpassung gespeichert.",
+    "trackingLegend": "Pausiert: stoppt die Aufzeichnung. Ausgeblendet: blendet die Zeit in Berichten aus. Ignorieren: schließt das Spiel aus.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-Zeiten",

@@ -530,7 +530,7 @@
     "manual": "يدوي",
     "disabledNotice": "فعّل PlayTime من الإعدادات لعرض هذه الصفحة.",
     "featureName": "PlayTime",
-    "manualAdjust": "تعديل وقت اللعب",
+    "manualAdjust": "تعديل وقت اللعب يدويًا",
     "currentTotal": "الإجمالي الحالي",
     "newTotal": "الإجمالي الجديد",
     "hours": "الساعات",
@@ -565,7 +565,13 @@
     "changeParent": "تغيير اللعبة الأصل",
     "dissolve": "حل المجموعة",
     "dissolveTitle": "حل مجموعة الارتباط؟",
-    "dissolveBody": "سيؤدي هذا إلى إزالة جميع الارتباطات في المجموعة."
+    "dissolveBody": "سيؤدي هذا إلى إزالة كل الارتباطات في المجموعة.",
+    "back": "رجوع",
+    "missingGameId": "معرّف اللعبة مفقود من هذا الرابط.",
+    "adjustmentSaved": "تم حفظ تعديل وقت اللعب اليدوي.",
+    "trackingLegend": "إيقاف مؤقت: يوقف التتبع. مخفي: يخفي الوقت من التقارير. تجاهل: يستثني اللعبة.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "أوقات HowLongToBeat",

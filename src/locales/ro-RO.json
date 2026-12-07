@@ -527,7 +527,7 @@
     "manual": "Manual",
     "disabledNotice": "Activează PlayTime în Setări pentru a vedea această pagină.",
     "featureName": "PlayTime",
-    "manualAdjust": "Ajustează timpul de joc",
+    "manualAdjust": "Ajustare manuală a timpului de joc",
     "currentTotal": "Total curent",
     "newTotal": "Total nou",
     "hours": "Ore",
@@ -562,7 +562,13 @@
     "changeParent": "Schimbă părintele",
     "dissolve": "Desființează",
     "dissolveTitle": "Desființezi grupul de asocieri?",
-    "dissolveBody": "Aceasta va elimina toate asocierile din grup."
+    "dissolveBody": "Aceasta va elimina toate asocierile din grup.",
+    "back": "Înapoi",
+    "missingGameId": "Acest link nu conține ID-ul jocului.",
+    "adjustmentSaved": "Ajustarea manuală a timpului de joc a fost salvată.",
+    "trackingLegend": "Pauză: oprește urmărirea. Ascuns: ascunde timpul din rapoarte. Ignoră: exclude jocul.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Timpii HowLongToBeat",

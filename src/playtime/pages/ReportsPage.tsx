@@ -18,7 +18,7 @@ import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, t as i18nT, translateBackendError, useT } from "../../i18n";
-import { BusySpinner } from "../../styles";
+import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
 import { space } from "../../tokens";
@@ -26,7 +26,7 @@ import { space } from "../../tokens";
 export type ReportTab = "weekly" | "monthly" | "allTime";
 
 type ReportRange = { start: Date; end: Date };
-type PeriodGame = { game: PlaytimeGame; totalTime: number; sessions: number; lastSession: string | null };
+type PeriodGame = { game: PlaytimeGame; totalTime: number; sessions: number; lastSession: string | null; firstSession: string | null };
 
 const dateKey = (date: Date): string => {
   const year = date.getFullYear();
@@ -59,16 +59,60 @@ function aggregatePeriodGames(days: DailyStatistics["data"]): PeriodGame[] {
         totalTime: 0,
         sessions: 0,
         lastSession: null,
+        firstSession: null,
       };
       current.totalTime += entry.totalTime;
       current.sessions += entry.sessions.length;
       if (entry.lastSession && (!current.lastSession || entry.lastSession.date > current.lastSession)) {
         current.lastSession = entry.lastSession.date;
       }
+      for (const session of entry.sessions) {
+        if (!current.firstSession || session.date < current.firstSession) current.firstSession = session.date;
+      }
       games.set(entry.game.id, current);
     }
   }
-  return [...games.values()].sort((left, right) => right.totalTime - left.totalTime);
+  return [...games.values()];
+}
+
+const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"] as const;
+
+function sortPeriodGames(games: PeriodGame[], selected: string): PeriodGame[] {
+  return games.slice().sort((left, right) => {
+    const byName = left.game.name.localeCompare(right.game.name);
+    let comparison: number;
+    switch (selected) {
+      case "name":
+        comparison = byName;
+        break;
+      case "recentlyLaunched":
+        comparison = (right.lastSession ?? "").localeCompare(left.lastSession ?? "");
+        break;
+      case "firstPlaytime":
+        comparison = (left.firstSession ?? "\uffff").localeCompare(right.firstSession ?? "\uffff");
+        break;
+      case "leastPlayed":
+        comparison = left.totalTime - right.totalTime;
+        break;
+      case "mostLaunched":
+        comparison = right.sessions - left.sessions;
+        break;
+      case "leastLaunched":
+        comparison = left.sessions - right.sessions;
+        break;
+      case "mostAverageTimePlayed":
+        comparison = right.totalTime / Math.max(1, right.sessions) - left.totalTime / Math.max(1, left.sessions);
+        break;
+      case "leastAverageTimePlayed":
+        comparison = left.totalTime / Math.max(1, left.sessions) - right.totalTime / Math.max(1, right.sessions);
+        break;
+      case "mostPlayed":
+      default:
+        comparison = right.totalTime - left.totalTime;
+        break;
+    }
+    return comparison || byName;
+  });
 }
 
 function displayDate(date: string): Date {
@@ -90,24 +134,30 @@ function reportBody(props: {
   error: string;
   scope: PlaytimeScope;
   displayTime: { showTimeInHours: boolean; showSeconds: boolean };
+  coverScale: number;
+  sortBy: string;
   translate: typeof i18nT;
   hasPrevious: boolean;
   hasNext: boolean;
   onScopeChange(scope: PlaytimeScope): void;
+  onSortChange(sortBy: string): void;
   onPrevious(): void;
   onNext(): void;
   onRefresh(): void;
 }) {
-  const { tab, range, daily, overall, recentIds, loading, error, scope, displayTime, translate: t, onScopeChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
+  const { tab, range, daily, overall, recentIds, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
   const activeDays = daily?.data.filter((day) => day.total > 0).length ?? 0;
-  const periodGames = tab === "allTime"
+  const aggregatedGames = aggregatePeriodGames(daily?.data ?? []);
+  const firstSessions = new Map(aggregatedGames.map((item) => [item.game.id, item.firstSession]));
+  const periodGames = sortPeriodGames(tab === "allTime"
     ? overall.map((item) => ({
       game: item.game,
       totalTime: item.totalTime,
       sessions: item.totalSessions,
       lastSession: item.lastSession?.date ?? null,
+      firstSession: firstSessions.get(item.game.id) ?? null,
     }))
-    : aggregatePeriodGames(daily?.data ?? []);
+    : aggregatedGames, sortBy);
   const totalTime = tab === "allTime"
     ? overall.reduce((total, item) => total + item.totalTime, 0)
     : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
@@ -115,7 +165,7 @@ function reportBody(props: {
   const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
 
   const dailyRows = (() => {
-    if (!daily || tab === "allTime") return [];
+    if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0))) return [];
     const byDate = new Map(daily.data.map((day) => [day.date, day]));
     if (tab === "monthly") return daily.data.filter((day) => day.total > 0);
     return Array.from({ length: 7 }, (_, index) => {
@@ -138,6 +188,12 @@ function reportBody(props: {
         ]}
         onChange={(option) => onScopeChange(option.data as PlaytimeScope)}
       />
+      <DropdownItem
+        label={t("playtimeSetup.sortBy")}
+        selectedOption={sortBy}
+        rgOptions={sortOptions.map((value) => ({ data: value, label: t(`playtimeSetup.sort_${value}`) }))}
+        onChange={(option) => onSortChange(String(option.data))}
+      />
       {tab !== "allTime" ? (
         <PeriodPager
           label={reportLabel(range)}
@@ -149,8 +205,12 @@ function reportBody(props: {
       ) : null}
       {loading ? <BusySpinner /> : error ? (
         <>
-          <Field label={t("playtimeScreens.reports")} description={error} focusable={false} />
-          <ButtonItem label={t("settings.action.refresh")} layout="inline" onClick={onRefresh} />
+          <Field label={t("playtimeScreens.reports")} focusable={false} childrenLayout="below">
+            <div style={inlineStatusStyle("error")}>{error}</div>
+          </Field>
+          <ButtonItem label={t("playtimeScreens.reports")} layout="inline" onClick={onRefresh}>
+            {t("settings.action.refresh")}
+          </ButtonItem>
         </>
       ) : (
         <>
@@ -176,7 +236,11 @@ function reportBody(props: {
                     emptyLabel={t("playtimeScreens.noTime")}
                   />
                 );
-              }) : <Field label={t("playtimeScreens.noPeriodActivity")} focusable={false} />}
+              }) : <Field
+                label={t("playtimeScreens.noPeriodActivity")}
+                description={scope === "device" ? `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` : undefined}
+                focusable={false}
+              />}
             </DialogControlsSection>
           ) : null}
           <DialogControlsSection>
@@ -191,6 +255,7 @@ function reportBody(props: {
                 <PlayTimeBarRow
                   key={item.game.id}
                   gameId={item.game.id}
+                  coverScale={coverScale}
                   title={item.game.name}
                   detail={detail}
                   seconds={item.totalTime}
@@ -201,8 +266,9 @@ function reportBody(props: {
               );
             }) : <Field label={t("playtimeScreens.noGameActivity")} focusable={false} />}
           </DialogControlsSection>
-          {error ? <Field label={error} focusable={false} /> : null}
-          <ButtonItem label={t("settings.action.refresh")} layout="inline" onClick={onRefresh} />
+          <ButtonItem label={t("playtimeScreens.reports")} layout="inline" onClick={onRefresh}>
+            {t("settings.action.refresh")}
+          </ButtonItem>
         </>
       )}
     </>
@@ -261,15 +327,23 @@ export function ReportsPage(): JSX.Element {
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = snapshot.lastError ? <Field label={snapshot.lastError} focusable={false} /> : <BusySpinner />;
+    content = <>
+      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+      </Field> : <BusySpinner />}
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (!available) {
-    content = <Field
-      label={t("playtimeScreens.featureName")}
-      description={snapshot.conflict.pluginName
-        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-        : t("playtimeScreens.disabledNotice")}
-      focusable={false}
-    />;
+    content = <>
+      <Field
+        label={t("playtimeScreens.featureName")}
+        description={snapshot.conflict.pluginName
+          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+          : t("playtimeScreens.disabledNotice")}
+        focusable={false}
+      />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else {
     content = <Tabs
       activeTab={tab}
@@ -288,10 +362,15 @@ export function ReportsPage(): JSX.Element {
           error,
           scope: snapshot.scope,
           displayTime: snapshot.settings.displayTime,
+          coverScale: snapshot.settings.coverScale,
+          sortBy: snapshot.settings.selectedSortByOption,
           translate: t,
-          hasPrevious: range.start > new Date(1970, 0, 1),
-          hasNext: offset < 0,
+          hasPrevious: Boolean(daily?.hasPrev),
+          hasNext: Boolean(daily?.hasNext),
           onScopeChange: (scope) => { void playtimeController.setScope(scope); },
+          onSortChange: (selectedSortByOption) => {
+            void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
+          },
           onPrevious: () => setOffset((value) => value - 1),
           onNext: () => setOffset((value) => value + 1),
           onRefresh: () => setRefreshCount((value) => value + 1),

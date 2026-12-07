@@ -1,4 +1,5 @@
 import { routerHook } from "@decky/api";
+import { useParams } from "@decky/ui";
 import type { ComponentType } from "react";
 import { PLAYTIME_ROUTES } from "../routes";
 import { AssociationsPage } from "./AssociationsPage";
@@ -7,10 +8,17 @@ import { ManualAdjustPage } from "./ManualAdjustPage";
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
 
-type GameRouteProps = { match?: { params?: { gameId?: string } } };
-const GameRoute: ComponentType<GameRouteProps> = ({ match }) => (
-  <GameActivityPage gameId={match?.params?.gameId ?? ""} />
-);
+type GameRouteProps = { gameId?: string };
+const GameRoute: ComponentType<GameRouteProps> = () => {
+  const { gameId = "" } = useParams<{ gameId: string }>();
+  let decodedGameId = "";
+  try {
+    decodedGameId = decodeURIComponent(gameId);
+  } catch {
+    // A malformed route parameter is treated as a missing game ID.
+  }
+  return <GameActivityPage gameId={decodedGameId} />;
+};
 
 const routes: Array<[string, ComponentType]> = [
   [PLAYTIME_ROUTES.reports, ReportsPage],

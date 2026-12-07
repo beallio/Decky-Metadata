@@ -528,7 +528,7 @@
     "manual": "Вручну",
     "disabledNotice": "Увімкніть PlayTime у налаштуваннях, щоб переглянути цю сторінку.",
     "featureName": "PlayTime",
-    "manualAdjust": "Змінити ігровий час",
+    "manualAdjust": "Ручне коригування часу гри",
     "currentTotal": "Поточний підсумок",
     "newTotal": "Новий підсумок",
     "hours": "Години",
@@ -563,7 +563,13 @@
     "changeParent": "Змінити батьківську гру",
     "dissolve": "Розпустити",
     "dissolveTitle": "Розпустити групу асоціацій?",
-    "dissolveBody": "Це видалить усі асоціації в групі."
+    "dissolveBody": "Це видалить усі зв’язки в групі.",
+    "back": "Назад",
+    "missingGameId": "У цьому посиланні немає ідентифікатора гри.",
+    "adjustmentSaved": "Ручне коригування часу гри збережено.",
+    "trackingLegend": "Пауза: зупиняє відстеження. Приховано: приховує час у звітах. Ігнорувати: виключає гру.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Час HowLongToBeat",

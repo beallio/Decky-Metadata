@@ -1,6 +1,5 @@
 import {
   ButtonItem,
-  DialogButton,
   DialogControlsSection,
   DialogControlsSectionHeader,
   DialogHeader,
@@ -17,7 +16,7 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatDateTime, formatNumber, translateBackendError, useT } from "../../i18n";
-import { BusySpinner } from "../../styles";
+import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
 import { space } from "../../tokens";
@@ -98,21 +97,29 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = snapshot.lastError ? <Field label={snapshot.lastError} focusable={false} /> : <BusySpinner />;
-  } else if (!available) {
-    content = <Field
-      label={t("playtimeScreens.featureName")}
-      description={snapshot.conflict.pluginName
-        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-        : t("playtimeScreens.disabledNotice")}
-      focusable={false}
-    />;
-  } else if (loading || totalLoading) {
-    content = <BusySpinner />;
-  } else if (error) {
     content = <>
-      <Field label={t("playtimeScreens.gameActivity")} description={error} focusable={false} />
-      <ButtonItem label={t("settings.action.refresh")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)} />
+      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+      </Field> : <BusySpinner />}
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
+  } else if (!available) {
+    content = <>
+      <Field
+        label={t("playtimeScreens.featureName")}
+        description={snapshot.conflict.pluginName
+          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+          : t("playtimeScreens.disabledNotice")}
+        focusable={false}
+      />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
+  } else if (!gameId) {
+    content = <>
+      <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{t("playtimeScreens.missingGameId")}</div>
+      </Field>
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
     </>;
   } else {
     const sessionRows = sessions?.sessions ?? [];
@@ -133,53 +140,73 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       />
       <PeriodPager
         label={String(year)}
-        hasPrevious={year > 1970}
-        hasNext={year < currentYear}
+        hasPrevious={Boolean(daily?.hasPrev)}
+        hasNext={Boolean(daily?.hasNext)}
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
       />
-      <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.monthlyActivity")}</DialogControlsSectionHeader>
-        {activeMonths.length ? activeMonths.map(({ month, seconds }) => (
-          <PlayTimeBarRow
-            key={month}
-            title={monthLabel(month)}
-            seconds={seconds}
-            maxSeconds={maxMonth}
-            displayTime={snapshot.settings.displayTime}
-          />
-        )) : <Field label={t("playtimeScreens.noPeriodActivity")} focusable={false} />}
-      </DialogControlsSection>
-      <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.sessions")}</DialogControlsSectionHeader>
-        {sessionRows.length ? sessionRows.map((session) => {
-          const start = new Date(session.date);
-          const end = new Date(start.getTime() + session.duration * 1000);
-          const details = [
-            formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
-            session.deviceId ? session.deviceId.slice(0, 8) : "",
-            session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
-          ].filter(Boolean).join(" · ");
-          return <Field
-            key={`${session.date}-${session.duration}`}
-            label={`${formatDateTime(start)} – ${formatDateTime(end)}`}
-            description={details}
+      {loading || totalLoading ? <BusySpinner /> : error ? (
+        <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{error}</div>
+        </Field>
+      ) : (
+        <>
+          <DialogControlsSection>
+            <DialogControlsSectionHeader>{t("playtimeScreens.monthlyActivity")}</DialogControlsSectionHeader>
+            {activeMonths.length ? activeMonths.map(({ month, seconds }) => (
+              <PlayTimeBarRow
+                key={month}
+                title={monthLabel(month)}
+                seconds={seconds}
+                maxSeconds={maxMonth}
+                displayTime={snapshot.settings.displayTime}
+                focusable
+              />
+            )) : <Field label={t("playtimeScreens.noPeriodActivity")} focusable={false} />}
+          </DialogControlsSection>
+          <DialogControlsSection>
+            <DialogControlsSectionHeader>{t("playtimeScreens.sessions")}</DialogControlsSectionHeader>
+            {sessionRows.length ? sessionRows.map((session) => {
+              const start = new Date(session.date);
+              const end = new Date(start.getTime() + session.duration * 1000);
+              const details = [
+                formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
+                session.deviceId ? session.deviceId.slice(0, 8) : "",
+                session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
+              ].filter(Boolean).join(" · ");
+              return <Field
+                key={`${session.date}-${session.duration}`}
+                label={`${formatDateTime(start)} – ${formatDateTime(end)}`}
+                description={details}
+                focusable
+                highlightOnFocus
+              />;
+            }) : <Field label={t("playtimeScreens.noSessions")} focusable={false} />}
+          </DialogControlsSection>
+        </>
+      )}
+      {sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (
+        <Focusable flow-children="horizontal">
+          <FocusableButton disabled={!sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
+            {t("playtimeScreens.previous")}
+          </FocusableButton>
+          <Field
+            label={sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
             focusable={false}
-          />;
-        }) : <Field label={t("playtimeScreens.noSessions")} focusable={false} />}
-        {sessions ? (
-          <Focusable flow-children="horizontal">
-            <DialogButton disabled={!sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
-              {t("playtimeScreens.previous")}
-            </DialogButton>
-            <Field label={`${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}`} focusable={false} />
-            <DialogButton disabled={!sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
-              {t("playtimeScreens.next")}
-            </DialogButton>
-          </Focusable>
-        ) : null}
-      </DialogControlsSection>
-      <ButtonItem label={t("settings.action.refresh")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)} />
+          />
+          <FocusableButton disabled={!sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
+            {t("playtimeScreens.next")}
+          </FocusableButton>
+        </Focusable>
+      ) : null}
+      <ButtonItem
+        label={t("playtimeScreens.gameActivity")}
+        layout="inline"
+        disabled={loading || totalLoading}
+        onClick={() => setRefreshCount((count) => count + 1)}
+      >
+        {t("settings.action.refresh")}
+      </ButtonItem>
     </>;
   }
 
