@@ -409,9 +409,11 @@ describe("observable metadata screenshots", () => {
 });
 
 describe("GetAppData PlayTime overview lookup", () => {
-  it("does not scan allApps when PlayTime is off and uses the native map when on", () => {
+  it("does not look up details without PlayTime entries and uses the native map when on", () => {
     const appIds = [91003, 91004, 91005];
+    const unlistedAppId = 91006;
     const overviews = new Map(appIds.map((appid) => [appid, { appid, app_type: 1073741824 }]));
+    const mapGet = vi.spyOn(overviews, "get");
     let scans = 0;
     const host = globalThis as Record<string, unknown>;
     host.appStore = {
@@ -433,12 +435,56 @@ describe("GetAppData PlayTime overview lookup", () => {
 
     setPlaytimeOverviewProvider({
       get: () => undefined,
-      appIds: () => [],
+      appIds: () => [unlistedAppId],
       isMergedPlaytimeEnabled: () => false,
     });
-    for (const appId of appIds) detailsStore.GetAppData(appId);
-    expect(scans).toBeLessThanOrEqual(1);
+    mapGet.mockClear();
+    for (const appId of [...appIds, unlistedAppId]) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+    expect(mapGet).not.toHaveBeenCalledWith(unlistedAppId);
   });
+  it("uses the current overview when refreshing observed PlayTime details", () => {
+    const appId = 91006;
+    const initial = {
+      appid: appId,
+      app_type: 1073741824,
+      minutes_playtime_forever: 20,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+    };
+    const details = { nPlaytimeForever: 8 };
+    const overviews = new Map([[appId, initial]]);
+    const detailsStore = Object.create({
+      GetAppData: vi.fn(() => ({ details })),
+    });
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { m_mapApps: overviews, allApps: [initial] };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+
+    const provider = {
+      get: (id: number) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    };
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(1.5);
+
+    overviews.set(appId, {
+      appid: appId,
+      app_type: 1,
+      minutes_playtime_forever: 40,
+      BIsShortcut: () => false,
+      BIsModOrShortcut: () => false,
+    });
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(8);
+  });
+
 });
 
 describe("compatibility metadata application", () => {

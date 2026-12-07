@@ -1287,7 +1287,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   const detailsProto = appDetailsStore?.__proto__;
   const infoStore = (globalThis as any).appInfoStore;
   if (!overviewProto || !detailsProto) return;
-  const knownPlaytimeDetails = new Map<number, { details: unknown; overview: unknown }>();
+  const knownPlaytimeDetails = new Map<number, unknown>();
 
   const settings = typeof SteamClient === "undefined" ? undefined : SteamClient.Settings;
   if (settings?.RegisterForTimeZoneChange) {
@@ -1369,13 +1369,14 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
         const playtimeEnabled = !!getPlaytimeOverviewProvider();
         if (!details) {
           knownPlaytimeDetails.delete(appId);
-          applyPlaytimeToDetails(appId, details, playtimeEnabled ? getNativeOverview(appId) : null);
+          restorePlaytimeDetails(appId);
           return appData;
         }
-        const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
+        const detailsWereObserved = knownPlaytimeDetails.get(appId) === details;
         if (detailsWereObserved) return appData;
-        const nativeOverview = playtimeEnabled ? getNativeOverview(appId) : null;
-        knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
+        const hasPlaytimeEntry = !!getPlaytimeOverviewProvider()?.get(appId);
+        const nativeOverview = playtimeEnabled && hasPlaytimeEntry ? getNativeOverview(appId) : null;
+        knownPlaytimeDetails.set(appId, details);
         applyPlaytimeToDetails(appId, details, nativeOverview);
 
         const metadata = metadataCache[String(appId)];
@@ -1650,16 +1651,11 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
       }
     }
     publishCompatibilityReplacements(publications);
-    for (const [appId, known] of knownPlaytimeDetails) {
-      if (known.details && typeof known.details === "object") {
-        const overview = known.overview ?? playtimeOverviewForId(appId);
-        known.overview = overview;
-        applyPlaytimeToDetails(
-          appId,
-          known.details as Record<string, unknown>,
-          overview ?? undefined,
-        );
-      }
+    for (const [appId, details] of knownPlaytimeDetails) {
+      const overview = getPlaytimeOverviewProvider()?.get(appId)
+        ? playtimeOverviewForId(appId)
+        : null;
+      applyPlaytimeToDetails(appId, details as Record<string, unknown>, overview ?? undefined);
     }
   };
   const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
@@ -1668,16 +1664,18 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unsubscribePlaytimeOverview();
     const publications: CompatibilityPublication[] = [];
     for (const appId of getPlaytimeOverviewAppIds()) {
-      const overview = playtimeOverviewForId(appId);
-      if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
-        publications.push({ appId, overview, allowNativeSteamGame: true });
+      if (getPlaytimeOverviewProvider()?.get(appId)) {
+        const overview = playtimeOverviewForId(appId);
+        if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
+          publications.push({ appId, overview, allowNativeSteamGame: true });
+        }
+      } else {
+        restorePlaytimeOverview(appId);
       }
     }
     publishCompatibilityReplacements(publications);
-    for (const [appId, known] of knownPlaytimeDetails) {
-      if (known.details && typeof known.details === "object") {
-        restorePlaytimeDetails(appId, known.details as Record<string, unknown>);
-      }
+    for (const [appId, details] of knownPlaytimeDetails) {
+      restorePlaytimeDetails(appId, details as Record<string, unknown>);
     }
     knownPlaytimeDetails.clear();
     clearPlaytimeSnapshots();
