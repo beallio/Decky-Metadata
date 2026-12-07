@@ -526,7 +526,7 @@
     "manual": "Handmatig",
     "disabledNotice": "Schakel PlayTime in Instellingen in om deze pagina te bekijken.",
     "featureName": "PlayTime",
-    "manualAdjust": "Speeltijd aanpassen",
+    "manualAdjust": "Handmatige aanpassing van speeltijd",
     "currentTotal": "Huidig totaal",
     "newTotal": "Nieuw totaal",
     "hours": "Uren",
@@ -561,7 +561,13 @@
     "changeParent": "Oudergame wijzigen",
     "dissolve": "Opheffen",
     "dissolveTitle": "Associatiegroep opheffen?",
-    "dissolveBody": "Hiermee worden alle associaties in de groep verwijderd."
+    "dissolveBody": "Hierdoor worden alle associaties in de groep verwijderd.",
+    "back": "Terug",
+    "missingGameId": "De game-ID ontbreekt in deze link.",
+    "adjustmentSaved": "De handmatige aanpassing van de speeltijd is opgeslagen.",
+    "trackingLegend": "Pauzeren: stopt het bijhouden. Verborgen: verbergt tijd in rapporten. Negeren: sluit de game uit.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-tijden",

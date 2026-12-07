@@ -1,7 +1,7 @@
-import { DialogButton, Field, Focusable, GamepadButton } from "@decky/ui";
+import { Field, Focusable, GamepadButton } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useT } from "../../i18n";
-import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { FocusableButton } from "../../styles";
 
 export type PeriodPagerProps = {
   label: string;
@@ -14,10 +14,10 @@ export type PeriodPagerProps = {
 export function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }: PeriodPagerProps): JSX.Element {
   const t = useT();
   const handleButtonDown = (event: GamepadEvent) => {
-    if (event.detail.button === GamepadButton.BUMPER_LEFT && hasPrevious) {
+    if (event.detail.button === GamepadButton.TRIGGER_LEFT && hasPrevious) {
       event.preventDefault();
       onPrevious();
-    } else if (event.detail.button === GamepadButton.BUMPER_RIGHT && hasNext) {
+    } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && hasNext) {
       event.preventDefault();
       onNext();
     }
@@ -25,13 +25,13 @@ export function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }:
 
   return (
     <Focusable flow-children="horizontal" onButtonDown={handleButtonDown}>
-      <DialogButton disabled={!hasPrevious} onClick={onPrevious}>
-        <SteamActionGlyph button={SteamActionButton.LeftBumper} /> {t("playtimeScreens.previous")}
-      </DialogButton>
+      <FocusableButton disabled={!hasPrevious} onClick={onPrevious}>
+        {`${t("playtimeScreens.leftTrigger")} ${t("playtimeScreens.previous")}`}
+      </FocusableButton>
       <Field label={label} focusable={false} bottomSeparator="none" />
-      <DialogButton disabled={!hasNext} onClick={onNext}>
-        <SteamActionGlyph button={SteamActionButton.RightBumper} /> {t("playtimeScreens.next")}
-      </DialogButton>
+      <FocusableButton disabled={!hasNext} onClick={onNext}>
+        {`${t("playtimeScreens.rightTrigger")} ${t("playtimeScreens.next")}`}
+      </FocusableButton>
     </Focusable>
   );
 }

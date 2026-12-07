@@ -528,7 +528,7 @@
     "manual": "Ručně",
     "disabledNotice": "Tuto stránku zobrazíte po zapnutí PlayTime v Nastavení.",
     "featureName": "PlayTime",
-    "manualAdjust": "Upravit dobu hraní",
+    "manualAdjust": "Ruční úprava doby hraní",
     "currentTotal": "Aktuální celkový čas",
     "newTotal": "Nový celkový čas",
     "hours": "Hodiny",
@@ -563,7 +563,13 @@
     "changeParent": "Změnit nadřazenou hru",
     "dissolve": "Zrušit skupinu",
     "dissolveTitle": "Zrušit skupinu asociací?",
-    "dissolveBody": "Tím se odstraní všechny asociace ve skupině."
+    "dissolveBody": "Tímto odeberete všechna propojení ve skupině.",
+    "back": "Zpět",
+    "missingGameId": "V tomto odkazu chybí ID hry.",
+    "adjustmentSaved": "Ruční úprava doby hraní byla uložena.",
+    "trackingLegend": "Pozastavit: zastaví sledování. Skrýt: skryje čas v přehledech. Ignorovat: vyloučí hru.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Časy HowLongToBeat",

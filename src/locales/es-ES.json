@@ -527,7 +527,7 @@
     "manual": "Manual",
     "disabledNotice": "Activa PlayTime en Ajustes para ver esta página.",
     "featureName": "PlayTime",
-    "manualAdjust": "Ajustar tiempo de juego",
+    "manualAdjust": "Ajuste manual del tiempo de juego",
     "currentTotal": "Total actual",
     "newTotal": "Nuevo total",
     "hours": "Horas",
@@ -562,7 +562,13 @@
     "changeParent": "Cambiar juego principal",
     "dissolve": "Disolver",
     "dissolveTitle": "¿Disolver grupo de asociaciones?",
-    "dissolveBody": "Esto eliminará todas las asociaciones del grupo."
+    "dissolveBody": "Esto eliminará todas las asociaciones del grupo.",
+    "back": "Atrás",
+    "missingGameId": "Falta el ID del juego en este enlace.",
+    "adjustmentSaved": "Se ha guardado el ajuste manual del tiempo de juego.",
+    "trackingLegend": "Pausar: detiene el seguimiento. Oculto: oculta el tiempo en los informes. Ignorar: excluye el juego.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Tiempos de HowLongToBeat",

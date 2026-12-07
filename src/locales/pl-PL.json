@@ -528,7 +528,7 @@
     "manual": "Ręcznie",
     "disabledNotice": "Włącz PlayTime w Ustawieniach, aby wyświetlić tę stronę.",
     "featureName": "PlayTime",
-    "manualAdjust": "Dostosuj czas gry",
+    "manualAdjust": "Ręczna korekta czasu gry",
     "currentTotal": "Bieżąca suma",
     "newTotal": "Nowa suma",
     "hours": "Godziny",
@@ -563,7 +563,13 @@
     "changeParent": "Zmień grę nadrzędną",
     "dissolve": "Rozwiąż",
     "dissolveTitle": "Rozwiązać grupę powiązań?",
-    "dissolveBody": "Spowoduje to usunięcie wszystkich powiązań w grupie."
+    "dissolveBody": "Spowoduje to usunięcie wszystkich powiązań w grupie.",
+    "back": "Wstecz",
+    "missingGameId": "W tym linku brakuje identyfikatora gry.",
+    "adjustmentSaved": "Zapisano ręczną korektę czasu gry.",
+    "trackingLegend": "Wstrzymaj: zatrzymuje śledzenie. Ukryte: ukrywa czas w raportach. Ignoruj: wyklucza grę.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Czasy HowLongToBeat",

@@ -10,7 +10,9 @@ export type PlayTimeBarRowProps = {
   displayTime: PlaytimeDisplayTime;
   detail?: string;
   gameId?: string;
+  coverScale?: number;
   emptyLabel?: string;
+  focusable?: boolean;
   onActivate?: () => void;
 };
 
@@ -36,24 +38,41 @@ export function PlayTimeBarRow({
   displayTime,
   detail,
   gameId,
+  coverScale = 1,
   emptyLabel,
+  focusable,
   onActivate,
 }: PlayTimeBarRowProps): JSX.Element {
   const positive = Number.isFinite(seconds) && seconds > 0;
   const width = positive && maxSeconds > 0
     ? `${Math.min(100, Math.max(4, (seconds / maxSeconds) * 100))}%`
     : "0%";
-  const coverUrl = gameId && /^\d+$/.test(gameId)
+  const coverWidth = 36 * coverScale;
+  const coverHeight = 54 * coverScale;
+  const coverUrl = gameId && /^\d+$/.test(gameId) && Number(gameId) < 0x80000000
     ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`
     : undefined;
+  const coverIcon = gameId ? (
+    <span style={{ position: "relative", display: "block", flexShrink: 0, width: coverWidth, height: coverHeight, overflow: "hidden", borderRadius: 2 }}>
+      <span aria-hidden="true" style={{ display: "block", width: coverWidth, height: coverHeight, background: colors.surfaceKnockout }} />
+      {coverUrl ? <img
+        key={gameId}
+        src={coverUrl}
+        alt=""
+        style={{ position: "absolute", inset: 0, width: coverWidth, height: coverHeight, objectFit: "cover", borderRadius: 2 }}
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
+      /> : null}
+    </span>
+  ) : undefined;
+  const isFocusable = focusable ?? Boolean(onActivate);
 
   return (
     <Field
       label={title}
       description={detail}
-      icon={coverUrl ? <img src={coverUrl} alt="" style={{ width: 36, height: 54, objectFit: "cover", borderRadius: 2 }} /> : undefined}
-      focusable={Boolean(onActivate)}
-      highlightOnFocus={Boolean(onActivate)}
+      icon={coverIcon}
+      focusable={isFocusable}
+      highlightOnFocus={isFocusable}
       onActivate={onActivate}
       onClick={onActivate}
       bottomSeparator="standard"

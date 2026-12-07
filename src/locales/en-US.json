@@ -526,7 +526,7 @@
     "manual": "Manual",
     "disabledNotice": "Enable PlayTime in Settings to view this page.",
     "featureName": "PlayTime",
-    "manualAdjust": "Adjust playtime",
+    "manualAdjust": "Manual time adjustment",
     "currentTotal": "Current total",
     "newTotal": "New total",
     "hours": "Hours",
@@ -561,7 +561,13 @@
     "changeParent": "Change parent",
     "dissolve": "Dissolve",
     "dissolveTitle": "Dissolve association group?",
-    "dissolveBody": "This will remove every association in the group."
+    "dissolveBody": "This will remove every association in the group.",
+    "back": "Back",
+    "missingGameId": "A game ID is missing from this link.",
+    "adjustmentSaved": "Manual time adjustment saved.",
+    "trackingLegend": "Pause: stop tracking. Hidden: hide time from reports. Ignore: exclude the game.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat times",

@@ -19,7 +19,7 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner } from "../../styles";
+import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { space } from "../../tokens";
 
 function secondsFromFields(hours: string, minutes: string, seconds: string): number | null {
@@ -44,8 +44,10 @@ export function ManualAdjustPage(): JSX.Element {
   const [minutes, setMinutes] = useState("");
   const [seconds, setSeconds] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshCount, setRefreshCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
   const currentTotal = overall.find((item) => item.game.id === gameId)?.totalTime ?? 0;
   const targetTotal = secondsFromFields(hours, minutes, seconds);
@@ -71,7 +73,7 @@ export function ManualAdjustPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, snapshot.scope]);
+  }, [available, refreshCount, snapshot.scope]);
 
   const selectedGame = games.find((game) => game.id === gameId);
   const setSelectedGame = (nextId: string) => {
@@ -82,16 +84,24 @@ export function ManualAdjustPage(): JSX.Element {
     setMinutes(nextMinutes);
     setSeconds(nextSeconds);
     setError("");
+    setSaved(false);
   };
 
   const apply = async () => {
-    if (!selectedGame || targetTotal === null) return;
+    if (!selectedGame || targetTotal === null || delta === 0 || busy) return;
     setBusy(true);
     setError("");
+    setSaved(false);
     try {
       await applyManualTimeCorrection([{ game: selectedGame, time: targetTotal }]);
+      setOverall((items) => {
+        const existing = items.find((item) => item.game.id === selectedGame.id);
+        return existing
+          ? items.map((item) => item.game.id === selectedGame.id ? { ...item, totalTime: targetTotal } : item)
+          : [...items, { game: selectedGame, totalTime: targetTotal, totalSessions: 0, lastSession: null }];
+      });
+      setSaved(true);
       await playtimeController.refreshOverview();
-      setOverall((items) => items.map((item) => item.game.id === selectedGame.id ? { ...item, totalTime: targetTotal } : item));
     } catch (cause) {
       setError(translateBackendError(cause));
     } finally {
@@ -100,8 +110,8 @@ export function ManualAdjustPage(): JSX.Element {
   };
 
   const review = () => {
-    if (!selectedGame || targetTotal === null) {
-      setError(t("playtimeScreens.invalidTime"));
+    if (!selectedGame || targetTotal === null || delta === null || delta === 0) {
+      if (targetTotal === null) setError(t("playtimeScreens.invalidTime"));
       return;
     }
     showModal(
@@ -110,6 +120,7 @@ export function ManualAdjustPage(): JSX.Element {
         strDescription={t("playtimeScreens.manualReviewBody")}
         onOK={() => { void apply(); }}
         bOKDisabled={busy}
+        bCancelDisabled={busy}
       >
         <Field label={t("playtimeScreens.currentTotal")} description={formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)} focusable={false} />
         <Field label={t("playtimeScreens.newTotal")} description={formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime)} focusable={false} />
@@ -119,19 +130,37 @@ export function ManualAdjustPage(): JSX.Element {
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = snapshot.lastError ? <Field label={snapshot.lastError} focusable={false} /> : <BusySpinner />;
+    content = <>
+      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+      </Field> : <BusySpinner />}
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (!available) {
-    content = <Field
-      label={t("playtimeScreens.featureName")}
-      description={snapshot.conflict.pluginName
-        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-        : t("playtimeScreens.disabledNotice")}
-      focusable={false}
-    />;
+    content = <>
+      <Field
+        label={t("playtimeScreens.featureName")}
+        description={snapshot.conflict.pluginName
+          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+          : t("playtimeScreens.disabledNotice")}
+        focusable={false}
+      />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (loading) {
-    content = <BusySpinner />;
+    content = <>
+      <BusySpinner />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (error && games.length === 0) {
-    content = <Field label={t("playtimeScreens.manualAdjust")} description={error} focusable={false} />;
+    content = <>
+      <Field label={t("playtimeScreens.manualAdjust")} focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{error}</div>
+      </Field>
+      <ButtonItem label={t("playtimeScreens.manualAdjust")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)}>
+        {t("settings.action.refresh")}
+      </ButtonItem>
+    </>;
   } else {
     content = <>
       <DialogControlsSection>
@@ -139,7 +168,7 @@ export function ManualAdjustPage(): JSX.Element {
         <DropdownItem
           label={t("playtimeScreens.selectGame")}
           selectedOption={gameId}
-          disabled={!games.length}
+          disabled={!games.length || busy}
           rgOptions={games.map((game) => ({ data: game.id, label: game.name }))}
           onChange={(option) => setSelectedGame(String(option.data))}
         />
@@ -150,9 +179,9 @@ export function ManualAdjustPage(): JSX.Element {
           focusable={false}
         />
         <Focusable flow-children="horizontal">
-          <TextField label={t("playtimeScreens.hours")} mustBeNumeric value={hours} onChange={(event) => setHours(event.currentTarget.value)} />
-          <TextField label={t("playtimeScreens.minutes")} mustBeNumeric value={minutes} onChange={(event) => setMinutes(event.currentTarget.value)} />
-          <TextField label={t("playtimeScreens.seconds")} mustBeNumeric value={seconds} onChange={(event) => setSeconds(event.currentTarget.value)} />
+          <TextField label={t("playtimeScreens.hours")} mustBeNumeric disabled={busy} value={hours} onChange={(event) => { setHours(event.currentTarget.value); setSaved(false); }} />
+          <TextField label={t("playtimeScreens.minutes")} mustBeNumeric disabled={busy} value={minutes} onChange={(event) => { setMinutes(event.currentTarget.value); setSaved(false); }} />
+          <TextField label={t("playtimeScreens.seconds")} mustBeNumeric disabled={busy} value={seconds} onChange={(event) => { setSeconds(event.currentTarget.value); setSaved(false); }} />
         </Focusable>
         <Field
           label={t("playtimeScreens.delta")}
@@ -160,12 +189,17 @@ export function ManualAdjustPage(): JSX.Element {
           focusable={false}
         />
         <ButtonItem
-          label={t("playtimeScreens.reviewApply")}
+          label={t("playtimeScreens.manualAdjust")}
           layout="inline"
-          disabled={!selectedGame || targetTotal === null || busy}
+          disabled={!selectedGame || targetTotal === null || delta === 0 || busy}
           onClick={review}
-        />
-        {error ? <Field label={error} focusable={false} /> : null}
+        >
+          {t("playtimeScreens.reviewApply")}
+        </ButtonItem>
+        {saved ? <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("success")}>{t("playtimeScreens.adjustmentSaved")}</div>
+        </Field> : null}
+        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       </DialogControlsSection>
     </>;
   }

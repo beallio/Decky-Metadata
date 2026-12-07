@@ -526,7 +526,7 @@
     "manual": "Manuel",
     "disabledNotice": "Bu sayfayı görmek için Ayarlar'da PlayTime'ı etkinleştirin.",
     "featureName": "PlayTime",
-    "manualAdjust": "Oyun süresini ayarla",
+    "manualAdjust": "Oyun süresini manuel olarak ayarlama",
     "currentTotal": "Mevcut toplam",
     "newTotal": "Yeni toplam",
     "hours": "Saat",
@@ -561,7 +561,13 @@
     "changeParent": "Üst oyunu değiştir",
     "dissolve": "Dağıt",
     "dissolveTitle": "İlişki grubu dağıtılsın mı?",
-    "dissolveBody": "Bu, gruptaki tüm ilişkileri kaldırır."
+    "dissolveBody": "Bu, gruptaki tüm ilişkileri kaldırır.",
+    "back": "Geri",
+    "missingGameId": "Bu bağlantıda oyun kimliği eksik.",
+    "adjustmentSaved": "Oyun süresi için manuel ayarlama kaydedildi.",
+    "trackingLegend": "Duraklat: takibi durdurur. Gizli: süreyi raporlardan gizler. Yoksay: oyunu hariç tutar.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat süreleri",

@@ -526,7 +526,7 @@
     "manual": "Manuaalinen",
     "disabledNotice": "Ota PlayTime käyttöön asetuksissa nähdäksesi tämän sivun.",
     "featureName": "PlayTime",
-    "manualAdjust": "Muokkaa peliaikaa",
+    "manualAdjust": "Peliajan manuaalinen säätö",
     "currentTotal": "Nykyinen kokonaisaika",
     "newTotal": "Uusi kokonaisaika",
     "hours": "Tunnit",
@@ -561,7 +561,13 @@
     "changeParent": "Vaihda emopeli",
     "dissolve": "Hajoita",
     "dissolveTitle": "Hajoitetaanko yhteysryhmä?",
-    "dissolveBody": "Tämä poistaa ryhmän kaikki yhteydet."
+    "dissolveBody": "Tämä poistaa kaikki ryhmän yhteydet.",
+    "back": "Takaisin",
+    "missingGameId": "Tästä linkistä puuttuu pelin tunnus.",
+    "adjustmentSaved": "Peliajan manuaalinen säätö tallennettiin.",
+    "trackingLegend": "Keskeytä: pysäyttää seurannan. Piilotettu: piilottaa ajan raporteista. Ohita: jättää pelin pois.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-ajat",

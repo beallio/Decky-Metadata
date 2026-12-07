@@ -1,7 +1,6 @@
 import {
   ButtonItem,
   ConfirmModal,
-  DialogButton,
   DialogControlsSection,
   DialogControlsSectionHeader,
   DialogHeader,
@@ -31,7 +30,7 @@ import type {
 import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner } from "../../styles";
+import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { space } from "../../tokens";
 
 type AssociationGroup = {
@@ -60,11 +59,13 @@ function AssociationEditorModal({
   initialAnchorId = "",
   initialGame,
   onSaved,
+  closeModal,
 }: {
   candidates: GameAssociationCandidate[];
   initialAnchorId?: string;
   initialGame?: PlaytimeGame;
   onSaved(): void;
+  closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
   const [anchorId, setAnchorId] = useState(initialAnchorId);
@@ -73,6 +74,7 @@ function AssociationEditorModal({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [parentId, setParentId] = useState(initialAnchorId);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -125,24 +127,31 @@ function AssociationEditorModal({
       return next;
     });
   };
-  const confirm = () => {
-    if (!component || !parentId || selected.length < 2) return;
+  const confirm = async () => {
+    if (!component || !parentId || selected.length < 2 || saving) return;
     const parent = memberById.get(parentId);
     if (!parent) return;
-    void confirmGameAssociationComponent({
-      anchor_game_id: component.anchorGameId,
-      proposed_parent_game_id: parent.gameId,
-      proposed_parent_game_name: parent.gameName,
-      expected_parent_game_id: component.expectedParentGameId,
-      expected_fingerprint: component.fingerprint,
-      selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
-    }).then((result) => {
+    setSaving(true);
+    setError("");
+    try {
+      const result = await confirmGameAssociationComponent({
+        anchor_game_id: component.anchorGameId,
+        proposed_parent_game_id: parent.gameId,
+        proposed_parent_game_name: parent.gameName,
+        expected_parent_game_id: component.expectedParentGameId,
+        expected_fingerprint: component.fingerprint,
+        selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
+      });
       if (result.success === false) {
         setError(translateBackendError(result.message));
         return;
       }
       onSaved();
-    }).catch((cause: unknown) => setError(translateBackendError(cause)));
+    } catch (cause: unknown) {
+      setError(translateBackendError(cause));
+    } finally {
+      setSaving(false);
+    }
   };
   const editorGames = candidates.map(({ game }) => game);
   if (initialGame && !editorGames.some((game) => game.id === initialGame.id)) editorGames.unshift(initialGame);
@@ -151,13 +160,15 @@ function AssociationEditorModal({
   return <ConfirmModal
     strTitle={t("playtimeScreens.associations")}
     onOK={confirm}
-    bOKDisabled={loading || !component || selected.length < 2 || !parentId}
+    bOKDisabled={loading || saving || !component || selected.length < 2 || !parentId}
+    bCancelDisabled={saving}
+    closeModal={closeModal}
   >
     <div style={{ maxHeight: "60vh", overflowY: "auto" }}>
       <DropdownItem
         label={t("playtimeScreens.selectGame")}
         selectedOption={anchorId}
-        disabled={Boolean(initialAnchorId)}
+        disabled={Boolean(initialAnchorId) || loading || saving}
         rgOptions={editorGames.map((game) => ({ data: game.id, label: game.name }))}
         onChange={(option) => {
           setAnchorId(String(option.data));
@@ -167,11 +178,12 @@ function AssociationEditorModal({
         }}
       />
       {loading ? <BusySpinner /> : null}
-      {error ? <Field label={error} focusable={false} /> : null}
+      {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       {component ? <>
         <DropdownItem
           label={t("playtimeScreens.parent")}
           selectedOption={parentId}
+          disabled={saving}
           rgOptions={parentOptions}
           onChange={(option) => {
             const nextId = String(option.data);
@@ -181,15 +193,18 @@ function AssociationEditorModal({
         />
         <DialogControlsSection>
           <DialogControlsSectionHeader>{t("playtimeScreens.members")}</DialogControlsSectionHeader>
+          {members.filter((member) => existingIds.has(member.gameId)).map((member) => (
+            <Field key={member.gameId} label={member.gameName} focusable={false} />
+          ))}
           {members.filter((member) => !existingIds.has(member.gameId)).map((member) => (
             <ToggleField
               key={member.gameId}
               label={member.gameName}
               checked={selectedIds.has(member.gameId)}
+              disabled={saving}
               onChange={(checked) => toggleMember(member.gameId, checked)}
             />
           ))}
-          {selected.map((member) => <Field key={member.gameId} label={member.gameName} focusable={false} />)}
         </DialogControlsSection>
       </> : null}
     </div>
@@ -203,6 +218,7 @@ export function AssociationsPage(): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
   const groups = groupsFromRecords(records);
 
@@ -227,9 +243,22 @@ export function AssociationsPage(): JSX.Element {
   }, [available, refreshCount]);
 
   const refresh = () => setRefreshCount((count) => count + 1);
-  const openEditor = (initialGame?: PlaytimeGame) => {
+  const performAction = async (action: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
     setError("");
-    void getAssociationCandidates().then((candidates) => {
+    try {
+      await action();
+    } catch (cause: unknown) {
+      setError(translateBackendError(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const openEditor = (initialGame?: PlaytimeGame) => {
+    if (busy) return;
+    void performAction(async () => {
+      const candidates = await getAssociationCandidates();
       if (!candidates.length && !initialGame) {
         setError(t("playtimeScreens.emptyCandidates"));
         return;
@@ -240,7 +269,7 @@ export function AssociationsPage(): JSX.Element {
         initialGame={initialGame}
         onSaved={refresh}
       />);
-    }).catch((cause: unknown) => setError(translateBackendError(cause)));
+    });
   };
 
   const detach = (record: GameAssociationRecord) => showModal(
@@ -248,11 +277,14 @@ export function AssociationsPage(): JSX.Element {
       strTitle={t("playtimeScreens.detachTitle")}
       strDescription={t("playtimeScreens.detachBody")}
       bDestructiveWarning
+      bOKDisabled={busy}
+      bCancelDisabled={busy}
       onOK={() => {
-        void detachGameAssociationMember({ child_game_id: record.childGameId }).then((result) => {
+        void performAction(async () => {
+          const result = await detachGameAssociationMember({ child_game_id: record.childGameId });
           if (result.success === false) throw new Error(result.message);
           refresh();
-        }).catch((cause: unknown) => setError(translateBackendError(cause)));
+        });
       }}
     />,
   );
@@ -261,54 +293,80 @@ export function AssociationsPage(): JSX.Element {
       strTitle={t("playtimeScreens.dissolveTitle")}
       strDescription={t("playtimeScreens.dissolveBody")}
       bDestructiveWarning
+      bOKDisabled={busy}
+      bCancelDisabled={busy}
       onOK={() => {
-        void dissolveGameAssociationComponent({ anchor_game_id: group.parentGameId }).then((result) => {
+        void performAction(async () => {
+          const result = await dissolveGameAssociationComponent({ anchor_game_id: group.parentGameId });
           if (result.success === false) throw new Error(result.message);
           refresh();
-        }).catch((cause: unknown) => setError(translateBackendError(cause)));
+        });
       }}
     />,
   );
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = snapshot.lastError ? <Field label={snapshot.lastError} focusable={false} /> : <BusySpinner />;
+    content = <>
+      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
+        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+      </Field> : <BusySpinner />}
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (!available) {
-    content = <Field
-      label={t("playtimeScreens.featureName")}
-      description={snapshot.conflict.pluginName
-        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-        : t("playtimeScreens.disabledNotice")}
-      focusable={false}
-    />;
+    content = <>
+      <Field
+        label={t("playtimeScreens.featureName")}
+        description={snapshot.conflict.pluginName
+          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+          : t("playtimeScreens.disabledNotice")}
+        focusable={false}
+      />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else if (loading) {
-    content = <BusySpinner />;
+    content = <>
+      <BusySpinner />
+      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
+    </>;
   } else {
     content = <>
       <DialogControlsSection>
         <DialogControlsSectionHeader>{t("playtimeScreens.associations")}</DialogControlsSectionHeader>
-        <ButtonItem label={t("playtimeScreens.createGroup")} layout="inline" onClick={() => openEditor()} />
-        <ButtonItem label={t("settings.action.refresh")} layout="inline" onClick={refresh} />
-        {error ? <Field label={error} focusable={false} /> : null}
-        {groups.length ? groups.map((group) => (
-          <DialogControlsSection key={group.parentGameId}>
-            <DialogControlsSectionHeader>{group.parentGameName}</DialogControlsSectionHeader>
-            <Field label={t("playtimeScreens.parent")} description={group.parentGameName} focusable={false} />
-            {group.children.map((record) => (
-              <Field
-                key={record.childGameId}
-                label={record.childGameName}
-                childrenLayout="inline"
-                focusable={false}
-              >
-                <DialogButton onClick={() => detach(record)}>{t("playtimeScreens.detach")}</DialogButton>
-              </Field>
-            ))}
-            <ButtonItem label={t("playtimeScreens.changeParent")} layout="inline" onClick={() => openEditor({ id: group.parentGameId, name: group.parentGameName })} />
-            <ButtonItem label={t("playtimeScreens.dissolve")} layout="inline" onClick={() => dissolve(group)} />
-          </DialogControlsSection>
-        )) : !error ? <Field label={t("playtimeScreens.noAssociations")} focusable={false} /> : null}
+        <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={() => openEditor()}>
+          {t("playtimeScreens.createGroup")}
+        </ButtonItem>
+        <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={refresh}>
+          {t("settings.action.refresh")}
+        </ButtonItem>
+        {busy ? <BusySpinner /> : null}
+        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       </DialogControlsSection>
+      {groups.length ? groups.map((group) => (
+        <DialogControlsSection key={group.parentGameId}>
+          <DialogControlsSectionHeader>{group.parentGameName}</DialogControlsSectionHeader>
+          <Field label={t("playtimeScreens.parent")} description={group.parentGameName} focusable={false} />
+          {group.children.map((record) => (
+            <Field
+              key={record.childGameId}
+              label={record.childGameName}
+              childrenLayout="inline"
+              focusable={false}
+            >
+              <FocusableButton disabled={busy} onClick={() => detach(record)}>{t("playtimeScreens.detach")}</FocusableButton>
+            </Field>
+          ))}
+          <ButtonItem label={group.parentGameName} layout="inline" disabled={busy} onClick={() => openEditor({ id: group.parentGameId, name: group.parentGameName })}>
+            {t("playtimeScreens.changeParent")}
+          </ButtonItem>
+          <ButtonItem label={group.parentGameName} layout="inline" disabled={busy} onClick={() => dissolve(group)}>
+            {t("playtimeScreens.dissolve")}
+          </ButtonItem>
+        </DialogControlsSection>
+      )) : !error && !loading ? <Field label={t("playtimeScreens.noAssociations")} focusable={false} /> : null}
+      {error && !groups.length ? <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={refresh}>
+        {t("settings.action.refresh")}
+      </ButtonItem> : null}
     </>;
   }
 

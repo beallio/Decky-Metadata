@@ -528,7 +528,7 @@
     "manual": "Вручную",
     "disabledNotice": "Включите PlayTime в настройках, чтобы открыть эту страницу.",
     "featureName": "PlayTime",
-    "manualAdjust": "Изменить время игры",
+    "manualAdjust": "Ручная корректировка игрового времени",
     "currentTotal": "Текущее общее время",
     "newTotal": "Новое общее время",
     "hours": "Часы",
@@ -563,7 +563,13 @@
     "changeParent": "Изменить родительскую игру",
     "dissolve": "Распустить",
     "dissolveTitle": "Распустить группу связей?",
-    "dissolveBody": "Это удалит все связи в группе."
+    "dissolveBody": "Это удалит все связи в группе.",
+    "back": "Назад",
+    "missingGameId": "В этой ссылке отсутствует идентификатор игры.",
+    "adjustmentSaved": "Ручная корректировка игрового времени сохранена.",
+    "trackingLegend": "Пауза: остановить отслеживание. Скрыто: убрать время из отчётов. Игнорировать: исключить игру.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "Время HowLongToBeat",

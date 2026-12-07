@@ -525,7 +525,7 @@
     "manual": "手動",
     "disabledNotice": "請在設定中啟用 PlayTime 以檢視此頁面。",
     "featureName": "PlayTime",
-    "manualAdjust": "調整遊戲時間",
+    "manualAdjust": "手動調整遊戲時間",
     "currentTotal": "目前總計",
     "newTotal": "新總計",
     "hours": "小時",
@@ -560,7 +560,13 @@
     "changeParent": "變更父遊戲",
     "dissolve": "解散",
     "dissolveTitle": "解散關聯群組？",
-    "dissolveBody": "這會移除群組中的所有關聯。"
+    "dissolveBody": "這將移除群組中的所有關聯。",
+    "back": "返回",
+    "missingGameId": "此連結缺少遊戲 ID。",
+    "adjustmentSaved": "手動遊戲時間調整已儲存。",
+    "trackingLegend": "暫停：停止追蹤。隱藏：不在報告中顯示時間。忽略：排除此遊戲。",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat 時數",

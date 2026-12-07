@@ -526,7 +526,7 @@
     "manual": "Manuellt",
     "disabledNotice": "Aktivera PlayTime i Inställningar för att visa den här sidan.",
     "featureName": "PlayTime",
-    "manualAdjust": "Justera speltid",
+    "manualAdjust": "Manuell justering av speltid",
     "currentTotal": "Aktuell total",
     "newTotal": "Ny total",
     "hours": "Timmar",
@@ -561,7 +561,13 @@
     "changeParent": "Byt föräldraspel",
     "dissolve": "Lös upp",
     "dissolveTitle": "Lösa upp associationsgruppen?",
-    "dissolveBody": "Detta tar bort alla associationer i gruppen."
+    "dissolveBody": "Detta tar bort alla kopplingar i gruppen.",
+    "back": "Tillbaka",
+    "missingGameId": "Spel-ID saknas i den här länken.",
+    "adjustmentSaved": "Manuell justering av speltid har sparats.",
+    "trackingLegend": "Pausa: stoppar spårning. Dold: döljer tid i rapporter. Ignorera: utesluter spelet.",
+    "leftTrigger": "L2",
+    "rightTrigger": "R2"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-tider",
