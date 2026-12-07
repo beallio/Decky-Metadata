@@ -408,6 +408,39 @@ describe("observable metadata screenshots", () => {
   });
 });
 
+describe("GetAppData PlayTime overview lookup", () => {
+  it("does not scan allApps when PlayTime is off and uses the native map when on", () => {
+    const appIds = [91003, 91004, 91005];
+    const overviews = new Map(appIds.map((appid) => [appid, { appid, app_type: 1073741824 }]));
+    let scans = 0;
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      m_mapApps: overviews,
+      get allApps() {
+        scans++;
+        return [...overviews.values()];
+      },
+      GetAppOverviewByAppID: (appId: number) => overviews.get(appId) ?? null,
+    };
+    const detailsStore = { GetAppData: vi.fn((_appId: number) => ({ details: null })) };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    scans = 0;
+
+    for (const appId of appIds) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+
+    setPlaytimeOverviewProvider({
+      get: () => undefined,
+      appIds: () => [],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    for (const appId of appIds) detailsStore.GetAppData(appId);
+    expect(scans).toBeLessThanOrEqual(1);
+  });
+});
+
 describe("compatibility metadata application", () => {
   it("reapplies PlayTime provider changes through native map publication and restores Steam's values", () => {
     const appId = 91001;
