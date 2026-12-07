@@ -45,7 +45,7 @@ const harness = vi.hoisted(() => {
         { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
         { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
       ],
-      legacy: { present: true as const, sessions: 2, games: 1 },
+      legacy: { present: true as const, sessions: 2, games: 1, claimed_by: null },
     },
     openFilePicker: vi.fn(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
     navigation: { Navigate: vi.fn() },
@@ -202,7 +202,7 @@ beforeEach(async () => {
       { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
       { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
     ],
-    legacy: { present: true, sessions: 2, games: 1 },
+    legacy: { present: true, sessions: 2, games: 1, claimed_by: null },
   };
   harness.openFilePicker.mockResolvedValue({ realpath: "/home/deck/Downloads/r2.json" });
   await Promise.all([
@@ -285,6 +285,26 @@ describe("PlayTime settings setup", () => {
       legacy_target: "76561198000000002",
     });
   });
+  it("shows the existing legacy owner and does not offer a different target", async () => {
+    harness.scanValue = {
+      ...harness.scanValue,
+      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000002" },
+    };
+    await playtimeSetupStore.refreshImportScan();
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    const modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")).toBe(false);
+    expect(nodes(modalTree).some((node) => node.type === "Field"
+      && node.props?.description === "76561198000000002")).toBe(true);
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    await confirm.props?.onOK();
+    expect(harness.api.importRun).toHaveBeenCalledWith({
+      accounts: ["76561198000000001", "76561198000000002"],
+      legacy_target: "76561198000000002",
+    });
+  });
+
 
   it("waits for disconnect confirmation before removing R2", async () => {
     harness.syncStatusValue = {

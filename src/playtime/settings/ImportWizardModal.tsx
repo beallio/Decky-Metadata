@@ -25,7 +25,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   const t = useT();
   const accounts = scan.accounts.filter((account) => !account.already_imported);
   const [selectedAccounts, setSelectedAccounts] = useState(accounts.map((account) => account.steam_id));
-  const [legacyTarget, setLegacyTarget] = useState(currentUser ?? "");
+  const [legacyTarget, setLegacyTarget] = useState(scan.legacy?.claimed_by ?? currentUser ?? "");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlaytimeImportReport | null>(null);
@@ -40,7 +40,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
     try {
       const report = await importRun({
         accounts: selectedAccounts,
-        legacy_target: scan.legacy?.present ? legacyTarget || null : null,
+        legacy_target: scan.legacy?.present ? scan.legacy.claimed_by ?? (legacyTarget || null) : null,
       });
       setProgress(100);
       setResult(report);
@@ -91,13 +91,16 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
           })}
         </Field>
       </div>)}
-      {scan.legacy?.present ? <DropdownItem
-        label={t("playtimeSetup.legacyTarget")}
-        rgOptions={legacyOptions}
-        selectedOption={legacyTarget}
-        disabled={busy || Boolean(result)}
-        onChange={(option) => setLegacyTarget(option.data)}
-      /> : null}
+      {scan.legacy?.present ? scan.legacy.claimed_by
+        ? <Field focusable={false} description={scan.legacy.claimed_by}>{t("playtimeSetup.legacyTarget")}</Field>
+        : <DropdownItem
+          label={t("playtimeSetup.legacyTarget")}
+          rgOptions={legacyOptions}
+          selectedOption={legacyTarget}
+          disabled={busy || Boolean(result)}
+          onChange={(option) => setLegacyTarget(option.data)}
+        />
+        : null}
       {progress !== null ? <ProgressField
         nProgress={progress}
         sOperationText={result ? t("playtimeSetup.done") : t("playtimeSetup.importing")}
