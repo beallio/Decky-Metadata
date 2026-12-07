@@ -33120,9 +33120,9 @@ const getNativeOverview = (appId) => {
         return null;
     try {
         const store = appStore;
-        const mappedOverview = store?.m_mapApps?.get(nativeAppId);
-        if (mappedOverview)
-            return mappedOverview;
+        if (typeof store?.m_mapApps?.get === "function") {
+            return store.m_mapApps.get(nativeAppId) ?? null;
+        }
         const allApps = store?.allApps;
         const entries = Array.isArray(allApps)
             ? allApps
@@ -42836,14 +42836,15 @@ const installMetadataPatches = (unpatchers) => {
             const playtimeEnabled = !!getPlaytimeOverviewProvider();
             if (!details) {
                 knownPlaytimeDetails.delete(appId);
-                applyPlaytimeToDetails(appId, details, playtimeEnabled ? getNativeOverview(appId) : null);
+                restorePlaytimeDetails(appId);
                 return appData;
             }
-            const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
+            const detailsWereObserved = knownPlaytimeDetails.get(appId) === details;
             if (detailsWereObserved)
                 return appData;
-            const nativeOverview = playtimeEnabled ? getNativeOverview(appId) : null;
-            knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
+            const hasPlaytimeEntry = !!getPlaytimeOverviewProvider()?.get(appId);
+            const nativeOverview = playtimeEnabled && hasPlaytimeEntry ? getNativeOverview(appId) : null;
+            knownPlaytimeDetails.set(appId, details);
             applyPlaytimeToDetails(appId, details, nativeOverview);
             const metadata = metadataCache[String(appId)];
             const overview = getOverview(appId);
@@ -43077,12 +43078,11 @@ const installMetadataPatches = (unpatchers) => {
             }
         }
         publishCompatibilityReplacements(publications);
-        for (const [appId, known] of knownPlaytimeDetails) {
-            if (known.details && typeof known.details === "object") {
-                const overview = known.overview ?? playtimeOverviewForId(appId);
-                known.overview = overview;
-                applyPlaytimeToDetails(appId, known.details, overview ?? undefined);
-            }
+        for (const [appId, details] of knownPlaytimeDetails) {
+            const overview = getPlaytimeOverviewProvider()?.get(appId)
+                ? playtimeOverviewForId(appId)
+                : null;
+            applyPlaytimeToDetails(appId, details, overview ?? undefined);
         }
     };
     const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
@@ -43091,16 +43091,19 @@ const installMetadataPatches = (unpatchers) => {
         unsubscribePlaytimeOverview();
         const publications = [];
         for (const appId of getPlaytimeOverviewAppIds()) {
-            const overview = playtimeOverviewForId(appId);
-            if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
-                publications.push({ appId, overview, allowNativeSteamGame: true });
+            if (getPlaytimeOverviewProvider()?.get(appId)) {
+                const overview = playtimeOverviewForId(appId);
+                if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
+                    publications.push({ appId, overview, allowNativeSteamGame: true });
+                }
+            }
+            else {
+                restorePlaytimeOverview(appId);
             }
         }
         publishCompatibilityReplacements(publications);
-        for (const [appId, known] of knownPlaytimeDetails) {
-            if (known.details && typeof known.details === "object") {
-                restorePlaytimeDetails(appId, known.details);
-            }
+        for (const [appId, details] of knownPlaytimeDetails) {
+            restorePlaytimeDetails(appId, details);
         }
         knownPlaytimeDetails.clear();
         clearPlaytimeSnapshots();
@@ -52315,6 +52318,10 @@ class UserStateManager {
     clear() {
         return this.enqueue(null);
     }
+    reset() {
+        this.currentUserId = null;
+        this.loaded = false;
+    }
     async getCurrentUser() {
         if (this.loaded)
             return this.currentUserId;
@@ -52401,19 +52408,32 @@ function validSteamUserId(steamId) {
     return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
 }
 /** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
-function registerWhenReady(register) {
+function registerWhenReady(register, onRetry) {
     let hook;
     let timer;
+    let attempts = 0;
+    let disposed = false;
     const attempt = () => {
+        if (disposed)
+            return;
+        attempts += 1;
         try {
             hook = register();
         }
         catch {
-            timer = setTimeout(attempt, 1000);
+            if (attempts < 30)
+                timer = setTimeout(attempt, 1000);
+            return;
         }
+        if (attempts > 1)
+            onRetry?.();
     };
     attempt();
-    return () => { clearTimeout(timer); hook?.unregister(); };
+    return () => {
+        disposed = true;
+        clearTimeout(timer);
+        hook?.unregister();
+    };
 }
 function registerPair(first, second) {
     const a = first();
@@ -52431,35 +52451,53 @@ function steamRuntime() {
         getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
         getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
         subscribeRunningApps(listener) {
-            const store = globals().SteamUIStore;
-            if (!store)
-                return () => undefined;
-            const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
-            if (!symbol)
-                return () => undefined;
-            const admin = store[symbol];
-            const observable = admin.values_?.get("RunningApps");
-            if (typeof observable?.observe_ !== "function")
-                return () => undefined;
-            return observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps))) ?? (() => undefined);
+            const register = () => {
+                const store = globals().SteamUIStore;
+                if (!store)
+                    throw new Error("Steam running-apps store is not ready");
+                const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
+                if (!symbol)
+                    throw new Error("Steam running-apps store is not observable yet");
+                const admin = store[symbol];
+                const observable = admin.values_?.get("RunningApps");
+                if (typeof observable?.observe_ !== "function")
+                    throw new Error("Steam running-apps observer is not ready");
+                const unobserve = observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps)));
+                return { unregister: () => unobserve?.() };
+            };
+            return registerWhenReady(register, () => listener(toGames(globals().SteamUIStore?.RunningApps)));
         },
         subscribeLoginState(listener) {
-            const register = globals().SteamClient?.User?.RegisterForLoginStateChange;
-            if (typeof register !== "function")
-                return () => undefined;
-            return registerWhenReady(() => register((username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null)));
+            const register = () => {
+                const user = globals().SteamClient?.User;
+                const method = user?.RegisterForLoginStateChange;
+                if (typeof method !== "function")
+                    throw new Error("Steam login hook is not ready");
+                return method.call(user, (username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
+            };
+            return registerWhenReady(register, () => listener(validSteamUserId(globals().App?.m_CurrentUser?.strSteamID)));
         },
         subscribeSuspendResume(listener) {
-            const client = globals().SteamClient;
-            const system = client?.System;
-            if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
-                return registerWhenReady(() => registerPair(() => system.RegisterForOnSuspendRequest(listener.onSuspend), () => system.RegisterForOnResumeFromSuspend(listener.onResume)));
-            }
-            const user = client?.User;
-            if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
-                return registerWhenReady(() => registerPair(() => user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend), () => user.RegisterForResumeSuspendedGamesProgress(listener.onResume)));
-            }
-            return () => undefined;
+            const register = () => {
+                const client = globals().SteamClient;
+                const system = client?.System;
+                const user = client?.User;
+                if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
+                    try {
+                        return registerPair(() => system.RegisterForOnSuspendRequest(listener.onSuspend), () => system.RegisterForOnResumeFromSuspend(listener.onResume));
+                    }
+                    catch (error) {
+                        if (typeof user?.RegisterForPrepareForSystemSuspendProgress !== "function" || typeof user.RegisterForResumeSuspendedGamesProgress !== "function") {
+                            throw error;
+                        }
+                    }
+                }
+                if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
+                    return registerPair(() => user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend), () => user.RegisterForResumeSuspendedGamesProgress(listener.onResume));
+                }
+                throw new Error("Steam suspend hooks are not ready");
+            };
+            return registerWhenReady(register);
         },
     };
 }
@@ -52531,6 +52569,12 @@ class PlaytimeSessionTracker {
             configurable: true,
             writable: true,
             value: new Map()
+        });
+        Object.defineProperty(this, "inFlightCommits", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
         });
         Object.defineProperty(this, "knownRunning", {
             enumerable: true,
@@ -52638,7 +52682,9 @@ class PlaytimeSessionTracker {
         this.enabled = this.getEnabled();
         this.conflicted = this.getConflict();
         this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
-        this.hooks.push(this.runtime.subscribeLoginState((steamId) => { void this.handleUserChange(steamId); }));
+        this.hooks.push(this.runtime.subscribeLoginState((steamId) => {
+            void this.handleUserChange(steamId).then(() => this.onRunningApps(this.runtime.getRunningApps()));
+        }));
         this.hooks.push(this.runtime.subscribeSuspendResume({
             onSuspend: () => { void this.suspend(); },
             onResume: () => this.resume(),
@@ -52664,6 +52710,7 @@ class PlaytimeSessionTracker {
             }
         }
         this.breakReminder.stop();
+        this.userState.reset();
         this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
     }
     setEligibility(enabled, conflicted) {
@@ -52672,6 +52719,7 @@ class PlaytimeSessionTracker {
         this.conflicted = conflicted;
         const allowed = this.enabled && !this.conflicted;
         if (!allowed) {
+            this.userState.reset();
             this.activeIntervals.clear();
             this.breakReminder.setActive(false);
             return;
@@ -52690,7 +52738,7 @@ class PlaytimeSessionTracker {
         return () => { this.userListeners.delete(listener); };
     }
     async handleUserChange(steamId) {
-        if (!this.enabled) {
+        if (!this.enabled || this.conflicted) {
             this.activeUserId = steamId;
             this.publishUser();
             return;
@@ -52703,7 +52751,7 @@ class PlaytimeSessionTracker {
         return this.switchPromise;
     }
     async initializeUser() {
-        if (!this.enabled) {
+        if (!this.enabled || this.conflicted) {
             this.activeUserId = this.runtime.getCurrentSteamUserId();
             this.publishUser();
             return;
@@ -52773,8 +52821,11 @@ class PlaytimeSessionTracker {
         const next = new Map(games.map((game) => [game.id, game]));
         const endedAt = this.now();
         for (const [id] of this.knownRunning) {
-            if (!next.has(id))
-                void this.commitInterval(id, endedAt, this.enabled && !this.conflicted).catch(this.onError);
+            if (!next.has(id)) {
+                const commit = this.commitInterval(id, endedAt, this.enabled && !this.conflicted);
+                this.inFlightCommits.add(commit);
+                void commit.catch(this.onError).finally(() => this.inFlightCommits.delete(commit));
+            }
         }
         this.knownRunning.clear();
         for (const [id, game] of next)
@@ -52795,11 +52846,11 @@ class PlaytimeSessionTracker {
     canRecord() {
         return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
     }
-    async commitInterval(gameId, endedAt, allowed) {
-        const interval = this.activeIntervals.get(gameId);
+    async commitInterval(gameId, endedAt, allowed, interval = this.activeIntervals.get(gameId)) {
         if (!interval)
             return;
-        this.activeIntervals.delete(gameId);
+        if (this.activeIntervals.get(gameId) === interval)
+            this.activeIntervals.delete(gameId);
         if (!allowed || endedAt - interval.startedAt < 5000)
             return;
         await this.api.addTime({
@@ -52813,9 +52864,14 @@ class PlaytimeSessionTracker {
         this.onCommitted();
     }
     async commitAll(endedAt, allowed) {
-        for (const gameId of [...this.activeIntervals.keys()]) {
-            await this.commitInterval(gameId, endedAt, allowed);
-        }
+        const intervals = [...this.activeIntervals];
+        this.activeIntervals.clear();
+        const pending = [...this.inFlightCommits];
+        const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
+        const results = await Promise.allSettled([...pending, ...commits]);
+        const failed = results.slice(pending.length).find((result) => result.status === "rejected");
+        if (failed?.status === "rejected")
+            throw failed.reason;
     }
     async suspend() {
         if (this.suspended)
@@ -53565,10 +53621,10 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
 function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
     let snapshot = {
         syncStatus: null,
-        syncLoading: true,
+        syncLoading: false,
         syncError: "",
         scan: null,
-        scanLoading: true,
+        scanLoading: false,
         scanError: "",
         peerStatuses: [],
     };
@@ -53617,6 +53673,21 @@ function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
                 update({ scanLoading: false });
         }
     };
+    const reset = () => {
+        syncGeneration += 1;
+        scanGeneration += 1;
+        syncStarted = false;
+        scanStarted = false;
+        update({
+            syncStatus: null,
+            syncLoading: false,
+            syncError: "",
+            scan: null,
+            scanLoading: false,
+            scanError: "",
+            peerStatuses: [],
+        });
+    };
     return {
         getSnapshot: () => snapshot,
         subscribe(listener) {
@@ -53631,6 +53702,7 @@ function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
                 loads.push(refreshImportScan());
             return Promise.all(loads).then(() => undefined);
         },
+        reset,
         refreshSyncStatus,
         refreshImportScan,
         setSyncError(syncError) {
@@ -53672,6 +53744,9 @@ function PlayTimeSection() {
         if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
             void playtimeSetupStore.refreshSyncStatus();
             void playtimeSetupStore.refreshImportScan();
+        }
+        else {
+            playtimeSetupStore.reset();
         }
     }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
     const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
@@ -53803,7 +53878,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), focusable: false, children: snapshot.currentUser || t("common.unknown") }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") }), toolsDisabled ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: toolsDisabledReason }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNotDetected") }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: controlsDisabled, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: !settings.enabled || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureSyncthing") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: !settings.enabled || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: !settings.enabled || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanLoading") }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanEmpty") }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importHeading"), disabled: !settings.enabled || !snapshot.currentUser || Boolean(snapshot.conflict.pluginName), onClick: openImportWizard, children: t("playtimeSetup.importFromPlayTime") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), focusable: false, children: snapshot.currentUser || t("common.unknown") }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") }), toolsDisabled ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: toolsDisabledReason }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNotDetected") }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureSyncthing") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.testConnection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanLoading") }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanEmpty") }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importHeading"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importFromPlayTime") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -61797,9 +61872,17 @@ function GameActivityPage({ gameId }) {
     const [loading, setLoading] = SP_REACT.useState(true);
     const [dailyLoading, setDailyLoading] = SP_REACT.useState(true);
     const [totalLoading, setTotalLoading] = SP_REACT.useState(true);
-    const [error, setError] = SP_REACT.useState("");
+    const [overallError, setOverallError] = SP_REACT.useState("");
+    const [dailyError, setDailyError] = SP_REACT.useState("");
+    const [sessionsError, setSessionsError] = SP_REACT.useState("");
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const range = SP_REACT.useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+    SP_REACT.useEffect(() => {
+        setOffset(0);
+    }, [gameId, snapshot.currentUser, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        setYear(new Date().getFullYear());
+    }, [gameId]);
     SP_REACT.useEffect(() => {
         if (!available || !gameId) {
             setTotalLoading(false);
@@ -61807,15 +61890,14 @@ function GameActivityPage({ gameId }) {
         }
         let cancelled = false;
         setTotalLoading(true);
+        setOverallError("");
         void perGameOverallStatistics(snapshot.scope).then((items) => {
             if (cancelled)
                 return;
             setOverall(items);
             setTotalLoading(false);
         }).catch((cause) => {
-            if (cancelled)
-                return;
-            setError(translateBackendError(cause));
+            setOverallError(translateBackendError(cause));
             setTotalLoading(false);
         });
         return () => { cancelled = true; };
@@ -61827,15 +61909,14 @@ function GameActivityPage({ gameId }) {
         }
         let cancelled = false;
         setDailyLoading(true);
+        setDailyError("");
         void dailyStatisticsForPeriod({ start_date: dateKey$1(range.start), end_date: dateKey$1(range.end), game_id: gameId }, snapshot.scope).then((period) => {
             if (cancelled)
                 return;
             setDaily(period);
             setDailyLoading(false);
         }).catch((cause) => {
-            if (cancelled)
-                return;
-            setError(translateBackendError(cause));
+            setDailyError(translateBackendError(cause));
             setDailyLoading(false);
         });
         return () => { cancelled = true; };
@@ -61847,7 +61928,7 @@ function GameActivityPage({ gameId }) {
         }
         let cancelled = false;
         setLoading(true);
-        setError("");
+        setSessionsError("");
         void gameSessions(gameId, dateKey$1(range.start), dateKey$1(range.end), snapshot.scope, offset, SESSION_LIMIT).then((page) => {
             if (cancelled)
                 return;
@@ -61856,7 +61937,7 @@ function GameActivityPage({ gameId }) {
         }).catch((cause) => {
             if (cancelled)
                 return;
-            setError(translateBackendError(cause));
+            setSessionsError(translateBackendError(cause));
             setLoading(false);
         });
         return () => { cancelled = true; };
@@ -61889,7 +61970,7 @@ function GameActivityPage({ gameId }) {
         content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: snapshot.scope, rgOptions: [
                         { data: "device", label: t("playtimeScreens.thisDevice") },
                         { data: "all", label: t("playtimeScreens.allDevices") },
-                    ], onChange: (option) => { setOffset(0); void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, description: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: Boolean(daily?.hasPrev), hasNext: Boolean(daily?.hasNext), onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); } }), loading || dailyLoading || totalLoading ? SP_JSX.jsx(BusySpinner, {}) : error ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime, focusable: true }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
+                    ], onChange: (option) => { setOffset(0); void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, description: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: Boolean(daily?.hasPrev), hasNext: Boolean(daily?.hasNext), onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); } }), loading || dailyLoading || totalLoading ? SP_JSX.jsx(BusySpinner, {}) : overallError || dailyError || sessionsError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: overallError }) }) : null, dailyError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: dailyError }) }) : null, sessionsError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: sessionsError }) }) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime, focusable: true }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
                                     const start = new Date(session.date);
                                     const end = new Date(start.getTime() + session.duration * 1000);
                                     const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
@@ -61899,7 +61980,7 @@ function GameActivityPage({ gameId }) {
                                         session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
                                     ].filter(Boolean).join(" · ");
                                     return SP_JSX.jsx(DFL.Field, { label: validDates ? session.duration < 0 ? formatDateTime(start) : `${formatDateTime(start)} – ${formatDateTime(end)}` : session.date, description: details, focusable: true, highlightOnFocus: true }, `${session.date}-${session.duration}`);
-                                }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false })] })] })), sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(FocusableButton, { disabled: !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx(DFL.Field, { label: sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0), focusable: false }), SP_JSX.jsx(FocusableButton, { disabled: !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), layout: "inline", disabled: loading || dailyLoading || totalLoading, onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
+                                }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false })] })] })), sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(FocusableButton, { disabled: loading || !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx(DFL.Field, { label: sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0), focusable: false }), SP_JSX.jsx(FocusableButton, { disabled: loading || !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), layout: "inline", disabled: loading || dailyLoading || totalLoading, onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
     }
     return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.gameActivity") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
 }
@@ -61933,6 +62014,13 @@ function ManualAdjustPage() {
     const currentTotal = overall.find((item) => item.game.id === gameId)?.totalTime ?? 0;
     const targetTotal = secondsFromFields(hours, minutes, seconds);
     const delta = targetTotal === null ? null : targetTotal - currentTotal;
+    SP_REACT.useEffect(() => {
+        setGameId("");
+        setHours("");
+        setMinutes("");
+        setSeconds("");
+        setSaved(false);
+    }, [available, snapshot.currentUser]);
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
@@ -62137,7 +62225,8 @@ function reportBody(props) {
         : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
     const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
     const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
-    const gameStart = gamePage * GAME_PAGE_SIZE;
+    const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(periodGames.length / GAME_PAGE_SIZE) - 1));
+    const gameStart = safeGamePage * GAME_PAGE_SIZE;
     const shownGames = periodGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
     const dailyRows = (() => {
         if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0)))
@@ -62166,7 +62255,7 @@ function reportBody(props) {
                                     tab === "allTime" && recentIds.has(item.game.id) ? t("playtimeScreens.recent") : "",
                                 ].filter(Boolean).join(" · ");
                                 return (SP_JSX.jsx(PlayTimeBarRow, { gameId: item.game.id, coverScale: coverScale, title: item.game.name, detail: detail, seconds: item.totalTime, maxSeconds: maxGameTime, displayTime: displayTime, onActivate: () => DFL.Navigation.Navigate(playtimeGameRoute(item.game.id)) }, item.game.id));
-                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }), periodGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`, hasPrevious: gamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < periodGames.length, onPrevious: () => onGamePage(gamePage - 1), onNext: () => onGamePage(gamePage + 1) })) : null] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] }))] }));
+                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }), periodGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < periodGames.length, onPrevious: () => onGamePage(safeGamePage - 1), onNext: () => onGamePage(safeGamePage + 1) })) : null] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] }))] }));
 }
 function ReportsPage() {
     const t = useT();
@@ -62183,7 +62272,7 @@ function ReportsPage() {
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const range = SP_REACT.useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
     const [gamePage, setGamePage] = SP_REACT.useState(0);
-    SP_REACT.useEffect(() => setGamePage(0), [range, refreshCount, snapshot.scope, snapshot.settings.selectedSortByOption]);
+    SP_REACT.useEffect(() => setGamePage(0), [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption]);
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
