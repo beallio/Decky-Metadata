@@ -393,13 +393,18 @@ fn set_xml_element(xml: &mut String, tag: &str, value: &str) {
 }
 
 #[cfg(unix)]
-struct SyncthingProcess(Child);
+struct SyncthingHarness {
+    root: TestRoot,
+    children: Vec<Child>,
+}
 
 #[cfg(unix)]
-impl Drop for SyncthingProcess {
+impl Drop for SyncthingHarness {
     fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
+        for child in &mut self.children {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
     }
 }
 
@@ -425,8 +430,8 @@ async fn syncthing_api(
 #[ignore = "requires SYNCTHING_BIN pointing to a Syncthing v2 binary"]
 async fn two_node_syncthing() {
     let binary = std::env::var_os("SYNCTHING_BIN").expect("set SYNCTHING_BIN to a Syncthing v2 binary");
-    let root = TestRoot::new();
-    let mut children = Vec::new();
+    let mut harness = SyncthingHarness { root: TestRoot::new(), children: Vec::new() };
+    let root = &harness.root;
     let mut endpoints = Vec::new();
     let mut node_ids = Vec::new();
     let ports = temporary_ports(4);
@@ -467,7 +472,7 @@ async fn two_node_syncthing() {
             .args(["serve", "--home"]).arg(&home)
             .args(["--no-port-probing", "--no-browser", "--no-upgrade", "--no-restart"])
             .stdout(Stdio::null()).stderr(Stdio::null()).spawn().expect("start Syncthing");
-        children.push(SyncthingProcess(child));
+        harness.children.push(child);
         timeout(Duration::from_secs(20), async {
             loop {
                 if let Ok(status) = syncthing_api(&endpoint, reqwest::Method::GET, "/rest/system/status", None).await {
@@ -566,5 +571,4 @@ async fn two_node_syncthing() {
             .filter(|entry| entry.file_name().to_string_lossy().starts_with(".sync-conflict")).count();
         assert_eq!(conflicts, 0);
     }
-    drop(children);
 }
