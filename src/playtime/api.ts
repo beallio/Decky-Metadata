@@ -6,6 +6,7 @@ export type PlaytimeSession = {
   duration: number;
   migrated: string | null;
   checksum: string | null;
+  deviceId?: string;
 };
 export type PlaytimeChecksum = {
   game_id: string;
