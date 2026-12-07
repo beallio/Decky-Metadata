@@ -152,6 +152,18 @@
     "dlc": "DLC",
     "pointsShop": "Loja de Pontos"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Hora de fazer uma pausa",
+      "body": "Você está jogando há {{minutes}} min. Faça uma pausa rápida."
+    },
+    "units": {
+      "daysShort": "{{value}} d",
+      "hoursShort": "{{value}} h",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Tempos do HLTB",

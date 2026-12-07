@@ -153,6 +153,18 @@
     "dlc": "DLC",
     "pointsShop": "Věrnostní obchod"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Je čas na přestávku",
+      "body": "Hrajete už {{minutes}} min. Dejte si krátkou přestávku."
+    },
+    "units": {
+      "daysShort": "{{value}} d",
+      "hoursShort": "{{value}} h",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Časy HLTB",

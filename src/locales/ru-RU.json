@@ -153,6 +153,18 @@
     "dlc": "DLC",
     "pointsShop": "Магазин очков"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Пора сделать перерыв",
+      "body": "Вы играете уже {{minutes}} мин. Сделайте небольшой перерыв."
+    },
+    "units": {
+      "daysShort": "{{value}} дн.",
+      "hoursShort": "{{value}} ч",
+      "minutesShort": "{{value}} мин",
+      "secondsShort": "{{value}} с"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Время HLTB",

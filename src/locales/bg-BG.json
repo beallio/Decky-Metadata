@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Магазин за точки"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Време е за почивка",
+      "body": "Играете от {{minutes}} мин. Направете кратка почивка."
+    },
+    "units": {
+      "daysShort": "{{value}} д",
+      "hoursShort": "{{value}} ч",
+      "minutesShort": "{{value}} мин",
+      "secondsShort": "{{value}} сек"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Времена от HLTB",

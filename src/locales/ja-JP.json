@@ -150,6 +150,18 @@
     "dlc": "DLC",
     "pointsShop": "ポイントショップ"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "休憩の時間です",
+      "body": "{{minutes}} 分プレイしました。少し休憩しましょう。"
+    },
+    "units": {
+      "daysShort": "{{value}} 日",
+      "hoursShort": "{{value}} 時間",
+      "minutesShort": "{{value}} 分",
+      "secondsShort": "{{value}} 秒"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB の時間",

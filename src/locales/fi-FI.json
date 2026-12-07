@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Pistekauppa"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "On tauon aika",
+      "body": "Olet pelannut {{minutes}} min. Pidä pieni tauko."
+    },
+    "units": {
+      "daysShort": "{{value}} pv",
+      "hoursShort": "{{value}} h",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB-ajat",

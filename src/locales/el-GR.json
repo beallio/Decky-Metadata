@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Κατάστημα πόντων"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Ώρα για διάλειμμα",
+      "body": "Παίζετε εδώ και {{minutes}} λεπτά. Κάντε ένα σύντομο διάλειμμα."
+    },
+    "units": {
+      "daysShort": "{{value}} ημ.",
+      "hoursShort": "{{value}} ώρ.",
+      "minutesShort": "{{value}} λεπ.",
+      "secondsShort": "{{value}} δευτ."
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Χρόνοι HLTB",

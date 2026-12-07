@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "ქულების მაღაზია"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "შესვენების დროა",
+      "body": "{{minutes}} წუთია თამაშობთ. დაისვენეთ ცოტა ხნით."
+    },
+    "units": {
+      "daysShort": "{{value}} დღე",
+      "hoursShort": "{{value}} სთ",
+      "minutesShort": "{{value}} წთ",
+      "secondsShort": "{{value}} წმ"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB-ის დროები",
