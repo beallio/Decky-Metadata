@@ -134,15 +134,27 @@ fn latest_sessions(
     Ok(result)
 }
 
-fn hidden_games(connection: &Connection) -> Result<HashSet<String>, String> {
+fn hidden_games(
+    connection: &Connection,
+    identities: &GameIdentityMap,
+) -> Result<HashSet<String>, String> {
     let mut statement = connection
         .prepare("SELECT game_id FROM game_tracking_status WHERE status IN ('hidden', 'ignore')")
         .map_err(|error| error.to_string())?;
-    statement
-        .query_map([], |row| row.get(0))
+    let game_ids = statement
+        .query_map([], |row| row.get::<_, String>(0))
         .map_err(|error| error.to_string())?
-        .map(|row| row.map_err(|error| error.to_string()))
-        .collect()
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| error.to_string())?;
+    let mut hidden = HashSet::new();
+    for game_id in game_ids {
+        if let Some(component) = identities.component(&game_id) {
+            hidden.extend(component.members.iter().cloned());
+        } else {
+            hidden.insert(game_id);
+        }
+    }
+    Ok(hidden)
 }
 
 fn report_name(
@@ -172,6 +184,7 @@ pub fn daily_statistics(
 ) -> Result<Value, String> {
     let scoped_device = scoped_device(scope, device_id)?;
     let identities = identity(connection)?;
+    let hidden = hidden_games(connection, &identities)?;
     let selected_ids = filtered_ids(&identities, game_id.filter(|id| !id.is_empty()));
     let start_text = format!("{}T00:00:00", start.format("%Y-%m-%d"));
     let end_exclusive = end
@@ -317,6 +330,9 @@ pub fn daily_statistics(
             let mut games = Vec::with_capacity(by_canonical.len());
             let mut total_day = 0.0;
             for (canonical_id, group) in by_canonical {
+                if hidden.contains(&canonical_id) {
+                    continue;
+                }
                 let component = identities.component(&canonical_id);
                 let fallback = group
                     .iter()
@@ -360,38 +376,39 @@ pub fn daily_statistics(
     Ok(json!({"data": data, "hasPrev": before_after.0, "hasNext": before_after.1}))
 }
 
-fn all_time_rows(
-    connection: &Connection,
-    scope: &str,
-    device_id: &str,
-) -> Result<Vec<(String, String, f64, i64, Option<Session>)>, String> {
-    let scoped_device = scoped_device(scope, device_id)?;
+fn all_time_rows_query(scoped_device: Option<&str>) -> String {
     let device_filter = device_filter_sql("pt.device_id", 1, scoped_device);
+    let last_filter = device_filter_sql("last.device_id", 1, scoped_device);
     let checksum = session_checksum_sql("pt.game_id");
-    let query = format!(
+    format!(
         "WITH totals AS (
              SELECT game_id, SUM(duration) AS total_time, COUNT(*) AS total_sessions,
                     MAX(date_time) AS last_played
              FROM play_time pt
              WHERE 1 = 1{device_filter}
              GROUP BY game_id
-         ),
-         last_rows AS (
-             SELECT pt.game_id, MAX(pt.rowid) AS row_id
-             FROM play_time pt
-             JOIN totals ON totals.game_id = pt.game_id
-                        AND totals.last_played = pt.date_time
-             WHERE 1 = 1{device_filter}
-             GROUP BY pt.game_id
          )
          SELECT totals.game_id, COALESCE(gd.name, 'Unknown Game'), totals.total_time,
                 totals.total_sessions, pt.date_time, pt.duration, pt.migrated, {checksum}
          FROM totals
          JOIN game_dict gd ON gd.game_id = totals.game_id
-         LEFT JOIN last_rows ON last_rows.game_id = totals.game_id
-         LEFT JOIN play_time pt ON pt.rowid = last_rows.row_id
+         LEFT JOIN play_time pt ON pt.rowid = (
+             SELECT last.rowid FROM play_time last
+             WHERE last.game_id = totals.game_id
+               AND last.date_time = totals.last_played{last_filter}
+             ORDER BY last.rowid DESC LIMIT 1
+         )
          ORDER BY totals.game_id"
-    );
+    )
+}
+
+fn all_time_rows(
+    connection: &Connection,
+    scope: &str,
+    device_id: &str,
+) -> Result<Vec<(String, String, f64, i64, Option<Session>)>, String> {
+    let scoped_device = scoped_device(scope, device_id)?;
+    let query = all_time_rows_query(scoped_device);
     let values = scoped_device
         .map(|device_id| SqlValue::Text(device_id.to_owned()))
         .into_iter()
@@ -458,7 +475,7 @@ pub fn per_game_overall_statistics(
     device_id: &str,
 ) -> Result<Value, String> {
     let identities = identity(connection)?;
-    let hidden = hidden_games(connection)?;
+    let hidden = hidden_games(connection, &identities)?;
     let groups = canonical_totals(&identities, all_time_rows(connection, scope, device_id)?);
     let result = groups
         .into_iter()
@@ -485,7 +502,7 @@ pub fn playtime_information(
 ) -> Result<Value, String> {
     let scoped_device = scoped_device(scope, device_id)?;
     let identities = identity(connection)?;
-    let hidden = hidden_games(connection)?;
+    let hidden = hidden_games(connection, &identities)?;
     let device_filter = device_filter_sql("pt.device_id", 1, scoped_device);
     let query = format!(
         "WITH totals AS (
@@ -594,7 +611,7 @@ fn period_information(
     let start_text = format_datetime(start);
     let end_text = format_datetime(end_exclusive);
     let identities = identity(connection)?;
-    let hidden = hidden_games(connection)?;
+    let hidden = hidden_games(connection, &identities)?;
     let device_filter = device_filter_sql("pt.device_id", 3, scoped_device);
     let last_filter = device_filter_sql("last.device_id", 3, scoped_device);
     let query = format!(
@@ -716,15 +733,30 @@ pub fn all_time_summary(
 ) -> Result<Value, String> {
     let scoped_device = scoped_device(scope, device_id)?;
     let device_filter = device_filter_sql("device_id", 1, scoped_device);
-    let values = scoped_device
+    let identities = identity(connection)?;
+    let hidden = hidden_games(connection, &identities)?;
+    let mut hidden_ids: Vec<String> = hidden.iter().cloned().collect();
+    hidden_ids.sort();
+    let hidden_filter = if hidden_ids.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " AND game_id NOT IN ({})",
+            in_clause(&hidden_ids, 1 + usize::from(scoped_device.is_some()))
+        )
+    };
+    let mut values = scoped_device
         .map(|device_id| SqlValue::Text(device_id.to_owned()))
         .into_iter()
         .collect::<Vec<_>>();
+    values.extend(hidden_ids.iter().cloned().map(SqlValue::Text));
     let active_days: i64 = connection
         .query_row(
             &format!(
                 "SELECT COUNT(*) FROM (
-                     SELECT 1 FROM play_time WHERE migrated IS NULL{device_filter}
+                     SELECT 1 FROM play_time
+                     WHERE migrated IS NULL AND date_time IS NOT NULL
+                       AND length(date_time) >= 10{device_filter}{hidden_filter}
                      GROUP BY substr(date_time, 1, 10) HAVING SUM(duration) > 0
                  )"
             ),
@@ -732,11 +764,11 @@ pub fn all_time_summary(
             |row| row.get(0),
         )
         .map_err(|error| error.to_string())?;
-    let identities = identity(connection)?;
     let mut statement = connection
         .prepare(&format!(
             "SELECT game_id, MIN(date_time) FROM play_time
-             WHERE migrated IS NULL{device_filter} GROUP BY game_id"
+             WHERE migrated IS NULL AND date_time IS NOT NULL
+               AND length(date_time) >= 10{device_filter}{hidden_filter} GROUP BY game_id"
         ))
         .map_err(|error| error.to_string())?;
     let rows = statement
@@ -1016,7 +1048,10 @@ mod tests {
             .map(Result::unwrap)
             .collect::<Vec<_>>()
             .join(" ");
-        assert!(device_plan.contains("play_time_device_id_idx"), "{device_plan}");
+        assert!(
+            device_plan.contains("play_time_device_date_time_idx"),
+            "{device_plan}"
+        );
         assert!(plan.contains("play_time_game_id_date_time_idx"), "{plan}");
     }
 
@@ -1234,5 +1269,158 @@ mod tests {
                 }
             })
         );
+    }
+    #[test]
+    fn device_date_range_uses_composite_index_with_one_device() {
+        let mut connection = db();
+        let tx = connection.transaction().unwrap();
+        {
+            let mut insert = tx
+                .prepare(
+                    "INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES (?1, 1, 'g', 'device-a')",
+                )
+                .unwrap();
+            let first_day = NaiveDate::from_ymd_opt(2024, 1, 1).unwrap();
+            for index in 0..10_000 {
+                let day = first_day.checked_add_days(Days::new(index % 730)).unwrap();
+                insert
+                    .execute([format!("{}T12:00:00", day.format("%Y-%m-%d"))])
+                    .unwrap();
+            }
+        }
+        tx.commit().unwrap();
+        let plan: String = connection
+            .prepare(
+                "EXPLAIN QUERY PLAN SELECT SUM(duration) FROM play_time
+                 WHERE date_time >= ?1 AND date_time < ?2 AND device_id = ?3",
+            )
+            .unwrap()
+            .query_map(
+                params!["2025-01-01", "2025-01-08", "device-a"],
+                |row| row.get::<_, String>(3),
+            )
+            .unwrap()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(plan.contains("play_time_device_date_time_idx"), "{plan}");
+        assert!(plan.contains("date_time>?"), "{plan}");
+        assert!(plan.contains("date_time<?"), "{plan}");
+    }
+    #[test]
+    fn all_time_summary_ignores_null_and_short_dates() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('null-date', 'Null date'), ('short-date', 'Short date');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES (NULL, 10, 'null-date', 'device-a'),
+                            ('x', 10, 'short-date', 'device-a');",
+            )
+            .unwrap();
+        assert_eq!(
+            all_time_summary(&connection, "all", "device-a").unwrap(),
+            json!({"active_days": 0, "first_sessions": {}})
+        );
+    }
+
+    #[test]
+    fn hidden_and_ignored_association_members_are_excluded_from_stats() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES
+                     ('hidden-parent', 'Hidden parent'), ('hidden-child', 'Hidden child'),
+                     ('ignored-parent', 'Ignored parent'), ('ignored-child', 'Ignored child'),
+                     ('visible', 'Visible');
+                 INSERT INTO game_association(parent_game_id, child_game_id)
+                     VALUES ('hidden-parent', 'hidden-child'), ('ignored-parent', 'ignored-child');
+                 INSERT INTO game_tracking_status(game_id, status)
+                     VALUES ('hidden-child', 'hidden'), ('ignored-child', 'ignore');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES ('2025-01-01T10:00:00', 1, 'hidden-parent', 'device-a'),
+                            ('2025-01-02T10:00:00', 1, 'hidden-child', 'device-a'),
+                            ('2025-01-03T10:00:00', 1, 'ignored-parent', 'device-a'),
+                            ('2025-01-04T10:00:00', 1, 'ignored-child', 'device-a'),
+                            ('2025-01-05T10:00:00', 1, 'visible', 'device-a');",
+            )
+            .unwrap();
+        let start = NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let end = NaiveDate::from_ymd_opt(2025, 1, 5).unwrap();
+        let daily = daily_statistics(&connection, start, end, None, "all", "device-a").unwrap();
+        for day in daily["data"].as_array().unwrap() {
+            assert!(
+                day["games"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|game| game["game"]["id"] == "visible")
+            );
+        }
+        assert_eq!(daily["data"][4]["games"][0]["game"]["id"], "visible");
+        let overall = per_game_overall_statistics(&connection, "all", "device-a").unwrap();
+        assert_eq!(overall.as_array().unwrap().len(), 1);
+        assert_eq!(overall[0]["game"]["id"], "visible");
+        assert_eq!(overall[0]["totalTime"], 1.0);
+        assert_eq!(overall[0]["totalSessions"], 1);
+        assert_eq!(overall[0]["lastSession"]["date"], "2025-01-05T10:00:00");
+        assert_eq!(
+            playtime_information(&connection, "all", "device-a").unwrap()[0]["game"]["id"],
+            "visible"
+        );
+        let period = period_information(
+            &connection,
+            start.and_hms_opt(0, 0, 0).unwrap(),
+            end.succ_opt().unwrap().and_hms_opt(0, 0, 0).unwrap(),
+            "all",
+            "device-a",
+        )
+        .unwrap();
+        assert_eq!(period.as_array().unwrap().len(), 1);
+        assert_eq!(period[0]["game"]["id"], "visible");
+        assert_eq!(
+            all_time_summary(&connection, "all", "device-a").unwrap(),
+            json!({
+                "active_days": 1,
+                "first_sessions": {"visible": "2025-01-05T10:00:00"}
+            })
+        );
+        assert_eq!(
+            all_time_summary(&connection, "device", "device-a").unwrap(),
+            json!({
+                "active_days": 1,
+                "first_sessions": {"visible": "2025-01-05T10:00:00"}
+            })
+        );
+    }
+    #[test]
+    fn all_time_rows_uses_a_single_device_scan_and_indexed_latest_lookup() {
+        let connection = db();
+        let query = format!(
+            "EXPLAIN QUERY PLAN {}",
+            all_time_rows_query(Some("device-a"))
+        );
+        let plan: String = connection
+            .prepare(&query)
+            .unwrap()
+            .query_map(params!["device-a"], |row| row.get::<_, String>(3))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(
+            plan.matches("SEARCH pt USING INDEX play_time_device_date_time_idx (device_id=?)")
+                .count(),
+            1,
+            "{plan}"
+        );
+        assert!(
+            plan.contains(
+                "SEARCH last USING INDEX play_time_device_date_time_idx (device_id=? AND date_time=?)"
+            ),
+            "{plan}"
+        );
+        assert!(!plan.contains("SCAN last"), "{plan}");
     }
 }

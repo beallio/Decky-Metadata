@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MAX_VERSION: i64 = 11;
+const MAX_VERSION: i64 = 12;
 const MIGRATIONS: &[(i64, &[&str])] = &[
     (
         1,
@@ -123,6 +123,13 @@ const MIGRATIONS: &[(i64, &[&str])] = &[
             "DROP INDEX IF EXISTS idx_play_time_migrated",
         ],
     ),
+    (
+        12,
+        &[
+            "DROP INDEX IF EXISTS play_time_device_id_idx",
+            "CREATE INDEX play_time_device_date_time_idx ON play_time(device_id, date_time)",
+        ],
+    ),
 ];
 
 pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> {
@@ -198,7 +205,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn migrates_playtime_v10_rows_and_removes_redundant_indexes() {
+    fn migrates_playtime_v10_rows_and_replaces_redundant_indexes() {
         let connection = Connection::open_in_memory().unwrap();
         assert_eq!(migrate_through(&connection, "", 10).unwrap(), 10);
         connection
@@ -245,7 +252,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(),
-            11
+            12
         );
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
@@ -280,7 +287,8 @@ mod tests {
             .collect::<Result<_, _>>()
             .unwrap();
         assert!(indexes.contains(&"play_time_session_id_idx".to_owned()));
-        assert!(indexes.contains(&"play_time_device_id_idx".to_owned()));
+        assert!(indexes.contains(&"play_time_device_date_time_idx".to_owned()));
+        assert!(!indexes.contains(&"play_time_device_id_idx".to_owned()));
         for removed in [
             "idx_game_dict_game_id",
             "idx_overall_time_game_id",
@@ -298,7 +306,7 @@ mod tests {
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 11);
+        assert_eq!(version, 12);
     }
 
     #[test]
@@ -306,7 +314,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute_batch(
-                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (12);",
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (13);",
             )
             .unwrap();
         assert!(
