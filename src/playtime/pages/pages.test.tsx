@@ -34,6 +34,7 @@ const state = vi.hoisted(() => ({
   } as TestSnapshot,
   api: {
     dailyStatisticsForPeriod: vi.fn(),
+    earliestSessionDate: vi.fn(),
     perGameOverallStatistics: vi.fn(),
     statisticsForLastTwoWeeks: vi.fn(),
     gameSessions: vi.fn(),
@@ -213,6 +214,7 @@ beforeEach(() => {
   };
   vi.clearAllMocks();
   state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => daily(start_date));
+  state.api.earliestSessionDate.mockResolvedValue("1982-04-03");
   state.api.perGameOverallStatistics.mockResolvedValue(overall);
   state.api.statisticsForLastTwoWeeks.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date, aliasesId: null }]);
   state.api.gameSessions.mockResolvedValue({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true });
@@ -246,6 +248,26 @@ describe("PlayTime screens", () => {
     expect(state.api.perGameOverallStatistics).toHaveBeenLastCalledWith("all");
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenLastCalledWith("all");
   });
+  it("loads All Time from the earliest session date instead of Unix epoch", async () => {
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    const tabs = tree.find((node) => node.type === "Tabs")!;
+    (tabs.props.onShowTab as (tab: string) => void)("allTime");
+    await renderWithEffects(() => ReportsPage());
+    expect(state.api.earliestSessionDate).toHaveBeenCalledWith("device");
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenLastCalledWith(
+      { start_date: "1982-04-03", end_date: expect.any(String) }, "device",
+    );
+    expect(state.api.dailyStatisticsForPeriod.mock.calls.every(([request]) => request.start_date !== "1970-01-01")).toBe(true);
+  });
+
+  it("does not load page data without a current user and reloads when the user changes", async () => {
+    state.snapshot.currentUser = null;
+    await renderWithEffects(() => ReportsPage());
+    expect(state.api.dailyStatisticsForPeriod).not.toHaveBeenCalled();
+    state.snapshot.currentUser = "other-user";
+    await renderWithEffects(() => ReportsPage());
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledOnce();
+  });
 
 
   it("changes the report period when the controller pager moves back", async () => {
@@ -266,6 +288,28 @@ describe("PlayTime screens", () => {
     (next.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, expect.any(String), expect.any(String), "device", 50, 50);
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledOnce();
+  });
+  it("resets session paging on scope changes and formats negative and invalid sessions safely", async () => {
+    state.api.gameSessions.mockResolvedValue({
+      sessions: [
+        { ...session, date: "2026-01-02T10:00:00", duration: -60 },
+        { ...session, date: "invalid-date", duration: 30 },
+      ],
+      offset: 0,
+      limit: 50,
+      hasPrev: true,
+      hasNext: false,
+    });
+    let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const rows = tree.filter((node) => node.type === "Field");
+    expect(rows.some((node) => String(node.props.description).includes("−"))).toBe(true);
+    expect(rows.some((node) => node.props.label === "invalid-date")).toBe(true);
+    const next = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
+    (next.props.onChange as (option: SelectEvent) => void)({ data: "all" });
+    state.snapshot.scope = "all";
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, expect.any(String), expect.any(String), "all", 0, 50);
   });
 
   it("applies a manual correction only after review with the absolute total", async () => {
@@ -288,7 +332,10 @@ describe("PlayTime screens", () => {
     await Promise.resolve();
     expect(state.api.applyManualTimeCorrection).toHaveBeenCalledWith([{ game, time: 5400 }]);
     expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
-    await Promise.resolve();
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledWith("all");
+    state.api.perGameOverallStatistics.mockResolvedValue([{ ...overall[0]!, totalTime: 5400 }]);
+    await renderWithEffects(() => ManualAdjustPage());
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
     tree = nodes(renderOnce(() => ManualAdjustPage()));
     expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.adjustmentSaved")).toBe(true);
     expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.currentTotal" && node.props.description === "1 h 30 min")).toBe(true);
@@ -314,7 +361,7 @@ describe("PlayTime screens", () => {
     expect(modal.props.bDestructiveWarning).toBe(true);
     modal.props.onOK();
     await Promise.resolve();
-    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith({ anchor_game_id: "parent" });
+    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("parent");
   });
   it("sorts report games by the selected PlayTime option and persists changes", async () => {
     const earlier = { date: "2026-01-01T10:00:00", duration: 120, migrated: null, checksum: null, deviceId: "device-a" };

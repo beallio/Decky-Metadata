@@ -11,7 +11,7 @@ import {
   Tabs,
 } from "@decky/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { dailyStatisticsForPeriod, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
+import { dailyStatisticsForPeriod, earliestSessionDate, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
@@ -286,7 +286,7 @@ export function ReportsPage(): JSX.Element {
   const [recentIds, setRecentIds] = useState<ReadonlySet<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
 
   useEffect(() => {
@@ -297,23 +297,29 @@ export function ReportsPage(): JSX.Element {
     let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all([
-      dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end) }, snapshot.scope),
-      perGameOverallStatistics(snapshot.scope),
-      statisticsForLastTwoWeeks(snapshot.scope),
-    ]).then(([period, allTime, recent]) => {
+    void (async () => {
+      const earliest = tab === "allTime" ? await earliestSessionDate(snapshot.scope) : dateKey(range.start);
+      if (cancelled) return;
+      const periodPromise = earliest
+        ? dailyStatisticsForPeriod({ start_date: earliest, end_date: dateKey(range.end) }, snapshot.scope)
+        : Promise.resolve(null);
+      const [period, allTime, recent] = await Promise.all([
+        periodPromise,
+        perGameOverallStatistics(snapshot.scope),
+        statisticsForLastTwoWeeks(snapshot.scope),
+      ]);
       if (cancelled) return;
       setDaily(period);
       setOverall(allTime);
       setRecentIds(new Set(recent.map((item) => item.game.id)));
       setLoading(false);
-    }).catch((cause: unknown) => {
+    })().catch((cause: unknown) => {
       if (cancelled) return;
       setError(translateBackendError(cause));
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, range, refreshCount, snapshot.scope]);
+  }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope, tab]);
 
   const changeTab = (next: string) => {
     setTab(next as ReportTab);
@@ -352,8 +358,8 @@ export function ReportsPage(): JSX.Element {
       tabs={scopeOptions.map((item) => ({
         id: item.data,
         title: item.title,
-        content: reportBody({
-          tab: item.data as ReportTab,
+        content: item.data === tab ? reportBody({
+          tab,
           range,
           daily,
           overall,
@@ -374,7 +380,7 @@ export function ReportsPage(): JSX.Element {
           onPrevious: () => setOffset((value) => value - 1),
           onNext: () => setOffset((value) => value + 1),
           onRefresh: () => setRefreshCount((value) => value + 1),
-        }),
+        }) : null,
       }))}
     />;
   }

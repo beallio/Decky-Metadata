@@ -48,7 +48,7 @@ export function ManualAdjustPage(): JSX.Element {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName;
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const currentTotal = overall.find((item) => item.game.id === gameId)?.totalTime ?? 0;
   const targetTotal = secondsFromFields(hours, minutes, seconds);
   const delta = targetTotal === null ? null : targetTotal - currentTotal;
@@ -61,7 +61,7 @@ export function ManualAdjustPage(): JSX.Element {
     let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all([getGamesDictionary(), perGameOverallStatistics(snapshot.scope)]).then(([dictionary, items]) => {
+    void Promise.all([getGamesDictionary(), perGameOverallStatistics("all")]).then(([dictionary, items]) => {
       if (cancelled) return;
       const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
       setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
@@ -73,7 +73,7 @@ export function ManualAdjustPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, refreshCount, snapshot.scope]);
+  }, [available, refreshCount, snapshot.currentUser]);
 
   const selectedGame = games.find((game) => game.id === gameId);
   const setSelectedGame = (nextId: string) => {
@@ -101,6 +101,7 @@ export function ManualAdjustPage(): JSX.Element {
           : [...items, { game: selectedGame, totalTime: targetTotal, totalSessions: 0, lastSession: null }];
       });
       setSaved(true);
+      setRefreshCount((count) => count + 1);
       await playtimeController.refreshOverview();
     } catch (cause) {
       setError(translateBackendError(cause));
