@@ -723,8 +723,10 @@ pub fn all_time_summary(
     let active_days: i64 = connection
         .query_row(
             &format!(
-                "SELECT COUNT(DISTINCT substr(date_time, 1, 10))
-                 FROM play_time WHERE migrated IS NULL{device_filter}"
+                "SELECT COUNT(*) FROM (
+                     SELECT 1 FROM play_time WHERE migrated IS NULL{device_filter}
+                     GROUP BY substr(date_time, 1, 10) HAVING SUM(duration) > 0
+                 )"
             ),
             params_from_iter(values.iter()),
             |row| row.get(0),
@@ -1211,7 +1213,8 @@ mod tests {
                             ('2022-02-03T04:05:06', 1, 'parent', NULL, 'device-a'),
                             ('2022-02-03T09:00:00', 1, 'child', NULL, 'device-a'),
                             ('2021-01-02T12:00:00', 1, 'child', NULL, 'device-b'),
-                            ('2024-04-05T06:07:08', 1, 'other', NULL, 'device-b');",
+                            ('2024-04-05T06:07:08', 1, 'other', NULL, 'device-b'),
+                            ('2025-01-01T00:00:00', -5, 'other', NULL, 'device-b');",
             )
             .unwrap();
         assert_eq!(
