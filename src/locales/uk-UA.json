@@ -153,6 +153,18 @@
     "dlc": "DLC",
     "pointsShop": "Крамниця жетонів"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Час зробити перерву",
+      "body": "Ви граєте вже {{minutes}} хв. Зробіть коротку перерву."
+    },
+    "units": {
+      "daysShort": "{{value}} дн.",
+      "hoursShort": "{{value}} год",
+      "minutesShort": "{{value}} хв",
+      "secondsShort": "{{value}} с"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Час HLTB",

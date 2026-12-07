@@ -150,6 +150,18 @@
     "dlc": "DLC",
     "pointsShop": "포인트 상점"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "휴식 시간입니다",
+      "body": "{{minutes}}분 동안 플레이했습니다. 잠시 휴식을 취하세요."
+    },
+    "units": {
+      "daysShort": "{{value}}일",
+      "hoursShort": "{{value}}시간",
+      "minutesShort": "{{value}}분",
+      "secondsShort": "{{value}}초"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB 시간",

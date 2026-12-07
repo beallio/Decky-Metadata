@@ -150,6 +150,18 @@
     "dlc": "DLC",
     "pointsShop": "点数商店"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "该休息一下了",
+      "body": "你已经玩了 {{minutes}} 分钟，休息一会儿吧。"
+    },
+    "units": {
+      "daysShort": "{{value}} 天",
+      "hoursShort": "{{value}} 小时",
+      "minutesShort": "{{value}} 分钟",
+      "secondsShort": "{{value}} 秒"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB 时长",

@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Puntenwinkel"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Tijd voor een pauze",
+      "body": "Je speelt al {{minutes}} min. Neem even pauze."
+    },
+    "units": {
+      "daysShort": "{{value}} d",
+      "hoursShort": "{{value}} u",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB-tijden",

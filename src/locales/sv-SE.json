@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Poängbutiken"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Dags för en paus",
+      "body": "Du har spelat i {{minutes}} min. Ta en kort paus."
+    },
+    "units": {
+      "daysShort": "{{value}} d",
+      "hoursShort": "{{value}} h",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB-tider",

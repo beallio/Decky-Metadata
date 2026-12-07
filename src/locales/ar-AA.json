@@ -155,6 +155,18 @@
     "dlc": "DLC",
     "pointsShop": "متجر النقاط"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "حان وقت الاستراحة",
+      "body": "لقد لعبت لمدة {{minutes}} دقيقة. خذ استراحة قصيرة."
+    },
+    "units": {
+      "daysShort": "{{value}} يوم",
+      "hoursShort": "{{value}} س",
+      "minutesShort": "{{value}} د",
+      "secondsShort": "{{value}} ث"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "أوقات HLTB",

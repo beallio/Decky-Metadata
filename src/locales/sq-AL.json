@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Dyqani i pikëve"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Koha për një pushim",
+      "body": "Ke luajtur për {{minutes}} min. Bëj një pushim të shkurtër."
+    },
+    "units": {
+      "daysShort": "{{value}} d",
+      "hoursShort": "{{value}} o",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Kohët e HLTB",

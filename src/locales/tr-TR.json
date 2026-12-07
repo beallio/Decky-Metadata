@@ -151,6 +151,18 @@
     "dlc": "DLC",
     "pointsShop": "Puan Dükkânı"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "Mola zamanı",
+      "body": "{{minutes}} dakikadır oynuyorsun. Kısa bir mola ver."
+    },
+    "units": {
+      "daysShort": "{{value}} g",
+      "hoursShort": "{{value}} sa",
+      "minutesShort": "{{value}} dk",
+      "secondsShort": "{{value}} sn"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "HLTB süreleri",

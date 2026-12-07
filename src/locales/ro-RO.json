@@ -152,6 +152,18 @@
     "dlc": "DLC",
     "pointsShop": "Magazinul cu puncte"
   },
+  "playtimeCore": {
+    "breakReminder": {
+      "title": "E timpul pentru o pauză",
+      "body": "Te joci de {{minutes}} min. Ia o pauză scurtă."
+    },
+    "units": {
+      "daysShort": "{{value}} z",
+      "hoursShort": "{{value}} h",
+      "minutesShort": "{{value}} min",
+      "secondsShort": "{{value}} s"
+    }
+  },
   "qam": {
     "hltb": {
       "title": "Timpii HLTB",

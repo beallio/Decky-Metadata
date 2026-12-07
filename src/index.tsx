@@ -26,6 +26,7 @@ import { installProtonDbGameView } from "./protondb/gameView";
 import { installStoreInfoRow } from "./storeRow";
 import { startPluginConflicts } from "./pluginConflicts";
 import { hltbController } from "./hltb/gameView";
+import { playtimeController } from "./playtime/controller";
 import { refreshLanguage } from "./i18n";
 import { releaseProviderCache } from "./providerCache";
 import {
@@ -116,6 +117,7 @@ export default definePlugin(() => {
   protonDbBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
+  playtimeController.start();
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
   let unpatchSteam: (() => void) | undefined;
@@ -167,6 +169,7 @@ export default definePlugin(() => {
       protonDbBadgeController.stop();
       artworkController.stop();
       hltbController.stop();
+      playtimeController.stop();
       stopPluginConflicts();
       resetProtonDbAppIdResolution();
       try {

@@ -1,0 +1,409 @@
+import { getPlaytimeSettings, setPlaytimeSettings } from "../backend";
+import {
+  applyManualTimeCorrection,
+  fetchPlaytimeInformation,
+  statisticsForLastTwoWeeks,
+  type PlaytimeInformation,
+  type PlaytimePeriodStats,
+  type PlaytimeScope,
+} from "./api";
+import { t, translateBackendError } from "../i18n";
+import { pluginConflicts, type FeatureConflict, type PluginConflictSource } from "../pluginConflicts";
+import {
+  notifyPlaytimeOverviewChanged,
+  setPlaytimeOverviewProvider,
+  type PlaytimeOverviewEntry,
+} from "./overviewProvider";
+import { PlaytimeSessionTracker, type TrackerPort } from "./sessionTracker";
+
+export type PlaytimeSettings = {
+  enabled: boolean;
+  reminderToTakeBreaksInterval: -1 | 15 | 30 | 60 | 120;
+  displayTime: { showTimeInHours: boolean; showSeconds: boolean };
+  coverScale: number;
+  selectedSortByOption: string;
+  isEnabledDetectionOfGamesByFileChecksum: boolean;
+  isMergedPlaytimeEnabled: boolean;
+  weekStartsOn: 0 | 1;
+  scope: PlaytimeScope;
+  import_settings_done: boolean;
+};
+export const DEFAULT_PLAYTIME_SETTINGS: PlaytimeSettings = {
+  enabled: false,
+  reminderToTakeBreaksInterval: -1,
+  displayTime: { showTimeInHours: true, showSeconds: false },
+  coverScale: 1,
+  selectedSortByOption: "mostPlayed",
+  isEnabledDetectionOfGamesByFileChecksum: false,
+  isMergedPlaytimeEnabled: false,
+  weekStartsOn: 1,
+  scope: "all",
+  import_settings_done: false,
+};
+export type PlaytimeSnapshot = Readonly<{
+  settings: PlaytimeSettings;
+  settingsLoaded: boolean;
+  busy: boolean;
+  conflict: FeatureConflict;
+  currentUser: string | null;
+  scope: PlaytimeScope;
+  lastError: string;
+}>;
+type SettingsStore = {
+  get: () => Promise<PlaytimeSettings>;
+  set: (settings: PlaytimeSettings) => Promise<PlaytimeSettings>;
+};
+type OverviewApi = {
+  fetchPlaytimeInformation: (scope: PlaytimeScope) => Promise<PlaytimeInformation[]>;
+  statisticsForLastTwoWeeks: (scope: PlaytimeScope) => Promise<PlaytimePeriodStats[]>;
+  applyManualTimeCorrection: (entries: Array<{ game: { id: string; name: string }; time: number }>) => Promise<unknown>;
+};
+type SettingsWaiter = { resolve: (saved: boolean) => void };
+type QueuedSettings = { settings: PlaytimeSettings; waiters: SettingsWaiter[] };
+export type PlaytimeControllerOptions = {
+  settingsStore?: SettingsStore;
+  conflicts?: PluginConflictSource;
+  tracker?: TrackerPort;
+  readLegacySettings?: () => Promise<unknown>;
+  api?: OverviewApi;
+};
+
+const settingsStore: SettingsStore = {
+  get: async () => await getPlaytimeSettings() as unknown as PlaytimeSettings,
+  set: async (settings) => await setPlaytimeSettings(settings as unknown as { enabled: boolean }) as unknown as PlaytimeSettings,
+};
+const overviewApi: OverviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks, applyManualTimeCorrection };
+const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
+const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
+
+function initialSnapshot(conflict: FeatureConflict): PlaytimeSnapshot {
+  return Object.freeze({
+    settings: DEFAULT_PLAYTIME_SETTINGS,
+    settingsLoaded: false,
+    busy: false,
+    conflict,
+    currentUser: null,
+    scope: DEFAULT_PLAYTIME_SETTINGS.scope,
+    lastError: "",
+  });
+}
+
+function defaultLegacySettings(): Promise<unknown> {
+  const storage = (globalThis as unknown as { SteamClient?: { Storage?: { GetJSON?: (key: string) => Promise<unknown> } } }).SteamClient?.Storage;
+  return typeof storage?.GetJSON === "function" ? storage.GetJSON(LEGACY_SETTINGS_KEY) : Promise.resolve(undefined);
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function legacyBoolean(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  if (value === 1 || value === "1" || value === "true") return true;
+  if (value === 0 || value === "0" || value === "false") return false;
+  return undefined;
+}
+
+function legacyNumber(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value !== "string" || value.trim() === "") return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+}
+
+function importLegacySettings(current: PlaytimeSettings, raw: unknown): PlaytimeSettings {
+  if (!isObject(raw)) return current;
+  const next = { ...current, displayTime: { ...current.displayTime } };
+  const enabled = legacyBoolean(raw.enabled);
+  if (enabled !== undefined) next.enabled = enabled;
+  if (BREAK_INTERVALS.includes(raw.reminderToTakeBreaksInterval as number)) {
+    next.reminderToTakeBreaksInterval = raw.reminderToTakeBreaksInterval as PlaytimeSettings["reminderToTakeBreaksInterval"];
+  }
+  if (isObject(raw.displayTime)) {
+    const showTimeInHours = legacyBoolean(raw.displayTime.showTimeInHours);
+    const showSeconds = legacyBoolean(raw.displayTime.showSeconds);
+    if (showTimeInHours !== undefined) next.displayTime.showTimeInHours = showTimeInHours;
+    if (showSeconds !== undefined) next.displayTime.showSeconds = showSeconds;
+  }
+  const coverScale = legacyNumber(raw.coverScale);
+  if (coverScale !== undefined && coverScale >= 0.5 && coverScale <= 2) next.coverScale = coverScale;
+  if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
+    next.selectedSortByOption = raw.selectedSortByOption;
+  }
+  const detectionEnabled = legacyBoolean(raw.isEnabledDetectionOfGamesByFileChecksum);
+  if (detectionEnabled !== undefined) next.isEnabledDetectionOfGamesByFileChecksum = detectionEnabled;
+  const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
+  if (mergedEnabled !== undefined) next.isMergedPlaytimeEnabled = mergedEnabled;
+  if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1) next.weekStartsOn = raw.weekStartsOn;
+  if (raw.scope === "device" || raw.scope === "all") next.scope = raw.scope;
+  return next;
+}
+
+function normalizeSettings(settings: PlaytimeSettings): PlaytimeSettings {
+  return {
+    ...DEFAULT_PLAYTIME_SETTINGS,
+    ...settings,
+    displayTime: { ...DEFAULT_PLAYTIME_SETTINGS.displayTime, ...settings.displayTime },
+  };
+}
+
+function nativeAppId(gameId: string): number | null {
+  if (!/^\d+$/.test(gameId)) return null;
+  const appId = Number(gameId);
+  return Number.isSafeInteger(appId) && appId > 0 && appId < 0x80000000 ? appId : null;
+}
+
+function unixSeconds(date: string | null): number {
+  if (!date) return 0;
+  const timestamp = new Date(date).getTime();
+  return Number.isFinite(timestamp) ? Math.floor(timestamp / 1000) : 0;
+}
+
+/** Owns PlayTime settings, account state, conflicts, and Steam's overview provider. */
+export class PlaytimeController {
+  private mounted = false;
+  private generation = 0;
+  private overviewGeneration = 0;
+  private snapshot: PlaytimeSnapshot;
+  private readonly listeners = new Set<() => void>();
+  private readonly settingsBackend: SettingsStore;
+  private readonly conflicts: PluginConflictSource;
+  private readonly tracker: TrackerPort;
+  private readonly readLegacySettings: () => Promise<unknown>;
+  private readonly api: OverviewApi;
+  private unsubscribeConflicts: (() => void) | undefined;
+  private unsubscribeUser: (() => void) | undefined;
+  private confirmed: PlaytimeSettings | undefined;
+  private queued: QueuedSettings | undefined;
+  private saving = false;
+  private providerRegistered = false;
+  private overview = new Map<number, PlaytimeOverviewEntry>();
+  private readonly provider = { get: (appId: number) => this.overview.get(appId) };
+
+  constructor(options: PlaytimeControllerOptions = {}) {
+    this.conflicts = options.conflicts ?? pluginConflicts;
+    this.snapshot = initialSnapshot(this.conflicts.getConflict("playtime"));
+    this.settingsBackend = options.settingsStore ?? settingsStore;
+    this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
+    this.api = options.api ?? overviewApi;
+    this.tracker = options.tracker ?? new PlaytimeSessionTracker({
+      getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
+      hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
+      getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
+      onCommitted: () => { void this.refreshOverview(); },
+      onError: (error) => this.publish({ lastError: translateBackendError(error) }),
+    });
+  }
+
+  getSnapshot = (): PlaytimeSnapshot => this.snapshot;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+
+  start(): void {
+    if (this.mounted) return;
+    this.mounted = true;
+    const generation = ++this.generation;
+    this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+      this.publish({ conflict: this.conflicts.getConflict("playtime") });
+      this.applyRuntime();
+    });
+    this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
+      this.publish({ currentUser });
+      void this.refreshOverview();
+    });
+    void this.loadSettings(generation);
+  }
+
+  stop(): void {
+    if (!this.mounted) return;
+    this.mounted = false;
+    this.generation += 1;
+    this.overviewGeneration += 1;
+    this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+    this.queued = undefined;
+    this.saving = false;
+    this.unsubscribeConflicts?.();
+    this.unsubscribeConflicts = undefined;
+    this.unsubscribeUser?.();
+    this.unsubscribeUser = undefined;
+    this.tracker.stop();
+    this.clearProvider();
+    this.publish({ settingsLoaded: false, busy: false });
+    this.listeners.clear();
+  }
+
+  async setSettings(next: PlaytimeSettings): Promise<boolean> {
+    if (!this.mounted || !this.snapshot.settingsLoaded) return false;
+    const settings = normalizeSettings(next);
+    if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName) return false;
+    this.publish({ settings, scope: settings.scope, busy: true, lastError: "" });
+    return new Promise<boolean>((resolve) => {
+      if (this.queued) {
+        this.queued.settings = settings;
+        this.queued.waiters.push({ resolve });
+      } else {
+        this.queued = { settings, waiters: [{ resolve }] };
+      }
+      if (!this.saving) {
+        this.saving = true;
+        void this.drainSaves();
+      }
+    });
+  }
+
+  setScope(scope: PlaytimeScope): Promise<boolean> {
+    return this.setSettings({ ...this.snapshot.settings, scope });
+  }
+
+  async applyManualTimeCorrection(entries: Array<{ game: { id: string; name: string }; time: number }>): Promise<boolean> {
+    if (!this.isOverviewEnabled()) return false;
+    try {
+      await this.api.applyManualTimeCorrection(entries);
+      await this.refreshOverview();
+      return true;
+    } catch (error) {
+      this.publish({ lastError: translateBackendError(error) });
+      return false;
+    }
+  }
+
+  async refreshOverview(): Promise<void> {
+    if (!this.shouldProvideOverview()) {
+      this.clearProvider();
+      return;
+    }
+    const generation = ++this.overviewGeneration;
+    const scope = this.snapshot.scope;
+    try {
+      const [allTime, lastTwoWeeks] = await Promise.all([
+        this.api.fetchPlaytimeInformation(scope),
+        this.api.statisticsForLastTwoWeeks(scope),
+      ]);
+      if (!this.mounted || generation !== this.overviewGeneration || !this.shouldProvideOverview()) return;
+      const recent = new Map<number, number>();
+      for (const game of lastTwoWeeks) {
+        const appId = nativeAppId(game.game.id);
+        if (appId !== null) recent.set(appId, game.totalTime);
+      }
+      const entries = new Map<number, PlaytimeOverviewEntry>();
+      for (const game of allTime) {
+        const appId = nativeAppId(game.game.id);
+        if (appId === null) continue;
+        entries.set(appId, {
+          secondsForever: game.totalTime,
+          secondsLastTwoWeeks: recent.get(appId) ?? 0,
+          lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+        });
+      }
+      this.overview = entries;
+      if (this.providerRegistered) notifyPlaytimeOverviewChanged();
+      else {
+        setPlaytimeOverviewProvider(this.provider);
+        this.providerRegistered = true;
+      }
+    } catch (error) {
+      if (this.mounted && generation === this.overviewGeneration) {
+        this.publish({ lastError: translateBackendError(error) });
+      }
+    }
+  }
+
+  private async loadSettings(generation: number): Promise<void> {
+    try {
+      let settings = normalizeSettings(await this.settingsBackend.get());
+      if (!settings.import_settings_done) {
+        const legacy = await this.readLegacySettings();
+        settings = { ...importLegacySettings(settings, legacy), import_settings_done: true };
+        settings = normalizeSettings(await this.settingsBackend.set(settings));
+      }
+      if (!this.isCurrent(generation)) return;
+      this.confirmed = settings;
+      this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
+      this.applyRuntime();
+      await this.tracker.start();
+      if (this.isCurrent(generation)) await this.refreshOverview();
+    } catch (error) {
+      if (!this.isCurrent(generation)) return;
+      this.publish({ busy: false, lastError: translateBackendError(error) });
+      this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
+      try { await this.tracker.start(); } catch (trackerError) { this.publish({ lastError: translateBackendError(trackerError) }); }
+    }
+  }
+
+  private async drainSaves(): Promise<void> {
+    const generation = this.generation;
+    while (this.queued && this.isCurrent(generation)) {
+      const { settings, waiters } = this.queued;
+      this.queued = undefined;
+      let saved = false;
+      try {
+        const confirmed = normalizeSettings(await this.settingsBackend.set(settings));
+        if (this.isCurrent(generation)) {
+          this.confirmed = confirmed;
+          saved = true;
+          if (!this.queued) {
+            this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
+            this.applyRuntime();
+          }
+        }
+      } catch (error) {
+        if (this.isCurrent(generation)) {
+          this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+          this.queued = undefined;
+          this.publish({
+            settings: this.confirmed ?? this.snapshot.settings,
+            scope: (this.confirmed ?? this.snapshot.settings).scope,
+            busy: false,
+            lastError: translateBackendError(error),
+          });
+          this.applyRuntime();
+        }
+      }
+      waiters.forEach(({ resolve }) => resolve(saved));
+    }
+    if (this.isCurrent(generation)) this.saving = false;
+  }
+
+  private applyRuntime(): void {
+    if (!this.snapshot.settingsLoaded) return;
+    this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+    if (this.shouldProvideOverview()) void this.refreshOverview();
+    else this.clearProvider();
+  }
+
+  private isOverviewEnabled(): boolean {
+    return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && this.snapshot.settings.isMergedPlaytimeEnabled;
+  }
+
+  private shouldProvideOverview(): boolean {
+    return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null && !this.snapshot.conflict.pluginName;
+  }
+
+  private clearProvider(): void {
+    this.overviewGeneration += 1;
+    this.overview.clear();
+    if (this.providerRegistered) {
+      setPlaytimeOverviewProvider(null);
+      this.providerRegistered = false;
+    }
+  }
+
+  private isCurrent(generation: number): boolean {
+    return this.mounted && generation === this.generation;
+  }
+
+  private publish(update: Partial<PlaytimeSnapshot>): void {
+    this.snapshot = Object.freeze({ ...this.snapshot, ...update });
+    for (const listener of this.listeners) {
+      try { listener(); } catch { /* A closing settings view cannot block the controller. */ }
+    }
+  }
+}
+
+export type { TrackerPort };
+export const playtimeController = new PlaytimeController();
+ 
