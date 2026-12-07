@@ -17,10 +17,15 @@ setup steps.
 - [Watch game trailers](game-trailers.md) — turn trailers on and set sound, video quality, and controls.
 - [Mini achievements](updates-and-troubleshooting.md#mini-achievements) — show an achievement progress row and avoid conflicts with Decky UI Restored.
 - [See community posts and news](community-and-news.md) — find posts, screenshots, and Activity news.
-- [Use controller layouts](controller-layouts.md) — find layouts from a matching Steam game.
+
+## Track play time
+
+- [Track your play time](playtime.md) — record time for Steam and non-Steam games, view reports, and manage tracking.
+- [Sync play time between devices](playtime-sync.md) — set up Syncthing or Cloudflare R2 and troubleshoot syncing.
+
 
 ## Keep it working
 
 - [Updates and troubleshooting](updates-and-troubleshooting.md) — check for updates, find versions and logs, and get help with common problems.
 
-Select **Decky Metadata** in the Decky Quick Access Menu to open **Settings** directly. Settings has tabs for Metadata, Artwork, Compatibility status, ProtonDB badges, HLTB times, Game trailers, Mini achievements, and Context menu. Logs, Updates, and Versions are after a separator. Press **B** to return from a settings page to the tab list; press **B** again to close Settings and return to the Decky Quick Access Menu. Changes apply at once.
+Select **Decky Metadata** in the Decky Quick Access Menu to open **Settings** directly. Settings has tabs for Metadata, Artwork, Compatibility status, ProtonDB badges, HLTB times, Game trailers, Mini achievements, PlayTime, and Context menu. Logs, Updates, and Versions are after a separator. Press **B** to return from a settings page to the tab list; press **B** again to close Settings and return to the Decky Quick Access Menu. Changes apply at once.
