@@ -56,7 +56,7 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
 }));
 vi.mock("react-icons/fa", () => ({
-  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
+  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaHistory: "FaHistory", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
   FaPlayCircle: "FaPlayCircle", FaSyncAlt: "FaSyncAlt", FaTrophy: "FaTrophy",
 }));
 vi.mock("react-icons/fa6", () => ({ FaTags: "FaTags" }));
@@ -77,6 +77,7 @@ vi.mock("./components/qam/PluginUpdateSection", () => ({ PluginUpdateBody: "Plug
 vi.mock("./components/qam/ProtonDbBadgesSection", () => ({ ProtonDbBadgesBody: "ProtonDbBadgesBody" }));
 vi.mock("./components/qam/TestingSection", () => ({ TestingBody: "TestingBody" }));
 vi.mock("./components/qam/VersionsSection", () => ({ VersionsBody: "VersionsBody" }));
+vi.mock("./playtime/settings/PlayTimeSection", () => ({ PlayTimeSection: "PlayTimeSection" }));
 vi.mock("./settingsLayout", () => ({ SettingsLayout: "SettingsLayout" }));
 vi.mock("./settingsRoute", () => settingsRoute);
 vi.mock("./i18n", () => ({
@@ -156,7 +157,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "versions",
     ]);
     expect(pages.filter((page) => page.separatorBefore).map((page) => page.id)).toEqual(["logs"]);
@@ -167,7 +168,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "testing", "versions",
     ]);
 
