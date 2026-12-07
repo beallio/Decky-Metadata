@@ -210,7 +210,7 @@ impl TempSnapshot {
 impl Drop for TempSnapshot {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.path);
-        for suffix in ["-wal", "-shm"] {
+        for suffix in ["-wal", "-shm", "-journal"] {
             let mut sidecar = self.path.as_os_str().to_os_string();
             sidecar.push(suffix);
             let _ = fs::remove_file(PathBuf::from(sidecar));
@@ -442,11 +442,8 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
                         continue;
                     }
                     let result = (|| {
-                        let connection = Connection::open_with_flags(
-                            read_only_uri(&source_path),
-                            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
-                        )
-                        .map_err(database_error)?;
+                        let snapshot = snapshot_source(&source_path, runtime_root)?;
+                        let connection = Connection::open(&snapshot.path).map_err(database_error)?;
                         let (sessions, games, last_played) = source_stats(&connection)?;
                         Ok::<_, String>((sessions, games, last_played))
                     })();
@@ -468,16 +465,19 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
     let claim = read_legacy_claim(runtime_root)?;
     let legacy_path = source_root.join("storage.db");
     let legacy = if legacy_path.is_file() {
-        let snapshot = snapshot_source(&legacy_path, runtime_root)?;
-        let connection = Connection::open(&snapshot.path).map_err(database_error)?;
-        integrity_check(&connection)?;
-        let (sessions, games, _) = source_stats(&connection)?;
-        json!({
-            "present": true,
-            "sessions": sessions,
-            "games": games,
-            "claimed_by": claim.map(|claim| claim.target)
-        })
+        (|| {
+            let snapshot = snapshot_source(&legacy_path, runtime_root)?;
+            let connection = Connection::open(&snapshot.path).map_err(database_error)?;
+            integrity_check(&connection)?;
+            let (sessions, games, _) = source_stats(&connection)?;
+            Ok::<_, String>(json!({
+                "present": true,
+                "sessions": sessions,
+                "games": games,
+                "claimed_by": claim.map(|claim| claim.target)
+            }))
+        })()
+        .unwrap_or(Value::Null)
     } else {
         Value::Null
     };
@@ -1622,6 +1622,49 @@ mod tests {
         );
         drop(connection);
         drop(snapshot);
+        assert_eq!(before, file_hashes(&path));
+        drop(source);
+    }
+    #[test]
+    fn scan_keeps_accounts_when_legacy_database_is_corrupt() {
+        let root = TestRoot::new();
+        let good = create_source(&root.source_account("902"), "Good");
+        drop(good);
+        fs::create_dir_all(root.source_root()).unwrap();
+        fs::write(root.source_root().join("storage.db"), b"not sqlite").unwrap();
+
+        let result = scan(&root.runtime_root()).unwrap();
+        assert_eq!(result["accounts"][0]["steam_id"], "902");
+        assert_eq!(result["legacy"], Value::Null);
+    }
+
+    #[test]
+    fn snapshot_drop_removes_a_copied_rollback_journal() {
+        let root = TestRoot::new();
+        let snapshot = TempSnapshot::create(&root.runtime_root()).unwrap();
+        let journal = PathBuf::from(format!("{}-journal", snapshot.path.display()));
+        fs::write(&journal, b"rollback journal").unwrap();
+        let snapshot_path = snapshot.path.clone();
+        drop(snapshot);
+        assert!(!snapshot_path.exists());
+        assert!(!journal.exists());
+    }
+
+    #[test]
+    fn scan_finds_wal_account_without_shm_without_changing_source_files() {
+        let root = TestRoot::new();
+        let path = root.source_account("1002");
+        let source = create_source(&path, "WAL");
+        insert_session(&source, "wal-session", "parent", 1_735_689_600);
+        let mut shm_path = path.as_os_str().to_os_string();
+        shm_path.push("-shm");
+        fs::remove_file(shm_path).unwrap();
+        let before = file_hashes(&path);
+
+        let result = scan(&root.runtime_root()).unwrap();
+
+        assert_eq!(result["accounts"][0]["steam_id"], "1002");
+        assert_eq!(result["accounts"][0]["sessions"], 1);
         assert_eq!(before, file_hashes(&path));
         drop(source);
     }
