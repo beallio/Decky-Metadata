@@ -54,7 +54,40 @@ fn read_only_uri(path: &Path) -> String {
     uri
 }
 
-pub(crate) fn create_snapshot(conn: &Connection, sync_dir: &Path) -> Result<PathBuf, String> {
+fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(), String> {
+    let snapshot = Connection::open(temp).map_err(database_error)?;
+    let source_uri = read_only_uri(source_path);
+    snapshot
+        .execute("ATTACH DATABASE ?1 AS source", [source_uri.as_str()])
+        .map_err(database_error)?;
+    let transaction = snapshot.unchecked_transaction().map_err(database_error)?;
+    transaction
+        .execute(
+            "CREATE TABLE play_time AS
+             SELECT date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min
+             FROM source.play_time WHERE device_id=?1",
+            [device_id],
+        )
+        .map_err(database_error)?;
+    transaction
+        .execute(
+            "CREATE TABLE game_dict AS
+             SELECT dictionary.game_id,dictionary.name FROM source.game_dict AS dictionary
+             WHERE EXISTS (
+                SELECT 1 FROM source.play_time AS entry
+                WHERE entry.device_id=?1 AND entry.game_id=dictionary.game_id
+             )",
+            [device_id],
+        )
+        .map_err(database_error)?;
+    transaction.commit().map_err(database_error)?;
+    Ok(())
+}
+
+pub fn publish(source_path: &Path, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
+    if !valid_device_id(device_id) {
+        return Err("invalid device id".to_owned());
+    }
     fs::create_dir_all(sync_dir).map_err(database_error)?;
     let mut random = [0u8; 16];
     SystemRandom::new()
@@ -65,51 +98,16 @@ pub(crate) fn create_snapshot(conn: &Connection, sync_dir: &Path) -> Result<Path
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let temp = sync_dir.join(format!(".playtime-tmp-{random}.db"));
-    let escaped = temp.to_string_lossy().replace('\'', "''");
-    if let Err(error) = conn.execute_batch(&format!("VACUUM INTO '{escaped}'")) {
+    if let Err(error) = create_snapshot(source_path, &temp, device_id) {
+        let _ = fs::remove_file(&temp);
+        return Err(error);
+    }
+    let final_path = sync_dir.join(format!("{device_id}.db"));
+    if let Err(error) = fs::rename(&temp, &final_path) {
         let _ = fs::remove_file(&temp);
         return Err(database_error(error));
     }
-    Ok(temp)
-}
-
-pub(crate) fn finish_publish(
-    temp: &Path,
-    sync_dir: &Path,
-    device_id: &str,
-) -> Result<PathBuf, String> {
-    if !valid_device_id(device_id) {
-        let _ = fs::remove_file(temp);
-        return Err("invalid device id".to_owned());
-    }
-    let final_path = sync_dir.join(format!("{device_id}.db"));
-    let filtered = (|| -> rusqlite::Result<()> {
-        let snapshot = Connection::open(temp)?;
-        snapshot.execute("DELETE FROM play_time WHERE device_id<>?1", [device_id])?;
-        snapshot.execute(
-            "DELETE FROM game_dict WHERE game_id NOT IN
-             (SELECT DISTINCT game_id FROM play_time WHERE device_id=?1)",
-            [device_id],
-        )?;
-        Ok(())
-    })();
-    if let Err(error) = filtered {
-        let _ = fs::remove_file(temp);
-        return Err(database_error(error));
-    }
-    if let Err(error) = fs::rename(temp, &final_path) {
-        let _ = fs::remove_file(temp);
-        return Err(database_error(error));
-    }
     Ok(final_path)
-}
-
-pub fn publish(conn: &Connection, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
-    if !valid_device_id(device_id) {
-        return Err("invalid device id".to_owned());
-    }
-    let temp = create_snapshot(conn, sync_dir)?;
-    finish_publish(&temp, sync_dir, device_id)
 }
 
 fn has_columns(conn: &Connection, table: &str, required: &[&str]) -> Result<bool, String> {
@@ -408,7 +406,7 @@ mod tests {
     fn schema(conn: &Connection) {
         conn.execute_batch(
             "CREATE TABLE play_time(date_time TEXT, duration INT, game_id TEXT, migrated TEXT,
-                session_id TEXT UNIQUE, device_id TEXT NOT NULL DEFAULT '',
+                session_id TEXT UNIQUE, device_id TEXT DEFAULT '',
                 started_at_utc INTEGER, tz_offset_min INTEGER);
              CREATE TABLE game_dict(game_id TEXT PRIMARY KEY, name TEXT);",
         )
@@ -438,7 +436,7 @@ mod tests {
         let concurrent = Connection::open(&source).unwrap();
         play(&concurrent, device_id, "new-game", 9);
         play(&concurrent, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "peer-game", 2);
-        let path = publish(&connection, &dir, device_id).unwrap();
+        let path = publish(&source, &dir, device_id).unwrap();
         assert_eq!(path, dir.join(format!("{device_id}.db")));
         assert_eq!(
             fs::read_dir(&dir)
@@ -480,6 +478,126 @@ mod tests {
         drop(connection);
         fs::remove_dir_all(dir).unwrap();
     }
+    #[test]
+    fn snapshot_contains_only_owner_rows_and_no_foreign_tables() {
+        let dir = temp_dir();
+        let source = dir.join("local.db");
+        let connection = Connection::open(&source).unwrap();
+        schema(&connection);
+        connection
+            .execute_batch(
+                "CREATE TABLE game_file_checksum(game_id TEXT);
+                 INSERT INTO game_dict VALUES('owned-game', 'Owned');
+                 INSERT INTO game_dict VALUES('foreign-game', 'Foreign');
+                 INSERT INTO game_dict VALUES('orphan-game', 'Orphan');
+                 INSERT INTO game_dict VALUES('null-device-game', 'Unowned');
+                 INSERT INTO game_file_checksum VALUES('foreign-game');",
+            )
+            .unwrap();
+        let device_id = "0123456789abcdef0123456789abcdef";
+        play(&connection, device_id, "owned-game", 5);
+        play(
+            &connection,
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "foreign-game",
+            7,
+        );
+        connection
+            .execute(
+                "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
+                 VALUES('2026-01-01',3,'null-device-game',NULL,'null-device-session',NULL,1767225600,0)",
+                [],
+            )
+            .unwrap();
+
+        let path = publish(&source, &dir, device_id).unwrap();
+        let snapshot = Connection::open(path).unwrap();
+        let sessions = snapshot
+            .query_row(
+                "SELECT group_concat(session_id, ',') FROM
+                    (SELECT session_id FROM play_time ORDER BY session_id)",
+                [],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap();
+        let games = snapshot
+            .query_row(
+                "SELECT group_concat(game_id, ',') FROM
+                    (SELECT game_id FROM game_dict ORDER BY game_id)",
+                [],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap();
+        let tables = snapshot
+            .query_row(
+                "SELECT group_concat(name, ',') FROM
+                    (SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name)",
+                [],
+                |row| row.get::<_, String>(0),
+            )
+            .unwrap();
+        let dangling = snapshot
+            .query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .unwrap();
+        assert_eq!(
+            (
+                sessions.as_deref(),
+                games.as_deref(),
+                tables.as_str(),
+                dangling
+            ),
+            (
+                Some("owned-game-0123456789abcdef0123456789abcdef"),
+                Some("owned-game"),
+                "game_dict,play_time",
+                0
+            )
+        );
+        drop(snapshot);
+        drop(connection);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn snapshot_excludes_dictionary_rows_when_an_owner_row_has_null_game_id() {
+        let dir = temp_dir();
+        let source = dir.join("local.db");
+        let connection = Connection::open(&source).unwrap();
+        schema(&connection);
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES('owned-game', 'Owned');
+                 INSERT INTO game_dict VALUES('foreign-game', 'Foreign');",
+            )
+            .unwrap();
+        let device_id = "0123456789abcdef0123456789abcdef";
+        play(&connection, device_id, "owned-game", 5);
+        connection
+            .execute(
+                "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
+                 VALUES('2026-01-01',2,NULL,NULL,'owned-null-game',?1,1767225600,0)",
+                [device_id],
+            )
+            .unwrap();
+
+        let path = publish(&source, &dir, device_id).unwrap();
+        let snapshot = Connection::open(path).unwrap();
+        let games = snapshot
+            .query_row(
+                "SELECT group_concat(game_id, ',') FROM
+                    (SELECT game_id FROM game_dict ORDER BY game_id)",
+                [],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap();
+        assert_eq!(games.as_deref(), Some("owned-game"));
+        drop(snapshot);
+        drop(connection);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
 
     #[test]
     fn imports_only_peer_rows_idempotently_and_preserves_local_data() {
