@@ -4,10 +4,14 @@ export interface PlaytimeOverviewEntry {
   secondsLastTwoWeeks: number;
   /** Unix seconds; 0 when unknown. */
   lastPlayedUnix: number;
+  /** True when this time includes associated games. */
+  isMerged: boolean;
 }
 
 export interface PlaytimeOverviewProvider {
   get(appId: number): PlaytimeOverviewEntry | undefined;
+  appIds(): Iterable<number>;
+  isMergedPlaytimeEnabled(): boolean;
 }
 
 type Listener = () => void;

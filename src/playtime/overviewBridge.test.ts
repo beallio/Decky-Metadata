@@ -25,8 +25,12 @@ describe("PlayTime overview bridge", () => {
   it("writes numeric Steam overview fields for shortcuts and restores their native values", () => {
     const appId = 2155012430;
     const overview = makeOverview(appId, 1073741824);
-    const entry = { secondsForever: 90, secondsLastTwoWeeks: 150, lastPlayedUnix: 123456 };
-    setPlaytimeOverviewProvider({ get: (id) => id === appId ? entry : undefined });
+    const entry = { secondsForever: 90, secondsLastTwoWeeks: 150, lastPlayedUnix: 123456, isMerged: false };
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId ? entry : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
 
     expect(applyPlaytimeToOverview(appId, overview)).toBe(true);
     expect(overview.minutes_playtime_forever).toBe(1.5);
@@ -47,17 +51,30 @@ describe("PlayTime overview bridge", () => {
     });
   });
 
-  it("leaves Steam games alone without a provider entry and applies eligible merged entries", () => {
+  it("leaves Steam games untouched unless the merged-parent rule applies", () => {
     const appId = 55150;
     const game = makeOverview(appId, 1);
-    setPlaytimeOverviewProvider({ get: () => undefined });
+    let mergedEnabled = false;
+    let entry = { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 98765, isMerged: false };
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId ? entry : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => mergedEnabled,
+    });
     expect(applyPlaytimeToOverview(appId, game)).toBe(false);
     expect(game.minutes_playtime_forever).toBe(12);
 
-    const entry = { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 98765 };
-    setPlaytimeOverviewProvider({ get: (id) => id === appId ? entry : undefined });
+    entry = { ...entry, isMerged: true };
+    expect(applyPlaytimeToOverview(appId, game)).toBe(false);
+    expect(game.minutes_playtime_forever).toBe(12);
+
+    mergedEnabled = true;
     expect(applyPlaytimeToOverview(appId, game)).toBe(true);
     expect(game.minutes_playtime_forever).toBe(1);
     expect(game.rt_last_time_played).toBe(98765);
+
+    mergedEnabled = false;
+    expect(applyPlaytimeToOverview(appId, game)).toBe(true);
+    expect(game.minutes_playtime_forever).toBe(12);
   });
 });

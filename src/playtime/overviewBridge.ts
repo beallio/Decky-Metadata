@@ -23,6 +23,12 @@ type DetailsSnapshot = { target: OverviewLike; original: unknown; applied: numbe
 const overviewSnapshots = new Map<number, OverviewSnapshot>();
 const detailsSnapshots = new Map<number, DetailsSnapshot>();
 
+export const getPlaytimeOverviewAppIds = (): Set<number> => {
+  const appIds = new Set(getPlaytimeOverviewProvider()?.appIds() ?? []);
+  for (const appId of overviewSnapshots.keys()) appIds.add(appId);
+  return appIds;
+};
+
 const readField = (target: OverviewLike | null | undefined, field: string): unknown => {
   try {
     const value = target?.[field];
@@ -43,7 +49,12 @@ const writeField = (target: OverviewLike, field: string, value: unknown): boolea
   }
 };
 
-const eligibleOverview = (appId: number, overview: OverviewLike): boolean => {
+const eligibleOverview = (
+  appId: number,
+  overview: OverviewLike,
+  entry: PlaytimeOverviewEntry,
+  mergedPlaytimeEnabled: boolean,
+): boolean => {
   const rawType = overview.app_type;
   const identity = typeof rawType === "function"
     ? {
@@ -54,7 +65,8 @@ const eligibleOverview = (appId: number, overview: OverviewLike): boolean => {
           : undefined,
       }
     : overview;
-  return isNativeNonSteamShortcut(identity) || isNativeSteamGame(identity);
+  return isNativeNonSteamShortcut(identity) ||
+    (mergedPlaytimeEnabled && entry.isMerged && isNativeSteamGame(identity));
 };
 
 const valuesFor = (entry: PlaytimeOverviewEntry | undefined): OverviewValues | null => {
@@ -89,8 +101,14 @@ const restoreOverview = (appId: number, overview: OverviewLike, snapshot: Overvi
 /** Apply provider fields to native Steam overview objects, retaining Steam's values for restoration. */
 export const applyPlaytimeToOverview = (appId: number, overview: OverviewLike): boolean => {
   if (!Number.isFinite(appId) || appId <= 0 || !overview) return false;
-  const entry = eligibleOverview(appId, overview) ? getPlaytimeOverviewProvider()?.get(appId) : undefined;
-  const values = valuesFor(entry);
+  const provider = getPlaytimeOverviewProvider();
+  const entry = provider?.get(appId);
+  const values = entry && provider && eligibleOverview(
+    appId,
+    overview,
+    entry,
+    provider.isMergedPlaytimeEnabled(),
+  ) ? valuesFor(entry) : null;
   let snapshot = overviewSnapshots.get(appId);
   if (!values) return snapshot ? restoreOverview(appId, overview, snapshot) : false;
 
@@ -126,10 +144,15 @@ export const applyPlaytimeToDetails = (
   overview: OverviewLike | null | undefined,
 ): boolean => {
   if (!Number.isFinite(appId) || appId <= 0) return false;
-  const entry = details && overview && eligibleOverview(appId, overview)
-    ? getPlaytimeOverviewProvider()?.get(appId)
-    : undefined;
-  const value = valuesFor(entry)?.minutes_playtime_forever;
+  const provider = getPlaytimeOverviewProvider();
+  const entry = details && overview ? provider?.get(appId) : undefined;
+  const values = entry && provider && eligibleOverview(
+    appId,
+    overview!,
+    entry,
+    provider.isMergedPlaytimeEnabled(),
+  ) ? valuesFor(entry) : null;
+  const value = values?.minutes_playtime_forever;
   const snapshot = detailsSnapshots.get(appId);
 
   if (typeof value !== "number") {
