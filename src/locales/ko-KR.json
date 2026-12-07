@@ -752,7 +752,7 @@
     "syncthingNotDetected": "Syncthing을 찾을 수 없음",
     "syncthingNotDetectedHint": "공유 폴더를 설정하기 전에 Syncthing을 시작하고 기기를 페어링하세요.",
     "syncthingFolderPath": "폴더 경로",
-    "syncthingDefaultFolderPath": "~/PlayTime Sync에 자동으로 생성됩니다",
+    "syncthingDefaultFolderPath": "~/PlayTime Sync/<id>에 자동으로 생성됩니다",
     "syncthingNoDevices": "페어링된 기기가 없습니다.",
     "r2ReviewTitle": "Cloudflare R2 설정 검토",
     "r2Bucket": "버킷",

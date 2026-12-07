@@ -757,7 +757,7 @@
     "syncthingNotDetected": "لم يتم اكتشاف Syncthing",
     "syncthingNotDetectedHint": "شغّل Syncthing وأقرن الأجهزة قبل إعداد مجلد مشترك.",
     "syncthingFolderPath": "مسار المجلد",
-    "syncthingDefaultFolderPath": "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "لم يتم العثور على أجهزة مقترنة.",
     "r2ReviewTitle": "مراجعة إعدادات Cloudflare R2",
     "r2Bucket": "الحاوية",

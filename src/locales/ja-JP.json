@@ -752,7 +752,7 @@
     "syncthingNotDetected": "Syncthingが見つかりません",
     "syncthingNotDetectedHint": "共有フォルダーを設定する前にSyncthingを起動し、デバイスをペアリングしてください。",
     "syncthingFolderPath": "フォルダーのパス",
-    "syncthingDefaultFolderPath": "~/PlayTime Syncに自動作成されます",
+    "syncthingDefaultFolderPath": "~/PlayTime Sync/<id>に自動作成されます",
     "syncthingNoDevices": "ペアリングされたデバイスがありません。",
     "r2ReviewTitle": "Cloudflare R2設定を確認",
     "r2Bucket": "バケット",

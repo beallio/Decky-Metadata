@@ -1,11 +1,11 @@
 import { DropdownItem, Field } from "@decky/ui";
-import type { PlaytimeScope, PlaytimeSyncStatus } from "../api";
-import { useT } from "../../i18n";
-import { formatPlaytimeDate } from "../formatters";
+import type { PlaytimeScope, PlaytimeSyncPeer, PlaytimeSyncStatus } from "../api";
+import { formatDateTime, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
 
 type DeviceFreshnessListProps = {
   status: PlaytimeSyncStatus | null;
+  peerStatuses?: PlaytimeSyncPeer[];
   scope: PlaytimeScope;
   disabled?: boolean;
   onScopeChange: (scope: PlaytimeScope) => void;
@@ -13,20 +13,24 @@ type DeviceFreshnessListProps = {
 
 const shortDeviceId = (id: string) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
 
-export function DeviceFreshnessList({ status, scope, disabled = false, onScopeChange }: DeviceFreshnessListProps) {
+export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }: DeviceFreshnessListProps) {
   const t = useT();
   const options = [
     { data: "device" as const, label: t("playtimeSetup.thisDevice") },
     { data: "all" as const, label: t("playtimeSetup.allDevices") },
   ];
+  const failedPeers = new Set(peerStatuses
+    .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
+    .map((peer) => peer.device_id));
   const devices = status
     ? [
-        { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error) },
+        { device_id: status.device_id, last_seen: status.last_sync_at, failed: false },
         ...status.peers.map((peer) => ({
           device_id: peer.device_id,
-          last_seen: peer.mtime || peer.imported_at,
-          failed: Boolean(status.last_error),
+          last_seen: peer.imported_at,
+          failed: failedPeers.has(peer.device_id),
         })),
+        ...[...failedPeers].map((device_id) => ({ device_id, last_seen: null, failed: true })),
       ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
     : [];
 
@@ -47,7 +51,9 @@ export function DeviceFreshnessList({ status, scope, disabled = false, onScopeCh
       const freshnessText = device.failed
         ? t("playtimeSetup.freshnessFailed")
         : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-      const lastSynced = formatPlaytimeDate(Number.isFinite(timestamp) ? timestamp : null) || t("playtimeSetup.neverSynced");
+      const lastSynced = Number.isFinite(timestamp) && timestamp > 0
+        ? formatDateTime(new Date(timestamp * 1000))
+        : t("playtimeSetup.neverSynced");
       return <Field
         key={device.device_id}
         label={t("playtimeSetup.deviceLabel")}
@@ -60,3 +66,4 @@ export function DeviceFreshnessList({ status, scope, disabled = false, onScopeCh
     })}
   </>;
 }
+

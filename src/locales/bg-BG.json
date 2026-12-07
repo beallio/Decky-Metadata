@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthing не е открит",
     "syncthingNotDetectedHint": "Стартирайте Syncthing и сдвоете устройствата, преди да настроите споделена папка.",
     "syncthingFolderPath": "Път до папката",
-    "syncthingDefaultFolderPath": "Ще бъде създадена автоматично в ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Ще бъде създадена автоматично в ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Не са открити сдвоени устройства.",
     "r2ReviewTitle": "Преглед на настройките на Cloudflare R2",
     "r2Bucket": "Кофа",

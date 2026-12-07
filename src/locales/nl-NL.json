@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthing niet gevonden",
     "syncthingNotDetectedHint": "Start Syncthing en koppel apparaten voordat je een gedeelde map instelt.",
     "syncthingFolderPath": "Mappad",
-    "syncthingDefaultFolderPath": "Wordt automatisch aangemaakt in ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Wordt automatisch aangemaakt in ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Geen gekoppelde apparaten gevonden.",
     "r2ReviewTitle": "Cloudflare R2-instellingen controleren",
     "r2Bucket": "Bucket",

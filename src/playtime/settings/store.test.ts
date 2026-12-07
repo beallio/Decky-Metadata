@@ -1,0 +1,49 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const api = vi.hoisted(() => ({
+  importScan: vi.fn(),
+  syncStatus: vi.fn(),
+}));
+
+vi.mock("../api", () => api);
+vi.mock("../../i18n", () => ({
+  translateBackendError: (error: unknown) => error instanceof Error ? error.message : String(error),
+}));
+
+import { createPlaytimeSetupStore } from "./store";
+
+describe("PlayTime setup store", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("keeps loaded settings data when the Settings tab unmounts and remounts", async () => {
+    const status = {
+      device_id: "local",
+      mode: "none" as const,
+      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+      r2: { configured: false, bucket: null, endpoint_host: null },
+      peers: [],
+      last_publish_at: null,
+      last_sync_at: null,
+      last_error: null,
+    };
+    const scan = { available: true, accounts: [], legacy: null };
+    api.syncStatus.mockResolvedValue(status);
+    api.importScan.mockResolvedValue(scan);
+    const store = createPlaytimeSetupStore();
+    let snapshot = store.getSnapshot();
+    const unsubscribe = store.subscribe(() => { snapshot = store.getSnapshot(); });
+
+    await store.ensureLoaded();
+    unsubscribe();
+    const beforeRemount = store.getSnapshot();
+    const remountUnsubscribe = store.subscribe(() => { snapshot = store.getSnapshot(); });
+    await store.ensureLoaded();
+
+    expect(snapshot).toBe(beforeRemount);
+    expect(store.getSnapshot().syncStatus).toEqual(status);
+    expect(store.getSnapshot().scan).toEqual(scan);
+    expect(api.syncStatus).toHaveBeenCalledOnce();
+    expect(api.importScan).toHaveBeenCalledOnce();
+    remountUnsubscribe();
+  });
+});

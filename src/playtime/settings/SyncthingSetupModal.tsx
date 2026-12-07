@@ -1,9 +1,14 @@
-import { ConfirmModal, DialogControlsSection, Field, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, Field, ScrollPanelGroup, ToggleField } from "@decky/ui";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
 import { syncSyncthingDetect, syncSyncthingSetup } from "../api";
 import type { PlaytimeSyncStatus, SyncthingDetection } from "../api";
+
+type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
+const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 type SyncthingSetupModalProps = {
   status: PlaytimeSyncStatus | null;
@@ -65,6 +70,7 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
+    <ModalScrollPanel style={modalScrollStyle}>
     <DialogControlsSection>
       {detection === null && !error ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : null}
       {detection && !detection.detected ? <Field focusable={false} childrenLayout="below">
@@ -85,5 +91,6 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
       />)}
       {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
     </DialogControlsSection>
+    </ModalScrollPanel>
   </ConfirmModal>;
 }

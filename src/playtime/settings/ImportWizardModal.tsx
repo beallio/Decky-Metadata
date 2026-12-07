@@ -1,5 +1,5 @@
-import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ToggleField } from "@decky/ui";
-import type { ComponentProps, ComponentType } from "react";
+import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ScrollPanelGroup, ToggleField } from "@decky/ui";
+import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
@@ -17,6 +17,10 @@ type ImportWizardModalProps = {
 type ProgressProps = ComponentProps<typeof ProgressBarWithInfo> & { childrenLayout?: "inline" | "below" };
 const ProgressField = ProgressBarWithInfo as ComponentType<ProgressProps>;
 
+type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
+const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
+
 export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }: ImportWizardModalProps) {
   const t = useT();
   const accounts = scan.accounts.filter((account) => !account.already_imported);
@@ -26,22 +30,24 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlaytimeImportReport | null>(null);
   const [error, setError] = useState("");
+  const canImport = selectedAccounts.length > 0 || Boolean(scan.legacy?.present && legacyTarget);
 
   const runImport = async () => {
-    if (busy || result) return;
+    if (busy || result || !canImport) return;
     setBusy(true);
     setError("");
     setProgress(0);
     try {
       const report = await importRun({
         accounts: selectedAccounts,
-        legacy_target: legacyTarget || null,
+        legacy_target: scan.legacy?.present ? legacyTarget || null : null,
       });
       setProgress(100);
       setResult(report);
       await onComplete(report);
     } catch (reason) {
       setError(translateBackendError(reason));
+      setProgress(null);
     } finally {
       setBusy(false);
     }
@@ -61,11 +67,12 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
     strOKButtonText={result ? t("playtimeSetup.done") : t("playtimeSetup.importFromPlayTime")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bDisableBackgroundDismiss={busy}
-    bOKDisabled={busy || (!result && selectedAccounts.length === 0 && !scan.legacy?.present)}
+    bOKDisabled={busy || (!result && !canImport)}
     onOK={result ? () => closeModal?.() : runImport}
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
+    <ModalScrollPanel style={modalScrollStyle}>
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.importAccountsHeading")}</DialogControlsSectionHeader>
       {accounts.length === 0 ? <Field focusable={false}>{t("playtimeSetup.importNoAccounts")}</Field> : accounts.map((account) => <div key={account.steam_id}>
@@ -104,5 +111,6 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
       </Field> : null}
       {!result && selectedAccounts.length === 0 && !scan.legacy?.present ? <Field focusable={false}>{t("playtimeSetup.importNoAccounts")}</Field> : null}
     </DialogControlsSection>
+    </ModalScrollPanel>
   </ConfirmModal>;
 }
