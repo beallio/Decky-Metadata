@@ -44,7 +44,6 @@ function usePlaytimeSetupSnapshot() {
   useEffect(() => {
     const unsubscribe = playtimeSetupStore.subscribe(() => setSnapshot(playtimeSetupStore.getSnapshot()));
     setSnapshot(playtimeSetupStore.getSnapshot());
-    void playtimeSetupStore.ensureLoaded();
     return unsubscribe;
   }, []);
   return snapshot;
@@ -58,6 +57,12 @@ export function PlayTimeSection() {
   const t = useT();
   const snapshot = usePlaytimeSnapshot();
   const setup = usePlaytimeSetupSnapshot();
+  useEffect(() => {
+    if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
+      void playtimeSetupStore.refreshSyncStatus();
+      void playtimeSetupStore.refreshImportScan();
+    }
+  }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncResult, setSyncResult] = useState("");
   const [r2Busy, setR2Busy] = useState(false);
@@ -236,7 +241,6 @@ export function PlayTimeSection() {
       <DropdownItem label={t("playtimeSetup.breakReminder")} rgOptions={breakOptions} selectedOption={settings.reminderToTakeBreaksInterval} disabled={preferenceDisabled} onChange={(option) => updateSetting("reminderToTakeBreaksInterval", option.data)} />
       <DropdownItem label={t("playtimeSetup.coverSize")} rgOptions={coverOptions} selectedOption={settings.coverScale} disabled={preferenceDisabled} onChange={(option) => updateSetting("coverScale", option.data)} />
       <DropdownItem label={t("playtimeSetup.sortBy")} rgOptions={sortOptionsTranslated} selectedOption={settings.selectedSortByOption} disabled={preferenceDisabled} onChange={(option) => updateSetting("selectedSortByOption", option.data)} />
-      <ToggleField label={t("playtimeSetup.checksumDetection")} checked={settings.isEnabledDetectionOfGamesByFileChecksum} disabled={preferenceDisabled} onChange={(value) => updateSetting("isEnabledDetectionOfGamesByFileChecksum", value)} />
       <ToggleField label={t("playtimeSetup.mergedPlaytime")} checked={settings.isMergedPlaytimeEnabled} disabled={preferenceDisabled} onChange={(value) => updateSetting("isMergedPlaytimeEnabled", value)} />
     </DialogControlsSection>
 
@@ -255,13 +259,13 @@ export function PlayTimeSection() {
       /> : null}
       {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
       {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={!settings.enabled || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={!settings.enabled || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
       {syncStatus?.r2.configured ? <>
         <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
         <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
       </> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={syncBusy || syncLoading || syncStatus?.mode === "none"} onClick={() => void runSyncNow()}>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={!settings.enabled || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
         <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>
       </ButtonItem>
       {syncResult ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult}</div></Field> : null}
@@ -275,7 +279,7 @@ export function PlayTimeSection() {
       {canImport ? <ButtonItem
         layout="inline"
         label={t("playtimeSetup.importHeading")}
-        disabled={Boolean(snapshot.conflict.pluginName)}
+        disabled={!settings.enabled || !snapshot.currentUser || Boolean(snapshot.conflict.pluginName)}
         onClick={openImportWizard}
       >{t("playtimeSetup.importFromPlayTime")}</ButtonItem> : null}
       {canImport && snapshot.conflict.pluginName ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}

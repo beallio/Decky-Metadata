@@ -26,8 +26,7 @@ PlayTime includes:
 game.
 - **Tracking status** for each game: pause tracking, hide it from reports, or
   ignore it.
-- Settings for time display, the first day of the week, break reminders,
-  cover size, sort order, file-checksum game detection, and merged play time.
+  cover size, sort order, and merged play time.
 
 PlayTime also updates Steam's **Play Time** and **Last Played** fields for
 non-Steam games.

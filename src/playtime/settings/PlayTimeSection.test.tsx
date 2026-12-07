@@ -213,6 +213,18 @@ beforeEach(async () => {
 });
 
 describe("PlayTime settings setup", () => {
+  it("loads sync and import data when PlayTime is enabled after mount", async () => {
+    harness.snapshot.settings.enabled = false;
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    vi.clearAllMocks();
+    harness.snapshot.settings.enabled = true;
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    await settle();
+    expect(harness.api.syncStatus).toHaveBeenCalledOnce();
+    expect(harness.api.importScan).toHaveBeenCalledOnce();
+  });
   it("blocks enabling PlayTime while a conflicting plugin is active", async () => {
     harness.snapshot.conflict.pluginName = "PlayTime";
     const tree = await mountedSection();
