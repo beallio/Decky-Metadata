@@ -237,9 +237,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "set_playtime_settings" => {
             arity(&args, 1, 1)?;
-            state
-                .set_setting("playtime", storage::validate_playtime_settings(&args[0])?)
-                .await
+            let settings = storage::validate_playtime_settings(&args[0])?;
+            let saved = state.set_setting("playtime", settings).await?;
+            if !saved["enabled"].as_bool().unwrap_or(false) {
+                let _ = state.playtime.db.clear_current_user().await;
+            }
+            Ok(saved)
         }
         "get_hltb_stats" => {
             arity(&args, 3, 4)?;
@@ -1438,6 +1441,32 @@ mod tests {
                 .await
                 .unwrap(),
             settings
+        );
+        state
+            .playtime
+            .db
+            .set_current_user(&state.playtime.runtime_root, "123")
+            .await
+            .unwrap();
+        assert_eq!(state.playtime.db.current_user().as_deref(), Some("123"));
+        let mut disabled_settings = settings.clone();
+        disabled_settings["enabled"] = json!(false);
+        dispatch(
+            Arc::clone(&state),
+            "set_playtime_settings",
+            vec![disabled_settings],
+        )
+        .await
+        .unwrap();
+        assert_eq!(state.playtime.db.current_user(), None);
+        assert_eq!(
+            crate::playtime::rpc::dispatch(
+                Arc::clone(&state),
+                "playtime_clear_current_user",
+                Vec::new(),
+            )
+            .await,
+            Ok(Value::Null)
         );
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);
