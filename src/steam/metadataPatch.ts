@@ -18,6 +18,14 @@ import { refreshNativeReleaseDateView } from "./releaseDateView";
 import { CompatibilityDefaultScope, DeckCompatibilityCategory, MetadataData, SteamOsCompatibilityCategory, SteamOverview } from "../types";
 import * as log from "../log";
 import {
+  applyPlaytimeToDetails,
+  applyPlaytimeToOverview,
+  clearPlaytimeSnapshots,
+  restorePlaytimeDetails,
+  restorePlaytimeOverview,
+} from "../playtime/overviewBridge";
+import { subscribePlaytimeOverview } from "../playtime/overviewProvider";
+import {
   NON_STEAM_APP_TYPE,
   type DeferredCompatibilityUpdate,
   Unpatch,
@@ -33,6 +41,7 @@ import {
   isCurrentGameInfoRoute,
   isNonSteamApp,
   isNativeNonSteamShortcut,
+  isNativeSteamGame,
   isNonSteamAppWithoutPatchedMethod,
   metadataCache,
   replaceMetadataCacheEntries,
@@ -455,7 +464,7 @@ const applyCompatibilityToOverview = (
   return applyCompatibilityPacked(appId, overview, packed);
 };
 
-type CompatibilityPublication = { appId: number; overview: any };
+type CompatibilityPublication = { appId: number; overview: any; allowNativeSteamGame?: boolean };
 
 const RETAINED_COMPATIBILITY_BASELINES_KEY = "__deckyMetadataRetainedCompatibilityBaselines";
 
@@ -569,9 +578,12 @@ const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublica
   try {
     const overviews = appStore?.m_mapApps;
     if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function") return false;
-    for (const { appId, overview } of updates) {
-      // Never publish a stale entry, an alias, or an official Steam overview.
-      if (overviews.get(appId) !== overview || !isNativeNonSteamShortcut(overview)) continue;
+    for (const { appId, overview, allowNativeSteamGame } of updates) {
+      // Never publish a stale entry, an alias, or an ineligible Steam overview.
+      if (
+        overviews.get(appId) !== overview ||
+        (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview)))
+      ) continue;
       const replacement = createCompatibilityReplacement(overview);
       if (!replacement) continue;
       // Another plugin can decorate the observable map setter. This replacement
@@ -993,7 +1005,8 @@ const syncStoreCategories = (overview: any, categories: number[] | undefined) =>
 };
 
 const applyMetadataToOverview = (appId: number, overview: any) => {
-  if (!isNativeNonSteamShortcut(overview)) return false;
+  const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
+  if (!isNativeNonSteamShortcut(overview)) return playtimeChanged;
   const metadata = metadataCache[String(appId)];
   // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
   if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -1006,7 +1019,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Steam objects are not always writable during early bootstrap.
     }
     const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
   }
 
   let compatibilityChanged = false;
@@ -1024,7 +1037,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
 
   const appData = appDetailsStore?.GetAppData?.(appId);
   if (!appData) {
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
   }
   ensureDetailsOverviewSafeFields(appId);
 
@@ -1060,7 +1073,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Cache writes can fail if the page has not finished creating app data.
     }
   }
-  return compatibilityChanged;
+  return playtimeChanged || compatibilityChanged;
 };
 
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
@@ -1273,6 +1286,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   const detailsProto = appDetailsStore?.__proto__;
   const infoStore = (globalThis as any).appInfoStore;
   if (!overviewProto || !detailsProto) return;
+  const knownPlaytimeDetails = new Map<number, { details: unknown; overview: unknown }>();
 
   const settings = typeof SteamClient === "undefined" ? undefined : SteamClient.Settings;
   if (settings?.RegisterForTimeZoneChange) {
@@ -1290,7 +1304,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(() => registration.unregister());
   }
 
-  let incomingCompatibilityChanged = false;
+  let incomingOverviewChanged = false;
   let updateOverviewPatched = false;
   let fallbackRevisionQueued = false;
   const publishFallbackCompatibilityRevision = () => {
@@ -1298,8 +1312,8 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     fallbackRevisionQueued = true;
     queueMicrotask(() => {
       fallbackRevisionQueued = false;
-      if (!incomingCompatibilityChanged) return;
-      incomingCompatibilityChanged = false;
+      if (!incomingOverviewChanged) return;
+      incomingOverviewChanged = false;
       notifyCompatibilityRevision();
     });
   };
@@ -1307,15 +1321,18 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(
       patchMethod(infoStore, "OnAppOverviewChange", (_thisValue, original, args) => {
         const incoming = Array.isArray(args[0]) ? args[0] : [];
-        incomingCompatibilityChanged = incoming.reduce(
-          (changed: boolean, overview: any) => applyCompatibilityToIncomingOverview(overview) || changed,
-          incomingCompatibilityChanged,
+        incomingOverviewChanged = incoming.reduce(
+          (changed: boolean, overview: any) =>
+            applyCompatibilityToIncomingOverview(overview) ||
+            applyPlaytimeToOverview(Number(overview?.appid?.()), overview) ||
+            changed,
+          incomingOverviewChanged,
         );
         const result = original(...args);
         // Some Steam builds expose UpdateAppOverview as a read-only native
         // method. Publish once in a microtask after this input batch instead
         // of allowing that optional lifecycle hook to abort every Steam patch.
-        if (!updateOverviewPatched && incomingCompatibilityChanged) {
+        if (!updateOverviewPatched && incomingOverviewChanged) {
           publishFallbackCompatibilityRevision();
         }
         return result;
@@ -1327,9 +1344,9 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     try {
       unpatchers.push(
         patchMethod(appStore, "UpdateAppOverview", (_thisValue, original, args) => {
-          incomingCompatibilityChanged = false;
+          incomingOverviewChanged = false;
           const result = original(...args);
-          if (incomingCompatibilityChanged) notifyCompatibilityRevision();
+          if (incomingOverviewChanged) notifyCompatibilityRevision();
           return result;
         })
       );
@@ -1344,18 +1361,22 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   // SteamUI caller can observe the transient shortcut-only version. The
   // identity guard keeps ordinary reads and renders allocation-free.
   if (detailsProto?.GetAppData) {
-    const observedDetails = new Map<number, any>();
     unpatchers.push(
       patchMethod(detailsProto, "GetAppData", (_thisValue, original, args) => {
         const appId = Number(args[0]);
         const appData = original(...args);
         const details = appData?.details;
-        if (!Number.isFinite(appId) || appId <= 0 || !details) {
-          if (Number.isFinite(appId)) observedDetails.delete(appId);
+        if (!Number.isFinite(appId) || appId <= 0) return appData;
+        const nativeOverview = getNativeOverview(appId);
+        if (!details) {
+          knownPlaytimeDetails.delete(appId);
+          applyPlaytimeToDetails(appId, details, nativeOverview);
           return appData;
         }
-        if (observedDetails.get(appId) === details) return appData;
-        observedDetails.set(appId, details);
+        const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
+        knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
+        applyPlaytimeToDetails(appId, details, nativeOverview);
+        if (detailsWereObserved) return appData;
 
         const metadata = metadataCache[String(appId)];
         const overview = getOverview(appId);
@@ -1610,6 +1631,52 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   } catch (error) {
     log.warn("patch", "app details sections patch skipped", error);
   }
+  const refreshPlaytimeOverviews = () => {
+    const overviews = appStore?.m_mapApps;
+    if (!overviews || typeof overviews.entries !== "function") return;
+    const publications: CompatibilityPublication[] = [];
+    for (const [key, overview] of overviews.entries()) {
+      const appId = Number(overview?.appid ?? key);
+      if (!Number.isFinite(appId) || appId <= 0) continue;
+      if (applyPlaytimeToOverview(appId, overview)) {
+        publications.push({ appId, overview, allowNativeSteamGame: true });
+      }
+    }
+    publishCompatibilityReplacements(publications);
+    for (const [appId, known] of knownPlaytimeDetails) {
+      if (known.details && typeof known.details === "object" && known.overview && typeof known.overview === "object") {
+        applyPlaytimeToDetails(
+          appId,
+          known.details as Record<string, unknown>,
+          known.overview as Record<string, unknown>,
+        );
+      }
+    }
+  };
+  const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
+  refreshPlaytimeOverviews();
+  unpatchers.push(() => {
+    unsubscribePlaytimeOverview();
+    const overviews = appStore?.m_mapApps;
+    if (overviews && typeof overviews.entries === "function") {
+      const publications: CompatibilityPublication[] = [];
+      for (const [key, overview] of overviews.entries()) {
+        const appId = Number(overview?.appid ?? key);
+        if (!Number.isFinite(appId) || appId <= 0) continue;
+        if (restorePlaytimeOverview(appId, overview)) {
+          publications.push({ appId, overview, allowNativeSteamGame: true });
+        }
+      }
+      publishCompatibilityReplacements(publications);
+    for (const [appId, known] of knownPlaytimeDetails) {
+      if (known.details && typeof known.details === "object") {
+        restorePlaytimeDetails(appId, known.details as Record<string, unknown>);
+      }
+    }
+    knownPlaytimeDetails.clear();
+    }
+    clearPlaytimeSnapshots();
+  });
 };
 
 export const allNonSteamGames = async (): Promise<{ appid: number; name: string; exe?: string; start_dir?: string; launch_options?: string; shortcut_path?: string }[]> => {
