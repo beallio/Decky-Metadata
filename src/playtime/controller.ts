@@ -1,6 +1,6 @@
-import { getPlaytimeSettings, setPlaytimeSettings } from "../backend";
+import { getPlaytimeSettings, setPlaytimeSettings, type PlaytimeSettings } from "../backend";
+export type { PlaytimeSettings } from "../backend";
 import {
-  applyManualTimeCorrection,
   fetchPlaytimeInformation,
   statisticsForLastTwoWeeks,
   type PlaytimeInformation,
@@ -16,25 +16,12 @@ import {
 } from "./overviewProvider";
 import { PlaytimeSessionTracker, type TrackerPort } from "./sessionTracker";
 
-export type PlaytimeSettings = {
-  enabled: boolean;
-  reminderToTakeBreaksInterval: -1 | 15 | 30 | 60 | 120;
-  displayTime: { showTimeInHours: boolean; showSeconds: boolean };
-  coverScale: number;
-  selectedSortByOption: string;
-  isEnabledDetectionOfGamesByFileChecksum: boolean;
-  isMergedPlaytimeEnabled: boolean;
-  weekStartsOn: 0 | 1;
-  scope: PlaytimeScope;
-  import_settings_done: boolean;
-};
 export const DEFAULT_PLAYTIME_SETTINGS: PlaytimeSettings = {
   enabled: false,
   reminderToTakeBreaksInterval: -1,
   displayTime: { showTimeInHours: true, showSeconds: false },
   coverScale: 1,
   selectedSortByOption: "mostPlayed",
-  isEnabledDetectionOfGamesByFileChecksum: false,
   isMergedPlaytimeEnabled: false,
   weekStartsOn: 1,
   scope: "all",
@@ -56,7 +43,6 @@ type SettingsStore = {
 type OverviewApi = {
   fetchPlaytimeInformation: (scope: PlaytimeScope) => Promise<PlaytimeInformation[]>;
   statisticsForLastTwoWeeks: (scope: PlaytimeScope) => Promise<PlaytimePeriodStats[]>;
-  applyManualTimeCorrection: (entries: Array<{ game: { id: string; name: string }; time: number }>) => Promise<unknown>;
 };
 type SettingsWaiter = { resolve: (saved: boolean) => void };
 type QueuedSettings = { settings: PlaytimeSettings; waiters: SettingsWaiter[] };
@@ -69,10 +55,10 @@ export type PlaytimeControllerOptions = {
 };
 
 const settingsStore: SettingsStore = {
-  get: async () => await getPlaytimeSettings() as unknown as PlaytimeSettings,
-  set: async (settings) => await setPlaytimeSettings(settings as unknown as { enabled: boolean }) as unknown as PlaytimeSettings,
+  get: getPlaytimeSettings,
+  set: setPlaytimeSettings,
 };
-const overviewApi: OverviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks, applyManualTimeCorrection };
+const overviewApi: OverviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks };
 const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
 const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
 const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
@@ -131,8 +117,6 @@ function importLegacySettings(current: PlaytimeSettings, raw: unknown): Playtime
   if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
     next.selectedSortByOption = raw.selectedSortByOption;
   }
-  const detectionEnabled = legacyBoolean(raw.isEnabledDetectionOfGamesByFileChecksum);
-  if (detectionEnabled !== undefined) next.isEnabledDetectionOfGamesByFileChecksum = detectionEnabled;
   const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
   if (mergedEnabled !== undefined) next.isMergedPlaytimeEnabled = mergedEnabled;
   if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1) next.weekStartsOn = raw.weekStartsOn;
@@ -215,6 +199,7 @@ export class PlaytimeController {
       this.publish({ conflict: this.conflicts.getConflict("playtime") });
       this.applyRuntime();
     });
+    this.publish({ conflict: this.conflicts.getConflict("playtime") });
     this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
       this.publish({ currentUser });
       void this.refreshOverview();
@@ -263,17 +248,6 @@ export class PlaytimeController {
     return this.setSettings({ ...this.snapshot.settings, scope });
   }
 
-  async applyManualTimeCorrection(entries: Array<{ game: { id: string; name: string }; time: number }>): Promise<boolean> {
-    if (!this.isOverviewEnabled()) return false;
-    try {
-      await this.api.applyManualTimeCorrection(entries);
-      await this.refreshOverview();
-      return true;
-    } catch (error) {
-      this.publish({ lastError: translateBackendError(error) });
-      return false;
-    }
-  }
 
   async refreshOverview(): Promise<void> {
     if (!this.shouldProvideOverview()) {
@@ -310,6 +284,7 @@ export class PlaytimeController {
         setPlaytimeOverviewProvider(this.provider);
         this.providerRegistered = true;
       }
+      this.publish({ lastError: "" });
     } catch (error) {
       if (this.mounted && generation === this.overviewGeneration) {
         this.publish({ lastError: translateBackendError(error) });
@@ -318,8 +293,9 @@ export class PlaytimeController {
   }
 
   private async loadSettings(generation: number): Promise<void> {
+    let settings: PlaytimeSettings;
     try {
-      let settings = normalizeSettings(await this.settingsBackend.get());
+      settings = normalizeSettings(await this.settingsBackend.get());
       if (!settings.import_settings_done) {
         const legacy = await this.readLegacySettingsSafely();
         if (legacy.read) {
@@ -327,18 +303,24 @@ export class PlaytimeController {
           settings = normalizeSettings(await this.settingsBackend.set(settings));
         }
       }
-      if (!this.isCurrent(generation)) return;
-      this.confirmed = settings;
-      this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
-      this.applyRuntime();
-      await this.tracker.start();
-      if (this.isCurrent(generation)) await this.refreshOverview();
     } catch (error) {
       if (!this.isCurrent(generation)) return;
       this.publish({ busy: false, lastError: translateBackendError(error) });
       this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
       try { await this.tracker.start(); } catch (trackerError) { this.publish({ lastError: translateBackendError(trackerError) }); }
+      return;
     }
+    if (!this.isCurrent(generation)) return;
+    this.confirmed = settings;
+    this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
+    this.applyRuntime();
+    try {
+      await this.tracker.start();
+    } catch (error) {
+      if (this.isCurrent(generation)) this.publish({ lastError: translateBackendError(error) });
+      return;
+    }
+    if (this.isCurrent(generation)) await this.refreshOverview();
   }
 
   /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */
@@ -390,11 +372,16 @@ export class PlaytimeController {
 
   private applyRuntime(): void {
     if (!this.snapshot.settingsLoaded) return;
-    this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+    const ready = this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+    const overviewGeneration = this.overviewGeneration;
     if (this.shouldProvideOverview()) {
       if (this.providerRegistered) notifyPlaytimeOverviewChanged();
-      void this.refreshOverview();
     } else this.clearProvider();
+    void Promise.resolve(ready).then(() => {
+      if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview()) return this.refreshOverview();
+    }).catch((error) => {
+      if (this.mounted) this.publish({ lastError: translateBackendError(error) });
+    });
   }
 
   private isOverviewEnabled(): boolean {
