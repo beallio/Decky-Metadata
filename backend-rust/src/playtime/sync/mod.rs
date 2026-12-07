@@ -6,6 +6,7 @@ pub mod snapshot;
 pub mod syncthing;
 
 use crate::{playtime::db::DbState, state::AppState};
+use crate::playtime::db::db_path;
 use config::{R2State, account_dir, config_path};
 use decky_plugin::MethodResult;
 use serde_json::{Value, json};
@@ -115,7 +116,11 @@ impl SyncState {
         }
         if let Err(error) = timeout(
             Duration::from_secs(1),
-            publish_syncthing(db, &user, &device_id, &folder),
+            publish_syncthing(
+                db_path(&self.runtime_root, &user),
+                &device_id,
+                &folder,
+            ),
         )
         .await
         .unwrap_or_else(|_| Err("shutdown sync publish timed out".to_owned()))
@@ -408,17 +413,17 @@ async fn debounce_window(
 }
 
 async fn publish_syncthing(
-    db: &DbState,
-    user: &str,
+    source: PathBuf,
     device_id: &str,
     folder: &Path,
 ) -> Result<(), String> {
     let folder = folder.to_path_buf();
     let device_id = device_id.to_owned();
-    db.with_conn_for_user(user.to_owned(), move |connection| {
-        snapshot::publish(connection, &folder, &device_id).map(|_| ())
+    tokio::task::spawn_blocking(move || {
+        snapshot::publish(&source, &folder, &device_id).map(|_| ())
     })
     .await
+    .map_err(|error| error.to_string())?
 }
 
 pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> MethodResult {

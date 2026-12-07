@@ -1,6 +1,6 @@
 use super::config::SyncConfig;
 use super::*;
-use crate::playtime::db::DbState;
+use crate::playtime::db::{DbState, db_path};
 use ring::digest::{SHA256, digest};
 use serde_json::{Value, json};
 use std::{
@@ -542,17 +542,12 @@ async fn r2_cycle_publishes_downloads_imports_and_skips_unchanged_etag() {
     let root_b = TestRoot::new();
     let source_dir = TestRoot::new();
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 3600.0).await;
-    let db_b = active_db(root_b.path(), "100", DEVICE_B, "2", 5400.0).await;
-    let source = db_b
-        .with_conn_for_user("100".into(), {
-            let dir = source_dir.path().to_path_buf();
-            move |connection| {
-                snapshot::publish(connection, &dir, DEVICE_B)
-                    .map(|path| path.to_string_lossy().into_owned())
-            }
-        })
-        .await
-        .unwrap();
+    active_db(root_b.path(), "100", DEVICE_B, "2", 5400.0).await;
+    let source =
+        snapshot::publish(&db_path(root_b.path(), "100"), source_dir.path(), DEVICE_B)
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
 
     let server = MockS3::start().await;
     server
@@ -632,17 +627,12 @@ async fn r2_download_error_does_not_skip_other_peers() {
     let root_c = TestRoot::new();
     let source_dir = TestRoot::new();
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 3600.0).await;
-    let db_c = active_db(root_c.path(), "100", DEVICE_C, "3", 1800.0).await;
-    let source = db_c
-        .with_conn_for_user("100".into(), {
-            let dir = source_dir.path().to_path_buf();
-            move |connection| {
-                snapshot::publish(connection, &dir, DEVICE_C)
-                    .map(|path| path.to_string_lossy().into_owned())
-            }
-        })
-        .await
-        .unwrap();
+    active_db(root_c.path(), "100", DEVICE_C, "3", 1800.0).await;
+    let source =
+        snapshot::publish(&db_path(root_c.path(), "100"), source_dir.path(), DEVICE_C)
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
     let server = MockS3::start().await;
     server.state.insert(&format!("{DEVICE_B}.db"), b"bad".to_vec());
     server
@@ -982,26 +972,18 @@ async fn two_node_syncthing() {
     let db_b_root = root.path().join("db-b");
     let db_a = active_db(&db_a_root, "1001", DEVICE_A, "11", 120.0).await;
     let db_b = active_db(&db_b_root, "1001", DEVICE_B, "22", 240.0).await;
-    let published_a = db_a
-        .with_conn_for_user("1001".into(), {
-            let folder = folder_a[0].clone();
-            move |connection| {
-                snapshot::publish(connection, &folder, DEVICE_A)
-                    .map(|path| path.to_string_lossy().into_owned())
-            }
-        })
-        .await
-        .unwrap();
-    let published_b = db_b
-        .with_conn_for_user("1001".into(), {
-            let folder = folder_a[1].clone();
-            move |connection| {
-                snapshot::publish(connection, &folder, DEVICE_B)
-                    .map(|path| path.to_string_lossy().into_owned())
-            }
-        })
-        .await
-        .unwrap();
+    let published_a = snapshot::publish(
+        &db_path(&db_a_root, "1001"),
+        &folder_a[0],
+        DEVICE_A,
+    )
+    .unwrap();
+    let published_b = snapshot::publish(
+        &db_path(&db_b_root, "1001"),
+        &folder_a[1],
+        DEVICE_B,
+    )
+    .unwrap();
     let hash_a = digest(&SHA256, &fs::read(&published_a).unwrap());
     let hash_b = digest(&SHA256, &fs::read(&published_b).unwrap());
     timeout(Duration::from_secs(60), async {

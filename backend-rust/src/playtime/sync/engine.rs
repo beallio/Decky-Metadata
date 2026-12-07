@@ -3,7 +3,7 @@ use super::{
     r2::{FileGetResult, R2Client, R2Config},
     snapshot,
 };
-use crate::playtime::db::DbState;
+use crate::playtime::db::{DbState, db_path};
 use std::{
     fs,
     path::Path,
@@ -38,13 +38,14 @@ pub(crate) async fn run(
                 .as_deref()
                 .ok_or("Syncthing folder path is not configured")?
                 .to_path_buf();
+            let source = db_path(runtime_root, steam_id);
             let publish_folder = folder.clone();
-            let temp = db
-                .with_conn_for_user(steam_id.to_owned(), move |connection| {
-                    snapshot::create_snapshot(connection, &publish_folder)
-                })
-                .await?;
-            snapshot::finish_publish(&temp, &folder, device_id)?;
+            let publish_device = device_id.to_owned();
+            tokio::task::spawn_blocking(move || {
+                snapshot::publish(&source, &publish_folder, &publish_device)
+            })
+            .await
+            .map_err(|error| error.to_string())??;
             config.last_publish_at = Some(now());
             import_peers(db, steam_id, &folder, device_id).await?
         }
@@ -54,13 +55,14 @@ pub(crate) async fn run(
                 R2Config::load(&credential_path).map_err(|error| error.to_string())?;
             let client = R2Client::new(credentials).map_err(|error| error.to_string())?;
             let out_dir = account.join("r2-out");
-            let temp_dir = out_dir.clone();
-            let temp = db
-                .with_conn_for_user(steam_id.to_owned(), move |connection| {
-                    snapshot::create_snapshot(connection, &temp_dir)
-                })
-                .await?;
-            let published = snapshot::finish_publish(&temp, &out_dir, device_id)?;
+            let source = db_path(runtime_root, steam_id);
+            let publish_folder = out_dir.clone();
+            let publish_device = device_id.to_owned();
+            let published = tokio::task::spawn_blocking(move || {
+                snapshot::publish(&source, &publish_folder, &publish_device)
+            })
+            .await
+            .map_err(|error| error.to_string())??;
             let upload = client
                 .put_object_file(&format!("{device_id}.db"), &published)
                 .await
