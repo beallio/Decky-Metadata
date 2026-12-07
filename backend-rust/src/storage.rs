@@ -970,7 +970,6 @@ pub fn default_playtime_settings() -> Value {
         "displayTime": {"showTimeInHours": true, "showSeconds": false},
         "coverScale": 1,
         "selectedSortByOption": "mostPlayed",
-        "isEnabledDetectionOfGamesByFileChecksum": false,
         "isMergedPlaytimeEnabled": false,
         "weekStartsOn": 1,
         "scope": "all",
@@ -993,7 +992,6 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
     };
     for key in [
         "enabled",
-        "isEnabledDetectionOfGamesByFileChecksum",
         "isMergedPlaytimeEnabled",
         "import_settings_done",
     ] {
@@ -1056,7 +1054,6 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
         || !same_keys(display_time, &defaults["displayTime"])
         || ![
             "enabled",
-            "isEnabledDetectionOfGamesByFileChecksum",
             "isMergedPlaytimeEnabled",
             "import_settings_done",
         ]
@@ -2247,7 +2244,6 @@ mod tests {
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
-                "isEnabledDetectionOfGamesByFileChecksum": false,
                 "isMergedPlaytimeEnabled": false,
                 "weekStartsOn": 1,
                 "scope": "all",
@@ -2255,6 +2251,13 @@ mod tests {
             })
         );
         assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
+        let mut old = defaults.clone();
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        assert!(
+            normalize_playtime_settings(&old)
+                .get("isEnabledDetectionOfGamesByFileChecksum")
+                .is_none()
+        );
         let mut changed = defaults.clone();
         changed["enabled"] = json!(true);
         changed["displayTime"]["showSeconds"] = json!(true);
@@ -2270,7 +2273,6 @@ mod tests {
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
-                "isEnabledDetectionOfGamesByFileChecksum": false,
                 "isMergedPlaytimeEnabled": false,
                 "weekStartsOn": 1,
                 "scope": "all",
@@ -2291,6 +2293,24 @@ mod tests {
         ] {
             assert!(validate_playtime_settings(&invalid).is_err());
         }
+    }
+    #[tokio::test]
+    async fn old_playtime_settings_load_without_checksum_setting() {
+        let dir = TempDir::new();
+        let mut old = default_playtime_settings();
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        std::fs::write(
+            dir.0.join(SETTINGS_FILE_NAME),
+            serde_json::to_vec(&json!({"playtime": old})).unwrap(),
+        )
+        .unwrap();
+
+        let store = Storage::open(dir.0.clone()).await.unwrap();
+
+        assert_eq!(
+            store.data()["playtime"]["isEnabledDetectionOfGamesByFileChecksum"],
+            false
+        );
     }
 
     static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
