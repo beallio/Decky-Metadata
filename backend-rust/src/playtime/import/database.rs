@@ -171,13 +171,13 @@ fn read_only_uri(path: &Path) -> String {
         }
     }
     uri.push_str("?mode=ro");
-    // Avoid SQLite creating source-side WAL files when no live WAL sidecars exist.
-    let has_wal_sidecars = ["-wal", "-shm"].into_iter().all(|suffix| {
+    // Immutable mode ignores WAL records, so only use it without any journal sidecars.
+    let has_sidecars = ["-wal", "-shm", "-journal"].into_iter().any(|suffix| {
         let mut sidecar = path.as_os_str().to_os_string();
         sidecar.push(suffix);
         Path::new(&sidecar).is_file()
     });
-    if !has_wal_sidecars {
+    if !has_sidecars {
         uri.push_str("&immutable=1");
     }
     uri
@@ -221,12 +221,43 @@ impl Drop for TempSnapshot {
 fn snapshot_source(source_path: &Path, runtime_root: &Path) -> Result<TempSnapshot, String> {
     let snapshot = TempSnapshot::create(runtime_root)?;
     {
-        let source_uri = read_only_uri(source_path);
-        let source = Connection::open_with_flags(
-            source_uri,
-            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
-        )
-        .map_err(database_error)?;
+        let mut wal_path = source_path.as_os_str().to_os_string();
+        wal_path.push("-wal");
+        let wal_path = PathBuf::from(wal_path);
+        let mut shm_path = source_path.as_os_str().to_os_string();
+        shm_path.push("-shm");
+        let shm_path = PathBuf::from(shm_path);
+        let mut journal_path = source_path.as_os_str().to_os_string();
+        journal_path.push("-journal");
+        let journal_path = PathBuf::from(journal_path);
+        let copy_sidecars = (wal_path.is_file() && !shm_path.is_file()) || journal_path.is_file();
+        let copied_source = if copy_sidecars {
+            let copy = TempSnapshot::create(runtime_root)?;
+            fs::copy(source_path, &copy.path).map_err(database_error)?;
+            for sidecar in [&wal_path, &journal_path] {
+                if sidecar.is_file() {
+                    let mut destination = copy.path.as_os_str().to_os_string();
+                    destination.push(if sidecar == &wal_path {
+                        "-wal"
+                    } else {
+                        "-journal"
+                    });
+                    fs::copy(sidecar, PathBuf::from(destination)).map_err(database_error)?;
+                }
+            }
+            Some(copy)
+        } else {
+            None
+        };
+        let source = if let Some(copy) = &copied_source {
+            Connection::open(&copy.path).map_err(database_error)?
+        } else {
+            Connection::open_with_flags(
+                read_only_uri(source_path),
+                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+            )
+            .map_err(database_error)?
+        };
         source
             .busy_timeout(Duration::from_secs(5))
             .map_err(database_error)?;
@@ -235,6 +266,7 @@ fn snapshot_source(source_path: &Path, runtime_root: &Path) -> Result<TempSnapsh
         backup
             .run_to_completion(i32::MAX, Duration::from_millis(25), None)
             .map_err(database_error)?;
+        drop(copied_source);
     }
     Ok(snapshot)
 }
@@ -276,7 +308,7 @@ fn validate_import_source(connection: &Connection) -> Result<(), String> {
         "SELECT date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min FROM play_time",
         |row| {
             let _: Option<String> = row.get(0)?;
-            let _: i64 = row.get(1)?;
+            let _: rusqlite::types::Value = row.get(1)?;
             let _: Option<String> = row.get(2)?;
             let _: Option<String> = row.get(3)?;
             let _: String = row.get(4)?;
@@ -409,17 +441,24 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
                     {
                         continue;
                     }
-                    let snapshot = snapshot_source(&source_path, runtime_root)?;
-                    let connection = Connection::open(&snapshot.path).map_err(database_error)?;
-                    integrity_check(&connection)?;
-                    let (sessions, games, last_played) = source_stats(&connection)?;
-                    accounts.push(json!({
-                        "steam_id": steam_id,
-                        "sessions": sessions,
-                        "games": games,
-                        "last_played": last_played,
-                        "already_imported": already_imported(runtime_root, &steam_id)?
-                    }));
+                    let result = (|| {
+                        let connection = Connection::open_with_flags(
+                            read_only_uri(&source_path),
+                            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+                        )
+                        .map_err(database_error)?;
+                        let (sessions, games, last_played) = source_stats(&connection)?;
+                        Ok::<_, String>((sessions, games, last_played))
+                    })();
+                    if let Ok((sessions, games, last_played)) = result {
+                        accounts.push(json!({
+                            "steam_id": steam_id,
+                            "sessions": sessions,
+                            "games": games,
+                            "last_played": last_played,
+                            "already_imported": already_imported(runtime_root, &steam_id).unwrap_or(false)
+                        }));
+                    }
                 }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -567,6 +606,11 @@ fn merge_snapshot(
     }
     let mut imported_rows = 0_i64;
     {
+        let mut insert_session = transaction
+            .prepare(
+                "INSERT OR IGNORE INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            )
+            .map_err(database_error)?;
         let mut statement = source
             .prepare(
                 "SELECT date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min FROM play_time",
@@ -575,18 +619,24 @@ fn merge_snapshot(
         let mut rows = statement.query([]).map_err(database_error)?;
         while let Some(row) = rows.next().map_err(database_error)? {
             let date_time: Option<String> = row.get(0).map_err(database_error)?;
-            let duration: i64 = row.get(1).map_err(database_error)?;
+            let duration: rusqlite::types::Value = row.get(1).map_err(database_error)?;
             let game_id: Option<String> = row.get(2).map_err(database_error)?;
             let migrated: Option<String> = row.get(3).map_err(database_error)?;
             let session_id: String = row.get(4).map_err(database_error)?;
             let device_id: String = row.get(5).map_err(database_error)?;
             let started_at_utc: Option<i64> = row.get(6).map_err(database_error)?;
             let tz_offset_min: Option<i64> = row.get(7).map_err(database_error)?;
-            imported_rows += transaction
-                .execute(
-                    "INSERT OR IGNORE INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                    params![date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min],
-                )
+            imported_rows += insert_session
+                .execute(params![
+                    date_time,
+                    duration,
+                    game_id,
+                    migrated,
+                    session_id,
+                    device_id,
+                    started_at_utc,
+                    tz_offset_min
+                ])
                 .map_err(database_error)? as i64;
         }
     }
@@ -854,7 +904,6 @@ async fn run_impl(
     }
     Ok(json!({"sources": sources}))
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -1511,5 +1560,69 @@ mod tests {
         .unwrap();
         assert_eq!(other["sources"][0]["status"], "claimed_by_other");
         assert!(!root.target("300").exists());
+    }
+
+    #[tokio::test]
+    async fn imports_float_duration() {
+        let root = TestRoot::new();
+        let source = create_source(&root.source_account("800"), "Float duration");
+        source.execute(
+            "INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min) VALUES ('2025-01-01T00:00:00', 12.5, 'parent', NULL, 'float-session', ?1, 1, 0)",
+            [DEVICE_ID],
+        ).unwrap();
+        drop(source);
+        let db_state = DbState::default();
+        db_state.set_device_id(DEVICE_ID);
+        let result = run(
+            &root.runtime_root(),
+            &db_state,
+            vec!["800".to_owned()],
+            None,
+            DEVICE_ID,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["sources"][0]["status"], "imported");
+        let target = Connection::open(root.target("800")).unwrap();
+        let duration: f64 = target
+            .query_row("SELECT duration FROM play_time", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(duration, 12.5);
+    }
+
+    #[test]
+    fn scan_skips_a_corrupt_account_database() {
+        let root = TestRoot::new();
+        let good = create_source(&root.source_account("900"), "Good");
+        drop(good);
+        let bad_path = root.source_account("901");
+        fs::create_dir_all(bad_path.parent().unwrap()).unwrap();
+        fs::write(bad_path, b"not sqlite").unwrap();
+        let result = scan(&root.runtime_root()).unwrap();
+        assert_eq!(result["accounts"].as_array().unwrap().len(), 1);
+        assert_eq!(result["accounts"][0]["steam_id"], "900");
+    }
+    #[test]
+    fn snapshot_reads_wal_without_shm_without_changing_source_files() {
+        let root = TestRoot::new();
+        let path = root.source_account("1001");
+        let source = create_source(&path, "WAL");
+        insert_session(&source, "wal-session", "parent", 1_735_689_600);
+        let mut shm_path = path.as_os_str().to_os_string();
+        shm_path.push("-shm");
+        fs::remove_file(shm_path).unwrap();
+        let before = file_hashes(&path);
+        let snapshot = snapshot_source(&path, &root.runtime_root()).unwrap();
+        let connection = Connection::open(&snapshot.path).unwrap();
+        assert_eq!(
+            connection
+                .query_row("SELECT count(*) FROM play_time", [], |row| row.get::<_, i64>(0))
+                .unwrap(),
+            1
+        );
+        drop(connection);
+        drop(snapshot);
+        assert_eq!(before, file_hashes(&path));
+        drop(source);
     }
 }

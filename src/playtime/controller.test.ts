@@ -19,12 +19,17 @@ import { DEFAULT_PLAYTIME_SETTINGS } from "./controller";
 
 const USER = "76561198000000001";
 const flush = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => { resolve = resolvePromise; });
+  return { promise, resolve };
+};
 
 function makeTracker(): TrackerPort & { user(steamId: string | null): void } {
   const listeners = new Set<(steamId: string | null) => void>();
   let currentUser: string | null = USER;
   return {
-    start: () => { for (const listener of listeners) listener(currentUser); },
+    start: vi.fn(() => { for (const listener of listeners) listener(currentUser); }),
     stop: vi.fn(),
     setEligibility: vi.fn(),
     getCurrentUser: () => currentUser,
@@ -49,7 +54,6 @@ function setup(initial: Partial<PlaytimeSettings> = {}, legacy: unknown = undefi
   const tracker = makeTracker();
   const readLegacySettings = vi.fn(async () => legacy);
   const api = {
-    applyManualTimeCorrection: vi.fn(async () => null),
     fetchPlaytimeInformation: vi.fn(async () => [{ game: { id: "440", name: "Team Fortress 2" }, totalTime: 123, lastPlayedDate: "2026-12-01T12:00:00", aliasesId: null }]),
     statisticsForLastTwoWeeks: vi.fn(async () => [{ game: { id: "440", name: "Team Fortress 2" }, totalTime: 45, lastPlayedDate: "2026-12-01T12:00:00", aliasesId: null }]),
   };
@@ -63,7 +67,6 @@ describe("PlaytimeController", () => {
       reminderToTakeBreaksInterval: 30,
       displayTime: { showTimeInHours: 0, showSeconds: 1 },
       coverScale: "1.25",
-      isEnabledDetectionOfGamesByFileChecksum: "1",
       isMergedPlaytimeEnabled: 1,
     });
     harness.controller.start();
@@ -75,7 +78,6 @@ describe("PlaytimeController", () => {
       displayTime: { showTimeInHours: false, showSeconds: true },
       isMergedPlaytimeEnabled: true,
       coverScale: 1.25,
-      isEnabledDetectionOfGamesByFileChecksum: true,
       import_settings_done: true,
     }));
     harness.controller.stop();
@@ -136,6 +138,57 @@ describe("PlaytimeController", () => {
     expect(harness.settingsStore.set).not.toHaveBeenCalled();
     harness.controller.stop();
   });
+
+  it("reads the current standalone conflict when startup begins", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.setConflict(true);
+
+    harness.controller.start();
+    await flush();
+
+    expect(harness.controller.getSnapshot().conflict).toMatchObject({ pluginName: "PlayTime" });
+    expect(harness.tracker.setEligibility).toHaveBeenCalledWith(true, true);
+    harness.controller.stop();
+  });
+
+  it("waits for account setup before refreshing an enabled overview and clears recovered errors", async () => {
+    const harness = setup({ import_settings_done: true });
+    const ready = deferred<void>();
+    const setEligibility = vi.fn((enabled: boolean) => enabled ? ready.promise : undefined);
+    harness.tracker.setEligibility = setEligibility;
+    harness.api.fetchPlaytimeInformation.mockRejectedValueOnce(new Error("overview unavailable"));
+    harness.controller.start();
+    await flush();
+
+    await expect(harness.controller.setSettings({
+      ...harness.controller.getSnapshot().settings,
+      enabled: true,
+    })).resolves.toBe(true);
+    expect(harness.api.fetchPlaytimeInformation).not.toHaveBeenCalled();
+
+    ready.resolve(undefined);
+    await flush();
+    expect(harness.api.fetchPlaytimeInformation).toHaveBeenCalledOnce();
+    expect(harness.controller.getSnapshot().lastError).not.toBe("");
+
+    await harness.controller.refreshOverview();
+    expect(harness.controller.getSnapshot().lastError).toBe("");
+    harness.controller.stop();
+  });
+
+  it("does not disable PlayTime when tracker startup fails", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    const start = vi.fn(() => Promise.reject(new Error("user setup failed")));
+    harness.tracker.start = start;
+
+    harness.controller.start();
+    await flush();
+
+    expect(harness.tracker.setEligibility).toHaveBeenCalledWith(true, false);
+    expect(harness.tracker.setEligibility).not.toHaveBeenCalledWith(false, false);
+    harness.controller.stop();
+  });
+
   it("provides high-ID shortcut time when merged Steam playtime is disabled", async () => {
     const appId = 2155012430;
     const harness = setup({ enabled: true, import_settings_done: true });

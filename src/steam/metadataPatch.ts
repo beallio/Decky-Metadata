@@ -25,7 +25,7 @@ import {
   restorePlaytimeDetails,
   restorePlaytimeOverview,
 } from "../playtime/overviewBridge";
-import { subscribePlaytimeOverview } from "../playtime/overviewProvider";
+import { getPlaytimeOverviewProvider, subscribePlaytimeOverview } from "../playtime/overviewProvider";
 import {
   NON_STEAM_APP_TYPE,
   type DeferredCompatibilityUpdate,
@@ -1366,14 +1366,15 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
         const appData = original(...args);
         const details = appData?.details;
         if (!Number.isFinite(appId) || appId <= 0) return appData;
+        const playtimeEnabled = !!getPlaytimeOverviewProvider();
         if (!details) {
           knownPlaytimeDetails.delete(appId);
-          applyPlaytimeToDetails(appId, details, getNativeOverview(appId));
+          applyPlaytimeToDetails(appId, details, playtimeEnabled ? getNativeOverview(appId) : null);
           return appData;
         }
         const detailsWereObserved = knownPlaytimeDetails.get(appId)?.details === details;
         if (detailsWereObserved) return appData;
-        const nativeOverview = getNativeOverview(appId);
+        const nativeOverview = playtimeEnabled ? getNativeOverview(appId) : null;
         knownPlaytimeDetails.set(appId, { details, overview: nativeOverview });
         applyPlaytimeToDetails(appId, details, nativeOverview);
 
@@ -1650,11 +1651,13 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     }
     publishCompatibilityReplacements(publications);
     for (const [appId, known] of knownPlaytimeDetails) {
-      if (known.details && typeof known.details === "object" && known.overview && typeof known.overview === "object") {
+      if (known.details && typeof known.details === "object") {
+        const overview = known.overview ?? playtimeOverviewForId(appId);
+        known.overview = overview;
         applyPlaytimeToDetails(
           appId,
           known.details as Record<string, unknown>,
-          known.overview as Record<string, unknown>,
+          overview ?? undefined,
         );
       }
     }

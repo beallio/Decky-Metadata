@@ -1,6 +1,5 @@
 pub mod db;
 pub mod import;
-pub mod resolution;
 pub mod rpc;
 pub mod sync;
 
