@@ -38,9 +38,18 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [loading, setLoading] = useState(true);
   const [dailyLoading, setDailyLoading] = useState(true);
   const [totalLoading, setTotalLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [overallError, setOverallError] = useState("");
+  const [dailyError, setDailyError] = useState("");
+  const [sessionsError, setSessionsError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+
+  useEffect(() => {
+    setOffset(0);
+  }, [gameId, snapshot.currentUser, snapshot.scope]);
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, [gameId]);
 
   useEffect(() => {
     if (!available || !gameId) {
@@ -49,13 +58,13 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     }
     let cancelled = false;
     setTotalLoading(true);
+    setOverallError("");
     void perGameOverallStatistics(snapshot.scope).then((items) => {
       if (cancelled) return;
       setOverall(items);
       setTotalLoading(false);
     }).catch((cause: unknown) => {
-      if (cancelled) return;
-      setError(translateBackendError(cause));
+      setOverallError(translateBackendError(cause));
       setTotalLoading(false);
     });
     return () => { cancelled = true; };
@@ -68,13 +77,13 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     }
     let cancelled = false;
     setDailyLoading(true);
+    setDailyError("");
     void dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end), game_id: gameId }, snapshot.scope).then((period) => {
       if (cancelled) return;
       setDaily(period);
       setDailyLoading(false);
     }).catch((cause: unknown) => {
-      if (cancelled) return;
-      setError(translateBackendError(cause));
+      setDailyError(translateBackendError(cause));
       setDailyLoading(false);
     });
     return () => { cancelled = true; };
@@ -87,14 +96,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     }
     let cancelled = false;
     setLoading(true);
-    setError("");
+    setSessionsError("");
     void gameSessions(gameId, dateKey(range.start), dateKey(range.end), snapshot.scope, offset, SESSION_LIMIT).then((page) => {
       if (cancelled) return;
       setSessions(page);
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
-      setError(translateBackendError(cause));
+      setSessionsError(translateBackendError(cause));
       setLoading(false);
     });
     return () => { cancelled = true; };
@@ -161,10 +170,12 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
       />
-      {loading || dailyLoading || totalLoading ? <BusySpinner /> : error ? (
-        <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{error}</div>
-        </Field>
+      {loading || dailyLoading || totalLoading ? <BusySpinner /> : overallError || dailyError || sessionsError ? (
+        <>
+          {overallError ? <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{overallError}</div></Field> : null}
+          {dailyError ? <Field label={t("playtimeScreens.monthlyActivity")} focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{dailyError}</div></Field> : null}
+          {sessionsError ? <Field label={t("playtimeScreens.sessions")} focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{sessionsError}</div></Field> : null}
+        </>
       ) : (
         <>
           <DialogControlsSection>
@@ -204,14 +215,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       )}
       {sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (
         <Focusable flow-children="horizontal">
-          <FocusableButton disabled={!sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
+          <FocusableButton disabled={loading || !sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
             {t("playtimeScreens.previous")}
           </FocusableButton>
           <Field
             label={sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
             focusable={false}
           />
-          <FocusableButton disabled={!sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
+          <FocusableButton disabled={loading || !sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
             {t("playtimeScreens.next")}
           </FocusableButton>
         </Focusable>
