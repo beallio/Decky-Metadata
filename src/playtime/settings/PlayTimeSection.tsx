@@ -17,19 +17,12 @@ import { ButtonLabel, inlineStatusStyle } from "../../styles";
 import { playtimeController } from "../controller";
 import type { PlaytimeSettings } from "../controller";
 import { PLAYTIME_ROUTES } from "../routes";
-import {
-  importScan,
-  syncDisconnect,
-  syncNow,
-  syncR2ImportConfig,
-  syncStatus as getSyncStatus,
-} from "../api";
-import type { PlaytimeImportScan, PlaytimeSyncStatus } from "../api";
+import { syncDisconnect, syncNow, syncR2ImportConfig } from "../api";
 import { DeviceFreshnessList } from "./DeviceFreshnessList";
 import { ImportWizardModal } from "./ImportWizardModal";
 import { R2SetupModal } from "./R2SetupModal";
 import { SyncthingSetupModal } from "./SyncthingSetupModal";
-
+import { playtimeSetupStore } from "./store";
 
 type ModalHandle = { Close: () => void };
 type DeckyLoaderWithPicker = typeof globalThis & {
@@ -46,6 +39,17 @@ function usePlaytimeSnapshot() {
   return snapshot;
 }
 
+function usePlaytimeSetupSnapshot() {
+  const [snapshot, setSnapshot] = useState(playtimeSetupStore.getSnapshot());
+  useEffect(() => {
+    const unsubscribe = playtimeSetupStore.subscribe(() => setSnapshot(playtimeSetupStore.getSnapshot()));
+    setSnapshot(playtimeSetupStore.getSnapshot());
+    void playtimeSetupStore.ensureLoaded();
+    return unsubscribe;
+  }, []);
+  return snapshot;
+}
+
 const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"] as const;
 const coverScales = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 const breakIntervals = [-1, 15, 30, 60, 120] as const;
@@ -53,47 +57,21 @@ const breakIntervals = [-1, 15, 30, 60, 120] as const;
 export function PlayTimeSection() {
   const t = useT();
   const snapshot = usePlaytimeSnapshot();
-  const [syncStatus, setSyncStatus] = useState<PlaytimeSyncStatus | null>(null);
-  const [syncLoading, setSyncLoading] = useState(true);
-  const [syncError, setSyncError] = useState("");
+  const setup = usePlaytimeSetupSnapshot();
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncResult, setSyncResult] = useState("");
   const [r2Busy, setR2Busy] = useState(false);
-  const [scan, setScan] = useState<PlaytimeImportScan | null>(null);
-  const [scanLoading, setScanLoading] = useState(true);
-  const [scanError, setScanError] = useState("");
+  const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
   const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
   const preferenceDisabled = controlsDisabled || !snapshot.settings.enabled;
   const settings = snapshot.settings;
   const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
-
-  const refreshSyncStatus = async () => {
-    setSyncLoading(true);
-    setSyncError("");
-    try {
-      setSyncStatus(await getSyncStatus());
-    } catch (error) {
-      setSyncError(translateBackendError(error));
-    } finally {
-      setSyncLoading(false);
-    }
-  };
-  const refreshImportScan = async () => {
-    setScanLoading(true);
-    setScanError("");
-    try {
-      setScan(await importScan());
-    } catch (error) {
-      setScanError(translateBackendError(error));
-    } finally {
-      setScanLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void refreshSyncStatus();
-    void refreshImportScan();
-  }, []);
+  const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
+  const toolsDisabledReason = snapshot.conflict.pluginName
+    ? notice
+    : !settings.enabled ? t("playtimeSetup.enableLabel") : t("playtimeSetup.loading");
+  const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
+  const refreshImportScan = playtimeSetupStore.refreshImportScan;
 
   const updateSettings = (update: (current: PlaytimeSettings) => PlaytimeSettings) => {
     const current = playtimeController.getSnapshot();
@@ -121,16 +99,24 @@ export function PlayTimeSection() {
       closeModal={() => modal?.Close()}
     />);
   };
+  const openR2Test = () => {
+    if (!syncStatus?.r2.configured) return;
+    let modal: ModalHandle | undefined;
+    modal = showModal(<R2SetupModal
+      summary={{ bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }}
+      closeModal={() => { modal?.Close(); void refreshSyncStatus(); }}
+    />);
+  };
   const importR2Credentials = async () => {
     if (r2Busy) return;
     setR2Busy(true);
-    setSyncError("");
+    playtimeSetupStore.setSyncError("");
     try {
       const picker = typeof openFilePicker === "function"
         ? openFilePicker
         : (globalThis as DeckyLoaderWithPicker).DeckyPluginLoader?.openFilePicker;
       if (!picker) {
-        setSyncError(t("playtimeSetup.filePickerUnavailable"));
+        playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
         return;
       }
       const selected = await picker(0 as never, "/home/deck/Downloads", true, false, undefined, ["json"]);
@@ -149,7 +135,7 @@ export function PlayTimeSection() {
       />);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error ?? "");
-      if (message && !/cancel/i.test(message)) setSyncError(translateBackendError(error));
+      if (message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
     } finally {
       setR2Busy(false);
     }
@@ -157,17 +143,19 @@ export function PlayTimeSection() {
   const runSyncNow = async () => {
     if (syncBusy) return;
     setSyncBusy(true);
-    setSyncError("");
+    playtimeSetupStore.setSyncError("");
+    playtimeSetupStore.setPeerStatuses([]);
     setSyncResult("");
     try {
       const result = await syncNow();
+      playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
       setSyncResult(result.published
         ? t("playtimeSetup.syncPublished", { count: formatNumber(peers) })
         : t("playtimeSetup.syncNoChange", { count: formatNumber(peers) }));
       await refreshSyncStatus();
     } catch (error) {
-      setSyncError(translateBackendError(error));
+      playtimeSetupStore.setSyncError(translateBackendError(error));
     } finally {
       setSyncBusy(false);
     }
@@ -186,7 +174,7 @@ export function PlayTimeSection() {
           await refreshSyncStatus();
           modal?.Close();
         } catch (error) {
-          setSyncError(translateBackendError(error));
+          playtimeSetupStore.setSyncError(translateBackendError(error));
         }
       }}
       onCancel={() => modal?.Close()}
@@ -233,10 +221,11 @@ export function PlayTimeSection() {
 
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.toolsHeading")}</DialogControlsSectionHeader>
-      <ButtonItem layout="inline" label={t("playtimeSetup.reports")} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.reports)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.trackingStatus")} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.tracking)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.associations")} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.associations)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.manualAdjust")} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.adjust)}>{t("settings.action.view")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.reports")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.reports)}>{t("settings.action.view")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.trackingStatus")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.tracking)}>{t("settings.action.view")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.associations")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.associations)}>{t("settings.action.view")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.manualAdjust")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.adjust)}>{t("settings.action.view")}</ButtonItem>
+      {toolsDisabled ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{toolsDisabledReason}</div></Field> : null}
     </DialogControlsSection>
 
     <DialogControlsSection>
@@ -256,18 +245,21 @@ export function PlayTimeSection() {
       {syncLoading ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
         {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
       </Field> : <Field focusable={false}>{t("common.unknown")}</Field>}
+      {syncStatus && !syncStatus.syncthing.detected ? <Field focusable={false}>{t("playtimeSetup.syncthingNotDetected")}</Field> : null}
       {syncStatus ? <DeviceFreshnessList
         status={syncStatus}
+        peerStatuses={setup.peerStatuses}
         scope={settings.scope}
         disabled={controlsDisabled}
         onScopeChange={(scope) => updateSetting("scope", scope)}
       /> : null}
       {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
       {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={r2Busy} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
       {syncStatus?.r2.configured ? <>
-        <ButtonItem layout="inline" label={t("playtimeSetup.r2Bucket")} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
+        <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
+        <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
       </> : null}
       <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={syncBusy || syncLoading || syncStatus?.mode === "none"} onClick={() => void runSyncNow()}>
         <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>

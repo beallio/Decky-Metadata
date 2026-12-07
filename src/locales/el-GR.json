@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Δεν εντοπίστηκε το Syncthing",
     "syncthingNotDetectedHint": "Ξεκίνα το Syncthing και σύζευξε συσκευές πριν ρυθμίσεις κοινόχρηστο φάκελο.",
     "syncthingFolderPath": "Διαδρομή φακέλου",
-    "syncthingDefaultFolderPath": "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Δεν βρέθηκαν συζευγμένες συσκευές.",
     "r2ReviewTitle": "Έλεγχος ρυθμίσεων Cloudflare R2",
     "r2Bucket": "Κάδος",

@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthing nicht erkannt",
     "syncthingNotDetectedHint": "Starte Syncthing und kopple Geräte, bevor du einen gemeinsamen Ordner einrichtest.",
     "syncthingFolderPath": "Ordnerpfad",
-    "syncthingDefaultFolderPath": "Wird automatisch unter ~/PlayTime Sync erstellt",
+    "syncthingDefaultFolderPath": "Wird automatisch unter ~/PlayTime Sync/<id> erstellt",
     "syncthingNoDevices": "Keine gekoppelten Geräte gefunden.",
     "r2ReviewTitle": "Cloudflare-R2-Einstellungen prüfen",
     "r2Bucket": "Bucket",

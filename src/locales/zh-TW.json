@@ -752,7 +752,7 @@
     "syncthingNotDetected": "找不到 Syncthing",
     "syncthingNotDetectedHint": "請先啟動 Syncthing 並配對裝置，再設定共用資料夾。",
     "syncthingFolderPath": "資料夾路徑",
-    "syncthingDefaultFolderPath": "將在 ~/PlayTime Sync 中自動建立",
+    "syncthingDefaultFolderPath": "將在 ~/PlayTime Sync/<id> 中自動建立",
     "syncthingNoDevices": "找不到已配對的裝置。",
     "r2ReviewTitle": "檢查 Cloudflare R2 設定",
     "r2Bucket": "儲存貯體",

@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthing algılanmadı",
     "syncthingNotDetectedHint": "Paylaşılan klasör kurmadan önce Syncthing'i başlatıp cihazları eşleştir.",
     "syncthingFolderPath": "Klasör yolu",
-    "syncthingDefaultFolderPath": "~/PlayTime Sync altında otomatik oluşturulur",
+    "syncthingDefaultFolderPath": "~/PlayTime Sync/<id> altında otomatik oluşturulur",
     "syncthingNoDevices": "Eşleştirilmiş cihaz bulunamadı.",
     "r2ReviewTitle": "Cloudflare R2 ayarlarını gözden geçir",
     "r2Bucket": "Bucket",

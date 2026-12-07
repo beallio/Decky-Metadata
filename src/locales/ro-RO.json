@@ -754,7 +754,7 @@
     "syncthingNotDetected": "Syncthing nu a fost detectat",
     "syncthingNotDetectedHint": "Pornește Syncthing și asociază dispozitivele înainte de a configura un folder partajat.",
     "syncthingFolderPath": "Calea folderului",
-    "syncthingDefaultFolderPath": "Creat automat în ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Creat automat în ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Nu s-au găsit dispozitive asociate.",
     "r2ReviewTitle": "Verifică setările Cloudflare R2",
     "r2Bucket": "Bucket",

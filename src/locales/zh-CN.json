@@ -752,7 +752,7 @@
     "syncthingNotDetected": "未检测到 Syncthing",
     "syncthingNotDetectedHint": "请先启动 Syncthing 并配对设备，再设置共享文件夹。",
     "syncthingFolderPath": "文件夹路径",
-    "syncthingDefaultFolderPath": "将在 ~/PlayTime Sync 下自动创建",
+    "syncthingDefaultFolderPath": "将在 ~/PlayTime Sync/<id> 下自动创建",
     "syncthingNoDevices": "未找到已配对的设备。",
     "r2ReviewTitle": "检查 Cloudflare R2 设置",
     "r2Bucket": "存储桶",

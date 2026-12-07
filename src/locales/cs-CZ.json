@@ -755,7 +755,7 @@
     "syncthingNotDetected": "Syncthing nebyl nalezen",
     "syncthingNotDetectedHint": "Před nastavením sdílené složky spusťte Syncthing a spárujte zařízení.",
     "syncthingFolderPath": "Cesta ke složce",
-    "syncthingDefaultFolderPath": "Automaticky vytvořeno v ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Automaticky vytvořeno v ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Nenašla se žádná spárovaná zařízení.",
     "r2ReviewTitle": "Kontrola nastavení Cloudflare R2",
     "r2Bucket": "Bucket",

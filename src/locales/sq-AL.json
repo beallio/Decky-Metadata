@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthing nuk u zbulua",
     "syncthingNotDetectedHint": "Nis Syncthing dhe çifto pajisjet para se të konfigurosh një dosje të përbashkët.",
     "syncthingFolderPath": "Shtegu i dosjes",
-    "syncthingDefaultFolderPath": "Do të krijohet automatikisht te ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Do të krijohet automatikisht te ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Nuk u gjetën pajisje të çiftuara.",
     "r2ReviewTitle": "Shqyrto cilësimet e Cloudflare R2",
     "r2Bucket": "Bucket",

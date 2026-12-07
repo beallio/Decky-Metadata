@@ -753,7 +753,7 @@
     "syncthingNotDetected": "Syncthingiä ei havaittu",
     "syncthingNotDetectedHint": "Käynnistä Syncthing ja muodosta laiteparit ennen jaetun kansion määritystä.",
     "syncthingFolderPath": "Kansion polku",
-    "syncthingDefaultFolderPath": "Luodaan automaattisesti kansioon ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Luodaan automaattisesti kansioon ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Laitepareja ei löytynyt.",
     "r2ReviewTitle": "Tarkista Cloudflare R2 -asetukset",
     "r2Bucket": "Säilö",

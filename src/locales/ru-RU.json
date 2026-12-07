@@ -755,7 +755,7 @@
     "syncthingNotDetected": "Syncthing не обнаружен",
     "syncthingNotDetectedHint": "Запустите Syncthing и объедините устройства в пару перед настройкой общей папки.",
     "syncthingFolderPath": "Путь к папке",
-    "syncthingDefaultFolderPath": "Будет создана автоматически в ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Будет создана автоматически в ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Сопряжённые устройства не найдены.",
     "r2ReviewTitle": "Проверка настроек Cloudflare R2",
     "r2Bucket": "Bucket",

@@ -754,7 +754,7 @@
     "syncthingNotDetected": "Syncthing n'est pas détecté",
     "syncthingNotDetectedHint": "Démarrez Syncthing et associez les appareils avant de configurer un dossier partagé.",
     "syncthingFolderPath": "Chemin du dossier",
-    "syncthingDefaultFolderPath": "Créé automatiquement dans ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Créé automatiquement dans ~/PlayTime Sync/<id>",
     "syncthingNoDevices": "Aucun appareil associé trouvé.",
     "r2ReviewTitle": "Vérifier les paramètres Cloudflare R2",
     "r2Bucket": "Bucket",
