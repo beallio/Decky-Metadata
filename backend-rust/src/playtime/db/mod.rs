@@ -31,6 +31,7 @@ pub const METHODS: &[&str] = &[
     "playtime_confirm_game_association_component",
     "playtime_detach_game_association_member",
     "playtime_dissolve_game_association_component",
+    "playtime_get_all_game_associations",
 ];
 
 pub async fn dispatch(

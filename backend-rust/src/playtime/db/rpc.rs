@@ -224,10 +224,10 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             db.with_conn(move |connection| associations::dissolve_component(connection, &anchor))
                 .await
         }
+        "playtime_get_all_game_associations" => db.with_conn(associations::all).await,
         _ => Err(format!("Plugin has no method {method}")),
     }
 }
-
 
 fn get_games_dictionary(connection: &Connection) -> Result<Value, String> {
     let identities = identity::load(connection)?;

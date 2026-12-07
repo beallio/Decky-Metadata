@@ -143,6 +143,32 @@ fn snapshot_value(snapshot: Snapshot) -> Value {
     })
 }
 
+pub fn all(connection: &Connection) -> Result<Value, String> {
+    let mut statement = connection
+        .prepare(
+            "SELECT ga.parent_game_id, pd.name, ga.child_game_id, cd.name, ga.created_at
+             FROM game_association ga
+             LEFT JOIN game_dict pd ON pd.game_id = ga.parent_game_id
+             LEFT JOIN game_dict cd ON cd.game_id = ga.child_game_id
+             ORDER BY pd.name, cd.name",
+        )
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok(json!({
+                "parentGameId": row.get::<_, String>(0)?,
+                "parentGameName": row.get::<_, Option<String>>(1)?.filter(|name| !name.is_empty()).unwrap_or_else(|| "[Unknown]".to_owned()),
+                "childGameId": row.get::<_, String>(2)?,
+                "childGameName": row.get::<_, Option<String>>(3)?.filter(|name| !name.is_empty()).unwrap_or_else(|| "[Unknown]".to_owned()),
+                "createdAt": row.get::<_, Option<String>>(4)?,
+            }))
+        })
+        .map_err(|error| error.to_string())?;
+    rows.map(|row| row.map_err(|error| error.to_string()))
+        .collect::<Result<Vec<_>, _>>()
+        .map(Value::Array)
+}
+
 pub fn candidates(connection: &Connection) -> Result<Value, String> {
     let mut statement = connection
         .prepare(
