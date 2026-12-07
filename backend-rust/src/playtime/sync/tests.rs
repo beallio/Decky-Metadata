@@ -4,7 +4,7 @@ use crate::playtime::db::DbState;
 use ring::digest::{SHA256, digest};
 use serde_json::{Value, json};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     net::TcpListener as StdTcpListener,
     path::{Path, PathBuf},
@@ -25,6 +25,7 @@ use tokio_util::sync::CancellationToken;
 static NEXT: AtomicU64 = AtomicU64::new(0);
 const DEVICE_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const DEVICE_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const DEVICE_C: &str = "cccccccccccccccccccccccccccccccc";
 
 #[test]
 fn sync_config_round_trips_as_json() {
@@ -173,6 +174,13 @@ async fn r2_import_rejects_bad_files_and_saves_credentials_private() {
     assert!(sync.import_r2_config("100", &link).await.is_err());
 
     let source = root.path().join("valid.json");
+    let account = account_dir(&sync.runtime_root, "100");
+    fs::create_dir_all(account.join("r2-peers")).unwrap();
+    fs::write(account.join("r2-peers").join(format!("{DEVICE_B}.db")), b"cached").unwrap();
+    let mut old_config = SyncConfig::default();
+    old_config.r2.configured = true;
+    old_config.r2.etags.insert(DEVICE_B.to_owned(), "\"old\"".to_owned());
+    config::save(&account.join("sync.json"), &old_config).unwrap();
     fs::write(&source, serde_json::to_vec(&valid).unwrap()).unwrap();
     let summary = sync.import_r2_config("100", &source).await.unwrap();
     assert_eq!(summary["bucket"], "playtime-test");
@@ -188,6 +196,34 @@ async fn r2_import_rejects_bad_files_and_saves_credentials_private() {
     let config = config::load(&account.join("sync.json")).unwrap();
     assert_eq!(config.mode, "r2");
     assert!(config.r2.configured);
+    assert!(config.r2.etags.is_empty());
+    assert!(!account.join("r2-peers").exists());
+}
+#[tokio::test]
+async fn missing_r2_credentials_do_not_hide_status_or_disconnect() {
+    let root = TestRoot::new();
+    let runtime = root.path().join("runtime");
+    let db = active_db(&runtime, "100", DEVICE_A, "1", 0.0).await;
+    let sync = SyncState::new(runtime.clone());
+    let account = account_dir(&runtime, "100");
+    let peer_dir = account.join("r2-peers");
+    fs::create_dir_all(&peer_dir).unwrap();
+    fs::write(peer_dir.join(format!("{DEVICE_B}.db")), b"cached").unwrap();
+    let mut config = SyncConfig::default();
+    config.mode = "r2".to_owned();
+    config.r2.configured = true;
+    config.r2.etags.insert(DEVICE_B.to_owned(), "\"etag\"".to_owned());
+    config::save(&account.join("sync.json"), &config).unwrap();
+
+    let status = sync.status(&db, "100").await.unwrap();
+    assert_eq!(status["mode"], "r2");
+    assert_eq!(status["r2"]["configured"], false);
+    sync.disconnect("100").await.unwrap();
+    let config = config::load(&account.join("sync.json")).unwrap();
+    assert_eq!(config.mode, "none");
+    assert!(config.r2.etags.is_empty());
+    assert!(!peer_dir.exists());
+    db.shutdown().await;
 }
 
 #[tokio::test]
@@ -228,6 +264,53 @@ async fn syncthing_folder_cycle_publishes_and_imports_between_databases() {
     assert_eq!(total_for_device(&db_a, "100", DEVICE_B).await, 1800.0);
     assert_eq!(total_for_device(&db_b, "100", DEVICE_A).await, 7200.0);
 }
+#[tokio::test]
+async fn three_device_sync_keeps_only_owner_rows_across_two_rounds() {
+    let root_a = TestRoot::new();
+    let root_b = TestRoot::new();
+    let root_c = TestRoot::new();
+    let shared = TestRoot::new();
+    let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 7200.0).await;
+    let db_b = active_db(root_b.path(), "100", DEVICE_B, "2", 1800.0).await;
+    let db_c = active_db(root_c.path(), "100", DEVICE_C, "3", 3600.0).await;
+    let mut config_a = SyncConfig::default();
+    config_a.mode = "syncthing".to_owned();
+    config_a.syncthing.path = Some(shared.path().to_path_buf());
+    let mut config_b = config_a.clone();
+    let mut config_c = config_a.clone();
+
+    for _ in 0..2 {
+        for (db, root, device, config) in [
+            (&db_a, root_a.path(), DEVICE_A, &mut config_a),
+            (&db_b, root_b.path(), DEVICE_B, &mut config_b),
+            (&db_c, root_c.path(), DEVICE_C, &mut config_c),
+        ] {
+            engine::run(db, root, "100", device, config).await.unwrap();
+        }
+    }
+
+    for db in [&db_a, &db_b, &db_c] {
+        for (device, total) in [
+            (DEVICE_A, 7200.0),
+            (DEVICE_B, 1800.0),
+            (DEVICE_C, 3600.0),
+        ] {
+            assert_eq!(total_for_device(db, "100", device).await, total);
+        }
+    }
+    for device in [DEVICE_A, DEVICE_B, DEVICE_C] {
+        let snapshot = rusqlite::Connection::open(shared.path().join(format!("{device}.db")))
+            .unwrap();
+        let owners = snapshot
+            .prepare("SELECT DISTINCT device_id FROM play_time")
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(owners, [device]);
+    }
+}
 
 #[derive(Clone)]
 struct StoredObject {
@@ -239,13 +322,16 @@ struct StoredObject {
 struct MockS3State {
     objects: Arc<StdMutex<HashMap<String, StoredObject>>>,
     gets: Arc<StdMutex<Vec<(String, Option<String>, u16)>>>,
+    list_queries: Arc<StdMutex<Vec<String>>>,
+    failed_gets: Arc<StdMutex<HashSet<String>>>,
 }
-
 impl MockS3State {
     fn new() -> Self {
         Self {
             objects: Arc::new(StdMutex::new(HashMap::new())),
             gets: Arc::new(StdMutex::new(Vec::new())),
+            list_queries: Arc::new(StdMutex::new(Vec::new())),
+            failed_gets: Arc::new(StdMutex::new(HashSet::new())),
         }
     }
 
@@ -255,6 +341,9 @@ impl MockS3State {
             .lock()
             .unwrap()
             .insert(key.to_owned(), StoredObject { bytes, etag });
+    }
+    fn fail_get(&self, key: &str) {
+        self.failed_gets.lock().unwrap().insert(key.to_owned());
     }
 }
 
@@ -361,6 +450,7 @@ async fn serve_s3_request(socket: &mut tokio::net::TcpStream, state: MockS3State
             (200, format!("ETag: {tag}\r\n"), Vec::new())
         }
         "GET" if target.contains("list-type=2") => {
+            state.list_queries.lock().unwrap().push(target.to_owned());
             let mut objects = state
                 .objects
                 .lock()
@@ -383,25 +473,34 @@ async fn serve_s3_request(socket: &mut tokio::net::TcpStream, state: MockS3State
             )
         }
         "GET" => {
-            let object = state.objects.lock().unwrap().get(key).cloned();
-            match object {
-                Some(object) if if_none_match.as_deref() == Some(object.etag.as_str()) => {
-                    state
-                        .gets
-                        .lock()
-                        .unwrap()
-                        .push((key.to_owned(), if_none_match, 304));
-                    (304, format!("ETag: {}\r\n", object.etag), Vec::new())
+            if state.failed_gets.lock().unwrap().contains(key) {
+                state
+                    .gets
+                    .lock()
+                    .unwrap()
+                    .push((key.to_owned(), if_none_match, 500));
+                (500, String::new(), b"forced failure".to_vec())
+            } else {
+                let object = state.objects.lock().unwrap().get(key).cloned();
+                match object {
+                    Some(object) if if_none_match.as_deref() == Some(object.etag.as_str()) => {
+                        state
+                            .gets
+                            .lock()
+                            .unwrap()
+                            .push((key.to_owned(), if_none_match, 304));
+                        (304, format!("ETag: {}\r\n", object.etag), Vec::new())
+                    }
+                    Some(object) => {
+                        state
+                            .gets
+                            .lock()
+                            .unwrap()
+                            .push((key.to_owned(), if_none_match, 200));
+                        (200, format!("ETag: {}\r\n", object.etag), object.bytes)
+                    }
+                    None => (404, String::new(), b"missing".to_vec()),
                 }
-                Some(object) => {
-                    state
-                        .gets
-                        .lock()
-                        .unwrap()
-                        .push((key.to_owned(), if_none_match, 200));
-                    (200, format!("ETag: {}\r\n", object.etag), object.bytes)
-                }
-                None => (404, String::new(), b"missing".to_vec()),
             }
         }
         _ => (404, String::new(), b"missing".to_vec()),
@@ -461,6 +560,7 @@ async fn r2_cycle_publishes_downloads_imports_and_skips_unchanged_etag() {
     let mut config = SyncConfig::default();
     config.mode = "r2".to_owned();
     config.r2.configured = true;
+    config.r2.etags.insert(DEVICE_B.to_owned(), "\"stale\"".to_owned());
 
     let first = engine::run(&db_a, root_a.path(), "100", DEVICE_A, &mut config)
         .await
@@ -476,6 +576,7 @@ async fn r2_cycle_publishes_downloads_imports_and_skips_unchanged_etag() {
             .status,
         "imported"
     );
+    assert_eq!(server.state.gets.lock().unwrap()[0].1, None);
     assert_eq!(total_for_device(&db_a, "100", DEVICE_B).await, 5400.0);
     assert!(
         server
@@ -500,6 +601,81 @@ async fn r2_cycle_publishes_downloads_imports_and_skips_unchanged_etag() {
     );
     assert_eq!(gets.last().unwrap().2, 304);
     assert!(gets.last().unwrap().1.is_some());
+}
+#[tokio::test]
+async fn r2_connection_test_limits_listing_to_one_object() {
+    let root = TestRoot::new();
+    let server = MockS3::start().await;
+    test_r2_config(format!("http://{}", server.address))
+        .save(account_dir(root.path(), "100").join("r2.json"))
+        .unwrap();
+    let sync = SyncState::new(root.path().to_path_buf());
+    assert_eq!(sync.test_r2("100").await["ok"], true);
+    assert!(
+        server
+            .state
+            .list_queries
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|query| query.contains("max-keys=1"))
+    );
+}
+
+#[tokio::test]
+async fn r2_download_error_does_not_skip_other_peers() {
+    let root_a = TestRoot::new();
+    let root_c = TestRoot::new();
+    let source_dir = TestRoot::new();
+    let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 3600.0).await;
+    let db_c = active_db(root_c.path(), "100", DEVICE_C, "3", 1800.0).await;
+    let source = db_c
+        .with_conn_for_user("100".into(), {
+            let dir = source_dir.path().to_path_buf();
+            move |connection| {
+                snapshot::publish(connection, &dir, DEVICE_C)
+                    .map(|path| path.to_string_lossy().into_owned())
+            }
+        })
+        .await
+        .unwrap();
+    let server = MockS3::start().await;
+    server.state.insert(&format!("{DEVICE_B}.db"), b"bad".to_vec());
+    server
+        .state
+        .insert(&format!("{DEVICE_C}.db"), fs::read(source).unwrap());
+    server.state.fail_get(&format!("{DEVICE_B}.db"));
+    test_r2_config(format!("http://{}", server.address))
+        .save(account_dir(root_a.path(), "100").join("r2.json"))
+        .unwrap();
+    let mut config = SyncConfig::default();
+    config.mode = "r2".to_owned();
+    config.r2.configured = true;
+
+    let result = engine::run(&db_a, root_a.path(), "100", DEVICE_A, &mut config)
+        .await
+        .unwrap();
+    assert_eq!(total_for_device(&db_a, "100", DEVICE_C).await, 1800.0);
+    assert_eq!(
+        result
+            .peers
+            .peers
+            .iter()
+            .find(|peer| peer.device_id == DEVICE_B)
+            .unwrap()
+            .status,
+        "invalid"
+    );
+    assert_eq!(
+        result
+            .peers
+            .peers
+            .iter()
+            .find(|peer| peer.device_id == DEVICE_C)
+            .unwrap()
+            .status,
+        "imported"
+    );
 }
 
 #[tokio::test]

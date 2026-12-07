@@ -148,10 +148,7 @@ impl SyncState {
             .await?;
         let detected = syncthing_endpoint().is_ok();
         let credentials = if config.r2.configured {
-            Some(
-                r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json"))
-                    .map_err(|error| error.to_string())?,
-            )
+            r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json")).ok()
         } else {
             None
         };
@@ -254,11 +251,15 @@ impl SyncState {
         let _guard = self.cycle_lock.lock().await;
         let account = account_dir(&self.runtime_root, user);
         let mut config = config::load(&account.join("sync.json"))?;
+        clear_r2_cache(&account)?;
         credentials
             .save(account.join("r2.json"))
             .map_err(|error| error.to_string())?;
         config.mode = "r2".to_owned();
-        config.r2.configured = true;
+        config.r2 = R2State {
+            configured: true,
+            ..R2State::default()
+        };
         config.last_error = None;
         config::save(&account.join("sync.json"), &config)?;
         Ok(r2_summary(&credentials))
@@ -267,8 +268,8 @@ impl SyncState {
     async fn test_r2(&self, user: &str) -> Value {
         let credentials = r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json"));
         match credentials.and_then(|config| r2::R2Client::new(config)) {
-            Ok(client) => match client.list_objects_v2("").await {
-                Ok(_) => json!({"ok": true}),
+            Ok(client) => match client.test_connection().await {
+                Ok(()) => json!({"ok": true}),
                 Err(error) => json!({"ok": false, "error": error.to_string()}),
             },
             Err(error) => json!({"ok": false, "error": error.to_string()}),
@@ -279,6 +280,7 @@ impl SyncState {
         let _guard = self.cycle_lock.lock().await;
         let account = account_dir(&self.runtime_root, user);
         let mut config = config::load(&account.join("sync.json"))?;
+        clear_r2_cache(&account)?;
         config.mode = "none".to_owned();
         config.r2 = R2State::default();
         config.last_error = None;
@@ -289,6 +291,13 @@ impl SyncState {
             Err(error) => return Err(error.to_string()),
         }
         Ok(json!({"mode": "none"}))
+    }
+}
+fn clear_r2_cache(account: &Path) -> Result<(), String> {
+    match fs::remove_dir_all(account.join("r2-peers")) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error.to_string()),
     }
 }
 

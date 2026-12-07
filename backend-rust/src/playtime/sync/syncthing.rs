@@ -3,7 +3,7 @@
 use reqwest::{Client, Method, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{collections::HashSet, fmt, fs, io, net::IpAddr, path::Path};
+use std::{collections::HashSet, fmt, fs, io, net::IpAddr, path::Path, time::Duration};
 
 #[derive(Clone)]
 pub struct SyncthingEndpoint {
@@ -56,12 +56,19 @@ impl SyncthingEndpoint {
 
     fn client(&self) -> Result<Client, String> {
         let url = Url::parse(&self.base_url).map_err(|e| e.to_string())?;
-        let loopback = url
-            .host_str()
-            .and_then(|h| h.parse::<IpAddr>().ok())
-            .is_some_and(|ip| ip.is_loopback())
-            || url.host_str() == Some("localhost");
+        let loopback = url.host().is_some_and(|host| {
+            let host = host.to_string();
+            host.eq_ignore_ascii_case("localhost")
+                || host
+                    .trim_start_matches('[')
+                    .trim_end_matches(']')
+                    .parse::<IpAddr>()
+                    .is_ok_and(|ip| ip.is_loopback())
+        });
         Client::builder()
+            .connect_timeout(Duration::from_secs(5))
+            .timeout(Duration::from_secs(15))
+            .redirect(reqwest::redirect::Policy::none())
             .danger_accept_invalid_certs(url.scheme() == "https" && loopback)
             .build()
             .map_err(|e| e.to_string())
@@ -164,27 +171,20 @@ impl SyncthingEndpoint {
         let object = folder
             .as_object_mut()
             .ok_or("Syncthing folder config was not an object")?;
-        let existing = object
+        let existing_ids: HashSet<&str> = object
             .get("devices")
             .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        let mut ids: HashSet<String> = existing
-            .iter()
-            .filter_map(|d| d.get("deviceID").and_then(Value::as_str).map(str::to_owned))
+            .into_iter()
+            .flatten()
+            .filter_map(|device| device.get("deviceID").and_then(Value::as_str))
             .collect();
-        let mut merged = existing.clone();
-        for device in devices {
-            let id = device["deviceID"].as_str().unwrap().to_owned();
-            if ids.insert(id) {
-                merged.push(device);
-            }
-        }
-        if merged != existing {
+        let desired_ids: HashSet<&str> = device_ids.iter().map(String::as_str).collect();
+        let desired_path = json!(path);
+        if existing_ids != desired_ids || object.get("path") != Some(&desired_path) {
             self.json(
                 Method::PATCH,
                 &format!("/rest/config/folders/{encoded}"),
-                Some(json!({"devices": merged})),
+                Some(json!({"devices": devices, "path": path})),
             )
             .await?;
         }
@@ -225,10 +225,17 @@ pub fn parse_config(xml: &str) -> Option<SyncthingEndpoint> {
     let gui = regex::Regex::new(r"(?is)<gui\b([^>]*)>(.*?)</gui>").ok()?;
     let captures = gui.captures(xml)?;
     let attrs = &captures[1];
-    let tls = regex::Regex::new(r#"\btls\s*=\s*[\"'](true|false)[\"']"#)
+    let enabled = regex::Regex::new(r#"\benabled\s*=\s*["'](true|false)["']"#)
         .ok()?
         .captures(attrs)
-        .is_some_and(|c| c[1].eq_ignore_ascii_case("true"));
+        .is_none_or(|capture| capture[1].eq_ignore_ascii_case("true"));
+    if !enabled {
+        return None;
+    }
+    let tls = regex::Regex::new(r#"\btls\s*=\s*["'](true|false)["']"#)
+        .ok()?
+        .captures(attrs)
+        .is_some_and(|capture| capture[1].eq_ignore_ascii_case("true"));
     let address_re = regex::Regex::new(r"(?is)<address>\s*([^<]+)\s*</address>").ok()?;
     let address = address_re.captures(&captures[2])?.get(1)?.as_str().trim();
     let key_re = regex::Regex::new(r"(?is)<apikey>\s*([^<]+)\s*</apikey>").ok()?;
@@ -238,6 +245,10 @@ pub fn parse_config(xml: &str) -> Option<SyncthingEndpoint> {
     }
     let address = if address.starts_with(':') {
         format!("127.0.0.1{address}")
+    } else if let Some(port) = address.strip_prefix("0.0.0.0:") {
+        format!("127.0.0.1:{port}")
+    } else if let Some(port) = address.strip_prefix("[::]:") {
+        format!("[::1]:{port}")
     } else {
         address.to_owned()
     };
@@ -304,6 +315,22 @@ mod tests {
         assert_eq!(parse_config("<configuration><gui tls=\"false\"><address>127.0.0.1:8384</address></gui><apikey>secret</apikey></configuration>").unwrap().base_url, "http://127.0.0.1:8384");
         assert_eq!(parse_config("<configuration><gui tls=\"true\"><address>127.0.0.1:8384</address></gui><apikey>x</apikey></configuration>").unwrap().base_url, "https://127.0.0.1:8384");
         assert!(parse_config("<gui><address>:8384</address></gui>").is_none());
+        assert!(
+            parse_config("<gui enabled=\"false\"><address>127.0.0.1:8384</address></gui><apikey>x</apikey>")
+                .is_none()
+        );
+        assert_eq!(
+            parse_config("<gui><address>0.0.0.0:8384</address></gui><apikey>x</apikey>")
+                .unwrap()
+                .base_url,
+            "http://127.0.0.1:8384"
+        );
+        assert_eq!(
+            parse_config("<gui><address>[::]:8384</address></gui><apikey>x</apikey>")
+                .unwrap()
+                .base_url,
+            "http://[::1]:8384"
+        );
     }
     #[test]
     fn discovers_xdg_state_config_and_redacts_key() {
@@ -340,7 +367,7 @@ mod tests {
         assert_ne!(folder_id_for_account("1"), folder_id_for_account("2"));
     }
     #[tokio::test]
-    async fn rest_auth_list_and_folder_create_then_union_patch() {
+    async fn rest_auth_list_and_folder_create_then_exact_patch() {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         let server = tokio::spawn(async move {
@@ -364,7 +391,7 @@ mod tests {
                     if folder_reads == 1 {
                         ("404 Not Found", "folder not found")
                     } else {
-                        ("200 OK", r#"{"id":"f","devices":[{"deviceID":"old"}]}"#)
+                        ("200 OK", r#"{"id":"f","path":"/old","devices":[{"deviceID":"old"}]}"#)
                     }
                 } else if req.starts_with("GET /rest/config/defaults/folder") {
                     ("200 OK", r#"{"type":"sendreceive","devices":[]}"#)
@@ -396,10 +423,10 @@ mod tests {
                 name: "Peer".into()
             }]
         );
-        ep.ensure_folder("f", "F", Path::new("/tmp/f"), &["old".into(), "new".into()])
+        ep.ensure_folder("f", "F", Path::new("/tmp/f"), &["new".into()])
             .await
             .unwrap();
-        ep.ensure_folder("f", "F", Path::new("/tmp/f"), &["old".into(), "new".into()])
+        ep.ensure_folder("f", "F", Path::new("/tmp/f"), &["new".into()])
             .await
             .unwrap();
         let reqs = server.await.unwrap();
@@ -411,5 +438,11 @@ mod tests {
             reqs.iter()
                 .any(|r| r.starts_with("PATCH /rest/config/folders/f"))
         );
+        let patch = reqs
+            .iter()
+            .find(|request| request.starts_with("PATCH /rest/config/folders/f"))
+            .unwrap();
+        assert!(patch.contains(r#""devices":[{"deviceID":"new"}]"#));
+        assert!(patch.contains(r#""path":"/tmp/f""#));
     }
 }
