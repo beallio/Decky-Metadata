@@ -124,6 +124,9 @@ function reportLabel(range: ReportRange): string {
   return `${formatDate(range.start)} – ${formatDate(range.end)}`;
 }
 
+// Mounting every game row at once stalls Gaming Mode on large libraries.
+const GAME_PAGE_SIZE = 50;
+
 function reportBody(props: {
   tab: ReportTab;
   range: ReportRange;
@@ -145,8 +148,10 @@ function reportBody(props: {
   onPrevious(): void;
   onNext(): void;
   onRefresh(): void;
+  gamePage: number;
+  onGamePage(page: number): void;
 }) {
-  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh } = props;
+  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh, gamePage, onGamePage } = props;
   const activeDays = tab === "allTime"
     ? allTimeSummary?.active_days ?? 0
     : daily?.data.filter((day) => day.total > 0).length ?? 0;
@@ -168,6 +173,8 @@ function reportBody(props: {
     : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
   const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
   const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
+  const gameStart = gamePage * GAME_PAGE_SIZE;
+  const shownGames = periodGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
 
   const dailyRows = (() => {
     if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0))) return [];
@@ -250,7 +257,7 @@ function reportBody(props: {
           ) : null}
           <DialogControlsSection>
             <DialogControlsSectionHeader>{t("playtimeScreens.byGame")}</DialogControlsSectionHeader>
-            {periodGames.length ? periodGames.map((item) => {
+            {shownGames.length ? shownGames.map((item) => {
               const detail = [
                 `${t("playtimeScreens.sessions")}: ${formatNumber(item.sessions)}`,
                 item.lastSession ? `${t("playtimeScreens.lastPlayed")}: ${formatPlaytimeDate(item.lastSession)}` : "",
@@ -270,6 +277,15 @@ function reportBody(props: {
                 />
               );
             }) : <Field label={t("playtimeScreens.noGameActivity")} focusable={false} />}
+            {periodGames.length > GAME_PAGE_SIZE ? (
+              <PeriodPager
+                label={`${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`}
+                hasPrevious={gamePage > 0}
+                hasNext={gameStart + GAME_PAGE_SIZE < periodGames.length}
+                onPrevious={() => onGamePage(gamePage - 1)}
+                onNext={() => onGamePage(gamePage + 1)}
+              />
+            ) : null}
           </DialogControlsSection>
           <ButtonItem label={t("playtimeScreens.reports")} layout="inline" onClick={onRefresh}>
             {t("settings.action.refresh")}
@@ -294,6 +310,8 @@ export function ReportsPage(): JSX.Element {
   const [error, setError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
+  const [gamePage, setGamePage] = useState(0);
+  useEffect(() => setGamePage(0), [range, refreshCount, snapshot.scope, snapshot.settings.selectedSortByOption]);
 
   useEffect(() => {
     if (!available) {
@@ -385,6 +403,8 @@ export function ReportsPage(): JSX.Element {
           onPrevious: () => setOffset((value) => value - 1),
           onNext: () => setOffset((value) => value + 1),
           onRefresh: () => setRefreshCount((value) => value + 1),
+          gamePage,
+          onGamePage: setGamePage,
         }) : null,
       }))}
     />;

@@ -164,16 +164,17 @@ function hasWidth(node: TestElement, width: string): boolean {
 function lastCall<T>(calls: readonly T[]): T {
   return calls[calls.length - 1]!;
 }
-function weeklyReportPanel(view: React.ReactNode): TestElement[] {
+function reportPanel(view: React.ReactNode, id: string): TestElement[] {
   const rendered = nodes(view);
   const tabsElement = rendered.find((node) => node.type === "Tabs");
   if (!tabsElement) throw new Error(`Tabs missing from ${rendered.map((node) => String(node.type)).join(", ")}`);
   const tabs = tabsElement.props.tabs;
   if (!Array.isArray(tabs)) throw new Error(`Tabs prop missing: ${Object.keys(tabsElement.props).join(", ")}`);
-  const weekly = (tabs as unknown[]).find((item) => typeof item === "object" && item !== null && "id" in item && item.id === "weekly");
-  if (!weekly || typeof weekly !== "object" || !("content" in weekly)) throw new Error("Weekly tab content missing.");
-  return nodes(weekly.content as React.ReactNode);
+  const panel = (tabs as unknown[]).find((item) => typeof item === "object" && item !== null && "id" in item && item.id === id);
+  if (!panel || typeof panel !== "object" || !("content" in panel)) throw new Error(`${id} tab content missing.`);
+  return nodes(panel.content as React.ReactNode);
 }
+const weeklyReportPanel = (view: React.ReactNode): TestElement[] => reportPanel(view, "weekly");
 
 
 
@@ -256,6 +257,27 @@ describe("PlayTime screens", () => {
     await renderWithEffects(() => ReportsPage());
     expect(state.api.allTimeSummary).toHaveBeenCalledWith("device");
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(dailyCalls);
+  });
+
+  it("pages the per-game list 50 games at a time", async () => {
+    state.api.perGameOverallStatistics.mockResolvedValue(Array.from({ length: 120 }, (_, index) => ({
+      game: { id: String(1000 + index), name: `Game ${index}` },
+      totalTime: 1000 - index,
+      totalSessions: 1,
+      lastSession: session,
+    })));
+    const gameRows = (tree: TestElement[]) =>
+      tree.filter((node) => node.type === "Field" && String(node.props.label).startsWith("Game "));
+    const root = nodes(await renderWithEffects(() => ReportsPage()));
+    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
+    let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+    expect(gameRows(tree)).toHaveLength(50);
+    expect(gameRows(tree)[0]!.props.label).toBe("Game 0");
+    const pager = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn() });
+    tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+    expect(gameRows(tree)).toHaveLength(50);
+    expect(gameRows(tree)[0]!.props.label).toBe("Game 50");
   });
 
   it("does not load page data without a current user and reloads when the user changes", async () => {

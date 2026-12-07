@@ -59,6 +59,8 @@ export function PlayTimeBarRow({
         key={gameId}
         src={coverUrl}
         alt=""
+        loading="lazy"
+        decoding="async"
         style={{ position: "absolute", inset: 0, width: coverWidth, height: coverHeight, objectFit: "cover", borderRadius: 2 }}
         onError={(event) => { event.currentTarget.style.display = "none"; }}
       /> : null}
