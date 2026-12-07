@@ -1,6 +1,6 @@
 use super::identity;
 use ring::digest::{SHA256, digest};
-use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
+use rusqlite::{Connection, params, params_from_iter};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -150,13 +150,17 @@ pub fn candidates(connection: &Connection) -> Result<Value, String> {
                  SELECT game_id FROM game_dict
                  UNION SELECT parent_game_id FROM game_association
                  UNION SELECT child_game_id FROM game_association
+             ),
+             totals AS (
+                 SELECT game_id, SUM(duration) AS duration
+                 FROM play_time GROUP BY game_id
              )
              SELECT candidate_ids.game_id,
                     COALESCE(NULLIF(gd.name, ''), 'Unknown Game'),
-                    COALESCE(ot.duration, 0)
+                    COALESCE(totals.duration, 0)
              FROM candidate_ids
              LEFT JOIN game_dict gd ON gd.game_id = candidate_ids.game_id
-             LEFT JOIN overall_time ot ON ot.game_id = candidate_ids.game_id
+             LEFT JOIN totals ON totals.game_id = candidate_ids.game_id
              ORDER BY candidate_ids.game_id",
         )
         .map_err(|error| error.to_string())?;
@@ -207,7 +211,7 @@ pub fn create(connection: &Connection, payload: &Value) -> Result<Value, String>
                 "SELECT EXISTS(
                     SELECT 1 FROM game_dict gd
                     WHERE gd.game_id = ?1 AND EXISTS(
-                        SELECT 1 FROM overall_time ot WHERE ot.game_id = gd.game_id
+                        SELECT 1 FROM play_time pt WHERE pt.game_id = gd.game_id
                     )
                 )",
                 [game_id],
@@ -607,134 +611,6 @@ pub fn dissolve_component(connection: &Connection, value: &Value) -> Result<Valu
     Ok(json!({"success": true}))
 }
 
-pub fn remove(connection: &Connection, value: &Value) -> Result<Value, String> {
-    let Some(child) = value.as_str() else {
-        return Ok(AssociationError {
-            code: "NOT_A_CHILD",
-            message: "Game is not associated with any parent.".to_owned(),
-        }
-        .value());
-    };
-    let removed = connection
-        .execute(
-            "DELETE FROM game_association WHERE child_game_id = ?1",
-            [child],
-        )
-        .map_err(|error| error.to_string())?;
-    if removed == 0 {
-        return Ok(AssociationError {
-            code: "NOT_A_CHILD",
-            message: format!("Game '{child}' is not associated with any parent."),
-        }
-        .value());
-    }
-    Ok(json!({"success": true}))
-}
-
-pub fn all(connection: &Connection) -> Result<Value, String> {
-    let mut statement = connection
-        .prepare(
-            "SELECT ga.parent_game_id, pd.name, ga.child_game_id, cd.name, ga.created_at
-             FROM game_association ga
-             LEFT JOIN game_dict pd ON pd.game_id = ga.parent_game_id
-             LEFT JOIN game_dict cd ON cd.game_id = ga.child_game_id
-             ORDER BY pd.name, cd.name",
-        )
-        .map_err(|error| error.to_string())?;
-    let rows = statement
-        .query_map([], |row| {
-            Ok(json!({
-                "parentGameId": row.get::<_, String>(0)?,
-                "parentGameName": row.get::<_, Option<String>>(1)?.filter(|name| !name.is_empty()).unwrap_or_else(|| "[Unknown]".to_owned()),
-                "childGameId": row.get::<_, String>(2)?,
-                "childGameName": row.get::<_, Option<String>>(3)?.filter(|name| !name.is_empty()).unwrap_or_else(|| "[Unknown]".to_owned()),
-                "createdAt": row.get::<_, Option<String>>(4)?,
-            }))
-        })
-        .map_err(|error| error.to_string())?;
-    rows.map(|row| row.map_err(|error| error.to_string()))
-        .collect::<Result<Vec<_>, _>>()
-        .map(Value::Array)
-}
-
-pub fn for_game(connection: &Connection, value: &Value) -> Result<Value, String> {
-    let game_id = value.as_str().ok_or("game_id must be a string")?;
-    let parent: Option<(String, Option<String>, Option<String>)> = connection
-        .query_row(
-            "SELECT ga.parent_game_id, gd.game_id, gd.name FROM game_association ga
-             LEFT JOIN game_dict gd ON gd.game_id = ga.parent_game_id
-             WHERE ga.child_game_id = ?1",
-            [game_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-        )
-        .optional()
-        .map_err(|error| error.to_string())?;
-    if let Some((parent_id, exists, parent_name)) = parent {
-        let name = if exists.is_none() {
-            json!("[Unknown]")
-        } else {
-            parent_name.map_or(Value::Null, Value::String)
-        };
-        return Ok(json!({
-            "role": "child",
-            "parentGameId": parent_id,
-            "parentGameName": name,
-        }));
-    }
-    let mut statement = connection
-        .prepare(
-            "SELECT ga.child_game_id, gd.game_id, gd.name FROM game_association ga
-             LEFT JOIN game_dict gd ON gd.game_id = ga.child_game_id
-             WHERE ga.parent_game_id = ?1 ORDER BY ga.child_game_id",
-        )
-        .map_err(|error| error.to_string())?;
-    let children = statement
-        .query_map([game_id], |row| {
-            let exists: Option<String> = row.get(1)?;
-            let name: Option<String> = row.get(2)?;
-            Ok(json!({
-                "gameId": row.get::<_, String>(0)?,
-                "gameName": if exists.is_none() {
-                    json!("[Unknown]")
-                } else {
-                    name.map_or(Value::Null, Value::String)
-                },
-            }))
-        })
-        .map_err(|error| error.to_string())?
-        .map(|row| row.map_err(|error| error.to_string()))
-        .collect::<Result<Vec<_>, _>>()?;
-    if children.is_empty() {
-        Ok(Value::Null)
-    } else {
-        Ok(json!({"role": "parent", "children": children}))
-    }
-}
-
-pub fn can_be_parent(connection: &Connection, value: &Value) -> Result<Value, String> {
-    let game_id = value.as_str().ok_or("game_id must be a string")?;
-    let can: bool = connection
-        .query_row(
-            "SELECT NOT EXISTS(SELECT 1 FROM game_association WHERE child_game_id = ?1)",
-            [game_id],
-            |row| row.get(0),
-        )
-        .map_err(|error| error.to_string())?;
-    Ok(Value::Bool(can))
-}
-
-pub fn can_be_child(connection: &Connection, value: &Value) -> Result<Value, String> {
-    let game_id = value.as_str().ok_or("game_id must be a string")?;
-    let can: bool = connection
-        .query_row(
-            "SELECT NOT EXISTS(SELECT 1 FROM game_association WHERE child_game_id = ?1)
-             AND NOT EXISTS(SELECT 1 FROM game_association WHERE parent_game_id = ?1)",
-            [game_id],
-            |row| row.get(0),
-        )
-        .map_err(|error| error.to_string())?;
-    Ok(Value::Bool(can))
-}
 
 #[cfg(test)]
 mod tests {
@@ -882,16 +758,15 @@ mod tests {
         );
     }
     #[test]
-    fn association_creation_rejects_dictionary_only_and_reports_roles() {
+    fn association_creation_rejects_dictionary_only_games() {
         let connection = db();
-        connection.execute_batch(
-            "INSERT INTO game_dict VALUES ('zero', 'Zero'), ('parent', 'Parent'), ('child', 'Child');
-             INSERT INTO play_time(date_time, duration, game_id, device_id)
-                 VALUES ('2025-01-01T00:00:00', 1, 'parent', 'device'),
-                        ('2025-01-01T00:00:00', 2, 'child', 'device');",
-        ).unwrap();
         connection
-            .execute_batch("INSERT INTO overall_time VALUES ('parent', 1), ('child', 2);")
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('zero', 'Zero'), ('parent', 'Parent'), ('child', 'Child');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES ('2025-01-01T00:00:00', 1, 'parent', 'device'),
+                            ('2025-01-01T00:00:00', 2, 'child', 'device');",
+            )
             .unwrap();
         let absent = create(
             &connection,
@@ -907,12 +782,6 @@ mod tests {
             .unwrap()["success"],
             true
         );
-        assert_eq!(
-            for_game(&connection, &json!("child")).unwrap()["role"],
-            "child"
-        );
-        assert_eq!(can_be_parent(&connection, &json!("child")).unwrap(), false);
-        assert_eq!(can_be_child(&connection, &json!("parent")).unwrap(), false);
     }
 
     #[test]
@@ -1014,21 +883,9 @@ mod tests {
              INSERT INTO game_association(parent_game_id, child_game_id) VALUES ('p', 'c');",
             )
             .unwrap();
-        connection
-            .execute_batch("INSERT INTO overall_time VALUES ('p', 10), ('c', 20);")
-            .unwrap();
         let candidates = candidates(&connection).unwrap();
         assert_eq!(candidates[2]["game"]["id"], "zero");
         assert_eq!(candidates[2]["duration"], 0.0);
-        let parent = for_game(&connection, &json!("p")).unwrap();
-        assert_eq!(parent["role"], "parent");
-        assert_eq!(parent["children"][0]["gameName"], "Child");
-        assert_eq!(all(&connection).unwrap()[0]["childGameId"], "c");
-        assert_eq!(remove(&connection, &json!("c")).unwrap()["success"], true);
-        assert_eq!(
-            remove(&connection, &json!("c")).unwrap()["error"]["code"],
-            "NOT_A_CHILD"
-        );
         create(
             &connection,
             &json!({"parent_game_id":"p","child_game_id":"c"}),
@@ -1131,6 +988,42 @@ mod tests {
             )
             .unwrap()["error"]["code"],
             "PARENT_IS_CHILD"
+        );
+    }
+    #[test]
+    fn candidates_and_creation_use_play_time_rows() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('parent', 'Parent'), ('child', 'Child');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES ('2025-01-01T10:00:00', 10, 'parent', 'device'),
+                            ('2025-01-01T11:00:00', 30, 'child', 'device');",
+            )
+            .unwrap();
+
+        let candidates = candidates(&connection).unwrap();
+        let child = candidates
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|game| game["game"]["id"] == "child")
+            .unwrap();
+        assert_eq!(child["duration"], 30.0);
+        let parent = candidates
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|game| game["game"]["id"] == "parent")
+            .unwrap();
+        assert_eq!(parent["duration"], 10.0);
+        assert_eq!(
+            create(
+                &connection,
+                &json!({"parent_game_id":"parent", "child_game_id":"child"})
+            )
+            .unwrap()["success"],
+            true
         );
     }
 }
