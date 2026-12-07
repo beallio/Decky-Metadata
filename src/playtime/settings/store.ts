@@ -22,10 +22,10 @@ type Listener = () => void;
 export function createPlaytimeSetupStore(api: PlaytimeSetupApi = { importScan, syncStatus }) {
   let snapshot: PlaytimeSetupSnapshot = {
     syncStatus: null,
-    syncLoading: true,
+    syncLoading: false,
     syncError: "",
     scan: null,
-    scanLoading: true,
+    scanLoading: false,
     scanError: "",
     peerStatuses: [],
   };
@@ -68,6 +68,22 @@ export function createPlaytimeSetupStore(api: PlaytimeSetupApi = { importScan, s
     }
   };
 
+  const reset = () => {
+    syncGeneration += 1;
+    scanGeneration += 1;
+    syncStarted = false;
+    scanStarted = false;
+    update({
+      syncStatus: null,
+      syncLoading: false,
+      syncError: "",
+      scan: null,
+      scanLoading: false,
+      scanError: "",
+      peerStatuses: [],
+    });
+  };
+
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: Listener) {
@@ -80,6 +96,7 @@ export function createPlaytimeSetupStore(api: PlaytimeSetupApi = { importScan, s
       if (!scanStarted) loads.push(refreshImportScan());
       return Promise.all(loads).then(() => undefined);
     },
+    reset,
     refreshSyncStatus,
     refreshImportScan,
     setSyncError(syncError: string) {
