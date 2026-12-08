@@ -2298,19 +2298,19 @@ mod tests {
     async fn old_playtime_settings_load_without_checksum_setting() {
         let dir = TempDir::new();
         let mut old = default_playtime_settings();
+        old["enabled"] = json!(true);
         old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
         std::fs::write(
             dir.0.join(SETTINGS_FILE_NAME),
-            serde_json::to_vec(&json!({"playtime": old})).unwrap(),
+            serde_json::to_vec(&json!({"settings": {"playtime": old}})).unwrap(),
         )
         .unwrap();
 
         let store = Storage::open(dir.0.clone()).await.unwrap();
+        let playtime = &store.data()["settings"]["playtime"];
 
-        assert_eq!(
-            store.data()["playtime"]["isEnabledDetectionOfGamesByFileChecksum"],
-            false
-        );
+        assert_eq!(playtime["enabled"], true);
+        assert!(playtime.get("isEnabledDetectionOfGamesByFileChecksum").is_none());
     }
 
     static NEXT_DIR: AtomicU64 = AtomicU64::new(0);

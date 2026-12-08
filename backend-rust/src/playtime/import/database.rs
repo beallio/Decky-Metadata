@@ -111,11 +111,10 @@ fn legacy_import_rows(runtime_root: &Path, target: &str) -> Result<Option<i64>, 
     if !path.is_file() {
         return Ok(None);
     }
-    let connection = Connection::open_with_flags(
-        read_only_uri(&path),
-        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
-    )
-    .map_err(database_error)?;
+    let connection = Connection::open(&path).map_err(database_error)?;
+    connection
+        .busy_timeout(Duration::from_secs(5))
+        .map_err(database_error)?;
     if !has_import_log(&connection, "legacy-root")? {
         return Ok(None);
     }
@@ -181,6 +180,14 @@ fn read_only_uri(path: &Path) -> String {
         uri.push_str("&immutable=1");
     }
     uri
+}
+fn source_needs_snapshot(source_path: &Path) -> bool {
+    let sidecar_exists = |suffix: &str| {
+        let mut sidecar = source_path.as_os_str().to_os_string();
+        sidecar.push(suffix);
+        Path::new(&sidecar).is_file()
+    };
+    (sidecar_exists("-wal") && !sidecar_exists("-shm")) || sidecar_exists("-journal")
 }
 
 struct TempSnapshot {
@@ -271,13 +278,18 @@ fn snapshot_source(source_path: &Path, runtime_root: &Path) -> Result<TempSnapsh
     Ok(snapshot)
 }
 
-fn integrity_check(connection: &Connection) -> Result<(), String> {
+fn quick_check(connection: &Connection) -> Result<(), String> {
     let result: String = connection
         .query_row("PRAGMA quick_check", [], |row| row.get(0))
         .map_err(database_error)?;
     if result != "ok" {
         return Err(format!("SQLite quick_check failed: {result}"));
     }
+    Ok(())
+}
+
+fn integrity_check(connection: &Connection) -> Result<(), String> {
+    quick_check(connection)?;
     let mut statement = connection
         .prepare("PRAGMA foreign_key_check")
         .map_err(database_error)?;
@@ -410,11 +422,10 @@ fn already_imported(runtime_root: &Path, steam_id: &str) -> Result<bool, String>
     if !path.is_file() {
         return Ok(false);
     }
-    let connection = Connection::open_with_flags(
-        read_only_uri(&path),
-        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
-    )
-    .map_err(database_error)?;
+    let connection = Connection::open(&path).map_err(database_error)?;
+    connection
+        .busy_timeout(Duration::from_secs(5))
+        .map_err(database_error)?;
     has_import_log(&connection, steam_id)
 }
 
@@ -442,8 +453,21 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
                         continue;
                     }
                     let result = (|| {
-                        let snapshot = snapshot_source(&source_path, runtime_root)?;
-                        let connection = Connection::open(&snapshot.path).map_err(database_error)?;
+                        let snapshot = source_needs_snapshot(&source_path)
+                            .then(|| snapshot_source(&source_path, runtime_root))
+                            .transpose()?;
+                        let connection = if let Some(snapshot) = &snapshot {
+                            Connection::open(&snapshot.path)
+                        } else {
+                            Connection::open_with_flags(
+                                read_only_uri(&source_path),
+                                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+                            )
+                        }
+                        .map_err(database_error)?;
+                        connection
+                            .busy_timeout(Duration::from_secs(5))
+                            .map_err(database_error)?;
                         let (sessions, games, last_played) = source_stats(&connection)?;
                         Ok::<_, String>((sessions, games, last_played))
                     })();
@@ -466,9 +490,22 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
     let legacy_path = source_root.join("storage.db");
     let legacy = if legacy_path.is_file() {
         (|| {
-            let snapshot = snapshot_source(&legacy_path, runtime_root)?;
-            let connection = Connection::open(&snapshot.path).map_err(database_error)?;
-            integrity_check(&connection)?;
+            let snapshot = source_needs_snapshot(&legacy_path)
+                .then(|| snapshot_source(&legacy_path, runtime_root))
+                .transpose()?;
+            let connection = if let Some(snapshot) = &snapshot {
+                Connection::open(&snapshot.path)
+            } else {
+                Connection::open_with_flags(
+                    read_only_uri(&legacy_path),
+                    OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+                )
+            }
+            .map_err(database_error)?;
+            connection
+                .busy_timeout(Duration::from_secs(5))
+                .map_err(database_error)?;
+            quick_check(&connection)?;
             let (sessions, games, _) = source_stats(&connection)?;
             Ok::<_, String>(json!({
                 "present": true,
@@ -1667,5 +1704,73 @@ mod tests {
         assert_eq!(result["accounts"][0]["sessions"], 1);
         assert_eq!(before, file_hashes(&path));
         drop(source);
+    }
+    #[test]
+    fn scan_does_not_snapshot_clean_standalone_databases() {
+        let root = TestRoot::new();
+        let source = create_source(&root.source_account("1003"), "Clean");
+        drop(source);
+
+        scan(&root.runtime_root()).unwrap();
+
+        assert!(!root.runtime_root().join("import-tmp").exists());
+    }
+
+    #[test]
+    fn scan_accepts_pre_v8_database_with_rows_migration_eight_removes() {
+        let root = TestRoot::new();
+        let path = root.source_root().join("storage.db");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let legacy = Connection::open(&path).unwrap();
+        legacy
+            .execute_batch(
+                "PRAGMA foreign_keys=OFF;
+                 CREATE TABLE play_time(date_time TEXT, duration INT, game_id TEXT, migrated TEXT);
+                 CREATE TABLE game_dict(game_id TEXT PRIMARY KEY, name TEXT);
+                 CREATE TABLE game_file_checksum(game_id TEXT NOT NULL REFERENCES game_dict(game_id));
+                 INSERT INTO play_time VALUES ('2025-01-01T00:00:00', 60, 'missing', NULL);
+                 INSERT INTO game_file_checksum VALUES ('missing');",
+            )
+            .unwrap();
+        drop(legacy);
+
+        let result = scan(&root.runtime_root()).unwrap();
+
+        assert_eq!(result["legacy"]["present"], true);
+        assert_eq!(result["legacy"]["sessions"], 1);
+        assert_eq!(result["legacy"]["games"], 0);
+    }
+
+    #[test]
+    fn import_log_lookups_open_metadata_wal_without_shm() {
+        let root = TestRoot::new();
+        let source_path = root.0.join("metadata-source.db");
+        let path = root.target("1004");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let connection = Connection::open(&source_path).unwrap();
+        connection
+            .execute_batch(
+                "PRAGMA journal_mode=WAL;
+                 PRAGMA wal_autocheckpoint=0;
+                 CREATE TABLE playtime_import_log(source_key TEXT PRIMARY KEY, source_path TEXT, rows INTEGER, imported_at INTEGER);
+                 INSERT INTO playtime_import_log(source_key, rows) VALUES ('1004', 1), ('legacy-root', 1);",
+            )
+            .unwrap();
+        fs::copy(&source_path, &path).unwrap();
+        fs::copy(
+            format!("{}-wal", source_path.display()),
+            format!("{}-wal", path.display()),
+        )
+        .unwrap();
+        drop(connection);
+        let mut shm_path = path.as_os_str().to_os_string();
+        shm_path.push("-shm");
+        let _ = fs::remove_file(shm_path);
+
+        assert!(already_imported(&root.runtime_root(), "1004").unwrap());
+        assert_eq!(
+            legacy_import_rows(&root.runtime_root(), "1004").unwrap(),
+            Some(1)
+        );
     }
 }
