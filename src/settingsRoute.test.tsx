@@ -16,17 +16,29 @@ import {
   consumeSettingsLaunchState,
   exitSettings,
   openSettings,
+  openSettingsSubpage,
   refreshOpenSettingsRoute,
   rememberSettingsTabForReload,
   setActiveSettingsState,
   SETTINGS_ROUTE,
 } from "./settingsRoute";
 
-const store = (pathname: string, replace?: ReturnType<typeof vi.fn>, state?: unknown) => ({
-  GamepadUIMainWindowInstance: { m_history: { location: { pathname, search: "", hash: "", state }, replace } },
+const store = (
+  pathname: string,
+  replace?: ReturnType<typeof vi.fn>,
+  state?: unknown,
+  key?: string,
+) => ({
+  GamepadUIMainWindowInstance: {
+    m_history: { location: { key, pathname, search: "", hash: "", state }, replace },
+  },
 });
-const setRoute = (pathname: string, replace?: ReturnType<typeof vi.fn>, state?: unknown) =>
-  vi.stubGlobal("SteamUIStore", { WindowStore: store(pathname, replace, state) });
+const setRoute = (
+  pathname: string,
+  replace?: ReturnType<typeof vi.fn>,
+  state?: unknown,
+  key?: string,
+) => vi.stubGlobal("SteamUIStore", { WindowStore: store(pathname, replace, state, key) });
 
 describe("openSettings", () => {
   beforeEach(() => {
@@ -190,6 +202,64 @@ describe("refreshOpenSettingsRoute", () => {
     rememberSettingsTabForReload();
 
     vi.advanceTimersByTime(20_000);
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
+  });
+});
+
+describe("openSettingsSubpage and back-navigation persistence", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.useFakeTimers();
+    setActiveSettingsState(null, false);
+    consumeSettingsLaunchState();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("restores the active tab, returnToQam, and opener focusKey when returning to the same Settings history entry", () => {
+    setRoute(SETTINGS_ROUTE, undefined, { FocusNavHistoryID: "State_settings1" }, "settings1");
+    setActiveSettingsState("playtime", true);
+    openSettingsSubpage("/decky-metadata-playtime/tracking", "playtime-tool-tracking", "playtime");
+    // Unmounting SettingsPage clears only the live active tab, not the saved return target.
+    setActiveSettingsState(null, false);
+
+    expect(calls).toEqual(["Navigate /decky-metadata-playtime/tracking"]);
+
+    // Returning after > 15s (longer than the reload TTL) still restores the tab and opener focusKey once.
+    vi.advanceTimersByTime(60_000);
+    setRoute(SETTINGS_ROUTE, undefined, { FocusNavHistoryID: "State_settings1" }, "settings1");
+    expect(consumeSettingsLaunchState()).toEqual({
+      tab: "playtime",
+      returnToQam: true,
+      focusKey: "playtime-tool-tracking",
+    });
+
+    // focusKey is consumed once while the history entry still remembers the active tab.
+    expect(consumeSettingsLaunchState()).toEqual({
+      tab: "playtime",
+      returnToQam: true,
+    });
+  });
+
+  it("starts fresh on a new Settings history entry instead of reusing an older visit's tab", () => {
+    setRoute(SETTINGS_ROUTE, undefined, { FocusNavHistoryID: "State_old" }, "old");
+    setActiveSettingsState("playtime", false);
+    openSettingsSubpage("/decky-metadata-playtime/reports", "playtime-tool-reports", "playtime");
+    setActiveSettingsState(null, false);
+
+    setRoute(SETTINGS_ROUTE, undefined, { FocusNavHistoryID: "State_new" }, "new");
+    expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
+  });
+
+  it("clears the saved history entry when exiting Settings", () => {
+    setRoute(SETTINGS_ROUTE, undefined, { FocusNavHistoryID: "State_exit" }, "exit");
+    setActiveSettingsState("playtime", false);
+    openSettingsSubpage("/decky-metadata-playtime/adjust", "playtime-tool-adjust", "playtime");
+    exitSettings(false);
+
     expect(consumeSettingsLaunchState()).toEqual({ tab: null, returnToQam: false });
   });
 });

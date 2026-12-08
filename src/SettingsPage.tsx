@@ -1,5 +1,5 @@
 import { Focusable } from "@decky/ui";
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { FaBars, FaClock, FaFileAlt, FaFlask, FaHistory, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
@@ -36,6 +36,7 @@ import {
   setActiveSettingsState,
 } from "./settingsRoute";
 import { miniAchievementsController } from "./steam/miniAchievementsController";
+import { nativeFocusedElement, takeNativeFocus } from "./steam/nativeFocus";
 import { trailerController } from "./trailers/controller";
 import { usePluginUpdateController } from "./updater/pluginUpdateController";
 
@@ -167,6 +168,8 @@ export function SettingsPage() {
   const [initialLaunch] = useState(() => consumeSettingsLaunchState());
   const [page, setPage] = useState(() => initialLaunch.tab ?? "metadata");
   const returnToQam = initialLaunch.returnToQam;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusRef = useRef<string | null>(initialLaunch.focusKey ?? null);
 
   // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
   // so state kept in a page body would reset on a tab switch.
@@ -188,6 +191,31 @@ export function SettingsPage() {
   }, [page, returnToQam]);
 
   const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
+
+  useEffect(() => {
+    const focusKey = returnFocusRef.current;
+    if (!focusKey) return;
+    if (initialLaunch.tab && activePage !== initialLaunch.tab) {
+      returnFocusRef.current = null;
+      return;
+    }
+    const restore = () => {
+      const root = rootRef.current;
+      if (!root || returnFocusRef.current !== focusKey) return;
+      const candidates = root.querySelectorAll<HTMLElement>("[data-settings-focus-key]");
+      const target = Array.from(candidates).find(
+        (candidate) => candidate.getAttribute("data-settings-focus-key") === focusKey,
+      ) ?? null;
+      if (!target) return;
+      returnFocusRef.current = null;
+      const focused = nativeFocusedElement();
+      if (focused === target || (focused && target.contains(focused))) return;
+      takeNativeFocus(target);
+    };
+    // Run after Steam's FocusHistory restore window (~2ms) if native restore missed the opener control.
+    const timer = setTimeout(restore, 25);
+    return () => clearTimeout(timer);
+  }, [activePage, initialLaunch.tab]);
   // Each body renders its own Steam settings sections.
   const pages: SettingsLayoutPage[] = [
     {
@@ -235,7 +263,7 @@ export function SettingsPage() {
     { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: <VersionsTab {...versions} /> },
   ];
   return (
-    <Focusable className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
+    <Focusable ref={rootRef} className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
       <style>{css}</style>
       <SettingsLayout pages={pages} page={activePage} onPageRequested={setPage} />
     </Focusable>
