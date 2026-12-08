@@ -11,6 +11,19 @@ use std::{collections::HashSet, sync::Arc, time::Duration};
 use tokio::sync::{Mutex, MutexGuard, OnceCell};
 use tokio_util::sync::CancellationToken;
 
+/// What this backend process sees at startup, for diagnosing devices we cannot reproduce.
+fn startup_diagnostics(env: &Env) -> Value {
+    use std::os::unix::fs::MetadataExt;
+    let dir = |path: &std::path::Path| json!({"path": path, "exists": path.is_dir()});
+    json!({
+        "settings_dir": dir(&env.plugin_settings_dir),
+        "log_dir": dir(&env.plugin_log_dir),
+        "runtime_dir": dir(&env.plugin_runtime_dir),
+        "uid": std::fs::metadata("/proc/self").ok().map(|meta| meta.uid()),
+        "exe": std::env::current_exe().ok(),
+    })
+}
+
 pub struct AppState {
     pub env: Env,
     pub cancel: CancellationToken,
@@ -71,6 +84,8 @@ impl AppState {
             Value::Null,
             log::Level::Info,
         );
+        // stderr reaches the Loader log even when the plugin log file cannot be opened.
+        eprintln!("Decky Metadata startup: {}", startup_diagnostics(&self.env));
         if self.env.plugin_settings_dir.as_os_str().is_empty() {
             return Err("DECKY_PLUGIN_SETTINGS_DIR is not set".into());
         }

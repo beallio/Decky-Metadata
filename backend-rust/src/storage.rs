@@ -34,7 +34,9 @@ impl Storage {
     pub async fn open(settings_dir: PathBuf) -> Result<Self, String> {
         tokio::fs::create_dir_all(&settings_dir)
             .await
-            .map_err(|error| format!("failed creating settings directory: {error}"))?;
+            .map_err(|error| {
+                format!("failed creating settings directory {}: {error}", settings_dir.display())
+            })?;
         let mut store = Self {
             data: default_data(),
             dir: settings_dir,
@@ -2587,6 +2589,15 @@ mod tests {
         std::fs::create_dir(dir.0.join(format!("{SETTINGS_FILE_NAME}.tmp"))).unwrap();
         assert!(Storage::open(dir.0.clone()).await.is_err());
         assert_eq!(tokio::fs::read(path).await.unwrap(), original);
+    }
+    #[tokio::test]
+    async fn settings_directory_failure_names_the_path() {
+        let dir = TempDir::new();
+        let blocker = dir.0.join("not-a-directory");
+        std::fs::write(&blocker, b"").unwrap();
+        let settings_dir = blocker.join("settings");
+        let error = Storage::open(settings_dir.clone()).await.err().unwrap();
+        assert!(error.contains(&settings_dir.display().to_string()), "{error}");
     }
     #[tokio::test]
     async fn cancelled_atomic_settings_write_still_renames_the_complete_file() {
