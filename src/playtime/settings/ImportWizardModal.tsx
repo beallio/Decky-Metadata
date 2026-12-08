@@ -1,4 +1,4 @@
-import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ScrollPanelGroup, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ScrollPanel, ToggleField } from "@decky/ui";
 import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
@@ -19,7 +19,7 @@ type ProgressProps = ComponentProps<typeof ProgressBarWithInfo> & { childrenLayo
 const ProgressField = ProgressBarWithInfo as ComponentType<ProgressProps>;
 
 type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
 const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }: ImportWizardModalProps) {

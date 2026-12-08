@@ -18,8 +18,10 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
   GamepadButton: mocks.gamepadButton,
   Navigation: { NavigateBack: mocks.navigateBack },
+  ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   SteamSpinner: "SteamSpinner",
+  gamepadDialogClasses: { GamepadDialogContent: "GamepadDialogContent" },
 }));
 vi.mock("../../steam/steamGlyph", () => ({
   SteamActionButton: { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 },
@@ -168,21 +170,24 @@ describe("PlayTime display components", () => {
     expect(buttonOnly.some((node) => node.type === "SteamActionGlyph")).toBe(false);
   });
 
-  it("renders PlayTimePageShell with Steam safe-area insets, DialogContent, and optional ScrollPanelGroup", () => {
+  it("renders PlayTimePageShell with Steam safe-area insets, GamepadDialogContent, and optional ScrollPanel", () => {
     const scrollableTree = nodes(PlayTimePageShell({ title: "Activity", children: <div /> }));
     const root = scrollableTree.find((node) => node.type === "Focusable")!;
-    expect(root.props.className).toBe("DialogContent");
+    expect(root.props.className).toBe("GamepadDialogContent DialogContent");
     expect(root.props.style).toMatchObject({
       position: "absolute",
       top: "var(--basicui-header-height, 40px)",
       bottom: "var(--gamepadui-current-footer-height, 40px)",
       display: "flex",
       flexDirection: "column",
+      padding: 0,
     });
-    expect(scrollableTree.some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(scrollableTree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(scrollableTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(scrollableTree.some((node) => node.type === "DialogBody")).toBe(true);
 
     const tabbedTree = nodes(PlayTimePageShell({ title: "Reports", scrollable: false, children: <div data-tabs /> }));
+    expect(tabbedTree.some((node) => node.type === "ScrollPanel")).toBe(false);
     expect(tabbedTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(tabbedTree.some((node) => {
       const style = node.props.style as Record<string, unknown> | undefined;

@@ -1,10 +1,10 @@
-import { DialogBody, DialogHeader, Focusable, Navigation, ScrollPanelGroup, SteamSpinner } from "@decky/ui";
+import { DialogBody, DialogHeader, Focusable, Navigation, ScrollPanel, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
 import type { CSSProperties, FC, ReactNode } from "react";
 import type { GamepadEvent } from "@decky/ui";
 import { space } from "../../tokens";
 
-// @decky/ui types only children, but Steam's ScrollPanelGroup forwards style to its panel.
-const PageScrollPanel = ScrollPanelGroup as FC<{ children?: ReactNode; style?: CSSProperties }>;
+// @decky/ui types only children, but Steam's ScrollPanel forwards style without creating a focusable group trap.
+const PageScrollPanel = (ScrollPanel ?? "div") as FC<{ children?: ReactNode; style?: CSSProperties }>;
 
 export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   position: "absolute",
@@ -16,6 +16,7 @@ export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   flexDirection: "column",
   boxSizing: "border-box",
   overflow: "hidden",
+  padding: 0,
 };
 
 export const PLAYTIME_CONTENT_STYLE: CSSProperties = {
@@ -44,6 +45,7 @@ const tabbedBodyHostStyle: CSSProperties = {
 const scrollPanelStyle: CSSProperties = {
   flex: 1,
   minHeight: 0,
+  overflowY: "auto",
 };
 
 const bodyStackStyle: CSSProperties = {
@@ -79,9 +81,10 @@ export function PlayTimePageShell({
   onButtonDown,
   children,
 }: PlayTimePageShellProps): JSX.Element {
+  const shellClassName = [gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
   return (
     <Focusable
-      className="DialogContent"
+      className={shellClassName}
       style={PLAYTIME_SHELL_STYLE}
       onCancelButton={() => Navigation.NavigateBack()}
       onButtonDown={onButtonDown}

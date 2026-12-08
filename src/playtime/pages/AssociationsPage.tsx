@@ -5,7 +5,7 @@ import {
   DialogControlsSectionHeader,
   DropdownItem,
   Field,
-  ScrollPanelGroup,
+  ScrollPanel,
   ToggleField,
   showModal,
 } from "@decky/ui";
@@ -32,7 +32,7 @@ import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 
 type ModalScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = ScrollPanelGroup as ComponentType<ModalScrollPanelProps>;
+const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ModalScrollPanelProps>;
 const modalScrollStyle: CSSProperties = { maxHeight: "60vh", overflowY: "auto" };
 
 type AssociationGroup = {

@@ -115,12 +115,14 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
   GamepadButton: state.gamepadButton,
   Navigation: { Navigate: state.ui.navigate, NavigateBack: state.ui.navigateBack },
+  ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   Spinner: "Spinner",
   SteamSpinner: "SteamSpinner",
   Tabs: "Tabs",
   TextField: "TextField",
   ToggleField: "ToggleField",
+  gamepadDialogClasses: { GamepadDialogContent: "GamepadDialogContent" },
   showModal: state.ui.showModal,
 }));
 vi.mock("../../steam/steamGlyph", () => ({
@@ -288,7 +290,7 @@ describe("PlayTime screens", () => {
     const gameRows = (tree: TestElement[]) =>
       tree.filter((node) => node.type === "Field" && String(node.props.label).startsWith("Game "));
     const root = nodes(await renderWithEffects(() => ReportsPage()));
-    expect(root.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(root.some((node) => node.type === "ScrollPanel" || node.type === "ScrollPanelGroup")).toBe(false);
     (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
     let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
     expect(gameRows(tree)).toHaveLength(50);
@@ -326,7 +328,7 @@ describe("PlayTime screens", () => {
     const root = nodes(view);
     const initialDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
     // Trigger handler is hoisted to the page shell Focusable, not trapped inside PeriodPager
-    const shell = root.find((node) => node.type === "Focusable" && node.props.className === "DialogContent" && node.props.onButtonDown)!;
+    const shell = root.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
     expect(shell).toBeDefined();
     (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault: vi.fn() });
     view = await renderWithEffects(() => ReportsPage());
@@ -571,7 +573,7 @@ describe("PlayTime screens", () => {
     let root = nodes(view);
     let tree = weeklyReportPanel(view);
     const initialDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
-    const shell = root.find((node) => node.type === "Focusable" && node.props.className === "DialogContent" && node.props.onButtonDown)!;
+    const shell = root.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
     const buttons = tree.filter((node) => node.type === "DialogButton");
     expect(buttons[0]?.props.disabled).toBe(true);
     const preventDefault = vi.fn();
@@ -620,7 +622,7 @@ describe("PlayTime screens", () => {
     expect(state.ui.showModal).not.toHaveBeenCalled();
   });
 
-  it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanelGroup", async () => {
+  it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanel", async () => {
     state.api.getAllTrackingConfigs.mockResolvedValue([]);
     const tracking = nodes(await renderWithEffects(() => TrackingStatusPage()));
     const addRule = tracking.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.addGameRule")!;
@@ -671,7 +673,8 @@ describe("PlayTime screens", () => {
     const associationTree = nodes(React.cloneElement(associationModal, { closeModal: closeAssociations }));
     const associationConfirm = associationTree.find((node) => node.type === "ConfirmModal")!;
     expect(associationConfirm.props.closeModal).toBeUndefined();
-    expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(associationTree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     const associationSelect = associationTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
     expect(associationSelect.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
     (associationConfirm.props.onCancel as () => void)();

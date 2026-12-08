@@ -1,4 +1,4 @@
-import { ConfirmModal, DialogControlsSection, Field, ScrollPanelGroup, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, Field, ScrollPanel, ToggleField } from "@decky/ui";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
@@ -7,7 +7,7 @@ import { syncSyncthingDetect, syncSyncthingSetup } from "../api";
 import type { PlaytimeSyncStatus, SyncthingDetection } from "../api";
 
 type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
 const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 type SyncthingSetupModalProps = {

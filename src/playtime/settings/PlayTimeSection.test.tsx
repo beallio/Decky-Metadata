@@ -100,6 +100,7 @@ vi.mock("@decky/ui", () => ({
   DialogControlsSectionHeader: "DialogControlsSectionHeader",
   DropdownItem: "DropdownItem",
   Field: "Field",
+  ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   ProgressBarWithInfo: "ProgressBarWithInfo",
   ToggleField: "ToggleField",
@@ -268,6 +269,8 @@ describe("PlayTime settings setup", () => {
     expect(configureBtn.props?.children).toBe("playtimeSetup.configureAction");
     configureBtn.props?.onClick();
     const modal = modalComponent();
+    expect(nodes(modal).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modal).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(nodes(modal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("playtimeSetup.configureAction");
     expect(nodes(modal).some((node) => node.type === "Field" && node.props?.description === "playtimeSetup.syncthingDefaultFolderPath")).toBe(true);
     const effects = [...harness.effects];
@@ -304,7 +307,8 @@ describe("PlayTime settings setup", () => {
     expect(modal.props.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
     expect(harness.api.syncStatus).toHaveBeenCalledTimes(2);
     const modalTree = modalComponent();
-    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(JSON.stringify(nodes(modalTree))).not.toContain("TOP-SECRET");
   });
 
@@ -432,7 +436,8 @@ describe("PlayTime settings setup", () => {
     const tree = await mountedSection();
     control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
     let modalTree = modalComponent();
-    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     for (const account of nodes(modalTree).filter((node) => node.type === "ToggleField")) {
       account.props?.onChange(false);
     }
@@ -499,7 +504,8 @@ describe("PlayTime settings setup", () => {
     confirm.props?.onCancel();
     confirm.props?.onEscKeypress();
     confirm.props?.onOK();
-    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(harness.closeModal).not.toHaveBeenCalled();
     pendingTest.resolve({ ok: true });
     await settle();
