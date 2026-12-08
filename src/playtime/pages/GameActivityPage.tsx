@@ -20,7 +20,7 @@ import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { playtimeSetupStore } from "../settings/store";
-import { space } from "../../tokens";
+import { colors, fontSize, fontWeight, space } from "../../tokens";
 
 const SESSION_LIMIT = 50;
 const dateKey = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -43,6 +43,12 @@ const sessionPagerLabelStyle = {
   flex: 1,
   minWidth: 0,
   textAlign: "center",
+  color: colors.text,
+  fontSize: fontSize.lg,
+  fontWeight: fontWeight.medium,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
 } as const;
 
 const isSameLocalDay = (left: Date, right: Date): boolean =>
@@ -162,6 +168,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
   const handleTriggerNavigation = available && Boolean(gameId)
     ? (event: GamepadEvent) => {
+      if (dailyLoading) return;
       if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
         setYear((value) => value - 1);
@@ -220,8 +227,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       </Field>
       <PeriodPager
         label={String(year)}
-        hasPrevious={Boolean(daily?.hasPrev)}
-        hasNext={Boolean(daily?.hasNext)}
+        hasPrevious={!dailyLoading && Boolean(daily?.hasPrev)}
+        hasNext={!dailyLoading && Boolean(daily?.hasNext)}
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
         bindTriggers={false}
@@ -285,11 +292,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
             {t("playtimeScreens.previous")}
           </FocusableButton>
           <div style={sessionPagerLabelStyle}>
-            <Field
-              label={sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
-              focusable={false}
-              bottomSeparator="none"
-            />
+            {sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
           </div>
           <FocusableButton style={sessionPagerButtonStyle} disabled={loading || !sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
             {t("playtimeScreens.next")}

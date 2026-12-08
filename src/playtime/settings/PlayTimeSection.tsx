@@ -269,7 +269,7 @@ export function PlayTimeSection() {
       <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureAction")}</ButtonItem>
       <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
       {syncStatus?.r2.configured ? <>
-        <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
+        <ButtonItem layout="inline" label={t("playtimeSetup.r2Connection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
         <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
       </> : null}
       <ButtonItem layout="inline" label={t("playtimeSetup.manualSync")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>

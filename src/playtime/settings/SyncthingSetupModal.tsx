@@ -1,13 +1,14 @@
-import { ConfirmModal, DialogControlsSection, Field, ScrollPanelGroup, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, Field, ScrollPanel, ToggleField } from "@decky/ui";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
+import { statusColor } from "../../tokens";
 import { syncSyncthingDetect, syncSyncthingSetup } from "../api";
 import type { PlaytimeSyncStatus, SyncthingDetection } from "../api";
 
 type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
 const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 type SyncthingSetupModalProps = {
@@ -74,10 +75,11 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
     <ModalScrollPanel style={modalScrollStyle}>
     <DialogControlsSection style={{ marginTop: 0 }}>
       {detection === null && !error ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.loading")}</div></Field> : null}
-      {detection && !detection.detected ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("warning")}>{t("playtimeSetup.syncthingNotDetected")}</div>
-        <div>{t("playtimeSetup.syncthingNotDetectedHint")}</div>
-      </Field> : null}
+      {detection && !detection.detected ? <Field
+        label={<span style={{ color: statusColor("warning") }}>{t("playtimeSetup.syncthingNotDetected")}</span>}
+        description={t("playtimeSetup.syncthingNotDetectedHint")}
+        focusable={false}
+      /> : null}
       <Field label={t("playtimeSetup.syncthingFolderPath")} description={status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath")} focusable={false} />
       {detection?.detected && devices.length === 0 ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.syncthingNoDevices")}</div></Field> : null}
       {devices.map((device) => <ToggleField

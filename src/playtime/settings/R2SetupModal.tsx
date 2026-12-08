@@ -1,4 +1,4 @@
-import { ConfirmModal, DialogButton, DialogControlsSection, Field, ScrollPanelGroup } from "@decky/ui";
+import { ConfirmModal, DialogButton, DialogControlsSection, Field, ScrollPanel } from "@decky/ui";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
@@ -7,7 +7,7 @@ import { syncR2Test } from "../api";
 import type { R2ConfigSummary } from "../api";
 
 type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = ScrollPanelGroup as ComponentType<ScrollPanelProps>;
+const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
 const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 type R2SetupModalProps = {

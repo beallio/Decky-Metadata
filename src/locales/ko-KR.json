@@ -741,6 +741,7 @@
     "freshnessFailed": "동기화 실패",
     "configureSyncthing": "Syncthing 구성",
     "importR2Credentials": "R2 자격 증명 가져오기",
+    "r2Connection": "R2 연결",
     "testConnection": "연결 테스트",
     "testingConnection": "연결 테스트 중...",
     "r2ConnectionSuccess": "연결에 성공했습니다.",

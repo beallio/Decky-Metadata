@@ -744,6 +744,7 @@
     "freshnessFailed": "Ошибка синхронизации",
     "configureSyncthing": "Настроить Syncthing",
     "importR2Credentials": "Импортировать данные R2",
+    "r2Connection": "Подключение R2",
     "testConnection": "Проверить подключение",
     "testingConnection": "Проверка подключения...",
     "r2ConnectionSuccess": "Подключение успешно.",

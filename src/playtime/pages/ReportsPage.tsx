@@ -366,6 +366,7 @@ export function ReportsPage(): JSX.Element {
   const showTabs = snapshot.settingsLoaded && available;
   const handleTriggerNavigation = showTabs && tab !== "allTime"
     ? (event: GamepadEvent) => {
+      if (loading) return;
       if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
         setOffset((value) => value - 1);
@@ -419,8 +420,8 @@ export function ReportsPage(): JSX.Element {
           coverScale: snapshot.settings.coverScale,
           sortBy: snapshot.settings.selectedSortByOption,
           translate: t,
-          hasPrevious: Boolean(daily?.hasPrev),
-          hasNext: Boolean(daily?.hasNext),
+          hasPrevious: !loading && Boolean(daily?.hasPrev),
+          hasNext: !loading && Boolean(daily?.hasNext),
           onScopeChange: (scope) => { void playtimeController.setScope(scope); },
           onSortChange: (selectedSortByOption) => {
             void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });

@@ -743,6 +743,7 @@
     "freshnessFailed": "Falha na sincronização",
     "configureSyncthing": "Configurar Syncthing",
     "importR2Credentials": "Importar credenciais do R2",
+    "r2Connection": "Conexão R2",
     "testConnection": "Testar conexão",
     "testingConnection": "Testando conexão...",
     "r2ConnectionSuccess": "Conexão bem-sucedida.",

@@ -741,6 +741,7 @@
     "freshnessFailed": "同期に失敗しました",
     "configureSyncthing": "Syncthingを設定",
     "importR2Credentials": "R2認証情報をインポート",
+    "r2Connection": "R2 接続",
     "testConnection": "接続をテスト",
     "testingConnection": "接続をテスト中...",
     "r2ConnectionSuccess": "接続しました。",

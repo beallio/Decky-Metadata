@@ -743,6 +743,7 @@
     "freshnessFailed": "Sincronizarea a eșuat",
     "configureSyncthing": "Configurează Syncthing",
     "importR2Credentials": "Importă acreditările R2",
+    "r2Connection": "Conexiune R2",
     "testConnection": "Testează conexiunea",
     "testingConnection": "Se testează conexiunea...",
     "r2ConnectionSuccess": "Conexiunea a reușit.",

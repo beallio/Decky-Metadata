@@ -1,4 +1,5 @@
 import { Field } from "@decky/ui";
+import { useState } from "react";
 import type { PlaytimeDisplayTime } from "../formatters";
 import { formatPlaytimeDuration } from "../formatters";
 import { colors, fontWeight, space } from "../../tokens";
@@ -46,25 +47,31 @@ type SteamAppStoreLike = {
   GetVerticalCapsuleURLForApp?: (overview: unknown) => string | undefined;
 };
 
-function resolveCoverUrl(gameId: string | undefined): string | undefined {
-  if (!gameId || !/^\d+$/.test(gameId)) return undefined;
+export function resolveCoverUrls(gameId: string | undefined): string[] {
+  if (!gameId || !/^\d+$/.test(gameId)) return [];
   const numericId = Number(gameId);
-  if (!Number.isSafeInteger(numericId) || numericId <= 0) return undefined;
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) return [];
+  const urls: string[] = [];
+  const add = (url: unknown) => {
+    if (typeof url === "string" && url.length > 0 && !urls.includes(url)) urls.push(url);
+  };
   try {
     const appStore = (globalThis as { appStore?: SteamAppStoreLike }).appStore;
     const overview = appStore?.GetAppOverviewByAppID?.(numericId);
     if (overview) {
-      const custom = appStore?.GetCustomVerticalCapsuleURLs?.(overview)?.find((url) => typeof url === "string" && url.length > 0);
-      if (custom) return custom;
-      const native = appStore?.GetVerticalCapsuleURLForApp?.(overview);
-      if (typeof native === "string" && native.length > 0) return native;
+      const custom = appStore?.GetCustomVerticalCapsuleURLs?.(overview);
+      if (Array.isArray(custom)) {
+        for (const url of custom) add(url);
+      }
+      add(appStore?.GetVerticalCapsuleURLForApp?.(overview));
     }
   } catch {
     // Fall back to Steam CDN when appStore is unavailable.
   }
-  return numericId < 0x80000000
-    ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`
-    : undefined;
+  if (numericId < 0x80000000) {
+    add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`);
+  }
+  return urls;
 }
 
 export function PlayTimeBarRow({
@@ -85,18 +92,22 @@ export function PlayTimeBarRow({
     : "0%";
   const coverWidth = 36 * coverScale;
   const coverHeight = 54 * coverScale;
-  const coverUrl = resolveCoverUrl(gameId);
+  const coverUrls = resolveCoverUrls(gameId);
+  const coverKey = `${gameId ?? ""}\0${coverUrls.join("\0")}`;
+  const [failedCover, setFailedCover] = useState<{ key: string; index: number }>({ key: coverKey, index: 0 });
+  const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
+  const coverUrl = coverUrls[urlIndex];
   const coverIcon = gameId ? (
     <span style={{ position: "relative", display: "block", flexShrink: 0, width: coverWidth, height: coverHeight, overflow: "hidden", borderRadius: 2 }}>
       <span aria-hidden="true" style={{ display: "block", width: coverWidth, height: coverHeight, background: colors.surfaceKnockout }} />
       {coverUrl ? <img
-        key={gameId}
+        key={`${gameId}-${urlIndex}`}
         src={coverUrl}
         alt=""
         loading="lazy"
         decoding="async"
         style={{ position: "absolute", inset: 0, width: coverWidth, height: coverHeight, objectFit: "cover", borderRadius: 2 }}
-        onError={(event) => { event.currentTarget.style.display = "none"; }}
+        onError={() => setFailedCover({ key: coverKey, index: urlIndex + 1 })}
       /> : null}
     </span>
   ) : undefined;

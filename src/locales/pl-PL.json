@@ -744,6 +744,7 @@
     "freshnessFailed": "Synchronizacja nie powiodła się",
     "configureSyncthing": "Konfiguruj Syncthing",
     "importR2Credentials": "Importuj dane logowania R2",
+    "r2Connection": "Połączenie R2",
     "testConnection": "Testuj połączenie",
     "testingConnection": "Testowanie połączenia...",
     "r2ConnectionSuccess": "Połączenie działa.",
