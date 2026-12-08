@@ -14,13 +14,16 @@ use tokio_util::sync::CancellationToken;
 /// What this backend process sees at startup, for diagnosing devices we cannot reproduce.
 fn startup_diagnostics(env: &Env) -> Value {
     use std::os::unix::fs::MetadataExt;
-    let dir = |path: &std::path::Path| json!({"path": path, "exists": path.is_dir()});
+    // Lossy text: serde_json refuses (and json! panics on) non-UTF-8 paths.
+    let dir = |path: &std::path::Path| {
+        json!({"path": path.to_string_lossy(), "exists": path.is_dir()})
+    };
     json!({
         "settings_dir": dir(&env.plugin_settings_dir),
         "log_dir": dir(&env.plugin_log_dir),
         "runtime_dir": dir(&env.plugin_runtime_dir),
         "uid": std::fs::metadata("/proc/self").ok().map(|meta| meta.uid()),
-        "exe": std::env::current_exe().ok(),
+        "exe": std::env::current_exe().ok().map(|exe| exe.to_string_lossy().into_owned()),
     })
 }
 
@@ -657,6 +660,18 @@ mod tests {
     use super::*;
     use crate::http::Fixture;
     use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn startup_diagnostics_accepts_non_utf8_paths() {
+        use std::os::unix::ffi::OsStrExt;
+        let env = Env {
+            plugin_settings_dir: std::ffi::OsStr::from_bytes(b"/no/such/\xffdir").into(),
+            ..Env::default()
+        };
+        let diagnostics = startup_diagnostics(&env);
+        assert_eq!(diagnostics["settings_dir"]["path"], json!("/no/such/\u{fffd}dir"));
+        assert_eq!(diagnostics["settings_dir"]["exists"], json!(false));
+    }
 
     struct TestRoot(std::path::PathBuf);
 
