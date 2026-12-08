@@ -42,6 +42,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   delete (globalThis as Record<string, unknown>).FocusNavController;
+  delete (globalThis as Record<string, unknown>).SteamUIStore;
 });
 
 describe("SteamActionGlyph", () => {
@@ -69,16 +70,91 @@ describe("SteamActionGlyph", () => {
     [SteamActionButton.RightBumper, "/steaminputglyphs/sd_r1.svg"],
     [SteamActionButton.LeftTrigger, "/steaminputglyphs/sd_l2.svg"],
     [SteamActionButton.RightTrigger, "/steaminputglyphs/sd_r2.svg"],
-  ] as const)("uses fallback for button %i when helpers are unavailable", (button, src) => {
-    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+  ] as const)("uses Deck fallback for button %i when helpers and controller info are unavailable", (button, src) => {
     vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
     vi.mocked(findSteamVar).mockReturnValue(undefined);
     expect(SteamActionGlyph({ button }).props).toMatchObject({ src });
   });
 
-  it("uses fallback when lookup has no glyph", () => {
+  it.each([
+    [31, SteamActionButton.LeftBumper, "/steaminputglyphs/xbox_lb.svg"],
+    [31, SteamActionButton.RightBumper, "/steaminputglyphs/xbox_rb.svg"],
+    [31, SteamActionButton.LeftTrigger, "/steaminputglyphs/xbox_lt.svg"],
+    [31, SteamActionButton.RightTrigger, "/steaminputglyphs/xbox_rt.svg"],
+    [32, SteamActionButton.LeftTrigger, "/steaminputglyphs/xbox_lt.svg"],
+    [34, SteamActionButton.LeftBumper, "/steaminputglyphs/ps4_l1.svg"],
+    [34, SteamActionButton.RightTrigger, "/steaminputglyphs/ps4_r2.svg"],
+    [45, SteamActionButton.LeftBumper, "/steaminputglyphs/ps5_l1.svg"],
+    [45, SteamActionButton.RightTrigger, "/steaminputglyphs/ps5_r2.svg"],
+    [38, SteamActionButton.LeftBumper, "/steaminputglyphs/switch_l.svg"],
+    [38, SteamActionButton.RightBumper, "/steaminputglyphs/switch_r.svg"],
+    [38, SteamActionButton.LeftTrigger, "/steaminputglyphs/switch_zl.svg"],
+    [38, SteamActionButton.RightTrigger, "/steaminputglyphs/switch_zr.svg"],
+    [4, SteamActionButton.LeftTrigger, "/steaminputglyphs/sd_l2.svg"],
+    [999, SteamActionButton.RightTrigger, "/steaminputglyphs/sd_r2.svg"],
+  ] as const)(
+    "maps controller type %i button %i from GamepadUIMainWindowInstance when Steam helpers are unexported",
+    (nControllerType, button, src) => {
+      const Unsubscribe = vi.fn();
+      const Subscribe = vi.fn((_callback: () => void) => ({ Unsubscribe }));
+      (globalThis as Record<string, unknown>).SteamUIStore = {
+        m_WindowStore: {
+          GamepadUIMainWindowInstance: {
+            m_BrowserWindow: {
+              FocusNavController: {
+                NavigationSourceGlyphInfo: {
+                  GetValue: () => ({ nControllerType, nControllerStyle: 0 }),
+                  Subscribe,
+                },
+              },
+            },
+          },
+        },
+      };
+      vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+      vi.mocked(findSteamVar).mockReturnValue(undefined);
+
+      expect(SteamActionGlyph({ button }).props).toMatchObject({ src });
+      const subscribeEffect = finder.effect.mock.calls[0]![0] as () => (() => void) | undefined;
+      const cleanup = subscribeEffect() as () => void;
+      expect(Subscribe).toHaveBeenCalledOnce();
+      cleanup();
+      expect(Unsubscribe).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("never throws and falls back to Deck glyphs when SteamUIStore internals throw or have missing fields", () => {
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+    Object.defineProperty(globalThis, "SteamUIStore", {
+      configurable: true,
+      get() { throw new Error("restricted"); },
+    });
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/sd_l2.svg",
+    });
+    delete (globalThis as Record<string, unknown>).SteamUIStore;
+    (globalThis as Record<string, unknown>).SteamUIStore = {
+      m_WindowStore: {
+        GamepadUIMainWindowInstance: {
+          m_BrowserWindow: {
+            FocusNavController: {
+              NavigationSourceGlyphInfo: {
+                GetValue: () => { throw new Error("disconnected"); },
+              },
+            },
+          },
+        },
+      },
+    };
+    expect(SteamActionGlyph({ button: SteamActionButton.RightTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/sd_r2.svg",
+    });
+  });
+
+  it("uses controller-type fallback and then Deck fallback when lookup has no glyph", () => {
     let lookupCalls = 0;
-    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    setControllerInfo(() => ({ nControllerType: 999, nControllerStyle: 2 }));
     vi.mocked(findSteamModuleBySource).mockReturnValue({
       mapper,
       lookup: (source: number, input: number, controllerType: number, eControllerStyle: number, bKnockout: boolean) => {
@@ -90,8 +166,12 @@ describe("SteamActionGlyph", () => {
     expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
       src: "/steaminputglyphs/sd_l1.svg",
     });
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftBumper }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_lb.svg",
+    });
     expect(findSteamModuleBySource).toHaveBeenCalledOnce();
-    expect(lookupCalls).toBe(1);
+    expect(lookupCalls).toBe(2);
   });
 
   it("uses the variable finder when webpack search finds no glyph helpers", () => {
@@ -144,7 +224,7 @@ describe("SteamActionGlyph", () => {
     vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
     vi.mocked(findSteamVar).mockReturnValue(undefined);
     const first = SteamActionGlyph({ button: SteamActionButton.LeftBumper });
-    expect(first.props).toMatchObject({ src: "/steaminputglyphs/sd_l1.svg" });
+    expect(first.props).toMatchObject({ src: "/steaminputglyphs/xbox_lb.svg" });
     const retryEffect = finder.effect.mock.calls[1]![0] as () => (() => void) | undefined;
     const cleanup = retryEffect() as () => void;
     vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);

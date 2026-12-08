@@ -12,6 +12,47 @@ const FALLBACK_GLYPHS: Record<SteamActionButtonValue, string> = {
   [SteamActionButton.RightTrigger]: "/steaminputglyphs/sd_r2.svg",
 };
 
+const XBOX_GLYPHS: Record<SteamActionButtonValue, string> = {
+  [SteamActionButton.LeftBumper]: "/steaminputglyphs/xbox_lb.svg",
+  [SteamActionButton.RightBumper]: "/steaminputglyphs/xbox_rb.svg",
+  [SteamActionButton.LeftTrigger]: "/steaminputglyphs/xbox_lt.svg",
+  [SteamActionButton.RightTrigger]: "/steaminputglyphs/xbox_rt.svg",
+};
+
+const PS4_GLYPHS: Record<SteamActionButtonValue, string> = {
+  [SteamActionButton.LeftBumper]: "/steaminputglyphs/ps4_l1.svg",
+  [SteamActionButton.RightBumper]: "/steaminputglyphs/ps4_r1.svg",
+  [SteamActionButton.LeftTrigger]: "/steaminputglyphs/ps4_l2.svg",
+  [SteamActionButton.RightTrigger]: "/steaminputglyphs/ps4_r2.svg",
+};
+
+const PS5_GLYPHS: Record<SteamActionButtonValue, string> = {
+  [SteamActionButton.LeftBumper]: "/steaminputglyphs/ps5_l1.svg",
+  [SteamActionButton.RightBumper]: "/steaminputglyphs/ps5_r1.svg",
+  [SteamActionButton.LeftTrigger]: "/steaminputglyphs/ps5_l2.svg",
+  [SteamActionButton.RightTrigger]: "/steaminputglyphs/ps5_r2.svg",
+};
+
+const SWITCH_GLYPHS: Record<SteamActionButtonValue, string> = {
+  [SteamActionButton.LeftBumper]: "/steaminputglyphs/switch_l.svg",
+  [SteamActionButton.RightBumper]: "/steaminputglyphs/switch_r.svg",
+  [SteamActionButton.LeftTrigger]: "/steaminputglyphs/switch_zl.svg",
+  [SteamActionButton.RightTrigger]: "/steaminputglyphs/switch_zr.svg",
+};
+
+const CONTROLLER_TYPE_GLYPHS: Record<number, Record<SteamActionButtonValue, string>> = {
+  31: XBOX_GLYPHS,
+  32: XBOX_GLYPHS,
+  33: PS4_GLYPHS,
+  34: PS4_GLYPHS,
+  38: SWITCH_GLYPHS,
+  39: SWITCH_GLYPHS,
+  40: SWITCH_GLYPHS,
+  41: SWITCH_GLYPHS,
+  42: SWITCH_GLYPHS,
+  45: PS5_GLYPHS,
+};
+
 type Mapper = (button: SteamActionButtonValue) => { eControllerSource: number; eControllerModeInput: number };
 type GlyphLookup = (
   source: number,
@@ -20,11 +61,67 @@ type GlyphLookup = (
   controllerStyle: number,
   knockout: boolean,
 ) => { strPath: string; bPillShapedIcon: boolean } | undefined;
-type GlyphInfo = {
+type GlyphInfoValue = {
   nControllerType?: number;
   nControllerStyle?: number;
-  GetValue?: () => { nControllerType: number; nControllerStyle: number };
+};
+type GlyphInfo = GlyphInfoValue & {
+  GetValue?: () => GlyphInfoValue | undefined;
   Subscribe?: (callback: () => void) => { Unsubscribe?: () => void };
+};
+type SteamGlyphWindowLike = {
+  FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo };
+  SteamUIStore?: {
+    m_WindowStore?: {
+      GamepadUIMainWindowInstance?: { m_BrowserWindow?: { FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo } } };
+      MainWindowInstance?: { m_BrowserWindow?: { FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo } } };
+    };
+  };
+};
+
+const readGlyphInfoFromContext = (context: SteamGlyphWindowLike | undefined): GlyphInfo | undefined => {
+  if (!context) return undefined;
+  try {
+    const direct = context.FocusNavController?.NavigationSourceGlyphInfo;
+    if (direct) return direct;
+  } catch {
+    // Ignore restricted FocusNavController access.
+  }
+  try {
+    const windowStore = context.SteamUIStore?.m_WindowStore;
+    const gamepadInfo = windowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.FocusNavController?.NavigationSourceGlyphInfo;
+    if (gamepadInfo) return gamepadInfo;
+    const mainInfo = windowStore?.MainWindowInstance?.m_BrowserWindow?.FocusNavController?.NavigationSourceGlyphInfo;
+    if (mainInfo) return mainInfo;
+  } catch {
+    // Ignore missing or restricted SteamUIStore internals.
+  }
+  return undefined;
+};
+
+const findNavigationSourceGlyphInfo = (): GlyphInfo | undefined => {
+  let host: SteamGlyphWindowLike | undefined;
+  try {
+    host = steamUiWindow() as SteamGlyphWindowLike | undefined;
+  } catch {
+    host = undefined;
+  }
+  return readGlyphInfoFromContext(host) ?? readGlyphInfoFromContext(globalThis as unknown as SteamGlyphWindowLike);
+};
+
+const readGlyphInfoValue = (glyphInfo: GlyphInfo | undefined): GlyphInfoValue | undefined => {
+  if (!glyphInfo) return undefined;
+  try {
+    const value = typeof glyphInfo.GetValue === "function" ? glyphInfo.GetValue() : glyphInfo;
+    return value && typeof value === "object" ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const controllerTypeGlyph = (controllerType: unknown, button: SteamActionButtonValue): string | undefined => {
+  if (typeof controllerType !== "number") return undefined;
+  return CONTROLLER_TYPE_GLYPHS[controllerType]?.[button];
 };
 
 let mapper: Mapper | undefined;
@@ -91,12 +188,8 @@ export function SteamActionGlyph({
 }): JSX.Element {
   const [, rerender] = useState(0);
   useEffect(() => {
-    let info: GlyphInfo | undefined;
     try {
-      const host = steamUiWindow() as typeof globalThis & { FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo } };
-      info = host.FocusNavController?.NavigationSourceGlyphInfo ?? (globalThis as typeof globalThis & {
-        FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo };
-      }).FocusNavController?.NavigationSourceGlyphInfo;
+      const info = findNavigationSourceGlyphInfo();
       const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
       return () => {
         try { subscription?.Unsubscribe?.(); } catch { /* Steam windows may close before the glyph unmounts. */ }
@@ -117,20 +210,16 @@ export function SteamActionGlyph({
   }, []);
 
   const fallback = FALLBACK_GLYPHS[button];
+  const info = readGlyphInfoValue(findNavigationSourceGlyphInfo());
   let strPath: string | undefined;
   try {
-    if (findGlyphHelpers()) {
-      const host = steamUiWindow() as typeof globalThis & { FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo } };
-      const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? (globalThis as typeof globalThis & {
-        FocusNavController?: { NavigationSourceGlyphInfo?: GlyphInfo };
-      }).FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
-      if (info) {
-        const m = mapper!(button);
-        strPath = glyphLookup!(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
-      }
+    if (findGlyphHelpers() && info && typeof info.nControllerType === "number") {
+      const m = mapper!(button);
+      strPath = glyphLookup!(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle ?? 0, false)?.strPath;
     }
   } catch {
     strPath = undefined;
   }
-  return <img src={strPath || fallback} className={className} style={style} alt="" aria-hidden />;
+  const resolved = strPath || controllerTypeGlyph(info?.nControllerType, button) || fallback;
+  return <img src={resolved} className={className} style={style} alt="" aria-hidden />;
 }
