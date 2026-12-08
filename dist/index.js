@@ -36220,6 +36220,214 @@ const artworkController = new ArtworkController({
     toastError,
 });
 
+const STEAM_DECK_CONTROLLER_TYPE = 4;
+const LEGION_GO_S_CONTROLLER_TYPE$1 = 102;
+const AFFLICTED_CONTROLLER_TYPES = new Set([
+    LEGION_GO_S_CONTROLLER_TYPE$1,
+]);
+const validControllerIndex$1 = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const validControllerType = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const readControllerStore = (internals) => {
+    try {
+        const boundary = internals ?? globalThis;
+        const upper = boundary.ControllerStore;
+        if (upper && typeof upper.GetControllers === "function")
+            return upper;
+        const lower = boundary.controllerStore;
+        if (lower && typeof lower.GetControllers === "function")
+            return lower;
+        return null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllers = (store) => {
+    try {
+        if (!store)
+            return null;
+        const getControllers = store.GetControllers;
+        if (typeof getControllers !== "function")
+            return null;
+        const value = getControllers.call(store);
+        return Array.isArray(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerType = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return null;
+        const value = record.eControllerType;
+        return validControllerType(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerIndex = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return null;
+        const value = record.nControllerIndex;
+        return validControllerIndex$1(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerStyle = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return undefined;
+        const value = record.eControllerStyle;
+        return validControllerType(value) ? value : undefined;
+    }
+    catch (_error) {
+        return undefined;
+    }
+};
+const extractControllerInfo = (record) => {
+    const nControllerType = extractControllerType(record);
+    if (nControllerType === null)
+        return null;
+    const nControllerStyle = extractControllerStyle(record);
+    return nControllerStyle === undefined ? { nControllerType } : { nControllerType, nControllerStyle };
+};
+const readSteamUIStore = (internals) => {
+    try {
+        const boundary = internals ?? globalThis;
+        const store = boundary.SteamUIStore;
+        return store && typeof store === "object" ? store : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const readActiveControllerIndex = (store) => {
+    if (!store)
+        return null;
+    try {
+        if (validControllerIndex$1(store.ActiveControllerIndex))
+            return store.ActiveControllerIndex;
+    }
+    catch (_error) {
+        // Ignore restricted ActiveControllerIndex getter.
+    }
+    try {
+        if (validControllerIndex$1(store.MostRecentlyActiveControllerIndex))
+            return store.MostRecentlyActiveControllerIndex;
+    }
+    catch (_error) {
+        // Ignore restricted MostRecentlyActiveControllerIndex getter.
+    }
+    return null;
+};
+const getActiveControllerInfo = (internals) => {
+    try {
+        const uiStore = readSteamUIStore(internals);
+        if (uiStore) {
+            try {
+                const recent = extractControllerInfo(uiStore.MostRecentlyActiveController);
+                if (recent)
+                    return recent;
+            }
+            catch (_error) {
+                // Fall through to ControllerStore lookup.
+            }
+        }
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers || controllers.length === 0)
+            return null;
+        const activeIndex = readActiveControllerIndex(uiStore);
+        if (activeIndex !== null) {
+            for (const record of controllers) {
+                if (extractControllerIndex(record) !== activeIndex)
+                    continue;
+                const info = extractControllerInfo(record);
+                if (info)
+                    return info;
+            }
+        }
+        for (const record of controllers) {
+            const info = extractControllerInfo(record);
+            if (info)
+                return info;
+        }
+        return null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const readControllerTypeAtIndex = (controllerIndex, rawControllers) => {
+    for (const record of rawControllers) {
+        const index = extractControllerIndex(record);
+        if (index === null || index !== controllerIndex)
+            continue;
+        return extractControllerType(record);
+    }
+    return null;
+};
+const controllerTypeForIndex = (controllerIndex, internals) => {
+    try {
+        if (!validControllerIndex$1(controllerIndex))
+            return null;
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers)
+            return null;
+        return readControllerTypeAtIndex(controllerIndex, controllers);
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const getConnectedControllerTypes = (internals) => {
+    try {
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers)
+            return [];
+        const values = new Set();
+        for (const record of controllers) {
+            const type = extractControllerType(record);
+            if (type === null)
+                continue;
+            values.add(type);
+        }
+        return Array.from(values).sort((left, right) => left - right);
+    }
+    catch (_error) {
+        return [];
+    }
+};
+const sourceFilterForControllerType = (controllerType, requestedFilter) => {
+    if (!requestedFilter)
+        return false;
+    if (controllerType === null)
+        return requestedFilter;
+    return !AFFLICTED_CONTROLLER_TYPES.has(controllerType) && requestedFilter;
+};
+const KNOWN_CONTROLLER_TYPES = new Map([
+    [STEAM_DECK_CONTROLLER_TYPE, "Steam Deck"],
+    [LEGION_GO_S_CONTROLLER_TYPE$1, "Legion Go S"],
+]);
+const formatConnectedControllerTypes = (types) => {
+    if (!Array.isArray(types))
+        return t("common.unknown");
+    const sorted = Array.from(new Set(types.filter(validControllerType)))
+        .sort((left, right) => left - right);
+    if (sorted.length === 0)
+        return t("common.unknown");
+    const labels = [];
+    for (const type of sorted) {
+        const label = KNOWN_CONTROLLER_TYPES.get(type);
+        labels.push(label === undefined ? t("controllerTypes.type", { type }) : `${label} (${type})`);
+    }
+    return labels.join(", ");
+};
+
 const SteamActionButton = { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 };
 const FALLBACK_GLYPHS = {
     [SteamActionButton.LeftBumper]: "/steaminputglyphs/sd_l1.svg",
@@ -36252,6 +36460,7 @@ const SWITCH_GLYPHS = {
     [SteamActionButton.RightTrigger]: "/steaminputglyphs/switch_zr.svg",
 };
 const CONTROLLER_TYPE_GLYPHS = {
+    30: XBOX_GLYPHS,
     31: XBOX_GLYPHS,
     32: XBOX_GLYPHS,
     33: PS4_GLYPHS,
@@ -36261,7 +36470,9 @@ const CONTROLLER_TYPE_GLYPHS = {
     40: SWITCH_GLYPHS,
     41: SWITCH_GLYPHS,
     42: SWITCH_GLYPHS,
+    43: XBOX_GLYPHS,
     45: PS5_GLYPHS,
+    46: XBOX_GLYPHS,
 };
 const readGlyphInfoFromContext = (context) => {
     if (!context)
@@ -36298,6 +36509,21 @@ const findNavigationSourceGlyphInfo = () => {
     }
     return readGlyphInfoFromContext(host) ?? readGlyphInfoFromContext(globalThis);
 };
+const findActiveControllerGlyphInfo = () => {
+    let host;
+    try {
+        host = steamUiWindow();
+    }
+    catch {
+        host = undefined;
+    }
+    const fromHost = host ? getActiveControllerInfo(host) : null;
+    if (fromHost)
+        return fromHost;
+    if (host === globalThis)
+        return undefined;
+    return getActiveControllerInfo(globalThis) ?? undefined;
+};
 const readGlyphInfoValue = (glyphInfo) => {
     if (!glyphInfo)
         return undefined;
@@ -36317,7 +36543,9 @@ const controllerTypeGlyph = (controllerType, button) => {
 let mapper;
 let glyphLookup;
 let helpersMissedAt;
+let helperDiscoveryAttempts = 0;
 const GLYPH_RETRY_INTERVAL = 2000;
+const GLYPH_MAX_DISCOVERY_ATTEMPTS = 10;
 const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
 const isMapper = (value) => {
     const source = sourceOf(value);
@@ -36330,9 +36558,12 @@ const isGlyphLookup = (value) => {
 const findGlyphHelpers = () => {
     if (mapper && glyphLookup)
         return true;
+    if (helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
+        return false;
     // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
     if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
         return false;
+    helperDiscoveryAttempts += 1;
     let foundMapper;
     let foundLookup;
     try {
@@ -36389,20 +36620,18 @@ function SteamActionGlyph({ button, className, style, }) {
         }
     }, []);
     SP_REACT.useEffect(() => {
-        if (findGlyphHelpers())
+        if (findGlyphHelpers() || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
             return undefined;
-        let attempts = 0;
         const timer = setInterval(() => {
-            attempts += 1;
             if (findGlyphHelpers())
                 rerender((revision) => revision + 1);
-            if ((mapper && glyphLookup) || attempts >= 10)
+            if ((mapper && glyphLookup) || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
                 clearInterval(timer);
         }, GLYPH_RETRY_INTERVAL);
         return () => clearInterval(timer);
     }, []);
     const fallback = FALLBACK_GLYPHS[button];
-    const info = readGlyphInfoValue(findNavigationSourceGlyphInfo());
+    const info = findActiveControllerGlyphInfo() ?? readGlyphInfoValue(findNavigationSourceGlyphInfo());
     let strPath;
     try {
         if (findGlyphHelpers() && info && typeof info.nControllerType === "number") {
@@ -43831,130 +44060,6 @@ const allNonSteamGames = async () => {
         // Optional fallback.
     }
     return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-};
-
-const STEAM_DECK_CONTROLLER_TYPE = 4;
-const LEGION_GO_S_CONTROLLER_TYPE$1 = 102;
-const AFFLICTED_CONTROLLER_TYPES = new Set([
-    LEGION_GO_S_CONTROLLER_TYPE$1,
-]);
-const validControllerIndex$1 = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
-const validControllerType = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
-const readControllerStore = (internals) => {
-    try {
-        const boundary = internals ?? globalThis;
-        const upper = boundary.ControllerStore;
-        if (upper && typeof upper.GetControllers === "function")
-            return upper;
-        const lower = boundary.controllerStore;
-        if (lower && typeof lower.GetControllers === "function")
-            return lower;
-        return null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllers = (store) => {
-    try {
-        if (!store)
-            return null;
-        const getControllers = store.GetControllers;
-        if (typeof getControllers !== "function")
-            return null;
-        const value = getControllers.call(store);
-        return Array.isArray(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllerType = (record) => {
-    try {
-        if (record === null || typeof record !== "object")
-            return null;
-        const value = record.eControllerType;
-        return validControllerType(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllerIndex = (record) => {
-    try {
-        if (record === null || typeof record !== "object")
-            return null;
-        const value = record.nControllerIndex;
-        return validControllerIndex$1(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const readControllerTypeAtIndex = (controllerIndex, rawControllers) => {
-    for (const record of rawControllers) {
-        const index = extractControllerIndex(record);
-        if (index === null || index !== controllerIndex)
-            continue;
-        return extractControllerType(record);
-    }
-    return null;
-};
-const controllerTypeForIndex = (controllerIndex, internals) => {
-    try {
-        if (!validControllerIndex$1(controllerIndex))
-            return null;
-        const controllers = extractControllers(readControllerStore(internals));
-        if (!controllers)
-            return null;
-        return readControllerTypeAtIndex(controllerIndex, controllers);
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const getConnectedControllerTypes = (internals) => {
-    try {
-        const controllers = extractControllers(readControllerStore(internals));
-        if (!controllers)
-            return [];
-        const values = new Set();
-        for (const record of controllers) {
-            const type = extractControllerType(record);
-            if (type === null)
-                continue;
-            values.add(type);
-        }
-        return Array.from(values).sort((left, right) => left - right);
-    }
-    catch (_error) {
-        return [];
-    }
-};
-const sourceFilterForControllerType = (controllerType, requestedFilter) => {
-    if (!requestedFilter)
-        return false;
-    if (controllerType === null)
-        return requestedFilter;
-    return !AFFLICTED_CONTROLLER_TYPES.has(controllerType) && requestedFilter;
-};
-const KNOWN_CONTROLLER_TYPES = new Map([
-    [STEAM_DECK_CONTROLLER_TYPE, "Steam Deck"],
-    [LEGION_GO_S_CONTROLLER_TYPE$1, "Legion Go S"],
-]);
-const formatConnectedControllerTypes = (types) => {
-    if (!Array.isArray(types))
-        return t("common.unknown");
-    const sorted = Array.from(new Set(types.filter(validControllerType)))
-        .sort((left, right) => left - right);
-    if (sorted.length === 0)
-        return t("common.unknown");
-    const labels = [];
-    for (const type of sorted) {
-        const label = KNOWN_CONTROLLER_TYPES.get(type);
-        labels.push(label === undefined ? t("controllerTypes.type", { type }) : `${label} (${type})`);
-    }
-    return labels.join(", ");
 };
 
 const POLL_INTERVAL_MS$1 = 100;
@@ -54255,6 +54360,55 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
             })] });
 }
 
+const PLAYTIME_MODAL_SCROLL_STYLE = {
+    maxHeight: "60vh",
+    overflowY: "auto",
+};
+// Matches both webpack's `{case"x":` and SteamOS 3.9.7 Vite ESM's ``{case`x`:``.
+const SCROLL_PANEL_CASE_X = /\{\s*case\s*["'`]x["'`]\s*:/;
+const isScrollPanelExport = (candidate) => {
+    try {
+        const render = typeof candidate === "function"
+            ? candidate
+            : candidate && typeof candidate === "object" && "render" in candidate
+                ? candidate.render
+                : undefined;
+        if (typeof render !== "function")
+            return false;
+        return SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
+    }
+    catch {
+        return false;
+    }
+};
+let resolvedScrollPanel;
+function resolvePlayTimeScrollPanel() {
+    if (typeof DFL.ScrollPanel === "function"
+        || typeof DFL.ScrollPanel === "string"
+        || (DFL.ScrollPanel && typeof DFL.ScrollPanel === "object")) {
+        return DFL.ScrollPanel;
+    }
+    if (resolvedScrollPanel !== undefined)
+        return resolvedScrollPanel ?? "div";
+    let found = null;
+    try {
+        if (typeof DFL.findModuleExport === "function") {
+            const matched = DFL.findModuleExport(isScrollPanelExport);
+            if (isScrollPanelExport(matched))
+                found = matched;
+        }
+    }
+    catch {
+        found = null;
+    }
+    resolvedScrollPanel = found;
+    return found ?? "div";
+}
+function PlayTimeScrollPanel(props) {
+    const Panel = resolvePlayTimeScrollPanel();
+    return SP_JSX.jsx(Panel, { ...props });
+}
+
 function formatPlaytimeDuration(seconds, display) {
     const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
     const days = display.showTimeInHours ? 0 : Math.floor(total / 86400);
@@ -54283,8 +54437,6 @@ function formatPlaytimeDate(value) {
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
-const ModalScrollPanel$3 = (DFL.ScrollPanel ?? "div");
-const modalScrollStyle$3 = { maxHeight: "60vh", overflowY: "auto" };
 function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const t = useT();
     const accounts = scan.accounts.filter((account) => !account.already_imported);
@@ -54329,7 +54481,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     ];
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), bCancelDisabled: busy, onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$3, { style: modalScrollStyle$3, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : accounts.map((account) => {
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : accounts.map((account) => {
                         const summary = [
                             t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
                             t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
@@ -54344,8 +54496,6 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
                         : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : null] }) }) });
 }
 
-const ModalScrollPanel$2 = (DFL.ScrollPanel ?? "div");
-const modalScrollStyle$2 = { maxHeight: "60vh", overflowY: "auto" };
 function R2SetupModal({ summary, closeModal }) {
     const t = useT();
     const [busy, setBusy] = SP_REACT.useState(false);
@@ -54378,11 +54528,9 @@ function R2SetupModal({ summary, closeModal }) {
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, bCancelDisabled: busy, onOK: () => { if (!busy)
             closeModal?.(); }, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(ModalScrollPanel$2, { style: modalScrollStyle$2, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
+            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
 }
 
-const ModalScrollPanel$1 = (DFL.ScrollPanel ?? "div");
-const modalScrollStyle$1 = { maxHeight: "60vh", overflowY: "auto" };
 function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const t = useT();
     const [detection, setDetection] = SP_REACT.useState(null);
@@ -54431,7 +54579,7 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
         : [];
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$1, { style: modalScrollStyle$1, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsx(DFL.Field, { label: SP_JSX.jsx("span", { style: { color: statusColor("warning") }, children: t("playtimeSetup.syncthingNotDetected") }), description: t("playtimeSetup.syncthingNotDetectedHint"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsx(DFL.Field, { label: SP_JSX.jsx("span", { style: { color: statusColor("warning") }, children: t("playtimeSetup.syncthingNotDetected") }), description: t("playtimeSetup.syncthingNotDetectedHint"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
                             ? [...new Set([...current, device.device_id])]
                             : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
@@ -62416,8 +62564,7 @@ const installStoreInfoRow = () => {
     };
 };
 
-// @decky/ui types only children, but Steam's ScrollPanel forwards style without creating a focusable group trap.
-const PageScrollPanel = (DFL.ScrollPanel ?? "div");
+const ShellFocusable = DFL.Focusable;
 const PLAYTIME_SHELL_STYLE = {
     position: "absolute",
     top: "var(--basicui-header-height, 40px)",
@@ -62473,17 +62620,15 @@ const spinnerStyle = {
 };
 function PlayTimePageShell({ title, scrollable = true, onButtonDown, children, }) {
     const shellClassName = [DFL.gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
-    return (SP_JSX.jsx(DFL.Focusable, { className: shellClassName, style: PLAYTIME_SHELL_STYLE, onCancelButton: () => DFL.Navigation.NavigateBack(), onButtonDown: onButtonDown, children: scrollable ? (SP_JSX.jsx(PageScrollPanel, { style: scrollPanelStyle, children: SP_JSX.jsxs("div", { style: PLAYTIME_CONTENT_STYLE, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), SP_JSX.jsx(DFL.DialogBody, { style: bodyStackStyle, children: children })] }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { style: tabbedHeaderStyle, children: SP_JSX.jsx(DFL.DialogHeader, { children: title }) }), SP_JSX.jsx("div", { style: tabbedBodyHostStyle, children: children })] })) }));
+    return (SP_JSX.jsx(ShellFocusable, { className: shellClassName, style: PLAYTIME_SHELL_STYLE, autoFocus: scrollable, focusableIfEmpty: true, noFocusRing: true, onCancelButton: () => DFL.Navigation.NavigateBack(), onButtonDown: onButtonDown, children: scrollable ? (SP_JSX.jsx(PlayTimeScrollPanel, { style: scrollPanelStyle, children: SP_JSX.jsxs("div", { style: PLAYTIME_CONTENT_STYLE, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), SP_JSX.jsx(DFL.DialogBody, { style: bodyStackStyle, children: children })] }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { style: tabbedHeaderStyle, children: SP_JSX.jsx(DFL.DialogHeader, { children: title }) }), SP_JSX.jsx("div", { style: tabbedBodyHostStyle, children: children })] })) }));
 }
 function PlayTimeLoadingState() {
-    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, onActivate: () => undefined, style: loadingContainerStyle, children: SP_JSX.jsx(DFL.SteamSpinner, { style: spinnerStyle }) }));
+    return (SP_JSX.jsx("div", { style: loadingContainerStyle, children: SP_JSX.jsx(DFL.SteamSpinner, { style: spinnerStyle }) }));
 }
 function PlayTimeEmptyFocus({ children }) {
     return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, onActivate: () => undefined, style: bodyStackStyle, children: children }));
 }
 
-const ModalScrollPanel = (DFL.ScrollPanel ?? "div");
-const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" };
 function groupsFromRecords(records) {
     const groups = new Map();
     for (const record of records) {
@@ -62599,7 +62744,7 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
     const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: initialAnchorId ? t("playtimeScreens.changeParent") : t("playtimeScreens.createGroup"), onOK: confirm, onCancel: () => { if (!saving)
             closeModal?.(); }, onEscKeypress: () => { if (!saving)
-            closeModal?.(); }, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(ModalScrollPanel, { style: modalScrollStyle, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
+            closeModal?.(); }, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
                         setAnchorId(String(option.data));
                         setComponent(null);
                         setSelectedIds(new Set());
