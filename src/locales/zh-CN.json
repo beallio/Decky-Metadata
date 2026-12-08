@@ -585,7 +585,7 @@
     "otherGames": "其他游戏",
     "periodShare": "占本期 {{value}}%",
     "avgSession": "平均 {{value}}",
-    "allDevicesHint": "所有已同步设备",
+    "allDevicesHint": "已同步设备",
     "thisDeviceHint": "仅此设备",
     "filterModalTitle": "筛选报告",
     "filterModalDescription": "在不修改已保存数据的前提下筛选此报告中显示的游戏。",

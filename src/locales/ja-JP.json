@@ -585,7 +585,7 @@
     "otherGames": "その他のゲーム",
     "periodShare": "期間の {{value}}%",
     "avgSession": "平均 {{value}}",
-    "allDevicesHint": "同期済みデバイスすべて",
+    "allDevicesHint": "同期済みデバイス",
     "thisDeviceHint": "このデバイスのみ",
     "filterModalTitle": "レポートをフィルター",
     "filterModalDescription": "保存済みデータを変更せずに、このレポートに表示するゲームを絞り込みます。",

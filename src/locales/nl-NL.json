@@ -586,7 +586,7 @@
     "otherGames": "Andere games",
     "periodShare": "{{value}}% van periode",
     "avgSession": "Gem. {{value}}",
-    "allDevicesHint": "Alle gesynchroniseerde apparaten",
+    "allDevicesHint": "Gesynchroniseerde apparaten",
     "thisDeviceHint": "Alleen dit apparaat",
     "filterModalTitle": "Rapporten filteren",
     "filterModalDescription": "Beperk de getoonde games in dit rapport zonder opgeslagen gegevens te wijzigen.",

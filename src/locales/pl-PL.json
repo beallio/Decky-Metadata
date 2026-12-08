@@ -588,7 +588,7 @@
     "otherGames": "Inne gry",
     "periodShare": "{{value}}% okresu",
     "avgSession": "Śr. {{value}}",
-    "allDevicesHint": "Wszystkie zsynchronizowane urządzenia",
+    "allDevicesHint": "Zsynchronizowane urządzenia",
     "thisDeviceHint": "Tylko to urządzenie",
     "filterModalTitle": "Filtruj raporty",
     "filterModalDescription": "Zawęź listę gier w tym raporcie bez zmiany zapisanych danych.",

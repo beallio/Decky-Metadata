@@ -586,7 +586,7 @@
     "otherGames": "Andere Spiele",
     "periodShare": "{{value}} % des Zeitraums",
     "avgSession": "Ø {{value}}",
-    "allDevicesHint": "Alle synchronisierten Geräte",
+    "allDevicesHint": "Synchronisierte Geräte",
     "thisDeviceHint": "Nur dieses Gerät",
     "filterModalTitle": "Berichte filtern",
     "filterModalDescription": "Schränke die angezeigten Spiele in diesem Bericht ein, ohne gespeicherte Daten zu ändern.",

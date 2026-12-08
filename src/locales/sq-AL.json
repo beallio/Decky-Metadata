@@ -586,7 +586,7 @@
     "otherGames": "Lojëra të tjera",
     "periodShare": "{{value}}% e periudhës",
     "avgSession": "Mes. {{value}}",
-    "allDevicesHint": "Të gjitha pajisjet e sinkronizuara",
+    "allDevicesHint": "Pajisjet e sinkronizuara",
     "thisDeviceHint": "Vetëm kjo pajisje",
     "filterModalTitle": "Filtro raportet",
     "filterModalDescription": "Ngushto lojërat e shfaqura në këtë raport pa ndryshuar të dhënat e ruajtura.",

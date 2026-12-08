@@ -585,7 +585,7 @@
     "otherGames": "기타 게임",
     "periodShare": "기간의 {{value}}%",
     "avgSession": "평균 {{value}}",
-    "allDevicesHint": "동기화된 모든 기기",
+    "allDevicesHint": "동기화된 기기",
     "thisDeviceHint": "이 기기만",
     "filterModalTitle": "보고서 필터",
     "filterModalDescription": "저장된 데이터를 변경하지 않고 이 보고서에 표시할 게임을 필터링합니다.",

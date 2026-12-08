@@ -586,7 +586,7 @@
     "otherGames": "Άλλα παιχνίδια",
     "periodShare": "{{value}}% περιόδου",
     "avgSession": "Μ.Ο. {{value}}",
-    "allDevicesHint": "Όλες οι συγχρονισμένες συσκευές",
+    "allDevicesHint": "Συγχρονισμένες συσκευές",
     "thisDeviceHint": "Μόνο αυτή η συσκευή",
     "filterModalTitle": "Φίλτρο αναφορών",
     "filterModalDescription": "Περιορίστε τα παιχνίδια που εμφανίζονται χωρίς αλλαγή των αποθηκευμένων δεδομένων.",

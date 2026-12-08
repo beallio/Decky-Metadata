@@ -586,7 +586,7 @@
     "otherGames": "Diğer oyunlar",
     "periodShare": "Dönemin %{{value}}'i",
     "avgSession": "Ort. {{value}}",
-    "allDevicesHint": "Eşitlenen tüm cihazlar",
+    "allDevicesHint": "Eşitlenen cihazlar",
     "thisDeviceHint": "Yalnızca bu cihaz",
     "filterModalTitle": "Raporları filtrele",
     "filterModalDescription": "Kayıtlı verileri değiştirmeden bu raporda gösterilen oyunları daraltın.",

@@ -588,7 +588,7 @@
     "otherGames": "Ostatní hry",
     "periodShare": "{{value}} % období",
     "avgSession": "Průměr {{value}}",
-    "allDevicesHint": "Všechna synchronizovaná zařízení",
+    "allDevicesHint": "Synchronizovaná zařízení",
     "thisDeviceHint": "Pouze toto zařízení",
     "filterModalTitle": "Filtrovat přehledy",
     "filterModalDescription": "Zužte hry zobrazené v tomto přehledu beze změny uložených dat.",

@@ -586,7 +586,7 @@
     "otherGames": "Övriga spel",
     "periodShare": "{{value}}% av perioden",
     "avgSession": "Snitt {{value}}",
-    "allDevicesHint": "Alla synkroniserade enheter",
+    "allDevicesHint": "Synkroniserade enheter",
     "thisDeviceHint": "Endast den här enheten",
     "filterModalTitle": "Filtrera rapporter",
     "filterModalDescription": "Begränsa spelen som visas i rapporten utan att ändra sparad data.",

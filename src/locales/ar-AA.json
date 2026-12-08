@@ -590,7 +590,7 @@
     "otherGames": "ألعاب أخرى",
     "periodShare": "{{value}}% من الفترة",
     "avgSession": "متوسط {{value}}",
-    "allDevicesHint": "جميع الأجهزة المتزامنة",
+    "allDevicesHint": "الأجهزة المتزامنة",
     "thisDeviceHint": "هذا الجهاز فقط",
     "filterModalTitle": "تصفية التقارير",
     "filterModalDescription": "تضييق الألعاب المعروضة في هذا التقرير دون تغيير البيانات المحفوظة.",

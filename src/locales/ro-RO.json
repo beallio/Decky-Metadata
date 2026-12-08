@@ -587,7 +587,7 @@
     "otherGames": "Alte jocuri",
     "periodShare": "{{value}}% din perioadă",
     "avgSession": "Medie {{value}}",
-    "allDevicesHint": "Toate dispozitivele sincronizate",
+    "allDevicesHint": "Dispozitive sincronizate",
     "thisDeviceHint": "Doar acest dispozitiv",
     "filterModalTitle": "Filtrează rapoartele",
     "filterModalDescription": "Restrânge jocurile afișate în acest raport fără a modifica datele salvate.",

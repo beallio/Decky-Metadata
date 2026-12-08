@@ -588,7 +588,7 @@
     "otherGames": "Другие игры",
     "periodShare": "{{value}}% за период",
     "avgSession": "Средн. {{value}}",
-    "allDevicesHint": "Все синхронизированные устройства",
+    "allDevicesHint": "Синхронизированные устройства",
     "thisDeviceHint": "Только это устройство",
     "filterModalTitle": "Фильтр отчётов",
     "filterModalDescription": "Отфильтруйте игры в этом отчёте без изменения сохранённых данных.",

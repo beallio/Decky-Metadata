@@ -586,7 +586,7 @@
     "otherGames": "Muut pelit",
     "periodShare": "{{value}} % jaksosta",
     "avgSession": "Keskim. {{value}}",
-    "allDevicesHint": "Kaikki synkronoidut laitteet",
+    "allDevicesHint": "Synkronoidut laitteet",
     "thisDeviceHint": "Vain tämä laite",
     "filterModalTitle": "Suodata raportit",
     "filterModalDescription": "Rajaa raportissa näkyviä pelejä muuttamatta tallennettuja tietoja.",

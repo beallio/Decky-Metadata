@@ -585,7 +585,7 @@
     "otherGames": "其他遊戲",
     "periodShare": "佔本期 {{value}}%",
     "avgSession": "平均 {{value}}",
-    "allDevicesHint": "所有已同步裝置",
+    "allDevicesHint": "已同步裝置",
     "thisDeviceHint": "僅限此裝置",
     "filterModalTitle": "篩選報告",
     "filterModalDescription": "在不變更已儲存資料的情況下，篩選此報告中顯示的遊戲。",

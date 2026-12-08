@@ -588,7 +588,7 @@
     "otherGames": "Інші ігри",
     "periodShare": "{{value}}% періоду",
     "avgSession": "Серед. {{value}}",
-    "allDevicesHint": "Усі синхронізовані пристрої",
+    "allDevicesHint": "Синхронізовані пристрої",
     "thisDeviceHint": "Лише цей пристрій",
     "filterModalTitle": "Фільтр звітів",
     "filterModalDescription": "Відфільтруйте ігри в цьому звіті без зміни збережених даних.",
