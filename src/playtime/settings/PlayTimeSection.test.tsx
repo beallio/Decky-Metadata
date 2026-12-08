@@ -379,7 +379,7 @@ describe("PlayTime settings setup", () => {
     });
   });
 
-  it("hides the Import button once all accounts and legacy data are already imported", async () => {
+  it("hides the Import button once all accounts and legacy data are already imported and keeps the Import status focusable for controller scrolling", async () => {
     harness.scanValue = {
       available: true,
       accounts: [
@@ -390,6 +390,12 @@ describe("PlayTime settings setup", () => {
     await playtimeSetupStore.refreshImportScan();
     const tree = await mountedSection();
     expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
+    const emptyField = nodes(tree).find((node) =>
+      node.type === "Field"
+      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.importScanEmpty"),
+    );
+    expect(emptyField?.props?.focusable).toBe(true);
+    expect(emptyField?.props?.highlightOnFocus).toBe(true);
   });
 
   it("displays the active Steam persona name instead of raw SteamID64 when available", async () => {

@@ -317,21 +317,85 @@ describe("PlayTime screens", () => {
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenLastCalledWith("all");
   });
 
-  it("cycles tabs with L1/R1 bumpers and loads All Time summary without requesting daily buckets", async () => {
+  it("cycles tabs with L1/R1 bumpers, moves native focus onto the newly active tab, and transitions without showing a spinner", async () => {
+    let resolveMonthly!: (value: ReturnType<typeof daily>) => void;
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce(daily("2026-01-05"))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveMonthly = resolve; }));
+
     let tree = nodes(await renderWithEffects(() => ReportsPage()));
     const dailyCalls = state.api.dailyStatisticsForPeriod.mock.calls.length;
     const shell = tree.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
-    // L1 wraps Weekly -> All Time
+
+    // Simulate focus currently sitting on the Weekly tab pill when pressing L1.
+    const weeklyTabEl = { closest: (sel: string) => sel === "[data-reports-tab]" ? weeklyTabEl : null } as unknown as HTMLElement;
+    const allTimeTabEl = { id: "tab-allTime" } as unknown as HTMLElement;
+    const monthlyTabEl = { id: "tab-monthly" } as unknown as HTMLElement;
+    (shell.props.ref as { current: unknown }).current = {
+      contains: (el: Element) => el === weeklyTabEl || el === allTimeTabEl || el === monthlyTabEl,
+      querySelector: (selector: string) => {
+        if (selector === '[data-reports-tab="allTime"]') return allTimeTabEl;
+        if (selector === '[data-reports-tab="monthly"]') return monthlyTabEl;
+        return null;
+      },
+    };
+    state.nativeFocus.nativeFocusedElement.mockReturnValue(weeklyTabEl);
+
+    // L1 wraps Weekly -> All Time and moves native white focus directly onto All Time.
     const preventDefault = vi.fn();
     (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({
       detail: { button: state.gamepadButton.BUMPER_LEFT },
       preventDefault,
     });
     expect(preventDefault).toHaveBeenCalledOnce();
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(allTimeTabEl);
     tree = nodes(await renderWithEffects(() => ReportsPage()));
     expect(activeReportTab(tree)).toBe("allTime");
     expect(state.api.allTimeSummary).toHaveBeenCalledWith("device");
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(dailyCalls);
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+
+    // L1 from All Time -> Monthly keeps existing UI mounted with zero SteamSpinner even while Monthly is pending.
+    state.nativeFocus.takeNativeFocus.mockClear();
+    state.nativeFocus.nativeFocusedElement.mockReturnValue(allTimeTabEl);
+    (allTimeTabEl as unknown as { closest: (sel: string) => unknown }).closest = (sel: string) => sel === "[data-reports-tab]" ? allTimeTabEl : null;
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_LEFT },
+      preventDefault: vi.fn(),
+    });
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(monthlyTabEl);
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(activeReportTab(tree)).toBe("monthly");
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+    resolveMonthly(daily("2026-01-01"));
+    await Promise.resolve();
+  });
+
+  it("renders all calendar days (1..last) with numeric labels and weekend shading on the Monthly chart", async () => {
+    const now = new Date();
+    const expectedDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
+    (reportTabButton(tree, "monthly").props.onActivate as () => void)();
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+
+    const dailyBars = tree.find((node) => String(node.props.className ?? "").includes("__daily-bars"))!;
+    expect(String(dailyBars.props.className)).toContain("is-monthly");
+    const dayCols = tree.filter((node) => String(node.props.className ?? "").includes("__daily-col"));
+    expect(dayCols).toHaveLength(expectedDays);
+
+    const dayLabels = tree
+      .filter((node) => String(node.props.className ?? "").includes("__daily-label"))
+      .map((node) => String(node.props.children));
+    expect(dayLabels[0]).toBe("1");
+    expect(dayLabels[dayLabels.length - 1]).toBe(String(expectedDays));
+    expect(dayLabels.every((label) => /^\d+$/.test(label))).toBe(true);
+
+    // Every Saturday (6) and Sunday (0) in the month receives the is-weekend modifier class.
+    const expectedWeekends = Array.from({ length: expectedDays }, (_, i) => {
+      const dow = new Date(now.getFullYear(), now.getMonth(), i + 1).getDay();
+      return dow === 0 || dow === 6;
+    });
+    expect(dayCols.map((col) => String(col.props.className).includes("is-weekend"))).toEqual(expectedWeekends);
   });
 
   it("pages the per-game list 50 games at a time with button-only controls", async () => {

@@ -475,6 +475,10 @@ export const playtimeReportsCss = `
   height: 54px;
 }
 
+.${playtimeReportsClass}__daily-bars.is-monthly {
+  gap: 3px;
+}
+
 .${playtimeReportsClass}__daily-col {
   display: flex;
   flex-direction: column;
@@ -489,6 +493,10 @@ export const playtimeReportsCss = `
   scroll-margin-top: 20px;
   scroll-margin-bottom: 20px;
   transition: background 120ms ease;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-col {
+  padding: 2px 1px;
 }
 
 .${playtimeReportsClass}__daily-col.is-selected {
@@ -511,6 +519,10 @@ export const playtimeReportsCss = `
   overflow: hidden;
 }
 
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-track {
+  background: rgba(164, 92, 255, 0.11);
+}
+
 .${playtimeReportsClass}__daily-fill {
   width: 100%;
   background: linear-gradient(180deg, #43b4ff 0%, #1a9fff 100%);
@@ -518,9 +530,17 @@ export const playtimeReportsCss = `
   min-height: 2px;
 }
 
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill {
+  background: linear-gradient(180deg, #bc8cff 0%, #9b5cff 100%);
+}
+
 .${playtimeReportsClass}__daily-fill.is-zero {
   background: rgba(255, 255, 255, 0.08);
   height: 2px;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill.is-zero {
+  background: rgba(164, 92, 255, 0.28);
 }
 
 .${playtimeReportsClass}__daily-label {
@@ -530,6 +550,16 @@ export const playtimeReportsCss = `
   text-transform: uppercase;
   color: #8b929a;
   white-space: nowrap;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-label {
+  font-size: 9px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-label {
+  color: #c2a2ff;
 }
 
 .${playtimeReportsClass}__daily-col.is-selected .${playtimeReportsClass}__daily-label,

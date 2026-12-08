@@ -322,9 +322,9 @@ export function PlayTimeSection() {
 
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.importHeading")}</DialogControlsSectionHeader>
-      {scanLoading ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
-      {scanError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
-      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}
+      {scanLoading ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
+      {scanError ? <Field focusable highlightOnFocus childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
+      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}
       {canImport ? <ButtonItem
         layout="inline"
         label={t("playtimeSetup.importFromPlayTime")}

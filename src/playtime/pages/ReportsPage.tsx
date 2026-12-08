@@ -273,13 +273,17 @@ export function ReportsPage(): JSX.Element {
   const [allTimeSummaryData, setAllTimeSummaryData] = useState<{ active_days: number; first_sessions: Record<string, string> } | null>(null);
   const [recentIds, setRecentIds] = useState<ReadonlySet<string>>(new Set());
   const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [periodLoading, setPeriodLoading] = useState(true);
+  const [scopeLoading, setScopeLoading] = useState(true);
   const [error, setError] = useState("");
+  const loading = periodLoading || scopeLoading;
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
   const [gamePage, setGamePage] = useState(() => initialReturn?.gamePage ?? 0);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const requestedCoversRef = useRef<Set<string>>(new Set());
+  const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
   const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
@@ -319,32 +323,64 @@ export function ReportsPage(): JSX.Element {
     return () => clearTimeout(timer);
   }, [available, loading]);
 
+  // Load scope-wide data (All Time totals, last-2-weeks recents, All Time summary) once per account/scope/refresh.
   useEffect(() => {
     if (!available) {
-      setLoading(false);
+      setScopeLoading(false);
       return;
     }
     let cancelled = false;
-    setLoading(true);
+    setScopeLoading(true);
     setError("");
     void Promise.all([
-      tab === "allTime"
-        ? Promise.resolve(null)
-        : dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end) }, snapshot.scope),
       perGameOverallStatistics(snapshot.scope),
       statisticsForLastTwoWeeks(snapshot.scope),
-      tab === "allTime" ? allTimeSummary(snapshot.scope) : Promise.resolve(null),
-    ]).then(([period, allTime, recent, summary]) => {
+      allTimeSummary(snapshot.scope),
+    ]).then(([allTime, recent, summary]) => {
       if (cancelled) return;
-      setDaily(period);
       setOverall(allTime);
       setRecentIds(new Set(recent.map((item) => item.game.id)));
       setAllTimeSummaryData(summary);
-      setLoading(false);
+      setScopeLoading(false);
+      setHasLoaded(true);
     }).catch((cause: unknown) => {
       if (cancelled) return;
       setError(translateBackendError(cause));
-      setLoading(false);
+      setScopeLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [available, refreshCount, snapshot.currentUser, snapshot.scope]);
+
+  // Load period daily buckets for Weekly/Monthly with an in-memory cache so tab transitions never flash a spinner.
+  useEffect(() => {
+    if (!available || tab === "allTime") {
+      setPeriodLoading(false);
+      return;
+    }
+    const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
+    const cached = dailyCacheRef.current.get(cacheKey);
+    if (cached) {
+      setDaily(cached);
+      setPeriodLoading(false);
+      setHasLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    setPeriodLoading(true);
+    setError("");
+    void dailyStatisticsForPeriod(
+      { start_date: dateKey(range.start), end_date: dateKey(range.end) },
+      snapshot.scope,
+    ).then((period) => {
+      if (cancelled) return;
+      dailyCacheRef.current.set(cacheKey, period);
+      setDaily(period);
+      setPeriodLoading(false);
+      setHasLoaded(true);
+    }).catch((cause: unknown) => {
+      if (cancelled) return;
+      setError(translateBackendError(cause));
+      setPeriodLoading(false);
     });
     return () => { cancelled = true; };
   }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope, tab]);
@@ -360,15 +396,28 @@ export function ReportsPage(): JSX.Element {
   const cycleTab = (delta: number) => {
     const index = REPORT_TABS.indexOf(activeTabRef.current);
     const next = REPORT_TABS[(index + delta + REPORT_TABS.length) % REPORT_TABS.length]!;
+    activeTabRef.current = next;
+    returnFocusKeyRef.current = null;
     const root = shellRef.current;
     if (root && typeof root.querySelector === "function") {
       const focused = nativeFocusedElement();
-      if (focused && root.contains(focused) && focused.closest?.(`.${playtimeReportsClass}__game-row`)) {
+      const shouldMoveFocusToTab = Boolean(
+        focused
+        && root.contains(focused)
+        && (
+          focused.closest?.("[data-reports-tab]")
+          || focused.closest?.("[data-reports-period]")
+          || focused.closest?.(`.${playtimeReportsClass}__daily-col`)
+          || focused.closest?.(`.${playtimeReportsClass}__game-row`)
+        ),
+      );
+      if (shouldMoveFocusToTab) {
         const nextTabEl = root.querySelector<HTMLElement>(`[data-reports-tab="${next}"]`);
         if (nextTabEl) takeNativeFocus(nextTabEl);
       }
     }
-    changeTab(next);
+    setTab(next);
+    setOffset(0);
   };
 
   const changeScope = (scope: PlaytimeScope) => {
@@ -442,15 +491,17 @@ export function ReportsPage(): JSX.Element {
       const button = event.detail.button;
       if (button === GamepadButton.BUMPER_LEFT) {
         event.preventDefault();
+        event.stopPropagation?.();
         cycleTab(-1);
         return;
       }
       if (button === GamepadButton.BUMPER_RIGHT) {
         event.preventDefault();
+        event.stopPropagation?.();
         cycleTab(1);
         return;
       }
-      if (tab === "allTime" || loading) return;
+      if (tab === "allTime" || periodLoading) return;
       if (button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
         returnFocusKeyRef.current = null;
@@ -568,9 +619,16 @@ export function ReportsPage(): JSX.Element {
   );
 
   const dailyRows = useMemo(() => {
-    if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0))) return [];
+    if (!daily || tab === "allTime" || daily.data.every((day) => day.total <= 0)) return [];
     const byDate = new Map(daily.data.map((day) => [day.date, day]));
-    if (tab === "monthly") return daily.data.filter((day) => day.total > 0);
+    if (tab === "monthly") {
+      const daysInMonth = range.end.getDate();
+      return Array.from({ length: daysInMonth }, (_, index) => {
+        const date = new Date(range.start.getFullYear(), range.start.getMonth(), index + 1);
+        const key = dateKey(date);
+        return byDate.get(key) ?? { date: key, games: [], total: 0 };
+      });
+    }
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(range.start);
       date.setDate(date.getDate() + index);
@@ -587,8 +645,8 @@ export function ReportsPage(): JSX.Element {
   const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
 
   const activeFilterCount = countActiveReportFilters(filters);
-  const hasPreviousPeriod = !loading && Boolean(daily?.hasPrev);
-  const hasNextPeriod = !loading && Boolean(daily?.hasNext);
+  const hasPreviousPeriod = !periodLoading && Boolean(daily?.hasPrev);
+  const hasNextPeriod = !periodLoading && Boolean(daily?.hasNext);
   const displayTime = snapshot.settings.displayTime;
   const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
     count: allPeriodGames.length,
@@ -642,7 +700,11 @@ export function ReportsPage(): JSX.Element {
         {/* PART 1: ARTWORK-STYLE PINNED BUMPER NAVIGATION */}
         <div className={`${playtimeReportsClass}__header`}>
           <div className={`${playtimeReportsClass}__header-inner`}>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__tabs-bar`}>
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__tabs-bar`}
+              navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+            >
               <div className={`${playtimeReportsClass}__tabs-cluster`}>
                 <span
                   className={`${playtimeReportsClass}__bumper`}
@@ -773,7 +835,7 @@ export function ReportsPage(): JSX.Element {
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                    {snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -792,13 +854,13 @@ export function ReportsPage(): JSX.Element {
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                    {snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>
             </Focusable>
 
-            {!loading && !error ? (
+            {hasLoaded && !error ? (
               <div className={`${playtimeReportsClass}__kpi-strip`}>
                 <div className={`${playtimeReportsClass}__kpi`}>
                   <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(totalTime, displayTime)}</span>
@@ -820,7 +882,7 @@ export function ReportsPage(): JSX.Element {
             ) : null}
           </div>
 
-          {loading ? <PlayTimeLoadingState /> : error ? (
+          {!hasLoaded && loading ? <PlayTimeLoadingState /> : error ? (
             <div className={`${playtimeReportsClass}__empty-card`}>
               <div style={inlineStatusStyle("error")}>{error}</div>
               <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={refreshReports}>
@@ -872,21 +934,24 @@ export function ReportsPage(): JSX.Element {
                     </div>
                     <Focusable
                       flow-children="row"
-                      className={`${playtimeReportsClass}__daily-bars`}
+                      className={`${playtimeReportsClass}__daily-bars${tab === "monthly" ? " is-monthly" : ""}`}
                       style={{ gridTemplateColumns: `repeat(${dailyRows.length}, minmax(0, 1fr))` }}
                     >
                       {dailyRows.map((day) => {
                         const isSelected = activeDay?.date === day.date;
+                        const dayDate = displayDate(day.date);
+                        const dayOfWeek = dayDate.getDay();
+                        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
                         const pct = day.total > 0 && maxDayTime > 0
                           ? Math.max(12, Math.round((day.total / maxDayTime) * 100))
                           : 0;
                         const label = tab === "weekly"
-                          ? formatDate(displayDate(day.date), { weekday: "short" })
-                          : formatDate(displayDate(day.date), { month: "short", day: "numeric" });
+                          ? formatDate(dayDate, { weekday: "short" })
+                          : formatNumber(dayDate.getDate());
                         return (
                           <Focusable
                             key={day.date}
-                            className={`${playtimeReportsClass}__daily-col${isSelected ? " is-selected" : ""}`}
+                            className={`${playtimeReportsClass}__daily-col${isSelected ? " is-selected" : ""}${isWeekend ? " is-weekend" : ""}`}
                             noFocusRing
                             onGamepadFocus={() => setSelectedDayDate(day.date)}
                             onActivate={() => setSelectedDayDate(day.date)}
