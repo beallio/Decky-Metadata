@@ -53,14 +53,25 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 ),
                 None => return Err("invalid_playtime_import_target".to_owned()),
             };
-            database::run(
+            let result = database::run(
                 &state.playtime.runtime_root,
                 &state.playtime.db,
                 accounts,
                 legacy_target,
                 &state.playtime.db.device_id(),
             )
-            .await
+            .await?;
+            if let Ok(store) = state.store().await {
+                let metadata = store.data()["metadata"].clone();
+                let _ = state
+                    .playtime
+                    .db
+                    .with_conn(move |connection| {
+                        super::db::identity::sync_all_metadata(connection, &metadata)
+                    })
+                    .await;
+            }
+            Ok(result)
         }
         _ => Err(format!("Plugin has no method {method}")),
     }

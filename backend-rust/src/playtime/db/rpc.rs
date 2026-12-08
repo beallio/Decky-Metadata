@@ -13,6 +13,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             let steam_id = arg(&args, 0)?.as_str().ok_or("steam_id must be a string")?;
             db.set_current_user(&state.playtime.runtime_root, steam_id)
                 .await?;
+            if let Ok(store) = state.store().await {
+                let metadata = store.data()["metadata"].clone();
+                let _ = db
+                    .with_conn(move |connection| identity::sync_all_metadata(connection, &metadata))
+                    .await;
+            }
             Ok(Value::Null)
         }
         "playtime_clear_current_user" => {
@@ -26,15 +32,17 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 .get("steam_user_id")
                 .and_then(Value::as_str)
                 .ok_or("playtime_user_mismatch")?;
+            let game_id = field_str(payload, "game_id")?.to_owned();
             db.add_time(
                 steam_user_id,
                 field_i64(payload, "started_at")?,
                 field_i64(payload, "ended_at")?,
-                field_str(payload, "game_id")?.to_owned(),
+                game_id.clone(),
                 field_str(payload, "game_name")?.to_owned(),
                 field_i64(payload, "tz_offset_min")?,
             )
             .await?;
+            super::super::covers::preserve_session_game_assets(&state, &game_id).await;
             Ok(Value::Null)
         }
         "playtime_apply_manual_time_correction" => {
@@ -225,6 +233,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 .await
         }
         "playtime_get_all_game_associations" => db.with_conn(associations::all).await,
+        "playtime_resolve_covers" => {
+            super::super::covers::resolve_covers(&state, arg(&args, 0)?).await
+        }
         _ => Err(format!("Plugin has no method {method}")),
     }
 }

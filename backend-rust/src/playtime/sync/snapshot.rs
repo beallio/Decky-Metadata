@@ -85,6 +85,49 @@ fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(
             [device_id],
         )
         .map_err(database_error)?;
+    let has_external_ids: bool = transaction
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM source.sqlite_master WHERE type='table' AND name='game_external_id')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap_or(false);
+    if has_external_ids {
+        transaction
+            .execute(
+                "CREATE TABLE game_external_id AS
+                 SELECT ext.game_id,ext.namespace,ext.external_id,ext.updated_at
+                 FROM source.game_external_id AS ext
+                 WHERE EXISTS (
+                    SELECT 1 FROM source.play_time AS entry
+                    WHERE entry.device_id=?1 AND entry.game_id=ext.game_id
+                 )",
+                [device_id],
+            )
+            .map_err(database_error)?;
+    }
+    let has_cover_cache: bool = transaction
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM source.sqlite_master WHERE type='table' AND name='game_cover_cache')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap_or(false);
+    if has_cover_cache {
+        transaction
+            .execute(
+                "CREATE TABLE game_cover_cache AS
+                 SELECT cc.game_id,cc.cover_url,cc.source,cc.checked_at
+                 FROM source.game_cover_cache AS cc
+                 WHERE cc.cover_url IS NOT NULL
+                   AND EXISTS (
+                      SELECT 1 FROM source.play_time AS entry
+                      WHERE entry.device_id=?1 AND entry.game_id=cc.game_id
+                   )",
+                [device_id],
+            )
+            .map_err(database_error)?;
+    }
     transaction.commit().map_err(database_error)?;
     Ok(())
 }
@@ -322,6 +365,65 @@ pub(crate) fn import_validated_peer_files(
                  )",
                 [&file.device_id],
             )?;
+            let peer_has_ext: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM peer.sqlite_master WHERE type='table' AND name='game_external_id')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            let local_has_ext: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_external_id')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            if peer_has_ext && local_has_ext {
+                conn.execute(
+                    "INSERT INTO game_external_id(game_id,namespace,external_id,updated_at)
+                     SELECT game_id,namespace,external_id,updated_at FROM peer.game_external_id
+                     WHERE game_id IN (
+                        SELECT DISTINCT game_id FROM peer.play_time WHERE device_id=?1
+                     )
+                     ON CONFLICT(game_id,namespace) DO UPDATE SET
+                        external_id=excluded.external_id,
+                        updated_at=excluded.updated_at
+                     WHERE excluded.updated_at > game_external_id.updated_at",
+                    [&file.device_id],
+                )?;
+            }
+            let peer_has_covers: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM peer.sqlite_master WHERE type='table' AND name='game_cover_cache')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            let local_has_covers: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_cover_cache')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            if peer_has_covers && local_has_covers {
+                conn.execute(
+                    "INSERT INTO game_cover_cache(game_id,cover_url,source,checked_at)
+                     SELECT game_id,cover_url,source,checked_at FROM peer.game_cover_cache
+                     WHERE cover_url IS NOT NULL
+                       AND game_id IN (
+                          SELECT DISTINCT game_id FROM peer.play_time WHERE device_id=?1
+                       )
+                     ON CONFLICT(game_id) DO UPDATE SET
+                        cover_url=excluded.cover_url,
+                        source=excluded.source,
+                        checked_at=excluded.checked_at
+                     WHERE game_cover_cache.cover_url IS NULL
+                        OR excluded.checked_at > game_cover_cache.checked_at",
+                    [&file.device_id],
+                )?;
+            }
             conn.execute(
                 "INSERT INTO sync_peer_state(device_id,mtime,size,imported_at) VALUES(?1,?2,?3,?4)
                  ON CONFLICT(device_id) DO UPDATE SET mtime=excluded.mtime,size=excluded.size,imported_at=excluded.imported_at",
@@ -794,6 +896,63 @@ mod tests {
                 .unwrap(),
             "keep-me"
         );
+        drop(local);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn snapshot_syncs_external_ids_and_non_null_cover_cache_across_peers() {
+        let dir = temp_dir();
+        let peer_id = "cccccccccccccccccccccccccccccccc";
+        let peer_source = dir.join("peer-source.db");
+        let peer_conn = Connection::open(&peer_source).unwrap();
+        crate::playtime::db::migrate(&peer_conn, peer_id).unwrap();
+        peer_conn
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('3430092508', 'Hades II'), ('999999', 'Unplayed');
+                 INSERT INTO play_time(date_time, duration, game_id, session_id, device_id)
+                   VALUES ('2026-01-01T10:00:00', 120, '3430092508', 'peer-sess-1', 'cccccccccccccccccccccccccccccccc');
+                 INSERT INTO game_external_id(game_id, namespace, external_id, updated_at)
+                   VALUES ('3430092508', 'steam', '1145350', 10), ('999999', 'steam', '10', 10);
+                 INSERT INTO game_cover_cache(game_id, cover_url, source, checked_at)
+                   VALUES ('3430092508', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg', 'metadata_steam', 10),
+                          ('999999', NULL, 'none', 10);",
+            )
+            .unwrap();
+        drop(peer_conn);
+
+        publish(&peer_source, &dir, peer_id).unwrap();
+
+        let local = Connection::open_in_memory().unwrap();
+        crate::playtime::db::migrate(&local, "local-dev").unwrap();
+        local
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('3835092410', 'Hades II');
+                 INSERT INTO play_time(date_time, duration, game_id, session_id, device_id)
+                   VALUES ('2026-01-02T10:00:00', 180, '3835092410', 'local-sess-1', 'local-dev');
+                 INSERT INTO game_external_id(game_id, namespace, external_id, updated_at)
+                   VALUES ('3835092410', 'steam', '1145350', 10);",
+            )
+            .unwrap();
+
+        let report = import_peers(&local, &dir, "local-dev").unwrap();
+        assert_eq!(report.peers[0].status, "imported");
+
+        // Both devices' different non-Steam shortcut IDs now automatically share one identity via steam:1145350!
+        let identities = crate::playtime::db::identity::load(&local).unwrap();
+        assert_eq!(
+            identities.component("3835092410").unwrap().members,
+            ["3430092508", "3835092410"]
+        );
+        let synced_cover: String = local
+            .query_row(
+                "SELECT cover_url FROM game_cover_cache WHERE game_id = '3430092508'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(synced_cover.contains("1145350/header.jpg"));
+
         drop(local);
         fs::remove_dir_all(dir).unwrap();
     }

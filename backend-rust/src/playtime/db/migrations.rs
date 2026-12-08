@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MAX_VERSION: i64 = 14;
+const MAX_VERSION: i64 = 15;
 const MIGRATIONS: &[(i64, &[&str])] = &[
     (
         1,
@@ -135,6 +135,30 @@ const MIGRATIONS: &[(i64, &[&str])] = &[
         &["CREATE INDEX play_time_device_game_date_time_idx ON play_time(device_id, game_id, date_time)"],
     ),
     (14, &[]),
+    (
+        15,
+        &[
+            "CREATE TABLE IF NOT EXISTS game_external_id(
+                game_id TEXT NOT NULL,
+                namespace TEXT NOT NULL,
+                external_id TEXT NOT NULL,
+                updated_at INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (game_id, namespace)
+            )",
+            "CREATE INDEX IF NOT EXISTS game_external_id_lookup_idx
+                ON game_external_id(namespace, external_id)",
+            "CREATE TABLE IF NOT EXISTS game_external_id_optout(
+                game_id TEXT PRIMARY KEY,
+                updated_at INTEGER NOT NULL DEFAULT 0
+            )",
+            "CREATE TABLE IF NOT EXISTS game_cover_cache(
+                game_id TEXT PRIMARY KEY,
+                cover_url TEXT,
+                source TEXT NOT NULL,
+                checked_at INTEGER NOT NULL DEFAULT 0
+            )",
+        ],
+    ),
 ];
 
 pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> {
@@ -292,7 +316,7 @@ mod tests {
                 [],
             )
             .unwrap();
-        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 14);
+        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 15);
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
             .query_row(
@@ -346,7 +370,7 @@ mod tests {
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 14);
+        assert_eq!(version, 15);
     }
 
     #[test]
@@ -367,7 +391,7 @@ mod tests {
                    ('2025-01-03T10:00:00', 900, '42', NULL, 'sess-live-2', 'dev1', 1735898400, 0);",
             )
             .unwrap();
-        assert_eq!(migrate(&connection, "dev1").unwrap(), 14);
+        assert_eq!(migrate(&connection, "dev1").unwrap(), 15);
         let remaining: Vec<String> = connection
             .prepare("SELECT session_id FROM play_time ORDER BY rowid")
             .unwrap()
@@ -384,7 +408,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute_batch(
-                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (15);",
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (16);",
             )
             .unwrap();
         assert!(

@@ -1,5 +1,5 @@
 mod associations;
-mod identity;
+pub(crate) mod identity;
 mod migrations;
 mod rpc;
 mod state;
@@ -32,6 +32,7 @@ pub const METHODS: &[&str] = &[
     "playtime_detach_game_association_member",
     "playtime_dissolve_game_association_component",
     "playtime_get_all_game_associations",
+    "playtime_resolve_covers",
 ];
 
 pub async fn dispatch(

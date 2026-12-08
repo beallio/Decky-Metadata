@@ -19,7 +19,8 @@ pub fn removed_by_user(data: &Value, key: &str) -> bool {
 
 pub async fn remove(state: &crate::state::AppState, app_id: &Value) -> Result<Value, String> {
     let key = py_string(app_id);
-    state
+    let key_for_playtime = key.clone();
+    let result = state
         .change(|transaction| {
             transaction.remove(&["metadata", &key])?;
             transaction.set(&[REMOVED, &key], now().into())?;
@@ -28,7 +29,15 @@ pub async fn remove(state: &crate::state::AppState, app_id: &Value) -> Result<Va
                 .cloned()
                 .unwrap_or_else(|| json!({})))
         })
-        .await
+        .await?;
+    let _ = state
+        .playtime
+        .db
+        .with_conn(move |connection| {
+            crate::playtime::db::identity::sync_metadata_record(connection, &key_for_playtime, None)
+        })
+        .await;
+    Ok(result)
 }
 
 pub fn integer(value: &Value) -> Option<i64> {
@@ -558,7 +567,7 @@ pub async fn save_guarded(
         return Err("backend stopping".into());
     }
     let index = state.delisted.lock().await.clone();
-    storage
+    let saved = storage
         .transaction(|transaction| {
             let existing = transaction.get(&["metadata", &key]).unwrap_or(&Value::Null);
             if expected.is_some_and(|expected| expected != existing) {
@@ -583,7 +592,24 @@ pub async fn save_guarded(
             }
             Ok(Some(cleaned))
         })
-        .await
+        .await?;
+    drop(storage);
+    if let Some(cleaned) = saved.as_ref() {
+        let key_for_playtime = key.clone();
+        let record_for_playtime = cleaned.clone();
+        let _ = state
+            .playtime
+            .db
+            .with_conn(move |connection| {
+                crate::playtime::db::identity::sync_metadata_record(
+                    connection,
+                    &key_for_playtime,
+                    Some(&record_for_playtime),
+                )
+            })
+            .await;
+    }
+    Ok(saved)
 }
 
 pub async fn fetch(state: &crate::state::AppState, slug: &str) -> Result<Option<Value>, String> {

@@ -297,6 +297,10 @@ pub fn create(connection: &Connection, payload: &Value) -> Result<Value, String>
             params![parent, child],
         )
         .map_err(|error| error.to_string())?;
+    let _ = connection.execute(
+        "DELETE FROM game_external_id_optout WHERE game_id IN (?1, ?2)",
+        params![parent, child],
+    );
     Ok(json!({"success": true}))
 }
 
@@ -519,6 +523,12 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
             return Ok(update_failed());
         }
     }
+    for member_id in selected_by_id.keys() {
+        let _ = tx.execute(
+            "DELETE FROM game_external_id_optout WHERE game_id = ?1",
+            [member_id],
+        );
+    }
     let member_ids = selected_by_id.keys().cloned().collect::<Vec<_>>();
     let aliases = member_ids
         .iter()
@@ -561,10 +571,13 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
     let tx = connection
         .unchecked_transaction()
         .map_err(|error| error.to_string())?;
-    if let Err(error) = snapshot(&tx, child) {
-        tx.rollback().map_err(|rollback| rollback.to_string())?;
-        return Ok(error.value());
-    }
+    let current = match snapshot(&tx, child) {
+        Ok(current) => current,
+        Err(error) => {
+            tx.rollback().map_err(|rollback| rollback.to_string())?;
+            return Ok(error.value());
+        }
+    };
     let is_parent: bool = tx
         .query_row(
             "SELECT EXISTS(SELECT 1 FROM game_association WHERE parent_game_id = ?1)",
@@ -588,7 +601,26 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
             [child],
         )
         .map_err(|error| error.to_string())?;
-    if removed == 0 {
+    let has_external_link: bool = current.member_ids.len() > 1
+        && tx
+            .query_row(
+                "SELECT EXISTS(
+                    SELECT 1 FROM game_external_id
+                    WHERE game_id = ?1 OR (namespace = 'steam' AND external_id = ?1)
+                )",
+                [child],
+                |row| row.get(0),
+            )
+            .unwrap_or(false);
+    if has_external_link {
+        tx.execute(
+            "INSERT OR REPLACE INTO game_external_id_optout(game_id, updated_at)
+             VALUES (?1, CAST(strftime('%s', 'now') AS INTEGER))",
+            [child],
+        )
+        .map_err(|error| error.to_string())?;
+    }
+    if removed == 0 && !has_external_link {
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(AssociationError {
             code: "NOT_A_CHILD",
@@ -625,7 +657,34 @@ pub fn dissolve_component(connection: &Connection, value: &Value) -> Result<Valu
             params_from_iter(current.member_ids.iter()),
         )
         .map_err(|error| error.to_string())?;
-    if removed == 0 {
+    let mut opted_out = 0usize;
+    if current.member_ids.len() > 1 {
+        let has_external: bool = tx
+            .query_row(
+                &format!(
+                    "SELECT EXISTS(
+                        SELECT 1 FROM game_external_id
+                        WHERE game_id IN ({placeholders})
+                           OR (namespace = 'steam' AND external_id IN ({placeholders}))
+                    )"
+                ),
+                params_from_iter(current.member_ids.iter()),
+                |row| row.get(0),
+            )
+            .unwrap_or(false);
+        if has_external {
+            for member_id in &current.member_ids {
+                opted_out += tx
+                    .execute(
+                        "INSERT OR REPLACE INTO game_external_id_optout(game_id, updated_at)
+                         VALUES (?1, CAST(strftime('%s', 'now') AS INTEGER))",
+                        [member_id],
+                    )
+                    .map_err(|error| error.to_string())?;
+            }
+        }
+    }
+    if removed == 0 && opted_out == 0 {
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(AssociationError {
             code: "NOT_ASSOCIATED",
@@ -1050,6 +1109,46 @@ mod tests {
             )
             .unwrap()["success"],
             true
+        );
+    }
+
+    #[test]
+    fn detach_and_dissolve_opt_out_metadata_external_id_grouped_members() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES
+                   ('1145350', 'Hades II'),
+                   ('3430092508', 'Hades II'),
+                   ('3835092410', 'Hades II');
+                 INSERT INTO game_external_id(game_id, namespace, external_id, updated_at) VALUES
+                   ('3430092508', 'steam', '1145350', 1),
+                   ('3835092410', 'steam', '1145350', 1);",
+            )
+            .unwrap();
+        assert_eq!(
+            detach_member(&connection, &json!("3835092410")).unwrap()["success"],
+            true
+        );
+        let after_detach = identity::load(&connection).unwrap();
+        assert_eq!(
+            after_detach.component("3430092508").unwrap().members,
+            ["1145350", "3430092508"]
+        );
+        assert_eq!(
+            after_detach.component("3835092410").unwrap().members,
+            ["3835092410"]
+        );
+
+        assert_eq!(
+            dissolve_component(&connection, &json!("1145350")).unwrap()["success"],
+            true
+        );
+        let after_dissolve = identity::load(&connection).unwrap();
+        assert_eq!(after_dissolve.component("1145350").unwrap().members, ["1145350"]);
+        assert_eq!(
+            after_dissolve.component("3430092508").unwrap().members,
+            ["3430092508"]
         );
     }
 }
