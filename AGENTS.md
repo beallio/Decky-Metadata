@@ -11,7 +11,8 @@ Decky-Metadata is a **Decky Loader plugin** for SteamOS / Steam Deck (Steam Gami
 
 - **Frontend:** TypeScript / React in `src/*.ts(x)`, bundled by **rollup** into
   `dist/index.js` (the committed plugin artifact). Tooling is **npm / pnpm**.
-- **Backend:** Rust in `backend-rust/`, built as a static x86-64 Linux executable.
+- **Backend:** Rust in `backend-rust/`, built as a static x86-64 musl Linux executable
+  plus a glibc-linked aarch64 executable (DroidDeck's native userland cannot map static binaries).
   The fork runs `bin/backend` directly. Upstream Loader uses the Python transport
   shim in `main.py`; no Python business backend is shipped.
 
@@ -112,7 +113,8 @@ native build output. `dist/index.js` is the intentionally committed build artifa
   `npm ci` (or `pnpm install --frozen-lockfile`). Never assume a package exists —
   verify it in `package.json` or `node_modules`.
 - The backend uses `backend-rust/Cargo.toml` and its committed lockfile. Use Rust
-  `1.99.0`, the `x86_64-unknown-linux-musl` target, and musl C tools. Preserve the
+  `1.99.0`, the `x86_64-unknown-linux-musl` target, and musl C tools (CI builds
+  `aarch64-unknown-linux-gnu` on an ARM runner). Preserve the
   pinned Decky SDK revision and copy its upstream shim unchanged. Python tooling
   is allowed; do not reintroduce Python plugin business logic or runtime packages.
 - Keep `NOTICE` current when Rust dependencies or the toolchain licenses change.

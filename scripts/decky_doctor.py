@@ -87,7 +87,9 @@ ELF_MACHINES: dict[str, tuple[int, str]] = {
 }
 
 
-def static_elf_error(data: bytes, expected_machine: int = 62, label: str = "x86_64") -> str | None:
+def static_elf_error(
+    data: bytes, expected_machine: int = 62, label: str = "x86_64", allow_dynamic: bool = False
+) -> str | None:
     if (
         len(data) < 64
         or data[:7] != b"\x7fELF\x02\x01\x01"
@@ -101,6 +103,8 @@ def static_elf_error(data: bytes, expected_machine: int = 62, label: str = "x86_
     count = struct.unpack_from("<H", data, 56)[0]
     if (count and entry_size < 56) or program_offset + entry_size * count > len(data):
         return "malformed ELF program headers"
+    if allow_dynamic:
+        return None
     for index in range(count):
         header = program_offset + index * entry_size
         kind = struct.unpack_from("<I", data, header)[0]
@@ -179,7 +183,7 @@ def archive_metadata(path: Path) -> dict[str, object]:
                         arch_error = (
                             f"backend-{arch} must be a Unix regular executable with mode 0100755"
                             if arch_info.create_system != 3 or arch_mode != (stat.S_IFREG | 0o755)
-                            else static_elf_error(arch_bytes, machine, label)
+                            else static_elf_error(arch_bytes, machine, label, allow_dynamic=arch == "aarch64")
                         )
                         native_backends[arch] = {
                             "path": rel_path,

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
 import {
   BACKEND_TARGETS,
-  assertStaticExecutable,
+  assertBackendExecutable,
   buildBackend,
   getFlagValue,
   resolvedTmpDir,
@@ -292,7 +292,7 @@ function getGitShortHash(repoRoot) {
 
 function validatePrebuiltBackend(inputPath, target) {
   const resolved = path.resolve(inputPath);
-  assertStaticExecutable(resolved, target);
+  assertBackendExecutable(resolved, target);
   return resolved;
 }
 

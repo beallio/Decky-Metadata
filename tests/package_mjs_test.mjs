@@ -12,7 +12,7 @@ const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 const fixtures = [];
 const binaryName = "decky-metadata-backend";
 const targetTriple = "x86_64-unknown-linux-musl";
-const arm64TargetTriple = "aarch64-unknown-linux-musl";
+const arm64TargetTriple = "aarch64-unknown-linux-gnu";
 
 const fakeCargo = `#!/usr/bin/env node
 import fs from "node:fs";
@@ -276,7 +276,26 @@ test("packages universal x86_64 and aarch64 backends with manifest map and valid
   assert.match(swapped.stderr, /expected little-endian aarch64 ELF executable/);
   assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
 
-  // build_backend.mjs supports --target aarch64-unknown-linux-musl and --output.
+  // The aarch64 backend must be glibc-linked through the standard loader and stay within the glibc ceiling.
+  for (const [elf, message] of [
+    [elf64({ machine: 183 }), /expected dynamic interpreter \/lib\/ld-linux-aarch64\.so\.1, found none/],
+    [elf64({ machine: 183, interpreter: arm64Interpreter, trailer: "GLIBC_2.40\0" }), /requires GLIBC_2\.40/],
+  ]) {
+    fs.writeFileSync(arm64Prebuilt, elf);
+    const rejected = packageFixture(fixture, [
+      "--release",
+      "--backend-x86_64",
+      x64Prebuilt,
+      "--backend-aarch64",
+      arm64Prebuilt,
+      "--require-all-arches",
+    ]);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, message);
+    assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
+  }
+
+  // build_backend.mjs supports --target aarch64-unknown-linux-gnu and --output.
   const copiedOut = path.join(fixture.cacheRoot, "out", "backend-aarch64");
   const buildArm = spawnSync(
     process.execPath,
@@ -446,14 +465,16 @@ function elf64({
   entry = 0x400000n,
   interpreter = false,
   dynamicNeeded = false,
+  trailer = "",
 } = {}) {
   const interpreterBytes = interpreter
-    ? Buffer.from("/lib64/ld-linux-x86-64.so.2\0")
+    ? Buffer.from(`${interpreter === true ? "/lib64/ld-linux-x86-64.so.2" : interpreter}\0`)
     : Buffer.alloc(0);
+  const trailerBytes = Buffer.from(trailer, "latin1");
   const hasProgramHeader = interpreter || dynamicNeeded;
   const dynamicBytes = dynamicNeeded ? 32 : 0;
   const header = Buffer.alloc(
-    64 + (hasProgramHeader ? 56 : 0) + interpreterBytes.length + dynamicBytes,
+    64 + (hasProgramHeader ? 56 : 0) + interpreterBytes.length + dynamicBytes + trailerBytes.length,
   );
   header.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1], 0);
   header.writeUInt16LE(elfType, 16);
@@ -476,11 +497,13 @@ function elf64({
     header.writeBigUInt64LE(32n, 96);
     header.writeBigInt64LE(1n, 120);
   }
+  trailerBytes.copy(header, header.length - trailerBytes.length);
   return header;
 }
 
 const validElf = elf64();
-const validArm64Elf = elf64({ machine: 183 });
+const arm64Interpreter = "/lib/ld-linux-aarch64.so.1";
+const validArm64Elf = elf64({ machine: 183, interpreter: arm64Interpreter, trailer: "GLIBC_2.17\0GLIBC_2.39\0" });
 const wrongHostElf = elf64({ machine: 183 });
 const interpreterElf = elf64({ interpreter: true });
 const neededElf = elf64({ dynamicNeeded: true });

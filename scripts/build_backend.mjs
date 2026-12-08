@@ -15,14 +15,20 @@ export const BACKEND_TARGETS = Object.freeze({
     hostNodeArch: "x64",
     crossCc: "x86_64-linux-musl-gcc",
   }),
+  // DroidDeck's default native userland maps guest paths with an LD_PRELOAD hook,
+  // which a static binary bypasses, so aarch64 links dynamically against glibc.
   aarch64: Object.freeze({
     arch: "aarch64",
-    triple: "aarch64-unknown-linux-musl",
-    ccEnv: "CC_aarch64_unknown_linux_musl",
+    triple: "aarch64-unknown-linux-gnu",
+    ccEnv: "CC_aarch64_unknown_linux_gnu",
     elfMachine: 183,
     archivePath: "bin/backend-aarch64",
     hostNodeArch: "arm64",
-    crossCc: "aarch64-linux-musl-gcc",
+    nativeCc: "gcc",
+    crossCc: "aarch64-linux-gnu-gcc",
+    interpreter: "/lib/ld-linux-aarch64.so.1",
+    // ubuntu-24.04-arm build host; DroidDeck's Ubuntu 26.04 rootfs ships glibc 2.43.
+    maxGlibcMinor: 39,
   }),
 });
 
@@ -37,7 +43,7 @@ export function resolveBackendTarget(spec = "x86_64") {
       return BACKEND_TARGETS.x86_64;
     case "aarch64":
     case "arm64":
-    case "aarch64-unknown-linux-musl":
+    case "aarch64-unknown-linux-gnu":
       return BACKEND_TARGETS.aarch64;
     default:
       throw new Error(`Unsupported backend target: ${spec}`);
@@ -72,7 +78,7 @@ function cargoEnvironment(tmpDir, target) {
   env.CARGO_HOME ||= path.join(tmpDir, "cargo-home");
   env.CARGO_TARGET_DIR ||= path.join(tmpDir, "cargo-target", "Decky-Metadata");
   env[target.ccEnv] ||=
-    process.arch === target.hostNodeArch ? "musl-gcc" : target.crossCc;
+    process.arch === target.hostNodeArch ? (target.nativeCc ?? "musl-gcc") : target.crossCc;
   fs.mkdirSync(env.CARGO_HOME, { recursive: true });
   fs.mkdirSync(env.CARGO_TARGET_DIR, { recursive: true });
   return env;
@@ -102,7 +108,7 @@ export function buildBackend(repoRoot, targetSpec = "x86_64") {
   if (result.error) throw new Error(`Could not run Cargo: ${result.error.message}`);
   if (result.status !== 0) {
     throw new Error(
-      `Cargo static backend build (${target.triple}) failed${result.status === null ? "" : ` (exit ${result.status})`}:\n${result.stderr || result.stdout}`,
+      `Cargo backend build (${target.triple}) failed${result.status === null ? "" : ` (exit ${result.status})`}:\n${result.stderr || result.stdout}`,
     );
   }
 
@@ -161,11 +167,11 @@ export function buildBackend(repoRoot, targetSpec = "x86_64") {
       `Cargo did not report exactly one executable artifact for ${BINARY_NAME} (${target.triple})`,
     );
   }
-  assertStaticExecutable(artifacts[0], target);
+  assertBackendExecutable(artifacts[0], target);
   return artifacts[0];
 }
 
-export function assertStaticExecutable(filePath, targetSpec = "x86_64") {
+export function assertBackendExecutable(filePath, targetSpec = "x86_64") {
   const target = resolveBackendTarget(targetSpec);
   let stat;
   let bytes;
@@ -204,13 +210,20 @@ export function assertStaticExecutable(filePath, targetSpec = "x86_64") {
     throw new Error(`Invalid Cargo executable artifact ${filePath}: truncated ELF program headers`);
   }
 
+  let interpreter = null;
   for (let index = 0; index < programCount; index += 1) {
     const header = Number(programOffset) + index * programEntrySize;
     const type = bytes.readUInt32LE(header);
     if (type === 3) {
-      throw new Error(`Invalid Cargo executable artifact ${filePath}: dynamic interpreter is forbidden`);
+      const offset = Number(bytes.readBigUInt64LE(header + 8));
+      const size = Number(bytes.readBigUInt64LE(header + 32));
+      if (offset + size > bytes.length) {
+        throw new Error(`Invalid Cargo executable artifact ${filePath}: malformed ELF interpreter`);
+      }
+      interpreter = bytes.toString("latin1", offset, offset + size).replace(/\0+$/, "");
+      continue;
     }
-    if (type !== 2) continue;
+    if (type !== 2 || target.interpreter) continue;
 
     const dynamicOffset = bytes.readBigUInt64LE(header + 8);
     const dynamicSize = bytes.readBigUInt64LE(header + 32);
@@ -221,6 +234,26 @@ export function assertStaticExecutable(filePath, targetSpec = "x86_64") {
       if (bytes.readBigInt64LE(Number(dynamicOffset + entry)) === 1n) {
         throw new Error(`Invalid Cargo executable artifact ${filePath}: dynamic library dependency is forbidden`);
       }
+    }
+  }
+
+  if (!target.interpreter) {
+    if (interpreter !== null) {
+      throw new Error(`Invalid Cargo executable artifact ${filePath}: dynamic interpreter is forbidden`);
+    }
+    return;
+  }
+  if (interpreter !== target.interpreter) {
+    throw new Error(
+      `Invalid Cargo executable artifact ${filePath}: expected dynamic interpreter ${target.interpreter}, found ${interpreter ?? "none"}`,
+    );
+  }
+  // shortcut: scans raw bytes for glibc version names instead of parsing .gnu.version_r.
+  for (const match of bytes.toString("latin1").matchAll(/GLIBC_2\.(\d+)/g)) {
+    if (Number(match[1]) > target.maxGlibcMinor) {
+      throw new Error(
+        `Invalid Cargo executable artifact ${filePath}: requires GLIBC_2.${match[1]}, newer than GLIBC_2.${target.maxGlibcMinor}`,
+      );
     }
   }
 }

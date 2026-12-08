@@ -115,7 +115,7 @@ jobs:
             artifact: backend-x86_64
           - arch: aarch64
             runner: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-musl
+            target: aarch64-unknown-linux-gnu
             artifact: backend-aarch64
     steps:
       - name: Check out resolved commit
@@ -128,7 +128,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install pinned Rust and musl target
+      - name: Install pinned Rust and target
         run: |
           sudo apt-get update
           sudo apt-get install -y musl-tools
@@ -137,7 +137,7 @@ jobs:
       - name: Test Rust backend (${{ matrix.arch }})
         run: ./run.sh npm run test:backend
 
-      - name: Build locked static Rust backend (${{ matrix.arch }})
+      - name: Build locked Rust backend (${{ matrix.arch }})
         env:
           DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
         run: ./run.sh node scripts/build_backend.mjs --target ${{ matrix.target }} --output "${{ runner.temp }}/${{ matrix.artifact }}"

@@ -87,7 +87,7 @@ def require(condition):
     if not condition:
         raise SystemExit(1)
 
-def static_elf(data, expected_machine=62):
+def static_elf(data, expected_machine=62, allow_dynamic=False):
     if (
         len(data) < 64
         or data[:7] != b"\x7fELF\x02\x01\x01"
@@ -101,6 +101,8 @@ def static_elf(data, expected_machine=62):
     count = struct.unpack_from("<H", data, 56)[0]
     if (count and entry_size < 56) or program_offset + entry_size * count > len(data):
         return False
+    if allow_dynamic:
+        return True
     for index in range(count):
         header = program_offset + index * entry_size
         kind = struct.unpack_from("<I", data, header)[0]
@@ -146,7 +148,7 @@ with zipfile.ZipFile(path) as archive:
             require(arch_info.create_system == 3)
             require((arch_info.external_attr >> 16) == stat.S_IFREG | 0o755)
             arch_bytes = archive.read(f"Decky-Metadata/{rel_path}")
-            require(static_elf(arch_bytes, arch_machines[arch]))
+            require(static_elf(arch_bytes, arch_machines[arch], allow_dynamic=arch == "aarch64"))
             if arch == "aarch64":
                 arm64_digest = hashlib.sha256(arch_bytes).hexdigest()
 print(
