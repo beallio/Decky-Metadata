@@ -1,13 +1,14 @@
 import {
-  ButtonItem,
-  DialogBody,
-  DialogControlsSection,
-  DialogControlsSectionHeader,
-  DropdownItem,
+  DialogButton,
   Field,
+  Focusable,
   GamepadButton,
+  Menu,
+  MenuItem,
+  NavEntryPositionPreferences,
   Navigation,
-  Tabs,
+  showContextMenu,
+  showModal,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -17,24 +18,43 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { PLAYTIME_ROUTES, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
-import { formatDate, formatNumber, t as i18nT, translateBackendError, useT } from "../../i18n";
+import { formatDate, formatNumber, translateBackendError, useT } from "../../i18n";
 import { currentRouteHistoryKey } from "../../settingsRoute";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
-import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
+import { PlayTimeGameRow } from "../components/PlayTimeGameRow";
 import {
-  PLAYTIME_CONTENT_STYLE,
   PlayTimeEmptyFocus,
   PlayTimeLoadingState,
   PlayTimePageShell,
 } from "../components/PlayTimePageShell";
-import { space } from "../../tokens";
+import {
+  applyReportFilters,
+  countActiveReportFilters,
+  DEFAULT_REPORTS_FILTER,
+  ReportsFilterModal,
+  type ReportsFilterState,
+} from "../components/ReportsFilterModal";
+import {
+  PLAYTIME_USAGE_PALETTE,
+  playtimeReportsClass,
+  playtimeReportsCss,
+} from "../components/reportsStyles";
 
 export type ReportTab = "weekly" | "monthly" | "allTime";
 
+const REPORT_TABS: readonly ReportTab[] = ["weekly", "monthly", "allTime"];
+
 type ReportRange = { start: Date; end: Date };
-type PeriodGame = { game: PlaytimeGame; totalTime: number; sessions: number; lastSession: string | null; firstSession: string | null };
+type PeriodGame = {
+  game: PlaytimeGame;
+  totalTime: number;
+  sessions: number;
+  lastSession: string | null;
+  firstSession: string | null;
+};
 
 const dateKey = (date: Date): string => {
   const year = date.getFullYear();
@@ -83,7 +103,17 @@ function aggregatePeriodGames(days: DailyStatistics["data"]): PeriodGame[] {
   return [...games.values()];
 }
 
-const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"] as const;
+const sortOptions = [
+  "mostPlayed",
+  "leastPlayed",
+  "recentlyLaunched",
+  "firstPlaytime",
+  "name",
+  "mostLaunched",
+  "leastLaunched",
+  "mostAverageTimePlayed",
+  "leastAverageTimePlayed",
+] as const;
 
 function sortPeriodGames(games: PeriodGame[], selected: string): PeriodGame[] {
   return games.slice().sort((left, right) => {
@@ -140,6 +170,7 @@ type ReportsReturnState = {
   tab: ReportTab;
   offset: number;
   gamePage: number;
+  filters: ReportsFilterState;
   gameId: string;
   historyKey: string | null;
 };
@@ -185,180 +216,48 @@ const clearReportsReturnState = () => {
   pendingReportsReturn = null;
 };
 
-function reportBody(props: {
-  tab: ReportTab;
-  range: ReportRange;
-  daily: DailyStatistics | null;
-  overall: PlaytimeOverallStats[];
-  allTimeSummary: { active_days: number; first_sessions: Record<string, string> } | null;
-  recentIds: ReadonlySet<string>;
-  loading: boolean;
-  error: string;
-  scope: PlaytimeScope;
-  displayTime: { showTimeInHours: boolean; showSeconds: boolean };
-  coverScale: number;
-  sortBy: string;
-  translate: typeof i18nT;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  onScopeChange(scope: PlaytimeScope): void;
-  onSortChange(sortBy: string): void;
-  onPrevious(): void;
-  onNext(): void;
-  onRefresh(): void;
-  onOpenGame(gameId: string): void;
-  gamePage: number;
-  onGamePage(page: number): void;
-}) {
-  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh, onOpenGame, gamePage, onGamePage } = props;
-  const activeDays = tab === "allTime"
-    ? allTimeSummary?.active_days ?? 0
-    : daily?.data.filter((day) => day.total > 0).length ?? 0;
-  const aggregatedGames = aggregatePeriodGames(daily?.data ?? []);
-  const firstSessions = tab === "allTime"
-    ? new Map(Object.entries(allTimeSummary?.first_sessions ?? {}))
-    : new Map(aggregatedGames.map((item) => [item.game.id, item.firstSession]));
-  const periodGames = sortPeriodGames(tab === "allTime"
-    ? overall.map((item) => ({
-      game: item.game,
-      totalTime: item.totalTime,
-      sessions: item.totalSessions,
-      lastSession: item.lastSession?.date ?? null,
-      firstSession: firstSessions.get(item.game.id) ?? null,
-    }))
-    : aggregatedGames, sortBy);
-  const totalTime = tab === "allTime"
-    ? overall.reduce((total, item) => total + item.totalTime, 0)
-    : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
-  const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
-  const maxGameTime = Math.max(0, ...periodGames.map((item) => item.totalTime));
-  const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(periodGames.length / GAME_PAGE_SIZE) - 1));
-  const gameStart = safeGamePage * GAME_PAGE_SIZE;
-  const shownGames = periodGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
+const allDevicesIcon = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="2" y="4" width="13" height="9" rx="2" />
+    <path d="M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" />
+  </svg>
+);
 
-  const dailyRows = (() => {
-    if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0))) return [];
-    const byDate = new Map(daily.data.map((day) => [day.date, day]));
-    if (tab === "monthly") return daily.data.filter((day) => day.total > 0);
-    return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(range.start);
-      date.setDate(date.getDate() + index);
-      const key = dateKey(date);
-      return byDate.get(key) ?? { date: key, games: [], total: 0 };
-    });
-  })();
-  const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
+const thisDeviceIcon = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="2" y="6" width="20" height="12" rx="3" />
+    <circle cx="7" cy="12" r="1.5" fill="currentColor" />
+    <circle cx="17" cy="12" r="1.5" fill="currentColor" />
+    <rect x="10" y="9" width="4" height="6" rx="0.8" />
+  </svg>
+);
 
-  return (
-    <DialogBody style={{ ...PLAYTIME_CONTENT_STYLE, display: "flex", flexDirection: "column", gap: space.md }}>
-      <DropdownItem
-        label={t("playtimeScreens.scope")}
-        selectedOption={scope}
-        rgOptions={[
-          { data: "device", label: t("playtimeScreens.thisDevice") },
-          { data: "all", label: t("playtimeScreens.allDevices") },
-        ]}
-        onChange={(option) => onScopeChange(option.data as PlaytimeScope)}
-      />
-      <DropdownItem
-        label={t("playtimeSetup.sortBy")}
-        selectedOption={sortBy}
-        rgOptions={sortOptions.map((value) => ({ data: value, label: t(`playtimeSetup.sort_${value}`) }))}
-        onChange={(option) => onSortChange(String(option.data))}
-      />
-      {tab !== "allTime" ? (
-        <PeriodPager
-          label={reportLabel(range)}
-          hasPrevious={hasPrevious}
-          hasNext={hasNext}
-          onPrevious={onPrevious}
-          onNext={onNext}
-          bindTriggers={false}
-        />
-      ) : null}
-      {loading ? <PlayTimeLoadingState /> : error ? (
-        <>
-          <Field focusable={false} childrenLayout="below">
-            <div style={inlineStatusStyle("error")}>{error}</div>
-          </Field>
-          <ButtonItem label={t("playtimeScreens.refreshData")} layout="inline" onClick={onRefresh}>
-            {t("settings.action.refresh")}
-          </ButtonItem>
-        </>
-      ) : (
-        <>
-          <DialogControlsSection>
-            <DialogControlsSectionHeader>{t("playtimeScreens.summary")}</DialogControlsSectionHeader>
-            <Field label={t("playtimeScreens.total")} focusable={false}>{formatPlaytimeDuration(totalTime, displayTime)}</Field>
-            <Field label={t("playtimeScreens.dailyAverage")} focusable={false}>{formatPlaytimeDuration(dailyAverage, displayTime)}</Field>
-            <Field label={t("playtimeScreens.activeDays")} focusable={false}>{formatNumber(activeDays)}</Field>
-          </DialogControlsSection>
-          {tab !== "allTime" ? (
-            <DialogControlsSection>
-              <DialogControlsSectionHeader>{t("playtimeScreens.byDay")}</DialogControlsSectionHeader>
-              {dailyRows.length ? dailyRows.map((day) => {
-                const topGame = day.games.slice().sort((left, right) => right.totalTime - left.totalTime)[0]?.game.name;
-                return (
-                  <PlayTimeBarRow
-                    key={day.date}
-                    title={formatDate(displayDate(day.date), { weekday: "short", month: "short", day: "numeric" })}
-                    detail={topGame}
-                    seconds={day.total}
-                    maxSeconds={maxDayTime}
-                    displayTime={displayTime}
-                    emptyLabel={t("playtimeScreens.noTime")}
-                  />
-                );
-              }) : <Field
-                label={t("playtimeScreens.noPeriodActivity")}
-                description={scope === "device" ? `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` : undefined}
-                focusable={false}
-              />}
-            </DialogControlsSection>
-          ) : null}
-          <DialogControlsSection>
-            <DialogControlsSectionHeader>{t("playtimeScreens.byGame")}</DialogControlsSectionHeader>
-            {shownGames.length ? shownGames.map((item) => {
-              const detail = [
-                `${t("playtimeScreens.sessions")}: ${formatNumber(item.sessions)}`,
-                item.lastSession ? `${t("playtimeScreens.lastPlayed")}: ${formatPlaytimeDate(item.lastSession)}` : "",
-                tab === "allTime" && recentIds.has(item.game.id) ? t("playtimeScreens.recent") : "",
-              ].filter(Boolean).join(" · ");
-              return (
-                <PlayTimeBarRow
-                  key={item.game.id}
-                  gameId={item.game.id}
-                  coverScale={coverScale}
-                  title={item.game.name}
-                  detail={detail}
-                  seconds={item.totalTime}
-                  maxSeconds={maxGameTime}
-                  displayTime={displayTime}
-                  focusKey={gameFocusKey(item.game.id)}
-                  onActivate={() => onOpenGame(item.game.id)}
-                />
-              );
-            }) : <Field label={t("playtimeScreens.noGameActivity")} focusable={false} />}
-            {periodGames.length > GAME_PAGE_SIZE ? (
-              <PeriodPager
-                label={`${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`}
-                hasPrevious={safeGamePage > 0}
-                hasNext={gameStart + GAME_PAGE_SIZE < periodGames.length}
-                onPrevious={() => onGamePage(safeGamePage - 1)}
-                onNext={() => onGamePage(safeGamePage + 1)}
-                bindTriggers={false}
-                showTriggerGlyphs={false}
-              />
-            ) : null}
-          </DialogControlsSection>
-          <ButtonItem label={t("playtimeScreens.refreshData")} layout="inline" onClick={onRefresh}>
-            {t("settings.action.refresh")}
-          </ButtonItem>
-        </>
-      )}
-    </DialogBody>
-  );
-}
+const filterIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" />
+  </svg>
+);
+
+const sortArrowIcon = (
+  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+    <path d="M1.5 3.5h9L6 9.5 1.5 3.5Z" />
+  </svg>
+);
+
+const sortLinesIcon = (
+  <svg width="16" height="14" viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="1" width="18" height="2.2" rx="1" />
+    <rect x="0" y="6" width="13" height="2.2" rx="1" />
+    <rect x="0" y="11" width="8" height="2.2" rx="1" />
+  </svg>
+);
+
+const minSecondsLabelKey = (minSeconds: ReportsFilterState["minSeconds"]): string => {
+  if (minSeconds === 1800) return "playtimeScreens.filterMinTime30m";
+  if (minSeconds === 3600) return "playtimeScreens.filterMinTime1h";
+  if (minSeconds === 10800) return "playtimeScreens.filterMinTime3h";
+  return "playtimeScreens.filterMinTimeAny";
+};
 
 export function ReportsPage(): JSX.Element {
   const t = useT();
@@ -366,6 +265,8 @@ export function ReportsPage(): JSX.Element {
   const [initialReturn] = useState(() => consumeReportsReturnState());
   const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
   const [offset, setOffset] = useState(() => initialReturn?.offset ?? 0);
+  const [filters, setFilters] = useState<ReportsFilterState>(() => initialReturn?.filters ?? { ...DEFAULT_REPORTS_FILTER });
+  const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
@@ -379,13 +280,21 @@ export function ReportsPage(): JSX.Element {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
   const didMountGamePageResetRef = useRef(false);
+  // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+  const activeTabRef = useRef<ReportTab>(tab);
+  activeTabRef.current = tab;
+
   useEffect(() => {
     if (!didMountGamePageResetRef.current) {
       didMountGamePageResetRef.current = true;
       return;
     }
     setGamePage(0);
-  }, [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption]);
+  }, [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption, filters]);
+
+  useEffect(() => {
+    setSelectedDayDate(null);
+  }, [range, tab, snapshot.scope]);
 
   useEffect(() => {
     const focusKey = returnFocusKeyRef.current;
@@ -438,41 +347,218 @@ export function ReportsPage(): JSX.Element {
     return () => { cancelled = true; };
   }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope, tab]);
 
-  const changeTab = (next: string) => {
+  const changeTab = (next: ReportTab) => {
+    if (next === activeTabRef.current) return;
+    activeTabRef.current = next;
     returnFocusKeyRef.current = null;
-    setTab(next as ReportTab);
+    setTab(next);
     setOffset(0);
   };
+
+  const cycleTab = (delta: number) => {
+    const index = REPORT_TABS.indexOf(activeTabRef.current);
+    const next = REPORT_TABS[(index + delta + REPORT_TABS.length) % REPORT_TABS.length]!;
+    const root = shellRef.current;
+    if (root && typeof root.querySelector === "function") {
+      const focused = nativeFocusedElement();
+      if (focused && root.contains(focused) && focused.closest?.(`.${playtimeReportsClass}__game-row`)) {
+        const nextTabEl = root.querySelector<HTMLElement>(`[data-reports-tab="${next}"]`);
+        if (nextTabEl) takeNativeFocus(nextTabEl);
+      }
+    }
+    changeTab(next);
+  };
+
+  const changeScope = (scope: PlaytimeScope) => {
+    if (scope === snapshot.scope) return;
+    returnFocusKeyRef.current = null;
+    void playtimeController.setScope(scope);
+  };
+
+  const changeSort = (selectedSortByOption: string) => {
+    returnFocusKeyRef.current = null;
+    void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
+  };
+
   const openGame = (gameId: string) => {
-    rememberReportsReturnState({ tab, offset, gamePage, gameId });
+    rememberReportsReturnState({ tab, offset, gamePage, filters, gameId });
     Navigation.Navigate(playtimeGameRoute(gameId));
   };
+
   const leaveReports = () => {
     clearReportsReturnState();
     Navigation.NavigateBack();
   };
-  const scopeOptions = [
-    { data: "weekly", title: t("playtimeScreens.weekly"), content: null },
-    { data: "monthly", title: t("playtimeScreens.monthly"), content: null },
-    { data: "allTime", title: t("playtimeScreens.allTime"), content: null },
-  ];
 
-  const showTabs = snapshot.settingsLoaded && available;
-  const handleTriggerNavigation = showTabs && tab !== "allTime"
+  const refreshReports = () => {
+    returnFocusKeyRef.current = null;
+    setRefreshCount((value) => value + 1);
+  };
+
+  const openFilterModal = () => {
+    returnFocusKeyRef.current = null;
+    let modal: { Close: () => void } | undefined;
+    modal = showModal(
+      <ReportsFilterModal
+        initialFilter={filters}
+        initialScope={snapshot.scope}
+        onApply={(nextFilter, nextScope) => {
+          setFilters(nextFilter);
+          if (nextScope !== snapshot.scope) {
+            void playtimeController.setScope(nextScope);
+          }
+        }}
+        closeModal={() => modal?.Close()}
+      />,
+    );
+  };
+
+  const openSortMenu = (target?: EventTarget | null) => {
+    returnFocusKeyRef.current = null;
+    const currentSort = snapshot.settings.selectedSortByOption;
+    showContextMenu(
+      <Menu label={t("playtimeSetup.sortBy")}>
+        {sortOptions.map((option) => (
+          <MenuItem
+            key={option}
+            selected={option === currentSort}
+            tone={option === currentSort ? "emphasis" : undefined}
+            onSelected={() => changeSort(option)}
+          >
+            {option === currentSort ? `✓ ${t(`playtimeSetup.sort_${option}`)}` : t(`playtimeSetup.sort_${option}`)}
+          </MenuItem>
+        ))}
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
+  const showChrome = snapshot.settingsLoaded && available;
+
+  const handleButtonDown = showChrome
     ? (event: GamepadEvent) => {
-      if (event.detail.button !== GamepadButton.TRIGGER_LEFT
-        && event.detail.button !== GamepadButton.TRIGGER_RIGHT) return;
-      returnFocusKeyRef.current = null;
-      if (loading) return;
-      if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+      const button = event.detail.button;
+      if (button === GamepadButton.BUMPER_LEFT) {
         event.preventDefault();
+        cycleTab(-1);
+        return;
+      }
+      if (button === GamepadButton.BUMPER_RIGHT) {
+        event.preventDefault();
+        cycleTab(1);
+        return;
+      }
+      if (tab === "allTime" || loading) return;
+      if (button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+        event.preventDefault();
+        returnFocusKeyRef.current = null;
         setOffset((value) => value - 1);
-      } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+      } else if (button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
         event.preventDefault();
+        returnFocusKeyRef.current = null;
         setOffset((value) => value + 1);
       }
     }
     : undefined;
+
+  const activeDays = tab === "allTime"
+    ? allTimeSummaryData?.active_days ?? 0
+    : daily?.data.filter((day) => day.total > 0).length ?? 0;
+
+  const aggregatedGames = useMemo(() => aggregatePeriodGames(daily?.data ?? []), [daily]);
+
+  const allPeriodGames = useMemo(() => {
+    const raw: PeriodGame[] = tab === "allTime"
+      ? overall.map((item) => ({
+        game: item.game,
+        totalTime: item.totalTime,
+        sessions: item.totalSessions,
+        lastSession: item.lastSession?.date ?? null,
+        firstSession: allTimeSummaryData?.first_sessions?.[item.game.id] ?? null,
+      }))
+      : aggregatedGames;
+    return sortPeriodGames(raw, snapshot.settings.selectedSortByOption);
+  }, [tab, overall, allTimeSummaryData, aggregatedGames, snapshot.settings.selectedSortByOption]);
+
+  const filteredGames = useMemo(
+    () => applyReportFilters(allPeriodGames, filters, recentIds),
+    [allPeriodGames, filters, recentIds],
+  );
+
+  const totalTime = tab === "allTime"
+    ? overall.reduce((total, item) => total + item.totalTime, 0)
+    : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
+  const totalSessions = allPeriodGames.reduce((total, item) => total + item.sessions, 0);
+  const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
+  const maxGameTime = Math.max(0, ...filteredGames.map((item) => item.totalTime));
+  const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
+  const gameStart = safeGamePage * GAME_PAGE_SIZE;
+  const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
+
+  // Segmented Storage-style share bar: top 4 games by duration + "Other games".
+  const gamesByTime = useMemo(
+    () => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime),
+    [allPeriodGames],
+  );
+  const usageSegments = useMemo(() => {
+    if (totalTime <= 0 || gamesByTime.length === 0) return [];
+    const top4 = gamesByTime.slice(0, 4);
+    const rest = gamesByTime.slice(4).reduce((sum, item) => sum + item.totalTime, 0);
+    const segments = top4.map((item, index) => ({
+      id: item.game.id,
+      name: item.game.name,
+      seconds: item.totalTime,
+      color: PLAYTIME_USAGE_PALETTE[index] ?? PLAYTIME_USAGE_PALETTE[0],
+    }));
+    if (rest > 0) {
+      segments.push({
+        id: "__other__",
+        name: t("playtimeScreens.otherGames"),
+        seconds: rest,
+        color: PLAYTIME_USAGE_PALETTE[4],
+      });
+    }
+    return segments;
+  }, [gamesByTime, totalTime, t]);
+
+  const segmentColorByGameId = useMemo(
+    () => new Map(usageSegments.filter((seg) => seg.id !== "__other__").map((seg) => [seg.id, seg.color])),
+    [usageSegments],
+  );
+
+  const dailyRows = useMemo(() => {
+    if (!daily || tab === "allTime" || (tab === "weekly" && daily.data.every((day) => day.total <= 0))) return [];
+    const byDate = new Map(daily.data.map((day) => [day.date, day]));
+    if (tab === "monthly") return daily.data.filter((day) => day.total > 0);
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(range.start);
+      date.setDate(date.getDate() + index);
+      const key = dateKey(date);
+      return byDate.get(key) ?? { date: key, games: [], total: 0 };
+    });
+  }, [daily, tab, range]);
+
+  const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
+  const peakDay = useMemo(() => {
+    if (!dailyRows.length) return null;
+    return dailyRows.reduce((best, day) => (day.total > best.total ? day : best), dailyRows[0]!);
+  }, [dailyRows]);
+  const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
+
+  const activeFilterCount = countActiveReportFilters(filters);
+  const hasPreviousPeriod = !loading && Boolean(daily?.hasPrev);
+  const hasNextPeriod = !loading && Boolean(daily?.hasNext);
+  const displayTime = snapshot.settings.displayTime;
+  const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
+    count: allPeriodGames.length,
+    value: formatNumber(allPeriodGames.length),
+  })}`;
+  const activeSortLabel = t(`playtimeSetup.sort_${snapshot.settings.selectedSortByOption}`);
+  const tabTitle = tab === "weekly"
+    ? t("playtimeScreens.weekly")
+    : tab === "monthly"
+      ? t("playtimeScreens.monthly")
+      : t("playtimeScreens.allTime");
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
@@ -496,62 +582,451 @@ export function ReportsPage(): JSX.Element {
       </PlayTimeEmptyFocus>
     );
   } else {
-    content = <Tabs
-      activeTab={tab}
-      onShowTab={changeTab}
-      autoFocusContents
-      cancelSkipTabHeader
-      tabs={scopeOptions.map((item) => ({
-        id: item.data,
-        title: item.title,
-        content: item.data === tab ? reportBody({
-          tab,
-          range,
-          daily,
-          overall,
-          allTimeSummary: allTimeSummaryData,
-          recentIds,
-          loading,
-          error,
-          scope: snapshot.scope,
-          displayTime: snapshot.settings.displayTime,
-          coverScale: snapshot.settings.coverScale,
-          sortBy: snapshot.settings.selectedSortByOption,
-          translate: t,
-          hasPrevious: !loading && Boolean(daily?.hasPrev),
-          hasNext: !loading && Boolean(daily?.hasNext),
-          onScopeChange: (scope) => {
-            returnFocusKeyRef.current = null;
-            void playtimeController.setScope(scope);
-          },
-          onSortChange: (selectedSortByOption) => {
-            returnFocusKeyRef.current = null;
-            void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
-          },
-          onPrevious: () => { returnFocusKeyRef.current = null; setOffset((value) => value - 1); },
-          onNext: () => { returnFocusKeyRef.current = null; setOffset((value) => value + 1); },
-          onRefresh: () => {
-            returnFocusKeyRef.current = null;
-            setRefreshCount((value) => value + 1);
-          },
-          onOpenGame: openGame,
-          gamePage,
-          onGamePage: (nextPage) => { returnFocusKeyRef.current = null; setGamePage(nextPage); },
-        }) : null,
-      }))}
-    />;
+    const activeDayTopGame = activeDay?.games
+      .slice()
+      .sort((left, right) => right.totalTime - left.totalTime)[0]?.game.name;
+    const activeDaySummary = activeDay
+      ? activeDay.total > 0 && activeDayTopGame
+        ? t("playtimeScreens.daySummary", {
+          day: formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" }),
+          duration: formatPlaytimeDuration(activeDay.total, displayTime),
+          game: activeDayTopGame,
+        })
+        : activeDay.total > 0
+          ? `${formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" })}: ${formatPlaytimeDuration(activeDay.total, displayTime)}`
+          : t("playtimeScreens.daySummaryEmpty", {
+            day: formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" }),
+          })
+      : "";
+
+    content = (
+      <div className={playtimeReportsClass}>
+        <style>{playtimeReportsCss}</style>
+
+        {/* PART 1: ARTWORK-STYLE STICKY BUMPER NAVIGATION */}
+        <div className={`${playtimeReportsClass}__header`}>
+          <div className={`${playtimeReportsClass}__header-inner`}>
+            <div className={`${playtimeReportsClass}__tabs-bar`}>
+              <div className={`${playtimeReportsClass}__tabs-cluster`}>
+                <span
+                  className={`${playtimeReportsClass}__bumper`}
+                  aria-label={t("editor.artwork.bumperLeft")}
+                  onClick={() => cycleTab(-1)}
+                >
+                  <SteamActionGlyph button={SteamActionButton.LeftBumper} />
+                </span>
+                <Focusable
+                  flow-children="horizontal"
+                  className={`${playtimeReportsClass}__tab-list`}
+                  navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+                >
+                  {REPORT_TABS.map((itemTab) => {
+                    const labelKey = itemTab === "weekly"
+                      ? "playtimeScreens.weekly"
+                      : itemTab === "monthly"
+                        ? "playtimeScreens.monthly"
+                        : "playtimeScreens.allTime";
+                    return (
+                      <Focusable
+                        key={itemTab}
+                        data-reports-tab={itemTab}
+                        className={`${playtimeReportsClass}__tab${itemTab === tab ? " is-active" : ""}`}
+                        preferredFocus={itemTab === tab}
+                        noFocusRing
+                        onGamepadFocus={() => changeTab(itemTab)}
+                        onActivate={() => changeTab(itemTab)}
+                        onClick={() => changeTab(itemTab)}
+                      >
+                        {t(labelKey)}
+                      </Focusable>
+                    );
+                  })}
+                </Focusable>
+                <span
+                  className={`${playtimeReportsClass}__bumper`}
+                  aria-label={t("editor.artwork.bumperRight")}
+                  onClick={() => cycleTab(1)}
+                >
+                  <SteamActionGlyph button={SteamActionButton.RightBumper} />
+                </span>
+              </div>
+
+              {tab !== "allTime" ? (
+                <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__period-nav`}>
+                  {hasPreviousPeriod ? (
+                    <Focusable
+                      data-reports-period="prev"
+                      className={`${playtimeReportsClass}__period-btn`}
+                      noFocusRing
+                      onActivate={() => {
+                        returnFocusKeyRef.current = null;
+                        setOffset((value) => value - 1);
+                      }}
+                      onClick={() => {
+                        returnFocusKeyRef.current = null;
+                        setOffset((value) => value - 1);
+                      }}
+                    >
+                      <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                      <span>{t("playtimeScreens.previous")}</span>
+                    </Focusable>
+                  ) : (
+                    <div
+                      data-reports-period="prev"
+                      aria-disabled="true"
+                      className={`${playtimeReportsClass}__period-btn is-disabled`}
+                    >
+                      <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                      <span>{t("playtimeScreens.previous")}</span>
+                    </div>
+                  )}
+                  <span className={`${playtimeReportsClass}__period-label`}>{reportLabel(range)}</span>
+                  {hasNextPeriod ? (
+                    <Focusable
+                      data-reports-period="next"
+                      className={`${playtimeReportsClass}__period-btn`}
+                      noFocusRing
+                      onActivate={() => {
+                        returnFocusKeyRef.current = null;
+                        setOffset((value) => value + 1);
+                      }}
+                      onClick={() => {
+                        returnFocusKeyRef.current = null;
+                        setOffset((value) => value + 1);
+                      }}
+                    >
+                      <span>{t("playtimeScreens.next")}</span>
+                      <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                    </Focusable>
+                  ) : (
+                    <div
+                      data-reports-period="next"
+                      aria-disabled="true"
+                      className={`${playtimeReportsClass}__period-btn is-disabled`}
+                    >
+                      <span>{t("playtimeScreens.next")}</span>
+                      <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                    </div>
+                  )}
+                </Focusable>
+              ) : null}
+            </div>
+
+            {/* Artwork-style status & active filter pills row */}
+            <div className={`${playtimeReportsClass}__status`}>
+              <span>
+                {`${t("playtimeScreens.reports")} · ${tabTitle} · ${tab === "allTime" ? t("playtimeScreens.fullHistory") : reportLabel(range)}`}
+              </span>
+              <span className={`${playtimeReportsClass}__pill`}>
+                {snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}
+              </span>
+              {filters.search.trim() ? (
+                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                  {t("playtimeScreens.searchChip", { query: filters.search.trim() })}
+                </span>
+              ) : null}
+              {filters.source !== "all" ? (
+                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                  {filters.source === "steam"
+                    ? t("playtimeScreens.filterSourceSteam")
+                    : t("playtimeScreens.filterSourceNonSteam")}
+                </span>
+              ) : null}
+              {filters.activity !== "any" ? (
+                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                  {filters.activity === "recent"
+                    ? t("playtimeScreens.filterActivityRecent")
+                    : t("playtimeScreens.filterActivityMulti")}
+                </span>
+              ) : null}
+              {filters.minSeconds > 0 ? (
+                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                  {t(minSecondsLabelKey(filters.minSeconds))}
+                </span>
+              ) : null}
+              {activeFilterCount > 0 ? (
+                <Focusable
+                  data-reports-action="clear-filters"
+                  className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
+                  noFocusRing
+                  onActivate={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                  onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                >
+                  {t("playtimeScreens.clearFilters")}
+                </Focusable>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        {/* BODY */}
+        <div className={`${playtimeReportsClass}__body`}>
+          {/* PART 2: STEAMOS STORAGE-STYLE SCOPE PILLS + SUMMARY KPIS */}
+          <div className={`${playtimeReportsClass}__scope-row`}>
+            <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__scope-pills`}>
+              <Focusable
+                data-reports-scope="all"
+                className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
+                noFocusRing
+                onActivate={() => changeScope("all")}
+                onClick={() => changeScope("all")}
+              >
+                <span className={`${playtimeReportsClass}__scope-icon`}>{allDevicesIcon}</span>
+                <span className={`${playtimeReportsClass}__scope-text`}>
+                  <span className={`${playtimeReportsClass}__scope-title`}>
+                    {t("playtimeScreens.allDevices")}
+                    {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
+                  </span>
+                  <span className={`${playtimeReportsClass}__scope-sub`}>
+                    {snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                  </span>
+                </span>
+              </Focusable>
+
+              <Focusable
+                data-reports-scope="device"
+                className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`}
+                noFocusRing
+                onActivate={() => changeScope("device")}
+                onClick={() => changeScope("device")}
+              >
+                <span className={`${playtimeReportsClass}__scope-icon`}>{thisDeviceIcon}</span>
+                <span className={`${playtimeReportsClass}__scope-text`}>
+                  <span className={`${playtimeReportsClass}__scope-title`}>
+                    {t("playtimeScreens.thisDevice")}
+                    {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
+                  </span>
+                  <span className={`${playtimeReportsClass}__scope-sub`}>
+                    {snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                  </span>
+                </span>
+              </Focusable>
+            </Focusable>
+
+            {!loading && !error ? (
+              <div className={`${playtimeReportsClass}__kpi-strip`}>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(totalTime, displayTime)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.total")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(dailyAverage, displayTime)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.dailyAverage")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatNumber(activeDays)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.activeDays")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatNumber(totalSessions)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.sessions")}</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {loading ? <PlayTimeLoadingState /> : error ? (
+            <div className={`${playtimeReportsClass}__empty-card`}>
+              <div style={inlineStatusStyle("error")}>{error}</div>
+              <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={refreshReports}>
+                {t("settings.action.refresh")}
+              </DialogButton>
+            </div>
+          ) : (
+            <>
+              {/* STEAMOS STORAGE-STYLE SEGMENTED BREAKDOWN BAR + DOT LEGEND */}
+              <div className={`${playtimeReportsClass}__usage-block`}>
+                <div className={`${playtimeReportsClass}__usage-eyebrow`}>
+                  <span>{`${t("playtimeScreens.playtimeShareHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}`}</span>
+                  <span>{t("playtimeSetup.gameCount", { count: allPeriodGames.length, value: formatNumber(allPeriodGames.length) })}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__usage-track`}>
+                  {usageSegments.map((segment) => (
+                    <div
+                      key={segment.id}
+                      className={`${playtimeReportsClass}__usage-seg`}
+                      style={{
+                        width: `${Math.max(2, (segment.seconds / Math.max(1, totalTime)) * 100)}%`,
+                        background: segment.color,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className={`${playtimeReportsClass}__usage-legend`}>
+                  {usageSegments.length > 0 ? usageSegments.map((segment) => (
+                    <div key={segment.id} className={`${playtimeReportsClass}__usage-item`}>
+                      <span className={`${playtimeReportsClass}__usage-dot`} style={{ background: segment.color }} />
+                      <span className={`${playtimeReportsClass}__usage-name`}>{segment.name}</span>
+                      <span className={`${playtimeReportsClass}__usage-num`}>{formatPlaytimeDuration(segment.seconds, displayTime)}</span>
+                    </div>
+                  )) : (
+                    <div className={`${playtimeReportsClass}__usage-item`}>
+                      <span className={`${playtimeReportsClass}__usage-num`}>{t("playtimeScreens.noPeriodActivity")}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* COMPACT DAILY ACTIVITY STRIP (Weekly & Monthly) */}
+              {tab !== "allTime" ? (
+                dailyRows.length > 0 ? (
+                  <div className={`${playtimeReportsClass}__daily-card`}>
+                    <div className={`${playtimeReportsClass}__daily-header`}>
+                      <span>{t("playtimeScreens.byDay")}</span>
+                      <span className={`${playtimeReportsClass}__daily-detail`}>{activeDaySummary}</span>
+                    </div>
+                    <Focusable
+                      flow-children="horizontal"
+                      className={`${playtimeReportsClass}__daily-bars`}
+                      style={{ gridTemplateColumns: `repeat(${dailyRows.length}, minmax(0, 1fr))` }}
+                    >
+                      {dailyRows.map((day) => {
+                        const isSelected = activeDay?.date === day.date;
+                        const pct = day.total > 0 && maxDayTime > 0
+                          ? Math.max(12, Math.round((day.total / maxDayTime) * 100))
+                          : 0;
+                        const label = tab === "weekly"
+                          ? formatDate(displayDate(day.date), { weekday: "short" })
+                          : formatDate(displayDate(day.date), { month: "short", day: "numeric" });
+                        return (
+                          <Focusable
+                            key={day.date}
+                            className={`${playtimeReportsClass}__daily-col${isSelected ? " is-selected" : ""}`}
+                            noFocusRing
+                            onGamepadFocus={() => setSelectedDayDate(day.date)}
+                            onActivate={() => setSelectedDayDate(day.date)}
+                            onClick={() => setSelectedDayDate(day.date)}
+                          >
+                            <div className={`${playtimeReportsClass}__daily-track`}>
+                              <div
+                                className={`${playtimeReportsClass}__daily-fill${day.total <= 0 ? " is-zero" : ""}`}
+                                style={{ height: day.total > 0 ? `${pct}%` : "2px" }}
+                              />
+                            </div>
+                            <span className={`${playtimeReportsClass}__daily-label`}>{label}</span>
+                          </Focusable>
+                        );
+                      })}
+                    </Focusable>
+                  </div>
+                ) : (
+                  <div className={`${playtimeReportsClass}__empty-card`}>
+                    <div style={{ color: "#dcdedf", fontWeight: 600 }}>{t("playtimeScreens.noPeriodActivity")}</div>
+                    {snapshot.scope === "device" ? (
+                      <div>{`${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}`}</div>
+                    ) : null}
+                  </div>
+                )
+              ) : null}
+
+              {/* PART 3: STEAMOS STORAGE-STYLE GAME LIST HEADER & FILTER/SORT CONTROLS */}
+              <div>
+                <div className={`${playtimeReportsClass}__list-header`}>
+                  <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.gamesHeading")}</span>
+                  <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(filteredGames.length)}</span>
+                  <div className={`${playtimeReportsClass}__list-rule`} />
+                  <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__list-controls`}>
+                    <Focusable
+                      data-reports-action="filter"
+                      className={`${playtimeReportsClass}__header-btn`}
+                      noFocusRing
+                      onActivate={openFilterModal}
+                      onClick={openFilterModal}
+                    >
+                      {filterIcon}
+                      <span>{t("editor.artwork.filterButton")}</span>
+                      {activeFilterCount > 0 ? (
+                        <span className={`${playtimeReportsClass}__header-badge`}>{formatNumber(activeFilterCount)}</span>
+                      ) : null}
+                    </Focusable>
+                    <Focusable
+                      data-reports-action="sort"
+                      className={`${playtimeReportsClass}__header-btn`}
+                      noFocusRing
+                      onActivate={(event) => openSortMenu(event.currentTarget)}
+                      onClick={(event) => openSortMenu(event.currentTarget)}
+                    >
+                      {sortArrowIcon}
+                      <span>{activeSortLabel}</span>
+                      {sortLinesIcon}
+                    </Focusable>
+                  </Focusable>
+                </div>
+
+                {/* STEAMOS STORAGE-STYLE GAME ROWS */}
+                <div className={`${playtimeReportsClass}__game-list`}>
+                  {shownGames.length > 0 ? shownGames.map((item, index) => (
+                    <PlayTimeGameRow
+                      key={item.game.id}
+                      gameId={item.game.id}
+                      title={item.game.name}
+                      seconds={item.totalTime}
+                      maxSeconds={maxGameTime}
+                      totalPeriodSeconds={totalTime}
+                      sessions={item.sessions}
+                      lastPlayedLabel={item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined}
+                      displayTime={displayTime}
+                      coverScale={snapshot.settings.coverScale}
+                      recent={tab === "allTime" && recentIds.has(item.game.id)}
+                      barColor={segmentColorByGameId.get(item.game.id)}
+                      focusKey={gameFocusKey(item.game.id)}
+                      initialFocus={index === 0}
+                      onActivate={() => openGame(item.game.id)}
+                    />
+                  )) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (
+                    <div className={`${playtimeReportsClass}__empty-card`}>
+                      <div>{t("playtimeScreens.noMatchingGames")}</div>
+                      <DialogButton
+                        className={`${playtimeReportsClass}__action-btn`}
+                        onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                      >
+                        {t("playtimeScreens.clearFilters")}
+                      </DialogButton>
+                    </div>
+                  ) : (
+                    <div className={`${playtimeReportsClass}__empty-card`}>
+                      <div>{t("playtimeScreens.noGameActivity")}</div>
+                    </div>
+                  )}
+                </div>
+
+                {filteredGames.length > GAME_PAGE_SIZE ? (
+                  <div style={{ marginTop: 12 }}>
+                    <PeriodPager
+                      label={`${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`}
+                      hasPrevious={safeGamePage > 0}
+                      hasNext={gameStart + GAME_PAGE_SIZE < filteredGames.length}
+                      onPrevious={() => { returnFocusKeyRef.current = null; setGamePage(safeGamePage - 1); }}
+                      onNext={() => { returnFocusKeyRef.current = null; setGamePage(safeGamePage + 1); }}
+                      bindTriggers={false}
+                      showTriggerGlyphs={false}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
     <PlayTimePageShell
       title={t("playtimeScreens.reports")}
-      scrollable={!showTabs}
+      scrollable
+      hideHeader={showChrome}
       shellRef={shellRef}
-      onButtonDown={handleTriggerNavigation}
+      onButtonDown={handleButtonDown}
       onCancel={leaveReports}
+      onSecondaryButton={showChrome ? openFilterModal : undefined}
+      onSecondaryActionDescription={showChrome ? t("editor.artwork.filterActionHint") : undefined}
+      onOptionsButton={showChrome ? (event) => openSortMenu(event.currentTarget) : undefined}
+      onOptionsActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
+      onMenuButton={showChrome ? refreshReports : undefined}
+      onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}
     >
       {content}
     </PlayTimePageShell>
   );
 }
-

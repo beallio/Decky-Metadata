@@ -76,18 +76,33 @@ export type PlayTimePageShellProps = {
   title: string;
   /** Default true. Set false when hosting Steam <Tabs>, which owns its own ScrollPanel. */
   scrollable?: boolean;
+  /** Default false. Set true when the page renders its own full-bleed sticky header inside ScrollPanel. */
+  hideHeader?: boolean;
   shellRef?: Ref<HTMLDivElement>;
   onButtonDown?: (event: GamepadEvent) => void;
   onCancel?: () => void;
+  onSecondaryButton?: (event: GamepadEvent) => void;
+  onSecondaryActionDescription?: string;
+  onOptionsButton?: (event: GamepadEvent) => void;
+  onOptionsActionDescription?: string;
+  onMenuButton?: (event: GamepadEvent) => void;
+  onMenuActionDescription?: string;
   children: ReactNode;
 };
 
 export function PlayTimePageShell({
   title,
   scrollable = true,
+  hideHeader = false,
   shellRef,
   onButtonDown,
   onCancel,
+  onSecondaryButton,
+  onSecondaryActionDescription,
+  onOptionsButton,
+  onOptionsActionDescription,
+  onMenuButton,
+  onMenuActionDescription,
   children,
 }: PlayTimePageShellProps): JSX.Element {
   const shellClassName = [gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
@@ -101,13 +116,21 @@ export function PlayTimePageShell({
       noFocusRing
       onCancelButton={onCancel ?? (() => Navigation.NavigateBack())}
       onButtonDown={onButtonDown}
+      onSecondaryButton={onSecondaryButton}
+      onSecondaryActionDescription={onSecondaryActionDescription}
+      onOptionsButton={onOptionsButton}
+      onOptionsActionDescription={onOptionsActionDescription}
+      onMenuButton={onMenuButton}
+      onMenuActionDescription={onMenuActionDescription}
     >
       {scrollable ? (
         <PlayTimeScrollPanel style={scrollPanelStyle}>
-          <div style={PLAYTIME_CONTENT_STYLE}>
-            <DialogHeader>{title}</DialogHeader>
-            <DialogBody style={bodyStackStyle}>{children}</DialogBody>
-          </div>
+          {hideHeader ? children : (
+            <div style={PLAYTIME_CONTENT_STYLE}>
+              <DialogHeader>{title}</DialogHeader>
+              <DialogBody style={bodyStackStyle}>{children}</DialogBody>
+            </div>
+          )}
         </PlayTimeScrollPanel>
       ) : (
         <>

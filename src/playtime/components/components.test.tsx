@@ -273,6 +273,18 @@ describe("PlayTime display components", () => {
       return node.type === "div" && style?.flex === 1 && style?.minHeight === 0 && style?.position === "relative";
     })).toBe(true);
 
+    const headerlessTree = nodes(PlayTimePageShell({
+      title: "Reports",
+      scrollable: true,
+      hideHeader: true,
+      onSecondaryActionDescription: "Filter",
+      children: <div data-custom-header />,
+    }));
+    const headerlessRoot = headerlessTree.find((node) => node.type === "Focusable")!;
+    expect(headerlessRoot.props.onSecondaryActionDescription).toBe("Filter");
+    expect(headerlessTree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(headerlessTree.some((node) => node.type === "DialogHeader")).toBe(false);
+
     const loadingTree = nodes(PlayTimeLoadingState());
     expect(loadingTree.some((node) => node.type === "SteamSpinner")).toBe(true);
     expect(loadingTree.some((node) => node.type === "Focusable")).toBe(false);

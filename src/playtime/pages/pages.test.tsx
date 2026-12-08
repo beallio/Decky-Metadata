@@ -52,7 +52,7 @@ const state = vi.hoisted(() => ({
     syncStatus: vi.fn(),
     importScan: vi.fn(),
   },
-  ui: { showModal: vi.fn(), navigate: vi.fn(), navigateBack: vi.fn() },
+  ui: { showModal: vi.fn(), showContextMenu: vi.fn(), navigate: vi.fn(), navigateBack: vi.fn() },
   nativeFocus: {
     takeNativeFocus: vi.fn(() => true),
     nativeFocusedElement: vi.fn(() => null as Element | null),
@@ -67,7 +67,7 @@ const state = vi.hoisted(() => ({
     }),
     refreshOverview: vi.fn(async () => undefined),
   },
-  gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8 },
+  gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, BUMPER_LEFT: 9, BUMPER_RIGHT: 10 },
 }));
 
 vi.mock("react", async (importOriginal) => {
@@ -123,6 +123,9 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   Focusable: "Focusable",
   GamepadButton: state.gamepadButton,
+  Menu: "Menu",
+  MenuItem: "MenuItem",
+  NavEntryPositionPreferences: { PREFERRED_CHILD: 4 },
   Navigation: { Navigate: state.ui.navigate, NavigateBack: state.ui.navigateBack },
   ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
@@ -132,6 +135,7 @@ vi.mock("@decky/ui", () => ({
   TextField: "TextField",
   ToggleField: "ToggleField",
   gamepadDialogClasses: { GamepadDialogContent: "GamepadDialogContent" },
+  showContextMenu: state.ui.showContextMenu,
   showModal: state.ui.showModal,
 }));
 vi.mock("../../steam/steamGlyph", () => ({
@@ -184,17 +188,28 @@ function hasWidth(node: TestElement, width: string): boolean {
 function lastCall<T>(calls: readonly T[]): T {
   return calls[calls.length - 1]!;
 }
-function reportPanel(view: React.ReactNode, id: string): TestElement[] {
-  const rendered = nodes(view);
-  const tabsElement = rendered.find((node) => node.type === "Tabs");
-  if (!tabsElement) throw new Error(`Tabs missing from ${rendered.map((node) => String(node.type)).join(", ")}`);
-  const tabs = tabsElement.props.tabs;
-  if (!Array.isArray(tabs)) throw new Error(`Tabs prop missing: ${Object.keys(tabsElement.props).join(", ")}`);
-  const panel = (tabs as unknown[]).find((item) => typeof item === "object" && item !== null && "id" in item && item.id === id);
-  if (!panel || typeof panel !== "object" || !("content" in panel)) throw new Error(`${id} tab content missing.`);
-  return nodes(panel.content as React.ReactNode);
+function reportTabButton(tree: TestElement[], id: string): TestElement {
+  const button = tree.find((node) => node.type === "Focusable" && node.props["data-reports-tab"] === id);
+  if (!button) throw new Error(`Report tab ${id} missing`);
+  return button;
 }
-const weeklyReportPanel = (view: React.ReactNode): TestElement[] => reportPanel(view, "weekly");
+
+function activeReportTab(tree: TestElement[]): string | undefined {
+  const active = tree.find(
+    (node) => node.type === "Focusable" && node.props["data-reports-tab"] && String(node.props.className ?? "").includes("is-active"),
+  );
+  return active ? String(active.props["data-reports-tab"]) : undefined;
+}
+
+function reportGameRows(tree: TestElement[]): TestElement[] {
+  return tree.filter((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__game-row"));
+}
+
+function reportGameNames(tree: TestElement[]): string[] {
+  return tree
+    .filter((node) => node.type === "span" && String(node.props.className ?? "").includes("__row-name"))
+    .map((node) => String(node.props.children));
+}
 
 
 
@@ -264,15 +279,23 @@ beforeEach(() => {
 });
 
 describe("PlayTime screens", () => {
-  it("renders report day and game bars from scoped APIs and follows scope changes", async () => {
-    const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+  it("renders Artwork bumper nav, SteamOS Storage scope pills, usage bar, and wide game rows following scope changes", async () => {
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledWith(expect.objectContaining({ start_date: expect.any(String), end_date: expect.any(String) }), "device");
     expect(state.api.perGameOverallStatistics).toHaveBeenCalledWith("device");
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenCalledWith("device");
-    expect(tree.some((node) => node.type === "Field" && node.props.label === game.name)).toBe(true);
-    expect(tree.some((node) => hasWidth(node, "100%"))).toBe(true);
-    const scope = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
-    (scope.props.onChange as (option: SelectEvent) => void)({ data: "all" });
+    // Bumper glyphs (L1/R1) + highlighted Weekly pill, no generic <Tabs>
+    expect(tree.some((node) => node.type === "Tabs")).toBe(false);
+    const glyphs = tree.filter((node) => node.type === "SteamActionGlyph").map((node) => node.props.button);
+    expect(glyphs).toContain(12);
+    expect(glyphs).toContain(13);
+    expect(activeReportTab(tree)).toBe("weekly");
+    // Wide game row + proportional 100% bar
+    expect(reportGameNames(tree)).toEqual([game.name]);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__row-bar-fill") && hasWidth(node, "100%"))).toBe(true);
+    // Storage-style Scope pill switches from This device to All devices
+    const allDevicesPill = tree.find((node) => node.type === "Focusable" && node.props["data-reports-scope"] === "all")!;
+    (allDevicesPill.props.onActivate as () => void)();
     expect(state.controller.setScope).toHaveBeenCalledWith("all");
     state.snapshot.scope = "all";
     await renderWithEffects(() => ReportsPage());
@@ -280,12 +303,20 @@ describe("PlayTime screens", () => {
     expect(state.api.perGameOverallStatistics).toHaveBeenLastCalledWith("all");
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenLastCalledWith("all");
   });
-  it("loads All Time summary without requesting daily buckets", async () => {
-    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+
+  it("cycles tabs with L1/R1 bumpers and loads All Time summary without requesting daily buckets", async () => {
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
     const dailyCalls = state.api.dailyStatisticsForPeriod.mock.calls.length;
-    const tabs = tree.find((node) => node.type === "Tabs")!;
-    (tabs.props.onShowTab as (tab: string) => void)("allTime");
-    await renderWithEffects(() => ReportsPage());
+    const shell = tree.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
+    // L1 wraps Weekly -> All Time
+    const preventDefault = vi.fn();
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_LEFT },
+      preventDefault,
+    });
+    expect(preventDefault).toHaveBeenCalledOnce();
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(activeReportTab(tree)).toBe("allTime");
     expect(state.api.allTimeSummary).toHaveBeenCalledWith("device");
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(dailyCalls);
   });
@@ -297,30 +328,66 @@ describe("PlayTime screens", () => {
       totalSessions: 1,
       lastSession: session,
     })));
-    const gameRows = (tree: TestElement[]) =>
-      tree.filter((node) => node.type === "Field" && String(node.props.label).startsWith("Game "));
     const root = nodes(await renderWithEffects(() => ReportsPage()));
-    expect(root.some((node) => node.type === "ScrollPanel" || node.type === "ScrollPanelGroup")).toBe(false);
-    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
-    let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
-    expect(gameRows(tree)).toHaveLength(50);
-    expect(gameRows(tree)[0]!.props.label).toBe("Game 0");
-    // Game pagination is button-only (no L2/R2 binding or trigger glyphs)
-    expect(tree.some((node) => node.type === "Focusable" && Boolean(node.props.onButtonDown))).toBe(false);
-    expect(tree.some((node) => node.type === "SteamActionGlyph")).toBe(false);
+    expect(root.some((node) => node.type === "ScrollPanel")).toBe(true);
+    (reportTabButton(root, "allTime").props.onActivate as () => void)();
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameRows(tree)).toHaveLength(50);
+    expect(reportGameNames(tree)[0]).toBe("Game 0");
+    // All Time hides L2/R2 period glyphs; bottom pagination stays button-only (only L1/R1 bumper glyphs remain)
+    const glyphs = tree.filter((node) => node.type === "SteamActionGlyph").map((node) => node.props.button);
+    expect(glyphs).toEqual([12, 13]);
     const nextButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
     (nextButton.props.onClick as () => void)();
-    tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
-    expect(gameRows(tree)).toHaveLength(50);
-    expect(gameRows(tree)[0]!.props.label).toBe("Game 50");
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameRows(tree)).toHaveLength(50);
+    expect(reportGameNames(tree)[0]).toBe("Game 50");
   });
 
-  it("renders summary KPIs as right-aligned values and distinct section/button labels on ReportsPage", async () => {
-    const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
-    expect(tree.some((node) => node.type === "DialogControlsSectionHeader" && node.props.children === "playtimeScreens.summary")).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.total" && node.props.children === "1 h" && node.props.description === undefined)).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.activeDays" && node.props.children === "1" && node.props.description === undefined)).toBe(true);
-    expect(tree.some((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.refreshData")).toBe(true);
+  it("renders summary KPIs and SteamOS Storage list header controls on ReportsPage", async () => {
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(tree.some((node) => node.type === "span" && String(node.props.className ?? "").includes("__kpi-label") && node.props.children === "playtimeScreens.total")).toBe(true);
+    expect(tree.some((node) => node.type === "span" && String(node.props.className ?? "").includes("__kpi-value") && node.props.children === "1 h")).toBe(true);
+    expect(tree.some((node) => node.type === "span" && String(node.props.className ?? "").includes("__kpi-label") && node.props.children === "playtimeScreens.activeDays")).toBe(true);
+    expect(tree.some((node) => node.type === "Focusable" && node.props["data-reports-action"] === "filter")).toBe(true);
+    expect(tree.some((node) => node.type === "Focusable" && node.props["data-reports-action"] === "sort")).toBe(true);
+  });
+
+  it("filters report games by Steam vs Non-Steam via the Filter modal and shows active filter pills", async () => {
+    const steamGame = { id: "1145350", name: "Hades II" };
+    const nonSteamGame = { id: "2147483649", name: "Retro Shortcut" };
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [{
+        date: start_date,
+        games: [
+          { game: steamGame, totalTime: 3600, sessions: [session], lastSession: session },
+          { game: nonSteamGame, totalTime: 1800, sessions: [session], lastSession: session },
+        ],
+        total: 5400,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    }));
+
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toEqual(["Hades II", "Retro Shortcut"]);
+
+    const filterBtn = tree.find((node) => node.type === "Focusable" && node.props["data-reports-action"] === "filter")!;
+    (filterBtn.props.onActivate as () => void)();
+    expect(state.ui.showModal).toHaveBeenCalledOnce();
+    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{
+      onApply: (filter: { search: string; source: "all" | "steam" | "nonSteam"; activity: "any" | "recent" | "multi"; minSeconds: 0 | 1800 | 3600 | 10800 }, scope: "device" | "all") => void;
+    }>;
+    modal.props.onApply({ search: "", source: "nonSteam", activity: "any", minSeconds: 0 }, "device");
+
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toEqual(["Retro Shortcut"]);
+    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.filterSourceNonSteam")).toBe(true);
+
+    const clearBtn = tree.find((node) => node.type === "Focusable" && node.props["data-reports-action"] === "clear-filters")!;
+    (clearBtn.props.onActivate as () => void)();
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toEqual(["Hades II", "Retro Shortcut"]);
   });
 
   it("does not load page data without a current user and reloads when the user changes", async () => {
@@ -365,21 +432,21 @@ describe("PlayTime screens", () => {
       hasNext: false,
     }));
     let root = nodes(await renderWithEffects(() => ReportsPage()));
-    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
-    let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+    (reportTabButton(root, "allTime").props.onActivate as () => void)();
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
     for (let page = 0; page < 2; page += 1) {
       const nextButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
       (nextButton.props.onClick as () => void)();
-      tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
+      tree = nodes(await renderWithEffects(() => ReportsPage()));
     }
-    (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("weekly");
-    tree = reportPanel(renderOnce(() => ReportsPage()), "weekly");
+    (reportTabButton(tree, "weekly").props.onActivate as () => void)();
+    tree = nodes(renderOnce(() => ReportsPage()));
     expect(tree.some((node) => String(node.props.children ?? "").includes("101–"))).toBe(false);
     switched = true;
     state.snapshot.currentUser = "other-user";
     state.api.perGameOverallStatistics.mockResolvedValue([{ ...overall[0]!, game: newAccountGame }]);
-    tree = reportPanel(await renderWithEffects(() => ReportsPage()), "weekly");
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "New account game")).toBe(true);
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toContain("New account game");
   });
 
   it("keeps daily-statistics failures visible when session paging loads", async () => {
@@ -569,28 +636,30 @@ describe("PlayTime screens", () => {
       hasNext: false,
     }));
     state.snapshot.settings.selectedSortByOption = "leastPlayed";
-    let tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
-    const gameNames = () => tree.filter((node) => node.type === "Field" && ["Alpha", "Beta"].includes(String(node.props.label))).map((node) => node.props.label);
-    expect(gameNames()).toEqual(["Beta", "Alpha"]);
-    const sort = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeSetup.sortBy")!;
-    (sort.props.onChange as (option: SelectEvent) => void)({ data: "mostPlayed" });
+    let tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toEqual(["Beta", "Alpha"]);
+    const sortBtn = tree.find((node) => node.type === "Focusable" && node.props["data-reports-action"] === "sort")!;
+    (sortBtn.props.onActivate as (event: { currentTarget: unknown }) => void)({ currentTarget: null });
+    expect(state.ui.showContextMenu).toHaveBeenCalledOnce();
+    const menu = lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement;
+    const mostPlayedItem = nodes(menu).find((node) => node.type === "MenuItem" && String(node.props.children).includes("playtimeSetup.sort_mostPlayed"))!;
+    (mostPlayedItem.props.onSelected as () => void)();
     expect(state.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ selectedSortByOption: "mostPlayed" }));
-    tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
-    expect(gameNames()).toEqual(["Alpha", "Beta"]);
+    tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(reportGameNames(tree)).toEqual(["Alpha", "Beta"]);
   });
 
   it("honors the backend previous-page bound", async () => {
     state.api.dailyStatisticsForPeriod.mockResolvedValue({ data: [], hasPrev: false, hasNext: false });
     let view = await renderWithEffects(() => ReportsPage());
     let root = nodes(view);
-    let tree = weeklyReportPanel(view);
     const initialDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
     const shell = root.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
-    const buttons = tree.filter((node) => node.type === "DialogButton");
-    expect(buttons[0]?.props.disabled).toBe(true);
+    const prevButton = root.find((node) => node.props["data-reports-period"] === "prev")!;
+    expect(prevButton.props["aria-disabled"]).toBe("true");
     const preventDefault = vi.fn();
     (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault });
-    tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+    await renderWithEffects(() => ReportsPage());
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe(initialDate);
     expect(preventDefault).not.toHaveBeenCalled();
   });
@@ -670,15 +739,14 @@ describe("PlayTime screens", () => {
 
   it("shows the empty-week state and this-device scope hint", async () => {
     state.api.dailyStatisticsForPeriod.mockResolvedValue({ data: [], hasPrev: false, hasNext: false });
-    const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
-    expect(tree.some((node) => node.type === "Field"
-      && node.props.label === "playtimeScreens.noPeriodActivity"
-      && node.props.description === "playtimeScreens.scope: playtimeScreens.thisDevice")).toBe(true);
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.noPeriodActivity")).toBe(true);
+    expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.scope: playtimeScreens.thisDevice")).toBe(true);
   });
   it("offers a retry after report loading fails", async () => {
     state.api.dailyStatisticsForPeriod.mockRejectedValueOnce(new Error("temporary read failure"));
-    const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
-    const retry = tree.find((node) => node.type === "ButtonItem" && node.props.children === "settings.action.refresh")!;
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    const retry = tree.find((node) => node.type === "DialogButton" && node.props.children === "settings.action.refresh")!;
     const callsBeforeRetry = state.api.dailyStatisticsForPeriod.mock.calls.length;
     (retry.props.onClick as () => void)();
     await renderWithEffects(() => ReportsPage());
@@ -864,7 +932,7 @@ describe("PlayTime screens", () => {
       expect(state.ui.navigateBack, `${page.name} loaded B back`).toHaveBeenCalledOnce();
     }
 
-    // ReportsPage keeps Tabs autoFocusContents and avoids double-autoFocus on the outer shell.
+    // ReportsPage mounts inside ScrollPanel with Artwork-style bumper pills and leaves on first B press.
     state.hookCursor = 0;
     state.states = [];
     state.memoValues = [];
@@ -874,11 +942,11 @@ describe("PlayTime screens", () => {
     state.pendingEffects = [];
     const reportsTree = nodes(await renderWithEffects(() => ReportsPage()));
     const reportsRoot = reportsTree.find((node) => node.type === "Focusable")!;
-    const reportsTabs = reportsTree.find((node) => node.type === "Tabs")!;
-    expect(reportsRoot.props.autoFocus).toBe(false);
+    expect(reportsRoot.props.autoFocus).toBe(true);
     expect(reportsRoot.props.focusableIfEmpty).toBe(true);
-    expect(reportsTabs.props.autoFocusContents).toBe(true);
-    expect(reportsTabs.props.cancelSkipTabHeader).toBe(true);
+    expect(reportsRoot.props.onSecondaryActionDescription).toBe("editor.artwork.filterActionHint");
+    expect(reportsRoot.props.onOptionsActionDescription).toBe("playtimeScreens.sortActionHint");
+    expect(reportsRoot.props.onMenuActionDescription).toBe("playtimeScreens.refreshActionHint");
     state.ui.navigateBack.mockClear();
     (reportsRoot.props.onCancelButton as () => void)();
     expect(state.ui.navigateBack).toHaveBeenCalledOnce();
@@ -904,11 +972,10 @@ describe("PlayTime screens", () => {
       setHistory("/decky-metadata-playtime/reports", "rep1");
       let view = await renderWithEffects(() => ReportsPage());
       let root = nodes(view);
-      const tabs = root.find((node) => node.type === "Tabs")!;
-      (tabs.props.onShowTab as (tab: string) => void)("allTime");
+      (reportTabButton(root, "allTime").props.onActivate as () => void)();
       view = await renderWithEffects(() => ReportsPage());
-      const allTimePanel = reportPanel(view, "allTime");
-      const gameRow = allTimePanel.find((node) => node.type === "Field" && node.props.label === game.name)!;
+      const allTimeTree = nodes(view);
+      const gameRow = reportGameRows(allTimeTree)[0]!;
       expect(gameRow.props.navKey).toBe(`playtime-game-${game.id}`);
       expect(gameRow.props["data-playtime-focus-key"]).toBe(`playtime-game-${game.id}`);
       (gameRow.props.onActivate as () => void)();
@@ -932,8 +999,9 @@ describe("PlayTime screens", () => {
         contains: () => false,
       } as unknown as HTMLElement;
       let returnedView = renderOnce(() => ReportsPage());
-      const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable")!;
-      expect(nodes(returnedView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("allTime");
+      const returnedTree = nodes(returnedView);
+      const returnedRoot = returnedTree.find((node) => node.type === "Focusable")!;
+      expect(activeReportTab(returnedTree)).toBe("allTime");
       (returnedRoot.props.ref as { current: unknown }).current = {
         contains: () => true,
         querySelectorAll: (selector: string) => selector === "[data-playtime-focus-key]" ? [targetRow] : [],
@@ -950,7 +1018,7 @@ describe("PlayTime screens", () => {
 
       // Focus outside the page (for example, in a popup) must not be stolen.
       state.nativeFocus.takeNativeFocus.mockClear();
-      const activeRow = reportPanel(returnedView, "allTime").find((node) => node.type === "Field" && node.props.navKey)!;
+      const activeRow = reportGameRows(nodes(returnedView))[0]!;
       (activeRow.props.onActivate as () => void)();
       resetHooks();
       setHistory(`/decky-metadata-playtime/game/${game.id}`, "game2");
@@ -983,7 +1051,7 @@ describe("PlayTime screens", () => {
       resetHooks();
       setHistory("/decky-metadata-playtime/reports", "rep2");
       const freshView = await renderWithEffects(() => ReportsPage());
-      expect(nodes(freshView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("weekly");
+      expect(activeReportTab(nodes(freshView))).toBe("weekly");
       vi.advanceTimersByTime(30);
       expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
     } finally {
@@ -1012,7 +1080,7 @@ describe("PlayTime screens", () => {
       setHistory("/decky-metadata-playtime/reports", `reports-${interaction}`);
       let view = await renderWithEffects(() => ReportsPage());
       let reportTree = nodes(view);
-      (reportTree.find((node) => node.type === "Field" && node.props.label === game.name)!.props.onActivate as () => void)();
+      (reportGameRows(reportTree)[0]!.props.onActivate as () => void)();
       resetHooks();
       setHistory(`/decky-metadata-playtime/game/${game.id}`, `game-${interaction}`);
       const activity = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })))
@@ -1025,7 +1093,8 @@ describe("PlayTime screens", () => {
       resetHooks();
       setHistory("/decky-metadata-playtime/reports", `reports-${interaction}`);
       let returnedView = renderOnce(() => ReportsPage());
-      const root = nodes(returnedView).find((node) => node.type === "Focusable")!;
+      const returnedTree = nodes(returnedView);
+      const root = returnedTree.find((node) => node.type === "Focusable")!;
       const target = {
         isConnected: true,
         getAttribute: (name: string) => name === "data-playtime-focus-key" ? `playtime-game-${game.id}` : null,
@@ -1040,13 +1109,14 @@ describe("PlayTime screens", () => {
       const loadingEffects = state.pendingEffects.splice(0);
       for (const { index, effect } of loadingEffects) state.effectCleanup[index] = effect() || undefined;
 
-      const panel = weeklyReportPanel(returnedView);
       if (interaction === "scope") {
-        const dropdown = panel.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
-        (dropdown.props.onChange as (option: SelectEvent) => void)({ data: "all" });
+        const allPill = returnedTree.find((node) => node.type === "Focusable" && node.props["data-reports-scope"] === "all")!;
+        (allPill.props.onActivate as () => void)();
       } else {
-        const dropdown = panel.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeSetup.sortBy")!;
-        (dropdown.props.onChange as (option: SelectEvent) => void)({ data: "name" });
+        (root.props.onOptionsButton as (event: { currentTarget: unknown }) => void)({ currentTarget: null });
+        const menu = lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement;
+        const nameItem = nodes(menu).find((node) => node.type === "MenuItem" && String(node.props.children).includes("playtimeSetup.sort_name"))!;
+        (nameItem.props.onSelected as () => void)();
       }
 
       resolveDaily(daily("2026-01-02"));
