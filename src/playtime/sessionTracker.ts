@@ -243,14 +243,17 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   setEligibility(enabled: boolean, conflicted: boolean): void | Promise<void> {
+    const becameConflicted = conflicted && !this.conflicted;
     const wasAllowed = this.enabled && !this.conflicted;
     this.enabled = enabled;
     this.conflicted = conflicted;
     const allowed = this.enabled && !this.conflicted;
     if (!allowed) {
       this.userState.reset();
+      this.requestedUserId = undefined;
       this.activeIntervals.clear();
       this.breakReminder.setActive(false);
+      if (becameConflicted) return this.userState.clear();
       return;
     }
     if (!wasAllowed && this.started) {
@@ -284,26 +287,36 @@ export class PlaytimeSessionTracker implements TrackerPort {
   }
 
   private async initializeUser(): Promise<void> {
+    const lifecycle = this.lifecycle;
     if (!this.enabled || this.conflicted) {
       this.activeUserId = this.runtime.getCurrentSteamUserId();
       this.publishUser();
       return;
     }
+    const canInitialize = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
     const steamId = this.runtime.getCurrentSteamUserId();
     let storedUser: string | null = null;
     try { storedUser = await this.userState.getCurrentUser(); } catch (error) { this.onError(error); }
+    if (!canInitialize()) return;
     const target = steamId ?? storedUser;
     if (target !== null && target !== storedUser) await this.userState.setCurrentUser(target);
+    if (!canInitialize()) return;
     this.activeUserId = target;
     this.publishUser();
   }
 
   private async drainUserChanges(): Promise<void> {
+    const lifecycle = this.lifecycle;
+    const canSwitch = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
     this.switching = true;
     this.syncBreakReminder();
     let failed = false;
     try {
       while (this.requestedUserId !== undefined) {
+        if (!canSwitch()) {
+          this.requestedUserId = undefined;
+          break;
+        }
         const nextUser = this.requestedUserId;
         this.requestedUserId = undefined;
         try {
@@ -311,22 +324,42 @@ export class PlaytimeSessionTracker implements TrackerPort {
         } catch (error) {
           this.onError(error);
         }
+        if (!canSwitch()) {
+          this.requestedUserId = undefined;
+          break;
+        }
         try {
           if (nextUser === null) await this.userState.clear();
           else if (nextUser !== this.activeUserId) await this.userState.setCurrentUser(nextUser);
+          if (!canSwitch()) {
+            this.requestedUserId = undefined;
+            break;
+          }
           this.activeUserId = nextUser;
           failed = false;
         } catch (error) {
+          if (!canSwitch()) {
+            this.requestedUserId = undefined;
+            break;
+          }
           this.onError(error);
           failed = true;
           if (this.requestedUserId !== undefined) continue;
           if (nextUser === null) this.activeUserId = null;
           else {
-            try { this.activeUserId = await this.userState.getCurrentUser(); } catch { /* Preserve the last known user. */ }
+            try {
+              const storedUser = await this.userState.getCurrentUser();
+              if (!canSwitch()) {
+                this.requestedUserId = undefined;
+                break;
+              }
+              this.activeUserId = storedUser;
+            } catch { /* Preserve the last known user. */ }
           }
         }
       }
     } finally {
+      if (lifecycle !== this.lifecycle) return;
       this.switching = false;
       this.failedSwitch = failed;
       this.publishUser();
@@ -390,6 +423,13 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.activeIntervals.clear();
     const pending = [...this.inFlightCommits];
     const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
+    for (const commit of commits) {
+      this.inFlightCommits.add(commit);
+      void commit.then(
+        () => this.inFlightCommits.delete(commit),
+        () => this.inFlightCommits.delete(commit),
+      );
+    }
     const results = await Promise.allSettled([...pending, ...commits]);
     const failed = results.slice(pending.length).find((result) => result.status === "rejected");
     if (failed?.status === "rejected") throw failed.reason;

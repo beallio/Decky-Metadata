@@ -69,4 +69,39 @@ describe("UserStateManager", () => {
     expect(api.clearCurrentUser).toHaveBeenCalledOnce();
     expect(await users.getCurrentUser()).toBeNull();
   });
+  it("does not let a late account read restore state after reset", async () => {
+    const stale = deferred<string | null>();
+    const api = {
+      setCurrentUser: vi.fn(async () => null),
+      clearCurrentUser: vi.fn(async () => null),
+      getCurrentUser: vi.fn().mockReturnValueOnce(stale.promise).mockResolvedValueOnce(null),
+    };
+    const users = new UserStateManager(api);
+    const firstRead = users.getCurrentUser();
+    users.reset();
+
+    stale.resolve("76561198000000001");
+    await expect(firstRead).resolves.toBeNull();
+    expect(await users.getCurrentUser()).toBeNull();
+  });
+
+  it("does not let a late account switch restore state after reset", async () => {
+    const saving = deferred<null>();
+    const api = {
+      setCurrentUser: vi.fn(() => saving.promise),
+      clearCurrentUser: vi.fn(async () => null),
+      getCurrentUser: vi.fn(async () => null),
+    };
+    const users = new UserStateManager(api);
+    const listener = vi.fn();
+    users.subscribe(listener);
+    const switching = users.setCurrentUser("76561198000000001");
+    await flush();
+    users.reset();
+    saving.resolve(null);
+    await switching;
+
+    expect(await users.getCurrentUser()).toBeNull();
+    expect(listener).not.toHaveBeenCalled();
+  });
 });
