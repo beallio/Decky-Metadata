@@ -13,6 +13,14 @@ All notable changes to this project are documented here in Keep a Changelog form
   Automatically yields when the SteamGridDB plugin is active in Decky Loader,
   preserving any saved setting until SteamGridDB is disabled.
 
+### Fixed
+
+- **IGN trailer discovery via GraphQL.** Switched IGN game trailer lookup from
+  scraping `www.ign.com` HTML pages (which now return a client challenge page)
+  to IGN's GraphQL `contentFeed` API (`mollusk.apis.ign.com/graphql`), keeping
+  game-identity verification and direct MP4 delivery working in a single
+  request.
+
 ## [0.7.0] - 2026-12-04
 
 Add SteamGridDB artwork browser, Crop & fit, Logo Positioner, direct QAM Settings, and security & stability fixes

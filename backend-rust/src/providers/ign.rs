@@ -3,7 +3,7 @@ use crate::{
     matching::{self, casefold},
 };
 use regex::Regex;
-use reqwest::{Method, header::CONTENT_LENGTH};
+use reqwest::Method;
 use serde_json::{Value, json};
 use std::{
     collections::{HashMap, HashSet},
@@ -15,9 +15,7 @@ pub const IGN_GRAPHQL_URL: &str = "https://mollusk.apis.ign.com/graphql";
 pub const IGN_BASE_URL: &str = "https://www.ign.com";
 pub const IGN_GRAPHQL_MAX_BYTES: usize = 2 * 1024 * 1024;
 pub const IGN_GRAPHQL_ERROR_MAX_BYTES: usize = 8 * 1024;
-pub const TRAILER_HTML_MAX_BYTES: usize = 1_048_576;
 pub const TRAILER_LISTING_MAX_ITEMS: usize = 24;
-pub const TRAILER_VIDEO_MAX_PAGES: usize = 12;
 pub const TRAILER_VIDEO_MAX_ASSETS: usize = 8;
 
 static RX_SLUG_REMOVE: LazyLock<Regex> = LazyLock::new(|| {
@@ -40,16 +38,6 @@ static RX_IGN_VIDEO_PATH: LazyLock<Regex> = LazyLock::new(|| {
 static RX_IGN_ASSET_HOST: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)\Aassets(?:[0-9]+)?\.ign\.com\z").expect("fixed IGN asset-host regex")
 });
-static RX_HTML_TAG: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?is)</?(div|a)\b[^>]*>").expect("fixed IGN listing-tag regex"));
-static RX_HTML_ATTRIBUTES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"(?i)([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')"#)
-        .expect("fixed IGN HTML-attribute regex")
-});
-static RX_NEXT_SCRIPT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?is)<script\b[^>]*>").expect("fixed IGN Next.js script regex"));
-static RX_SCRIPT_CLOSE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)</script\s*>").expect("fixed IGN script-close regex"));
 static RX_CONSOLE_SUFFIX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\s*(?:\[[^\]]+\]|\([^)]+\))\s*$").expect("fixed IGN console-suffix regex")
 });
@@ -1137,17 +1125,6 @@ async fn resolve_game_identity(
     }
 }
 
-fn html_attributes(tag: &str) -> HashMap<String, String> {
-    RX_HTML_ATTRIBUTES
-        .captures_iter(tag)
-        .filter_map(|captures| {
-            let key = captures.get(1)?.as_str().to_lowercase();
-            let value = captures.get(2).or_else(|| captures.get(3))?.as_str();
-            Some((key, matching::decode_html_entities(value).into_owned()))
-        })
-        .collect()
-}
-
 pub fn canonical_video_page_url(value: &str) -> String {
     let raw = value.trim();
     if raw.is_empty() {
@@ -1173,96 +1150,6 @@ pub fn canonical_video_page_url(value: &str) -> String {
         return String::new();
     }
     format!("https://www.ign.com{}", parsed.path)
-}
-
-/// Parse labelled video links only from bounded IGN trailer-card containers.
-pub fn parse_trailer_listing(document: &str) -> Vec<Value> {
-    let mut items = Vec::new();
-    let mut item_id = String::new();
-    let mut depth = 0usize;
-    let mut found = false;
-    for token in RX_HTML_TAG.find_iter(document) {
-        let tag_text = token.as_str();
-        let captures = RX_HTML_TAG
-            .captures(tag_text)
-            .expect("tag matched by same fixed regex");
-        let tag = captures.get(1).unwrap().as_str().to_ascii_lowercase();
-        let closing = tag_text.starts_with("</");
-        if tag == "div" {
-            if closing {
-                if depth != 0 {
-                    depth -= 1;
-                    if depth == 0 {
-                        item_id.clear();
-                    }
-                }
-            } else {
-                if tag_text.contains("content-item") {
-                    let attributes = html_attributes(tag_text);
-                    if attributes
-                        .get("data-cy")
-                        .is_some_and(|value| value == "content-item")
-                    {
-                        let candidate = attributes
-                            .get("data-id")
-                            .map(String::as_str)
-                            .unwrap_or_default();
-                        item_id = if RX_IGN_ID.is_match(candidate) {
-                            candidate.to_owned()
-                        } else {
-                            String::new()
-                        };
-                        depth = 1;
-                        found = false;
-                        continue;
-                    }
-                }
-                if depth != 0 {
-                    depth += 1;
-                }
-            }
-        } else if tag == "a" && !closing && !item_id.is_empty() && !found {
-            let attributes = html_attributes(tag_text);
-            let url = canonical_video_page_url(
-                attributes
-                    .get("href")
-                    .map(String::as_str)
-                    .unwrap_or_default(),
-            );
-            let label = attributes
-                .get("aria-label")
-                .map(String::as_str)
-                .unwrap_or_default()
-                .trim();
-            if !url.is_empty() && !label.is_empty() {
-                items.push(json!({"id": item_id, "url": url, "label": label}));
-                found = true;
-                if items.len() >= TRAILER_LISTING_MAX_ITEMS {
-                    break;
-                }
-            }
-        }
-    }
-    items
-}
-
-/// Parse the bounded `page` object from an IGN `__NEXT_DATA__` script.
-pub fn next_data_page(document: &str) -> Option<Value> {
-    for script in RX_NEXT_SCRIPT.find_iter(document) {
-        let attributes = html_attributes(script.as_str());
-        if attributes.get("id").map(String::as_str) != Some("__NEXT_DATA__") {
-            continue;
-        }
-        let end = RX_SCRIPT_CLOSE.find_at(document, script.end())?;
-        let data = &document[script.end()..end.start()];
-        if data.len() > TRAILER_HTML_MAX_BYTES {
-            return None;
-        }
-        let payload: Value = serde_json::from_str(data).ok()?;
-        let page = &payload["props"]["pageProps"]["page"];
-        return page.as_object().map(|_| page.clone());
-    }
-    None
 }
 
 /// Score a video title only when its game identity and trailer-specific wording are exact.
@@ -1444,40 +1331,44 @@ pub fn page_assets(assets: &Value) -> Vec<Value> {
         .collect()
 }
 
-async fn trailer_html(http: &Http, url: &str) -> Result<String, String> {
-    let response = http
-        .request_with_error_limit(
-            Method::GET,
-            url,
-            &[("Accept", "text/html,application/xhtml+xml")],
-            None,
-            Duration::from_secs(12),
-            TRAILER_HTML_MAX_BYTES,
-            TRAILER_HTML_MAX_BYTES,
-            Redirects::Ign,
-        )
-        .await?;
-    if !(200..300).contains(&response.status) {
-        return Err(format!("HTTP {}", response.status));
+async fn fetch_trailers_by_slug(http: &Http, slug: &str) -> Result<Value, String> {
+    if !RX_IGN_SLUG.is_match(slug) {
+        return Ok(Value::Null);
     }
-    if !is_ign_page_url(&response.url) {
-        return Err("IGN trailer response left the canonical HTTPS host".into());
-    }
-    if let Some(length) = response.headers.get(CONTENT_LENGTH) {
-        let length = length
-            .to_str()
-            .map_err(|_| "IGN trailer response has an invalid length")?;
-        let length = length
-            .parse::<i128>()
-            .map_err(|_| "IGN trailer response has an invalid length")?;
-        if length > TRAILER_HTML_MAX_BYTES as i128 {
-            return Err("IGN trailer response exceeds bounded read limit".into());
+    let query = r#"
+    query ObjectTrailers($objectType: ObjectType!, $slug: String!, $state: State, $count: Int!) {
+      objectSelectByTypeAndSlug(type: $objectType, slug: $slug, state: $state) {
+        id
+        slug
+        contentFeed(filter: Trailers, count: $count) {
+          feedItems {
+            __typename
+            ... on ModernVideo {
+              content {
+                id
+                title
+                url
+                primaryObject { id type slug }
+              }
+              assets { url height width }
+            }
+          }
         }
+      }
     }
-    if response.body.len() > TRAILER_HTML_MAX_BYTES {
-        return Err("IGN trailer response exceeds bounded read limit".into());
-    }
-    Ok(response.text())
+    "#;
+    let payload = graphql(
+        http,
+        query,
+        json!({
+            "slug": slug,
+            "objectType": "Game",
+            "state": "Published",
+            "count": TRAILER_LISTING_MAX_ITEMS,
+        }),
+    )
+    .await?;
+    Ok(payload["data"]["objectSelectByTypeAndSlug"].clone())
 }
 
 fn truncate_chars(value: &str, count: usize) -> String {
@@ -1494,52 +1385,39 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
         let game = resolve_game_identity(http, &cleaned_title, game_url)
             .await
             .ok()??;
-        let listing_url = format!("{IGN_BASE_URL}/games/{}/trailers", game.slug);
-        let listing_html = trailer_html(http, &listing_url).await.ok()?;
-        if listing_html.len() > TRAILER_HTML_MAX_BYTES {
+        let object = fetch_trailers_by_slug(http, &game.slug).await.ok()?;
+        let object_id = truthy_string(&object["id"]);
+        let object_slug = canonical_game_slug(Some(&truthy_string(&object["slug"])));
+        if object_id.is_empty()
+            || !object_id.eq_ignore_ascii_case(&game.id)
+            || object_slug != game.slug
+        {
             return None;
         }
-        let entries = parse_trailer_listing(&listing_html);
+        let feed_items = array(&object["contentFeed"]["feedItems"]);
         let mut ranked: Vec<(i32, usize, String, Vec<Value>)> = Vec::new();
-        let mut attempted_pages = 0;
-        for (index, entry) in entries.iter().enumerate() {
+        for (index, item) in feed_items.iter().take(TRAILER_LISTING_MAX_ITEMS).enumerate() {
             if http.cancel.is_cancelled() {
                 return None;
             }
-            let listed_score =
-                trailer_title_score(&game.title, entry["label"].as_str().unwrap_or(""));
-            let Some(listed_score) = listed_score else {
-                continue;
-            };
-            if attempted_pages >= TRAILER_VIDEO_MAX_PAGES {
-                break;
-            }
-            attempted_pages += 1;
-            let Some(video_html) = trailer_html(http, entry["url"].as_str().unwrap_or_default())
-                .await
-                .ok()
-            else {
-                continue;
-            };
-            if video_html.len() > TRAILER_HTML_MAX_BYTES {
+            if !item.is_object() {
                 continue;
             }
-            let Some(page) = next_data_page(&video_html) else {
-                continue;
-            };
-            let page_id = truthy_string(&page["objectId"]);
-            if page_id.is_empty() || !page_id.eq_ignore_ascii_case(&game.id) {
+            if let Some(typename) = item.get("__typename").and_then(Value::as_str) {
+                if typename != "ModernVideo" {
+                    continue;
+                }
+            }
+            let content = &item["content"];
+            if !content.is_object() {
                 continue;
             }
-            if casefold(&truthy_string(&page["category"]).trim()) != "trailer" {
+            let video_id = truthy_string(&content["id"]);
+            if video_id.is_empty() || !RX_IGN_ID.is_match(&video_id) {
                 continue;
             }
-            let video = &page["video"];
-            let content = &video["content"];
-            if !content.is_object()
-                || !truthy_string(&content["id"])
-                    .eq_ignore_ascii_case(entry["id"].as_str().unwrap_or_default())
-            {
+            let video_url = canonical_video_page_url(&truthy_string(&content["url"]));
+            if video_url.is_empty() {
                 continue;
             }
             let primary = &content["primaryObject"];
@@ -1549,29 +1427,23 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
             {
                 continue;
             }
-            let page_title = truthy_string(&page["pageTitle"]);
-            let page_score = trailer_title_score(&game.title, page_title.trim());
-            let Some(page_score) = page_score else {
+            let raw_title = truthy_string(&content["title"]);
+            let Some(score) = trailer_title_score(&game.title, raw_title.trim()) else {
                 continue;
             };
-            let candidates = page_assets(&video["assets"]);
+            let candidates = page_assets(&item["assets"]);
             if candidates.is_empty() {
                 continue;
             }
-            let decoded_title = matching::decode_html_entities(page_title.trim()).into_owned();
-            let mut name = RX_TRAILING_IGN
+            let decoded_title = matching::decode_html_entities(raw_title.trim()).into_owned();
+            let name = RX_TRAILING_IGN
                 .replace(&decoded_title, "")
                 .trim()
                 .to_owned();
             if name.is_empty() {
-                name = truncate_chars(entry["label"].as_str().unwrap_or(""), 200);
+                continue;
             }
-            ranked.push((
-                listed_score.min(page_score),
-                index,
-                truncate_chars(&name, 200),
-                candidates,
-            ));
+            ranked.push((score, index, truncate_chars(&name, 200), candidates));
         }
         if http.cancel.is_cancelled() {
             return None;
@@ -1589,7 +1461,7 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
 mod tests {
     use super::*;
     use crate::http::{Fixture, Response};
-    use reqwest::header::{HeaderMap, HeaderValue};
+    use reqwest::header::{CONTENT_LENGTH, HeaderMap, HeaderValue};
     #[test]
     fn ign_local_co_op_uses_steam_shared_screen_category() {
         assert!(STORE_CATEGORY.contains(&("local_co_op", 39)));
@@ -1676,18 +1548,35 @@ mod tests {
         })
     }
 
-    fn video_page(game_id: &str, video_id: &str, title: &str, assets: Value) -> String {
-        let payload = json!({"props": {"pageProps": {"page": {
-            "objectId": game_id,
-            "pageTitle": title,
-            "category": "Trailer",
-            "video": {
-                "content": {"id": video_id, "primaryObject": {"type": "Game", "id": game_id}},
-                "assets": assets
+    fn trailer_item(
+        game_id: &str,
+        video_id: &str,
+        url: &str,
+        title: &str,
+        assets: Value,
+    ) -> Value {
+        json!({
+            "__typename": "ModernVideo",
+            "content": {
+                "id": video_id,
+                "title": title,
+                "url": url,
+                "primaryObject": {"id": game_id, "type": "Game"}
+            },
+            "assets": assets
+        })
+    }
+
+    fn trailers_reply(game_id: &str, slug: &str, items: Vec<Value>) -> Value {
+        json!({
+            "data": {
+                "objectSelectByTypeAndSlug": {
+                    "id": game_id,
+                    "slug": slug,
+                    "contentFeed": {"feedItems": items}
+                }
             }
-        }}}})
-        .to_string();
-        format!("<script id=\"__NEXT_DATA__\">{payload}</script>")
+        })
     }
 
     #[tokio::test]
@@ -1981,19 +1870,10 @@ mod tests {
     #[tokio::test]
     async fn ign_trailer_consumer_verifies_identity_and_returns_sorted_direct_mp4s() {
         let video_id = "11111111-1111-4111-8111-111111111111";
-        let listing = format!(
-            "<div data-cy=\"content-item\" data-id=\"{video_id}\"><a href=\"/videos/deadpool-official-launch-trailer\" aria-label=\"Deadpool Official Launch Trailer\"><div><a href=\"/games/deadpool\">Deadpool</a></div></a></div>"
-        );
         let assets = json!([
-            {"url": "https://assets14.ign.com/video/deadpool-720.mp4", "height": 720, "format": "video/mp4"},
-            {"url": "https://assets14.ign.com/video/deadpool-1080.mp4", "height": 1080, "format": "mp4"},
+            {"url": "https://assets14.ign.com/video/deadpool-720.mp4", "height": 720, "width": 1280},
+            {"url": "https://assets14.ign.com/video/deadpool-1080.mp4", "height": 1080, "width": 1920},
         ]);
-        let page = video_page(
-            "game-deadpool",
-            video_id,
-            "Deadpool Official Launch Trailer - IGN",
-            assets,
-        );
         let http = Http::fixtures(vec![
             graphql_json(search_reply(vec![search_node(
                 "Deadpool",
@@ -2003,11 +1883,17 @@ mod tests {
             graphql_json(
                 json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-deadpool", "deadpool", "Deadpool")}}),
             ),
-            Fixture::text("https://www.ign.com/games/deadpool/trailers", &listing),
-            Fixture::text(
-                "https://www.ign.com/videos/deadpool-official-launch-trailer",
-                &page,
-            ),
+            graphql_json(trailers_reply(
+                "game-deadpool",
+                "deadpool",
+                vec![trailer_item(
+                    "game-deadpool",
+                    video_id,
+                    "/videos/deadpool-official-launch-trailer",
+                    "Deadpool Official Launch Trailer - IGN",
+                    assets,
+                )],
+            )),
         ]);
         let result = find_trailer(&http, "Deadpool", None).await.unwrap();
         http.assert_drained();
@@ -2021,19 +1907,7 @@ mod tests {
     #[tokio::test]
     async fn ign_trailer_consumer_rejects_untrusted_asset_query_and_mismatched_identity() {
         let video_id = "11111111-1111-4111-8111-111111111111";
-        let listing = format!(
-            "<div data-cy=\"content-item\" data-id=\"{video_id}\"><a href=\"/videos/deadpool-trailer\" aria-label=\"Deadpool Official Trailer\"></a></div>"
-        );
         let long_query = "x".repeat(2049);
-        let page = video_page(
-            "game-deadpool",
-            video_id,
-            "Deadpool Official Trailer",
-            json!([
-                {"url": format!("https://assets14.ign.com/trailer.mp4?{long_query}"), "height": 1080, "format": "mp4"},
-                {"url": "https://evil.example/trailer.mp4", "height": 720, "format": "mp4"},
-            ]),
-        );
         let http = Http::fixtures(vec![
             graphql_json(search_reply(vec![search_node(
                 "Deadpool",
@@ -2043,8 +1917,20 @@ mod tests {
             graphql_json(
                 json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-deadpool", "deadpool", "Deadpool")}}),
             ),
-            Fixture::text("https://www.ign.com/games/deadpool/trailers", &listing),
-            Fixture::text("https://www.ign.com/videos/deadpool-trailer", &page),
+            graphql_json(trailers_reply(
+                "game-deadpool",
+                "deadpool",
+                vec![trailer_item(
+                    "game-deadpool",
+                    video_id,
+                    "/videos/deadpool-trailer",
+                    "Deadpool Official Trailer",
+                    json!([
+                        {"url": format!("https://assets14.ign.com/trailer.mp4?{long_query}"), "height": 1080},
+                        {"url": "https://evil.example/trailer.mp4", "height": 720},
+                    ]),
+                )],
+            )),
         ]);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
@@ -2061,18 +1947,8 @@ mod tests {
         ]);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
-    }
 
-    #[tokio::test]
-    async fn ign_trailer_consumer_skips_unrelated_and_invalid_pages_before_a_valid_trailer() {
-        let mut cards = String::new();
-        for index in 0..TRAILER_VIDEO_MAX_PAGES {
-            cards.push_str(&format!("<div data-cy=\"content-item\" data-id=\"unrelated-{index}\"><a href=\"/videos/unrelated-{index}\" aria-label=\"Publisher sale announcement\"></a></div>"));
-        }
-        for id in ["video-malformed", "video-mismatch", "video-valid"] {
-            cards.push_str(&format!("<div data-cy=\"content-item\" data-id=\"{id}\"><a href=\"/videos/{id}\" aria-label=\"Deadpool Official Trailer\"></a></div>"));
-        }
-        let assets = json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720, "format": "mp4"}]);
+        // Mismatched object ID on the trailer GraphQL response is also rejected.
         let http = Http::fixtures(vec![
             graphql_json(search_reply(vec![search_node(
                 "Deadpool",
@@ -2082,29 +1958,76 @@ mod tests {
             graphql_json(
                 json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-deadpool", "deadpool", "Deadpool")}}),
             ),
-            Fixture::text("https://www.ign.com/games/deadpool/trailers", &cards),
-            Fixture::text(
-                "https://www.ign.com/videos/video-malformed",
-                r#"<script id="__NEXT_DATA__">{broken}</script>"#,
-            ),
-            Fixture::text(
-                "https://www.ign.com/videos/video-mismatch",
-                &video_page(
-                    "game-other",
-                    "video-mismatch",
-                    "Deadpool Official Trailer",
-                    assets.clone(),
-                ),
-            ),
-            Fixture::text(
-                "https://www.ign.com/videos/video-valid",
-                &video_page(
+            graphql_json(trailers_reply(
+                "game-other",
+                "deadpool",
+                vec![trailer_item(
                     "game-deadpool",
-                    "video-valid",
+                    video_id,
+                    "/videos/deadpool-trailer",
                     "Deadpool Official Trailer",
-                    assets,
-                ),
+                    json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]),
+                )],
+            )),
+        ]);
+        assert!(find_trailer(&http, "Deadpool", None).await.is_none());
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_skips_unrelated_and_invalid_items_before_a_valid_trailer() {
+        let assets = json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]);
+        let items = vec![
+            json!({"__typename": "Article", "id": "not-a-video"}),
+            trailer_item(
+                "game-deadpool",
+                "video-unrelated",
+                "/videos/publisher-sale",
+                "Publisher sale announcement",
+                assets.clone(),
             ),
+            trailer_item(
+                "game-deadpool",
+                "video-bad-url",
+                "https://evil.example/videos/deadpool-trailer",
+                "Deadpool Official Trailer",
+                assets.clone(),
+            ),
+            trailer_item(
+                "game-other",
+                "video-mismatch",
+                "/videos/video-mismatch",
+                "Deadpool Official Trailer",
+                assets.clone(),
+            ),
+            json!({
+                "__typename": "ModernVideo",
+                "content": {
+                    "id": "video-movie",
+                    "title": "Deadpool Official Trailer",
+                    "url": "/videos/video-movie",
+                    "primaryObject": {"id": "game-deadpool", "type": "Movie"}
+                },
+                "assets": assets.clone()
+            }),
+            trailer_item(
+                "game-deadpool",
+                "video-valid",
+                "/videos/video-valid",
+                "Deadpool Official Trailer",
+                assets,
+            ),
+        ];
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![search_node(
+                "Deadpool",
+                "deadpool",
+                "game-deadpool",
+            )])),
+            graphql_json(
+                json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-deadpool", "deadpool", "Deadpool")}}),
+            ),
+            graphql_json(trailers_reply("game-deadpool", "deadpool", items)),
         ]);
         let result = find_trailer(&http, "Deadpool", None).await.unwrap();
         http.assert_drained();
@@ -2112,34 +2035,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ign_trailer_video_page_limit_and_asset_candidate_limit_are_enforced() {
+    async fn ign_trailer_listing_limit_and_asset_candidate_limit_are_enforced() {
         let game_id = "game-deadpool";
-        let mut cards = String::new();
-        let mut fixtures = vec![
+        let mut items = Vec::new();
+        for index in 0..TRAILER_LISTING_MAX_ITEMS {
+            items.push(trailer_item(
+                game_id,
+                &format!("video-{index}"),
+                &format!("/videos/deadpool-trailer-{index}"),
+                "Deadpool Official Trailer",
+                json!([]),
+            ));
+        }
+        // Item past TRAILER_LISTING_MAX_ITEMS is ignored even if it has valid assets.
+        items.push(trailer_item(
+            game_id,
+            "video-past-cap",
+            "/videos/deadpool-trailer-past-cap",
+            "Deadpool Official Launch Trailer",
+            json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]),
+        ));
+        let http = Http::fixtures(vec![
             graphql_json(search_reply(vec![search_node(
                 "Deadpool", "deadpool", game_id,
             )])),
             graphql_json(
                 json!({"data": {"objectSelectByTypeAndSlug": verified_game(game_id, "deadpool", "Deadpool")}}),
             ),
-        ];
-        for index in 0..=TRAILER_VIDEO_MAX_PAGES {
-            let id = format!("video-{index}");
-            cards.push_str(&format!("<div data-cy=\"content-item\" data-id=\"{id}\"><a href=\"/videos/deadpool-trailer-{index}\" aria-label=\"Deadpool Official Trailer\"></a></div>"));
-        }
-        fixtures.push(Fixture::text(
-            "https://www.ign.com/games/deadpool/trailers",
-            &cards,
-        ));
-        for index in 0..TRAILER_VIDEO_MAX_PAGES {
-            let id = format!("video-{index}");
-            let url = format!("https://www.ign.com/videos/deadpool-trailer-{index}");
-            fixtures.push(Fixture::text(
-                &url,
-                &video_page(game_id, &id, "Deadpool Official Trailer", json!([])),
-            ));
-        }
-        let http = Http::fixtures(fixtures);
+            graphql_json(trailers_reply(game_id, "deadpool", items)),
+        ]);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
 
@@ -2173,26 +2097,27 @@ mod tests {
             vec![4320, 360]
         );
     }
+
     #[tokio::test]
     async fn ign_trailer_lookup_uses_saved_game_identity_after_shortcut_rename() {
         let video_id = "33333333-3333-4333-8333-333333333333";
-        let listing = format!(
-            "<div data-cy=\"content-item\" data-id=\"{video_id}\"><a href=\"/videos/bloodborne-story-trailer\" aria-label=\"Bloodborne Story Trailer\"></a></div>"
-        );
-        let page = video_page(
-            "game-bloodborne",
-            video_id,
-            "Bloodborne Story Trailer",
-            json!([
-                {"url": "https://assets14.ign.com/bloodborne.mp4", "height": 720, "format": "mp4"}
-            ]),
-        );
         let http = Http::fixtures(vec![
             graphql_json(
                 json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-bloodborne", "bloodborne", "Bloodborne")}}),
             ),
-            Fixture::text("https://www.ign.com/games/bloodborne/trailers", &listing),
-            Fixture::text("https://www.ign.com/videos/bloodborne-story-trailer", &page),
+            graphql_json(trailers_reply(
+                "game-bloodborne",
+                "bloodborne",
+                vec![trailer_item(
+                    "game-bloodborne",
+                    video_id,
+                    "/videos/bloodborne-story-trailer",
+                    "Bloodborne Story Trailer",
+                    json!([
+                        {"url": "https://assets14.ign.com/bloodborne.mp4", "height": 720}
+                    ]),
+                )],
+            )),
         ]);
         let result = find_trailer(
             &http,
@@ -2206,7 +2131,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ign_trailer_network_errors_and_empty_listing_return_null() {
+    async fn ign_trailer_network_errors_and_empty_feed_return_null() {
         let http = Http::fixtures(vec![Fixture {
             method: Method::POST,
             url: IGN_GRAPHQL_URL.to_owned(),
@@ -2215,7 +2140,6 @@ mod tests {
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
 
-        let listing_url = "https://www.ign.com/games/deadpool/trailers";
         let identity = || {
             vec![
                 graphql_json(search_reply(vec![search_node(
@@ -2229,13 +2153,13 @@ mod tests {
             ]
         };
         let mut fixtures = identity();
-        fixtures.push(Fixture::text(listing_url, ""));
+        fixtures.push(graphql_json(trailers_reply("game-deadpool", "deadpool", Vec::new())));
         let http = Http::fixtures(fixtures);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
 
         let mut fixtures = identity();
-        fixtures.push(Fixture::failure(listing_url));
+        fixtures.push(graphql_error(b"unavailable".to_vec()));
         let http = Http::fixtures(fixtures);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
         http.assert_drained();
@@ -2249,20 +2173,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ign_trailer_consumer_enforces_html_body_bounds_and_final_origin() {
+    async fn ign_trailer_consumer_enforces_graphql_body_bounds() {
         let video_id = "11111111-1111-4111-8111-111111111111";
-        let listing_url = "https://www.ign.com/games/deadpool/trailers";
-        let video_url = "https://www.ign.com/videos/deadpool-trailer";
-        let card = format!(
-            "<div data-cy=\"content-item\" data-id=\"{video_id}\"><a href=\"/videos/deadpool-trailer\" aria-label=\"Deadpool Official Trailer\"></a></div>"
-        );
-        let page = video_page(
+        let reply = trailers_reply(
             "game-deadpool",
-            video_id,
-            "Deadpool Official Trailer",
-            json!([
-                {"url": "https://assets14.ign.com/deadpool.mp4", "height": 720, "format": "mp4"}
-            ]),
+            "deadpool",
+            vec![trailer_item(
+                "game-deadpool",
+                video_id,
+                "/videos/deadpool-trailer",
+                "Deadpool Official Trailer",
+                json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]),
+            )],
         );
         let graphql_fixtures = || {
             vec![
@@ -2277,111 +2199,25 @@ mod tests {
             ]
         };
 
-        let mut exact_listing = card.as_bytes().to_vec();
-        exact_listing.resize(TRAILER_HTML_MAX_BYTES, b' ');
-        let exact_listing = String::from_utf8(exact_listing).unwrap();
-        let mut exact_page = page.as_bytes().to_vec();
-        exact_page.resize(TRAILER_HTML_MAX_BYTES, b' ');
-        let exact_page = String::from_utf8(exact_page).unwrap();
+        let mut exact_body = serde_json::to_vec(&reply).unwrap();
+        exact_body.resize(IGN_GRAPHQL_MAX_BYTES, b' ');
         let mut fixtures = graphql_fixtures();
-        fixtures.push(Fixture::text(listing_url, &exact_listing));
-        fixtures.push(Fixture::text(video_url, &exact_page));
+        fixtures.push(graphql_fixture(200, exact_body));
         let http = Http::fixtures(fixtures);
         assert!(find_trailer(&http, "Deadpool", None).await.is_some());
         http.assert_drained();
 
-        let mut oversized_listing = card.as_bytes().to_vec();
-        oversized_listing.resize(TRAILER_HTML_MAX_BYTES + 1, b' ');
-        let oversized_listing = String::from_utf8(oversized_listing).unwrap();
+        let mut oversized_body = serde_json::to_vec(&reply).unwrap();
+        oversized_body.resize(IGN_GRAPHQL_MAX_BYTES + 1, b' ');
         let mut fixtures = graphql_fixtures();
-        fixtures.push(Fixture::text(listing_url, &oversized_listing));
+        fixtures.push(graphql_fixture(200, oversized_body));
         let http = Http::fixtures(fixtures);
         assert!(find_trailer(&http, "Deadpool", None).await.is_none());
-        http.assert_drained();
-
-        let mut oversized_page = page.as_bytes().to_vec();
-        oversized_page.resize(TRAILER_HTML_MAX_BYTES + 1, b' ');
-        let oversized_page = String::from_utf8(oversized_page).unwrap();
-        let mut fixtures = graphql_fixtures();
-        fixtures.push(Fixture::text(listing_url, &card));
-        fixtures.push(Fixture::text(video_url, &oversized_page));
-        let http = Http::fixtures(fixtures);
-        assert!(find_trailer(&http, "Deadpool", None).await.is_none());
-        http.assert_drained();
-
-        let mut fixtures = graphql_fixtures();
-        fixtures.push(Fixture {
-            method: Method::GET,
-            url: listing_url.to_owned(),
-            result: Ok(Response {
-                status: 200,
-                headers: HeaderMap::new(),
-                body: card.into_bytes(),
-                url: "https://evil.example/games/deadpool/trailers".into(),
-            }),
-        });
-        let http = Http::fixtures(fixtures);
-        assert!(find_trailer(&http, "Deadpool", None).await.is_none());
-        http.assert_drained();
-    }
-    #[tokio::test]
-    async fn ign_trailer_text_ignores_invalid_utf8_before_trust_parsing() {
-        let video_id = "11111111-1111-4111-8111-111111111111";
-        let listing_url = "https://www.ign.com/games/deadpool/trailers";
-        let video_url = "https://www.ign.com/videos/deadpool-trailer";
-        let listing = format!(
-            "<div data-cy=\"content-item\" data-id=\"{video_id}\"><a href=\"/videos/deadpool-trailer\" aria-label=\"Deadpool Official Trailer\"></a></div>"
-        );
-        let invalid_at = listing.rfind("Deadpool").unwrap() + 4;
-        let mut listing_bytes = listing.into_bytes();
-        listing_bytes.insert(invalid_at, 0xff);
-        let page = video_page(
-            "game-deadpool",
-            video_id,
-            "Deadpool Official Trailer",
-            json!([
-                {"url": "https://assets14.ign.com/deadpool.mp4", "height": 720, "format": "mp4"}
-            ]),
-        );
-        let http = Http::fixtures(vec![
-            graphql_json(
-                json!({"data": {"objectSelectByTypeAndSlug": verified_game("game-deadpool", "deadpool", "Deadpool")}}),
-            ),
-            Fixture {
-                method: Method::GET,
-                url: listing_url.to_owned(),
-                result: Ok(Response {
-                    status: 200,
-                    headers: HeaderMap::new(),
-                    body: listing_bytes,
-                    url: listing_url.to_owned(),
-                }),
-            },
-            Fixture::text(video_url, &page),
-        ]);
-        assert!(
-            find_trailer(
-                &http,
-                "A renamed shortcut",
-                Some("https://www.ign.com/games/deadpool")
-            )
-            .await
-            .is_some()
-        );
         http.assert_drained();
     }
 
     #[test]
-    fn ign_trailer_html_parsers_keep_nested_card_links_and_bound_listing_entries() {
-        let nested = "<div data-cy=\"content-item\" data-id=\"video-id\"><a href=\"/videos/deadpool-trailer\" aria-label=\"Deadpool Official Trailer\"><div><a href=\"/games/deadpool\">Deadpool</a></div></a></div>";
-        let items = parse_trailer_listing(nested);
-        assert_eq!(items.len(), 1);
-        assert_eq!(
-            items[0]["url"],
-            "https://www.ign.com/videos/deadpool-trailer"
-        );
-        let page = next_data_page("<script id=\"__NEXT_DATA__\">{\"props\":{\"pageProps\":{\"page\":{\"objectId\":\"game-id\"}}}}</script>").unwrap();
-        assert_eq!(page, json!({"objectId": "game-id"}));
+    fn ign_canonical_video_page_url_rejects_external_origins() {
         assert_eq!(
             canonical_video_page_url("/videos/deadpool-trailer"),
             "https://www.ign.com/videos/deadpool-trailer"
@@ -2389,20 +2225,8 @@ mod tests {
         assert!(
             canonical_video_page_url("https://evil.example/videos/deadpool-trailer").is_empty()
         );
-        let mut exact_data =
-            r#"{"props":{"pageProps":{"page":{"objectId":"game-id"}}}}"#.to_owned();
-        exact_data.push_str(&" ".repeat(TRAILER_HTML_MAX_BYTES - exact_data.len()));
-        let exact_script = format!(r#"<script id="__NEXT_DATA__">{exact_data}</script>"#);
-        assert!(next_data_page(&exact_script).is_some());
-        exact_data.push(' ');
-        let oversized_script = format!(r#"<script id="__NEXT_DATA__">{exact_data}</script>"#);
-        assert!(next_data_page(&oversized_script).is_none());
-        let external = "<div data-cy=\"content-item\" data-id=\"video-id\"><a href=\"https://evil.example/videos/trailer\" aria-label=\"Deadpool Official Trailer\"></a></div>";
-        assert!(parse_trailer_listing(external).is_empty());
-        let cards = (0..TRAILER_LISTING_MAX_ITEMS + 1).map(|i| format!("<div data-cy=\"content-item\" data-id=\"video-{i}\"><a href=\"/videos/video-{i}\" aria-label=\"Game Trailer\"></a></div>")).collect::<String>();
-        assert_eq!(
-            parse_trailer_listing(&cards).len(),
-            TRAILER_LISTING_MAX_ITEMS
+        assert!(
+            canonical_video_page_url("/videos/deadpool-trailer?redirect=1").is_empty()
         );
     }
 
