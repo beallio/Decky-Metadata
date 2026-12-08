@@ -65,10 +65,10 @@ const enUSPluralBases = new Set(
     .filter((base): base is string => base !== null && enUSFlat[`${base}_other`] !== undefined),
 );
 
-const pluralSuffixes = (keys: string[]): string[] =>
+const pluralSuffixesForBase = (keys: string[], targetBase: string): string[] =>
   keys.flatMap((key) => {
     const base = pluralBase(key);
-    return base && enUSPluralBases.has(base) ? [key.slice(base.length + 1)] : [];
+    return base === targetBase ? [key.slice(base.length + 1)] : [];
   });
 
 const nonPluralKeys = (keys: string[]): string[] =>
@@ -90,7 +90,10 @@ describe("locale catalogs", () => {
     const enUSNonPlural = nonPluralKeys(enUSKeys).sort();
     for (const locale of SUPPORTED_LOCALES) {
       const keys = Object.keys(flatten(loadCatalog(locale)));
-      expect(pluralSuffixes(keys).sort(), locale).toEqual([...pluralCategories(locale)].sort());
+      const expectedCategories = [...pluralCategories(locale)].sort();
+      for (const base of enUSPluralBases) {
+        expect(pluralSuffixesForBase(keys, base).sort(), `${locale}:${base}`).toEqual(expectedCategories);
+      }
       expect(nonPluralKeys(keys).sort(), locale).toEqual(enUSNonPlural);
     }
   });

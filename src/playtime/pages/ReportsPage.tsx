@@ -1,15 +1,15 @@
 import {
   ButtonItem,
+  DialogBody,
   DialogControlsSection,
   DialogControlsSectionHeader,
-  DialogHeader,
   DropdownItem,
   Field,
-  Focusable,
+  GamepadButton,
   Navigation,
-  ScrollPanelGroup,
   Tabs,
 } from "@decky/ui";
+import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
@@ -18,9 +18,15 @@ import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, t as i18nT, translateBackendError, useT } from "../../i18n";
-import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
+import { inlineStatusStyle } from "../../styles";
 import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
+import {
+  PLAYTIME_CONTENT_STYLE,
+  PlayTimeEmptyFocus,
+  PlayTimeLoadingState,
+  PlayTimePageShell,
+} from "../components/PlayTimePageShell";
 import { space } from "../../tokens";
 
 export type ReportTab = "weekly" | "monthly" | "allTime";
@@ -191,7 +197,7 @@ function reportBody(props: {
   const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
 
   return (
-    <>
+    <DialogBody style={{ ...PLAYTIME_CONTENT_STYLE, display: "flex", flexDirection: "column", gap: space.md }}>
       <DropdownItem
         label={t("playtimeScreens.scope")}
         selectedOption={scope}
@@ -214,24 +220,25 @@ function reportBody(props: {
           hasNext={hasNext}
           onPrevious={onPrevious}
           onNext={onNext}
+          bindTriggers={false}
         />
       ) : null}
-      {loading ? <BusySpinner /> : error ? (
+      {loading ? <PlayTimeLoadingState /> : error ? (
         <>
-          <Field label={t("playtimeScreens.reports")} focusable={false} childrenLayout="below">
+          <Field focusable={false} childrenLayout="below">
             <div style={inlineStatusStyle("error")}>{error}</div>
           </Field>
-          <ButtonItem label={t("playtimeScreens.reports")} layout="inline" onClick={onRefresh}>
+          <ButtonItem label={t("playtimeScreens.refreshData")} layout="inline" onClick={onRefresh}>
             {t("settings.action.refresh")}
           </ButtonItem>
         </>
       ) : (
         <>
           <DialogControlsSection>
-            <DialogControlsSectionHeader>{t("playtimeScreens.reports")}</DialogControlsSectionHeader>
-            <Field label={t("playtimeScreens.total")} description={formatPlaytimeDuration(totalTime, displayTime)} focusable={false} />
-            <Field label={t("playtimeScreens.dailyAverage")} description={formatPlaytimeDuration(dailyAverage, displayTime)} focusable={false} />
-            <Field label={t("playtimeScreens.activeDays")} description={formatNumber(activeDays)} focusable={false} />
+            <DialogControlsSectionHeader>{t("playtimeScreens.summary")}</DialogControlsSectionHeader>
+            <Field label={t("playtimeScreens.total")} focusable={false}>{formatPlaytimeDuration(totalTime, displayTime)}</Field>
+            <Field label={t("playtimeScreens.dailyAverage")} focusable={false}>{formatPlaytimeDuration(dailyAverage, displayTime)}</Field>
+            <Field label={t("playtimeScreens.activeDays")} focusable={false}>{formatNumber(activeDays)}</Field>
           </DialogControlsSection>
           {tab !== "allTime" ? (
             <DialogControlsSection>
@@ -285,15 +292,17 @@ function reportBody(props: {
                 hasNext={gameStart + GAME_PAGE_SIZE < periodGames.length}
                 onPrevious={() => onGamePage(safeGamePage - 1)}
                 onNext={() => onGamePage(safeGamePage + 1)}
+                bindTriggers={false}
+                showTriggerGlyphs={false}
               />
             ) : null}
           </DialogControlsSection>
-          <ButtonItem label={t("playtimeScreens.reports")} layout="inline" onClick={onRefresh}>
+          <ButtonItem label={t("playtimeScreens.refreshData")} layout="inline" onClick={onRefresh}>
             {t("settings.action.refresh")}
           </ButtonItem>
         </>
       )}
-    </>
+    </DialogBody>
   );
 }
 
@@ -354,25 +363,40 @@ export function ReportsPage(): JSX.Element {
     { data: "allTime", title: t("playtimeScreens.allTime"), content: null },
   ];
 
+  const showTabs = snapshot.settingsLoaded && available;
+  const handleTriggerNavigation = showTabs && tab !== "allTime"
+    ? (event: GamepadEvent) => {
+      if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+        event.preventDefault();
+        setOffset((value) => value - 1);
+      } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+        event.preventDefault();
+        setOffset((value) => value + 1);
+      }
+    }
+    : undefined;
+
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = <>
-      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-      </Field> : <BusySpinner />}
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
   } else if (!available) {
-    content = <>
-      <Field
-        label={t("playtimeScreens.featureName")}
-        description={snapshot.conflict.pluginName
-          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-          : t("playtimeScreens.disabledNotice")}
-        focusable={false}
-      />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
   } else {
     content = <Tabs
       activeTab={tab}
@@ -412,14 +436,13 @@ export function ReportsPage(): JSX.Element {
   }
 
   return (
-    <Focusable style={{ height: "100%" }} onCancelButton={() => Navigation.NavigateBack()}>
-      <DialogHeader>{t("playtimeScreens.reports")}</DialogHeader>
-      <ScrollPanelGroup>
-        <div style={{ display: "flex", flexDirection: "column", gap: space.md, padding: space.md }}>
-          {content}
-        </div>
-      </ScrollPanelGroup>
-    </Focusable>
+    <PlayTimePageShell
+      title={t("playtimeScreens.reports")}
+      scrollable={!showTabs}
+      onButtonDown={handleTriggerNavigation}
+    >
+      {content}
+    </PlayTimePageShell>
   );
 }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as ReactModule from "react";
 
 type TestElement = React.ReactElement<Record<string, unknown>>;
@@ -7,13 +7,23 @@ type ButtonDownEvent = { detail: { button: number }; preventDefault: () => void 
 
 const mocks = vi.hoisted(() => ({
   gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8 },
+  navigateBack: vi.fn(),
 }));
 
 vi.mock("@decky/ui", () => ({
+  DialogBody: "DialogBody",
   DialogButton: "DialogButton",
+  DialogHeader: "DialogHeader",
   Field: "Field",
   Focusable: "Focusable",
   GamepadButton: mocks.gamepadButton,
+  Navigation: { NavigateBack: mocks.navigateBack },
+  ScrollPanelGroup: "ScrollPanelGroup",
+  SteamSpinner: "SteamSpinner",
+}));
+vi.mock("../../steam/steamGlyph", () => ({
+  SteamActionButton: { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 },
+  SteamActionGlyph: "SteamActionGlyph",
 }));
 vi.mock("../../i18n", async (importOriginal) => {
   const original = await importOriginal<typeof ReactModule>();
@@ -22,6 +32,12 @@ vi.mock("../../i18n", async (importOriginal) => {
 
 import { PlayTimeBarRow } from "./PlayTimeBarRow";
 import { PeriodPager } from "./PeriodPager";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "./PlayTimePageShell";
+
+afterEach(() => {
+  delete (globalThis as Record<string, unknown>).appStore;
+  vi.clearAllMocks();
+});
 
 function nodes(node: React.ReactNode): TestElement[] {
   if (Array.isArray(node)) return node.flatMap(nodes);
@@ -54,6 +70,11 @@ describe("PlayTime display components", () => {
     const image = iconTree.find((node) => node.type === "img")!;
     expect(image.props.src).toBe("https://cdn.cloudflare.steamstatic.com/steam/apps/12345/library_600x900.jpg");
     expect(tree.some((node) => hasWidth(node, "25%"))).toBe(true);
+    const barContainer = tree.find((node) => {
+      const style = node.props.style as Record<string, unknown> | undefined;
+      return node.type === "div" && style?.display === "flex" && style?.flexDirection === "row";
+    });
+    expect(barContainer).toBeDefined();
     (field.props.onActivate as () => void)();
     expect(activate).toHaveBeenCalledOnce();
     const style = {} as Record<string, string>;
@@ -61,7 +82,38 @@ describe("PlayTime display components", () => {
     expect(style.display).toBe("none");
   });
 
-  it("uses a scaled placeholder for non-Steam ids and a supplied empty label", () => {
+  it("reads local Steam vertical capsule artwork for non-Steam shortcuts when available", () => {
+    const overview = { appid: 2147483648 };
+    (globalThis as Record<string, unknown>).appStore = {
+      GetAppOverviewByAppID: vi.fn((id: number) => (id === 2147483648 ? overview : null)),
+      GetCustomVerticalCapsuleURLs: vi.fn(() => ["/customimages/2147483648p.png"]),
+      GetVerticalCapsuleURLForApp: vi.fn(() => "/assets/2147483648_fallback.jpg"),
+    };
+    const customTree = nodes(PlayTimeBarRow({
+      title: "Shortcut",
+      gameId: "2147483648",
+      seconds: 60,
+      maxSeconds: 120,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+    }));
+    const customImg = nodes(customTree.find((node) => node.type === "Field")!.props.icon as React.ReactNode)
+      .find((node) => node.type === "img");
+    expect(customImg?.props.src).toBe("/customimages/2147483648p.png");
+
+    ((globalThis as Record<string, unknown>).appStore as { GetCustomVerticalCapsuleURLs: () => string[] }).GetCustomVerticalCapsuleURLs = () => [];
+    const nativeTree = nodes(PlayTimeBarRow({
+      title: "Shortcut",
+      gameId: "2147483648",
+      seconds: 60,
+      maxSeconds: 120,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+    }));
+    const nativeImg = nodes(nativeTree.find((node) => node.type === "Field")!.props.icon as React.ReactNode)
+      .find((node) => node.type === "img");
+    expect(nativeImg?.props.src).toBe("/assets/2147483648_fallback.jpg");
+  });
+
+  it("uses a scaled placeholder for non-Steam ids without Steam artwork and a supplied empty label", () => {
     const nonSteam = nodes(PlayTimeBarRow({
       title: "Shortcut",
       gameId: "2147483648",
@@ -80,11 +132,12 @@ describe("PlayTime display components", () => {
     expect(empty.some((node) => node.type === "span" && node.props.children === "—")).toBe(true);
   });
 
-  it("moves periods with L2/R2 controller input and disables unavailable directions", () => {
+  it("lays out PeriodPager horizontally with Steam trigger glyphs and supports button-only mode", () => {
     const onPrevious = vi.fn();
     const onNext = vi.fn();
     const tree = nodes(PeriodPager({ label: "Period", hasPrevious: false, hasNext: true, onPrevious, onNext }));
     const pager = tree.find((node) => node.type === "Focusable")!;
+    expect(pager.props.style).toMatchObject({ display: "flex", flexDirection: "row", alignItems: "center" });
     const preventDefault = vi.fn();
     (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: mocks.gamepadButton.TRIGGER_LEFT }, preventDefault });
     (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: mocks.gamepadButton.TRIGGER_RIGHT }, preventDefault });
@@ -96,7 +149,51 @@ describe("PlayTime display components", () => {
     expect(buttons[0]?.props.focusable).toBe(false);
     expect(buttons[1]?.props.disabled).toBe(false);
     expect(buttons[1]?.props.focusable).toBe(true);
-    expect(buttons[0]?.props.children).toBe("playtimeScreens.leftTrigger playtimeScreens.previous");
-    expect(buttons[1]?.props.children).toBe("playtimeScreens.rightTrigger playtimeScreens.next");
+    const glyphs = tree.filter((node) => node.type === "SteamActionGlyph");
+    expect(glyphs.map((g) => g.props.button)).toEqual([14, 15]);
+    expect(JSON.stringify(tree)).not.toContain("leftTrigger");
+    expect(JSON.stringify(tree)).not.toContain("rightTrigger");
+
+    const buttonOnly = nodes(PeriodPager({
+      label: "1–50 / 120",
+      hasPrevious: true,
+      hasNext: true,
+      onPrevious,
+      onNext,
+      bindTriggers: false,
+      showTriggerGlyphs: false,
+    }));
+    const buttonOnlyPager = buttonOnly.find((node) => node.type === "Focusable")!;
+    expect(buttonOnlyPager.props.onButtonDown).toBeUndefined();
+    expect(buttonOnly.some((node) => node.type === "SteamActionGlyph")).toBe(false);
+  });
+
+  it("renders PlayTimePageShell with Steam safe-area insets, DialogContent, and optional ScrollPanelGroup", () => {
+    const scrollableTree = nodes(PlayTimePageShell({ title: "Activity", children: <div /> }));
+    const root = scrollableTree.find((node) => node.type === "Focusable")!;
+    expect(root.props.className).toBe("DialogContent");
+    expect(root.props.style).toMatchObject({
+      position: "absolute",
+      top: "var(--basicui-header-height, 40px)",
+      bottom: "var(--gamepadui-current-footer-height, 40px)",
+      display: "flex",
+      flexDirection: "column",
+    });
+    expect(scrollableTree.some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    expect(scrollableTree.some((node) => node.type === "DialogBody")).toBe(true);
+
+    const tabbedTree = nodes(PlayTimePageShell({ title: "Reports", scrollable: false, children: <div data-tabs /> }));
+    expect(tabbedTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(tabbedTree.some((node) => {
+      const style = node.props.style as Record<string, unknown> | undefined;
+      return node.type === "div" && style?.flex === 1 && style?.minHeight === 0 && style?.position === "relative";
+    })).toBe(true);
+
+    const loadingTree = nodes(PlayTimeLoadingState());
+    expect(loadingTree.some((node) => node.type === "SteamSpinner")).toBe(true);
+    expect(loadingTree.some((node) => node.type === "Focusable" && node.props.noFocusRing === true)).toBe(true);
+
+    const emptyTree = nodes(PlayTimeEmptyFocus({ children: <span /> }));
+    expect(emptyTree.some((node) => node.type === "Focusable" && node.props.noFocusRing === true)).toBe(true);
   });
 });

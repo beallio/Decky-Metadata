@@ -62,23 +62,24 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
     : [];
   return <ConfirmModal
     strTitle={t("playtimeSetup.configureSyncthing")}
-    strOKButtonText={t("playtimeSetup.configureSyncthing")}
+    strOKButtonText={t("playtimeSetup.configureAction")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bOKDisabled={!detection?.detected || busy}
+    bCancelDisabled={busy}
     bDisableBackgroundDismiss={busy}
     onOK={save}
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
     <ModalScrollPanel style={modalScrollStyle}>
-    <DialogControlsSection>
-      {detection === null && !error ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : null}
+    <DialogControlsSection style={{ marginTop: 0 }}>
+      {detection === null && !error ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.loading")}</div></Field> : null}
       {detection && !detection.detected ? <Field focusable={false} childrenLayout="below">
         <div style={inlineStatusStyle("warning")}>{t("playtimeSetup.syncthingNotDetected")}</div>
         <div>{t("playtimeSetup.syncthingNotDetectedHint")}</div>
       </Field> : null}
       <Field label={t("playtimeSetup.syncthingFolderPath")} description={status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath")} focusable={false} />
-      {detection?.detected && devices.length === 0 ? <Field focusable={false}>{t("playtimeSetup.syncthingNoDevices")}</Field> : null}
+      {detection?.detected && devices.length === 0 ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.syncthingNoDevices")}</div></Field> : null}
       {devices.map((device) => <ToggleField
         key={device.device_id}
         label={device.name || device.device_id}

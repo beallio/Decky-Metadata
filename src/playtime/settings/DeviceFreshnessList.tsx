@@ -22,15 +22,22 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
   const failedPeers = new Set(peerStatuses
     .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
     .map((peer) => peer.device_id));
-  const devices = status
+  const syncConfigured = Boolean(status && status.mode !== "none");
+  const devices = syncConfigured && status
     ? [
-        { device_id: status.device_id, last_seen: status.last_sync_at, failed: false },
+        { device_id: status.device_id, last_seen: status.last_sync_at, failed: false, isLocal: true },
         ...status.peers.map((peer) => ({
           device_id: peer.device_id,
           last_seen: peer.imported_at,
           failed: failedPeers.has(peer.device_id),
+          isLocal: peer.device_id === status.device_id,
         })),
-        ...[...failedPeers].map((device_id) => ({ device_id, last_seen: null, failed: true })),
+        ...[...failedPeers].map((device_id) => ({
+          device_id,
+          last_seen: null,
+          failed: true,
+          isLocal: device_id === status.device_id,
+        })),
       ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
     : [];
 
@@ -42,8 +49,8 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
       disabled={disabled}
       onChange={(option) => onScopeChange(option.data)}
     />
-    {!status ? null : devices.length === 0 ? (
-      <Field focusable={false}>{t("playtimeSetup.noDeviceData")}</Field>
+    {!syncConfigured ? null : devices.length === 0 ? (
+      <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.noDeviceData")}</div></Field>
     ) : devices.map((device) => {
       const timestamp = Number(device.last_seen);
       const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86_400;
@@ -56,10 +63,9 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
         : t("playtimeSetup.neverSynced");
       return <Field
         key={device.device_id}
-        label={t("playtimeSetup.deviceLabel")}
-        description={`${shortDeviceId(device.device_id)} · ${t("playtimeSetup.lastSynced", { value: lastSynced })}`}
+        label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
+        description={t("playtimeSetup.lastSynced", { value: lastSynced })}
         focusable={false}
-        childrenLayout="below"
       >
         <div style={inlineStatusStyle(freshness)}>{freshnessText}</div>
       </Field>;

@@ -10,15 +10,23 @@ const OVERVIEW_FIELDS = [
   "rt_last_time_played_or_installed",
 ] as const;
 
+const DETAILS_FIELDS = [
+  "nPlaytimeForever",
+  "rtLastTimePlayed",
+] as const;
+
 type OverviewField = (typeof OVERVIEW_FIELDS)[number];
+type DetailsField = (typeof DETAILS_FIELDS)[number];
 type OverviewLike = Record<string, unknown>;
 type OverviewValues = Partial<Record<OverviewField, unknown>>;
-type OverviewSnapshot = {
+type DetailsValues = Partial<Record<DetailsField, unknown>>;
+type FieldSnapshot<K extends string> = {
   target: OverviewLike;
-  original: OverviewValues;
-  applied: OverviewValues;
+  original: Partial<Record<K, unknown>>;
+  applied: Partial<Record<K, unknown>>;
 };
-type DetailsSnapshot = { target: OverviewLike; original: unknown; applied: number };
+type OverviewSnapshot = FieldSnapshot<OverviewField>;
+type DetailsSnapshot = FieldSnapshot<DetailsField>;
 
 const overviewSnapshots = new Map<number, OverviewSnapshot>();
 const detailsSnapshots = new Map<number, DetailsSnapshot>();
@@ -75,25 +83,85 @@ const valuesFor = (entry: PlaytimeOverviewEntry | undefined): OverviewValues | n
     !Number.isFinite(entry.secondsLastTwoWeeks) || entry.secondsLastTwoWeeks < 0 ||
     !Number.isFinite(entry.lastPlayedUnix)
   ) return null;
-  return {
-    minutes_playtime_forever: +(entry.secondsForever / 60).toFixed(1),
-    minutes_playtime_last_two_weeks: +(entry.secondsLastTwoWeeks / 60).toFixed(1),
-    rt_last_time_locally_played: entry.lastPlayedUnix,
-    rt_last_time_played: entry.lastPlayedUnix,
-    rt_last_time_played_or_installed: entry.lastPlayedUnix,
+  const values: OverviewValues = {
+    minutes_playtime_forever: Math.max(1, Math.round(entry.secondsForever / 60)),
+    minutes_playtime_last_two_weeks: Math.round(entry.secondsLastTwoWeeks / 60),
   };
+  if (entry.lastPlayedUnix > 0) {
+    values.rt_last_time_locally_played = entry.lastPlayedUnix;
+    values.rt_last_time_played = entry.lastPlayedUnix;
+    values.rt_last_time_played_or_installed = entry.lastPlayedUnix;
+  }
+  return values;
 };
 
-const restoreOverview = (appId: number, overview: OverviewLike, snapshot: OverviewSnapshot): boolean => {
+const restoreFields = <K extends string>(
+  fields: readonly K[],
+  target: OverviewLike,
+  snapshot: FieldSnapshot<K>,
+): boolean => {
   let changed = false;
-  for (const field of OVERVIEW_FIELDS) {
-    const current = readField(overview, field);
+  for (const field of fields) {
+    const current = readField(target, field);
     if (
       Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
       Object.is(current, snapshot.applied[field]) &&
       !Object.is(current, snapshot.original[field])
-    ) changed = writeField(overview, field, snapshot.original[field]) || changed;
+    ) changed = writeField(target, field, snapshot.original[field]) || changed;
   }
+  return changed;
+};
+
+const applyFields = <K extends string>(
+  fields: readonly K[],
+  target: OverviewLike,
+  values: Partial<Record<K, unknown>>,
+  snapshot: FieldSnapshot<K>,
+): boolean => {
+  let changed = false;
+  for (const field of fields) {
+    if (Object.prototype.hasOwnProperty.call(values, field)) {
+      const value = values[field];
+      if (!Object.is(readField(target, field), value) && writeField(target, field, value)) changed = true;
+      if (Object.is(readField(target, field), value)) snapshot.applied[field] = value;
+    } else if (Object.prototype.hasOwnProperty.call(snapshot.applied, field)) {
+      const current = readField(target, field);
+      if (Object.is(current, snapshot.applied[field]) && !Object.is(current, snapshot.original[field])) {
+        changed = writeField(target, field, snapshot.original[field]) || changed;
+      }
+      delete snapshot.applied[field];
+    }
+  }
+  return changed;
+};
+
+const prepareSnapshot = <K extends string>(
+  map: Map<number, FieldSnapshot<K>>,
+  appId: number,
+  fields: readonly K[],
+  target: OverviewLike,
+): FieldSnapshot<K> => {
+  let snapshot = map.get(appId);
+  if (!snapshot) {
+    const original: Partial<Record<K, unknown>> = {};
+    for (const field of fields) original[field] = readField(target, field);
+    snapshot = { target, original, applied: {} };
+    map.set(appId, snapshot);
+    return snapshot;
+  }
+  for (const field of fields) {
+    const current = readField(target, field);
+    if (
+      Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+      !Object.is(current, snapshot.applied[field])
+    ) snapshot.original[field] = current;
+  }
+  snapshot.target = target;
+  return snapshot;
+};
+
+const restoreOverview = (appId: number, overview: OverviewLike, snapshot: OverviewSnapshot): boolean => {
+  const changed = restoreFields(OVERVIEW_FIELDS, overview, snapshot);
   overviewSnapshots.delete(appId);
   return changed;
 };
@@ -109,32 +177,11 @@ export const applyPlaytimeToOverview = (appId: number, overview: OverviewLike): 
     entry,
     provider.isMergedPlaytimeEnabled(),
   ) ? valuesFor(entry) : null;
-  let snapshot = overviewSnapshots.get(appId);
-  if (!values) return snapshot ? restoreOverview(appId, overview, snapshot) : false;
+  const existing = overviewSnapshots.get(appId);
+  if (!values) return existing ? restoreOverview(appId, overview, existing) : false;
 
-  if (!snapshot) {
-    const original: OverviewValues = {};
-    for (const field of OVERVIEW_FIELDS) original[field] = readField(overview, field);
-    snapshot = { target: overview, original, applied: {} };
-    overviewSnapshots.set(appId, snapshot);
-  } else {
-    for (const field of OVERVIEW_FIELDS) {
-      const current = readField(overview, field);
-      if (
-        Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
-        !Object.is(current, snapshot.applied[field])
-      ) snapshot.original[field] = current;
-    }
-    snapshot.target = overview;
-  }
-
-  let changed = false;
-  for (const field of OVERVIEW_FIELDS) {
-    const value = values[field];
-    if (!Object.is(readField(overview, field), value) && writeField(overview, field, value)) changed = true;
-    if (Object.is(readField(overview, field), value)) snapshot.applied[field] = value;
-  }
-  return changed;
+  const snapshot = prepareSnapshot(overviewSnapshots, appId, OVERVIEW_FIELDS, overview);
+  return applyFields(OVERVIEW_FIELDS, overview, values, snapshot);
 };
 
 /** Apply merged/shortcut time to a details object when its native overview is eligible. */
@@ -152,25 +199,21 @@ export const applyPlaytimeToDetails = (
     entry,
     provider.isMergedPlaytimeEnabled(),
   ) ? valuesFor(entry) : null;
-  const value = values?.minutes_playtime_forever;
-  const snapshot = detailsSnapshots.get(appId);
+  const existing = detailsSnapshots.get(appId);
 
-  if (typeof value !== "number") {
-    if (!snapshot) return false;
-    const target = details ?? snapshot.target;
-    const current = readField(target, "nPlaytimeForever");
-    const restored = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
-      ? writeField(target, "nPlaytimeForever", snapshot.original)
-      : false;
+  if (!values || typeof values.minutes_playtime_forever !== "number") {
+    if (!existing) return false;
+    const restored = restoreFields(DETAILS_FIELDS, details ?? existing.target, existing);
     detailsSnapshots.delete(appId);
     return restored;
   }
 
-  const current = readField(details, "nPlaytimeForever");
-  const original = snapshot && Object.is(current, snapshot.applied) ? snapshot.original : current;
-  if (!snapshot) detailsSnapshots.set(appId, { target: details, original, applied: value });
-  else Object.assign(snapshot, { target: details, original, applied: value });
-  return Object.is(current, value) ? false : writeField(details, "nPlaytimeForever", value);
+  const detailValues: DetailsValues = { nPlaytimeForever: values.minutes_playtime_forever };
+  if (typeof values.rt_last_time_played === "number" && values.rt_last_time_played > 0) {
+    detailValues.rtLastTimePlayed = values.rt_last_time_played;
+  }
+  const snapshot = prepareSnapshot(detailsSnapshots, appId, DETAILS_FIELDS, details!);
+  return applyFields(DETAILS_FIELDS, details!, detailValues, snapshot);
 };
 
 /** Restore and forget one overview snapshot, including when its app left Steam's map. */
@@ -183,11 +226,7 @@ export const restorePlaytimeOverview = (appId: number, overview?: OverviewLike):
 export const restorePlaytimeDetails = (appId: number, details?: OverviewLike): boolean => {
   const snapshot = detailsSnapshots.get(appId);
   if (!snapshot) return false;
-  const target = details ?? snapshot.target;
-  const current = readField(target, "nPlaytimeForever");
-  const changed = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
-    ? writeField(target, "nPlaytimeForever", snapshot.original)
-    : false;
+  const changed = restoreFields(DETAILS_FIELDS, details ?? snapshot.target, snapshot);
   detailsSnapshots.delete(appId);
   return changed;
 };

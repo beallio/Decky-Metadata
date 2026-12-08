@@ -48,6 +48,8 @@ describe("SteamActionGlyph", () => {
   it.each([
     [SteamActionButton.LeftBumper, 112, 212],
     [SteamActionButton.RightBumper, 113, 213],
+    [SteamActionButton.LeftTrigger, 114, 214],
+    [SteamActionButton.RightTrigger, 115, 215],
   ] as const)("uses the looked-up glyph for button %i with current controller info", (button, source, input) => {
     const controller = { nControllerType: 31, nControllerStyle: 2 };
     setControllerInfo(() => controller);
@@ -65,6 +67,8 @@ describe("SteamActionGlyph", () => {
   it.each([
     [SteamActionButton.LeftBumper, "/steaminputglyphs/sd_l1.svg"],
     [SteamActionButton.RightBumper, "/steaminputglyphs/sd_r1.svg"],
+    [SteamActionButton.LeftTrigger, "/steaminputglyphs/sd_l2.svg"],
+    [SteamActionButton.RightTrigger, "/steaminputglyphs/sd_r2.svg"],
   ] as const)("uses fallback for button %i when helpers are unavailable", (button, src) => {
     setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
     vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);

@@ -2,8 +2,15 @@ import React, { useEffect, useState } from "react";
 import { findSteamModuleBySource, findSteamVar } from "./steamUiModules";
 import { steamUiWindow } from "./steamUiHost";
 
-export const SteamActionButton = { LeftBumper: 12, RightBumper: 13 } as const;
+export const SteamActionButton = { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 } as const;
 export type SteamActionButtonValue = (typeof SteamActionButton)[keyof typeof SteamActionButton];
+
+const FALLBACK_GLYPHS: Record<SteamActionButtonValue, string> = {
+  [SteamActionButton.LeftBumper]: "/steaminputglyphs/sd_l1.svg",
+  [SteamActionButton.RightBumper]: "/steaminputglyphs/sd_r1.svg",
+  [SteamActionButton.LeftTrigger]: "/steaminputglyphs/sd_l2.svg",
+  [SteamActionButton.RightTrigger]: "/steaminputglyphs/sd_r2.svg",
+};
 
 type Mapper = (button: SteamActionButtonValue) => { eControllerSource: number; eControllerModeInput: number };
 type GlyphLookup = (
@@ -73,7 +80,15 @@ export const resetSteamGlyphCacheForTests = () => {
   helpersMissedAt = undefined;
 };
 
-export function SteamActionGlyph({ button, className }: { button: SteamActionButtonValue; className?: string }): JSX.Element {
+export function SteamActionGlyph({
+  button,
+  className,
+  style,
+}: {
+  button: SteamActionButtonValue;
+  className?: string;
+  style?: React.CSSProperties;
+}): JSX.Element {
   const [, rerender] = useState(0);
   useEffect(() => {
     let info: GlyphInfo | undefined;
@@ -101,7 +116,7 @@ export function SteamActionGlyph({ button, className }: { button: SteamActionBut
     return () => clearInterval(timer);
   }, []);
 
-  const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+  const fallback = FALLBACK_GLYPHS[button];
   let strPath: string | undefined;
   try {
     if (findGlyphHelpers()) {
@@ -117,5 +132,5 @@ export function SteamActionGlyph({ button, className }: { button: SteamActionBut
   } catch {
     strPath = undefined;
   }
-  return <img src={strPath || fallback} className={className} alt="" aria-hidden />;
+  return <img src={strPath || fallback} className={className} style={style} alt="" aria-hidden />;
 }

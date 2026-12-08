@@ -6,6 +6,7 @@ import { inlineStatusStyle } from "../../styles";
 import { formatPlaytimeDate } from "../formatters";
 import { importRun } from "../api";
 import type { PlaytimeImportReport, PlaytimeImportScan } from "../api";
+import { steamUserDisplayName } from "../steamUserDisplay";
 
 type ImportWizardModalProps = {
   scan: PlaytimeImportScan;
@@ -59,40 +60,46 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   ])];
   const legacyOptions = [
     { data: "", label: t("playtimeSetup.legacyDoNotImport") },
-    ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamId })),
+    ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamUserDisplayName(steamId) })),
   ];
 
   return <ConfirmModal
     strTitle={t("playtimeSetup.importFromPlayTime")}
-    strOKButtonText={result ? t("playtimeSetup.done") : t("playtimeSetup.importFromPlayTime")}
+    strOKButtonText={result ? t("playtimeSetup.done") : t("playtimeSetup.importAction")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bDisableBackgroundDismiss={busy}
     bOKDisabled={busy || (!result && !canImport)}
+    bCancelDisabled={busy}
     onOK={result ? () => closeModal?.() : runImport}
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
     <ModalScrollPanel style={modalScrollStyle}>
-    <DialogControlsSection>
+    <DialogControlsSection style={{ marginTop: 0 }}>
       <DialogControlsSectionHeader>{t("playtimeSetup.importAccountsHeading")}</DialogControlsSectionHeader>
-      {accounts.length === 0 ? <Field focusable={false}>{t("playtimeSetup.importNoAccounts")}</Field> : accounts.map((account) => <div key={account.steam_id}>
-        <ToggleField
-          label={account.steam_id}
+      {accounts.length === 0 ? (
+        <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>
+      ) : accounts.map((account) => {
+        const summary = [
+          t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
+          t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
+          t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
+        ].join(" · ");
+        return <ToggleField
+          key={account.steam_id}
+          label={steamUserDisplayName(account.steam_id)}
+          description={summary}
           checked={selectedAccounts.includes(account.steam_id)}
           disabled={busy || Boolean(result)}
           onChange={(checked) => setSelectedAccounts((current) => checked
             ? [...new Set([...current, account.steam_id])]
             : current.filter((id) => id !== account.steam_id))}
-        />
-        <Field focusable={false} description={t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") })}>
-          {t("playtimeSetup.importAccountSummary", {
-            sessions: formatNumber(account.sessions),
-            games: formatNumber(account.games),
-          })}
-        </Field>
-      </div>)}
+        />;
+      })}
       {scan.legacy?.present ? scan.legacy.claimed_by
-        ? <Field focusable={false} description={scan.legacy.claimed_by}>{t("playtimeSetup.legacyTarget")}</Field>
+        ? <Field label={t("playtimeSetup.legacyTarget")} focusable={false}>
+          {steamUserDisplayName(scan.legacy.claimed_by)}
+        </Field>
         : <DropdownItem
           label={t("playtimeSetup.legacyTarget")}
           rgOptions={legacyOptions}
@@ -110,9 +117,11 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
       /> : null}
       {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       {result ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("success")}>{t("playtimeSetup.importResultSummary", { count: formatNumber(rows) })}</div>
+        <div style={inlineStatusStyle("success")}>{t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) })}</div>
       </Field> : null}
-      {!result && selectedAccounts.length === 0 && !scan.legacy?.present ? <Field focusable={false}>{t("playtimeSetup.importNoAccounts")}</Field> : null}
+      {!result && selectedAccounts.length === 0 && !scan.legacy?.present ? (
+        <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>
+      ) : null}
     </DialogControlsSection>
     </ModalScrollPanel>
   </ConfirmModal>;

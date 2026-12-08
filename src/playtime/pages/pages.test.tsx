@@ -49,6 +49,8 @@ const state = vi.hoisted(() => ({
     confirmGameAssociationComponent: vi.fn(),
     detachGameAssociationMember: vi.fn(),
     dissolveGameAssociationComponent: vi.fn(),
+    syncStatus: vi.fn(),
+    importScan: vi.fn(),
   },
   ui: { showModal: vi.fn(), navigate: vi.fn(), navigateBack: vi.fn() },
   controller: {
@@ -103,6 +105,7 @@ vi.mock("react", async (importOriginal) => {
 vi.mock("@decky/ui", () => ({
   ButtonItem: "ButtonItem",
   ConfirmModal: "ConfirmModal",
+  DialogBody: "DialogBody",
   DialogButton: "DialogButton",
   DialogControlsSection: "DialogControlsSection",
   DialogControlsSectionHeader: "DialogControlsSectionHeader",
@@ -114,10 +117,15 @@ vi.mock("@decky/ui", () => ({
   Navigation: { Navigate: state.ui.navigate, NavigateBack: state.ui.navigateBack },
   ScrollPanelGroup: "ScrollPanelGroup",
   Spinner: "Spinner",
+  SteamSpinner: "SteamSpinner",
   Tabs: "Tabs",
   TextField: "TextField",
   ToggleField: "ToggleField",
   showModal: state.ui.showModal,
+}));
+vi.mock("../../steam/steamGlyph", () => ({
+  SteamActionButton: { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 },
+  SteamActionGlyph: "SteamActionGlyph",
 }));
 vi.mock("../../i18n", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -230,6 +238,17 @@ beforeEach(() => {
   state.api.confirmGameAssociationComponent.mockResolvedValue({ success: true, data: {} });
   state.api.detachGameAssociationMember.mockResolvedValue({ success: true });
   state.api.dissolveGameAssociationComponent.mockResolvedValue({ success: true });
+  state.api.syncStatus.mockResolvedValue({
+    device_id: "local-device-id",
+    mode: "none",
+    syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+    r2: { configured: false, bucket: null, endpoint_host: null },
+    peers: [],
+    last_publish_at: null,
+    last_sync_at: null,
+    last_error: null,
+  });
+  state.api.importScan.mockResolvedValue({ available: false, accounts: [], legacy: null });
 });
 
 describe("PlayTime screens", () => {
@@ -259,7 +278,7 @@ describe("PlayTime screens", () => {
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(dailyCalls);
   });
 
-  it("pages the per-game list 50 games at a time", async () => {
+  it("pages the per-game list 50 games at a time with button-only controls", async () => {
     state.api.perGameOverallStatistics.mockResolvedValue(Array.from({ length: 120 }, (_, index) => ({
       game: { id: String(1000 + index), name: `Game ${index}` },
       totalTime: 1000 - index,
@@ -269,15 +288,27 @@ describe("PlayTime screens", () => {
     const gameRows = (tree: TestElement[]) =>
       tree.filter((node) => node.type === "Field" && String(node.props.label).startsWith("Game "));
     const root = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(root.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
     let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
     expect(gameRows(tree)).toHaveLength(50);
     expect(gameRows(tree)[0]!.props.label).toBe("Game 0");
-    const pager = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
-    (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn() });
+    // Game pagination is button-only (no L2/R2 binding or trigger glyphs)
+    expect(tree.some((node) => node.type === "Focusable" && Boolean(node.props.onButtonDown))).toBe(false);
+    expect(tree.some((node) => node.type === "SteamActionGlyph")).toBe(false);
+    const nextButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
+    (nextButton.props.onClick as () => void)();
     tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
     expect(gameRows(tree)).toHaveLength(50);
     expect(gameRows(tree)[0]!.props.label).toBe("Game 50");
+  });
+
+  it("renders summary KPIs as right-aligned values and distinct section/button labels on ReportsPage", async () => {
+    const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+    expect(tree.some((node) => node.type === "DialogControlsSectionHeader" && node.props.children === "playtimeScreens.summary")).toBe(true);
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.total" && node.props.children === "1 h" && node.props.description === undefined)).toBe(true);
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.activeDays" && node.props.children === "1" && node.props.description === undefined)).toBe(true);
+    expect(tree.some((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.refreshData")).toBe(true);
   });
 
   it("does not load page data without a current user and reloads when the user changes", async () => {
@@ -290,12 +321,15 @@ describe("PlayTime screens", () => {
   });
 
 
-  it("changes the report period when the controller pager moves back", async () => {
-    let tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+  it("changes the report period when the page-level controller trigger moves back", async () => {
+    let view = await renderWithEffects(() => ReportsPage());
+    const root = nodes(view);
     const initialDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
-    const pager = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
-    (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault: vi.fn() });
-    tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+    // Trigger handler is hoisted to the page shell Focusable, not trapped inside PeriodPager
+    const shell = root.find((node) => node.type === "Focusable" && node.props.className === "DialogContent" && node.props.onButtonDown)!;
+    expect(shell).toBeDefined();
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault: vi.fn() });
+    view = await renderWithEffects(() => ReportsPage());
     const previousDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
     expect(previousDate).not.toBe(initialDate);
   });
@@ -322,9 +356,8 @@ describe("PlayTime screens", () => {
     (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("allTime");
     let tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
     for (let page = 0; page < 2; page += 1) {
-      (tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!.props.onButtonDown as (event: ButtonDownEvent) => void)({
-        detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn(),
-      });
+      const nextButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
+      (nextButton.props.onClick as () => void)();
       tree = reportPanel(await renderWithEffects(() => ReportsPage()), "allTime");
     }
     (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("weekly");
@@ -394,10 +427,31 @@ describe("PlayTime screens", () => {
     expect(tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")?.props.value).toBe("");
   });
 
-  it("paginates game sessions and shows the device short id and manual tag", async () => {
+  it("paginates game sessions, formats same-day end time as time-only, and labels local device as This device", async () => {
+    state.api.gameSessions.mockResolvedValue({
+      sessions: [
+        session,
+        { date: "2026-01-03T10:00:00", duration: 600, migrated: null, checksum: null, deviceId: "local-device-id" },
+      ],
+      offset: 0,
+      limit: 50,
+      hasPrev: false,
+      hasNext: true,
+    });
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, expect.any(String), expect.any(String), "device", 0, 50);
+    // Remote device shows short ID + manual tag; local device shows "This device"
     expect(tree.some((node) => node.type === "Field" && typeof node.props.description === "string" && node.props.description.includes("12345678") && node.props.description.includes("playtimeScreens.manual"))).toBe(true);
+    expect(tree.some((node) => node.type === "Field" && typeof node.props.description === "string" && node.props.description.includes("playtimeScreens.thisDevice"))).toBe(true);
+    // Same-day session does not repeat the date twice in its label
+    const sameDayRow = tree.find((node) => node.type === "Field" && typeof node.props.label === "string" && node.props.label.includes("–"))!;
+    const [startPart, endPart] = String(sameDayRow.props.label).split(" – ");
+    expect(startPart).toContain("26");
+    expect(endPart).not.toContain("26");
+    // Game total is rendered in children (right-aligned), not muted description
+    expect(tree.some((node) => node.type === "Field" && node.props.label === game.name && node.props.children === "2 h" && node.props.description === undefined)).toBe(true);
+    // Session pager row uses horizontal flex layout
+    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "horizontal" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
     const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
     (next.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
@@ -429,8 +483,13 @@ describe("PlayTime screens", () => {
   it("applies a manual correction only after review with the absolute total", async () => {
     let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     const select = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
+    expect(select.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
+    // H/M/S inputs stay disabled until a game is selected and sit in a horizontal flex row
+    expect(tree.filter((node) => node.type === "TextField").every((field) => field.props.disabled === true)).toBe(true);
+    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "horizontal" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
     (select.props.onChange as (option: SelectEvent) => void)({ data: game.id });
     tree = nodes(renderOnce(() => ManualAdjustPage()));
+    expect(tree.filter((node) => node.type === "TextField").every((field) => field.props.disabled === false)).toBe(true);
     const hours = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!;
     (hours.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "1" } } as unknown as React.ChangeEvent<HTMLInputElement>);
     tree = nodes(renderOnce(() => ManualAdjustPage()));
@@ -438,6 +497,7 @@ describe("PlayTime screens", () => {
     (minutes.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "30" } } as unknown as React.ChangeEvent<HTMLInputElement>);
     tree = nodes(renderOnce(() => ManualAdjustPage()));
     const review = tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.reviewApply")!;
+    expect(review.props.label).toBe("playtimeScreens.applyAdjustment");
     (review.props.onClick as () => void)();
     const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
     expect(state.api.applyManualTimeCorrection).not.toHaveBeenCalled();
@@ -452,7 +512,7 @@ describe("PlayTime screens", () => {
     expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
     tree = nodes(renderOnce(() => ManualAdjustPage()));
     expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.adjustmentSaved")).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.currentTotal" && node.props.description === "1 h 30 min")).toBe(true);
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.currentTotal" && node.props.children === "1 h 30 min" && node.props.description === undefined)).toBe(true);
   });
 
   it("requires confirmation before removing a tracking rule with Default", async () => {
@@ -507,13 +567,15 @@ describe("PlayTime screens", () => {
 
   it("honors the backend previous-page bound", async () => {
     state.api.dailyStatisticsForPeriod.mockResolvedValue({ data: [], hasPrev: false, hasNext: false });
-    let tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
+    let view = await renderWithEffects(() => ReportsPage());
+    let root = nodes(view);
+    let tree = weeklyReportPanel(view);
     const initialDate = lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date;
-    const pager = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    const shell = root.find((node) => node.type === "Focusable" && node.props.className === "DialogContent" && node.props.onButtonDown)!;
     const buttons = tree.filter((node) => node.type === "DialogButton");
     expect(buttons[0]?.props.disabled).toBe(true);
     const preventDefault = vi.fn();
-    (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault });
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault });
     tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe(initialDate);
     expect(preventDefault).not.toHaveBeenCalled();
@@ -536,10 +598,11 @@ describe("PlayTime screens", () => {
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(callsBeforeRetry + 1);
   });
 
-  it("shows a missing-game error without requesting game data", async () => {
+  it("shows a missing-game error without requesting game data or rendering a standalone Back button", async () => {
     const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: "" })));
     expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.missingGameId")).toBe(true);
-    expect(tree.some((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.back")).toBe(true);
+    expect(tree.some((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.back")).toBe(false);
+    expect(tree.some((node) => node.type === "Focusable" && node.props.noFocusRing === true)).toBe(true);
     expect(state.api.gameSessions).not.toHaveBeenCalled();
   });
 
@@ -557,23 +620,46 @@ describe("PlayTime screens", () => {
     expect(state.ui.showModal).not.toHaveBeenCalled();
   });
 
-  it("forwards close handlers to tracking and association editor modals", async () => {
+  it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanelGroup", async () => {
     state.api.getAllTrackingConfigs.mockResolvedValue([]);
     const tracking = nodes(await renderWithEffects(() => TrackingStatusPage()));
-    const addRule = tracking.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.addGameRule")!;
+    const addRule = tracking.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.addGameRule")!;
+    expect(addRule.props.children).toBe("playtimeScreens.addAction");
     (addRule.props.onClick as () => void)();
     const closeTracking = vi.fn();
     const trackingModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
     state.hookCursor = 0;
     state.states = [];
-    const trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    const trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
-    expect(trackingConfirm.props.closeModal).toBe(closeTracking);
+    let trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    let trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
+    // Must not pass closeModal directly to ConfirmModal (prevents premature unmount on async OK)
+    expect(trackingConfirm.props.closeModal).toBeUndefined();
+    const selectGame = trackingTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
+    expect(selectGame.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
     const ruleStatus = trackingTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.ruleStatus")!;
     expect((ruleStatus.props.rgOptions as Array<{ data: string }>).map((option) => option.data)).not.toContain("default");
+    // Select game and fail save -> modal stays open and shows error
+    (selectGame.props.onChange as (option: SelectEvent) => void)({ data: game.id });
+    state.hookCursor = 0;
+    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
+    state.api.setGameTrackingStatus.mockResolvedValueOnce(false);
+    await (trackingConfirm.props.onOK as () => Promise<void>)();
+    expect(closeTracking).not.toHaveBeenCalled();
+    // Retry succeeds -> modal closes
+    state.api.setGameTrackingStatus.mockResolvedValueOnce(true);
+    state.hookCursor = 0;
+    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
+    await (trackingConfirm.props.onOK as () => Promise<void>)();
+    expect(closeTracking).toHaveBeenCalledOnce();
 
+    state.hookCursor = 0;
+    state.states = [];
+    state.effectDeps = [];
     const associations = nodes(await renderWithEffects(() => AssociationsPage()));
-    const create = associations.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.createGroup")!;
+    const create = associations.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    expect(create.props.children).toBe("playtimeScreens.createAction");
     (create.props.onClick as () => void)();
     await Promise.resolve();
     await Promise.resolve();
@@ -581,8 +667,22 @@ describe("PlayTime screens", () => {
     const associationModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
     state.hookCursor = 0;
     state.states = [];
-    const associationConfirm = nodes(React.cloneElement(associationModal, { closeModal: closeAssociations })).find((node) => node.type === "ConfirmModal")!;
-    expect(associationConfirm.props.closeModal).toBe(closeAssociations);
+    state.effectDeps = [];
+    const associationTree = nodes(React.cloneElement(associationModal, { closeModal: closeAssociations }));
+    const associationConfirm = associationTree.find((node) => node.type === "ConfirmModal")!;
+    expect(associationConfirm.props.closeModal).toBeUndefined();
+    expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(true);
+    const associationSelect = associationTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
+    expect(associationSelect.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
+    (associationConfirm.props.onCancel as () => void)();
+    expect(closeAssociations).toHaveBeenCalledOnce();
+  });
+
+  it("shows SteamSpinner without a Back button while pages are loading", () => {
+    state.snapshot.settingsLoaded = false;
+    const tree = nodes(renderOnce(() => TrackingStatusPage()));
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(true);
+    expect(tree.some((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.back")).toBe(false);
   });
 
   it("shows disabled and conflict notices without loading report data", () => {
