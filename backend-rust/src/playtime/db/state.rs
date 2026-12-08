@@ -522,7 +522,7 @@ mod tests {
         fs::create_dir_all(broken.parent().unwrap()).unwrap();
         let bad = Connection::open(broken).unwrap();
         bad.execute_batch(
-            "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (13);",
+            "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (9999);",
         )
         .unwrap();
         assert!(db.set_current_user(&root, "400").await.is_err());
