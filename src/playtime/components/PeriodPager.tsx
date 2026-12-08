@@ -1,7 +1,9 @@
 import { Field, Focusable, GamepadButton } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useT } from "../../i18n";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { FocusableButton } from "../../styles";
+import { space } from "../../tokens";
 
 export type PeriodPagerProps = {
   label: string;
@@ -9,9 +11,54 @@ export type PeriodPagerProps = {
   hasNext: boolean;
   onPrevious: () => void;
   onNext: () => void;
+  /** Bind L2/R2 directly on this pager (default true). Pass false when handled at page level or for button-only pagers. */
+  bindTriggers?: boolean;
+  /** Render L2/R2 controller glyphs inside the buttons (default true). Pass false for button-only pagers. */
+  showTriggerGlyphs?: boolean;
 };
 
-export function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }: PeriodPagerProps): JSX.Element {
+const pagerRowStyle = {
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: space.md,
+} as const;
+
+const pagerButtonStyle = {
+  flex: "0 0 auto",
+  width: "auto",
+  minWidth: 120,
+} as const;
+
+const pagerButtonContentStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: space.xs,
+} as const;
+
+const pagerLabelHostStyle = {
+  flex: 1,
+  minWidth: 0,
+  textAlign: "center",
+} as const;
+
+const triggerGlyphStyle = {
+  height: 18,
+  width: "auto",
+  flexShrink: 0,
+} as const;
+
+export function PeriodPager({
+  label,
+  hasPrevious,
+  hasNext,
+  onPrevious,
+  onNext,
+  bindTriggers = true,
+  showTriggerGlyphs = true,
+}: PeriodPagerProps): JSX.Element {
   const t = useT();
   const handleButtonDown = (event: GamepadEvent) => {
     if (event.detail.button === GamepadButton.TRIGGER_LEFT && hasPrevious) {
@@ -24,13 +71,25 @@ export function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }:
   };
 
   return (
-    <Focusable flow-children="horizontal" onButtonDown={handleButtonDown}>
-      <FocusableButton disabled={!hasPrevious} onClick={onPrevious}>
-        {`${t("playtimeScreens.leftTrigger")} ${t("playtimeScreens.previous")}`}
+    <Focusable flow-children="horizontal" style={pagerRowStyle} onButtonDown={bindTriggers ? handleButtonDown : undefined}>
+      <FocusableButton style={pagerButtonStyle} disabled={!hasPrevious} onClick={onPrevious}>
+        {showTriggerGlyphs ? (
+          <span style={pagerButtonContentStyle}>
+            <SteamActionGlyph button={SteamActionButton.LeftTrigger} style={triggerGlyphStyle} />
+            {t("playtimeScreens.previous")}
+          </span>
+        ) : t("playtimeScreens.previous")}
       </FocusableButton>
-      <Field label={label} focusable={false} bottomSeparator="none" />
-      <FocusableButton disabled={!hasNext} onClick={onNext}>
-        {`${t("playtimeScreens.rightTrigger")} ${t("playtimeScreens.next")}`}
+      <div style={pagerLabelHostStyle}>
+        <Field label={label} focusable={false} bottomSeparator="none" />
+      </div>
+      <FocusableButton style={pagerButtonStyle} disabled={!hasNext} onClick={onNext}>
+        {showTriggerGlyphs ? (
+          <span style={pagerButtonContentStyle}>
+            {t("playtimeScreens.next")}
+            <SteamActionGlyph button={SteamActionButton.RightTrigger} style={triggerGlyphStyle} />
+          </span>
+        ) : t("playtimeScreens.next")}
       </FocusableButton>
     </Focusable>
   );
