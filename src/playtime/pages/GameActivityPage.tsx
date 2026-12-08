@@ -162,6 +162,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
   const handleTriggerNavigation = available && Boolean(gameId)
     ? (event: GamepadEvent) => {
+      if (dailyLoading) return;
       if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
         setYear((value) => value - 1);
@@ -220,8 +221,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       </Field>
       <PeriodPager
         label={String(year)}
-        hasPrevious={Boolean(daily?.hasPrev)}
-        hasNext={Boolean(daily?.hasNext)}
+        hasPrevious={!dailyLoading && Boolean(daily?.hasPrev)}
+        hasNext={!dailyLoading && Boolean(daily?.hasNext)}
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
         bindTriggers={false}

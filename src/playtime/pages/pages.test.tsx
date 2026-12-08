@@ -583,6 +583,79 @@ describe("PlayTime screens", () => {
     expect(preventDefault).not.toHaveBeenCalled();
   });
 
+  it("ignores L2/R2 period triggers while ReportsPage is loading", async () => {
+    let resolveReport!: (value: ReturnType<typeof daily>) => void;
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce({ ...daily("2026-01-05"), hasPrev: true, hasNext: true })
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveReport = resolve; }));
+
+    let view = await renderWithEffects(() => ReportsPage());
+    let root = nodes(view);
+    const firstShell = root.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
+    const firstPrevent = vi.fn();
+    (firstShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_LEFT },
+      preventDefault: firstPrevent,
+    });
+    expect(firstPrevent).toHaveBeenCalledOnce();
+
+    // While the previous period is still fetching, stale hasPrev/hasNext must not allow a second step.
+    view = await renderWithEffects(() => ReportsPage());
+    const callsWhileLoading = state.api.dailyStatisticsForPeriod.mock.calls.length;
+    root = nodes(view);
+    const loadingShell = root.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.onButtonDown)!;
+    const secondPrevent = vi.fn();
+    (loadingShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_LEFT },
+      preventDefault: secondPrevent,
+    });
+    (loadingShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_RIGHT },
+      preventDefault: secondPrevent,
+    });
+    expect(secondPrevent).not.toHaveBeenCalled();
+    await renderWithEffects(() => ReportsPage());
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(callsWhileLoading);
+    resolveReport(daily("2025-12-29"));
+    await Promise.resolve();
+  });
+
+  it("ignores L2/R2 period triggers while GameActivityPage is loading", async () => {
+    let resolveActivity!: (value: ReturnType<typeof daily>) => void;
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce({ ...daily("2026-01-02"), hasPrev: true, hasNext: true })
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveActivity = resolve; }));
+
+    let activityView = await renderWithEffects(() => GameActivityPage({ gameId: game.id }));
+    let activityRoot = nodes(activityView);
+    const activityShell = activityRoot.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    const activityFirstPrevent = vi.fn();
+    (activityShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_LEFT },
+      preventDefault: activityFirstPrevent,
+    });
+    expect(activityFirstPrevent).toHaveBeenCalledOnce();
+
+    activityView = await renderWithEffects(() => GameActivityPage({ gameId: game.id }));
+    const activityCallsWhileLoading = state.api.dailyStatisticsForPeriod.mock.calls.length;
+    activityRoot = nodes(activityView);
+    const activityLoadingShell = activityRoot.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    const activitySecondPrevent = vi.fn();
+    (activityLoadingShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_LEFT },
+      preventDefault: activitySecondPrevent,
+    });
+    (activityLoadingShell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_RIGHT },
+      preventDefault: activitySecondPrevent,
+    });
+    expect(activitySecondPrevent).not.toHaveBeenCalled();
+    await renderWithEffects(() => GameActivityPage({ gameId: game.id }));
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(activityCallsWhileLoading);
+    resolveActivity(daily("2025-01-02"));
+    await Promise.resolve();
+  });
+
   it("shows the empty-week state and this-device scope hint", async () => {
     state.api.dailyStatisticsForPeriod.mockResolvedValue({ data: [], hasPrev: false, hasNext: false });
     const tree = weeklyReportPanel(await renderWithEffects(() => ReportsPage()));
