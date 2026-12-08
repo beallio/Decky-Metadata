@@ -127,7 +127,24 @@ describe("ReportsFilterModal and filter helpers", () => {
     expect(confirm.props.strTitle).toBe("playtimeScreens.filterModalTitle");
     expect(confirm.props.strOKButtonText).toBe("editor.artwork.applyFilters");
     expect(confirm.props.strCancelButtonText).toBe("editor.artwork.cancelAction");
-    expect(tree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    const scrollPanel = tree.find((node) => node.type === "ScrollPanel")!;
+    expect(scrollPanel).toBeDefined();
+    expect(scrollPanel.props["flow-children"]).toBe("column");
+    const scrollStyle = scrollPanel.props.style as Record<string, unknown>;
+    expect(scrollStyle.maxHeight).toBe("38vh");
+    expect(scrollStyle.padding).toBeTruthy();
+    expect(scrollStyle.scrollPaddingTop).toBe("56px");
+    // Focusing the top Search game field snaps the scroll container back to scrollTop = 0
+    const searchWrapper = tree.find((node) => node.type === "div" && typeof node.props.onFocusCapture === "function")!;
+    const mockScrollEl = {
+      scrollTop: 180,
+      classList: { contains: (cls: string) => cls === "decky-metadata-filter-modal-scroll" },
+      parentElement: null,
+    };
+    (searchWrapper.props.onFocusCapture as (event: unknown) => void)({
+      currentTarget: { parentElement: mockScrollEl },
+    });
+    expect(mockScrollEl.scrollTop).toBe(0);
     const resetBefore = tree.find((node) => node.type === "ButtonItem" && node.props.children === "editor.artwork.resetFilters")!;
     expect(resetBefore.props.disabled).toBe(true);
 

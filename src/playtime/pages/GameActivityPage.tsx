@@ -29,8 +29,10 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatDateTime, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
+import { takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
+import { PeriodPager } from "../components/PeriodPager";
 import {
   classifyGameSource,
   fallbackTileGradient,
@@ -126,6 +128,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [overallError, setOverallError] = useState("");
   const [dailyError, setDailyError] = useState("");
   const [sessionsError, setSessionsError] = useState("");
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const pendingPageScrollResetRef = useRef(false);
   const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
   const requestedCoverRef = useRef<string>("");
 
@@ -243,6 +247,28 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     });
     return () => { cancelled = true; };
   }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, snapshot.currentUser, snapshot.scope]);
+
+  useEffect(() => {
+    if (!pendingPageScrollResetRef.current || loading) return;
+    pendingPageScrollResetRef.current = false;
+    const root = shellRef.current;
+    if (!root || typeof root.querySelector !== "function") return;
+    const resetScrollAndFocus = () => {
+      const scrollEl = root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll");
+      if (scrollEl) scrollEl.scrollTop = 0;
+      if (typeof root.querySelectorAll === "function") {
+        for (const candidate of Array.from(root.querySelectorAll<HTMLElement>("*"))) {
+          if (candidate.scrollTop > 0) candidate.scrollTop = 0;
+        }
+      }
+      const firstRow = root.querySelector<HTMLElement>('[data-activity-session-row="first"]');
+      if (firstRow && firstRow.isConnected) takeNativeFocus(firstRow);
+      if (scrollEl) scrollEl.scrollTop = 0;
+    };
+    resetScrollAndFocus();
+    const timer = setTimeout(resetScrollAndFocus, 25);
+    return () => clearTimeout(timer);
+  }, [loading, offset]);
 
   const game = overall.find((item) => item.game.id === gameId);
   const gameName = game?.game.name ?? gameId;
@@ -647,7 +673,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
     content = (
       <div className={`${playtimeReportsClass} ${playtimeReportsClass}__activity-scroll-host`}>
-        {/* Subtle blurred hero backdrop fading cleanly into the dark SteamOS canvas */}
+        {/* Subtle blurred hero backdrop masked cleanly above the monthly chart */}
         <div className={`${playtimeReportsClass}__hero-wash`} aria-hidden="true">
           {heroCoverUrl ? (
             <img
@@ -665,7 +691,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
           ) : (
             <div className={`${playtimeReportsClass}__hero-wash-tint`} style={{ background: fallbackBg }} />
           )}
-          <div className={`${playtimeReportsClass}__hero-wash-fade`} />
         </div>
 
         <Focusable flow-children="column" className={`${playtimeReportsClass}__body ${playtimeReportsClass}__activity-body`}>
@@ -855,177 +880,180 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
               </div>
 
               {/* STEAMOS STORAGE SESSIONS LIST HEADER & ROWS */}
-              <div className={`${playtimeReportsClass}__list-header`}>
-                <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.sessions")}</span>
-                <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(totalSessionBadge)}</span>
-                <div className={`${playtimeReportsClass}__list-rule`} aria-hidden="true" />
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
-                  {selectedMonth !== null ? (
-                    <Focusable
-                      data-activity-action="clear-month"
-                      className={`${playtimeReportsClass}__filter-chip`}
-                      noFocusRing
-                      onActivate={() => {
-                        setSelectedMonth(null);
-                        setOffset(0);
-                      }}
-                      onClick={() => {
-                        setSelectedMonth(null);
-                        setOffset(0);
-                      }}
-                      onOKActionDescription={t("playtimeScreens.clearMonthFilter")}
-                    >
-                      <span>{fullMonthLabel(selectedMonth)}</span>
-                      <span aria-hidden="true">✕</span>
-                    </Focusable>
-                  ) : null}
-                  <Focusable
-                    data-activity-action="sort"
-                    className={`${playtimeReportsClass}__header-btn`}
-                    noFocusRing
-                    onActivate={(event) => openSessionSortMenu(event?.currentTarget ?? null)}
-                    onClick={(event) => openSessionSortMenu(event.currentTarget)}
-                    onOKActionDescription={t("playtimeScreens.sortActionHint")}
-                  >
-                    {sortArrowIcon}
-                    <span>{t(sessionSortLabelKey(sessionSort))}</span>
-                  </Focusable>
-                </Focusable>
-              </div>
-
-              {displayedSessions.length > 0 ? (
-                <div className={`${playtimeReportsClass}__session-list`}>
-                  {displayedSessions.map((session, index) => {
-                    const start = new Date(session.date);
-                    const end = new Date(start.getTime() + session.duration * 1000);
-                    const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
-                    const dow = validDates ? start.getDay() : -1;
-                    const isWeekend = dow === 0 || dow === 6;
-                    const isNegative = session.duration < 0;
-                    const absDuration = Math.abs(session.duration);
-                    const barWidth = `${Math.min(100, Math.max(4, Math.round((absDuration / maxRowDuration) * 100)))}%`;
-                    const sharePct = !isNegative && yearTotal > 0 && session.duration > 0
-                      ? Math.max(1, Math.round((session.duration / yearTotal) * 100))
-                      : 0;
-                    const deviceLabel = !session.deviceId
-                      ? ""
-                      : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
-                        ? t("playtimeScreens.thisDevice")
-                        : session.deviceId.slice(0, 8);
-                    const dotColor = isNegative
-                      ? "#e67e22"
-                      : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;
-                    const durationText = isNegative
-                      ? `−${formatPlaytimeDuration(absDuration, displayTime)}`
-                      : formatPlaytimeDuration(session.duration, displayTime);
-                    const sessionLabel = validDates
-                      ? isNegative
-                        ? formatDateTime(start)
-                        : `${formatDateTime(start)} – ${isSameLocalDay(start, end) ? formatTime(end) : formatDateTime(end)}`
-                      : session.date;
-                    const tileMonth = validDates ? formatDate(start, { month: "short" }) : "—";
-                    const tileDay = validDates ? String(start.getDate()) : "—";
-                    const weekdayText = validDates ? formatDate(start, { weekday: "short" }) : "";
-
-                    return (
+              <Focusable flow-children="column">
+                <div className={`${playtimeReportsClass}__list-header`}>
+                  <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.sessions")}</span>
+                  <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(totalSessionBadge)}</span>
+                  <div className={`${playtimeReportsClass}__list-rule`} aria-hidden="true" />
+                  <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
+                    {selectedMonth !== null ? (
                       <Focusable
-                        key={`${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`}
-                        className={`${playtimeReportsClass}__session-row`}
+                        data-activity-action="clear-month"
+                        className={`${playtimeReportsClass}__filter-chip`}
                         noFocusRing
+                        onActivate={() => {
+                          setSelectedMonth(null);
+                          setOffset(0);
+                        }}
+                        onClick={() => {
+                          setSelectedMonth(null);
+                          setOffset(0);
+                        }}
+                        onOKActionDescription={t("playtimeScreens.clearMonthFilter")}
                       >
-                        <div className={`${playtimeReportsClass}__date-tile${isWeekend ? " is-weekend" : ""}`} aria-hidden="true">
-                          <span className={`${playtimeReportsClass}__date-tile-month`}>{tileMonth}</span>
-                          <span className={`${playtimeReportsClass}__date-tile-day`}>{tileDay}</span>
-                        </div>
-
-                        <div className={`${playtimeReportsClass}__session-main`}>
-                          <div className={`${playtimeReportsClass}__session-top`}>
-                            <span className={`${playtimeReportsClass}__session-range`}>{sessionLabel}</span>
-                            {weekdayText ? (
-                              <span className={`${playtimeReportsClass}__session-weekday`}>{weekdayText}</span>
-                            ) : null}
-                          </div>
-                          <div className={`${playtimeReportsClass}__session-meta`}>
-                            {deviceLabel ? (
-                              <span className={`${playtimeReportsClass}__meta-item`}>
-                                <span className={`${playtimeReportsClass}__session-dot`} style={{ background: dotColor }} />
-                                {deviceLabel}
-                              </span>
-                            ) : null}
-                            {session.migrated === "manually-changed" ? (
-                              <span className={`${playtimeReportsClass}__tag-manual`}>
-                                {t("playtimeScreens.manual")}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className={`${playtimeReportsClass}__session-bar-track`} aria-hidden="true">
-                            <div
-                              className={`${playtimeReportsClass}__session-bar-fill${isNegative ? " is-negative" : isWeekend ? " is-weekend" : ""}`}
-                              style={{ width: barWidth }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className={`${playtimeReportsClass}__session-right`}>
-                          <span className={`${playtimeReportsClass}__session-duration${isNegative ? " is-negative" : ""}`}>
-                            {durationText}
-                          </span>
-                          {sharePct > 0 ? (
-                            <span className={`${playtimeReportsClass}__session-share`}>
-                              {t("playtimeScreens.yearShare", { value: formatNumber(sharePct) })}
-                            </span>
-                          ) : null}
-                        </div>
+                        <span>{fullMonthLabel(selectedMonth)}</span>
+                        <span aria-hidden="true">✕</span>
                       </Focusable>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className={`${playtimeReportsClass}__empty-card`}>
-                  <span>
-                    {selectedMonth !== null
-                      ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
-                      : t("playtimeScreens.noSessions")}
-                  </span>
-                  {selectedMonth !== null ? (
-                    <DialogButton
-                      className={`${playtimeReportsClass}__action-btn`}
-                      onClick={() => {
-                        setSelectedMonth(null);
-                        setOffset(0);
-                      }}
+                    ) : null}
+                    <Focusable
+                      data-activity-action="sort"
+                      className={`${playtimeReportsClass}__header-btn`}
+                      noFocusRing
+                      onActivate={(event) => openSessionSortMenu(event?.currentTarget ?? null)}
+                      onClick={(event) => openSessionSortMenu(event.currentTarget)}
+                      onOKActionDescription={t("playtimeScreens.sortActionHint")}
                     >
-                      {t("playtimeScreens.clearMonthFilter")}
-                    </DialogButton>
-                  ) : null}
+                      {sortArrowIcon}
+                      <span>{t(sessionSortLabelKey(sessionSort))}</span>
+                    </Focusable>
+                  </Focusable>
                 </div>
-              )}
 
-              {sessions && (displayedSessions.length > 0 || sessions.hasPrev || sessions.hasNext) ? (
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__pager`}>
-                  <DialogButton
-                    className={`${playtimeReportsClass}__action-btn`}
-                    disabled={loading || !sessions.hasPrev}
-                    onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}
-                  >
-                    {t("playtimeScreens.previous")}
-                  </DialogButton>
-                  <div className={`${playtimeReportsClass}__pager-label`}>
-                    {displayedSessions.length
-                      ? sessions.total !== undefined
-                        ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)} / ${formatNumber(sessions.total)}`
-                        : `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)}`
-                      : formatNumber(0)}
+                {displayedSessions.length > 0 ? (
+                  <Focusable flow-children="column" className={`${playtimeReportsClass}__session-list`}>
+                    {displayedSessions.map((session, index) => {
+                      const start = new Date(session.date);
+                      const end = new Date(start.getTime() + session.duration * 1000);
+                      const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+                      const dow = validDates ? start.getDay() : -1;
+                      const isWeekend = dow === 0 || dow === 6;
+                      const isNegative = session.duration < 0;
+                      const absDuration = Math.abs(session.duration);
+                      const barWidth = `${Math.min(100, Math.max(4, Math.round((absDuration / maxRowDuration) * 100)))}%`;
+                      const sharePct = !isNegative && yearTotal > 0 && session.duration > 0
+                        ? Math.max(1, Math.round((session.duration / yearTotal) * 100))
+                        : 0;
+                      const deviceLabel = !session.deviceId
+                        ? ""
+                        : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                          ? t("playtimeScreens.thisDevice")
+                          : session.deviceId.slice(0, 8);
+                      const dotColor = isNegative
+                        ? "#e67e22"
+                        : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;
+                      const durationText = isNegative
+                        ? `−${formatPlaytimeDuration(absDuration, displayTime)}`
+                        : formatPlaytimeDuration(session.duration, displayTime);
+                      const sessionLabel = validDates
+                        ? isNegative
+                          ? formatDateTime(start)
+                          : `${formatDateTime(start)} – ${isSameLocalDay(start, end) ? formatTime(end) : formatDateTime(end)}`
+                        : session.date;
+                      const tileMonth = validDates ? formatDate(start, { month: "short" }) : "—";
+                      const tileDay = validDates ? String(start.getDate()) : "—";
+                      const weekdayText = validDates ? formatDate(start, { weekday: "short" }) : "";
+
+                      return (
+                        <Focusable
+                          key={`${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`}
+                          data-activity-session-row={index === 0 ? "first" : "item"}
+                          className={`${playtimeReportsClass}__session-row`}
+                          noFocusRing
+                          onActivate={() => undefined}
+                          onClick={() => undefined}
+                        >
+                          <div className={`${playtimeReportsClass}__date-tile${isWeekend ? " is-weekend" : ""}`} aria-hidden="true">
+                            <span className={`${playtimeReportsClass}__date-tile-month`}>{tileMonth}</span>
+                            <span className={`${playtimeReportsClass}__date-tile-day`}>{tileDay}</span>
+                          </div>
+
+                          <div className={`${playtimeReportsClass}__session-main`}>
+                            <div className={`${playtimeReportsClass}__session-top`}>
+                              <span className={`${playtimeReportsClass}__session-range`}>{sessionLabel}</span>
+                              {weekdayText ? (
+                                <span className={`${playtimeReportsClass}__session-weekday`}>{weekdayText}</span>
+                              ) : null}
+                            </div>
+                            <div className={`${playtimeReportsClass}__session-meta`}>
+                              {deviceLabel ? (
+                                <span className={`${playtimeReportsClass}__meta-item`}>
+                                  <span className={`${playtimeReportsClass}__session-dot`} style={{ background: dotColor }} />
+                                  {deviceLabel}
+                                </span>
+                              ) : null}
+                              {session.migrated === "manually-changed" ? (
+                                <span className={`${playtimeReportsClass}__tag-manual`}>
+                                  {t("playtimeScreens.manual")}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className={`${playtimeReportsClass}__session-bar-track`} aria-hidden="true">
+                              <div
+                                className={`${playtimeReportsClass}__session-bar-fill${isNegative ? " is-negative" : isWeekend ? " is-weekend" : ""}`}
+                                style={{ width: barWidth }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className={`${playtimeReportsClass}__session-right`}>
+                            <span className={`${playtimeReportsClass}__session-duration${isNegative ? " is-negative" : ""}`}>
+                              {durationText}
+                            </span>
+                            {sharePct > 0 ? (
+                              <span className={`${playtimeReportsClass}__session-share`}>
+                                {t("playtimeScreens.yearShare", { value: formatNumber(sharePct) })}
+                              </span>
+                            ) : null}
+                          </div>
+                        </Focusable>
+                      );
+                    })}
+                  </Focusable>
+                ) : (
+                  <div className={`${playtimeReportsClass}__empty-card`}>
+                    <span>
+                      {selectedMonth !== null
+                        ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
+                        : t("playtimeScreens.noSessions")}
+                    </span>
+                    {selectedMonth !== null ? (
+                      <DialogButton
+                        className={`${playtimeReportsClass}__action-btn`}
+                        onClick={() => {
+                          setSelectedMonth(null);
+                          setOffset(0);
+                        }}
+                      >
+                        {t("playtimeScreens.clearMonthFilter")}
+                      </DialogButton>
+                    ) : null}
                   </div>
-                  <DialogButton
-                    className={`${playtimeReportsClass}__action-btn`}
-                    disabled={loading || !sessions.hasNext}
-                    onClick={() => setOffset((value) => value + SESSION_LIMIT)}
-                  >
-                    {t("playtimeScreens.next")}
-                  </DialogButton>
-                </Focusable>
-              ) : null}
+                )}
+
+                {sessions && (displayedSessions.length > 0 || sessions.hasPrev || sessions.hasNext) ? (
+                  <div style={{ marginTop: 12 }}>
+                    <PeriodPager
+                      label={displayedSessions.length
+                        ? sessions.total !== undefined
+                          ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)} / ${formatNumber(sessions.total)}`
+                          : `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)}`
+                        : formatNumber(0)}
+                      hasPrevious={!loading && Boolean(sessions.hasPrev)}
+                      hasNext={!loading && Boolean(sessions.hasNext)}
+                      onPrevious={() => {
+                        pendingPageScrollResetRef.current = true;
+                        setOffset((value) => Math.max(0, value - SESSION_LIMIT));
+                      }}
+                      onNext={() => {
+                        pendingPageScrollResetRef.current = true;
+                        setOffset((value) => value + SESSION_LIMIT);
+                      }}
+                      bindTriggers={false}
+                      showTriggerGlyphs={false}
+                    />
+                  </div>
+                ) : null}
+              </Focusable>
             </>
           )}
         </Focusable>
@@ -1038,6 +1066,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       title={t("playtimeScreens.gameActivity")}
       hideHeader={showChrome}
       topBar={topBar}
+      shellRef={shellRef}
       onButtonDown={handleTriggerNavigation}
       onSecondaryButton={showChrome ? () => openSessionSortMenu() : undefined}
       onSecondaryActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}

@@ -141,6 +141,7 @@ export function PlayTimePageShell({
         <>
           {topBar ? <div style={topBarHostStyle}>{topBar}</div> : null}
           <PlayTimeScrollPanel
+            className="decky-metadata-playtime-scroll"
             flow-children="column"
             style={topBar ? scrollPanelWithTopBarStyle : scrollPanelStyle}
           >

@@ -5,11 +5,25 @@ import {
   DropdownItem,
   TextField,
 } from "@decky/ui";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useT } from "../../i18n";
 import type { PlaytimeGame, PlaytimeScope } from "../api";
 import { classifyGameSource } from "./PlayTimeGameRow";
-import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
+import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
+
+const FILTER_MODAL_SCROLL_CLASS = "decky-metadata-filter-modal-scroll";
+
+const FILTER_MODAL_SCROLL_STYLE: CSSProperties = {
+  maxHeight: "38vh",
+  overflowY: "auto",
+  marginTop: 12,
+  padding: "12px 14px 12px 8px",
+  borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+  borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+  scrollPaddingTop: "56px",
+  scrollPaddingBottom: "20px",
+  boxSizing: "border-box",
+};
 
 export type ReportSourceFilter = "all" | "steam" | "nonSteam";
 export type ReportActivityFilter = "any" | "recent" | "multi";
@@ -123,17 +137,35 @@ export function ReportsFilterModal({
       onCancel={closeModal}
       onEscKeypress={closeModal}
     >
-      <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
+      <PlayTimeScrollPanel
+        className={FILTER_MODAL_SCROLL_CLASS}
+        flow-children="column"
+        style={FILTER_MODAL_SCROLL_STYLE}
+      >
         <DialogControlsSection style={{ marginTop: 0 }}>
-          <TextField
-            label={t("playtimeScreens.filterSearchLabel")}
-            description={t("playtimeScreens.filterSearchPlaceholder")}
-            value={draft.search}
-            onChange={(event) => {
-              const value = event.currentTarget?.value ?? event.target?.value ?? "";
-              setDraft((previous) => ({ ...previous, search: value }));
+          <div
+            onFocusCapture={(event) => {
+              let node: HTMLElement | null = event.currentTarget.parentElement;
+              while (node) {
+                if (node.classList?.contains(FILTER_MODAL_SCROLL_CLASS) || node.scrollTop > 0) {
+                  node.scrollTop = 0;
+                  if (node.classList?.contains(FILTER_MODAL_SCROLL_CLASS)) break;
+                }
+                node = node.parentElement;
+              }
             }}
-          />
+          >
+            <TextField
+              label={t("playtimeScreens.filterSearchLabel")}
+              description={t("playtimeScreens.filterSearchPlaceholder")}
+              bShowClearAction
+              value={draft.search}
+              onChange={(event) => {
+                const value = event.currentTarget?.value ?? event.target?.value ?? "";
+                setDraft((previous) => ({ ...previous, search: value }));
+              }}
+            />
+          </div>
           <DropdownItem
             label={t("playtimeScreens.scope")}
             selectedOption={draftScope}

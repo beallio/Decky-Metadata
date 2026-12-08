@@ -1031,37 +1031,28 @@ export const playtimeReportsCss = `
   top: 0;
   left: 0;
   right: 0;
-  height: 220px;
+  height: 140px;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
 }
 
 .${playtimeReportsClass}__hero-wash-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(22px) saturate(1.15) brightness(0.42);
-  transform: scale(1.08);
-  opacity: 0.65;
+  filter: blur(18px) saturate(1.1) brightness(0.42);
+  transform: scale(1.12);
+  opacity: 0.52;
   display: block;
 }
 
 .${playtimeReportsClass}__hero-wash-tint {
   width: 100%;
   height: 100%;
-  opacity: 0.52;
-}
-
-.${playtimeReportsClass}__hero-wash-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(21, 24, 30, 0.22) 0%,
-    rgba(21, 24, 30, 0.84) 68%,
-    var(--gpSystemDarkestGrey, #15181e) 100%
-  );
+  opacity: 0.45;
 }
 
 .${playtimeReportsClass}__activity-body {

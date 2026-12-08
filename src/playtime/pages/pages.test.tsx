@@ -422,10 +422,24 @@ describe("PlayTime screens", () => {
     const glyphs = tree.filter((node) => node.type === "SteamActionGlyph").map((node) => node.props.button);
     expect(glyphs).toEqual([12, 13]);
     const nextButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
+    // Simulate a scrolled Reports page before clicking Next -> scroll resets to top and focuses first row of page 2
+    const shell = tree.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.ref)!;
+    const scrollEl = { scrollTop: 940 } as HTMLElement;
+    const firstRowEl = { isConnected: true } as HTMLElement;
+    (shell.props.ref as { current: unknown }).current = {
+      querySelector: (selector: string) => {
+        if (selector === ".decky-metadata-playtime-scroll") return scrollEl;
+        if (selector === "[data-reports-initial-focus]") return firstRowEl;
+        return null;
+      },
+      querySelectorAll: () => [scrollEl],
+    };
     (nextButton.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => ReportsPage()));
     expect(reportGameRows(tree)).toHaveLength(50);
     expect(reportGameNames(tree)[0]).toBe("Game 50");
+    expect(scrollEl.scrollTop).toBe(0);
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(firstRowEl);
   });
 
   it("renders summary KPIs and SteamOS Storage list header controls on ReportsPage", async () => {
@@ -626,12 +640,18 @@ describe("PlayTime screens", () => {
     });
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, expect.any(String), expect.any(String), "device", 0, 50);
-    // Pinned header sits outside ScrollPanel; hero wash renders at top of body
+    // Pinned header sits outside ScrollPanel; masked hero wash renders cleanly without opaque fade overlay
     const headerIndex = tree.findIndex((node) => String(node.props.className ?? "").includes("__header"));
     const scrollIndex = tree.findIndex((node) => node.type === "ScrollPanel");
     expect(headerIndex).toBeGreaterThan(-1);
     expect(scrollIndex).toBeGreaterThan(headerIndex);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__hero-wash"))).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__hero-wash-fade"))).toBe(false);
+    // Session list is a column Focusable and every session row has onActivate so controller navigation focuses it
+    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "column" && String(node.props.className ?? "").includes("__session-list"))).toBe(true);
+    const sessionRowNodes = tree.filter((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__session-row"));
+    expect(sessionRowNodes).toHaveLength(2);
+    expect(sessionRowNodes.every((node) => typeof node.props.onActivate === "function" && typeof node.props.onClick === "function")).toBe(true);
     // Remote device shows short ID + manual tag; local device shows "This device"
     expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && nodes(node.props.children as React.ReactNode).length >= 0 && JSON.stringify(node.props.children).includes("12345678"))).toBe(true);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__tag-manual") && node.props.children === "playtimeScreens.manual")).toBe(true);
@@ -647,10 +667,11 @@ describe("PlayTime screens", () => {
     // Game title in pinned header and All Time KPI rendered cleanly
     expect(tree.some((node) => String(node.props.className ?? "").includes("__activity-title") && node.props.children === game.name)).toBe(true);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__kpi-value") && node.props.children === "2 h")).toBe(true);
-    // Session pager row uses row flow and shows range / total
-    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "row" && String(node.props.className ?? "").includes("__pager"))).toBe(true);
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__pager-label") && node.props.children === "1–2 / 2")).toBe(true);
+    // Session pager uses native SteamOS PeriodPager (row flow, standard DialogButtons without __action-btn shrink, centered range)
+    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "row" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
+    expect(tree.some((node) => node.type === "div" && node.props.children === "1–2 / 2" && (node.props.style as Record<string, unknown> | undefined)?.textAlign === "center")).toBe(true);
     const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
+    expect(next.props.className).toBeUndefined();
     (next.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, expect.any(String), expect.any(String), "device", 50, 50);

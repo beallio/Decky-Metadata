@@ -288,6 +288,7 @@ export function ReportsPage(): JSX.Element {
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
   const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
+  const pendingPageScrollResetRef = useRef(false);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
   const activeTabRef = useRef<ReportTab>(tab);
@@ -301,9 +302,37 @@ export function ReportsPage(): JSX.Element {
     setGamePage(0);
   }, [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption, filters]);
 
+  const resetShellScroll = (root: HTMLDivElement | null) => {
+    if (!root || typeof root.querySelector !== "function") return;
+    const scrollEl = root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll");
+    if (scrollEl) scrollEl.scrollTop = 0;
+    if (typeof root.querySelectorAll === "function") {
+      for (const candidate of Array.from(root.querySelectorAll<HTMLElement>("*"))) {
+        if (candidate.scrollTop > 0) candidate.scrollTop = 0;
+      }
+    }
+  };
+
   useEffect(() => {
     setSelectedDayDate(null);
+    resetShellScroll(shellRef.current);
   }, [range, tab, snapshot.scope]);
+
+  useEffect(() => {
+    if (!pendingPageScrollResetRef.current) return;
+    pendingPageScrollResetRef.current = false;
+    const root = shellRef.current;
+    if (!root || typeof root.querySelector !== "function") return;
+    const resetScrollAndFocus = () => {
+      resetShellScroll(root);
+      const firstRow = root.querySelector<HTMLElement>("[data-reports-initial-focus]");
+      if (firstRow && firstRow.isConnected) takeNativeFocus(firstRow);
+      resetShellScroll(root);
+    };
+    resetScrollAndFocus();
+    const timer = setTimeout(resetScrollAndFocus, 25);
+    return () => clearTimeout(timer);
+  }, [gamePage]);
 
   useEffect(() => {
     const focusKey = returnFocusKeyRef.current;
@@ -1099,8 +1128,16 @@ export function ReportsPage(): JSX.Element {
                       label={`${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`}
                       hasPrevious={safeGamePage > 0}
                       hasNext={gameStart + GAME_PAGE_SIZE < filteredGames.length}
-                      onPrevious={() => { returnFocusKeyRef.current = null; setGamePage(safeGamePage - 1); }}
-                      onNext={() => { returnFocusKeyRef.current = null; setGamePage(safeGamePage + 1); }}
+                      onPrevious={() => {
+                        returnFocusKeyRef.current = null;
+                        pendingPageScrollResetRef.current = true;
+                        setGamePage(safeGamePage - 1);
+                      }}
+                      onNext={() => {
+                        returnFocusKeyRef.current = null;
+                        pendingPageScrollResetRef.current = true;
+                        setGamePage(safeGamePage + 1);
+                      }}
                       bindTriggers={false}
                       showTriggerGlyphs={false}
                     />

@@ -77,7 +77,7 @@ export function PeriodPager({
   };
 
   return (
-    <Focusable flow-children="horizontal" style={pagerRowStyle} onButtonDown={bindTriggers ? handleButtonDown : undefined}>
+    <Focusable flow-children="row" style={pagerRowStyle} onButtonDown={bindTriggers ? handleButtonDown : undefined}>
       <FocusableButton style={pagerButtonStyle} disabled={!hasPrevious} onClick={onPrevious}>
         {showTriggerGlyphs ? (
           <span style={pagerButtonContentStyle}>
