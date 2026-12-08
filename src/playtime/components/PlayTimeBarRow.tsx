@@ -1,8 +1,15 @@
 import { Field } from "@decky/ui";
-import { useState } from "react";
+import { useState, type ComponentProps, type FC } from "react";
 import type { PlaytimeDisplayTime } from "../formatters";
 import { formatPlaytimeDuration } from "../formatters";
 import { colors, fontWeight, space } from "../../tokens";
+
+// @decky/ui's FieldProps omits Steam's NavNode navKey/data-* props forwarded to Focusable.
+type NavFieldProps = ComponentProps<typeof Field> & {
+  navKey?: string;
+  "data-playtime-focus-key"?: string;
+};
+const NavField = Field as FC<NavFieldProps>;
 
 export type PlayTimeBarRowProps = {
   title: string;
@@ -14,6 +21,7 @@ export type PlayTimeBarRowProps = {
   coverScale?: number;
   emptyLabel?: string;
   focusable?: boolean;
+  focusKey?: string;
   onActivate?: () => void;
 };
 
@@ -84,6 +92,7 @@ export function PlayTimeBarRow({
   coverScale = 1,
   emptyLabel,
   focusable,
+  focusKey,
   onActivate,
 }: PlayTimeBarRowProps): JSX.Element {
   const positive = Number.isFinite(seconds) && seconds > 0;
@@ -114,12 +123,14 @@ export function PlayTimeBarRow({
   const isFocusable = focusable ?? Boolean(onActivate);
 
   return (
-    <Field
+    <NavField
       label={title}
       description={detail}
       icon={coverIcon}
       focusable={isFocusable}
       highlightOnFocus={isFocusable}
+      navKey={focusKey}
+      data-playtime-focus-key={focusKey}
       onActivate={onActivate}
       onClick={onActivate}
       bottomSeparator="standard"
@@ -133,6 +144,6 @@ export function PlayTimeBarRow({
           {positive ? formatPlaytimeDuration(seconds, displayTime) : emptyLabel ?? formatPlaytimeDuration(0, displayTime)}
         </span>
       </div>
-    </Field>
+    </NavField>
   );
 }

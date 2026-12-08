@@ -10,14 +10,16 @@ import {
   Tabs,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
-import { playtimeGameRoute } from "../routes";
+import { PLAYTIME_ROUTES, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, t as i18nT, translateBackendError, useT } from "../../i18n";
+import { currentRouteHistoryKey } from "../../settingsRoute";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
 import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
@@ -132,6 +134,56 @@ function reportLabel(range: ReportRange): string {
 
 // Mounting every game row at once stalls Gaming Mode on large libraries.
 const GAME_PAGE_SIZE = 50;
+const MAX_REPORTS_RETURN_ENTRIES = 8;
+
+type ReportsReturnState = {
+  tab: ReportTab;
+  offset: number;
+  gamePage: number;
+  gameId: string;
+  historyKey: string | null;
+};
+
+const reportsReturnStates = new Map<string, ReportsReturnState>();
+let pendingReportsReturn: ReportsReturnState | null = null;
+
+const gameFocusKey = (gameId: string): string => `playtime-game-${gameId}`;
+
+const rememberReportsReturnState = (state: Omit<ReportsReturnState, "historyKey">) => {
+  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+  const entry: ReportsReturnState = { ...state, historyKey };
+  pendingReportsReturn = entry;
+  if (!historyKey) return;
+  if (reportsReturnStates.has(historyKey)) reportsReturnStates.delete(historyKey);
+  reportsReturnStates.set(historyKey, entry);
+  while (reportsReturnStates.size > MAX_REPORTS_RETURN_ENTRIES) {
+    const oldest = reportsReturnStates.keys().next().value;
+    if (oldest !== undefined) reportsReturnStates.delete(oldest);
+  }
+};
+
+const consumeReportsReturnState = (): ReportsReturnState | null => {
+  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+  if (historyKey) {
+    const fromHistory = reportsReturnStates.get(historyKey) ?? null;
+    reportsReturnStates.delete(historyKey);
+    const matchingPending = pendingReportsReturn
+      && (pendingReportsReturn.historyKey === null || pendingReportsReturn.historyKey === historyKey)
+      ? pendingReportsReturn
+      : null;
+    pendingReportsReturn = null;
+    return matchingPending ?? fromHistory;
+  }
+  const pending = pendingReportsReturn;
+  pendingReportsReturn = null;
+  return pending;
+};
+
+const clearReportsReturnState = () => {
+  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+  if (historyKey) reportsReturnStates.delete(historyKey);
+  pendingReportsReturn = null;
+};
 
 function reportBody(props: {
   tab: ReportTab;
@@ -154,10 +206,11 @@ function reportBody(props: {
   onPrevious(): void;
   onNext(): void;
   onRefresh(): void;
+  onOpenGame(gameId: string): void;
   gamePage: number;
   onGamePage(page: number): void;
 }) {
-  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh, gamePage, onGamePage } = props;
+  const { tab, range, daily, overall, recentIds, allTimeSummary, loading, error, scope, displayTime, coverScale, sortBy, translate: t, onScopeChange, onSortChange, hasPrevious, hasNext, onPrevious, onNext, onRefresh, onOpenGame, gamePage, onGamePage } = props;
   const activeDays = tab === "allTime"
     ? allTimeSummary?.active_days ?? 0
     : daily?.data.filter((day) => day.total > 0).length ?? 0;
@@ -281,7 +334,8 @@ function reportBody(props: {
                   seconds={item.totalTime}
                   maxSeconds={maxGameTime}
                   displayTime={displayTime}
-                  onActivate={() => Navigation.Navigate(playtimeGameRoute(item.game.id))}
+                  focusKey={gameFocusKey(item.game.id)}
+                  onActivate={() => onOpenGame(item.game.id)}
                 />
               );
             }) : <Field label={t("playtimeScreens.noGameActivity")} focusable={false} />}
@@ -309,8 +363,9 @@ function reportBody(props: {
 export function ReportsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
-  const [tab, setTab] = useState<ReportTab>("weekly");
-  const [offset, setOffset] = useState(0);
+  const [initialReturn] = useState(() => consumeReportsReturnState());
+  const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
+  const [offset, setOffset] = useState(() => initialReturn?.offset ?? 0);
   const [refreshCount, setRefreshCount] = useState(0);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
@@ -320,8 +375,37 @@ export function ReportsPage(): JSX.Element {
   const [error, setError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
-  const [gamePage, setGamePage] = useState(0);
-  useEffect(() => setGamePage(0), [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption]);
+  const [gamePage, setGamePage] = useState(() => initialReturn?.gamePage ?? 0);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
+  const didMountGamePageResetRef = useRef(false);
+  useEffect(() => {
+    if (!didMountGamePageResetRef.current) {
+      didMountGamePageResetRef.current = true;
+      return;
+    }
+    setGamePage(0);
+  }, [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption]);
+
+  useEffect(() => {
+    const focusKey = returnFocusKeyRef.current;
+    if (!focusKey || loading || !available) return;
+    const restore = () => {
+      const root = shellRef.current;
+      if (!root || returnFocusKeyRef.current !== focusKey) return;
+      returnFocusKeyRef.current = null;
+      const candidates = root.querySelectorAll<HTMLElement>("[data-playtime-focus-key]");
+      const target = Array.from(candidates).find(
+        (candidate) => candidate.getAttribute("data-playtime-focus-key") === focusKey,
+      ) ?? null;
+      if (!target) return;
+      const focused = nativeFocusedElement();
+      if (focused === target || (focused && target.contains(focused))) return;
+      takeNativeFocus(target);
+    };
+    const timer = setTimeout(restore, 25);
+    return () => clearTimeout(timer);
+  }, [available, loading]);
 
   useEffect(() => {
     if (!available) {
@@ -354,8 +438,17 @@ export function ReportsPage(): JSX.Element {
   }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope, tab]);
 
   const changeTab = (next: string) => {
+    returnFocusKeyRef.current = null;
     setTab(next as ReportTab);
     setOffset(0);
+  };
+  const openGame = (gameId: string) => {
+    rememberReportsReturnState({ tab, offset, gamePage, gameId });
+    Navigation.Navigate(playtimeGameRoute(gameId));
+  };
+  const leaveReports = () => {
+    clearReportsReturnState();
+    Navigation.NavigateBack();
   };
   const scopeOptions = [
     { data: "weekly", title: t("playtimeScreens.weekly"), content: null },
@@ -403,6 +496,7 @@ export function ReportsPage(): JSX.Element {
       activeTab={tab}
       onShowTab={changeTab}
       autoFocusContents
+      cancelSkipTabHeader
       tabs={scopeOptions.map((item) => ({
         id: item.data,
         title: item.title,
@@ -426,11 +520,12 @@ export function ReportsPage(): JSX.Element {
           onSortChange: (selectedSortByOption) => {
             void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
           },
-          onPrevious: () => setOffset((value) => value - 1),
-          onNext: () => setOffset((value) => value + 1),
+          onPrevious: () => { returnFocusKeyRef.current = null; setOffset((value) => value - 1); },
+          onNext: () => { returnFocusKeyRef.current = null; setOffset((value) => value + 1); },
           onRefresh: () => setRefreshCount((value) => value + 1),
+          onOpenGame: openGame,
           gamePage,
-          onGamePage: setGamePage,
+          onGamePage: (nextPage) => { returnFocusKeyRef.current = null; setGamePage(nextPage); },
         }) : null,
       }))}
     />;
@@ -440,7 +535,9 @@ export function ReportsPage(): JSX.Element {
     <PlayTimePageShell
       title={t("playtimeScreens.reports")}
       scrollable={!showTabs}
+      shellRef={shellRef}
       onButtonDown={handleTriggerNavigation}
+      onCancel={leaveReports}
     >
       {content}
     </PlayTimePageShell>

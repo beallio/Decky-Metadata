@@ -1,5 +1,5 @@
 import { DialogBody, DialogHeader, Focusable, Navigation, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
-import type { ComponentProps, CSSProperties, FC, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, FC, ReactNode, Ref } from "react";
 import type { GamepadEvent } from "@decky/ui";
 import { space } from "../../tokens";
 import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
@@ -76,25 +76,30 @@ export type PlayTimePageShellProps = {
   title: string;
   /** Default true. Set false when hosting Steam <Tabs>, which owns its own ScrollPanel. */
   scrollable?: boolean;
+  shellRef?: Ref<HTMLDivElement>;
   onButtonDown?: (event: GamepadEvent) => void;
+  onCancel?: () => void;
   children: ReactNode;
 };
 
 export function PlayTimePageShell({
   title,
   scrollable = true,
+  shellRef,
   onButtonDown,
+  onCancel,
   children,
 }: PlayTimePageShellProps): JSX.Element {
   const shellClassName = [gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
   return (
     <ShellFocusable
+      ref={shellRef}
       className={shellClassName}
       style={PLAYTIME_SHELL_STYLE}
       autoFocus={scrollable}
       focusableIfEmpty
       noFocusRing
-      onCancelButton={() => Navigation.NavigateBack()}
+      onCancelButton={onCancel ?? (() => Navigation.NavigateBack())}
       onButtonDown={onButtonDown}
     >
       {scrollable ? (

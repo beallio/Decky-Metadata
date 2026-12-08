@@ -48,6 +48,7 @@ const harness = vi.hoisted(() => {
     },
     openFilePicker: vi.fn(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
     navigation: { Navigate: vi.fn() },
+    openSettingsSubpage: vi.fn(),
     controller: {} as Record<string, any>,
     api: {} as Record<string, any>,
   };
@@ -100,6 +101,7 @@ vi.mock("@decky/ui", () => ({
   DialogControlsSectionHeader: "DialogControlsSectionHeader",
   DropdownItem: "DropdownItem",
   Field: "Field",
+  Navigation: harness.navigation,
   ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   ProgressBarWithInfo: "ProgressBarWithInfo",
@@ -111,6 +113,7 @@ vi.mock("@decky/ui", () => ({
     return { Close: harness.closeModal };
   }),
 }));
+vi.mock("../../settingsRoute", () => ({ openSettingsSubpage: harness.openSettingsSubpage }));
 vi.mock("../controller", () => ({ playtimeController: harness.controller }));
 vi.mock("../api", () => harness.api);
 vi.mock("../../i18n", () => ({
@@ -422,6 +425,24 @@ describe("PlayTime settings setup", () => {
     expect(toolButtons.every((button) => button.props?.disabled)).toBe(true);
     expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtimeSetup.enableLabel")).toBe(false);
     expect(nodes(tree).some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
+  });
+
+  it("opens PlayTime tool sub-pages with stable opener focus keys so B returns to the same View button", async () => {
+    const tree = await mountedSection();
+    const expected = [
+      ["playtimeSetup.reports", "/decky-metadata-playtime/reports", "playtime-tool-reports"],
+      ["playtimeSetup.trackingStatus", "/decky-metadata-playtime/tracking", "playtime-tool-tracking"],
+      ["playtimeSetup.associations", "/decky-metadata-playtime/associations", "playtime-tool-associations"],
+      ["playtimeSetup.manualAdjust", "/decky-metadata-playtime/adjust", "playtime-tool-adjust"],
+    ] as const;
+
+    for (const [label, route, focusKey] of expected) {
+      const button = control(tree, "ButtonItem", label)!;
+      expect(button.props?.navKey).toBe(focusKey);
+      expect(button.props?.["data-settings-focus-key"]).toBe(focusKey);
+      button.props?.onClick();
+      expect(harness.openSettingsSubpage).toHaveBeenLastCalledWith(route, focusKey, "playtime");
+    }
   });
 
   it("disables tools and shows the conflict reason when a competing plugin is active", async () => {

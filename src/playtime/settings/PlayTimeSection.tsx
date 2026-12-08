@@ -6,13 +6,13 @@ import {
   DialogControlsSectionHeader,
   DropdownItem,
   Field,
-  Navigation,
   ToggleField,
   showModal,
 } from "@decky/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps, type FC } from "react";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { featureConflictNotice } from "../../pluginConflicts";
+import { openSettingsSubpage } from "../../settingsRoute";
 import { ButtonLabel, inlineStatusStyle } from "../../styles";
 import { playtimeController } from "../controller";
 import type { PlaytimeSettings } from "../controller";
@@ -29,6 +29,19 @@ type ModalHandle = { Close: () => void };
 type DeckyLoaderWithPicker = typeof globalThis & {
   DeckyPluginLoader?: { openFilePicker?: typeof openFilePicker };
 };
+// @decky/ui's ButtonItemProps omits Steam's NavNode navKey/data-* props forwarded to DialogButton.
+type NavButtonItemProps = ComponentProps<typeof ButtonItem> & {
+  navKey?: string;
+  "data-settings-focus-key"?: string;
+};
+const NavButtonItem = ButtonItem as FC<NavButtonItemProps>;
+
+const PLAYTIME_TOOL_FOCUS_KEYS = {
+  reports: "playtime-tool-reports",
+  tracking: "playtime-tool-tracking",
+  associations: "playtime-tool-associations",
+  adjust: "playtime-tool-adjust",
+} as const;
 
 function usePlaytimeSnapshot() {
   const [snapshot, setSnapshot] = useState(playtimeController.getSnapshot());
@@ -233,10 +246,38 @@ export function PlayTimeSection() {
 
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.toolsHeading")}</DialogControlsSectionHeader>
-      <ButtonItem layout="inline" label={t("playtimeSetup.reports")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.reports)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.trackingStatus")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.tracking)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.associations")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.associations)}>{t("settings.action.view")}</ButtonItem>
-      <ButtonItem layout="inline" label={t("playtimeSetup.manualAdjust")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.adjust)}>{t("settings.action.view")}</ButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.reports")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.reports}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.reports}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.trackingStatus")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.tracking}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.tracking}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.associations")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.associations}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.associations}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.manualAdjust")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.adjust}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.adjust}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
       {snapshot.conflict.pluginName && notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
     </DialogControlsSection>
 
