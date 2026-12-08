@@ -1027,8 +1027,8 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join(" ");
             assert!(
-                plan.contains("SEARCH play_time USING INDEX play_time_date_time_idx"),
-                "{plan}"
+                plan.contains("SEARCH play_time USING INDEX play_time_date_time_idx")
+                    || plan.contains("SEARCH play_time USING INDEX play_time_device_game_date_time_idx"),
             );
             assert!(!plan.contains("SCAN play_time"), "{plan}");
         }
@@ -1049,10 +1049,36 @@ mod tests {
             .collect::<Vec<_>>()
             .join(" ");
         assert!(
-            device_plan.contains("play_time_device_date_time_idx"),
+            device_plan.contains("play_time_device_date_time_idx")
+                || device_plan.contains("play_time_device_game_date_time_idx"),
             "{device_plan}"
         );
         assert!(plan.contains("play_time_game_id_date_time_idx"), "{plan}");
+    }
+    #[test]
+    fn device_scoped_per_game_queries_use_device_game_date_index() {
+        let connection = db();
+        let queries = [
+            "EXPLAIN QUERY PLAN SELECT pt.game_id FROM play_time pt WHERE pt.game_id IN ('g') AND pt.device_id = 'device-a' AND pt.date_time = (SELECT MAX(last.date_time) FROM play_time last WHERE last.game_id = pt.game_id AND last.device_id = 'device-a') AND pt.rowid = (SELECT MAX(tie.rowid) FROM play_time tie WHERE tie.game_id = pt.game_id AND tie.date_time = pt.date_time AND tie.device_id = 'device-a')",
+            "EXPLAIN QUERY PLAN SELECT period.game_id, period.total_time, (SELECT MAX(last.date_time) FROM play_time last WHERE last.game_id = period.game_id AND last.device_id = 'device-a') FROM (SELECT game_id, SUM(duration) AS total_time FROM play_time pt WHERE pt.date_time >= '2025-01-01' AND pt.date_time < '2025-02-01' AND pt.device_id = 'device-a' GROUP BY game_id) period",
+            "EXPLAIN QUERY PLAN SELECT date_time FROM play_time pt WHERE pt.device_id = 'device-a' AND pt.game_id IN ('g') ORDER BY pt.date_time DESC LIMIT 50",
+            "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM play_time pt WHERE pt.device_id = 'device-a' AND pt.game_id IN ('g')",
+            "EXPLAIN QUERY PLAN SELECT EXISTS(SELECT 1 FROM play_time WHERE date_time < '2025-01-01' AND device_id = 'device-a' AND game_id IN ('g')), EXISTS(SELECT 1 FROM play_time WHERE date_time >= '2025-02-01' AND device_id = 'device-a' AND game_id IN ('g'))",
+        ];
+        for query in queries {
+            let plan: String = connection
+                .prepare(query)
+                .unwrap()
+                .query_map([], |row| row.get::<_, String>(3))
+                .unwrap()
+                .map(Result::unwrap)
+                .collect::<Vec<_>>()
+                .join(" ");
+            assert!(
+                plan.contains("play_time_device_game_date_time_idx"),
+                "{query}: {plan}"
+            );
+        }
     }
 
     #[test]
@@ -1411,14 +1437,15 @@ mod tests {
             .join(" ");
         assert_eq!(
             plan.matches("SEARCH pt USING INDEX play_time_device_date_time_idx (device_id=?)")
-                .count(),
+                .count()
+                + plan.matches("SEARCH pt USING INDEX play_time_device_game_date_time_idx (device_id=?)")
+                    .count(),
             1,
             "{plan}"
         );
         assert!(
-            plan.contains(
-                "SEARCH last USING INDEX play_time_device_date_time_idx (device_id=? AND date_time=?)"
-            ),
+            plan.contains("SEARCH last USING INDEX play_time_device_date_time_idx (device_id=? AND date_time=?)")
+                || plan.contains("SEARCH last USING COVERING INDEX play_time_device_game_date_time_idx (device_id=? AND game_id=? AND date_time=?)"),
             "{plan}"
         );
         assert!(!plan.contains("SCAN last"), "{plan}");
