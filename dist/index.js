@@ -32858,8 +32858,14 @@ const consumeSettingsLaunchState = () => {
 const getSteamHistory = () => {
     // Current Steam has SteamUIStore and no Router global; older builds have Router.
     const host = globalThis;
-    const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
-    return windowStore?.GamepadUIMainWindowInstance?.m_history;
+    try {
+        const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
+        return windowStore?.GamepadUIMainWindowInstance?.m_history;
+    }
+    catch {
+        // A throwing Steam getter must not block B navigation; callers treat this as no history.
+        return undefined;
+    }
 };
 // Some route contexts report Steam's "/routes" prefix; both forms are the open Settings page.
 const normalizeRoutePath = (pathname) => pathname?.replace(/^\/routes(?=\/)/, "");
@@ -54457,14 +54463,10 @@ const PLAYTIME_MODAL_SCROLL_STYLE = {
 const SCROLL_PANEL_CASE_X = /\{\s*case\s*["'`]x["'`]\s*:/;
 const isScrollPanelExport = (candidate) => {
     try {
-        const render = typeof candidate === "function"
-            ? candidate
-            : candidate && typeof candidate === "object" && "render" in candidate
-                ? candidate.render
-                : undefined;
-        if (typeof render !== "function")
+        if (!candidate || typeof candidate !== "object" || !("render" in candidate))
             return false;
-        return SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
+        const render = candidate.render;
+        return typeof render === "function" && SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
     }
     catch {
         return false;
@@ -54489,6 +54491,16 @@ function resolvePlayTimeScrollPanel() {
     }
     catch {
         found = null;
+    }
+    if (!found) {
+        try {
+            const matched = findSteamVar(isScrollPanelExport);
+            if (isScrollPanelExport(matched))
+                found = matched;
+        }
+        catch {
+            found = null;
+        }
     }
     resolvedScrollPanel = found;
     return found ?? "div";
@@ -61162,8 +61174,12 @@ function SettingsPage() {
             if (!target)
                 return;
             returnFocusRef.current = null;
+            if (!target.isConnected)
+                return;
             const focused = nativeFocusedElement();
-            if (focused === target || (focused && target.contains(focused)))
+            if (focused && !root.contains(focused))
+                return;
+            if (focused === target || target.contains(focused))
                 return;
             takeNativeFocus(target);
         };
@@ -63648,10 +63664,12 @@ function ReportsPage() {
             returnFocusKeyRef.current = null;
             const candidates = root.querySelectorAll("[data-playtime-focus-key]");
             const target = Array.from(candidates).find((candidate) => candidate.getAttribute("data-playtime-focus-key") === focusKey) ?? null;
-            if (!target)
+            if (!target || !target.isConnected)
                 return;
             const focused = nativeFocusedElement();
-            if (focused === target || (focused && target.contains(focused)))
+            if (focused && !root.contains(focused))
+                return;
+            if (focused === target || target.contains(focused))
                 return;
             takeNativeFocus(target);
         };
@@ -63710,6 +63728,10 @@ function ReportsPage() {
     const showTabs = snapshot.settingsLoaded && available;
     const handleTriggerNavigation = showTabs && tab !== "allTime"
         ? (event) => {
+            if (event.detail.button !== DFL.GamepadButton.TRIGGER_LEFT
+                && event.detail.button !== DFL.GamepadButton.TRIGGER_RIGHT)
+                return;
+            returnFocusKeyRef.current = null;
             if (loading)
                 return;
             if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
@@ -63751,13 +63773,20 @@ function ReportsPage() {
                     translate: t,
                     hasPrevious: !loading && Boolean(daily?.hasPrev),
                     hasNext: !loading && Boolean(daily?.hasNext),
-                    onScopeChange: (scope) => { void playtimeController.setScope(scope); },
+                    onScopeChange: (scope) => {
+                        returnFocusKeyRef.current = null;
+                        void playtimeController.setScope(scope);
+                    },
                     onSortChange: (selectedSortByOption) => {
+                        returnFocusKeyRef.current = null;
                         void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
                     },
                     onPrevious: () => { returnFocusKeyRef.current = null; setOffset((value) => value - 1); },
                     onNext: () => { returnFocusKeyRef.current = null; setOffset((value) => value + 1); },
-                    onRefresh: () => setRefreshCount((value) => value + 1),
+                    onRefresh: () => {
+                        returnFocusKeyRef.current = null;
+                        setRefreshCount((value) => value + 1);
+                    },
                     onOpenGame: openGame,
                     gamePage,
                     onGamePage: (nextPage) => { returnFocusKeyRef.current = null; setGamePage(nextPage); },
