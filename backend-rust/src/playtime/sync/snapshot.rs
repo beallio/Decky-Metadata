@@ -5,6 +5,11 @@ use rusqlite::{Connection, OpenFlags, params};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+const DELETE_STALE_PEER_ROWS: &str = "DELETE FROM play_time WHERE device_id=?1
+    AND (session_id IS NULL OR session_id NOT IN (
+        SELECT session_id FROM peer.play_time WHERE device_id=?1 AND session_id IS NOT NULL
+    ))";
+
 
 pub struct PeerImport {
     pub device_id: String,
@@ -291,14 +296,7 @@ pub(crate) fn import_validated_peer_files(
         }
         let transaction = (|| -> rusqlite::Result<usize> {
             conn.execute_batch("BEGIN IMMEDIATE")?;
-            conn.execute(
-                "DELETE FROM play_time WHERE device_id=?1 AND NOT EXISTS (
-                    SELECT 1 FROM peer.play_time
-                    WHERE peer.play_time.device_id=?1
-                      AND peer.play_time.session_id=main.play_time.session_id
-                 )",
-                [&file.device_id],
-            )?;
+            conn.execute(DELETE_STALE_PEER_ROWS, [&file.device_id])?;
             let rows = conn.execute(
                 "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
                  SELECT date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min
@@ -711,6 +709,74 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
+    #[test]
+    fn imports_published_snapshot_and_cleans_rows_without_correlated_scan() {
+        let dir = temp_dir();
+        let peer_id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let source_path = dir.join("source.db");
+        let peer = Connection::open(&source_path).unwrap();
+        schema(&peer);
+        play(&peer, peer_id, "current-peer-game", 42);
+        peer.execute(
+            "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
+             VALUES('2026-01-01',5,'null-session-game',NULL,NULL,?1,1767225600,0)",
+            [peer_id],
+        )
+        .unwrap();
+        drop(peer);
+        let published = publish(&source_path, &dir, peer_id).unwrap();
+
+        let local = Connection::open_in_memory().unwrap();
+        schema(&local);
+        play(&local, "local", "local-game", 7);
+        play(&local, peer_id, "stale-peer-game", 3);
+        local
+            .execute(
+                "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
+                 VALUES('2026-01-01',1,'old-null-session',NULL,NULL,?1,1767225600,0)",
+                [peer_id],
+            )
+            .unwrap();
+
+        local
+            .execute_batch(&format!("ATTACH DATABASE '{}' AS peer", published.display()))
+            .unwrap();
+        let plan = local
+            .prepare(&format!("EXPLAIN QUERY PLAN {DELETE_STALE_PEER_ROWS}"))
+            .unwrap()
+            .query_map([peer_id], |row| row.get::<_, String>(3))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+            .join(" ");
+        assert!(!plan.contains("CORRELATED"));
+        local.execute_batch("DETACH DATABASE peer").unwrap();
+
+        let report = import_peers(&local, &dir, "local").unwrap();
+        assert_eq!(report.peers[0].status, "imported");
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT group_concat(game_id, ',') FROM (SELECT game_id FROM play_time ORDER BY game_id)",
+                    [],
+                    |row| row.get::<_, String>(0),
+                )
+                .unwrap(),
+            "current-peer-game,local-game,null-session-game"
+        );
+        assert_eq!(
+            local
+                .query_row(
+                    "SELECT COUNT(*) FROM play_time WHERE device_id=?1 AND session_id IS NULL",
+                    [peer_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap(),
+            1
+        );
+        drop(local);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn invalid_peer_is_reported_without_changing_local_rows() {
         let dir = temp_dir();
