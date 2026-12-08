@@ -371,12 +371,19 @@ describe("PlayTime screens", () => {
     await Promise.resolve();
   });
 
-  it("renders all calendar days (1..last) with numeric labels and weekend shading on the Monthly chart", async () => {
+  it("renders all calendar days (1..last) with numeric labels, Month Year period label, and weekend shading on the Monthly chart", async () => {
     const now = new Date();
     const expectedDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const expectedMonthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(
+      new Date(now.getFullYear(), now.getMonth(), 1),
+    );
     let tree = nodes(await renderWithEffects(() => ReportsPage()));
     (reportTabButton(tree, "monthly").props.onActivate as () => void)();
     tree = nodes(await renderWithEffects(() => ReportsPage()));
+
+    const periodLabel = tree.find((node) => String(node.props.className ?? "").includes("__period-label"));
+    expect(periodLabel?.props.children).toBe(expectedMonthLabel);
+    expect(String(periodLabel?.props.children)).not.toContain("–");
 
     const dailyBars = tree.find((node) => String(node.props.className ?? "").includes("__daily-bars"))!;
     expect(String(dailyBars.props.className)).toContain("is-monthly");

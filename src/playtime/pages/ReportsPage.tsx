@@ -158,7 +158,10 @@ function displayDate(date: string): Date {
   return new Date(year, month - 1, day);
 }
 
-function reportLabel(range: ReportRange): string {
+function reportLabel(tab: ReportTab, range: ReportRange): string {
+  if (tab === "monthly") {
+    return formatDate(range.start, { month: "long", year: "numeric" });
+  }
   return `${formatDate(range.start)} – ${formatDate(range.end)}`;
 }
 
@@ -778,7 +781,7 @@ export function ReportsPage(): JSX.Element {
                       <span>{t("playtimeScreens.previous")}</span>
                     </div>
                   )}
-                  <span className={`${playtimeReportsClass}__period-label`}>{reportLabel(range)}</span>
+                  <span className={`${playtimeReportsClass}__period-label`}>{reportLabel(tab, range)}</span>
                   {hasNextPeriod ? (
                     <Focusable
                       data-reports-period="next"

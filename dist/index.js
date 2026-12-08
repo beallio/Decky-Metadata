@@ -65462,7 +65462,10 @@ function displayDate(date) {
     const [year, month, day] = date.split("-").map(Number);
     return new Date(year, month - 1, day);
 }
-function reportLabel(range) {
+function reportLabel(tab, range) {
+    if (tab === "monthly") {
+        return formatDate(range.start, { month: "long", year: "numeric" });
+    }
     return `${formatDate(range.start)} – ${formatDate(range.end)}`;
 }
 // Mounting every game row at once stalls Gaming Mode on large libraries.
@@ -65912,7 +65915,7 @@ function ReportsPage() {
                                             }, onClick: () => {
                                                 returnFocusKeyRef.current = null;
                                                 setOffset((value) => value - 1);
-                                            }, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: reportLabel(range) }), hasNextPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
+                                            }, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: reportLabel(tab, range) }), hasNextPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
                                                 returnFocusKeyRef.current = null;
                                                 setOffset((value) => value + 1);
                                             }, onClick: () => {
