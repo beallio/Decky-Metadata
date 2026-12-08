@@ -673,13 +673,48 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__cover-placeholder {
   width: 100%;
   height: 100%;
+  position: relative;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #21344a 0%, #111924 100%);
+  color: rgba(235, 240, 245, 0.85);
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #232a35 0%, #111720 100%);
-  color: rgba(220, 222, 223, 0.55);
-  font-size: 16px;
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder-title {
+  font-size: 10px;
   font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  padding-right: 12px;
 }
 
 .${playtimeReportsClass}__row-info {

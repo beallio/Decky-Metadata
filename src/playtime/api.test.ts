@@ -20,6 +20,7 @@ describe("PlayTime RPC bindings", () => {
       "playtime_per_game_overall_statistics", "playtime_game_sessions", "playtime_all_time_summary", "playtime_get_association_candidates",
       "playtime_create_game_association", "playtime_get_game_association_component", "playtime_confirm_game_association_component",
       "playtime_detach_game_association_member", "playtime_dissolve_game_association_component", "playtime_get_all_game_associations",
+      "playtime_resolve_covers",
       "playtime_import_scan", "playtime_import_run", "playtime_sync_status", "playtime_sync_syncthing_detect",
       "playtime_sync_syncthing_setup", "playtime_sync_r2_import_config", "playtime_sync_r2_test",
       "playtime_sync_disconnect", "playtime_sync_now",

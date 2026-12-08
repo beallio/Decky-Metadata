@@ -27,6 +27,7 @@ type SteamAppStoreLike = {
   // Valve's SteamUI spells this method "GetCustomLandcapeImageURLs" (missing the "s").
   GetCustomLandcapeImageURLs?: (overview: SteamOverviewLike) => string[] | undefined;
   GetCustomLandscapeImageURLs?: (overview: SteamOverviewLike) => string[] | undefined;
+  GetCustomHeroImageURLs?: (overview: SteamOverviewLike) => string[] | undefined;
   GetCustomVerticalCapsuleURLs?: (overview: SteamOverviewLike) => string[] | undefined;
   GetVerticalCapsuleURLForApp?: (overview: SteamOverviewLike) => string | undefined;
 };
@@ -55,10 +56,10 @@ export function classifyGameSource(gameId: string): GameLibrarySource {
   return numericId < 0x80000000 ? "steam" : "nonSteam";
 }
 
-export function resolveLandscapeCoverUrls(gameId: string | undefined): string[] {
-  if (!gameId || !/^\d+$/.test(gameId)) return [];
-  const numericId = Number(gameId);
-  if (!Number.isSafeInteger(numericId) || numericId <= 0) return [];
+export function resolveLandscapeCoverUrls(
+  gameId: string | undefined,
+  extraUrls?: readonly (string | undefined | null)[],
+): string[] {
   const urls: string[] = [];
   const add = (url: unknown) => {
     if (typeof url === "string" && url.length > 0 && !urls.includes(url)) urls.push(url);
@@ -67,30 +68,59 @@ export function resolveLandscapeCoverUrls(gameId: string | undefined): string[] 
     if (!Array.isArray(list)) return;
     for (const url of list) add(url);
   };
-  try {
-    const globals = globalThis as {
-      appStore?: SteamAppStoreLike;
-      appDetailsStore?: SteamAppDetailsStoreLike;
-    };
-    const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
-    if (overview) {
-      addAll(globals.appStore?.GetCustomLandcapeImageURLs?.(overview));
-      addAll(globals.appStore?.GetCustomLandscapeImageURLs?.(overview));
-      addAll(globals.appDetailsStore?.GetHeaderImages?.(overview, false));
-      // Shortcuts without a custom wide capsule may still have custom vertical art.
-      if (numericId >= 0x80000000) {
-        addAll(globals.appStore?.GetCustomVerticalCapsuleURLs?.(overview));
-        add(globals.appStore?.GetVerticalCapsuleURLForApp?.(overview));
+  if (gameId && /^\d+$/.test(gameId)) {
+    const numericId = Number(gameId);
+    if (Number.isSafeInteger(numericId) && numericId > 0) {
+      try {
+        const globals = globalThis as {
+          appStore?: SteamAppStoreLike;
+          appDetailsStore?: SteamAppDetailsStoreLike;
+        };
+        const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
+        if (overview) {
+          addAll(globals.appStore?.GetCustomLandcapeImageURLs?.(overview));
+          addAll(globals.appStore?.GetCustomLandscapeImageURLs?.(overview));
+          addAll(globals.appDetailsStore?.GetHeaderImages?.(overview, false));
+          addAll(globals.appStore?.GetCustomHeroImageURLs?.(overview));
+          // Shortcuts without a custom wide capsule may still have custom vertical art.
+          if (numericId >= 0x80000000) {
+            addAll(globals.appStore?.GetCustomVerticalCapsuleURLs?.(overview));
+            add(globals.appStore?.GetVerticalCapsuleURLForApp?.(overview));
+          }
+        }
+      } catch {
+        // Fall back to Steam CDN when Steam stores are unavailable.
+      }
+      if (numericId < 0x80000000) {
+        add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/header.jpg`);
+        add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`);
+        add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/capsule_616x353.jpg`);
+        add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/library_hero.jpg`);
       }
     }
-  } catch {
-    // Fall back to Steam CDN when Steam stores are unavailable.
   }
-  if (numericId < 0x80000000) {
-    add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/header.jpg`);
-    add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`);
+  if (extraUrls) {
+    for (const url of extraUrls) add(url);
   }
   return urls;
+}
+
+const FALLBACK_GRADIENTS = [
+  "linear-gradient(135deg, #21344a 0%, #111924 100%)",
+  "linear-gradient(135deg, #2a2847 0%, #151424 100%)",
+  "linear-gradient(135deg, #1d383d 0%, #101e22 100%)",
+  "linear-gradient(135deg, #38253b 0%, #1c131e 100%)",
+  "linear-gradient(135deg, #3a3123 0%, #1c1812 100%)",
+  "linear-gradient(135deg, #22382c 0%, #121e18 100%)",
+] as const;
+
+export function fallbackTileGradient(seed: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length]!;
 }
 
 export type PlayTimeGameRowProps = {
@@ -105,10 +135,27 @@ export type PlayTimeGameRowProps = {
   coverScale?: number;
   recent?: boolean;
   barColor?: string;
+  resolvedCoverUrl?: string;
+  onCoverMissing?: (gameId: string, title: string) => void;
   focusKey?: string;
   initialFocus?: boolean;
   onActivate: () => void;
 };
+
+const steamBadgeIcon = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2a10 10 0 0 0-9.9 8.6l5.3 2.2a2.9 2.9 0 0 1 1.6-.5h.2l2.4-3.4v-.1a3.8 3.8 0 1 1 3.8 3.8h-.1l-3.3 2.4v.2a2.9 2.9 0 0 1-5.7.6l-3.8-1.6A10 10 0 1 0 12 2Zm-3.1 14.3-1.2-.5a2.1 2.1 0 0 0 4-.7 2.1 2.1 0 0 0-1.2-2.7l1.2.5a1.5 1.5 0 0 1-1.1 2.8 1.5 1.5 0 0 1-.8-.8l-.9-.4a2.1 2.1 0 0 0 0 1.8Zm6.5-5.6a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+  </svg>
+);
+
+const nonSteamBadgeIcon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="3" y="6" width="18" height="12" rx="3" />
+    <path d="M8 10v4M6 12h4" />
+    <circle cx="15.5" cy="11" r="1" fill="currentColor" />
+    <circle cx="18" cy="13" r="1" fill="currentColor" />
+  </svg>
+);
 
 const sessionsIcon = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -147,6 +194,8 @@ export function PlayTimeGameRow({
   coverScale = 1,
   recent = false,
   barColor = colors.accent,
+  resolvedCoverUrl,
+  onCoverMissing,
   focusKey,
   initialFocus = false,
   onActivate,
@@ -155,7 +204,7 @@ export function PlayTimeGameRow({
   const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
   const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
   const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
-  const coverUrls = resolveLandscapeCoverUrls(gameId);
+  const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
   const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
   const [failedCover, setFailedCover] = useState<{ key: string; index: number }>({ key: coverKey, index: 0 });
   const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
@@ -169,7 +218,17 @@ export function PlayTimeGameRow({
     ? Math.max(1, Math.round((seconds / totalPeriodSeconds) * 100))
     : 0;
   const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-  const initialLetter = title.trim().charAt(0).toUpperCase() || "#";
+  const source = classifyGameSource(gameId);
+  const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
+  const fallbackTitle = title.trim() || gameId;
+
+  const handleCoverError = () => {
+    const nextIndex = urlIndex + 1;
+    setFailedCover({ key: coverKey, index: nextIndex });
+    if (nextIndex >= coverUrls.length) {
+      onCoverMissing?.(gameId, title);
+    }
+  };
 
   return (
     <NavFocusable
@@ -186,8 +245,17 @@ export function PlayTimeGameRow({
         className={`${playtimeReportsClass}__cover-wrap`}
         style={{ width: coverWidth, height: coverHeight }}
       >
-        <div className={`${playtimeReportsClass}__cover-placeholder`} aria-hidden="true">
-          {initialLetter}
+        <div
+          className={`${playtimeReportsClass}__cover-placeholder`}
+          style={{ background: fallbackBg }}
+          aria-hidden="true"
+        >
+          <span className={`${playtimeReportsClass}__cover-placeholder-badge`}>
+            {source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon}
+          </span>
+          <span className={`${playtimeReportsClass}__cover-placeholder-title`}>
+            {fallbackTitle}
+          </span>
         </div>
         {coverUrl ? (
           <img
@@ -197,7 +265,7 @@ export function PlayTimeGameRow({
             alt=""
             loading="lazy"
             decoding="async"
-            onError={() => setFailedCover({ key: coverKey, index: urlIndex + 1 })}
+            onError={handleCoverError}
           />
         ) : null}
       </div>

@@ -146,6 +146,16 @@ export const detachGameAssociationMember = callable<[gameId: string], Associatio
 export const dissolveGameAssociationComponent = callable<[gameId: string], AssociationMutationResult>("playtime_dissolve_game_association_component");
 export const getAllGameAssociations = callable<[], GameAssociationRecord[]>("playtime_get_all_game_associations");
 
+export type PlaytimeCoverRequest = {
+  game_id: string;
+  name: string;
+  allow_online?: boolean;
+};
+export type PlaytimeCoversResult = {
+  covers: Record<string, string>;
+};
+export const resolveCovers = callable<[requests: PlaytimeCoverRequest[]], PlaytimeCoversResult>("playtime_resolve_covers");
+
 export type PlaytimeImportScan = {
   available: boolean;
   accounts: Array<{

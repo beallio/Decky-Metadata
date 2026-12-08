@@ -51,6 +51,7 @@ const state = vi.hoisted(() => ({
     dissolveGameAssociationComponent: vi.fn(),
     syncStatus: vi.fn(),
     importScan: vi.fn(),
+    resolveCovers: vi.fn(),
   },
   ui: { showModal: vi.fn(), showContextMenu: vi.fn(), navigate: vi.fn(), navigateBack: vi.fn() },
   nativeFocus: {
@@ -276,6 +277,7 @@ beforeEach(() => {
     last_error: null,
   });
   state.api.importScan.mockResolvedValue({ available: false, accounts: [], legacy: null });
+  state.api.resolveCovers.mockResolvedValue({ covers: {} });
 });
 
 describe("PlayTime screens", () => {
@@ -399,6 +401,28 @@ describe("PlayTime screens", () => {
     (clearBtn.props.onActivate as () => void)();
     tree = nodes(await renderWithEffects(() => ReportsPage()));
     expect(reportGameNames(tree)).toEqual(["Hades II", "Retro Shortcut"]);
+  });
+
+  it("requests backend cover resolution for non-Steam games lacking local Steam artwork", async () => {
+    const nonSteamGame = { id: "3430092508", name: "Hades II" };
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [{
+        date: start_date,
+        games: [{ game: nonSteamGame, totalTime: 1800, sessions: [session], lastSession: session }],
+        total: 1800,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    }));
+    state.api.resolveCovers.mockResolvedValueOnce({
+      covers: { "3430092508": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg" },
+    });
+
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(state.api.resolveCovers).toHaveBeenCalledWith([
+      { game_id: "3430092508", name: "Hades II", allow_online: true },
+    ]);
+    expect(tree.some((node) => node.type === "img" && node.props.src === "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg")).toBe(true);
   });
 
   it("does not load page data without a current user and reloads when the user changes", async () => {

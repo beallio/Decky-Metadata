@@ -53867,6 +53867,7 @@ const confirmGameAssociationComponent = callable("playtime_confirm_game_associat
 const detachGameAssociationMember = callable("playtime_detach_game_association_member");
 const dissolveGameAssociationComponent = callable("playtime_dissolve_game_association_component");
 const getAllGameAssociations = callable("playtime_get_all_game_associations");
+const resolveCovers = callable("playtime_resolve_covers");
 const importScan = callable("playtime_import_scan");
 const importRun = callable("playtime_import_run");
 const syncStatus = callable("playtime_sync_status");
@@ -64921,13 +64922,48 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__cover-placeholder {
   width: 100%;
   height: 100%;
+  position: relative;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #21344a 0%, #111924 100%);
+  color: rgba(235, 240, 245, 0.85);
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #232a35 0%, #111720 100%);
-  color: rgba(220, 222, 223, 0.55);
-  font-size: 16px;
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder-title {
+  font-size: 10px;
   font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  padding-right: 12px;
 }
 
 .${playtimeReportsClass}__row-info {
@@ -65124,12 +65160,7 @@ function classifyGameSource(gameId) {
     }
     return numericId < 0x80000000 ? "steam" : "nonSteam";
 }
-function resolveLandscapeCoverUrls(gameId) {
-    if (!gameId || !/^\d+$/.test(gameId))
-        return [];
-    const numericId = Number(gameId);
-    if (!Number.isSafeInteger(numericId) || numericId <= 0)
-        return [];
+function resolveLandscapeCoverUrls(gameId, extraUrls) {
     const urls = [];
     const add = (url) => {
         if (typeof url === "string" && url.length > 0 && !urls.includes(url))
@@ -65141,39 +65172,69 @@ function resolveLandscapeCoverUrls(gameId) {
         for (const url of list)
             add(url);
     };
-    try {
-        const globals = globalThis;
-        const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
-        if (overview) {
-            addAll(globals.appStore?.GetCustomLandcapeImageURLs?.(overview));
-            addAll(globals.appStore?.GetCustomLandscapeImageURLs?.(overview));
-            addAll(globals.appDetailsStore?.GetHeaderImages?.(overview, false));
-            // Shortcuts without a custom wide capsule may still have custom vertical art.
-            if (numericId >= 0x80000000) {
-                addAll(globals.appStore?.GetCustomVerticalCapsuleURLs?.(overview));
-                add(globals.appStore?.GetVerticalCapsuleURLForApp?.(overview));
+    if (gameId && /^\d+$/.test(gameId)) {
+        const numericId = Number(gameId);
+        if (Number.isSafeInteger(numericId) && numericId > 0) {
+            try {
+                const globals = globalThis;
+                const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
+                if (overview) {
+                    addAll(globals.appStore?.GetCustomLandcapeImageURLs?.(overview));
+                    addAll(globals.appStore?.GetCustomLandscapeImageURLs?.(overview));
+                    addAll(globals.appDetailsStore?.GetHeaderImages?.(overview, false));
+                    addAll(globals.appStore?.GetCustomHeroImageURLs?.(overview));
+                    // Shortcuts without a custom wide capsule may still have custom vertical art.
+                    if (numericId >= 0x80000000) {
+                        addAll(globals.appStore?.GetCustomVerticalCapsuleURLs?.(overview));
+                        add(globals.appStore?.GetVerticalCapsuleURLForApp?.(overview));
+                    }
+                }
+            }
+            catch {
+                // Fall back to Steam CDN when Steam stores are unavailable.
+            }
+            if (numericId < 0x80000000) {
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/header.jpg`);
+                add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`);
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/capsule_616x353.jpg`);
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/library_hero.jpg`);
             }
         }
     }
-    catch {
-        // Fall back to Steam CDN when Steam stores are unavailable.
-    }
-    if (numericId < 0x80000000) {
-        add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/header.jpg`);
-        add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`);
+    if (extraUrls) {
+        for (const url of extraUrls)
+            add(url);
     }
     return urls;
 }
+const FALLBACK_GRADIENTS = [
+    "linear-gradient(135deg, #21344a 0%, #111924 100%)",
+    "linear-gradient(135deg, #2a2847 0%, #151424 100%)",
+    "linear-gradient(135deg, #1d383d 0%, #101e22 100%)",
+    "linear-gradient(135deg, #38253b 0%, #1c131e 100%)",
+    "linear-gradient(135deg, #3a3123 0%, #1c1812 100%)",
+    "linear-gradient(135deg, #22382c 0%, #121e18 100%)",
+];
+function fallbackTileGradient(seed) {
+    let hash = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) {
+        hash ^= seed.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length];
+}
+const steamBadgeIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M12 2a10 10 0 0 0-9.9 8.6l5.3 2.2a2.9 2.9 0 0 1 1.6-.5h.2l2.4-3.4v-.1a3.8 3.8 0 1 1 3.8 3.8h-.1l-3.3 2.4v.2a2.9 2.9 0 0 1-5.7.6l-3.8-1.6A10 10 0 1 0 12 2Zm-3.1 14.3-1.2-.5a2.1 2.1 0 0 0 4-.7 2.1 2.1 0 0 0-1.2-2.7l1.2.5a1.5 1.5 0 0 1-1.1 2.8 1.5 1.5 0 0 1-.8-.8l-.9-.4a2.1 2.1 0 0 0 0 1.8Zm6.5-5.6a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" }) }));
+const nonSteamBadgeIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "3", y: "6", width: "18", height: "12", rx: "3" }), SP_JSX.jsx("path", { d: "M8 10v4M6 12h4" }), SP_JSX.jsx("circle", { cx: "15.5", cy: "11", r: "1", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "18", cy: "13", r: "1", fill: "currentColor" })] }));
 const sessionsIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }));
 const clockIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9" }), SP_JSX.jsx("path", { d: "M12 7v5l3 2" })] }));
 const avgIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M4 18h16M7 14v-4M12 14V6M17 14v-6" }) }));
 const chevronIcon = (SP_JSX.jsx("svg", { className: `${playtimeReportsClass}__row-chevron`, width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "m9 6 6 6-6 6" }) }));
-function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, focusKey, initialFocus = false, onActivate, }) {
+function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, onActivate, }) {
     const t = useT();
     const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
     const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
     const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
-    const coverUrls = resolveLandscapeCoverUrls(gameId);
+    const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
     const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
     const [failedCover, setFailedCover] = SP_REACT.useState({ key: coverKey, index: 0 });
     const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
@@ -65186,8 +65247,17 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
         ? Math.max(1, Math.round((seconds / totalPeriodSeconds) * 100))
         : 0;
     const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-    const initialLetter = title.trim().charAt(0).toUpperCase() || "#";
-    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: onActivate, onClick: onActivate, onOKActionDescription: t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-placeholder`, "aria-hidden": "true", children: initialLetter }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: "lazy", decoding: "async", onError: () => setFailedCover({ key: coverKey, index: urlIndex + 1 }) }, `${gameId}-${urlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
+    const source = classifyGameSource(gameId);
+    const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
+    const fallbackTitle = title.trim() || gameId;
+    const handleCoverError = () => {
+        const nextIndex = urlIndex + 1;
+        setFailedCover({ key: coverKey, index: nextIndex });
+        if (nextIndex >= coverUrls.length) {
+            onCoverMissing?.(gameId, title);
+        }
+    };
+    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: onActivate, onClick: onActivate, onOKActionDescription: t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackBg }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: fallbackTitle })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: "lazy", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
 const DEFAULT_REPORTS_FILTER = {
@@ -65435,12 +65505,14 @@ function ReportsPage() {
     const [overall, setOverall] = SP_REACT.useState([]);
     const [allTimeSummaryData, setAllTimeSummaryData] = SP_REACT.useState(null);
     const [recentIds, setRecentIds] = SP_REACT.useState(new Set());
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
     const [loading, setLoading] = SP_REACT.useState(true);
     const [error, setError] = SP_REACT.useState("");
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const range = SP_REACT.useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
     const [gamePage, setGamePage] = SP_REACT.useState(() => initialReturn?.gamePage ?? 0);
     const shellRef = SP_REACT.useRef(null);
+    const requestedCoversRef = SP_REACT.useRef(new Set());
     const returnFocusKeyRef = SP_REACT.useRef(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
     const didMountGamePageResetRef = SP_REACT.useRef(false);
     // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
@@ -65623,6 +65695,49 @@ function ReportsPage() {
     const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
     const gameStart = safeGamePage * GAME_PAGE_SIZE;
     const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
+    const shownGamesCoverKey = shownGames.map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const missing = shownGames
+            .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+            .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => {
+                const next = { ...previous };
+                let changed = false;
+                for (const [id, url] of entries) {
+                    if (next[id] !== url) {
+                        next[id] = url;
+                        changed = true;
+                    }
+                }
+                return changed ? next : previous;
+            });
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, shownGamesCoverKey]);
+    const handleCoverMissing = (gameId, name) => {
+        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+            return;
+        requestedCoversRef.current.add(gameId);
+        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0) {
+                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+            }
+        }).catch(() => undefined);
+    };
     // Segmented Storage-style share bar: top 4 games by duration + "Other games".
     const gamesByTime = SP_REACT.useMemo(() => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime), [allPeriodGames]);
     const usageSegments = SP_REACT.useMemo(() => {
@@ -65739,7 +65854,7 @@ function ReportsPage() {
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
-                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(DFL.Focusable, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, noFocusRing: true, onActivate: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: segmentColorByGameId.get(item.game.id), focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => { returnFocusKeyRef.current = null; setGamePage(safeGamePage - 1); }, onNext: () => { returnFocusKeyRef.current = null; setGamePage(safeGamePage + 1); }, bindTriggers: false, showTriggerGlyphs: false }) })) : null] })] }))] }) }));
+                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(DFL.Focusable, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, noFocusRing: true, onActivate: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: segmentColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => { returnFocusKeyRef.current = null; setGamePage(safeGamePage - 1); }, onNext: () => { returnFocusKeyRef.current = null; setGamePage(safeGamePage + 1); }, bindTriggers: false, showTriggerGlyphs: false }) })) : null] })] }))] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.reports"), scrollable: true, hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onButtonDown: handleButtonDown, onCancel: leaveReports, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event.currentTarget) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? refreshReports : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
 }

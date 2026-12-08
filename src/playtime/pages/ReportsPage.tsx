@@ -12,7 +12,7 @@ import {
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, statisticsForLastTwoWeeks } from "../api";
+import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, resolveCovers, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
@@ -24,7 +24,7 @@ import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
 import { PeriodPager } from "../components/PeriodPager";
-import { PlayTimeGameRow } from "../components/PlayTimeGameRow";
+import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import {
   PlayTimeEmptyFocus,
   PlayTimeLoadingState,
@@ -272,12 +272,14 @@ export function ReportsPage(): JSX.Element {
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
   const [allTimeSummaryData, setAllTimeSummaryData] = useState<{ active_days: number; first_sessions: Record<string, string> } | null>(null);
   const [recentIds, setRecentIds] = useState<ReadonlySet<string>>(new Set());
+  const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
   const [gamePage, setGamePage] = useState(() => initialReturn?.gamePage ?? 0);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const requestedCoversRef = useRef<Set<string>>(new Set());
   const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
@@ -494,6 +496,45 @@ export function ReportsPage(): JSX.Element {
   const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
   const gameStart = safeGamePage * GAME_PAGE_SIZE;
   const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
+  const shownGamesCoverKey = shownGames.map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
+
+  useEffect(() => {
+    if (!available || loading || typeof resolveCovers !== "function") return;
+    const missing = shownGames
+      .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+      .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
+    if (missing.length === 0) return;
+    for (const item of missing) requestedCoversRef.current.add(item.game_id);
+    let cancelled = false;
+    void resolveCovers(missing).then((result) => {
+      if (cancelled || !result?.covers) return;
+      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+      if (entries.length === 0) return;
+      setResolvedCovers((previous) => {
+        const next = { ...previous };
+        let changed = false;
+        for (const [id, url] of entries) {
+          if (next[id] !== url) {
+            next[id] = url;
+            changed = true;
+          }
+        }
+        return changed ? next : previous;
+      });
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, loading, shownGamesCoverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
 
   // Segmented Storage-style share bar: top 4 games by duration + "Other games".
   const gamesByTime = useMemo(
@@ -961,6 +1002,8 @@ export function ReportsPage(): JSX.Element {
                       coverScale={snapshot.settings.coverScale}
                       recent={tab === "allTime" && recentIds.has(item.game.id)}
                       barColor={segmentColorByGameId.get(item.game.id)}
+                      resolvedCoverUrl={resolvedCovers[item.game.id]}
+                      onCoverMissing={handleCoverMissing}
                       focusKey={gameFocusKey(item.game.id)}
                       initialFocus={index === 0}
                       onActivate={() => openGame(item.game.id)}

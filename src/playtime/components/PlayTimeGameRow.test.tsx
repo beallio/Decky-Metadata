@@ -71,20 +71,25 @@ function renderGameRow(props: React.ComponentProps<typeof PlayTimeGameRow>): Tes
 }
 
 describe("PlayTimeGameRow", () => {
-  it("resolves custom landscape, appDetailsStore header, and Steam CDN header URLs without duplicates", () => {
+  it("resolves custom landscape, appDetailsStore header, custom hero, Steam CDN, and resolved extra URLs without duplicates", () => {
     const overview = { appid: 1145350 };
     (globalThis as Record<string, unknown>).appStore = {
       GetAppOverviewByAppID: vi.fn((id: number) => (id === 1145350 ? overview : null)),
       GetCustomLandcapeImageURLs: vi.fn(() => ["/customimages/1145350.jpg", "/customimages/1145350.jpg"]),
+      GetCustomHeroImageURLs: vi.fn(() => ["/customimages/1145350_hero.png"]),
     };
     (globalThis as Record<string, unknown>).appDetailsStore = {
       GetHeaderImages: vi.fn(() => ["/customimages/1145350.jpg", "/assets/1145350_header.jpg"]),
     };
-    expect(resolveLandscapeCoverUrls("1145350")).toEqual([
+    expect(resolveLandscapeCoverUrls("1145350", ["https://cdn.example.test/extra.jpg"])).toEqual([
       "/customimages/1145350.jpg",
       "/assets/1145350_header.jpg",
+      "/customimages/1145350_hero.png",
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg",
       "https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/capsule_616x353.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/library_hero.jpg",
+      "https://cdn.example.test/extra.jpg",
     ]);
   });
 
@@ -104,8 +109,9 @@ describe("PlayTimeGameRow", () => {
     expect(classifyGameSource("730")).toBe("steam");
   });
 
-  it("renders wide landscape capsule, proportional share bar, metadata, and advances fallback URLs on error", () => {
+  it("renders wide landscape capsule, proportional share bar, metadata, fallback tile, and calls onCoverMissing when all URLs fail", () => {
     const activate = vi.fn();
+    const onCoverMissing = vi.fn();
     const props: React.ComponentProps<typeof PlayTimeGameRow> = {
       gameId: "12345",
       title: "Hades II",
@@ -119,6 +125,7 @@ describe("PlayTimeGameRow", () => {
       recent: true,
       barColor: "#1a9fff",
       focusKey: "playtime-game-12345",
+      onCoverMissing,
       onActivate: activate,
     };
 
@@ -130,6 +137,11 @@ describe("PlayTimeGameRow", () => {
 
     const coverWrap = tree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-wrap"))!;
     expect(coverWrap.props.style).toMatchObject({ width: 118, height: 55 });
+
+    // Tier 4 fallback tile renders deterministic tinted gradient + title + badge.
+    const placeholder = tree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-placeholder"))!;
+    expect(String((placeholder.props.style as { background?: string })?.background)).toContain("linear-gradient(");
+    expect(tree.some((node) => node.type === "span" && String(node.props.className ?? "").includes("__cover-placeholder-title") && node.props.children === "Hades II")).toBe(true);
 
     const img = tree.find((node) => node.type === "img")!;
     expect(img.props.src).toBe("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12345/header.jpg");
@@ -143,15 +155,23 @@ describe("PlayTimeGameRow", () => {
     (focusable.props.onActivate as () => void)();
     expect(activate).toHaveBeenCalledOnce();
 
-    // Stepping through fallback URLs on image error.
-    (img.props.onError as () => void)();
-    const secondTree = renderGameRow(props);
-    const secondImg = secondTree.find((node) => node.type === "img")!;
-    expect(secondImg.props.src).toBe("https://cdn.cloudflare.steamstatic.com/steam/apps/12345/header.jpg");
+    // Stepping through all 4 Steam CDN fallback URLs on image error triggers onCoverMissing at the end.
+    let currentImg: TestElement | undefined = img;
+    for (let step = 0; step < 4; step += 1) {
+      (currentImg!.props.onError as () => void)();
+      const nextTree = renderGameRow(props);
+      currentImg = nextTree.find((node) => node.type === "img");
+    }
+    expect(currentImg).toBeUndefined();
+    expect(onCoverMissing).toHaveBeenCalledWith("12345", "Hades II");
 
-    (secondImg.props.onError as () => void)();
-    const thirdTree = renderGameRow(props);
-    expect(thirdTree.some((node) => node.type === "img")).toBe(false);
+    // Supplying a backend resolvedCoverUrl renders it for deleted non-Steam shortcuts.
+    const deletedShortcutTree = renderGameRow({
+      ...props,
+      gameId: "3430092508",
+      resolvedCoverUrl: "data:image/png;base64,abc",
+    });
+    expect(deletedShortcutTree.find((node) => node.type === "img")?.props.src).toBe("data:image/png;base64,abc");
 
     // Switching games resets the fallback index.
     const otherGameTree = renderGameRow({ ...props, gameId: "99999", coverScale: 1.25 });
