@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getActiveControllerInfo, type ActiveControllerInternals } from "./controllerTypes";
 import { findSteamModuleBySource, findSteamVar } from "./steamUiModules";
 import { steamUiWindow } from "./steamUiHost";
 
@@ -41,6 +42,7 @@ const SWITCH_GLYPHS: Record<SteamActionButtonValue, string> = {
 };
 
 const CONTROLLER_TYPE_GLYPHS: Record<number, Record<SteamActionButtonValue, string>> = {
+  30: XBOX_GLYPHS,
   31: XBOX_GLYPHS,
   32: XBOX_GLYPHS,
   33: PS4_GLYPHS,
@@ -50,7 +52,9 @@ const CONTROLLER_TYPE_GLYPHS: Record<number, Record<SteamActionButtonValue, stri
   40: SWITCH_GLYPHS,
   41: SWITCH_GLYPHS,
   42: SWITCH_GLYPHS,
+  43: XBOX_GLYPHS,
   45: PS5_GLYPHS,
+  46: XBOX_GLYPHS,
 };
 
 type Mapper = (button: SteamActionButtonValue) => { eControllerSource: number; eControllerModeInput: number };
@@ -109,6 +113,19 @@ const findNavigationSourceGlyphInfo = (): GlyphInfo | undefined => {
   return readGlyphInfoFromContext(host) ?? readGlyphInfoFromContext(globalThis as unknown as SteamGlyphWindowLike);
 };
 
+const findActiveControllerGlyphInfo = (): GlyphInfoValue | undefined => {
+  let host: ActiveControllerInternals | undefined;
+  try {
+    host = steamUiWindow() as ActiveControllerInternals | undefined;
+  } catch {
+    host = undefined;
+  }
+  const fromHost = host ? getActiveControllerInfo(host) : null;
+  if (fromHost) return fromHost;
+  if (host === (globalThis as unknown)) return undefined;
+  return getActiveControllerInfo(globalThis as unknown as ActiveControllerInternals) ?? undefined;
+};
+
 const readGlyphInfoValue = (glyphInfo: GlyphInfo | undefined): GlyphInfoValue | undefined => {
   if (!glyphInfo) return undefined;
   try {
@@ -127,7 +144,9 @@ const controllerTypeGlyph = (controllerType: unknown, button: SteamActionButtonV
 let mapper: Mapper | undefined;
 let glyphLookup: GlyphLookup | undefined;
 let helpersMissedAt: number | undefined;
+let helperDiscoveryAttempts = 0;
 const GLYPH_RETRY_INTERVAL = 2000;
+const GLYPH_MAX_DISCOVERY_ATTEMPTS = 10;
 
 const sourceOf = (value: unknown): string => typeof value === "function" ? Function.prototype.toString.call(value) : "";
 const isMapper = (value: unknown): value is Mapper => {
@@ -141,8 +160,10 @@ const isGlyphLookup = (value: unknown): value is GlyphLookup => {
 
 const findGlyphHelpers = (): boolean => {
   if (mapper && glyphLookup) return true;
+  if (helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) return false;
   // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
   if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100) return false;
+  helperDiscoveryAttempts += 1;
   let foundMapper: Mapper | undefined;
   let foundLookup: GlyphLookup | undefined;
   try {
@@ -175,6 +196,7 @@ export const resetSteamGlyphCacheForTests = () => {
   mapper = undefined;
   glyphLookup = undefined;
   helpersMissedAt = undefined;
+  helperDiscoveryAttempts = 0;
 };
 
 export function SteamActionGlyph({
@@ -199,18 +221,16 @@ export function SteamActionGlyph({
     }
   }, []);
   useEffect(() => {
-    if (findGlyphHelpers()) return undefined;
-    let attempts = 0;
+    if (findGlyphHelpers() || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) return undefined;
     const timer = setInterval(() => {
-      attempts += 1;
       if (findGlyphHelpers()) rerender((revision) => revision + 1);
-      if ((mapper && glyphLookup) || attempts >= 10) clearInterval(timer);
+      if ((mapper && glyphLookup) || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) clearInterval(timer);
     }, GLYPH_RETRY_INTERVAL);
     return () => clearInterval(timer);
   }, []);
 
   const fallback = FALLBACK_GLYPHS[button];
-  const info = readGlyphInfoValue(findNavigationSourceGlyphInfo());
+  const info = findActiveControllerGlyphInfo() ?? readGlyphInfoValue(findNavigationSourceGlyphInfo());
   let strPath: string | undefined;
   try {
     if (findGlyphHelpers() && info && typeof info.nControllerType === "number") {

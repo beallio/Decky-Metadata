@@ -5,11 +5,9 @@ import {
   DialogControlsSectionHeader,
   DropdownItem,
   Field,
-  ScrollPanel,
   ToggleField,
   showModal,
 } from "@decky/ui";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   confirmGameAssociationComponent,
@@ -30,10 +28,7 @@ import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
 import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
-
-type ModalScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ModalScrollPanelProps>;
-const modalScrollStyle: CSSProperties = { maxHeight: "60vh", overflowY: "auto" };
+import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 
 type AssociationGroup = {
   parentGameId: string;
@@ -169,7 +164,7 @@ function AssociationEditorModal({
     bCancelDisabled={saving}
     bDisableBackgroundDismiss={saving}
   >
-    <ModalScrollPanel style={modalScrollStyle}>
+    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
       <DropdownItem
         label={t("playtimeScreens.selectGame")}
         strDefaultLabel={t("playtimeScreens.selectGame")}
@@ -213,7 +208,7 @@ function AssociationEditorModal({
           ))}
         </DialogControlsSection>
       </> : null}
-    </ModalScrollPanel>
+    </PlayTimeScrollPanel>
   </ConfirmModal>;
 }
 

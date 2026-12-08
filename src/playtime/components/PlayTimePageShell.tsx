@@ -1,10 +1,15 @@
-import { DialogBody, DialogHeader, Focusable, Navigation, ScrollPanel, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
-import type { CSSProperties, FC, ReactNode } from "react";
+import { DialogBody, DialogHeader, Focusable, Navigation, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
+import type { ComponentProps, CSSProperties, FC, ReactNode } from "react";
 import type { GamepadEvent } from "@decky/ui";
 import { space } from "../../tokens";
+import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 
-// @decky/ui types only children, but Steam's ScrollPanel forwards style without creating a focusable group trap.
-const PageScrollPanel = (ScrollPanel ?? "div") as FC<{ children?: ReactNode; style?: CSSProperties }>;
+// @decky/ui's FocusableProps omits Steam's NavNode autoFocus/focusableIfEmpty props.
+type ShellFocusableProps = ComponentProps<typeof Focusable> & {
+  autoFocus?: boolean;
+  focusableIfEmpty?: boolean;
+};
+const ShellFocusable = Focusable as FC<ShellFocusableProps>;
 
 export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   position: "absolute",
@@ -83,19 +88,22 @@ export function PlayTimePageShell({
 }: PlayTimePageShellProps): JSX.Element {
   const shellClassName = [gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
   return (
-    <Focusable
+    <ShellFocusable
       className={shellClassName}
       style={PLAYTIME_SHELL_STYLE}
+      autoFocus={scrollable}
+      focusableIfEmpty
+      noFocusRing
       onCancelButton={() => Navigation.NavigateBack()}
       onButtonDown={onButtonDown}
     >
       {scrollable ? (
-        <PageScrollPanel style={scrollPanelStyle}>
+        <PlayTimeScrollPanel style={scrollPanelStyle}>
           <div style={PLAYTIME_CONTENT_STYLE}>
             <DialogHeader>{title}</DialogHeader>
             <DialogBody style={bodyStackStyle}>{children}</DialogBody>
           </div>
-        </PageScrollPanel>
+        </PlayTimeScrollPanel>
       ) : (
         <>
           <div style={tabbedHeaderStyle}>
@@ -104,15 +112,15 @@ export function PlayTimePageShell({
           <div style={tabbedBodyHostStyle}>{children}</div>
         </>
       )}
-    </Focusable>
+    </ShellFocusable>
   );
 }
 
 export function PlayTimeLoadingState(): JSX.Element {
   return (
-    <Focusable noFocusRing onActivate={() => undefined} style={loadingContainerStyle}>
+    <div style={loadingContainerStyle}>
       <SteamSpinner style={spinnerStyle} />
-    </Focusable>
+    </div>
   );
 }
 
