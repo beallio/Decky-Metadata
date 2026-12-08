@@ -277,12 +277,19 @@ describe("PlayTime display components", () => {
       title: "Reports",
       scrollable: true,
       hideHeader: true,
+      topBar: <div data-pinned-top-bar />,
       onSecondaryActionDescription: "Filter",
-      children: <div data-custom-header />,
+      children: <div data-custom-body />,
     }));
     const headerlessRoot = headerlessTree.find((node) => node.type === "Focusable")!;
+    expect(headerlessRoot.props["flow-children"]).toBe("column");
     expect(headerlessRoot.props.onSecondaryActionDescription).toBe("Filter");
-    expect(headerlessTree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    const topBarIndex = headerlessTree.findIndex((node) => node.props["data-pinned-top-bar"] === true);
+    const scrollPanelIndex = headerlessTree.findIndex((node) => node.type === "ScrollPanel");
+    expect(topBarIndex).toBeGreaterThan(-1);
+    expect(scrollPanelIndex).toBeGreaterThan(topBarIndex);
+    expect(headerlessTree[scrollPanelIndex]?.props["flow-children"]).toBe("column");
+    expect(headerlessTree[scrollPanelIndex]?.props.style).toMatchObject({ scrollPaddingTop: "16px" });
     expect(headerlessTree.some((node) => node.type === "DialogHeader")).toBe(false);
 
     const loadingTree = nodes(PlayTimeLoadingState());

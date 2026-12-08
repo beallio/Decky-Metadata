@@ -554,12 +554,8 @@ export function ReportsPage(): JSX.Element {
     value: formatNumber(allPeriodGames.length),
   })}`;
   const activeSortLabel = t(`playtimeSetup.sort_${snapshot.settings.selectedSortByOption}`);
-  const tabTitle = tab === "weekly"
-    ? t("playtimeScreens.weekly")
-    : tab === "monthly"
-      ? t("playtimeScreens.monthly")
-      : t("playtimeScreens.allTime");
 
+  let topBar: JSX.Element | undefined;
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
@@ -599,14 +595,13 @@ export function ReportsPage(): JSX.Element {
           })
       : "";
 
-    content = (
-      <div className={playtimeReportsClass}>
+    topBar = (
+      <>
         <style>{playtimeReportsCss}</style>
-
-        {/* PART 1: ARTWORK-STYLE STICKY BUMPER NAVIGATION */}
+        {/* PART 1: ARTWORK-STYLE PINNED BUMPER NAVIGATION */}
         <div className={`${playtimeReportsClass}__header`}>
           <div className={`${playtimeReportsClass}__header-inner`}>
-            <div className={`${playtimeReportsClass}__tabs-bar`}>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__tabs-bar`}>
               <div className={`${playtimeReportsClass}__tabs-cluster`}>
                 <span
                   className={`${playtimeReportsClass}__bumper`}
@@ -616,7 +611,7 @@ export function ReportsPage(): JSX.Element {
                   <SteamActionGlyph button={SteamActionButton.LeftBumper} />
                 </span>
                 <Focusable
-                  flow-children="horizontal"
+                  flow-children="row"
                   className={`${playtimeReportsClass}__tab-list`}
                   navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
                 >
@@ -652,7 +647,7 @@ export function ReportsPage(): JSX.Element {
               </div>
 
               {tab !== "allTime" ? (
-                <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__period-nav`}>
+                <Focusable flow-children="row" className={`${playtimeReportsClass}__period-nav`}>
                   {hasPreviousPeriod ? (
                     <Focusable
                       data-reports-period="prev"
@@ -710,60 +705,19 @@ export function ReportsPage(): JSX.Element {
                   )}
                 </Focusable>
               ) : null}
-            </div>
-
-            {/* Artwork-style status & active filter pills row */}
-            <div className={`${playtimeReportsClass}__status`}>
-              <span>
-                {`${t("playtimeScreens.reports")} · ${tabTitle} · ${tab === "allTime" ? t("playtimeScreens.fullHistory") : reportLabel(range)}`}
-              </span>
-              <span className={`${playtimeReportsClass}__pill`}>
-                {snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}
-              </span>
-              {filters.search.trim() ? (
-                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
-                  {t("playtimeScreens.searchChip", { query: filters.search.trim() })}
-                </span>
-              ) : null}
-              {filters.source !== "all" ? (
-                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
-                  {filters.source === "steam"
-                    ? t("playtimeScreens.filterSourceSteam")
-                    : t("playtimeScreens.filterSourceNonSteam")}
-                </span>
-              ) : null}
-              {filters.activity !== "any" ? (
-                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
-                  {filters.activity === "recent"
-                    ? t("playtimeScreens.filterActivityRecent")
-                    : t("playtimeScreens.filterActivityMulti")}
-                </span>
-              ) : null}
-              {filters.minSeconds > 0 ? (
-                <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
-                  {t(minSecondsLabelKey(filters.minSeconds))}
-                </span>
-              ) : null}
-              {activeFilterCount > 0 ? (
-                <Focusable
-                  data-reports-action="clear-filters"
-                  className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
-                  noFocusRing
-                  onActivate={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
-                  onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
-                >
-                  {t("playtimeScreens.clearFilters")}
-                </Focusable>
-              ) : null}
-            </div>
+            </Focusable>
           </div>
         </div>
+      </>
+    );
 
+    content = (
+      <div className={playtimeReportsClass}>
         {/* BODY */}
-        <div className={`${playtimeReportsClass}__body`}>
+        <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
           {/* PART 2: STEAMOS STORAGE-STYLE SCOPE PILLS + SUMMARY KPIS */}
           <div className={`${playtimeReportsClass}__scope-row`}>
-            <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__scope-pills`}>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__scope-pills`}>
               <Focusable
                 data-reports-scope="all"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
@@ -876,7 +830,7 @@ export function ReportsPage(): JSX.Element {
                       <span className={`${playtimeReportsClass}__daily-detail`}>{activeDaySummary}</span>
                     </div>
                     <Focusable
-                      flow-children="horizontal"
+                      flow-children="row"
                       className={`${playtimeReportsClass}__daily-bars`}
                       style={{ gridTemplateColumns: `repeat(${dailyRows.length}, minmax(0, 1fr))` }}
                     >
@@ -920,12 +874,12 @@ export function ReportsPage(): JSX.Element {
               ) : null}
 
               {/* PART 3: STEAMOS STORAGE-STYLE GAME LIST HEADER & FILTER/SORT CONTROLS */}
-              <div>
+              <Focusable flow-children="column">
                 <div className={`${playtimeReportsClass}__list-header`}>
                   <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.gamesHeading")}</span>
                   <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(filteredGames.length)}</span>
                   <div className={`${playtimeReportsClass}__list-rule`} />
-                  <Focusable flow-children="horizontal" className={`${playtimeReportsClass}__list-controls`}>
+                  <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
                     <Focusable
                       data-reports-action="filter"
                       className={`${playtimeReportsClass}__header-btn`}
@@ -953,8 +907,46 @@ export function ReportsPage(): JSX.Element {
                   </Focusable>
                 </div>
 
+                {activeFilterCount > 0 ? (
+                  <Focusable flow-children="row" className={`${playtimeReportsClass}__active-filters`}>
+                    {filters.search.trim() ? (
+                      <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                        {t("playtimeScreens.searchChip", { query: filters.search.trim() })}
+                      </span>
+                    ) : null}
+                    {filters.source !== "all" ? (
+                      <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                        {filters.source === "steam"
+                          ? t("playtimeScreens.filterSourceSteam")
+                          : t("playtimeScreens.filterSourceNonSteam")}
+                      </span>
+                    ) : null}
+                    {filters.activity !== "any" ? (
+                      <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                        {filters.activity === "recent"
+                          ? t("playtimeScreens.filterActivityRecent")
+                          : t("playtimeScreens.filterActivityMulti")}
+                      </span>
+                    ) : null}
+                    {filters.minSeconds > 0 ? (
+                      <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                        {t(minSecondsLabelKey(filters.minSeconds))}
+                      </span>
+                    ) : null}
+                    <Focusable
+                      data-reports-action="clear-filters"
+                      className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
+                      noFocusRing
+                      onActivate={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                      onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                    >
+                      {t("playtimeScreens.clearFilters")}
+                    </Focusable>
+                  </Focusable>
+                ) : null}
+
                 {/* STEAMOS STORAGE-STYLE GAME ROWS */}
-                <div className={`${playtimeReportsClass}__game-list`}>
+                <Focusable flow-children="column" className={`${playtimeReportsClass}__game-list`}>
                   {shownGames.length > 0 ? shownGames.map((item, index) => (
                     <PlayTimeGameRow
                       key={item.game.id}
@@ -988,7 +980,7 @@ export function ReportsPage(): JSX.Element {
                       <div>{t("playtimeScreens.noGameActivity")}</div>
                     </div>
                   )}
-                </div>
+                </Focusable>
 
                 {filteredGames.length > GAME_PAGE_SIZE ? (
                   <div style={{ marginTop: 12 }}>
@@ -1003,10 +995,10 @@ export function ReportsPage(): JSX.Element {
                     />
                   </div>
                 ) : null}
-              </div>
+              </Focusable>
             </>
           )}
-        </div>
+        </Focusable>
       </div>
     );
   }
@@ -1016,6 +1008,7 @@ export function ReportsPage(): JSX.Element {
       title={t("playtimeScreens.reports")}
       scrollable
       hideHeader={showChrome}
+      topBar={topBar}
       shellRef={shellRef}
       onButtonDown={handleButtonDown}
       onCancel={leaveReports}

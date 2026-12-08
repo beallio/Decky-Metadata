@@ -1,17 +1,15 @@
 import {
-  DialogButton,
+  ButtonItem,
+  ConfirmModal,
   DialogControlsSection,
-  DialogControlsSectionHeader,
-  Field,
-  Focusable,
-  ModalRoot,
+  DropdownItem,
   TextField,
 } from "@decky/ui";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useT } from "../../i18n";
 import type { PlaytimeGame, PlaytimeScope } from "../api";
 import { classifyGameSource } from "./PlayTimeGameRow";
-import { playtimeReportsClass } from "./reportsStyles";
+import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 
 export type ReportSourceFilter = "all" | "steam" | "nonSteam";
 export type ReportActivityFilter = "any" | "recent" | "multi";
@@ -78,28 +76,6 @@ export function ReportsFilterModal({
   const t = useT();
   const [draft, setDraft] = useState<ReportsFilterState>(() => ({ ...initialFilter }));
   const [draftScope, setDraftScope] = useState<PlaytimeScope>(initialScope);
-  const lastRowActivation = useRef<Record<string, number>>({});
-
-  const radioRow = (key: string, label: string, selected: boolean, select: () => void) => {
-    const activateOnce = () => {
-      const now = Date.now();
-      if (now - (lastRowActivation.current[key] ?? -Infinity) < 100) return;
-      lastRowActivation.current[key] = now;
-      select();
-    };
-    return (
-      <Field
-        key={key}
-        label={label}
-        focusable
-        highlightOnFocus
-        onClick={activateOnce}
-        onActivate={activateOnce}
-      >
-        <span aria-hidden="true">{selected ? "●" : "○"}</span>
-      </Field>
-    );
-  };
 
   const apply = () => {
     onApply({ ...draft, search: draft.search.trim() }, draftScope);
@@ -111,20 +87,44 @@ export function ReportsFilterModal({
     setDraftScope(initialScope);
   };
 
-  return (
-    <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }}>
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#ffffff" }}>
-            {t("playtimeScreens.filterModalTitle")}
-          </div>
-          <div style={{ fontSize: 13, color: "#8b929a", marginTop: 2 }}>
-            {t("playtimeScreens.filterModalDescription")}
-          </div>
-        </div>
+  const canReset = countActiveReportFilters(draft) > 0 || draftScope !== initialScope;
 
-        <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.filterSearchLabel")}</DialogControlsSectionHeader>
+  const scopeOptions: Array<{ data: PlaytimeScope; label: string }> = [
+    { data: "all", label: t("playtimeScreens.allDevices") },
+    { data: "device", label: t("playtimeScreens.thisDevice") },
+  ];
+
+  const sourceOptions: Array<{ data: ReportSourceFilter; label: string }> = [
+    { data: "all", label: t("playtimeScreens.filterSourceAll") },
+    { data: "steam", label: t("playtimeScreens.filterSourceSteam") },
+    { data: "nonSteam", label: t("playtimeScreens.filterSourceNonSteam") },
+  ];
+
+  const activityOptions: Array<{ data: ReportActivityFilter; label: string }> = [
+    { data: "any", label: t("playtimeScreens.filterActivityAll") },
+    { data: "recent", label: t("playtimeScreens.filterActivityRecent") },
+    { data: "multi", label: t("playtimeScreens.filterActivityMulti") },
+  ];
+
+  const minTimeOptions: Array<{ data: ReportMinSecondsFilter; label: string }> = [
+    { data: 0, label: t("playtimeScreens.filterMinTimeAny") },
+    { data: 1800, label: t("playtimeScreens.filterMinTime30m") },
+    { data: 3600, label: t("playtimeScreens.filterMinTime1h") },
+    { data: 10800, label: t("playtimeScreens.filterMinTime3h") },
+  ];
+
+  return (
+    <ConfirmModal
+      strTitle={t("playtimeScreens.filterModalTitle")}
+      strDescription={t("playtimeScreens.filterModalDescription")}
+      strOKButtonText={t("editor.artwork.applyFilters")}
+      strCancelButtonText={t("editor.artwork.cancelAction")}
+      onOK={apply}
+      onCancel={closeModal}
+      onEscKeypress={closeModal}
+    >
+      <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
+        <DialogControlsSection style={{ marginTop: 0 }}>
           <TextField
             label={t("playtimeScreens.filterSearchLabel")}
             description={t("playtimeScreens.filterSearchPlaceholder")}
@@ -134,50 +134,39 @@ export function ReportsFilterModal({
               setDraft((previous) => ({ ...previous, search: value }));
             }}
           />
-        </DialogControlsSection>
-
-        <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.scope")}</DialogControlsSectionHeader>
-          {radioRow("scope-all", t("playtimeScreens.allDevices"), draftScope === "all", () => setDraftScope("all"))}
-          {radioRow("scope-device", t("playtimeScreens.thisDevice"), draftScope === "device", () => setDraftScope("device"))}
-        </DialogControlsSection>
-
-        <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.filterSourceHeading")}</DialogControlsSectionHeader>
-          {radioRow("source-all", t("playtimeScreens.filterSourceAll"), draft.source === "all", () => setDraft((prev) => ({ ...prev, source: "all" })))}
-          {radioRow("source-steam", t("playtimeScreens.filterSourceSteam"), draft.source === "steam", () => setDraft((prev) => ({ ...prev, source: "steam" })))}
-          {radioRow("source-nonSteam", t("playtimeScreens.filterSourceNonSteam"), draft.source === "nonSteam", () => setDraft((prev) => ({ ...prev, source: "nonSteam" })))}
-        </DialogControlsSection>
-
-        <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.filterActivityHeading")}</DialogControlsSectionHeader>
-          {radioRow("activity-any", t("playtimeScreens.filterActivityAll"), draft.activity === "any", () => setDraft((prev) => ({ ...prev, activity: "any" })))}
-          {radioRow("activity-recent", t("playtimeScreens.filterActivityRecent"), draft.activity === "recent", () => setDraft((prev) => ({ ...prev, activity: "recent" })))}
-          {radioRow("activity-multi", t("playtimeScreens.filterActivityMulti"), draft.activity === "multi", () => setDraft((prev) => ({ ...prev, activity: "multi" })))}
-        </DialogControlsSection>
-
-        <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.filterMinTimeHeading")}</DialogControlsSectionHeader>
-          {radioRow("min-0", t("playtimeScreens.filterMinTimeAny"), draft.minSeconds === 0, () => setDraft((prev) => ({ ...prev, minSeconds: 0 })))}
-          {radioRow("min-1800", t("playtimeScreens.filterMinTime30m"), draft.minSeconds === 1800, () => setDraft((prev) => ({ ...prev, minSeconds: 1800 })))}
-          {radioRow("min-3600", t("playtimeScreens.filterMinTime1h"), draft.minSeconds === 3600, () => setDraft((prev) => ({ ...prev, minSeconds: 3600 })))}
-          {radioRow("min-10800", t("playtimeScreens.filterMinTime3h"), draft.minSeconds === 10800, () => setDraft((prev) => ({ ...prev, minSeconds: 10800 })))}
-        </DialogControlsSection>
-
-        <Focusable flow-children="horizontal" style={{ display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }}>
-          <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={reset}>
+          <DropdownItem
+            label={t("playtimeScreens.scope")}
+            selectedOption={draftScope}
+            rgOptions={scopeOptions}
+            onChange={(option) => setDraftScope(option.data as PlaytimeScope)}
+          />
+          <DropdownItem
+            label={t("playtimeScreens.filterSourceHeading")}
+            selectedOption={draft.source}
+            rgOptions={sourceOptions}
+            onChange={(option) => setDraft((prev) => ({ ...prev, source: option.data as ReportSourceFilter }))}
+          />
+          <DropdownItem
+            label={t("playtimeScreens.filterActivityHeading")}
+            selectedOption={draft.activity}
+            rgOptions={activityOptions}
+            onChange={(option) => setDraft((prev) => ({ ...prev, activity: option.data as ReportActivityFilter }))}
+          />
+          <DropdownItem
+            label={t("playtimeScreens.filterMinTimeHeading")}
+            selectedOption={draft.minSeconds}
+            rgOptions={minTimeOptions}
+            onChange={(option) => setDraft((prev) => ({ ...prev, minSeconds: option.data as ReportMinSecondsFilter }))}
+          />
+          <ButtonItem
+            layout="inline"
+            disabled={!canReset}
+            onClick={reset}
+          >
             {t("editor.artwork.resetFilters")}
-          </DialogButton>
-          <div style={{ display: "flex", gap: 8 }}>
-            <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={closeModal}>
-              {t("editor.artwork.cancelAction")}
-            </DialogButton>
-            <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={apply}>
-              {t("editor.artwork.applyFilters")}
-            </DialogButton>
-          </div>
-        </Focusable>
-      </div>
-    </ModalRoot>
+          </ButtonItem>
+        </DialogControlsSection>
+      </PlayTimeScrollPanel>
+    </ConfirmModal>
   );
 }

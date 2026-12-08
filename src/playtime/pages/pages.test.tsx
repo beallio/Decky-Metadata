@@ -284,8 +284,19 @@ describe("PlayTime screens", () => {
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledWith(expect.objectContaining({ start_date: expect.any(String), end_date: expect.any(String) }), "device");
     expect(state.api.perGameOverallStatistics).toHaveBeenCalledWith("device");
     expect(state.api.statisticsForLastTwoWeeks).toHaveBeenCalledWith("device");
-    // Bumper glyphs (L1/R1) + highlighted Weekly pill, no generic <Tabs>
+    // Bumper glyphs (L1/R1) + highlighted Weekly pill, pinned outside ScrollPanel without duplicative status row
     expect(tree.some((node) => node.type === "Tabs")).toBe(false);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__status"))).toBe(false);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__active-filters"))).toBe(false);
+    const headerIndex = tree.findIndex((node) => String(node.props.className ?? "").includes("__header"));
+    const scrollIndex = tree.findIndex((node) => node.type === "ScrollPanel");
+    const bodyIndex = tree.findIndex((node) => String(node.props.className ?? "").includes("__body"));
+    expect(headerIndex).toBeGreaterThan(-1);
+    expect(scrollIndex).toBeGreaterThan(headerIndex);
+    expect(bodyIndex).toBeGreaterThan(scrollIndex);
+    expect(tree[bodyIndex]?.props["flow-children"]).toBe("column");
+    const listControls = tree.find((node) => String(node.props.className ?? "").includes("__list-controls"));
+    expect(listControls?.props["flow-children"]).toBe("row");
     const glyphs = tree.filter((node) => node.type === "SteamActionGlyph").map((node) => node.props.button);
     expect(glyphs).toContain(12);
     expect(glyphs).toContain(13);

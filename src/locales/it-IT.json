@@ -587,7 +587,6 @@
     "otherGames": "Altri giochi",
     "periodShare": "{{value}}% del periodo",
     "avgSession": "Media {{value}}",
-    "fullHistory": "Cronologia completa",
     "allDevicesHint": "Tutti i dispositivi sincronizzati",
     "thisDeviceHint": "Solo questo dispositivo",
     "filterModalTitle": "Filtra report",

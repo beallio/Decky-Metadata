@@ -586,7 +586,6 @@
     "otherGames": "Muut pelit",
     "periodShare": "{{value}} % jaksosta",
     "avgSession": "Keskim. {{value}}",
-    "fullHistory": "Koko historia",
     "allDevicesHint": "Kaikki synkronoidut laitteet",
     "thisDeviceHint": "Vain tämä laite",
     "filterModalTitle": "Suodata raportit",

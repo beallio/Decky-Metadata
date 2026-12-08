@@ -586,7 +586,6 @@
     "otherGames": "Other games",
     "periodShare": "{{value}}% of period",
     "avgSession": "{{value}} avg",
-    "fullHistory": "Full history",
     "allDevicesHint": "All synced devices",
     "thisDeviceHint": "Local device only",
     "filterModalTitle": "Filter reports",

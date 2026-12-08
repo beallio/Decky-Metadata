@@ -36,12 +36,12 @@ vi.mock("react", async (importOriginal) => {
 });
 
 vi.mock("@decky/ui", () => ({
-  DialogButton: "DialogButton",
+  ButtonItem: "ButtonItem",
+  ConfirmModal: "ConfirmModal",
   DialogControlsSection: "DialogControlsSection",
-  DialogControlsSectionHeader: "DialogControlsSectionHeader",
-  Field: "Field",
+  DropdownItem: "DropdownItem",
   Focusable: "Focusable",
-  ModalRoot: "ModalRoot",
+  ScrollPanel: "ScrollPanel",
   TextField: "TextField",
 }));
 vi.mock("../../i18n", async (importOriginal) => {
@@ -123,26 +123,36 @@ describe("ReportsFilterModal and filter helpers", () => {
     };
 
     let tree = renderModal();
+    const confirm = tree.find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props.strTitle).toBe("playtimeScreens.filterModalTitle");
+    expect(confirm.props.strOKButtonText).toBe("editor.artwork.applyFilters");
+    expect(confirm.props.strCancelButtonText).toBe("editor.artwork.cancelAction");
+    expect(tree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    const resetBefore = tree.find((node) => node.type === "ButtonItem" && node.props.children === "editor.artwork.resetFilters")!;
+    expect(resetBefore.props.disabled).toBe(true);
+
     const searchField = tree.find((node) => node.type === "TextField")!;
     (searchField.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({
       currentTarget: { value: "mario" },
     } as unknown as React.ChangeEvent<HTMLInputElement>);
 
     tree = renderModal();
-    const nonSteamField = tree.find((node) => node.type === "Field" && node.props.label === "playtimeScreens.filterSourceNonSteam")!;
-    (nonSteamField.props.onActivate as () => void)();
+    const sourceDropdown = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.filterSourceHeading")!;
+    (sourceDropdown.props.onChange as (option: { data: string }) => void)({ data: "nonSteam" });
 
     tree = renderModal();
-    const thisDeviceField = tree.find((node) => node.type === "Field" && node.props.label === "playtimeScreens.thisDevice")!;
-    (thisDeviceField.props.onActivate as () => void)();
+    const scopeDropdown = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
+    (scopeDropdown.props.onChange as (option: { data: string }) => void)({ data: "device" });
 
     tree = renderModal();
-    const min30mField = tree.find((node) => node.type === "Field" && node.props.label === "playtimeScreens.filterMinTime30m")!;
-    (min30mField.props.onActivate as () => void)();
+    const minTimeDropdown = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.filterMinTimeHeading")!;
+    (minTimeDropdown.props.onChange as (option: { data: number }) => void)({ data: 1800 });
 
     tree = renderModal();
-    const applyButton = tree.find((node) => node.type === "DialogButton" && node.props.children === "editor.artwork.applyFilters")!;
-    (applyButton.props.onClick as () => void)();
+    const resetAfter = tree.find((node) => node.type === "ButtonItem" && node.props.children === "editor.artwork.resetFilters")!;
+    expect(resetAfter.props.disabled).toBe(false);
+    const confirmSubmit = tree.find((node) => node.type === "ConfirmModal")!;
+    (confirmSubmit.props.onOK as () => void)();
 
     expect(onApply).toHaveBeenCalledWith(
       { search: "mario", source: "nonSteam", activity: "any", minSeconds: 1800 },

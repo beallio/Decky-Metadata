@@ -585,7 +585,6 @@
     "otherGames": "기타 게임",
     "periodShare": "기간의 {{value}}%",
     "avgSession": "평균 {{value}}",
-    "fullHistory": "전체 기록",
     "allDevicesHint": "동기화된 모든 기기",
     "thisDeviceHint": "이 기기만",
     "filterModalTitle": "보고서 필터",

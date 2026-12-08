@@ -22,13 +22,14 @@ const ProgressField = ProgressBarWithInfo as ComponentType<ProgressProps>;
 export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }: ImportWizardModalProps) {
   const t = useT();
   const accounts = scan.accounts.filter((account) => !account.already_imported);
+  const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
   const [selectedAccounts, setSelectedAccounts] = useState(accounts.map((account) => account.steam_id));
   const [legacyTarget, setLegacyTarget] = useState(scan.legacy?.claimed_by ?? currentUser ?? "");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlaytimeImportReport | null>(null);
   const [error, setError] = useState("");
-  const canImport = selectedAccounts.length > 0 || Boolean(scan.legacy?.present && legacyTarget);
+  const canImport = selectedAccounts.length > 0 || (legacyPending && Boolean(legacyTarget));
 
   const runImport = async () => {
     if (busy || result || !canImport) return;
@@ -38,7 +39,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
     try {
       const report = await importRun({
         accounts: selectedAccounts,
-        legacy_target: scan.legacy?.present ? scan.legacy.claimed_by ?? (legacyTarget || null) : null,
+        legacy_target: legacyPending ? scan.legacy?.claimed_by ?? (legacyTarget || null) : null,
       });
       setProgress(100);
       setResult(report);
@@ -93,7 +94,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
             : current.filter((id) => id !== account.steam_id))}
         />;
       })}
-      {scan.legacy?.present ? scan.legacy.claimed_by
+      {legacyPending ? scan.legacy?.claimed_by
         ? <Field label={t("playtimeSetup.legacyTarget")} focusable={false}>
           {steamUserDisplayName(scan.legacy.claimed_by)}
         </Field>
@@ -116,7 +117,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
       {result ? <Field focusable={false} childrenLayout="below">
         <div style={inlineStatusStyle("success")}>{t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) })}</div>
       </Field> : null}
-      {!result && selectedAccounts.length === 0 && !scan.legacy?.present ? (
+      {!result && selectedAccounts.length === 0 && !legacyPending ? (
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>
       ) : null}
     </DialogControlsSection>

@@ -585,7 +585,6 @@
     "otherGames": "其他游戏",
     "periodShare": "占本期 {{value}}%",
     "avgSession": "平均 {{value}}",
-    "fullHistory": "全部记录",
     "allDevicesHint": "所有已同步设备",
     "thisDeviceHint": "仅此设备",
     "filterModalTitle": "筛选报告",

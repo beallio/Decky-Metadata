@@ -586,7 +586,6 @@
     "otherGames": "Други игри",
     "periodShare": "{{value}}% от периода",
     "avgSession": "Средно {{value}}",
-    "fullHistory": "Пълна история",
     "allDevicesHint": "Всички синхронизирани устройства",
     "thisDeviceHint": "Само това устройство",
     "filterModalTitle": "Филтриране на отчети",

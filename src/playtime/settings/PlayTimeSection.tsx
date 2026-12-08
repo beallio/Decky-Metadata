@@ -204,7 +204,8 @@ export function PlayTimeSection() {
   };
 
   const canImport = Boolean(scan?.available && (
-    scan.accounts.some((account) => !account.already_imported) || scan.legacy?.present
+    scan.accounts.some((account) => !account.already_imported)
+    || Boolean(scan.legacy?.present && !scan.legacy.already_imported)
   ));
   const sortOptionsTranslated = sortOptions.map((value) => ({
     data: value,

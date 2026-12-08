@@ -6,6 +6,7 @@ export type PlayTimeScrollPanelProps = {
   children?: ReactNode;
   style?: CSSProperties;
   className?: string;
+  "flow-children"?: string;
 };
 
 type PlayTimeScrollPanelComponent = ComponentType<PlayTimeScrollPanelProps> | "div";

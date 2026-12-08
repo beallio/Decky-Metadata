@@ -17,12 +17,11 @@ export const playtimeReportsCss = `
   box-sizing: border-box;
 }
 
-/* ======================== ARTWORK-STYLE STICKY BUMPER NAVIGATION ======================== */
+/* ======================== ARTWORK-STYLE PINNED BUMPER NAVIGATION ======================== */
 .${playtimeReportsClass}__header {
-  position: sticky;
-  top: 0;
+  flex: 0 0 auto;
   z-index: 10;
-  padding: 12px 2.8vw 10px;
+  padding: 10px 2.8vw;
   background: var(--gpSystemDarkestGrey, #15181e);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
@@ -35,7 +34,6 @@ export const playtimeReportsCss = `
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .${playtimeReportsClass}__tabs-bar {
@@ -180,15 +178,13 @@ export const playtimeReportsCss = `
   text-align: center;
 }
 
-/* Artwork-style subtle status + active-filter pill strip */
-.${playtimeReportsClass}__status {
+/* Active-filter pill strip (shown below the Games list header only when filters are active) */
+.${playtimeReportsClass}__active-filters {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  min-height: 18px;
-  color: #8b929a;
-  font-size: 12px;
+  padding: 2px 8px 8px;
 }
 
 .${playtimeReportsClass}__pill {
@@ -213,6 +209,8 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__pill--clear {
   cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
 }
 
 .${playtimeReportsClass}__pill--clear.gpfocus,
@@ -259,6 +257,8 @@ export const playtimeReportsCss = `
   background: rgba(255, 255, 255, 0.06);
   color: #8b929a;
   cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
   transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -486,6 +486,8 @@ export const playtimeReportsCss = `
   border-radius: 4px;
   padding: 2px 3px;
   box-sizing: border-box;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
   transition: background 120ms ease;
 }
 
@@ -586,6 +588,8 @@ export const playtimeReportsCss = `
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
   transition: background 120ms ease, color 120ms ease;
 }
 
@@ -632,7 +636,7 @@ export const playtimeReportsCss = `
   color: #ffffff;
   cursor: pointer;
   transition: background-color 140ms ease;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 20px;
   scroll-margin-bottom: 24px;
 }
 

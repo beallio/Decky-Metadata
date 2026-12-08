@@ -586,7 +586,6 @@
     "otherGames": "Diğer oyunlar",
     "periodShare": "Dönemin %{{value}}'i",
     "avgSession": "Ort. {{value}}",
-    "fullHistory": "Tüm geçmiş",
     "allDevicesHint": "Eşitlenen tüm cihazlar",
     "thisDeviceHint": "Yalnızca bu cihaz",
     "filterModalTitle": "Raporları filtrele",

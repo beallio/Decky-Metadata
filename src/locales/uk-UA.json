@@ -588,7 +588,6 @@
     "otherGames": "Інші ігри",
     "periodShare": "{{value}}% періоду",
     "avgSession": "Серед. {{value}}",
-    "fullHistory": "Уся історія",
     "allDevicesHint": "Усі синхронізовані пристрої",
     "thisDeviceHint": "Лише цей пристрій",
     "filterModalTitle": "Фільтр звітів",

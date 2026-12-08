@@ -588,7 +588,6 @@
     "otherGames": "Ostatní hry",
     "periodShare": "{{value}} % období",
     "avgSession": "Průměr {{value}}",
-    "fullHistory": "Celá historie",
     "allDevicesHint": "Všechna synchronizovaná zařízení",
     "thisDeviceHint": "Pouze toto zařízení",
     "filterModalTitle": "Filtrovat přehledy",

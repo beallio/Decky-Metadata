@@ -586,7 +586,6 @@
     "otherGames": "Övriga spel",
     "periodShare": "{{value}}% av perioden",
     "avgSession": "Snitt {{value}}",
-    "fullHistory": "Full historik",
     "allDevicesHint": "Alla synkroniserade enheter",
     "thisDeviceHint": "Endast den här enheten",
     "filterModalTitle": "Filtrera rapporter",

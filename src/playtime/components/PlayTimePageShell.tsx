@@ -53,6 +53,16 @@ const scrollPanelStyle: CSSProperties = {
   overflowY: "auto",
 };
 
+const scrollPanelWithTopBarStyle: CSSProperties = {
+  ...scrollPanelStyle,
+  scrollPaddingTop: "16px",
+  scrollPaddingBottom: "24px",
+};
+
+const topBarHostStyle: CSSProperties = {
+  flexShrink: 0,
+};
+
 const bodyStackStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
@@ -76,8 +86,10 @@ export type PlayTimePageShellProps = {
   title: string;
   /** Default true. Set false when hosting Steam <Tabs>, which owns its own ScrollPanel. */
   scrollable?: boolean;
-  /** Default false. Set true when the page renders its own full-bleed sticky header inside ScrollPanel. */
+  /** Default false. Set true when the page renders its own layout inside ScrollPanel without DialogHeader/DialogBody. */
   hideHeader?: boolean;
+  /** Optional pinned top bar rendered above ScrollPanel so scrolling content never slides behind it. */
+  topBar?: ReactNode;
   shellRef?: Ref<HTMLDivElement>;
   onButtonDown?: (event: GamepadEvent) => void;
   onCancel?: () => void;
@@ -94,6 +106,7 @@ export function PlayTimePageShell({
   title,
   scrollable = true,
   hideHeader = false,
+  topBar,
   shellRef,
   onButtonDown,
   onCancel,
@@ -110,6 +123,7 @@ export function PlayTimePageShell({
     <ShellFocusable
       ref={shellRef}
       className={shellClassName}
+      flow-children="column"
       style={PLAYTIME_SHELL_STYLE}
       autoFocus={scrollable}
       focusableIfEmpty
@@ -124,14 +138,20 @@ export function PlayTimePageShell({
       onMenuActionDescription={onMenuActionDescription}
     >
       {scrollable ? (
-        <PlayTimeScrollPanel style={scrollPanelStyle}>
-          {hideHeader ? children : (
-            <div style={PLAYTIME_CONTENT_STYLE}>
-              <DialogHeader>{title}</DialogHeader>
-              <DialogBody style={bodyStackStyle}>{children}</DialogBody>
-            </div>
-          )}
-        </PlayTimeScrollPanel>
+        <>
+          {topBar ? <div style={topBarHostStyle}>{topBar}</div> : null}
+          <PlayTimeScrollPanel
+            flow-children="column"
+            style={topBar ? scrollPanelWithTopBarStyle : scrollPanelStyle}
+          >
+            {hideHeader ? children : (
+              <div style={PLAYTIME_CONTENT_STYLE}>
+                <DialogHeader>{title}</DialogHeader>
+                <DialogBody style={bodyStackStyle}>{children}</DialogBody>
+              </div>
+            )}
+          </PlayTimeScrollPanel>
+        </>
       ) : (
         <>
           <div style={tabbedHeaderStyle}>

@@ -44,7 +44,7 @@ const harness = vi.hoisted(() => {
         { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
         { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
       ],
-      legacy: { present: true as const, sessions: 2, games: 1, claimed_by: null },
+      legacy: { present: true as const, sessions: 2, games: 1, claimed_by: null as string | null, already_imported: false },
     },
     openFilePicker: vi.fn(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
     navigation: { Navigate: vi.fn() },
@@ -208,7 +208,7 @@ beforeEach(async () => {
       { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
       { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
     ],
-    legacy: { present: true, sessions: 2, games: 1, claimed_by: null },
+    legacy: { present: true, sessions: 2, games: 1, claimed_by: null, already_imported: false },
   };
   harness.openFilePicker.mockResolvedValue({ realpath: "/home/deck/Downloads/r2.json" });
   await Promise.all([
@@ -356,7 +356,7 @@ describe("PlayTime settings setup", () => {
   it("shows the existing legacy owner with proper Field label and does not offer a different target", async () => {
     harness.scanValue = {
       ...harness.scanValue,
-      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000002" },
+      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000002", already_imported: false },
     };
     await playtimeSetupStore.refreshImportScan();
     const tree = await mountedSection();
@@ -377,6 +377,19 @@ describe("PlayTime settings setup", () => {
       accounts: ["76561198000000001", "76561198000000002"],
       legacy_target: "76561198000000002",
     });
+  });
+
+  it("hides the Import button once all accounts and legacy data are already imported", async () => {
+    harness.scanValue = {
+      available: true,
+      accounts: [
+        { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: true },
+      ],
+      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000001", already_imported: true },
+    };
+    await playtimeSetupStore.refreshImportScan();
+    const tree = await mountedSection();
+    expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
   });
 
   it("displays the active Steam persona name instead of raw SteamID64 when available", async () => {
