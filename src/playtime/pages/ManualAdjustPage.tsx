@@ -3,12 +3,9 @@ import {
   ConfirmModal,
   DialogControlsSection,
   DialogControlsSectionHeader,
-  DialogHeader,
   DropdownItem,
   Field,
   Focusable,
-  Navigation,
-  ScrollPanelGroup,
   TextField,
   showModal,
 } from "@decky/ui";
@@ -19,8 +16,21 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
+import { inlineStatusStyle } from "../../styles";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { space } from "../../tokens";
+
+const timeInputsRowStyle = {
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "flex-end",
+  gap: space.md,
+} as const;
+
+const timeInputCellStyle = {
+  flex: 1,
+  minWidth: 0,
+} as const;
 
 function secondsFromFields(hours: string, minutes: string, seconds: string): number | null {
   const values = [hours, minutes, seconds].map((value) => value === "" ? 0 : Number(value));
@@ -131,74 +141,81 @@ export function ManualAdjustPage(): JSX.Element {
         bOKDisabled={busy}
         bCancelDisabled={busy}
       >
-        <Field label={t("playtimeScreens.currentTotal")} description={formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)} focusable={false} />
-        <Field label={t("playtimeScreens.newTotal")} description={formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime)} focusable={false} />
+        <Field label={t("playtimeScreens.currentTotal")} focusable={false}>
+          {formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)}
+        </Field>
+        <Field label={t("playtimeScreens.newTotal")} focusable={false}>
+          {formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime)}
+        </Field>
       </ConfirmModal>,
     );
   };
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = <>
-      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-      </Field> : <BusySpinner />}
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
   } else if (!available) {
-    content = <>
-      <Field
-        label={t("playtimeScreens.featureName")}
-        description={snapshot.conflict.pluginName
-          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-          : t("playtimeScreens.disabledNotice")}
-        focusable={false}
-      />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
   } else if (loading) {
-    content = <>
-      <BusySpinner />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = <PlayTimeLoadingState />;
   } else if (error && games.length === 0) {
     content = <>
-      <Field label={t("playtimeScreens.manualAdjust")} focusable={false} childrenLayout="below">
+      <Field focusable={false} childrenLayout="below">
         <div style={inlineStatusStyle("error")}>{error}</div>
       </Field>
-      <ButtonItem label={t("playtimeScreens.manualAdjust")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)}>
+      <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)}>
         {t("settings.action.refresh")}
       </ButtonItem>
     </>;
   } else {
+    const inputsDisabled = !selectedGame || busy;
     content = <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.manualAdjust")}</DialogControlsSectionHeader>
+        <DialogControlsSectionHeader>{t("playtimeScreens.adjustTimeHeading")}</DialogControlsSectionHeader>
         <DropdownItem
           label={t("playtimeScreens.selectGame")}
+          strDefaultLabel={t("playtimeScreens.selectGame")}
           selectedOption={gameId}
           disabled={!games.length || busy}
           rgOptions={games.map((game) => ({ data: game.id, label: game.name }))}
           onChange={(option) => setSelectedGame(String(option.data))}
         />
         {games.length === 0 ? <Field label={t("playtimeScreens.noGameActivity")} focusable={false} /> : null}
-        <Field
-          label={t("playtimeScreens.currentTotal")}
-          description={formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)}
-          focusable={false}
-        />
-        <Focusable flow-children="horizontal">
-          <TextField label={t("playtimeScreens.hours")} mustBeNumeric disabled={busy} value={hours} onChange={(event) => { setHours(event.currentTarget.value); setSaved(false); }} />
-          <TextField label={t("playtimeScreens.minutes")} mustBeNumeric disabled={busy} value={minutes} onChange={(event) => { setMinutes(event.currentTarget.value); setSaved(false); }} />
-          <TextField label={t("playtimeScreens.seconds")} mustBeNumeric disabled={busy} value={seconds} onChange={(event) => { setSeconds(event.currentTarget.value); setSaved(false); }} />
+        <Field label={t("playtimeScreens.currentTotal")} focusable={false}>
+          {formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)}
+        </Field>
+        <Focusable flow-children="horizontal" style={timeInputsRowStyle}>
+          <div style={timeInputCellStyle}>
+            <TextField label={t("playtimeScreens.hours")} mustBeNumeric disabled={inputsDisabled} value={hours} onChange={(event) => { setHours(event.currentTarget.value); setSaved(false); }} />
+          </div>
+          <div style={timeInputCellStyle}>
+            <TextField label={t("playtimeScreens.minutes")} mustBeNumeric disabled={inputsDisabled} value={minutes} onChange={(event) => { setMinutes(event.currentTarget.value); setSaved(false); }} />
+          </div>
+          <div style={timeInputCellStyle}>
+            <TextField label={t("playtimeScreens.seconds")} mustBeNumeric disabled={inputsDisabled} value={seconds} onChange={(event) => { setSeconds(event.currentTarget.value); setSaved(false); }} />
+          </div>
         </Focusable>
-        <Field
-          label={t("playtimeScreens.delta")}
-          description={delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`}
-          focusable={false}
-        />
+        <Field label={t("playtimeScreens.delta")} focusable={false}>
+          {delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`}
+        </Field>
         <ButtonItem
-          label={t("playtimeScreens.manualAdjust")}
+          label={t("playtimeScreens.applyAdjustment")}
           layout="inline"
           disabled={!selectedGame || targetTotal === null || delta === 0 || busy}
           onClick={review}
@@ -214,13 +231,8 @@ export function ManualAdjustPage(): JSX.Element {
   }
 
   return (
-    <Focusable style={{ height: "100%" }} onCancelButton={() => Navigation.NavigateBack()}>
-      <DialogHeader>{t("playtimeScreens.manualAdjust")}</DialogHeader>
-      <ScrollPanelGroup>
-        <div style={{ display: "flex", flexDirection: "column", gap: space.md, padding: space.md }}>
-          {content}
-        </div>
-      </ScrollPanelGroup>
-    </Focusable>
+    <PlayTimePageShell title={t("playtimeScreens.manualAdjust")}>
+      {content}
+    </PlayTimePageShell>
   );
 }

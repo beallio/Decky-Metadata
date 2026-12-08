@@ -3,12 +3,8 @@ import {
   ConfirmModal,
   DialogControlsSection,
   DialogControlsSectionHeader,
-  DialogHeader,
   DropdownItem,
   Field,
-  Focusable,
-  Navigation,
-  ScrollPanelGroup,
   showModal,
 } from "@decky/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -17,8 +13,8 @@ import type { PlaytimeGame, TrackingConfig, TrackingStatus } from "../api";
 import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
-import { space } from "../../tokens";
+import { BusySpinner, inlineStatusStyle } from "../../styles";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 
 const statusKeys: Record<TrackingStatus, string> = {
   default: "playtimeScreens.default",
@@ -42,11 +38,16 @@ function AddRuleModal({
   const [gameId, setGameId] = useState("");
   const [status, setStatus] = useState<TrackingStatus>("pause");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const save = async () => {
     if (!gameId || busy) return;
     setBusy(true);
+    setError("");
     try {
       await onSave(gameId, status);
+      closeModal?.();
+    } catch (cause: unknown) {
+      setError(translateBackendError(cause));
     } finally {
       setBusy(false);
     }
@@ -54,12 +55,15 @@ function AddRuleModal({
   return <ConfirmModal
     strTitle={t("playtimeScreens.addGameRule")}
     onOK={save}
+    onCancel={() => { if (!busy) closeModal?.(); }}
+    onEscKeypress={() => { if (!busy) closeModal?.(); }}
     bOKDisabled={!gameId || busy}
     bCancelDisabled={busy}
-    closeModal={closeModal}
+    bDisableBackgroundDismiss={busy}
   >
     <DropdownItem
       label={t("playtimeScreens.selectGame")}
+      strDefaultLabel={t("playtimeScreens.selectGame")}
       selectedOption={gameId}
       disabled={busy}
       rgOptions={games.map((game) => ({ data: game.id, label: game.name }))}
@@ -72,6 +76,7 @@ function AddRuleModal({
       rgOptions={newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) }))}
       onChange={(option) => setStatus(option.data as TrackingStatus)}
     />
+    {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
   </ConfirmModal>;
 }
 
@@ -149,11 +154,11 @@ export function TrackingStatusPage(): JSX.Element {
       refresh();
     });
   };
-  const add = (gameId: string, status: TrackingStatus) => performAction(async () => {
+  const add = async (gameId: string, status: TrackingStatus) => {
     const saved = await setGameTrackingStatus({ game_id: gameId, status });
     if (!saved) throw new Error(t("playtimeScreens.ruleFailure"));
     refresh();
-  });
+  };
   const openAddRule = () => {
     if (busy) return;
     const configured = new Set(configs.map((config) => config.gameId));
@@ -167,34 +172,33 @@ export function TrackingStatusPage(): JSX.Element {
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = <>
-      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-      </Field> : <BusySpinner />}
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
   } else if (!available) {
-    content = <>
-      <Field
-        label={t("playtimeScreens.featureName")}
-        description={snapshot.conflict.pluginName
-          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-          : t("playtimeScreens.disabledNotice")}
-        focusable={false}
-      />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
   } else if (loading) {
-    content = <>
-      <BusySpinner />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = <PlayTimeLoadingState />;
   } else {
     content = <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.trackingStatus")}</DialogControlsSectionHeader>
-        <ButtonItem label={t("playtimeScreens.trackingStatus")} layout="inline" disabled={busy} onClick={openAddRule}>
-          {t("playtimeScreens.addGameRule")}
+        <DialogControlsSectionHeader>{t("playtimeScreens.trackingRulesHeading")}</DialogControlsSectionHeader>
+        <ButtonItem label={t("playtimeScreens.addGameRule")} layout="inline" disabled={busy} onClick={openAddRule}>
+          {t("playtimeScreens.addAction")}
         </ButtonItem>
         {busy ? <BusySpinner /> : null}
         {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
@@ -208,8 +212,8 @@ export function TrackingStatusPage(): JSX.Element {
             onChange={(option) => update(config.gameId, option.data as TrackingStatus)}
           />
         )) : !error ? <Field label={t("playtimeScreens.allDefault")} focusable={false} /> : null}
-        <Field label={t("playtimeScreens.trackingStatus")} description={t("playtimeScreens.trackingLegend")} focusable={false} />
-        <ButtonItem label={t("playtimeScreens.trackingStatus")} layout="inline" disabled={busy} onClick={refresh}>
+        <Field label={t("playtimeScreens.ruleModes")} description={t("playtimeScreens.trackingLegend")} focusable={false} />
+        <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
           {t("settings.action.refresh")}
         </ButtonItem>
       </DialogControlsSection>
@@ -217,13 +221,8 @@ export function TrackingStatusPage(): JSX.Element {
   }
 
   return (
-    <Focusable style={{ height: "100%" }} onCancelButton={() => Navigation.NavigateBack()}>
-      <DialogHeader>{t("playtimeScreens.trackingStatus")}</DialogHeader>
-      <ScrollPanelGroup>
-        <div style={{ display: "flex", flexDirection: "column", gap: space.md, padding: space.md }}>
-          {content}
-        </div>
-      </ScrollPanelGroup>
-    </Focusable>
+    <PlayTimePageShell title={t("playtimeScreens.trackingStatus")}>
+      {content}
+    </PlayTimePageShell>
   );
 }

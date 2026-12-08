@@ -2,33 +2,61 @@ import {
   ButtonItem,
   DialogControlsSection,
   DialogControlsSectionHeader,
-  DialogHeader,
   DropdownItem,
   Field,
   Focusable,
-  Navigation,
-  ScrollPanelGroup,
+  GamepadButton,
 } from "@decky/ui";
+import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { dailyStatisticsForPeriod, gameSessions, perGameOverallStatistics } from "../api";
+import { dailyStatisticsForPeriod, gameSessions, perGameOverallStatistics, syncStatus as fetchSyncStatus } from "../api";
 import type { DailyStatistics, GameSessionsPage, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
-import { formatDate, formatDateTime, formatNumber, translateBackendError, useT } from "../../i18n";
-import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
+import { formatDate, formatDateTime, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
+import { FocusableButton, inlineStatusStyle } from "../../styles";
 import { PlayTimeBarRow } from "../components/PlayTimeBarRow";
 import { PeriodPager } from "../components/PeriodPager";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { playtimeSetupStore } from "../settings/store";
 import { space } from "../../tokens";
 
 const SESSION_LIMIT = 50;
 const dateKey = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const sessionPagerStyle = {
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: space.md,
+} as const;
+
+const sessionPagerButtonStyle = {
+  flex: "0 0 auto",
+  width: "auto",
+  minWidth: 120,
+} as const;
+
+const sessionPagerLabelStyle = {
+  flex: 1,
+  minWidth: 0,
+  textAlign: "center",
+} as const;
+
+const isSameLocalDay = (left: Date, right: Date): boolean =>
+  left.getFullYear() === right.getFullYear()
+  && left.getMonth() === right.getMonth()
+  && left.getDate() === right.getDate();
 
 export type GameActivityPageProps = { gameId: string };
 
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+  const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [year, setYear] = useState(new Date().getFullYear());
   const [offset, setOffset] = useState(0);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -43,6 +71,16 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [sessionsError, setSessionsError] = useState("");
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const range = useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+
+  useEffect(() => {
+    if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
+    let cancelled = false;
+    void fetchSyncStatus().then((status) => {
+      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
 
   useEffect(() => {
     setOffset(0);
@@ -122,32 +160,49 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const monthLabel = (month: number) => formatDate(new Date(2024, month, 1), { month: "long" });
   const currentYear = new Date().getFullYear();
 
+  const handleTriggerNavigation = available && Boolean(gameId)
+    ? (event: GamepadEvent) => {
+      if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+        event.preventDefault();
+        setYear((value) => value - 1);
+        setOffset(0);
+      } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+        event.preventDefault();
+        setYear((value) => value + 1);
+        setOffset(0);
+      }
+    }
+    : undefined;
+
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = <>
-      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-      </Field> : <BusySpinner />}
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
   } else if (!available) {
-    content = <>
-      <Field
-        label={t("playtimeScreens.featureName")}
-        description={snapshot.conflict.pluginName
-          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-          : t("playtimeScreens.disabledNotice")}
-        focusable={false}
-      />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
   } else if (!gameId) {
-    content = <>
-      <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{t("playtimeScreens.missingGameId")}</div>
-      </Field>
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{t("playtimeScreens.missingGameId")}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    );
   } else {
     const sessionRows = sessions?.sessions ?? [];
     content = <>
@@ -160,19 +215,18 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         ]}
         onChange={(option) => { setOffset(0); void playtimeController.setScope(option.data as PlaytimeScope); }}
       />
-      <Field
-        label={game?.game.name ?? gameId}
-        description={formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime)}
-        focusable={false}
-      />
+      <Field label={game?.game.name ?? gameId} focusable={false}>
+        {formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime)}
+      </Field>
       <PeriodPager
         label={String(year)}
         hasPrevious={Boolean(daily?.hasPrev)}
         hasNext={Boolean(daily?.hasNext)}
         onPrevious={() => { setYear((value) => value - 1); setOffset(0); }}
         onNext={() => { setYear((value) => value + 1); setOffset(0); }}
+        bindTriggers={false}
       />
-      {loading || dailyLoading || totalLoading ? <BusySpinner /> : overallError || dailyError || sessionsError ? (
+      {loading || dailyLoading || totalLoading ? <PlayTimeLoadingState /> : overallError || dailyError || sessionsError ? (
         <>
           {overallError ? <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{overallError}</div></Field> : null}
           {dailyError ? <Field label={t("playtimeScreens.monthlyActivity")} focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{dailyError}</div></Field> : null}
@@ -199,14 +253,24 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
               const start = new Date(session.date);
               const end = new Date(start.getTime() + session.duration * 1000);
               const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+              const deviceLabel = !session.deviceId
+                ? ""
+                : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                  ? t("playtimeScreens.thisDevice")
+                  : session.deviceId.slice(0, 8);
               const details = [
                 session.duration < 0 ? `−${formatPlaytimeDuration(Math.abs(session.duration), snapshot.settings.displayTime)}` : formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
-                session.deviceId ? session.deviceId.slice(0, 8) : "",
+                deviceLabel,
                 session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
               ].filter(Boolean).join(" · ");
+              const sessionLabel = validDates
+                ? session.duration < 0
+                  ? formatDateTime(start)
+                  : `${formatDateTime(start)} – ${isSameLocalDay(start, end) ? formatTime(end) : formatDateTime(end)}`
+                : session.date;
               return <Field
                 key={`${session.date}-${session.duration}`}
-                label={validDates ? session.duration < 0 ? formatDateTime(start) : `${formatDateTime(start)} – ${formatDateTime(end)}` : session.date}
+                label={sessionLabel}
                 description={details}
                 focusable
                 highlightOnFocus
@@ -216,21 +280,24 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         </>
       )}
       {sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (
-        <Focusable flow-children="horizontal">
-          <FocusableButton disabled={loading || !sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
+        <Focusable flow-children="horizontal" style={sessionPagerStyle}>
+          <FocusableButton style={sessionPagerButtonStyle} disabled={loading || !sessions.hasPrev} onClick={() => setOffset((value) => Math.max(0, value - SESSION_LIMIT))}>
             {t("playtimeScreens.previous")}
           </FocusableButton>
-          <Field
-            label={sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
-            focusable={false}
-          />
-          <FocusableButton disabled={loading || !sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
+          <div style={sessionPagerLabelStyle}>
+            <Field
+              label={sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0)}
+              focusable={false}
+              bottomSeparator="none"
+            />
+          </div>
+          <FocusableButton style={sessionPagerButtonStyle} disabled={loading || !sessions.hasNext} onClick={() => setOffset((value) => value + SESSION_LIMIT)}>
             {t("playtimeScreens.next")}
           </FocusableButton>
         </Focusable>
       ) : null}
       <ButtonItem
-        label={t("playtimeScreens.gameActivity")}
+        label={t("playtimeScreens.refreshData")}
         layout="inline"
         disabled={loading || dailyLoading || totalLoading}
         onClick={() => setRefreshCount((count) => count + 1)}
@@ -241,13 +308,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   }
 
   return (
-    <Focusable style={{ height: "100%" }} onCancelButton={() => Navigation.NavigateBack()}>
-      <DialogHeader>{t("playtimeScreens.gameActivity")}</DialogHeader>
-      <ScrollPanelGroup>
-        <div style={{ display: "flex", flexDirection: "column", gap: space.md, padding: space.md }}>
-          {content}
-        </div>
-      </ScrollPanelGroup>
-    </Focusable>
+    <PlayTimePageShell title={t("playtimeScreens.gameActivity")} onButtonDown={handleTriggerNavigation}>
+      {content}
+    </PlayTimePageShell>
   );
 }

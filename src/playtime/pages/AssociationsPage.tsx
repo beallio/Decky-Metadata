@@ -3,15 +3,13 @@ import {
   ConfirmModal,
   DialogControlsSection,
   DialogControlsSectionHeader,
-  DialogHeader,
   DropdownItem,
   Field,
-  Focusable,
-  Navigation,
   ScrollPanelGroup,
   ToggleField,
   showModal,
 } from "@decky/ui";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   confirmGameAssociationComponent,
@@ -31,7 +29,11 @@ import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
 import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
-import { space } from "../../tokens";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+
+type ModalScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
+const ModalScrollPanel = ScrollPanelGroup as ComponentType<ModalScrollPanelProps>;
+const modalScrollStyle: CSSProperties = { maxHeight: "60vh", overflowY: "auto" };
 
 type AssociationGroup = {
   parentGameId: string;
@@ -147,6 +149,7 @@ function AssociationEditorModal({
         return;
       }
       onSaved();
+      closeModal?.();
     } catch (cause: unknown) {
       setError(translateBackendError(cause));
     } finally {
@@ -160,13 +163,16 @@ function AssociationEditorModal({
   return <ConfirmModal
     strTitle={t("playtimeScreens.associations")}
     onOK={confirm}
+    onCancel={() => { if (!saving) closeModal?.(); }}
+    onEscKeypress={() => { if (!saving) closeModal?.(); }}
     bOKDisabled={loading || saving || !component || selected.length < 2 || !parentId}
     bCancelDisabled={saving}
-    closeModal={closeModal}
+    bDisableBackgroundDismiss={saving}
   >
-    <div style={{ maxHeight: "60vh", overflowY: "auto" }}>
+    <ModalScrollPanel style={modalScrollStyle}>
       <DropdownItem
         label={t("playtimeScreens.selectGame")}
+        strDefaultLabel={t("playtimeScreens.selectGame")}
         selectedOption={anchorId}
         disabled={Boolean(initialAnchorId) || loading || saving}
         rgOptions={editorGames.map((game) => ({ data: game.id, label: game.name }))}
@@ -207,7 +213,7 @@ function AssociationEditorModal({
           ))}
         </DialogControlsSection>
       </> : null}
-    </div>
+    </ModalScrollPanel>
   </ConfirmModal>;
 }
 
@@ -307,36 +313,35 @@ export function AssociationsPage(): JSX.Element {
 
   let content: JSX.Element;
   if (!snapshot.settingsLoaded) {
-    content = <>
-      {snapshot.lastError ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-      </Field> : <BusySpinner />}
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
   } else if (!available) {
-    content = <>
-      <Field
-        label={t("playtimeScreens.featureName")}
-        description={snapshot.conflict.pluginName
-          ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-          : t("playtimeScreens.disabledNotice")}
-        focusable={false}
-      />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
   } else if (loading) {
-    content = <>
-      <BusySpinner />
-      <FocusableButton onClick={() => Navigation.NavigateBack()}>{t("playtimeScreens.back")}</FocusableButton>
-    </>;
+    content = <PlayTimeLoadingState />;
   } else {
     content = <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.associations")}</DialogControlsSectionHeader>
-        <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={() => openEditor()}>
-          {t("playtimeScreens.createGroup")}
+        <DialogControlsSectionHeader>{t("playtimeScreens.groupsHeading")}</DialogControlsSectionHeader>
+        <ButtonItem label={t("playtimeScreens.createGroup")} layout="inline" disabled={busy} onClick={() => openEditor()}>
+          {t("playtimeScreens.createAction")}
         </ButtonItem>
-        <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={refresh}>
+        <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
           {t("settings.action.refresh")}
         </ButtonItem>
         {busy ? <BusySpinner /> : null}
@@ -345,7 +350,7 @@ export function AssociationsPage(): JSX.Element {
       {groups.length ? groups.map((group) => (
         <DialogControlsSection key={group.parentGameId}>
           <DialogControlsSectionHeader>{group.parentGameName}</DialogControlsSectionHeader>
-          <Field label={t("playtimeScreens.parent")} description={group.parentGameName} focusable={false} />
+          <Field label={t("playtimeScreens.parent")} focusable={false}>{group.parentGameName}</Field>
           {group.children.map((record) => (
             <Field
               key={record.childGameId}
@@ -356,28 +361,23 @@ export function AssociationsPage(): JSX.Element {
               <FocusableButton disabled={busy} onClick={() => detach(record)}>{t("playtimeScreens.detach")}</FocusableButton>
             </Field>
           ))}
-          <ButtonItem label={group.parentGameName} layout="inline" disabled={busy} onClick={() => openEditor({ id: group.parentGameId, name: group.parentGameName })}>
+          <ButtonItem label={t("playtimeScreens.groupParent")} layout="inline" disabled={busy} onClick={() => openEditor({ id: group.parentGameId, name: group.parentGameName })}>
             {t("playtimeScreens.changeParent")}
           </ButtonItem>
-          <ButtonItem label={group.parentGameName} layout="inline" disabled={busy} onClick={() => dissolve(group)}>
+          <ButtonItem label={t("playtimeScreens.removeGroup")} layout="inline" disabled={busy} onClick={() => dissolve(group)}>
             {t("playtimeScreens.dissolve")}
           </ButtonItem>
         </DialogControlsSection>
       )) : !error && !loading ? <Field label={t("playtimeScreens.noAssociations")} focusable={false} /> : null}
-      {error && !groups.length ? <ButtonItem label={t("playtimeScreens.associations")} layout="inline" disabled={busy} onClick={refresh}>
+      {error && !groups.length ? <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
         {t("settings.action.refresh")}
       </ButtonItem> : null}
     </>;
   }
 
   return (
-    <Focusable style={{ height: "100%" }} onCancelButton={() => Navigation.NavigateBack()}>
-      <DialogHeader>{t("playtimeScreens.associations")}</DialogHeader>
-      <ScrollPanelGroup>
-        <div style={{ display: "flex", flexDirection: "column", gap: space.md, padding: space.md }}>
-          {content}
-        </div>
-      </ScrollPanelGroup>
-    </Focusable>
+    <PlayTimePageShell title={t("playtimeScreens.associations")}>
+      {content}
+    </PlayTimePageShell>
   );
 }
