@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MAX_VERSION: i64 = 12;
+const MAX_VERSION: i64 = 13;
 const MIGRATIONS: &[(i64, &[&str])] = &[
     (
         1,
@@ -130,6 +130,10 @@ const MIGRATIONS: &[(i64, &[&str])] = &[
             "CREATE INDEX play_time_device_date_time_idx ON play_time(device_id, date_time)",
         ],
     ),
+    (
+        13,
+        &["CREATE INDEX play_time_device_game_date_time_idx ON play_time(device_id, game_id, date_time)"],
+    ),
 ];
 
 pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> {
@@ -250,10 +254,7 @@ mod tests {
                 [],
             )
             .unwrap();
-        assert_eq!(
-            migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(),
-            12
-        );
+        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 13);
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
             .query_row(
@@ -287,6 +288,7 @@ mod tests {
             .collect::<Result<_, _>>()
             .unwrap();
         assert!(indexes.contains(&"play_time_session_id_idx".to_owned()));
+        assert!(indexes.contains(&"play_time_device_game_date_time_idx".to_owned()));
         assert!(indexes.contains(&"play_time_device_date_time_idx".to_owned()));
         assert!(!indexes.contains(&"play_time_device_id_idx".to_owned()));
         for removed in [
@@ -306,7 +308,7 @@ mod tests {
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 12);
+        assert_eq!(version, 13);
     }
 
     #[test]
@@ -314,7 +316,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute_batch(
-                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (13);",
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (14);",
             )
             .unwrap();
         assert!(
