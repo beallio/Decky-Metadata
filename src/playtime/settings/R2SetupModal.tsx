@@ -1,14 +1,10 @@
-import { ConfirmModal, DialogButton, DialogControlsSection, Field, ScrollPanel } from "@decky/ui";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import { ConfirmModal, DialogButton, DialogControlsSection, Field } from "@decky/ui";
 import { useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
 import { ButtonLabel, inlineStatusStyle } from "../../styles";
+import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import { syncR2Test } from "../api";
 import type { R2ConfigSummary } from "../api";
-
-type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
-const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 type R2SetupModalProps = {
   summary: Pick<R2ConfigSummary, "bucket" | "endpoint_host"> & Partial<Pick<R2ConfigSummary, "access_key_prefix">>;
@@ -53,7 +49,7 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
     bDisableBackgroundDismiss={busy}
   >
-    <ModalScrollPanel style={modalScrollStyle}>
+    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
     <DialogControlsSection>
       <Field label={t("playtimeSetup.r2Bucket")} focusable={false}>{summary.bucket}</Field>
       <Field label={t("playtimeSetup.r2Endpoint")} focusable={false}>{summary.endpoint_host || t("common.unknown")}</Field>
@@ -65,6 +61,6 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
         <div style={inlineStatusStyle(failed ? "error" : "success")}>{result}</div>
       </Field> : null}
     </DialogControlsSection>
-    </ModalScrollPanel>
+    </PlayTimeScrollPanel>
   </ConfirmModal>;
 }

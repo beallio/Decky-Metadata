@@ -1,8 +1,9 @@
-import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ScrollPanel, ToggleField } from "@decky/ui";
-import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
+import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ToggleField } from "@decky/ui";
+import type { ComponentProps, ComponentType } from "react";
 import { useState } from "react";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
+import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import { formatPlaytimeDate } from "../formatters";
 import { importRun } from "../api";
 import type { PlaytimeImportReport, PlaytimeImportScan } from "../api";
@@ -17,10 +18,6 @@ type ImportWizardModalProps = {
 
 type ProgressProps = ComponentProps<typeof ProgressBarWithInfo> & { childrenLayout?: "inline" | "below" };
 const ProgressField = ProgressBarWithInfo as ComponentType<ProgressProps>;
-
-type ScrollPanelProps = { children?: ReactNode; style?: CSSProperties };
-const ModalScrollPanel = (ScrollPanel ?? "div") as ComponentType<ScrollPanelProps>;
-const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" } as const;
 
 export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }: ImportWizardModalProps) {
   const t = useT();
@@ -74,7 +71,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
-    <ModalScrollPanel style={modalScrollStyle}>
+    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
     <DialogControlsSection style={{ marginTop: 0 }}>
       <DialogControlsSectionHeader>{t("playtimeSetup.importAccountsHeading")}</DialogControlsSectionHeader>
       {accounts.length === 0 ? (
@@ -123,6 +120,6 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>
       ) : null}
     </DialogControlsSection>
-    </ModalScrollPanel>
+    </PlayTimeScrollPanel>
   </ConfirmModal>;
 }

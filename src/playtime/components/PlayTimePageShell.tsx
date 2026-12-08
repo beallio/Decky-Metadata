@@ -1,7 +1,8 @@
-import { DialogBody, DialogHeader, Focusable, Navigation, ScrollPanel, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
+import { DialogBody, DialogHeader, Focusable, Navigation, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
 import type { ComponentProps, CSSProperties, FC, ReactNode } from "react";
 import type { GamepadEvent } from "@decky/ui";
 import { space } from "../../tokens";
+import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 
 // @decky/ui's FocusableProps omits Steam's NavNode autoFocus/focusableIfEmpty props.
 type ShellFocusableProps = ComponentProps<typeof Focusable> & {
@@ -9,9 +10,6 @@ type ShellFocusableProps = ComponentProps<typeof Focusable> & {
   focusableIfEmpty?: boolean;
 };
 const ShellFocusable = Focusable as FC<ShellFocusableProps>;
-
-// @decky/ui types only children, but Steam's ScrollPanel forwards style without creating a focusable group trap.
-const PageScrollPanel = (ScrollPanel ?? "div") as FC<{ children?: ReactNode; style?: CSSProperties }>;
 
 export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   position: "absolute",
@@ -100,12 +98,12 @@ export function PlayTimePageShell({
       onButtonDown={onButtonDown}
     >
       {scrollable ? (
-        <PageScrollPanel style={scrollPanelStyle}>
+        <PlayTimeScrollPanel style={scrollPanelStyle}>
           <div style={PLAYTIME_CONTENT_STYLE}>
             <DialogHeader>{title}</DialogHeader>
             <DialogBody style={bodyStackStyle}>{children}</DialogBody>
           </div>
-        </PageScrollPanel>
+        </PlayTimeScrollPanel>
       ) : (
         <>
           <div style={tabbedHeaderStyle}>
