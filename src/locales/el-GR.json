@@ -742,6 +742,7 @@
     "freshnessFailed": "Ο συγχρονισμός απέτυχε",
     "configureSyncthing": "Ρύθμιση Syncthing",
     "importR2Credentials": "Εισαγωγή διαπιστευτηρίων R2",
+    "r2Connection": "Σύνδεση R2",
     "testConnection": "Δοκιμή σύνδεσης",
     "testingConnection": "Δοκιμή σύνδεσης...",
     "r2ConnectionSuccess": "Η σύνδεση πέτυχε.",

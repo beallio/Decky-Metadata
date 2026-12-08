@@ -746,6 +746,7 @@
     "freshnessFailed": "فشلت المزامنة",
     "configureSyncthing": "إعداد Syncthing",
     "importR2Credentials": "استيراد بيانات اعتماد R2",
+    "r2Connection": "اتصال R2",
     "testConnection": "اختبار الاتصال",
     "testingConnection": "جارٍ اختبار الاتصال...",
     "r2ConnectionSuccess": "تم الاتصال بنجاح.",

@@ -742,6 +742,7 @@
     "freshnessFailed": "Synkroniseringen misslyckades",
     "configureSyncthing": "Konfigurera Syncthing",
     "importR2Credentials": "Importera R2-uppgifter",
+    "r2Connection": "R2-anslutning",
     "testConnection": "Testa anslutningen",
     "testingConnection": "Testar anslutningen...",
     "r2ConnectionSuccess": "Anslutningen lyckades.",

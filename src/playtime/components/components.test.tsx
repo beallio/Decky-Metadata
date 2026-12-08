@@ -207,6 +207,8 @@ describe("PlayTime display components", () => {
     expect(buttons[1]?.props.focusable).toBe(true);
     const glyphs = tree.filter((node) => node.type === "SteamActionGlyph");
     expect(glyphs.map((g) => g.props.button)).toEqual([14, 15]);
+    expect(tree.some((node) => node.type === "div" && node.props.children === "Period" && (node.props.style as Record<string, unknown> | undefined)?.textAlign === "center")).toBe(true);
+    expect(tree.some((node) => node.type === "Field")).toBe(false);
     expect(JSON.stringify(tree)).not.toContain("leftTrigger");
     expect(JSON.stringify(tree)).not.toContain("rightTrigger");
 

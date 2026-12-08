@@ -742,6 +742,7 @@
     "freshnessFailed": "Senkronizasyon başarısız",
     "configureSyncthing": "Syncthing'i yapılandır",
     "importR2Credentials": "R2 kimlik bilgilerini içe aktar",
+    "r2Connection": "R2 bağlantısı",
     "testConnection": "Bağlantıyı test et",
     "testingConnection": "Bağlantı test ediliyor...",
     "r2ConnectionSuccess": "Bağlantı başarılı.",

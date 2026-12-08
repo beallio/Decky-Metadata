@@ -1,9 +1,9 @@
-import { Field, Focusable, GamepadButton } from "@decky/ui";
+import { Focusable, GamepadButton } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useT } from "../../i18n";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { FocusableButton } from "../../styles";
-import { space } from "../../tokens";
+import { colors, fontSize, fontWeight, space } from "../../tokens";
 
 export type PeriodPagerProps = {
   label: string;
@@ -38,10 +38,16 @@ const pagerButtonContentStyle = {
   gap: space.xs,
 } as const;
 
-const pagerLabelHostStyle = {
+const pagerLabelStyle = {
   flex: 1,
   minWidth: 0,
   textAlign: "center",
+  color: colors.text,
+  fontSize: fontSize.lg,
+  fontWeight: fontWeight.medium,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
 } as const;
 
 const triggerGlyphStyle = {
@@ -80,9 +86,7 @@ export function PeriodPager({
           </span>
         ) : t("playtimeScreens.previous")}
       </FocusableButton>
-      <div style={pagerLabelHostStyle}>
-        <Field label={label} focusable={false} bottomSeparator="none" />
-      </div>
+      <div style={pagerLabelStyle}>{label}</div>
       <FocusableButton style={pagerButtonStyle} disabled={!hasNext} onClick={onNext}>
         {showTriggerGlyphs ? (
           <span style={pagerButtonContentStyle}>

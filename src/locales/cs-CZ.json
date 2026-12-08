@@ -744,6 +744,7 @@
     "freshnessFailed": "Synchronizace selhala",
     "configureSyncthing": "Nastavit Syncthing",
     "importR2Credentials": "Importovat přihlašovací údaje R2",
+    "r2Connection": "Připojení R2",
     "testConnection": "Otestovat připojení",
     "testingConnection": "Testování připojení...",
     "r2ConnectionSuccess": "Připojení je úspěšné.",

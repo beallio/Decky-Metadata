@@ -742,6 +742,7 @@
     "freshnessFailed": "სინქრონიზაცია ვერ მოხერხდა",
     "configureSyncthing": "Syncthing-ის კონფიგურაცია",
     "importR2Credentials": "R2-ის მონაცემების იმპორტი",
+    "r2Connection": "R2 კავშირი",
     "testConnection": "კავშირის შემოწმება",
     "testingConnection": "კავშირი მოწმდება...",
     "r2ConnectionSuccess": "კავშირი წარმატებულია.",

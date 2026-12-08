@@ -741,6 +741,7 @@
     "freshnessFailed": "同步失敗",
     "configureSyncthing": "設定 Syncthing",
     "importR2Credentials": "匯入 R2 認證資料",
+    "r2Connection": "R2 連線",
     "testConnection": "測試連線",
     "testingConnection": "正在測試連線...",
     "r2ConnectionSuccess": "連線成功。",

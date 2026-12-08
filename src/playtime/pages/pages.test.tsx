@@ -364,7 +364,7 @@ describe("PlayTime screens", () => {
     }
     (root.find((node) => node.type === "Tabs")!.props.onShowTab as (tab: string) => void)("weekly");
     tree = reportPanel(renderOnce(() => ReportsPage()), "weekly");
-    expect(tree.some((node) => node.type === "Field" && String(node.props.label).includes("101–"))).toBe(false);
+    expect(tree.some((node) => String(node.props.children ?? "").includes("101–"))).toBe(false);
     switched = true;
     state.snapshot.currentUser = "other-user";
     state.api.perGameOverallStatistics.mockResolvedValue([{ ...overall[0]!, game: newAccountGame }]);
@@ -452,8 +452,10 @@ describe("PlayTime screens", () => {
     expect(endPart).not.toContain("26");
     // Game total is rendered in children (right-aligned), not muted description
     expect(tree.some((node) => node.type === "Field" && node.props.label === game.name && node.props.children === "2 h" && node.props.description === undefined)).toBe(true);
-    // Session pager row uses horizontal flex layout
+    // Session pager row uses horizontal flex layout and renders range in a centered div (not Field)
     expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "horizontal" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
+    expect(tree.some((node) => node.type === "div" && node.props.children === "1–2" && (node.props.style as Record<string, unknown> | undefined)?.textAlign === "center")).toBe(true);
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "1–2")).toBe(false);
     const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
     (next.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
@@ -684,7 +686,7 @@ describe("PlayTime screens", () => {
   it("does not show a 1–0 range when no sessions are available", async () => {
     state.api.gameSessions.mockResolvedValue({ sessions: [], offset: 0, limit: 50, hasPrev: false, hasNext: false });
     const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
-    expect(tree.some((node) => node.type === "Field" && String(node.props.label).includes("1–0"))).toBe(false);
+    expect(tree.some((node) => String(node.props.children ?? "").includes("1–0"))).toBe(false);
     expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.noSessions")).toBe(true);
   });
 
@@ -745,6 +747,7 @@ describe("PlayTime screens", () => {
     state.effectDeps = [];
     const associationTree = nodes(React.cloneElement(associationModal, { closeModal: closeAssociations }));
     const associationConfirm = associationTree.find((node) => node.type === "ConfirmModal")!;
+    expect(associationConfirm.props.strTitle).toBe("playtimeScreens.createGroup");
     expect(associationConfirm.props.closeModal).toBeUndefined();
     expect(associationTree.some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
@@ -752,6 +755,18 @@ describe("PlayTime screens", () => {
     expect(associationSelect.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
     (associationConfirm.props.onCancel as () => void)();
     expect(closeAssociations).toHaveBeenCalledOnce();
+
+    // Opening the editor via Change parent uses the changeParent modal title.
+    const changeParent = associations.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.changeParent")!;
+    (changeParent.props.onClick as () => void)();
+    await Promise.resolve();
+    await Promise.resolve();
+    const editModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+    state.hookCursor = 0;
+    state.states = [];
+    state.effectDeps = [];
+    const editTree = nodes(React.cloneElement(editModal, { closeModal: vi.fn() }));
+    expect(editTree.find((node) => node.type === "ConfirmModal")?.props.strTitle).toBe("playtimeScreens.changeParent");
   });
 
   it("shows SteamSpinner without a Back button while pages are loading", () => {

@@ -744,6 +744,7 @@
     "freshnessFailed": "Не вдалося синхронізувати",
     "configureSyncthing": "Налаштувати Syncthing",
     "importR2Credentials": "Імпортувати облікові дані R2",
+    "r2Connection": "З’єднання R2",
     "testConnection": "Перевірити з’єднання",
     "testingConnection": "Перевірка з’єднання...",
     "r2ConnectionSuccess": "З’єднання успішне.",

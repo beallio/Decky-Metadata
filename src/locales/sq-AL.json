@@ -742,6 +742,7 @@
     "freshnessFailed": "Sinkronizimi dështoi",
     "configureSyncthing": "Konfiguro Syncthing",
     "importR2Credentials": "Importo kredencialet R2",
+    "r2Connection": "Lidhja R2",
     "testConnection": "Testo lidhjen",
     "testingConnection": "Po testohet lidhja...",
     "r2ConnectionSuccess": "Lidhja u krye me sukses.",

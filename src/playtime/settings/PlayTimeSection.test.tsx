@@ -292,6 +292,27 @@ describe("PlayTime settings setup", () => {
     expect(harness.api.syncSyncthingSetup).toHaveBeenCalledWith({ device_ids: ["device-a"] });
   });
 
+  it("renders Syncthing not-detected warning in Field label/description hierarchy", async () => {
+    harness.api.syncSyncthingDetect.mockResolvedValueOnce({ detected: false, my_id: null, devices: [] });
+    const tree = await mountedSection();
+    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
+    configureBtn.props?.onClick();
+    modalComponent();
+    const effects = [...harness.effects];
+    effects.forEach((effect) => effect());
+    await settle();
+    const modalTree = modalComponent();
+    const warningField = nodes(modalTree).find((node) =>
+      node.type === "Field" && node.props?.description === "playtimeSetup.syncthingNotDetectedHint",
+    );
+    expect(warningField).toBeDefined();
+    expect(warningField?.props?.focusable).toBe(false);
+    expect(warningField?.props?.childrenLayout).toBeUndefined();
+    expect(nodes(warningField?.props?.label).some((child) =>
+      child.type === "span" && child.props?.children === "playtimeSetup.syncthingNotDetected",
+    )).toBe(true);
+  });
+
   it("imports R2 JSON from Downloads and does not expose credentials", async () => {
     harness.api.syncR2ImportConfig.mockResolvedValue({
       bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD", secretAccessKey: "TOP-SECRET",
@@ -426,7 +447,7 @@ describe("PlayTime settings setup", () => {
     const disconnectButton = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.children === "playtimeSetup.disconnectR2");
 
     expect(testButton).toBeDefined();
-    expect(testButton?.props?.label).toBe("playtimeSetup.syncMode_r2");
+    expect(testButton?.props?.label).toBe("playtimeSetup.r2Connection");
     expect(disconnectButton?.props?.label).toContain("playtime");
     testButton?.props?.onClick();
     expect((harness.modal as Node).props?.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test" });

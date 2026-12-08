@@ -161,7 +161,7 @@ function AssociationEditorModal({
   const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
 
   return <ConfirmModal
-    strTitle={t("playtimeScreens.associations")}
+    strTitle={initialAnchorId ? t("playtimeScreens.changeParent") : t("playtimeScreens.createGroup")}
     onOK={confirm}
     onCancel={() => { if (!saving) closeModal?.(); }}
     onEscKeypress={() => { if (!saving) closeModal?.(); }}

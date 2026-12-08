@@ -742,6 +742,7 @@
     "freshnessFailed": "Синхронизирането не бе успешно",
     "configureSyncthing": "Настройване на Syncthing",
     "importR2Credentials": "Импортиране на идентификационни данни за R2",
+    "r2Connection": "R2 връзка",
     "testConnection": "Тестване на връзката",
     "testingConnection": "Тестване на връзката...",
     "r2ConnectionSuccess": "Връзката е успешна.",

@@ -742,6 +742,7 @@
     "freshnessFailed": "Synkronointi epäonnistui",
     "configureSyncthing": "Määritä Syncthing",
     "importR2Credentials": "Tuo R2-tunnistetiedot",
+    "r2Connection": "R2-yhteys",
     "testConnection": "Testaa yhteys",
     "testingConnection": "Testataan yhteyttä...",
     "r2ConnectionSuccess": "Yhteys onnistui.",
