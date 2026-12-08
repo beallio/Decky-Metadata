@@ -220,9 +220,9 @@ export function PlayTimeSection() {
         disabled={controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled)}
         onChange={(enabled) => updateSetting("enabled", enabled)}
       />
-      <Field label={t("playtimeSetup.activeAccount")} focusable={false}>
-        {snapshot.currentUser || t("common.unknown")}
-      </Field>
+      {snapshot.currentUser ? <Field label={t("playtimeSetup.activeAccount")} focusable={false}>
+        {snapshot.currentUser}
+      </Field> : null}
       {!snapshot.settingsLoaded ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : null}
       {notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
       {snapshot.lastError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{snapshot.lastError}</div></Field> : null}
