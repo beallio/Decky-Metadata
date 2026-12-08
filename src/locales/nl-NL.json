@@ -758,7 +758,6 @@
     "importAccountsHeading": "Te importeren accounts",
     "importNoAccounts": "Er zijn geen accounts beschikbaar om te importeren.",
     "importLastPlayed": "Laatst gespeeld: {{value}}",
-    "importAccountSummary": "{{sessions}} sessies · {{games}} games",
     "legacyTarget": "Oude hoofdgegevens toewijzen aan Steam-account",
     "legacyDoNotImport": "Niet importeren",
     "importing": "PlayTime-gegevens importeren...",

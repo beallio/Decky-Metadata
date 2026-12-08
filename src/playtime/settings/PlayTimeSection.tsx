@@ -18,6 +18,7 @@ import { playtimeController } from "../controller";
 import type { PlaytimeSettings } from "../controller";
 import { PLAYTIME_ROUTES } from "../routes";
 import { syncDisconnect, syncNow, syncR2ImportConfig } from "../api";
+import { steamUserDisplayName } from "../steamUserDisplay";
 import { DeviceFreshnessList } from "./DeviceFreshnessList";
 import { ImportWizardModal } from "./ImportWizardModal";
 import { R2SetupModal } from "./R2SetupModal";
@@ -74,9 +75,7 @@ export function PlayTimeSection() {
   const settings = snapshot.settings;
   const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
   const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
-  const toolsDisabledReason = snapshot.conflict.pluginName
-    ? notice
-    : !settings.enabled ? t("playtimeSetup.enableLabel") : t("playtimeSetup.loading");
+  const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
   const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
   const refreshImportScan = playtimeSetupStore.refreshImportScan;
 
@@ -160,8 +159,8 @@ export function PlayTimeSection() {
       playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
       setSyncResult(result.published
-        ? t("playtimeSetup.syncPublished", { count: formatNumber(peers) })
-        : t("playtimeSetup.syncNoChange", { count: formatNumber(peers) }));
+        ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+        : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
       await refreshSyncStatus();
     } catch (error) {
       playtimeSetupStore.setSyncError(translateBackendError(error));
@@ -220,10 +219,14 @@ export function PlayTimeSection() {
         disabled={controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled)}
         onChange={(enabled) => updateSetting("enabled", enabled)}
       />
-      {snapshot.currentUser ? <Field label={t("playtimeSetup.activeAccount")} focusable={false}>
-        {snapshot.currentUser}
+      {snapshot.currentUser ? <Field
+        label={t("playtimeSetup.activeAccount")}
+        description={accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined}
+        focusable={false}
+      >
+        {accountDisplayName}
       </Field> : null}
-      {!snapshot.settingsLoaded ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : null}
+      {!snapshot.settingsLoaded ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.loading")}</div></Field> : null}
       {notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
       {snapshot.lastError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{snapshot.lastError}</div></Field> : null}
     </DialogControlsSection>
@@ -234,7 +237,7 @@ export function PlayTimeSection() {
       <ButtonItem layout="inline" label={t("playtimeSetup.trackingStatus")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.tracking)}>{t("settings.action.view")}</ButtonItem>
       <ButtonItem layout="inline" label={t("playtimeSetup.associations")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.associations)}>{t("settings.action.view")}</ButtonItem>
       <ButtonItem layout="inline" label={t("playtimeSetup.manualAdjust")} disabled={toolsDisabled} onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.adjust)}>{t("settings.action.view")}</ButtonItem>
-      {toolsDisabled ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{toolsDisabledReason}</div></Field> : null}
+      {snapshot.conflict.pluginName && notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
     </DialogControlsSection>
 
     <DialogControlsSection>
@@ -250,10 +253,10 @@ export function PlayTimeSection() {
 
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.syncHeading")}</DialogControlsSectionHeader>
-      {syncLoading ? <Field focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
+      {syncLoading ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
         {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
-      </Field> : <Field focusable={false}>{t("common.unknown")}</Field>}
-      {syncStatus && !syncStatus.syncthing.detected ? <Field focusable={false}>{t("playtimeSetup.syncthingNotDetected")}</Field> : null}
+      </Field> : <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("common.unknown")}</Field>}
+      {syncStatus && !syncStatus.syncthing.detected ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.syncthingNotDetected")}</div></Field> : null}
       {syncStatus ? <DeviceFreshnessList
         status={syncStatus}
         peerStatuses={setup.peerStatuses}
@@ -263,13 +266,13 @@ export function PlayTimeSection() {
       /> : null}
       {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
       {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureSyncthing")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureAction")}</ButtonItem>
       <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
       {syncStatus?.r2.configured ? <>
-        <ButtonItem layout="inline" label={t("playtimeSetup.testConnection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
+        <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
         <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
       </> : null}
-      <ButtonItem layout="inline" label={t("playtimeSetup.syncHeading")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
+      <ButtonItem layout="inline" label={t("playtimeSetup.manualSync")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
         <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>
       </ButtonItem>
       {syncResult ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult}</div></Field> : null}
@@ -277,15 +280,15 @@ export function PlayTimeSection() {
 
     <DialogControlsSection>
       <DialogControlsSectionHeader>{t("playtimeSetup.importHeading")}</DialogControlsSectionHeader>
-      {scanLoading ? <Field focusable={false}>{t("playtimeSetup.importScanLoading")}</Field> : null}
+      {scanLoading ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
       {scanError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
-      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable={false}>{t("playtimeSetup.importScanEmpty")}</Field> : null}
+      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}
       {canImport ? <ButtonItem
         layout="inline"
-        label={t("playtimeSetup.importHeading")}
+        label={t("playtimeSetup.importFromPlayTime")}
         disabled={toolsDisabled || !snapshot.currentUser}
         onClick={openImportWizard}
-      >{t("playtimeSetup.importFromPlayTime")}</ButtonItem> : null}
+      >{t("playtimeSetup.importAction")}</ButtonItem> : null}
       {canImport && snapshot.conflict.pluginName ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
     </DialogControlsSection>
   </>;

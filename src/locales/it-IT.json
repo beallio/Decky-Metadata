@@ -759,7 +759,6 @@
     "importAccountsHeading": "Account da importare",
     "importNoAccounts": "Nessun account disponibile per l'importazione.",
     "importLastPlayed": "Ultima partita: {{value}}",
-    "importAccountSummary": "{{sessions}} sessioni · {{games}} giochi",
     "legacyTarget": "Assegna i vecchi dati principali a un account Steam",
     "legacyDoNotImport": "Non importare",
     "importing": "Importazione dei dati PlayTime...",

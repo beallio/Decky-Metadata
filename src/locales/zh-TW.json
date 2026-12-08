@@ -757,7 +757,6 @@
     "importAccountsHeading": "要匯入的帳戶",
     "importNoAccounts": "沒有可匯入的帳戶。",
     "importLastPlayed": "上次遊玩：{{value}}",
-    "importAccountSummary": "{{sessions}} 個工作階段 · {{games}} 個遊戲",
     "legacyTarget": "將舊根目錄資料指派給 Steam 帳戶",
     "legacyDoNotImport": "不要匯入",
     "importing": "正在匯入 PlayTime 資料...",

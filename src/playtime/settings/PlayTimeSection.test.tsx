@@ -120,7 +120,9 @@ vi.mock("../../i18n", () => ({
     ? `${key} ${Object.values(values).join(" ")}`
     : key,
 }));
-vi.mock("../../pluginConflicts", () => ({ featureConflictNotice: () => "playtime conflict" }));
+vi.mock("../../pluginConflicts", () => ({
+  featureConflictNotice: (conflict: { pluginName: string | null }) => (conflict.pluginName ? "playtime conflict" : ""),
+}));
 vi.mock("../../styles", () => ({ inlineStatusStyle: (status: string) => ({ status }), ButtonLabel: "ButtonLabel" }));
 vi.mock("../formatters", () => ({ formatPlaytimeDate: (value: unknown) => value ? String(value) : "" }));
 
@@ -163,6 +165,8 @@ const control = (tree: unknown, type: string, value: string) => nodes(tree).find
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  delete (globalThis as Record<string, unknown>).App;
+  delete (globalThis as Record<string, unknown>).friendStore;
   harness.cleanups.splice(0).forEach((cleanup) => cleanup());
   harness.cursor = 0;
   harness.slots = [];
@@ -255,11 +259,16 @@ describe("PlayTime settings setup", () => {
     expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ scope: "device" }));
   });
 
-  it("configures Syncthing with only the selected paired devices", async () => {
+  it("configures Syncthing with only the selected paired devices and disables Cancel while busy", async () => {
     const tree = await mountedSection();
-    expect(nodes(tree).some((node) => node.type === "Field" && node.props?.children === "playtimeSetup.syncthingNotDetected")).toBe(true);
-    control(tree, "ButtonItem", "playtimeSetup.configureSyncthing")!.props?.onClick();
+    expect(nodes(tree).some((node) => node.type === "Field"
+      && node.props?.childrenLayout === "below"
+      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.syncthingNotDetected"))).toBe(true);
+    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
+    expect(configureBtn.props?.children).toBe("playtimeSetup.configureAction");
+    configureBtn.props?.onClick();
     const modal = modalComponent();
+    expect(nodes(modal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("playtimeSetup.configureAction");
     expect(nodes(modal).some((node) => node.type === "Field" && node.props?.description === "playtimeSetup.syncthingDefaultFolderPath")).toBe(true);
     const effects = [...harness.effects];
     effects.forEach((effect) => effect());
@@ -268,8 +277,14 @@ describe("PlayTime settings setup", () => {
     const deviceB = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "Device B")!;
     deviceB.props?.onChange(false);
     modalTree = modalComponent();
+    const pendingSetup = Promise.withResolvers<{ folder_id: string; path: string; device_ids: string[] }>();
+    harness.api.syncSyncthingSetup.mockImplementationOnce(() => pendingSetup.promise);
     const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
-    await confirm.props?.onOK();
+    const savePromise = confirm.props?.onOK();
+    modalTree = modalComponent();
+    expect(nodes(modalTree).find((node) => node.type === "ConfirmModal")?.props?.bCancelDisabled).toBe(true);
+    pendingSetup.resolve({ folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] });
+    await savePromise;
 
     expect(harness.api.syncSyncthingSetup).toHaveBeenCalledWith({ device_ids: ["device-a"] });
   });
@@ -310,7 +325,7 @@ describe("PlayTime settings setup", () => {
       legacy_target: "76561198000000002",
     });
   });
-  it("shows the existing legacy owner and does not offer a different target", async () => {
+  it("shows the existing legacy owner with proper Field label and does not offer a different target", async () => {
     harness.scanValue = {
       ...harness.scanValue,
       legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000002" },
@@ -321,13 +336,33 @@ describe("PlayTime settings setup", () => {
     const modalTree = modalComponent();
     expect(nodes(modalTree).some((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")).toBe(false);
     expect(nodes(modalTree).some((node) => node.type === "Field"
-      && node.props?.description === "76561198000000002")).toBe(true);
+      && node.props?.label === "playtimeSetup.legacyTarget"
+      && node.props?.children === "76561198000000002")).toBe(true);
     const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.strOKButtonText).toBe("playtimeSetup.importAction");
+    // Account stats are folded into ToggleField description instead of split into a second Field
+    const accountToggle = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "76561198000000001")!;
+    expect(String(accountToggle.props?.description)).toContain("playtimeSetup.sessionCount");
+    expect(String(accountToggle.props?.description)).toContain("playtimeSetup.gameCount");
     await confirm.props?.onOK();
     expect(harness.api.importRun).toHaveBeenCalledWith({
       accounts: ["76561198000000001", "76561198000000002"],
       legacy_target: "76561198000000002",
     });
+  });
+
+  it("displays the active Steam persona name instead of raw SteamID64 when available", async () => {
+    (globalThis as Record<string, unknown>).App = {
+      m_CurrentUser: { strSteamID: "76561198000000001", strPersonaName: "DeckPlayer" },
+    };
+    const tree = await mountedSection();
+    const accountField = nodes(tree).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount")!;
+    expect(accountField.props?.children).toBe("DeckPlayer");
+
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    const modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "ToggleField" && node.props?.label === "DeckPlayer")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ToggleField" && node.props?.label === "76561198000000002")).toBe(true);
   });
 
 
@@ -348,7 +383,7 @@ describe("PlayTime settings setup", () => {
     await settle();
     expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
   });
-  it("disables all PlayTime tools and explains that PlayTime must be enabled", async () => {
+  it("disables all PlayTime tools without a warning banner when PlayTime is simply off", async () => {
     harness.snapshot.settings.enabled = false;
     const tree = await mountedSection();
     const toolButtons = nodes(tree).filter((node) => node.type === "ButtonItem"
@@ -359,7 +394,9 @@ describe("PlayTime settings setup", () => {
       "playtimeSetup.associations",
       "playtimeSetup.manualAdjust",
     ]);
-    expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtimeSetup.enableLabel")).toBe(true);
+    expect(toolButtons.every((button) => button.props?.disabled)).toBe(true);
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtimeSetup.enableLabel")).toBe(false);
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
   });
 
   it("disables tools and shows the conflict reason when a competing plugin is active", async () => {
@@ -385,6 +422,7 @@ describe("PlayTime settings setup", () => {
     const disconnectButton = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.children === "playtimeSetup.disconnectR2");
 
     expect(testButton).toBeDefined();
+    expect(testButton?.props?.label).toBe("playtimeSetup.syncMode_r2");
     expect(disconnectButton?.props?.label).toContain("playtime");
     testButton?.props?.onClick();
     expect((harness.modal as Node).props?.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test" });
@@ -456,6 +494,7 @@ describe("PlayTime settings setup", () => {
     const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
     const label = nodes(modalTree).find((node) => node.type === "ButtonLabel")!;
     expect(confirm.props?.bOKDisabled).toBe(true);
+    expect(confirm.props?.bCancelDisabled).toBe(true);
     expect(label.props?.busy).toBe(true);
     confirm.props?.onCancel();
     confirm.props?.onEscKeypress();
@@ -470,12 +509,33 @@ describe("PlayTime settings setup", () => {
     expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(true);
   });
 
-  it("uses per-peer failures and includes the sync time in freshness rows", () => {
+  it("hides freshness warning rows when Sync is not configured", () => {
+    const tree = DeviceFreshnessList({
+      status: {
+        device_id: "local-device-12345678",
+        mode: "none",
+        syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+        r2: { configured: false, bucket: null, endpoint_host: null },
+        peers: [],
+        last_publish_at: null,
+        last_sync_at: null,
+        last_error: null,
+      },
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+    const list = nodes(tree);
+    expect(list.some((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.scopeLabel")).toBe(true);
+    expect(list.some((node) => node.type === "Field")).toBe(false);
+    expect(list.some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
+  });
+
+  it("uses per-peer failures, right-aligned status, and This device label when Sync is configured", () => {
     const tree = DeviceFreshnessList({
       status: {
         device_id: "local",
-        mode: "none",
-        syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+        mode: "syncthing",
+        syncthing: { detected: true, folder_id: "f", path: "/p", device_ids: ["device-b"] },
         r2: { configured: false, bucket: null, endpoint_host: null },
         peers: [
           { device_id: "device-b", imported_at: 1_700_000_000, mtime: 1_700_000_000_000_000_000 },
@@ -495,6 +555,7 @@ describe("PlayTime settings setup", () => {
     const errors = list.filter((node) => node.type === "div" && node.props?.style?.status === "error");
 
     expect(errors).toHaveLength(1);
-    expect(list.some((node) => node.type === "Field" && String(node.props?.description).includes("2023-11-14T22:13:20.000Z"))).toBe(true);
+    expect(list.some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.thisDevice" && node.props?.childrenLayout === undefined)).toBe(true);
+    expect(list.some((node) => node.type === "Field" && node.props?.label === "device-b" && String(node.props?.description).includes("2023-11-14T22:13:20.000Z"))).toBe(true);
   });
 });

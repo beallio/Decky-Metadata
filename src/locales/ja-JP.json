@@ -757,7 +757,6 @@
     "importAccountsHeading": "インポートするアカウント",
     "importNoAccounts": "インポートできるアカウントがありません。",
     "importLastPlayed": "最終プレイ: {{value}}",
-    "importAccountSummary": "{{sessions}}セッション · {{games}}ゲーム",
     "legacyTarget": "旧ルートデータを割り当てるSteamアカウント",
     "legacyDoNotImport": "インポートしない",
     "importing": "PlayTimeデータをインポート中...",

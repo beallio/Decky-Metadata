@@ -758,7 +758,6 @@
     "importAccountsHeading": "Акаунти за импортиране",
     "importNoAccounts": "Няма налични акаунти за импортиране.",
     "importLastPlayed": "Последно играно: {{value}}",
-    "importAccountSummary": "{{sessions}} сесии · {{games}} игри",
     "legacyTarget": "Задаване на акаунт в Steam за старите основни данни",
     "legacyDoNotImport": "Без импортиране",
     "importing": "Импортиране на данни от PlayTime...",

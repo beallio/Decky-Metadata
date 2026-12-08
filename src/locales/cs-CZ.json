@@ -760,7 +760,6 @@
     "importAccountsHeading": "Účty k importu",
     "importNoAccounts": "Nejsou k dispozici žádné účty k importu.",
     "importLastPlayed": "Naposledy hráno: {{value}}",
-    "importAccountSummary": "{{sessions}} relací · {{games}} her",
     "legacyTarget": "Přiřadit stará kořenová data k účtu Steam",
     "legacyDoNotImport": "Neimportovat",
     "importing": "Importují se data PlayTime...",

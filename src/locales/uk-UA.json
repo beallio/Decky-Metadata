@@ -760,7 +760,6 @@
     "importAccountsHeading": "Облікові записи для імпорту",
     "importNoAccounts": "Немає облікових записів для імпорту.",
     "importLastPlayed": "Востаннє грали: {{value}}",
-    "importAccountSummary": "{{sessions}} сеансів · {{games}} ігор",
     "legacyTarget": "Призначити старі кореневі дані обліковому запису Steam",
     "legacyDoNotImport": "Не імпортувати",
     "importing": "Імпорт даних PlayTime...",

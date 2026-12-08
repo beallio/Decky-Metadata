@@ -758,7 +758,6 @@
     "importAccountsHeading": "იმპორტის ანგარიშები",
     "importNoAccounts": "იმპორტისთვის ანგარიშები არ არის.",
     "importLastPlayed": "ბოლო თამაში: {{value}}",
-    "importAccountSummary": "{{sessions}} სესია · {{games}} თამაში",
     "legacyTarget": "ძველი ძირეული მონაცემების Steam ანგარიშისთვის მინიჭება",
     "legacyDoNotImport": "არ იმპორტიო",
     "importing": "PlayTime მონაცემების იმპორტი...",

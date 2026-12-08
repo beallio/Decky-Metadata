@@ -758,7 +758,6 @@
     "importAccountsHeading": "Tuotavat tilit",
     "importNoAccounts": "Tuotavia tilejä ei ole.",
     "importLastPlayed": "Viimeksi pelattu: {{value}}",
-    "importAccountSummary": "{{sessions}} istuntoa · {{games}} peliä",
     "legacyTarget": "Määritä vanhat juuritiedot Steam-tilille",
     "legacyDoNotImport": "Älä tuo",
     "importing": "Tuodaan PlayTime-tietoja...",

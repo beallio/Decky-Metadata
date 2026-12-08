@@ -758,7 +758,6 @@
     "importAccountsHeading": "Λογαριασμοί προς εισαγωγή",
     "importNoAccounts": "Δεν υπάρχουν διαθέσιμοι λογαριασμοί για εισαγωγή.",
     "importLastPlayed": "Τελευταίο παιχνίδι: {{value}}",
-    "importAccountSummary": "{{sessions}} συνεδρίες · {{games}} παιχνίδια",
     "legacyTarget": "Ανάθεση παλιών βασικών δεδομένων σε λογαριασμό Steam",
     "legacyDoNotImport": "Χωρίς εισαγωγή",
     "importing": "Εισαγωγή δεδομένων PlayTime...",

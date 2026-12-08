@@ -758,7 +758,6 @@
     "importAccountsHeading": "Konton att importera",
     "importNoAccounts": "Det finns inga konton att importera.",
     "importLastPlayed": "Senast spelat: {{value}}",
-    "importAccountSummary": "{{sessions}} sessioner · {{games}} spel",
     "legacyTarget": "Tilldela äldre rotdata till ett Steam-konto",
     "legacyDoNotImport": "Importera inte",
     "importing": "Importerar PlayTime-data...",

@@ -47,6 +47,7 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
     strOKButtonText={t("playtimeSetup.done")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bOKDisabled={busy}
+    bCancelDisabled={busy}
     onOK={() => { if (!busy) closeModal?.(); }}
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}

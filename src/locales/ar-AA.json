@@ -762,7 +762,6 @@
     "importAccountsHeading": "الحسابات المراد استيرادها",
     "importNoAccounts": "لا توجد حسابات متاحة للاستيراد.",
     "importLastPlayed": "آخر لعب: {{value}}",
-    "importAccountSummary": "{{sessions}} جلسة · {{games}} لعبة",
     "legacyTarget": "تعيين البيانات القديمة الجذرية لحساب Steam",
     "legacyDoNotImport": "عدم الاستيراد",
     "importing": "جارٍ استيراد بيانات PlayTime...",

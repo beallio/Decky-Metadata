@@ -757,7 +757,6 @@
     "importAccountsHeading": "要导入的账户",
     "importNoAccounts": "没有可导入的账户。",
     "importLastPlayed": "上次游玩：{{value}}",
-    "importAccountSummary": "{{sessions}} 个会话 · {{games}} 个游戏",
     "legacyTarget": "将旧根目录数据分配给 Steam 账户",
     "legacyDoNotImport": "不导入",
     "importing": "正在导入 PlayTime 数据...",

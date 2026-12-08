@@ -757,7 +757,6 @@
     "importAccountsHeading": "가져올 계정",
     "importNoAccounts": "가져올 계정이 없습니다.",
     "importLastPlayed": "마지막 플레이: {{value}}",
-    "importAccountSummary": "{{sessions}}개 세션 · {{games}}개 게임",
     "legacyTarget": "기존 루트 데이터를 Steam 계정에 할당",
     "legacyDoNotImport": "가져오지 않음",
     "importing": "PlayTime 데이터 가져오는 중...",

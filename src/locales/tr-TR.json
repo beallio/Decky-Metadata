@@ -758,7 +758,6 @@
     "importAccountsHeading": "İçe aktarılacak hesaplar",
     "importNoAccounts": "İçe aktarılacak hesap yok.",
     "importLastPlayed": "Son oynama: {{value}}",
-    "importAccountSummary": "{{sessions}} oturum · {{games}} oyun",
     "legacyTarget": "Eski kök verilerini Steam hesabına ata",
     "legacyDoNotImport": "İçe aktarma",
     "importing": "PlayTime verileri içe aktarılıyor...",

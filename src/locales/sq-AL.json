@@ -758,7 +758,6 @@
     "importAccountsHeading": "Llogaritë për import",
     "importNoAccounts": "Nuk ka llogari të disponueshme për import.",
     "importLastPlayed": "Luajtur së fundmi: {{value}}",
-    "importAccountSummary": "{{sessions}} sesione · {{games}} lojëra",
     "legacyTarget": "Cakto të dhënat e vjetra rrënjë te një llogari Steam",
     "legacyDoNotImport": "Mos importo",
     "importing": "Po importohen të dhënat e PlayTime...",

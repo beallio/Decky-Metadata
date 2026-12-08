@@ -759,7 +759,6 @@
     "importAccountsHeading": "Conturi de importat",
     "importNoAccounts": "Nu există conturi disponibile pentru import.",
     "importLastPlayed": "Ultima sesiune: {{value}}",
-    "importAccountSummary": "{{sessions}} sesiuni · {{games}} jocuri",
     "legacyTarget": "Atribuie datele vechi principale unui cont Steam",
     "legacyDoNotImport": "Nu importa",
     "importing": "Se importă datele PlayTime...",
