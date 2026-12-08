@@ -152,7 +152,7 @@ const prepareSnapshot = <K extends string>(
   for (const field of fields) {
     const current = readField(target, field);
     if (
-      Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+      !Object.prototype.hasOwnProperty.call(snapshot.applied, field) ||
       !Object.is(current, snapshot.applied[field])
     ) snapshot.original[field] = current;
   }
