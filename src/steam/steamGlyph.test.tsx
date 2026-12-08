@@ -344,4 +344,45 @@ describe("SteamActionGlyph", () => {
     });
   });
 
+  it("enforces one global retry budget across mounts instead of restarting polling per mount", () => {
+    vi.useFakeTimers();
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 2 }));
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+
+    // Mount 1 runs initial attempt (1) + 3 timer ticks (4 total), then unmounts.
+    SteamActionGlyph({ button: SteamActionButton.LeftTrigger });
+    const firstRetryEffect = finder.effect.mock.calls[1]![0] as () => (() => void) | undefined;
+    const firstCleanup = firstRetryEffect();
+    expect(firstCleanup).toBeTypeOf("function");
+    vi.advanceTimersByTime(6000);
+    firstCleanup?.();
+    expect(findSteamModuleBySource).toHaveBeenCalledTimes(4);
+
+    // Mount 2 consumes only the remaining 6 global attempts (total capped at 10), then stops its timer.
+    finder.effect.mockClear();
+    SteamActionGlyph({ button: SteamActionButton.RightTrigger });
+    const secondRetryEffect = finder.effect.mock.calls[1]![0] as () => (() => void) | undefined;
+    const secondCleanup = secondRetryEffect();
+    expect(secondCleanup).toBeTypeOf("function");
+    vi.advanceTimersByTime(30000);
+    expect(findSteamModuleBySource).toHaveBeenCalledTimes(10);
+    expect(vi.getTimerCount()).toBe(0);
+    secondCleanup?.();
+
+    // Mount 3 after budget exhaustion performs no scans and schedules no retry timer.
+    finder.effect.mockClear();
+    vi.mocked(findSteamModuleBySource).mockClear();
+    vi.mocked(findSteamVar).mockClear();
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_lt.svg",
+    });
+    const thirdRetryEffect = finder.effect.mock.calls[1]![0] as () => (() => void) | undefined;
+    expect(thirdRetryEffect()).toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(30000);
+    expect(findSteamModuleBySource).not.toHaveBeenCalled();
+    expect(findSteamVar).not.toHaveBeenCalled();
+  });
+
 });

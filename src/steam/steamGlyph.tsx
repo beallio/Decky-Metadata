@@ -144,7 +144,9 @@ const controllerTypeGlyph = (controllerType: unknown, button: SteamActionButtonV
 let mapper: Mapper | undefined;
 let glyphLookup: GlyphLookup | undefined;
 let helpersMissedAt: number | undefined;
+let helperDiscoveryAttempts = 0;
 const GLYPH_RETRY_INTERVAL = 2000;
+const GLYPH_MAX_DISCOVERY_ATTEMPTS = 10;
 
 const sourceOf = (value: unknown): string => typeof value === "function" ? Function.prototype.toString.call(value) : "";
 const isMapper = (value: unknown): value is Mapper => {
@@ -158,8 +160,10 @@ const isGlyphLookup = (value: unknown): value is GlyphLookup => {
 
 const findGlyphHelpers = (): boolean => {
   if (mapper && glyphLookup) return true;
+  if (helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) return false;
   // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
   if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100) return false;
+  helperDiscoveryAttempts += 1;
   let foundMapper: Mapper | undefined;
   let foundLookup: GlyphLookup | undefined;
   try {
@@ -192,6 +196,7 @@ export const resetSteamGlyphCacheForTests = () => {
   mapper = undefined;
   glyphLookup = undefined;
   helpersMissedAt = undefined;
+  helperDiscoveryAttempts = 0;
 };
 
 export function SteamActionGlyph({
@@ -216,12 +221,10 @@ export function SteamActionGlyph({
     }
   }, []);
   useEffect(() => {
-    if (findGlyphHelpers()) return undefined;
-    let attempts = 0;
+    if (findGlyphHelpers() || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) return undefined;
     const timer = setInterval(() => {
-      attempts += 1;
       if (findGlyphHelpers()) rerender((revision) => revision + 1);
-      if ((mapper && glyphLookup) || attempts >= 10) clearInterval(timer);
+      if ((mapper && glyphLookup) || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS) clearInterval(timer);
     }, GLYPH_RETRY_INTERVAL);
     return () => clearInterval(timer);
   }, []);
