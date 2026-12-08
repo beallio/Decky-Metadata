@@ -94,10 +94,13 @@ describe("PlayTime display components", () => {
       seconds: 25,
       maxSeconds: 100,
       displayTime: { showTimeInHours: true, showSeconds: false },
+      focusKey: "playtime-game-12345",
       onActivate: activate,
     });
     const field = tree.find((node) => node.type === "Field")!;
     expect(field.props.focusable).toBe(true);
+    expect(field.props.navKey).toBe("playtime-game-12345");
+    expect(field.props["data-playtime-focus-key"]).toBe("playtime-game-12345");
     const iconTree = nodes(field.props.icon as React.ReactNode);
     const image = iconTree.find((node) => node.type === "img")!;
     expect(image.props.src).toBe("https://cdn.cloudflare.steamstatic.com/steam/apps/12345/library_600x900.jpg");
@@ -247,8 +250,19 @@ describe("PlayTime display components", () => {
     expect(scrollableTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(scrollableTree.some((node) => node.type === "DialogBody")).toBe(true);
 
-    const tabbedTree = nodes(PlayTimePageShell({ title: "Reports", scrollable: false, children: <div data-tabs /> }));
+    const customCancel = vi.fn();
+    const shellRef = { current: null as HTMLDivElement | null };
+    const tabbedTree = nodes(PlayTimePageShell({
+      title: "Reports",
+      scrollable: false,
+      shellRef,
+      onCancel: customCancel,
+      children: <div data-tabs />,
+    }));
     const tabbedRoot = tabbedTree.find((node) => node.type === "Focusable")!;
+    expect(tabbedRoot.props.ref).toBe(shellRef);
+    (tabbedRoot.props.onCancelButton as () => void)();
+    expect(customCancel).toHaveBeenCalledOnce();
     expect(tabbedRoot.props.autoFocus).toBe(false);
     expect(tabbedRoot.props.focusableIfEmpty).toBe(true);
     expect(tabbedRoot.props.noFocusRing).toBe(true);

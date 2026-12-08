@@ -53,6 +53,10 @@ const state = vi.hoisted(() => ({
     importScan: vi.fn(),
   },
   ui: { showModal: vi.fn(), navigate: vi.fn(), navigateBack: vi.fn() },
+  nativeFocus: {
+    takeNativeFocus: vi.fn(() => true),
+    nativeFocusedElement: vi.fn(() => null as Element | null),
+  },
   controller: {
     subscribe: vi.fn(() => () => undefined),
     getSnapshot: vi.fn(() => state.snapshot),
@@ -79,6 +83,11 @@ vi.mock("react", async (importOriginal) => {
       return [state.states[index] as T, (next) => {
         state.states[index] = typeof next === "function" ? (next as (previous: T) => T)(state.states[index] as T) : next;
       }];
+    },
+    useRef: <T,>(initial: T): { current: T } => {
+      const index = state.hookCursor++;
+      if (!(index in state.states)) state.states[index] = { current: initial };
+      return state.states[index] as { current: T };
     },
     useMemo: <T,>(factory: () => T, deps: readonly unknown[]): T => {
       const index = state.hookCursor++;
@@ -129,6 +138,7 @@ vi.mock("../../steam/steamGlyph", () => ({
   SteamActionButton: { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 },
   SteamActionGlyph: "SteamActionGlyph",
 }));
+vi.mock("../../steam/nativeFocus", () => state.nativeFocus);
 vi.mock("../../i18n", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, useT: () => (key: string) => key };
@@ -868,6 +878,86 @@ describe("PlayTime screens", () => {
     expect(reportsRoot.props.autoFocus).toBe(false);
     expect(reportsRoot.props.focusableIfEmpty).toBe(true);
     expect(reportsTabs.props.autoFocusContents).toBe(true);
+    expect(reportsTabs.props.cancelSkipTabHeader).toBe(true);
+    state.ui.navigateBack.mockClear();
+    (reportsRoot.props.onCancelButton as () => void)();
+    expect(state.ui.navigateBack).toHaveBeenCalledOnce();
+  });
+
+  it("restores the active Reports tab and activated game row focus when returning from Game activity", async () => {
+    vi.useFakeTimers();
+    try {
+      const setHistory = (pathname: string, key: string) =>
+        vi.stubGlobal("SteamUIStore", {
+          WindowStore: { GamepadUIMainWindowInstance: { m_history: { location: { pathname, key, state: { FocusNavHistoryID: `State_${key}` } } } } },
+        });
+      const resetHooks = () => {
+        state.hookCursor = 0;
+        state.states = [];
+        state.memoValues = [];
+        state.memoDeps = [];
+        state.effectDeps = [];
+        state.effectCleanup = [];
+        state.pendingEffects = [];
+      };
+
+      setHistory("/decky-metadata-playtime/reports", "rep1");
+      let view = await renderWithEffects(() => ReportsPage());
+      let root = nodes(view);
+      const tabs = root.find((node) => node.type === "Tabs")!;
+      (tabs.props.onShowTab as (tab: string) => void)("allTime");
+      view = await renderWithEffects(() => ReportsPage());
+      const allTimePanel = reportPanel(view, "allTime");
+      const gameRow = allTimePanel.find((node) => node.type === "Field" && node.props.label === game.name)!;
+      expect(gameRow.props.navKey).toBe(`playtime-game-${game.id}`);
+      expect(gameRow.props["data-playtime-focus-key"]).toBe(`playtime-game-${game.id}`);
+      (gameRow.props.onActivate as () => void)();
+      expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/game/${game.id}`);
+
+      // Game activity leaves on one B press.
+      resetHooks();
+      setHistory(`/decky-metadata-playtime/game/${game.id}`, "game1");
+      const activityRoot = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })))
+        .find((node) => node.type === "Focusable")!;
+      state.ui.navigateBack.mockClear();
+      (activityRoot.props.onCancelButton as () => void)();
+      expect(state.ui.navigateBack).toHaveBeenCalledOnce();
+
+      // Returning to Reports on the same history entry restores the All Time tab and focuses the activated game row once loaded.
+      resetHooks();
+      setHistory("/decky-metadata-playtime/reports", "rep1");
+      const targetRow = {
+        getAttribute: (name: string) => name === "data-playtime-focus-key" ? `playtime-game-${game.id}` : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      let returnedView = renderOnce(() => ReportsPage());
+      const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable")!;
+      expect(nodes(returnedView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("allTime");
+      (returnedRoot.props.ref as { current: unknown }).current = {
+        querySelectorAll: (selector: string) => selector === "[data-playtime-focus-key]" ? [targetRow] : [],
+      };
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        returnedView = renderOnce(() => ReportsPage());
+      }
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(targetRow);
+
+      // A fresh Reports visit on a new history entry starts on Weekly without re-focusing an old game row.
+      state.nativeFocus.takeNativeFocus.mockClear();
+      resetHooks();
+      setHistory("/decky-metadata-playtime/reports", "rep2");
+      const freshView = await renderWithEffects(() => ReportsPage());
+      expect(nodes(freshView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("weekly");
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("shows disabled and conflict notices without loading report data", () => {
