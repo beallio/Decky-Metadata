@@ -620,25 +620,36 @@ describe("PlayTime screens", () => {
       ],
       offset: 0,
       limit: 50,
+      total: 2,
       hasPrev: false,
       hasNext: true,
     });
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, expect.any(String), expect.any(String), "device", 0, 50);
+    // Pinned header sits outside ScrollPanel; hero wash renders at top of body
+    const headerIndex = tree.findIndex((node) => String(node.props.className ?? "").includes("__header"));
+    const scrollIndex = tree.findIndex((node) => node.type === "ScrollPanel");
+    expect(headerIndex).toBeGreaterThan(-1);
+    expect(scrollIndex).toBeGreaterThan(headerIndex);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__hero-wash"))).toBe(true);
     // Remote device shows short ID + manual tag; local device shows "This device"
-    expect(tree.some((node) => node.type === "Field" && typeof node.props.description === "string" && node.props.description.includes("12345678") && node.props.description.includes("playtimeScreens.manual"))).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && typeof node.props.description === "string" && node.props.description.includes("playtimeScreens.thisDevice"))).toBe(true);
-    // Same-day session does not repeat the date twice in its label
-    const sameDayRow = tree.find((node) => node.type === "Field" && typeof node.props.label === "string" && node.props.label.includes("–"))!;
-    const [startPart, endPart] = String(sameDayRow.props.label).split(" – ");
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && nodes(node.props.children as React.ReactNode).length >= 0 && JSON.stringify(node.props.children).includes("12345678"))).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__tag-manual") && node.props.children === "playtimeScreens.manual")).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && JSON.stringify(node.props.children).includes("playtimeScreens.thisDevice"))).toBe(true);
+    // Saturday 2026-01-03 receives weekend date-tile tint; Friday 2026-01-02 does not
+    const dateTiles = tree.filter((node) => String(node.props.className ?? "").includes("__date-tile") && !String(node.props.className ?? "").includes("__date-tile-"));
+    expect(dateTiles.map((tile) => String(tile.props.className).includes("is-weekend"))).toEqual([false, true]);
+    // Same-day session does not repeat the date twice in its range label
+    const sameDayRange = tree.find((node) => String(node.props.className ?? "").includes("__session-range") && String(node.props.children ?? "").includes("–"))!;
+    const [startPart, endPart] = String(sameDayRange.props.children).split(" – ");
     expect(startPart).toContain("26");
     expect(endPart).not.toContain("26");
-    // Game total is rendered in children (right-aligned), not muted description
-    expect(tree.some((node) => node.type === "Field" && node.props.label === game.name && node.props.children === "2 h" && node.props.description === undefined)).toBe(true);
-    // Session pager row uses horizontal flex layout and renders range in a centered div (not Field)
-    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "horizontal" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
-    expect(tree.some((node) => node.type === "div" && node.props.children === "1–2" && (node.props.style as Record<string, unknown> | undefined)?.textAlign === "center")).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "1–2")).toBe(false);
+    // Game title in pinned header and All Time KPI rendered cleanly
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__activity-title") && node.props.children === game.name)).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__kpi-value") && node.props.children === "2 h")).toBe(true);
+    // Session pager row uses row flow and shows range / total
+    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "row" && String(node.props.className ?? "").includes("__pager"))).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__pager-label") && node.props.children === "1–2 / 2")).toBe(true);
     const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;
     (next.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
@@ -657,14 +668,72 @@ describe("PlayTime screens", () => {
       hasNext: false,
     });
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
-    const rows = tree.filter((node) => node.type === "Field");
-    expect(rows.some((node) => String(node.props.description).includes("−"))).toBe(true);
-    expect(rows.some((node) => node.props.label === "invalid-date")).toBe(true);
-    const next = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
-    (next.props.onChange as (option: SelectEvent) => void)({ data: "all" });
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__session-duration") && String(node.props.className ?? "").includes("is-negative") && String(node.props.children).includes("−"))).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__session-range") && node.props.children === "invalid-date")).toBe(true);
+    const allDevicesPill = tree.find((node) => node.type === "Focusable" && node.props["data-activity-scope"] === "all")!;
+    (allDevicesPill.props.onActivate as () => void)();
+    expect(state.controller.setScope).toHaveBeenCalledWith("all");
     state.snapshot.scope = "all";
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, expect.any(String), expect.any(String), "all", 0, 50);
+  });
+
+  it("filters sessions by clicking a month bar, supports clearing the month chip, and sorts sessions via the SteamOS menu", async () => {
+    const janSession = { date: "2026-01-02T10:00:00", duration: 600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const octSession = { date: "2026-10-18T14:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "peer-device-99" };
+    state.snapshot.scope = "all";
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [
+        { date: "2026-01-02", games: [{ game, totalTime: 600, sessions: [janSession], lastSession: janSession }], total: 600 },
+        { date: "2026-10-18", games: [{ game, totalTime: 3600, sessions: [octSession], lastSession: octSession }], total: 3600 },
+      ],
+      hasPrev: false,
+      hasNext: false,
+    });
+    state.api.gameSessions.mockResolvedValue({
+      sessions: [octSession, janSession],
+      offset: 0,
+      limit: 50,
+      total: 2,
+      hasPrev: false,
+      hasNext: false,
+    });
+
+    let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    // All 12 months render in the monthly bar chart
+    const monthCols = tree.filter((node) => node.type === "Focusable" && node.props["data-activity-month"] !== undefined);
+    expect(monthCols).toHaveLength(12);
+    // Multi-device All scope shows Playtime by Device share bar + multi-device badge
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__activity-badge--merged"))).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__usage-eyebrow") && JSON.stringify(node.props.children).includes("playtimeScreens.playtimeByDevice"))).toBe(true);
+
+    // Clicking October (month index 9) scopes gameSessions to October 1..31 and shows the clearable chip
+    const octCol = monthCols.find((node) => node.props["data-activity-month"] === 9)!;
+    (octCol.props.onActivate as () => void)();
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const year = new Date().getFullYear();
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, `${year}-10-01`, `${year}-10-31`, "all", 0, 50);
+    const clearChip = tree.find((node) => node.type === "Focusable" && node.props["data-activity-action"] === "clear-month")!;
+    expect(clearChip).toBeDefined();
+
+    // Clearing the chip returns to full-year query
+    (clearChip.props.onActivate as () => void)();
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, `${year}-01-01`, `${year}-12-31`, "all", 0, 50);
+
+    // Opening the sort menu and picking "oldest" passes sort="oldest" and reorders rows oldest-first
+    const sortBtn = tree.find((node) => node.type === "Focusable" && node.props["data-activity-action"] === "sort")!;
+    (sortBtn.props.onActivate as () => void)();
+    expect(state.ui.showContextMenu).toHaveBeenCalledOnce();
+    const menuTree = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const oldestItem = menuTree.find((node) => node.type === "MenuItem" && String(node.props.children).includes("playtimeScreens.sessionSortOldest"))!;
+    (oldestItem.props.onSelected as () => void)();
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, `${year}-01-01`, `${year}-12-31`, "all", 0, 50, "oldest");
+    const durations = tree
+      .filter((node) => String(node.props.className ?? "").includes("__session-duration"))
+      .map((node) => node.props.children);
+    expect(durations).toEqual(["10 min", "1 h"]);
   });
 
   it("applies a manual correction only after review with the absolute total", async () => {
@@ -868,10 +937,10 @@ describe("PlayTime screens", () => {
   });
 
   it("does not show a 1–0 range when no sessions are available", async () => {
-    state.api.gameSessions.mockResolvedValue({ sessions: [], offset: 0, limit: 50, hasPrev: false, hasNext: false });
+    state.api.gameSessions.mockResolvedValue({ sessions: [], offset: 0, limit: 50, total: 0, hasPrev: false, hasNext: false });
     const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     expect(tree.some((node) => String(node.props.children ?? "").includes("1–0"))).toBe(false);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.noSessions")).toBe(true);
+    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.noSessions")).toBe(true);
   });
 
   it("disables manual adjustment when the new total equals the current total", async () => {
@@ -968,12 +1037,6 @@ describe("PlayTime screens", () => {
       firstControlLabel: string;
     }> = [
       {
-        name: "GameActivityPage",
-        render: () => GameActivityPage({ gameId: game.id }),
-        firstControlType: "DropdownItem",
-        firstControlLabel: "playtimeScreens.scope",
-      },
-      {
         name: "TrackingStatusPage",
         render: () => TrackingStatusPage(),
         firstControlType: "ButtonItem",
@@ -1037,6 +1100,30 @@ describe("PlayTime screens", () => {
       (loadedRoot.props.onCancelButton as () => void)();
       expect(state.ui.navigateBack, `${page.name} loaded B back`).toHaveBeenCalledOnce();
     }
+
+    // GameActivityPage mounts pinned header + Storage scope pills, binds Y sort & Menu refresh, and leaves on first B press.
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const activityLoadingTree = nodes(renderOnce(() => GameActivityPage({ gameId: game.id })));
+    const activityLoadingRoot = activityLoadingTree.find((node) => node.type === "Focusable")!;
+    expect(activityLoadingRoot.props.autoFocus).toBe(true);
+    expect(activityLoadingRoot.props.focusableIfEmpty).toBe(true);
+    expect(activityLoadingTree.some((node) => node.type === "SteamSpinner")).toBe(true);
+    const activityTree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const activityRoot = activityTree.find((node) => node.type === "Focusable")!;
+    expect(activityRoot.props.autoFocus).toBe(true);
+    expect(activityRoot.props.focusableIfEmpty).toBe(true);
+    expect(activityRoot.props.onSecondaryActionDescription).toBe("playtimeScreens.sortActionHint");
+    expect(activityRoot.props.onMenuActionDescription).toBe("playtimeScreens.refreshActionHint");
+    expect(activityTree.some((node) => node.type === "Focusable" && node.props["data-activity-scope"] === "all")).toBe(true);
+    state.ui.navigateBack.mockClear();
+    (activityRoot.props.onCancelButton as () => void)();
+    expect(state.ui.navigateBack).toHaveBeenCalledOnce();
 
     // ReportsPage mounts inside ScrollPanel with Artwork-style bumper pills and leaves on first B press.
     state.hookCursor = 0;

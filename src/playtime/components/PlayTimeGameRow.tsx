@@ -105,6 +105,40 @@ export function resolveLandscapeCoverUrls(
   return urls;
 }
 
+export function resolveHeroCoverUrls(
+  gameId: string | undefined,
+  extraUrls?: readonly (string | undefined | null)[],
+): string[] {
+  const urls: string[] = [];
+  const add = (url: unknown) => {
+    if (typeof url === "string" && url.length > 0 && !urls.includes(url)) urls.push(url);
+  };
+  const addAll = (list: unknown) => {
+    if (!Array.isArray(list)) return;
+    for (const url of list) add(url);
+  };
+  if (gameId && /^\d+$/.test(gameId)) {
+    const numericId = Number(gameId);
+    if (Number.isSafeInteger(numericId) && numericId > 0) {
+      try {
+        const globals = globalThis as { appStore?: SteamAppStoreLike };
+        const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
+        if (overview) {
+          addAll(globals.appStore?.GetCustomHeroImageURLs?.(overview));
+        }
+      } catch {
+        // Fall back to Steam CDN / landscape URLs when Steam stores are unavailable.
+      }
+      if (numericId < 0x80000000) {
+        add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/library_hero.jpg`);
+        add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_hero.jpg`);
+      }
+    }
+  }
+  for (const url of resolveLandscapeCoverUrls(gameId, extraUrls)) add(url);
+  return urls;
+}
+
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #21344a 0%, #111924 100%)",
   "linear-gradient(135deg, #2a2847 0%, #151424 100%)",

@@ -198,10 +198,15 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             let scope = optional_scope(&args, 3)?;
             let offset = optional_u64(&args, 4, "offset", 0)?;
             let limit = optional_u64(&args, 5, "limit", 500)?;
+            let sort = match args.get(6) {
+                None | Some(Value::Null) => "newest".to_owned(),
+                Some(Value::String(value)) => value.clone(),
+                Some(_) => return Err("sort must be a string".to_owned()),
+            };
             let device_id = db.device_id();
             db.with_conn(move |connection| {
                 stats::game_sessions(
-                    connection, &game_id, start, end, &scope, &device_id, offset, limit,
+                    connection, &game_id, start, end, &scope, &device_id, offset, limit, &sort,
                 )
             })
             .await

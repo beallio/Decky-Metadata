@@ -211,7 +211,7 @@ pub fn daily_statistics(
     );
     let session_sql = format!(
         "SELECT STRFTIME('%Y-%m-%d', pt.date_time), pt.game_id, pt.date_time,
-                pt.duration, pt.migrated, gfc.checksum
+                pt.duration, pt.migrated, gfc.checksum, pt.device_id
          FROM play_time pt
          LEFT JOIN (
              SELECT game_id, MIN(checksum) AS checksum
@@ -263,10 +263,12 @@ pub fn daily_statistics(
             .map_err(|error| error.to_string())?;
         let rows = statement
             .query_map(params_from_iter(base_values.iter()), |row| {
+                let mut session = row_session(row, 2)?;
+                session.device_id = row.get(6)?;
                 Ok((
                     row.get::<_, String>(0)?,
                     row.get::<_, String>(1)?,
-                    row_session(row, 2)?,
+                    session,
                 ))
             })
             .map_err(|error| error.to_string())?;
@@ -797,6 +799,7 @@ pub fn all_time_summary(
     }))
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn game_sessions(
     connection: &Connection,
     game_id: &str,
@@ -806,6 +809,7 @@ pub fn game_sessions(
     device_id: &str,
     offset: u64,
     limit: u64,
+    sort: &str,
 ) -> Result<Value, String> {
     let scoped_device = scoped_device(scope, device_id)?;
     if game_id.is_empty() {
@@ -814,6 +818,12 @@ pub fn game_sessions(
     if limit == 0 || limit > 5_000 {
         return Err("limit must be between 1 and 5000".to_owned());
     }
+    let order_by = match sort {
+        "newest" | "" => "pt.date_time DESC, pt.rowid DESC",
+        "oldest" => "pt.date_time ASC, pt.rowid ASC",
+        "longest" => "pt.duration DESC, pt.date_time DESC, pt.rowid DESC",
+        _ => return Err("sort must be 'newest', 'oldest', or 'longest'".to_owned()),
+    };
     let identities = identity(connection)?;
     let game_ids = identities
         .component(game_id)
@@ -861,7 +871,7 @@ pub fn game_sessions(
     let query = format!(
         "SELECT pt.date_time, pt.duration, pt.migrated, {checksum}, pt.device_id
          FROM play_time pt WHERE {filter}
-         ORDER BY pt.date_time DESC, pt.rowid DESC LIMIT ?{} OFFSET ?{}",
+         ORDER BY {order_by} LIMIT ?{} OFFSET ?{}",
         values.len() + 1,
         values.len() + 2,
     );
@@ -884,6 +894,7 @@ pub fn game_sessions(
         "sessions": sessions,
         "offset": offset,
         "limit": limit,
+        "total": total,
         "hasPrev": offset > 0,
         "hasNext": offset.saturating_add(sessions.len() as i64) < total,
     }))
@@ -1118,11 +1129,33 @@ mod tests {
                         ('2025-01-03T10:00:00', 30, 'g', 'b');",
             )
             .unwrap();
-        let result = game_sessions(&connection, "g", None, None, "device", "a", 0, 1).unwrap();
+        let result = game_sessions(&connection, "g", None, None, "device", "a", 0, 1, "newest").unwrap();
         assert_eq!(result["sessions"].as_array().unwrap().len(), 1);
+        assert_eq!(result["total"], 2);
         assert_eq!(result["hasNext"], true);
         assert_eq!(result["sessions"][0]["date"], "2025-01-02T10:00:00");
         assert_eq!(result["sessions"][0]["deviceId"], "a");
+
+        let oldest = game_sessions(&connection, "g", None, None, "all", "a", 0, 10, "oldest").unwrap();
+        assert_eq!(oldest["total"], 3);
+        assert_eq!(oldest["sessions"][0]["date"], "2025-01-01T10:00:00");
+        assert_eq!(oldest["sessions"][2]["date"], "2025-01-03T10:00:00");
+
+        let longest = game_sessions(&connection, "g", None, None, "all", "a", 0, 10, "longest").unwrap();
+        assert_eq!(longest["sessions"][0]["duration"], 30.0);
+        assert_eq!(longest["sessions"][2]["duration"], 10.0);
+
+        let daily = daily_statistics(
+            &connection,
+            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap(),
+            NaiveDate::from_ymd_opt(2025, 1, 3).unwrap(),
+            Some("g"),
+            "all",
+            "a",
+        )
+        .unwrap();
+        assert_eq!(daily["data"][0]["games"][0]["sessions"][0]["deviceId"], "a");
+        assert_eq!(daily["data"][2]["games"][0]["sessions"][0]["deviceId"], "b");
     }
 
     #[test]

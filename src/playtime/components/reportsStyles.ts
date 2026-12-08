@@ -915,4 +915,413 @@ export const playtimeReportsCss = `
   font-size: 12px !important;
   line-height: 1.3 !important;
 }
+
+/* ======================== GAME ACTIVITY HEADER & HERO WASH ======================== */
+.${playtimeReportsClass}__activity-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.${playtimeReportsClass}__activity-mini-cover {
+  width: 82px;
+  height: 38px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: 0 0 82px;
+  position: relative;
+  background: #0e141b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.${playtimeReportsClass}__activity-mini-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: rgba(235, 240, 245, 0.88);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-title-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__activity-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.09);
+  color: #dcdedf;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__activity-badge--accent {
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd3ff;
+}
+
+.${playtimeReportsClass}__activity-badge--merged {
+  background: rgba(164, 92, 255, 0.2);
+  color: #d6beff;
+}
+
+.${playtimeReportsClass}__activity-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-scroll-host {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+.${playtimeReportsClass}__hero-wash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.${playtimeReportsClass}__hero-wash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) saturate(1.15) brightness(0.42);
+  transform: scale(1.08);
+  opacity: 0.65;
+  display: block;
+}
+
+.${playtimeReportsClass}__hero-wash-tint {
+  width: 100%;
+  height: 100%;
+  opacity: 0.52;
+}
+
+.${playtimeReportsClass}__hero-wash-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 24, 30, 0.22) 0%,
+    rgba(21, 24, 30, 0.84) 68%,
+    var(--gpSystemDarkestGrey, #15181e) 100%
+  );
+}
+
+.${playtimeReportsClass}__activity-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ======================== 12-MONTH ACTIVITY CHART ======================== */
+.${playtimeReportsClass}__month-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 66px;
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter {
+  background: rgba(26, 159, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(26, 159, 255, 0.5);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-fill:not(.is-zero) {
+  background: linear-gradient(180deg, #7cd0ff 0%, #2aa8ff 100%);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-label {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(26, 159, 255, 0.22);
+  color: #c2e6ff;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__filter-chip.gpfocus,
+.${playtimeReportsClass}__filter-chip:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+/* ======================== STEAMOS STORAGE SESSION ROWS ======================== */
+.${playtimeReportsClass}__session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__session-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 24px;
+  transition: background-color 140ms ease;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus,
+.${playtimeReportsClass}__session-row:focus {
+  background-color: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__date-tile {
+  width: 52px;
+  height: 44px;
+  flex: 0 0 52px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend {
+  background: rgba(164, 92, 255, 0.14);
+  border-color: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__date-tile-month {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend .${playtimeReportsClass}__date-tile-month {
+  color: #c2a2ff;
+}
+
+.${playtimeReportsClass}__date-tile-day {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.${playtimeReportsClass}__session-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__session-range {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__session-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b929a;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.${playtimeReportsClass}__session-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 7px;
+}
+
+.${playtimeReportsClass}__tag-manual {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(255, 197, 61, 0.18);
+  color: #ffd675;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-bar-track {
+  width: 100%;
+  max-width: 300px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: #1a9fff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-weekend {
+  background: #9b5cff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-negative {
+  background: #e67e22;
+}
+
+.${playtimeReportsClass}__session-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__session-duration {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-duration.is-negative {
+  color: #ffad66;
+}
+
+.${playtimeReportsClass}__session-share {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-weekday,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-weekday {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__pager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.${playtimeReportsClass}__pager-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 `;

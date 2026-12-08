@@ -39,10 +39,12 @@ export type DailyStatistics = {
   hasPrev: boolean;
   hasNext: boolean;
 };
+export type GameSessionSort = "newest" | "oldest" | "longest";
 export type GameSessionsPage = {
   sessions: PlaytimeSession[];
   offset: number;
   limit: number;
+  total?: number;
   hasPrev: boolean;
   hasNext: boolean;
 };
@@ -122,6 +124,7 @@ export const gameSessions = callable<[
   scope?: PlaytimeScope,
   offset?: number,
   limit?: number,
+  sort?: GameSessionSort,
 ], GameSessionsPage>("playtime_game_sessions");
 export const allTimeSummary = callable<[scope?: PlaytimeScope], {
   active_days: number;
