@@ -927,6 +927,7 @@ describe("PlayTime screens", () => {
       resetHooks();
       setHistory("/decky-metadata-playtime/reports", "rep1");
       const targetRow = {
+        isConnected: true,
         getAttribute: (name: string) => name === "data-playtime-focus-key" ? `playtime-game-${game.id}` : null,
         contains: () => false,
       } as unknown as HTMLElement;
@@ -934,6 +935,7 @@ describe("PlayTime screens", () => {
       const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable")!;
       expect(nodes(returnedView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("allTime");
       (returnedRoot.props.ref as { current: unknown }).current = {
+        contains: () => true,
         querySelectorAll: (selector: string) => selector === "[data-playtime-focus-key]" ? [targetRow] : [],
       };
       for (let pass = 0; pass < 3; pass += 1) {
@@ -946,12 +948,110 @@ describe("PlayTime screens", () => {
       vi.advanceTimersByTime(30);
       expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(targetRow);
 
+      // Focus outside the page (for example, in a popup) must not be stolen.
+      state.nativeFocus.takeNativeFocus.mockClear();
+      const activeRow = reportPanel(returnedView, "allTime").find((node) => node.type === "Field" && node.props.navKey)!;
+      (activeRow.props.onActivate as () => void)();
+      resetHooks();
+      setHistory(`/decky-metadata-playtime/game/${game.id}`, "game2");
+      const secondActivityRoot = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })))
+        .find((node) => node.type === "Focusable")!;
+      (secondActivityRoot.props.onCancelButton as () => void)();
+      resetHooks();
+      state.api.dailyStatisticsForPeriod.mockResolvedValueOnce(daily("2025-01-02"));
+      setHistory("/decky-metadata-playtime/reports", "rep1");
+      const outside = {} as Element;
+      state.nativeFocus.nativeFocusedElement.mockReturnValue(outside);
+      let outsideView = renderOnce(() => ReportsPage());
+      const outsideRoot = nodes(outsideView).find((node) => node.type === "Focusable")!;
+      (outsideRoot.props.ref as { current: unknown }).current = {
+        contains: () => false,
+        querySelectorAll: () => [targetRow],
+      };
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        outsideView = renderOnce(() => ReportsPage());
+      }
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+
       // A fresh Reports visit on a new history entry starts on Weekly without re-focusing an old game row.
       state.nativeFocus.takeNativeFocus.mockClear();
       resetHooks();
       setHistory("/decky-metadata-playtime/reports", "rep2");
       const freshView = await renderWithEffects(() => ReportsPage());
       expect(nodes(freshView).find((node) => node.type === "Tabs")?.props.activeTab).toBe("weekly");
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["scope", "sort"] as const)("does not restore the Reports game row after a %s change during loading", async (interaction) => {
+    vi.useFakeTimers();
+    try {
+      const setHistory = (pathname: string, key: string) =>
+        vi.stubGlobal("SteamUIStore", {
+          WindowStore: { GamepadUIMainWindowInstance: { m_history: { location: { pathname, key, state: { FocusNavHistoryID: `State_${key}` } } } } },
+        });
+      const resetHooks = () => {
+        state.hookCursor = 0;
+        state.states = [];
+        state.memoValues = [];
+        state.memoDeps = [];
+        state.effectDeps = [];
+        state.effectCleanup = [];
+        state.pendingEffects = [];
+      };
+
+      setHistory("/decky-metadata-playtime/reports", `reports-${interaction}`);
+      let view = await renderWithEffects(() => ReportsPage());
+      let reportTree = nodes(view);
+      (reportTree.find((node) => node.type === "Field" && node.props.label === game.name)!.props.onActivate as () => void)();
+      resetHooks();
+      setHistory(`/decky-metadata-playtime/game/${game.id}`, `game-${interaction}`);
+      const activity = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })))
+        .find((node) => node.type === "Focusable")!;
+      (activity.props.onCancelButton as () => void)();
+
+      const pendingDaily = Promise.withResolvers<ReturnType<typeof daily>>();
+      state.api.dailyStatisticsForPeriod.mockReturnValueOnce(pendingDaily.promise);
+      const resolveDaily = pendingDaily.resolve;
+      resetHooks();
+      setHistory("/decky-metadata-playtime/reports", `reports-${interaction}`);
+      let returnedView = renderOnce(() => ReportsPage());
+      const root = nodes(returnedView).find((node) => node.type === "Focusable")!;
+      const target = {
+        isConnected: true,
+        getAttribute: (name: string) => name === "data-playtime-focus-key" ? `playtime-game-${game.id}` : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      const focused = {} as Element;
+      (root.props.ref as { current: unknown }).current = {
+        contains: (element: Element) => element === focused,
+        querySelectorAll: () => [target],
+      };
+      state.nativeFocus.nativeFocusedElement.mockReturnValue(focused);
+      const loadingEffects = state.pendingEffects.splice(0);
+      for (const { index, effect } of loadingEffects) state.effectCleanup[index] = effect() || undefined;
+
+      const panel = weeklyReportPanel(returnedView);
+      if (interaction === "scope") {
+        const dropdown = panel.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")!;
+        (dropdown.props.onChange as (option: SelectEvent) => void)({ data: "all" });
+      } else {
+        const dropdown = panel.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeSetup.sortBy")!;
+        (dropdown.props.onChange as (option: SelectEvent) => void)({ data: "name" });
+      }
+
+      resolveDaily(daily("2026-01-02"));
+      returnedView = await renderWithEffects(() => ReportsPage());
+      expect(nodes(returnedView).some((node) => node.type === "SteamSpinner")).toBe(false);
       vi.advanceTimersByTime(30);
       expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
     } finally {

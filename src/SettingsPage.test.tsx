@@ -255,12 +255,14 @@ describe("SettingsPage", () => {
       expect(layout(root).page).toBe("playtime");
 
       const targetButton = {
+        isConnected: true,
         getAttribute: (name: string) => name === "data-settings-focus-key" ? "playtime-tool-tracking" : null,
         contains: () => false,
       } as unknown as HTMLElement;
       const rootRef = root.props.ref as { current: unknown };
       expect(rootRef).toBeDefined();
       rootRef.current = {
+        contains: () => true,
         querySelectorAll: (selector: string) => selector === "[data-settings-focus-key]" ? [targetButton] : [],
       };
 
@@ -270,10 +272,10 @@ describe("SettingsPage", () => {
 
       cleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());
 
-      // When Steam's FocusHistory already restored focus to the opener, skip a redundant takeNativeFocus call.
+      // A popup/QAM focus outside the page root must not be stolen.
       vi.clearAllMocks();
       harness.slots = [];
-      nativeFocus.nativeFocusedElement.mockReturnValueOnce(targetButton);
+      nativeFocus.nativeFocusedElement.mockReturnValue({} as Element);
       settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({
         tab: "playtime",
         returnToQam: false,
@@ -281,12 +283,14 @@ describe("SettingsPage", () => {
       });
       const secondRoot = render();
       (secondRoot.props.ref as { current: unknown }).current = {
+        contains: () => false,
         querySelectorAll: (selector: string) => selector === "[data-settings-focus-key]" ? [targetButton] : [],
       };
       const secondCleanups = harness.effects.map((effect) => effect());
       vi.advanceTimersByTime(30);
       expect(nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
       secondCleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());
+
     } finally {
       vi.useRealTimers();
     }

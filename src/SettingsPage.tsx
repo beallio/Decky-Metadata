@@ -208,8 +208,10 @@ export function SettingsPage() {
       ) ?? null;
       if (!target) return;
       returnFocusRef.current = null;
+      if (!target.isConnected) return;
       const focused = nativeFocusedElement();
-      if (focused === target || (focused && target.contains(focused))) return;
+      if (focused && !root.contains(focused)) return;
+      if (focused === target || target.contains(focused)) return;
       takeNativeFocus(target);
     };
     // Run after Steam's FocusHistory restore window (~2ms) if native restore missed the opener control.

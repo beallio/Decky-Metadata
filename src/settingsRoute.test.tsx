@@ -89,6 +89,18 @@ describe("openSettings", () => {
 
     expect(calls).toEqual(["CloseSideMenus", `Navigate ${SETTINGS_ROUTE}`]);
   });
+
+  it("still opens Settings when a Steam window store getter throws", () => {
+    vi.stubGlobal("SteamUIStore", {
+      get WindowStore(): never {
+        throw new Error("restricted");
+      },
+    });
+
+    openSettings();
+
+    expect(calls).toEqual(["CloseSideMenus", `Navigate ${SETTINGS_ROUTE}`]);
+  });
 });
 
 describe("exitSettings and closeDeckyActivePlugin", () => {

@@ -1,4 +1,5 @@
 import { findModuleExport, ScrollPanel } from "@decky/ui";
+import { findSteamVar } from "../../steam/steamUiModules";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 export type PlayTimeScrollPanelProps = {
@@ -19,13 +20,9 @@ const SCROLL_PANEL_CASE_X = /\{\s*case\s*["'`]x["'`]\s*:/;
 
 const isScrollPanelExport = (candidate: unknown): candidate is ComponentType<PlayTimeScrollPanelProps> => {
   try {
-    const render = typeof candidate === "function"
-      ? candidate
-      : candidate && typeof candidate === "object" && "render" in candidate
-        ? (candidate as { render?: unknown }).render
-        : undefined;
-    if (typeof render !== "function") return false;
-    return SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
+    if (!candidate || typeof candidate !== "object" || !("render" in candidate)) return false;
+    const render = candidate.render;
+    return typeof render === "function" && SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
   } catch {
     return false;
   }
@@ -51,9 +48,18 @@ export function resolvePlayTimeScrollPanel(): PlayTimeScrollPanelComponent {
   } catch {
     found = null;
   }
+  if (!found) {
+    try {
+      const matched = findSteamVar(isScrollPanelExport);
+      if (isScrollPanelExport(matched)) found = matched;
+    } catch {
+      found = null;
+    }
+  }
   resolvedScrollPanel = found;
   return found ?? "div";
 }
+
 
 export function resetPlayTimeScrollPanelCacheForTests(): void {
   resolvedScrollPanel = undefined;

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   scrollPanel: undefined as unknown,
   findModuleExport: vi.fn(),
+  findSteamVar: vi.fn(),
 }));
 
 vi.mock("@decky/ui", () => ({
@@ -11,6 +12,10 @@ vi.mock("@decky/ui", () => ({
     return mocks.scrollPanel;
   },
   findModuleExport: mocks.findModuleExport,
+}));
+
+vi.mock("../../steam/steamUiModules", () => ({
+  findSteamVar: mocks.findSteamVar,
 }));
 
 import {
@@ -43,6 +48,7 @@ const makeViteEsmScrollPanel = () => {
 afterEach(() => {
   mocks.scrollPanel = undefined;
   mocks.findModuleExport.mockReset();
+  mocks.findSteamVar.mockReset();
   resetPlayTimeScrollPanelCacheForTests();
 });
 
@@ -80,7 +86,12 @@ describe("PlayTimeScrollPanel", () => {
   it("resolves Steam's ScrollPanel from SteamOS 3.9.7 Vite ESM backtick bundle exports", () => {
     const viteScrollPanel = makeViteEsmScrollPanel();
     const unrelated = function NotScrollPanel() {
-      return null;
+      switch ("x") {
+        case "x":
+          return null;
+        default:
+          return null;
+      }
     };
     const candidates = [unrelated, viteScrollPanel];
     mocks.findModuleExport.mockImplementation((predicate: (candidate: unknown) => boolean) =>
@@ -93,10 +104,21 @@ describe("PlayTimeScrollPanel", () => {
     expect(mocks.findModuleExport).toHaveBeenCalledOnce();
   });
 
-  it("falls back safely to div when ScrollPanel is unavailable or findModuleExport throws", () => {
+  it("uses the Steam variable fallback when module exports miss and caches the result", () => {
+    const steamScrollPanel = makeViteEsmScrollPanel();
+    mocks.findModuleExport.mockReturnValue(undefined);
+    mocks.findSteamVar.mockReturnValue(steamScrollPanel);
+
+    expect(resolvePlayTimeScrollPanel()).toBe(steamScrollPanel);
+    expect(resolvePlayTimeScrollPanel()).toBe(steamScrollPanel);
+    expect(mocks.findSteamVar).toHaveBeenCalledOnce();
+  });
+
+  it("falls back safely to div when both resolvers miss or module scanning throws", () => {
     mocks.findModuleExport.mockImplementation(() => {
       throw new Error("module scan unavailable");
     });
+    mocks.findSteamVar.mockReturnValue(undefined);
 
     expect(resolvePlayTimeScrollPanel()).toBe("div");
     expect(PlayTimeScrollPanel({ children: "safe" }).type).toBe("div");
@@ -105,6 +127,6 @@ describe("PlayTimeScrollPanel", () => {
     mocks.findModuleExport.mockReturnValue(undefined);
     expect(resolvePlayTimeScrollPanel()).toBe("div");
     expect(resolvePlayTimeScrollPanel()).toBe("div");
-    expect(mocks.findModuleExport).toHaveBeenCalledTimes(2);
+    expect(mocks.findSteamVar).toHaveBeenCalledTimes(2);
   });
 });

@@ -398,9 +398,10 @@ export function ReportsPage(): JSX.Element {
       const target = Array.from(candidates).find(
         (candidate) => candidate.getAttribute("data-playtime-focus-key") === focusKey,
       ) ?? null;
-      if (!target) return;
+      if (!target || !target.isConnected) return;
       const focused = nativeFocusedElement();
-      if (focused === target || (focused && target.contains(focused))) return;
+      if (focused && !root.contains(focused)) return;
+      if (focused === target || target.contains(focused)) return;
       takeNativeFocus(target);
     };
     const timer = setTimeout(restore, 25);
@@ -459,6 +460,9 @@ export function ReportsPage(): JSX.Element {
   const showTabs = snapshot.settingsLoaded && available;
   const handleTriggerNavigation = showTabs && tab !== "allTime"
     ? (event: GamepadEvent) => {
+      if (event.detail.button !== GamepadButton.TRIGGER_LEFT
+        && event.detail.button !== GamepadButton.TRIGGER_RIGHT) return;
+      returnFocusKeyRef.current = null;
       if (loading) return;
       if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
@@ -516,13 +520,20 @@ export function ReportsPage(): JSX.Element {
           translate: t,
           hasPrevious: !loading && Boolean(daily?.hasPrev),
           hasNext: !loading && Boolean(daily?.hasNext),
-          onScopeChange: (scope) => { void playtimeController.setScope(scope); },
+          onScopeChange: (scope) => {
+            returnFocusKeyRef.current = null;
+            void playtimeController.setScope(scope);
+          },
           onSortChange: (selectedSortByOption) => {
+            returnFocusKeyRef.current = null;
             void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
           },
           onPrevious: () => { returnFocusKeyRef.current = null; setOffset((value) => value - 1); },
           onNext: () => { returnFocusKeyRef.current = null; setOffset((value) => value + 1); },
-          onRefresh: () => setRefreshCount((value) => value + 1),
+          onRefresh: () => {
+            returnFocusKeyRef.current = null;
+            setRefreshCount((value) => value + 1);
+          },
           onOpenGame: openGame,
           gamePage,
           onGamePage: (nextPage) => { returnFocusKeyRef.current = null; setGamePage(nextPage); },

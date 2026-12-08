@@ -149,9 +149,14 @@ const getSteamHistory = (): SteamHistory | undefined => {
     SteamUIStore?: { WindowStore?: WindowStore; m_WindowStore?: WindowStore };
     Router?: { WindowStore?: WindowStore };
   };
-  const windowStore =
-    host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
-  return windowStore?.GamepadUIMainWindowInstance?.m_history;
+  try {
+    const windowStore =
+      host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
+    return windowStore?.GamepadUIMainWindowInstance?.m_history;
+  } catch {
+    // A throwing Steam getter must not block B navigation; callers treat this as no history.
+    return undefined;
+  }
 };
 
 // Some route contexts report Steam's "/routes" prefix; both forms are the open Settings page.
