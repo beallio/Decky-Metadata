@@ -43,6 +43,8 @@ afterEach(() => {
   vi.useRealTimers();
   delete (globalThis as Record<string, unknown>).FocusNavController;
   delete (globalThis as Record<string, unknown>).SteamUIStore;
+  delete (globalThis as Record<string, unknown>).ControllerStore;
+  delete (globalThis as Record<string, unknown>).controllerStore;
 });
 
 describe("SteamActionGlyph", () => {
@@ -253,6 +255,93 @@ describe("SteamActionGlyph", () => {
     expect(first.props?.src).not.toBe(second.props?.src);
     cleanup();
     expect(Unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it("prefers Steam's active controller over stale Deck NavigationSourceGlyphInfo", () => {
+    // Steam initializes NavigationSourceGlyphInfo to Deck (4, 100) even with an Xbox controller connected.
+    setControllerInfo(() => ({ nControllerType: 4, nControllerStyle: 100 }));
+    (globalThis as Record<string, unknown>).SteamUIStore = {
+      MostRecentlyActiveController: { nControllerIndex: 0, eControllerType: 31, eControllerStyle: 2 },
+    };
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_lt.svg",
+    });
+    expect(SteamActionGlyph({ button: SteamActionButton.RightTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_rt.svg",
+    });
+
+    // Also passes the active controller to Steam's helper lookup when helpers are present.
+    resetSteamGlyphCacheForTests();
+    vi.mocked(findSteamModuleBySource).mockReturnValue(helpers);
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/glyph/114-214-31-2-false.svg",
+    });
+  });
+
+  it("uses ControllerStore at ActiveControllerIndex or [0] before falling back to NavigationSourceGlyphInfo", () => {
+    setControllerInfo(() => ({ nControllerType: 4, nControllerStyle: 100 }));
+    (globalThis as Record<string, unknown>).SteamUIStore = { ActiveControllerIndex: 1 };
+    (globalThis as Record<string, unknown>).ControllerStore = {
+      GetControllers: () => [
+        { nControllerIndex: 0, eControllerType: 4 },
+        { nControllerIndex: 1, eControllerType: 31 },
+      ],
+    };
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_lt.svg",
+    });
+
+    // Falls back to controllers[0] when ActiveControllerIndex is unset/negative.
+    (globalThis as Record<string, unknown>).SteamUIStore = { ActiveControllerIndex: -1 };
+    (globalThis as Record<string, unknown>).ControllerStore = {
+      GetControllers: () => [{ nControllerIndex: 0, eControllerType: 45 }],
+    };
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/ps5_l2.svg",
+    });
+
+    // Falls back to NavigationSourceGlyphInfo when no controllers are reported.
+    (globalThis as Record<string, unknown>).ControllerStore = { GetControllers: () => [] };
+    setControllerInfo(() => ({ nControllerType: 34, nControllerStyle: 0 }));
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/ps4_l2.svg",
+    });
+  });
+
+  it.each([
+    [30, SteamActionButton.LeftTrigger, "/steaminputglyphs/xbox_lt.svg"],
+    [30, SteamActionButton.RightTrigger, "/steaminputglyphs/xbox_rt.svg"],
+    [43, SteamActionButton.LeftBumper, "/steaminputglyphs/xbox_lb.svg"],
+    [43, SteamActionButton.RightTrigger, "/steaminputglyphs/xbox_rt.svg"],
+    [46, SteamActionButton.LeftTrigger, "/steaminputglyphs/xbox_lt.svg"],
+    [46, SteamActionButton.RightBumper, "/steaminputglyphs/xbox_rb.svg"],
+  ] as const)("maps Xbox-layout controller type %i button %i to %s", (eControllerType, button, src) => {
+    (globalThis as Record<string, unknown>).ControllerStore = {
+      GetControllers: () => [{ nControllerIndex: 0, eControllerType }],
+    };
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+
+    expect(SteamActionGlyph({ button }).props).toMatchObject({ src });
+  });
+
+  it("never throws when ControllerStore or SteamUIStore active controller getters throw", () => {
+    vi.mocked(findSteamModuleBySource).mockReturnValue(undefined);
+    vi.mocked(findSteamVar).mockReturnValue(undefined);
+    setControllerInfo(() => ({ nControllerType: 31, nControllerStyle: 0 }));
+    Object.defineProperty(globalThis, "ControllerStore", {
+      configurable: true,
+      get() { throw new Error("controller store restricted"); },
+    });
+    expect(SteamActionGlyph({ button: SteamActionButton.LeftTrigger }).props).toMatchObject({
+      src: "/steaminputglyphs/xbox_lt.svg",
+    });
   });
 
 });

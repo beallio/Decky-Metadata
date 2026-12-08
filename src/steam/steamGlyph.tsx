@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getActiveControllerInfo, type ActiveControllerInternals } from "./controllerTypes";
 import { findSteamModuleBySource, findSteamVar } from "./steamUiModules";
 import { steamUiWindow } from "./steamUiHost";
 
@@ -41,6 +42,7 @@ const SWITCH_GLYPHS: Record<SteamActionButtonValue, string> = {
 };
 
 const CONTROLLER_TYPE_GLYPHS: Record<number, Record<SteamActionButtonValue, string>> = {
+  30: XBOX_GLYPHS,
   31: XBOX_GLYPHS,
   32: XBOX_GLYPHS,
   33: PS4_GLYPHS,
@@ -50,7 +52,9 @@ const CONTROLLER_TYPE_GLYPHS: Record<number, Record<SteamActionButtonValue, stri
   40: SWITCH_GLYPHS,
   41: SWITCH_GLYPHS,
   42: SWITCH_GLYPHS,
+  43: XBOX_GLYPHS,
   45: PS5_GLYPHS,
+  46: XBOX_GLYPHS,
 };
 
 type Mapper = (button: SteamActionButtonValue) => { eControllerSource: number; eControllerModeInput: number };
@@ -107,6 +111,19 @@ const findNavigationSourceGlyphInfo = (): GlyphInfo | undefined => {
     host = undefined;
   }
   return readGlyphInfoFromContext(host) ?? readGlyphInfoFromContext(globalThis as unknown as SteamGlyphWindowLike);
+};
+
+const findActiveControllerGlyphInfo = (): GlyphInfoValue | undefined => {
+  let host: ActiveControllerInternals | undefined;
+  try {
+    host = steamUiWindow() as ActiveControllerInternals | undefined;
+  } catch {
+    host = undefined;
+  }
+  const fromHost = host ? getActiveControllerInfo(host) : null;
+  if (fromHost) return fromHost;
+  if (host === (globalThis as unknown)) return undefined;
+  return getActiveControllerInfo(globalThis as unknown as ActiveControllerInternals) ?? undefined;
 };
 
 const readGlyphInfoValue = (glyphInfo: GlyphInfo | undefined): GlyphInfoValue | undefined => {
@@ -210,7 +227,7 @@ export function SteamActionGlyph({
   }, []);
 
   const fallback = FALLBACK_GLYPHS[button];
-  const info = readGlyphInfoValue(findNavigationSourceGlyphInfo());
+  const info = findActiveControllerGlyphInfo() ?? readGlyphInfoValue(findNavigationSourceGlyphInfo());
   let strPath: string | undefined;
   try {
     if (findGlyphHelpers() && info && typeof info.nControllerType === "number") {

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AFFLICTED_CONTROLLER_TYPES,
   formatConnectedControllerTypes,
+  getActiveControllerInfo,
   LEGION_GO_S_CONTROLLER_TYPE,
   STEAM_DECK_CONTROLLER_TYPE,
   controllerTypeForIndex,
@@ -195,5 +196,66 @@ describe("formatConnectedControllerTypes", () => {
     expect(formatConnectedControllerTypes([])).toBe("Unknown");
     expect(formatConnectedControllerTypes(null)).toBe("Unknown");
     expect(formatConnectedControllerTypes(undefined)).toBe("Unknown");
+  });
+});
+
+describe("getActiveControllerInfo", () => {
+  it("prefers SteamUIStore.MostRecentlyActiveController when valid", () => {
+    const internals = {
+      SteamUIStore: {
+        MostRecentlyActiveController: { nControllerIndex: 1, eControllerType: 31, eControllerStyle: 2 },
+        ActiveControllerIndex: 0,
+      },
+      ControllerStore: {
+        GetControllers: vi.fn(() => [{ nControllerIndex: 0, eControllerType: 4, eControllerStyle: 100 }]),
+      },
+    };
+    expect(getActiveControllerInfo(internals)).toEqual({ nControllerType: 31, nControllerStyle: 2 });
+  });
+
+  it("reads ControllerStore at ActiveControllerIndex and falls back to controllers[0]", () => {
+    const controllers = [
+      { nControllerIndex: 0, eControllerType: 30, eControllerStyle: 1 },
+      { nControllerIndex: 2, eControllerType: 45, eControllerStyle: 5 },
+    ];
+    expect(getActiveControllerInfo({
+      SteamUIStore: { ActiveControllerIndex: 2 },
+      ControllerStore: { GetControllers: () => controllers },
+    })).toEqual({ nControllerType: 45, nControllerStyle: 5 });
+
+    expect(getActiveControllerInfo({
+      SteamUIStore: { ActiveControllerIndex: -1 },
+      ControllerStore: { GetControllers: () => controllers },
+    })).toEqual({ nControllerType: 30, nControllerStyle: 1 });
+
+    expect(getActiveControllerInfo({
+      controllerStore: { GetControllers: () => [{ nControllerIndex: 0, eControllerType: 31 }] },
+    })).toEqual({ nControllerType: 31 });
+  });
+
+  it("returns null and never throws when SteamUIStore or ControllerStore throws or is empty", () => {
+    expect(getActiveControllerInfo({
+      ControllerStore: { GetControllers: () => [] },
+    })).toBeNull();
+
+    const throwingInternals = {
+      get SteamUIStore() { throw new Error("restricted"); },
+      get ControllerStore() { throw new Error("restricted"); },
+    };
+    expect(getActiveControllerInfo(throwingInternals as any)).toBeNull();
+
+    expect(getActiveControllerInfo({
+      SteamUIStore: {
+        get MostRecentlyActiveController() { throw new Error("boom"); },
+        get ActiveControllerIndex() { throw new Error("boom"); },
+      },
+      ControllerStore: {
+        GetControllers: () => [{
+          nControllerIndex: 0,
+          eControllerType: 31,
+          get eControllerStyle() { throw new Error("style unavailable"); },
+        }],
+      },
+    })).toEqual({ nControllerType: 31 });
   });
 });
