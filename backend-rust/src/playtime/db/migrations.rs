@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MAX_VERSION: i64 = 13;
+const MAX_VERSION: i64 = 14;
 const MIGRATIONS: &[(i64, &[&str])] = &[
     (
         1,
@@ -134,6 +134,7 @@ const MIGRATIONS: &[(i64, &[&str])] = &[
         13,
         &["CREATE INDEX play_time_device_game_date_time_idx ON play_time(device_id, game_id, date_time)"],
     ),
+    (14, &[]),
 ];
 
 pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> {
@@ -180,6 +181,43 @@ fn migrate_through(connection: &Connection, device_id: &str, through: i64) -> Re
                 connection
                     .execute_batch(&statements[4..].join(";"))
                     .map_err(|error| error.to_string())?;
+            } else if *next_version == 14 {
+                // Earlier builds imported overlapping SDH-PlayTime per-user and legacy-root
+                // snapshots with independent random session_ids, duplicating legacy rows.
+                // Remove exact duplicate imported rows (started_at_utc IS NULL) when both
+                // sources were recorded in playtime_import_log.
+                let has_import_log: bool = connection
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'playtime_import_log')",
+                        [],
+                        |row| row.get(0),
+                    )
+                    .map_err(|error| error.to_string())?;
+                if has_import_log {
+                    let has_legacy_and_account: bool = connection
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM playtime_import_log WHERE source_key = 'legacy-root')
+                             AND EXISTS(SELECT 1 FROM playtime_import_log WHERE source_key != 'legacy-root')",
+                            [],
+                            |row| row.get(0),
+                        )
+                        .map_err(|error| error.to_string())?;
+                    if has_legacy_and_account {
+                        connection
+                            .execute(
+                                "DELETE FROM play_time
+                                 WHERE started_at_utc IS NULL
+                                   AND rowid NOT IN (
+                                     SELECT MIN(rowid)
+                                     FROM play_time
+                                     WHERE started_at_utc IS NULL
+                                     GROUP BY device_id, game_id, date_time, duration, COALESCE(migrated, '')
+                                   )",
+                                [],
+                            )
+                            .map_err(|error| error.to_string())?;
+                    }
+                }
             } else {
                 connection
                     .execute_batch(&statements.join(";"))
@@ -254,7 +292,7 @@ mod tests {
                 [],
             )
             .unwrap();
-        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 13);
+        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 14);
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
             .query_row(
@@ -308,7 +346,37 @@ mod tests {
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 13);
+        assert_eq!(version, 14);
+    }
+
+    #[test]
+    fn migration_14_deduplicates_overlapping_legacy_and_account_imports_only() {
+        let connection = Connection::open_in_memory().unwrap();
+        assert_eq!(migrate_through(&connection, "dev1", 13).unwrap(), 13);
+        connection
+            .execute_batch(
+                "CREATE TABLE playtime_import_log(source_key TEXT PRIMARY KEY, source_path TEXT, rows INTEGER, imported_at INTEGER);
+                 INSERT INTO playtime_import_log VALUES ('76561198000000001', '/src/u', 2, 100);
+                 INSERT INTO playtime_import_log VALUES ('legacy-root', '/src/l', 1, 100);
+                 INSERT INTO game_dict VALUES ('42', 'Example');
+                 INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min) VALUES
+                   ('2025-01-01T10:00:00', 1800, '42', NULL, 'sess-a', 'dev1', NULL, NULL),
+                   ('2025-01-01T10:00:00', 1800, '42', NULL, 'sess-b', 'dev1', NULL, NULL),
+                   ('2025-01-02T10:00:00', 600, '42', NULL, 'sess-c', 'dev1', NULL, NULL),
+                   ('2025-01-03T10:00:00', 900, '42', NULL, 'sess-live-1', 'dev1', 1735898400, 0),
+                   ('2025-01-03T10:00:00', 900, '42', NULL, 'sess-live-2', 'dev1', 1735898400, 0);",
+            )
+            .unwrap();
+        assert_eq!(migrate(&connection, "dev1").unwrap(), 14);
+        let remaining: Vec<String> = connection
+            .prepare("SELECT session_id FROM play_time ORDER BY rowid")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        // sess-b duplicate removed; sess-a, sess-c, and both live-tracked rows preserved.
+        assert_eq!(remaining, vec!["sess-a", "sess-c", "sess-live-1", "sess-live-2"]);
     }
 
     #[test]
@@ -316,7 +384,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute_batch(
-                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (14);",
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (15);",
             )
             .unwrap();
         assert!(

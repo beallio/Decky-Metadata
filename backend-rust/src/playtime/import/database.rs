@@ -4,6 +4,7 @@ use ring::digest::{SHA256, digest};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, backup::Backup, params};
 use serde_json::{Value, json};
 use std::{
+    collections::HashMap,
     fs::{self, OpenOptions},
     io::Write,
     path::{Path, PathBuf},
@@ -507,11 +508,19 @@ pub fn scan(runtime_root: &Path) -> Result<Value, String> {
                 .map_err(database_error)?;
             quick_check(&connection)?;
             let (sessions, games, _) = source_stats(&connection)?;
+            let legacy_already_imported = claim.as_ref().is_some_and(|claim| {
+                claim.state == "imported"
+                    || legacy_import_rows(runtime_root, &claim.target)
+                        .ok()
+                        .flatten()
+                        .is_some()
+            });
             Ok::<_, String>(json!({
                 "present": true,
                 "sessions": sessions,
                 "games": games,
-                "claimed_by": claim.map(|claim| claim.target)
+                "claimed_by": claim.map(|claim| claim.target),
+                "already_imported": legacy_already_imported
             }))
         })()
         .unwrap_or(Value::Null)
@@ -532,6 +541,35 @@ fn now() -> i64 {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs() as i64
+}
+
+fn duration_dedup_key(value: &rusqlite::types::Value) -> String {
+    match value {
+        rusqlite::types::Value::Null => "null".to_owned(),
+        rusqlite::types::Value::Integer(n) => format!("i:{n}"),
+        rusqlite::types::Value::Real(f) => format!("r:{f}"),
+        rusqlite::types::Value::Text(text) => format!("t:{text}"),
+        rusqlite::types::Value::Blob(bytes) => format!("b:{}", bytes.len()),
+    }
+}
+
+fn existing_session_counts(
+    connection: &Connection,
+) -> Result<HashMap<(Option<String>, Option<String>, String, Option<String>), usize>, String> {
+    let mut counts = HashMap::new();
+    let mut statement = connection
+        .prepare("SELECT game_id, date_time, duration, migrated FROM play_time")
+        .map_err(database_error)?;
+    let mut rows = statement.query([]).map_err(database_error)?;
+    while let Some(row) = rows.next().map_err(database_error)? {
+        let game_id: Option<String> = row.get(0).map_err(database_error)?;
+        let date_time: Option<String> = row.get(1).map_err(database_error)?;
+        let duration: rusqlite::types::Value = row.get(2).map_err(database_error)?;
+        let migrated: Option<String> = row.get(3).map_err(database_error)?;
+        let key = (game_id, date_time, duration_dedup_key(&duration), migrated);
+        *counts.entry(key).or_insert(0) += 1;
+    }
+    Ok(counts)
 }
 
 fn merge_snapshot(
@@ -641,6 +679,7 @@ fn merge_snapshot(
                 .map_err(database_error)?;
         }
     }
+    let mut existing_sessions = existing_session_counts(&transaction)?;
     let mut imported_rows = 0_i64;
     {
         let mut insert_session = transaction
@@ -663,6 +702,21 @@ fn merge_snapshot(
             let device_id: String = row.get(5).map_err(database_error)?;
             let started_at_utc: Option<i64> = row.get(6).map_err(database_error)?;
             let tz_offset_min: Option<i64> = row.get(7).map_err(database_error)?;
+            // SDH-PlayTime copies legacy storage.db into users/<steam_id>/storage.db on upgrade,
+            // and migrating each snapshot independently assigns distinct session_ids to identical
+            // historical rows. Skip rows already present in target before this merge.
+            let key = (
+                game_id.clone(),
+                date_time.clone(),
+                duration_dedup_key(&duration),
+                migrated.clone(),
+            );
+            if let Some(remaining) = existing_sessions.get_mut(&key) {
+                if *remaining > 0 {
+                    *remaining -= 1;
+                    continue;
+                }
+            }
             imported_rows += insert_session
                 .execute(params![
                     date_time,
@@ -1087,7 +1141,7 @@ mod tests {
         assert_eq!(scan_result["accounts"][0]["already_imported"], false);
         assert_eq!(
             scan_result["legacy"],
-            json!({"present": true, "sessions": 1, "games": 2, "claimed_by": null})
+            json!({"present": true, "sessions": 1, "games": 2, "claimed_by": null, "already_imported": false})
         );
 
         let db_state = DbState::default();
@@ -1139,8 +1193,70 @@ mod tests {
         let scanned_after = scan(&root.runtime_root()).unwrap();
         assert_eq!(scanned_after["accounts"][0]["already_imported"], true);
         assert_eq!(scanned_after["legacy"]["claimed_by"], "200");
+        assert_eq!(scanned_after["legacy"]["already_imported"], true);
         assert_eq!(hashes[0], file_hashes(&account_path));
         assert_eq!(hashes[1], file_hashes(&legacy_path));
+    }
+
+    #[tokio::test]
+    async fn importing_overlapping_account_and_legacy_databases_deduplicates_identical_sessions() {
+        let root = TestRoot::new();
+        let account_path = root.source_root().join("users/100/storage.db");
+        let legacy_path = root.source_root().join("storage.db");
+        for path in [&account_path, &legacy_path] {
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent).unwrap();
+            }
+            let conn = Connection::open(path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE migration(id INT PRIMARY KEY);
+                 INSERT INTO migration VALUES (10);
+                 CREATE TABLE game_dict(game_id TEXT PRIMARY KEY, name TEXT);
+                 CREATE TABLE overall_time(game_id TEXT PRIMARY KEY, duration INT);
+                 CREATE TABLE play_time(date_time TEXT, duration INT, game_id TEXT, migrated TEXT);
+                 CREATE TABLE game_file_checksum(checksum_id INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL, checksum TEXT NOT NULL, algorithm TEXT NOT NULL, chunk_size INTEGER NOT NULL, created_at DATETIME, updated_at DATETIME);
+                 CREATE TABLE game_tracking_status(game_id TEXT PRIMARY KEY, status TEXT NOT NULL, updated_at DATETIME);
+                 CREATE TABLE game_association(id INTEGER PRIMARY KEY AUTOINCREMENT, parent_game_id TEXT NOT NULL, child_game_id TEXT NOT NULL UNIQUE, created_at DATETIME);
+                 INSERT INTO game_dict VALUES ('42', 'Shared Game');
+                 INSERT INTO play_time VALUES ('2025-01-01T10:00:00', 1800, '42', NULL);",
+            )
+            .unwrap();
+        }
+        // Account DB has one newer session; legacy DB has one legacy-only session.
+        let account = Connection::open(&account_path).unwrap();
+        account
+            .execute(
+                "INSERT INTO play_time VALUES ('2025-02-01T10:00:00', 600, '42', NULL)",
+                [],
+            )
+            .unwrap();
+        drop(account);
+        let legacy = Connection::open(&legacy_path).unwrap();
+        legacy
+            .execute(
+                "INSERT INTO play_time VALUES ('2024-12-01T10:00:00', 900, '42', NULL)",
+                [],
+            )
+            .unwrap();
+        drop(legacy);
+
+        let db_state = DbState::default();
+        db_state.set_device_id(DEVICE_ID);
+        let result = run(
+            &root.runtime_root(),
+            &db_state,
+            vec!["100".to_owned()],
+            Some("100".to_owned()),
+            DEVICE_ID,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["sources"][0]["status"], "imported");
+        assert_eq!(result["sources"][0]["rows"], 2);
+        assert_eq!(result["sources"][1]["status"], "imported");
+        // Only the unique legacy-only row is inserted; the overlapping 2025-01-01 row is skipped.
+        assert_eq!(result["sources"][1]["rows"], 1);
+        assert_eq!(count_rows(&root.target("100"), "play_time"), 3);
     }
     #[tokio::test]
     async fn legacy_import_is_claimed_by_only_one_account() {
