@@ -226,10 +226,13 @@ describe("PlayTime display components", () => {
     expect(buttonOnly.some((node) => node.type === "SteamActionGlyph")).toBe(false);
   });
 
-  it("renders PlayTimePageShell with Steam safe-area insets, GamepadDialogContent, and optional ScrollPanel", () => {
+  it("renders PlayTimePageShell with Steam safe-area insets, GamepadDialogContent, entry focus props, and optional ScrollPanel", () => {
     const scrollableTree = nodes(PlayTimePageShell({ title: "Activity", children: <div /> }));
     const root = scrollableTree.find((node) => node.type === "Focusable")!;
     expect(root.props.className).toBe("GamepadDialogContent DialogContent");
+    expect(root.props.autoFocus).toBe(true);
+    expect(root.props.focusableIfEmpty).toBe(true);
+    expect(root.props.noFocusRing).toBe(true);
     expect(root.props.style).toMatchObject({
       position: "absolute",
       top: "var(--basicui-header-height, 40px)",
@@ -238,11 +241,17 @@ describe("PlayTime display components", () => {
       flexDirection: "column",
       padding: 0,
     });
+    (root.props.onCancelButton as () => void)();
+    expect(mocks.navigateBack).toHaveBeenCalledOnce();
     expect(scrollableTree.some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(scrollableTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(scrollableTree.some((node) => node.type === "DialogBody")).toBe(true);
 
     const tabbedTree = nodes(PlayTimePageShell({ title: "Reports", scrollable: false, children: <div data-tabs /> }));
+    const tabbedRoot = tabbedTree.find((node) => node.type === "Focusable")!;
+    expect(tabbedRoot.props.autoFocus).toBe(false);
+    expect(tabbedRoot.props.focusableIfEmpty).toBe(true);
+    expect(tabbedRoot.props.noFocusRing).toBe(true);
     expect(tabbedTree.some((node) => node.type === "ScrollPanel")).toBe(false);
     expect(tabbedTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(tabbedTree.some((node) => {
@@ -252,7 +261,7 @@ describe("PlayTime display components", () => {
 
     const loadingTree = nodes(PlayTimeLoadingState());
     expect(loadingTree.some((node) => node.type === "SteamSpinner")).toBe(true);
-    expect(loadingTree.some((node) => node.type === "Focusable" && node.props.noFocusRing === true)).toBe(true);
+    expect(loadingTree.some((node) => node.type === "Focusable")).toBe(false);
 
     const emptyTree = nodes(PlayTimeEmptyFocus({ children: <span /> }));
     expect(emptyTree.some((node) => node.type === "Focusable" && node.props.noFocusRing === true)).toBe(true);

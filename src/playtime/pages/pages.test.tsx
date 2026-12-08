@@ -776,6 +776,100 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.back")).toBe(false);
   });
 
+  it("configures entry focus, focusableIfEmpty across loading transitions, and one-press B back on all 4 scrollable sub-pages while keeping Reports Tabs autoFocusContents", async () => {
+    const scrollablePages: Array<{
+      name: string;
+      render: () => React.ReactNode;
+      firstControlType: string;
+      firstControlLabel: string;
+    }> = [
+      {
+        name: "GameActivityPage",
+        render: () => GameActivityPage({ gameId: game.id }),
+        firstControlType: "DropdownItem",
+        firstControlLabel: "playtimeScreens.scope",
+      },
+      {
+        name: "TrackingStatusPage",
+        render: () => TrackingStatusPage(),
+        firstControlType: "ButtonItem",
+        firstControlLabel: "playtimeScreens.addGameRule",
+      },
+      {
+        name: "AssociationsPage",
+        render: () => AssociationsPage(),
+        firstControlType: "ButtonItem",
+        firstControlLabel: "playtimeScreens.createGroup",
+      },
+      {
+        name: "ManualAdjustPage",
+        render: () => ManualAdjustPage(),
+        firstControlType: "DropdownItem",
+        firstControlLabel: "playtimeScreens.selectGame",
+      },
+    ];
+
+    for (const page of scrollablePages) {
+      state.hookCursor = 0;
+      state.states = [];
+      state.memoValues = [];
+      state.memoDeps = [];
+      state.effectDeps = [];
+      state.effectCleanup = [];
+      state.pendingEffects = [];
+      state.ui.navigateBack.mockClear();
+
+      // While initial loading state renders, outer shell holds autoFocus + focusableIfEmpty
+      // and the spinner does not mount a separate Focusable that blurs focus on unmount.
+      const loadingTree = nodes(renderOnce(page.render));
+      const loadingRoot = loadingTree.find((node) => node.type === "Focusable")!;
+      expect(loadingRoot.props.autoFocus, `${page.name} loading autoFocus`).toBe(true);
+      expect(loadingRoot.props.focusableIfEmpty, `${page.name} loading focusableIfEmpty`).toBe(true);
+      expect(loadingRoot.props.noFocusRing, `${page.name} loading noFocusRing`).toBe(true);
+      expect(loadingTree.some((node) => node.type === "SteamSpinner"), `${page.name} loading spinner`).toBe(true);
+      (loadingRoot.props.onCancelButton as () => void)();
+      expect(state.ui.navigateBack, `${page.name} loading B back`).toHaveBeenCalledOnce();
+
+      // Flush effects from the loading render so async loading resolves and replaces the spinner.
+      let loadedView: React.ReactNode = null;
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        loadedView = renderOnce(page.render);
+      }
+      const loadedTree = nodes(loadedView);
+      const loadedRoot = loadedTree.find((node) => node.type === "Focusable")!;
+      expect(loadedRoot.props.autoFocus, `${page.name} loaded autoFocus`).toBe(true);
+      expect(loadedRoot.props.focusableIfEmpty, `${page.name} loaded focusableIfEmpty`).toBe(true);
+      const firstControl = loadedTree.find((node) =>
+        node.type === "DropdownItem" || node.type === "ButtonItem" || node.type === "DialogButton",
+      )!;
+      expect(firstControl.type, `${page.name} first control type`).toBe(page.firstControlType);
+      expect(firstControl.props.label, `${page.name} first control label`).toBe(page.firstControlLabel);
+      expect(firstControl.props.disabled, `${page.name} first control enabled`).not.toBe(true);
+      state.ui.navigateBack.mockClear();
+      (loadedRoot.props.onCancelButton as () => void)();
+      expect(state.ui.navigateBack, `${page.name} loaded B back`).toHaveBeenCalledOnce();
+    }
+
+    // ReportsPage keeps Tabs autoFocusContents and avoids double-autoFocus on the outer shell.
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const reportsTree = nodes(await renderWithEffects(() => ReportsPage()));
+    const reportsRoot = reportsTree.find((node) => node.type === "Focusable")!;
+    const reportsTabs = reportsTree.find((node) => node.type === "Tabs")!;
+    expect(reportsRoot.props.autoFocus).toBe(false);
+    expect(reportsRoot.props.focusableIfEmpty).toBe(true);
+    expect(reportsTabs.props.autoFocusContents).toBe(true);
+  });
+
   it("shows disabled and conflict notices without loading report data", () => {
     state.snapshot.settings.enabled = false;
     let tree = nodes(ReportsPage());
