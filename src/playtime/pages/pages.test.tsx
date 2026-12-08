@@ -345,6 +345,23 @@ describe("PlayTime screens", () => {
       && nodes(node.props.children as React.ReactNode).some((child) => child.props.children === "daily read failed"))).toBe(true);
   });
 
+  it("ignores a stale daily-statistics rejection after the year changes", async () => {
+    let rejectStale!: (error: Error) => void;
+    state.api.dailyStatisticsForPeriod.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectStale = reject; }));
+    state.api.dailyStatisticsForPeriod.mockResolvedValueOnce(daily("2026-01-02"));
+    let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const pager = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    (pager.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault: vi.fn(),
+    });
+    tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    rejectStale(new Error("stale daily failure"));
+    await Promise.resolve();
+    tree = nodes(renderOnce(() => GameActivityPage({ gameId: game.id })));
+    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.monthlyActivity"
+      && nodes(node.props.children as React.ReactNode).some((child) => child.props.children === "stale daily failure"))).toBe(false);
+  });
+
   it("resets game-session paging when the game or account changes", async () => {
     let tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
     const next = tree.find((node) => node.type === "DialogButton" && node.props.children === "playtimeScreens.next")!;

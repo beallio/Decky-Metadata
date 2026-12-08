@@ -280,13 +280,14 @@ describe("PlayTime settings setup", () => {
     });
     const tree = await mountedSection();
     const importButton = control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!;
-    importButton.props?.onClick();
+    await importButton.props?.onClick();
     await settle();
     const modal = harness.modal as { props: Record<string, any> };
 
     expect(harness.openFilePicker).toHaveBeenCalledWith(0, "/home/deck/Downloads", true, false, undefined, ["json"]);
     expect(harness.api.syncR2ImportConfig).toHaveBeenCalledWith("/home/deck/Downloads/r2.json");
     expect(modal.props.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
+    expect(harness.api.syncStatus).toHaveBeenCalledTimes(2);
     const modalTree = modalComponent();
     expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(true);
     expect(JSON.stringify(nodes(modalTree))).not.toContain("TOP-SECRET");

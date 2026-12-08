@@ -130,16 +130,18 @@ export function PlayTimeSection() {
       const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
       if (!path) return;
       const imported = await syncR2ImportConfig(path);
+      await refreshSyncStatus();
       const summary = {
         bucket: imported.bucket,
         endpoint_host: imported.endpoint_host,
         access_key_prefix: imported.access_key_prefix,
       };
       let modal: ModalHandle | undefined;
-      modal = showModal(<R2SetupModal
-        summary={summary}
-        closeModal={() => { modal?.Close(); void refreshSyncStatus(); }}
-      />);
+      modal = showModal(
+        <R2SetupModal summary={summary} closeModal={() => modal?.Close()} />,
+        undefined,
+        { fnOnClose: () => { void refreshSyncStatus(); } },
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error ?? "");
       if (message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
