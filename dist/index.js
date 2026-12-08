@@ -3362,8 +3362,18 @@ var playtimeScreens$o = {
 	missingGameId: "معرّف اللعبة مفقود من هذا الرابط.",
 	adjustmentSaved: "تم حفظ تعديل وقت اللعب اليدوي.",
 	trackingLegend: "إيقاف مؤقت: يوقف التتبع. مخفي: يخفي الوقت من التقارير. تجاهل: يستثني اللعبة.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "الملخص",
+	refreshList: "تحديث القائمة",
+	refreshData: "تحديث البيانات",
+	trackingRulesHeading: "قواعد التتبع",
+	addAction: "إضافة",
+	ruleModes: "أوضاع القواعد",
+	groupsHeading: "المجموعات",
+	createAction: "إنشاء",
+	groupParent: "اللعبة الرئيسية",
+	removeGroup: "إزالة المجموعة",
+	adjustTimeHeading: "تعديل الوقت",
+	applyAdjustment: "تطبيق التعديل"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -3533,8 +3543,6 @@ var playtimeSetup$o = {
 	r2ConnectionSuccess: "تم الاتصال بنجاح.",
 	syncNow: "مزامنة الآن",
 	syncing: "جارٍ المزامنة...",
-	syncPublished: "اكتملت المزامنة. تم تحديث {{count}} من الأقران.",
-	syncNoChange: "اكتملت المزامنة. {{count}} من الأقران محدّثون بالفعل.",
 	disconnectR2: "قطع اتصال R2",
 	disconnectTitle: "قطع اتصال Cloudflare R2؟",
 	disconnectBody: "سيؤدي ذلك إلى إزالة بيانات اعتماد R2 المحفوظة. لإلغاء الوصول، افتح لوحة Cloudflare، ثم R2 > إدارة رموز API، وألغِ الرمز.",
@@ -3546,21 +3554,52 @@ var playtimeSetup$o = {
 	importAccountsHeading: "الحسابات المراد استيرادها",
 	importNoAccounts: "لا توجد حسابات متاحة للاستيراد.",
 	importLastPlayed: "آخر لعب: {{value}}",
-	importAccountSummary: "{{sessions}} جلسة · {{games}} لعبة",
 	legacyTarget: "تعيين البيانات القديمة الجذرية لحساب Steam",
 	legacyDoNotImport: "عدم الاستيراد",
 	importing: "جارٍ استيراد بيانات PlayTime...",
 	done: "تم",
-	importResultSummary: "تم استيراد {{count}} صفًا.",
 	syncthingNotDetected: "لم يتم اكتشاف Syncthing",
 	syncthingNotDetectedHint: "شغّل Syncthing وأقرن الأجهزة قبل إعداد مجلد مشترك.",
 	syncthingFolderPath: "مسار المجلد",
-	syncthingDefaultFolderPath: "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync",
 	syncthingNoDevices: "لم يتم العثور على أجهزة مقترنة.",
 	r2ReviewTitle: "مراجعة إعدادات Cloudflare R2",
 	r2Bucket: "الحاوية",
 	r2Endpoint: "نقطة النهاية",
-	r2AccessKey: "بادئة مفتاح الوصول"
+	r2AccessKey: "بادئة مفتاح الوصول",
+	importAction: "استيراد",
+	configureAction: "إعداد",
+	manualSync: "مزامنة يدوية",
+	sessionCount_zero: "{{value}} جلسة",
+	sessionCount_one: "جلسة واحدة ({{value}})",
+	sessionCount_two: "جلستان ({{value}})",
+	sessionCount_few: "{{value}} جلسات",
+	sessionCount_many: "{{value}} جلسة",
+	sessionCount_other: "{{value}} جلسة",
+	gameCount_zero: "{{value}} لعبة",
+	gameCount_one: "لعبة واحدة ({{value}})",
+	gameCount_two: "لعبتان ({{value}})",
+	gameCount_few: "{{value}} ألعاب",
+	gameCount_many: "{{value}} لعبة",
+	gameCount_other: "{{value}} لعبة",
+	syncPublished_zero: "اكتملت المزامنة. لم يتم تحديث أي جهاز ({{value}}).",
+	syncPublished_one: "اكتملت المزامنة. تم تحديث جهاز واحد ({{value}}).",
+	syncPublished_two: "اكتملت المزامنة. تم تحديث جهازين ({{value}}).",
+	syncPublished_few: "اكتملت المزامنة. تم تحديث {{value}} أجهزة.",
+	syncPublished_many: "اكتملت المزامنة. تم تحديث {{value}} جهازًا.",
+	syncPublished_other: "اكتملت المزامنة. تم تحديث {{value}} جهاز.",
+	syncNoChange_zero: "اكتملت المزامنة. {{value}} أجهزة محدّثة بالفعل.",
+	syncNoChange_one: "اكتملت المزامنة. جهاز واحد ({{value}}) محدّث بالفعل.",
+	syncNoChange_two: "اكتملت المزامنة. جهازان ({{value}}) محدّثان بالفعل.",
+	syncNoChange_few: "اكتملت المزامنة. {{value}} أجهزة محدّثة بالفعل.",
+	syncNoChange_many: "اكتملت المزامنة. {{value}} جهازًا محدّثًا بالفعل.",
+	syncNoChange_other: "اكتملت المزامنة. {{value}} جهاز محدّث بالفعل.",
+	importResultSummary_zero: "تم استيراد {{value}} صف.",
+	importResultSummary_one: "تم استيراد صف واحد ({{value}}).",
+	importResultSummary_two: "تم استيراد صفين ({{value}}).",
+	importResultSummary_few: "تم استيراد {{value}} صفوف.",
+	importResultSummary_many: "تم استيراد {{value}} صفًا.",
+	importResultSummary_other: "تم استيراد {{value}} صف."
 };
 var conflicts$o = {
 	pluginConflict: "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",
@@ -4526,8 +4565,18 @@ var playtimeScreens$n = {
 	missingGameId: "В тази връзка липсва идентификатор на играта.",
 	adjustmentSaved: "Ръчната корекция на времето за игра е запазена.",
 	trackingLegend: "Пауза: спира проследяването. Скрито: скрива времето от отчетите. Игнорирай: изключва играта.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Обобщение",
+	refreshList: "Обновяване на списъка",
+	refreshData: "Обновяване на данните",
+	trackingRulesHeading: "Правила за проследяване",
+	addAction: "Добавяне",
+	ruleModes: "Режими на правилата",
+	groupsHeading: "Групи",
+	createAction: "Създаване",
+	groupParent: "Основна игра",
+	removeGroup: "Премахване на групата",
+	adjustTimeHeading: "Корекция на времето",
+	applyAdjustment: "Прилагане на корекцията"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -4697,8 +4746,6 @@ var playtimeSetup$n = {
 	r2ConnectionSuccess: "Връзката е успешна.",
 	syncNow: "Синхронизиране сега",
 	syncing: "Синхронизиране...",
-	syncPublished: "Синхронизирането завърши. Обновени партньори: {{count}}.",
-	syncNoChange: "Синхронизирането завърши. Актуални партньори: {{count}}.",
 	disconnectR2: "Прекъсване на R2",
 	disconnectTitle: "Прекъсване на Cloudflare R2?",
 	disconnectBody: "Това премахва запазените данни за R2. За да отмените достъпа, отворете таблото на Cloudflare, изберете R2 > Управление на API токени и оттеглете токена.",
@@ -4710,21 +4757,32 @@ var playtimeSetup$n = {
 	importAccountsHeading: "Акаунти за импортиране",
 	importNoAccounts: "Няма налични акаунти за импортиране.",
 	importLastPlayed: "Последно играно: {{value}}",
-	importAccountSummary: "{{sessions}} сесии · {{games}} игри",
 	legacyTarget: "Задаване на акаунт в Steam за старите основни данни",
 	legacyDoNotImport: "Без импортиране",
 	importing: "Импортиране на данни от PlayTime...",
 	done: "Готово",
-	importResultSummary: "Импортирани редове: {{count}}.",
 	syncthingNotDetected: "Syncthing не е открит",
 	syncthingNotDetectedHint: "Стартирайте Syncthing и сдвоете устройствата, преди да настроите споделена папка.",
 	syncthingFolderPath: "Път до папката",
-	syncthingDefaultFolderPath: "Ще бъде създадена автоматично в ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Ще бъде създадена автоматично в ~/PlayTime Sync",
 	syncthingNoDevices: "Не са открити сдвоени устройства.",
 	r2ReviewTitle: "Преглед на настройките на Cloudflare R2",
 	r2Bucket: "Кофа",
 	r2Endpoint: "Крайна точка",
-	r2AccessKey: "Префикс на ключа за достъп"
+	r2AccessKey: "Префикс на ключа за достъп",
+	importAction: "Импортиране",
+	configureAction: "Настройване",
+	manualSync: "Ръчно синхронизиране",
+	sessionCount_one: "{{value}} сесия",
+	sessionCount_other: "{{value}} сесии",
+	gameCount_one: "{{value}} игра",
+	gameCount_other: "{{value}} игри",
+	syncPublished_one: "Синхронизирането завърши. Обновен е {{value}} партньор.",
+	syncPublished_other: "Синхронизирането завърши. Обновени са {{value}} партньори.",
+	syncNoChange_one: "Синхронизирането завърши. {{value}} партньор вече е актуален.",
+	syncNoChange_other: "Синхронизирането завърши. {{value}} партньори вече са актуални.",
+	importResultSummary_one: "Импортиран е {{value}} ред.",
+	importResultSummary_other: "Импортирани са {{value}} реда."
 };
 var conflicts$n = {
 	pluginConflict: "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",
@@ -5692,8 +5750,18 @@ var playtimeScreens$m = {
 	missingGameId: "V tomto odkazu chybí ID hry.",
 	adjustmentSaved: "Ruční úprava doby hraní byla uložena.",
 	trackingLegend: "Pozastavit: zastaví sledování. Skrýt: skryje čas v přehledech. Ignorovat: vyloučí hru.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Souhrn",
+	refreshList: "Obnovit seznam",
+	refreshData: "Obnovit data",
+	trackingRulesHeading: "Pravidla sledování",
+	addAction: "Přidat",
+	ruleModes: "Režimy pravidel",
+	groupsHeading: "Skupiny",
+	createAction: "Vytvořit",
+	groupParent: "Nadřazená hra",
+	removeGroup: "Odebrat skupinu",
+	adjustTimeHeading: "Úprava času",
+	applyAdjustment: "Použít úpravu"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -5863,8 +5931,6 @@ var playtimeSetup$m = {
 	r2ConnectionSuccess: "Připojení je úspěšné.",
 	syncNow: "Synchronizovat",
 	syncing: "Synchronizuji...",
-	syncPublished: "Synchronizace dokončena. Aktualizovaná zařízení: {{count}}.",
-	syncNoChange: "Synchronizace dokončena. Aktuální zařízení: {{count}}.",
 	disconnectR2: "Odpojit R2",
 	disconnectTitle: "Odpojit Cloudflare R2?",
 	disconnectBody: "Tím se odstraní uložené přihlašovací údaje R2. Přístup zrušíte na řídicím panelu Cloudflare v R2 > Správa tokenů API, kde token odvoláte.",
@@ -5876,21 +5942,42 @@ var playtimeSetup$m = {
 	importAccountsHeading: "Účty k importu",
 	importNoAccounts: "Nejsou k dispozici žádné účty k importu.",
 	importLastPlayed: "Naposledy hráno: {{value}}",
-	importAccountSummary: "{{sessions}} relací · {{games}} her",
 	legacyTarget: "Přiřadit stará kořenová data k účtu Steam",
 	legacyDoNotImport: "Neimportovat",
 	importing: "Importují se data PlayTime...",
 	done: "Hotovo",
-	importResultSummary: "Importované řádky: {{count}}.",
 	syncthingNotDetected: "Syncthing nebyl nalezen",
 	syncthingNotDetectedHint: "Před nastavením sdílené složky spusťte Syncthing a spárujte zařízení.",
 	syncthingFolderPath: "Cesta ke složce",
-	syncthingDefaultFolderPath: "Automaticky vytvořeno v ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Automaticky vytvořeno v ~/PlayTime Sync",
 	syncthingNoDevices: "Nenašla se žádná spárovaná zařízení.",
 	r2ReviewTitle: "Kontrola nastavení Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Koncový bod",
-	r2AccessKey: "Předpona přístupového klíče"
+	r2AccessKey: "Předpona přístupového klíče",
+	importAction: "Importovat",
+	configureAction: "Nastavit",
+	manualSync: "Ruční synchronizace",
+	sessionCount_one: "{{value}} relace",
+	sessionCount_few: "{{value}} relace",
+	sessionCount_many: "{{value}} relace",
+	sessionCount_other: "{{value}} relací",
+	gameCount_one: "{{value}} hra",
+	gameCount_few: "{{value}} hry",
+	gameCount_many: "{{value}} hry",
+	gameCount_other: "{{value}} her",
+	syncPublished_one: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncPublished_few: "Synchronizace dokončena. Aktualizována {{value}} zařízení.",
+	syncPublished_many: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncPublished_other: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncNoChange_one: "Synchronizace dokončena. {{value}} zařízení je již aktuální.",
+	syncNoChange_few: "Synchronizace dokončena. {{value}} zařízení jsou již aktuální.",
+	syncNoChange_many: "Synchronizace dokončena. {{value}} zařízení je již aktuální.",
+	syncNoChange_other: "Synchronizace dokončena. {{value}} zařízení je již aktuálních.",
+	importResultSummary_one: "Importován {{value}} řádek.",
+	importResultSummary_few: "Importovány {{value}} řádky.",
+	importResultSummary_many: "Importováno {{value}} řádku.",
+	importResultSummary_other: "Importováno {{value}} řádků."
 };
 var conflicts$m = {
 	pluginConflict: "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",
@@ -6856,8 +6943,18 @@ var playtimeScreens$l = {
 	missingGameId: "In diesem Link fehlt eine Spiel-ID.",
 	adjustmentSaved: "Manuelle Spielzeitanpassung gespeichert.",
 	trackingLegend: "Pausiert: stoppt die Aufzeichnung. Ausgeblendet: blendet die Zeit in Berichten aus. Ignorieren: schließt das Spiel aus.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Übersicht",
+	refreshList: "Liste aktualisieren",
+	refreshData: "Daten aktualisieren",
+	trackingRulesHeading: "Tracking-Regeln",
+	addAction: "Hinzufügen",
+	ruleModes: "Regelmodi",
+	groupsHeading: "Gruppen",
+	createAction: "Erstellen",
+	groupParent: "Elternspiel",
+	removeGroup: "Gruppe entfernen",
+	adjustTimeHeading: "Zeitanpassung",
+	applyAdjustment: "Anpassung anwenden"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -7027,8 +7124,6 @@ var playtimeSetup$l = {
 	r2ConnectionSuccess: "Verbindung erfolgreich.",
 	syncNow: "Jetzt synchronisieren",
 	syncing: "Wird synchronisiert...",
-	syncPublished: "Synchronisierung abgeschlossen. {{count}} Gegenstellen aktualisiert.",
-	syncNoChange: "Synchronisierung abgeschlossen. {{count}} Gegenstellen sind aktuell.",
 	disconnectR2: "R2 trennen",
 	disconnectTitle: "Cloudflare R2 trennen?",
 	disconnectBody: "Dadurch werden die gespeicherten R2-Zugangsdaten entfernt. Widerrufe den Zugriff im Cloudflare-Dashboard unter R2 > API-Tokens verwalten.",
@@ -7040,21 +7135,32 @@ var playtimeSetup$l = {
 	importAccountsHeading: "Zu importierende Konten",
 	importNoAccounts: "Keine Konten zum Importieren verfügbar.",
 	importLastPlayed: "Zuletzt gespielt: {{value}}",
-	importAccountSummary: "{{sessions}} Sitzungen · {{games}} Spiele",
 	legacyTarget: "Alte Stammdaten einem Steam-Konto zuweisen",
 	legacyDoNotImport: "Nicht importieren",
 	importing: "PlayTime-Daten werden importiert...",
 	done: "Fertig",
-	importResultSummary: "{{count}} Zeilen importiert.",
 	syncthingNotDetected: "Syncthing nicht erkannt",
 	syncthingNotDetectedHint: "Starte Syncthing und kopple Geräte, bevor du einen gemeinsamen Ordner einrichtest.",
 	syncthingFolderPath: "Ordnerpfad",
-	syncthingDefaultFolderPath: "Wird automatisch unter ~/PlayTime Sync/<id> erstellt",
+	syncthingDefaultFolderPath: "Wird automatisch unter ~/PlayTime Sync erstellt",
 	syncthingNoDevices: "Keine gekoppelten Geräte gefunden.",
 	r2ReviewTitle: "Cloudflare-R2-Einstellungen prüfen",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Endpunkt",
-	r2AccessKey: "Präfix des Zugriffsschlüssels"
+	r2AccessKey: "Präfix des Zugriffsschlüssels",
+	importAction: "Importieren",
+	configureAction: "Einrichten",
+	manualSync: "Manuelle Synchronisierung",
+	sessionCount_one: "{{value}} Sitzung",
+	sessionCount_other: "{{value}} Sitzungen",
+	gameCount_one: "{{value}} Spiel",
+	gameCount_other: "{{value}} Spiele",
+	syncPublished_one: "Synchronisierung abgeschlossen. {{value}} Gegenstelle aktualisiert.",
+	syncPublished_other: "Synchronisierung abgeschlossen. {{value}} Gegenstellen aktualisiert.",
+	syncNoChange_one: "Synchronisierung abgeschlossen. {{value}} Gegenstelle ist bereits aktuell.",
+	syncNoChange_other: "Synchronisierung abgeschlossen. {{value}} Gegenstellen sind bereits aktuell.",
+	importResultSummary_one: "{{value}} Zeile importiert.",
+	importResultSummary_other: "{{value}} Zeilen importiert."
 };
 var conflicts$l = {
 	pluginConflict: "{{pluginName}} ist in Decky Loader aktiviert. Deaktiviere dieses Plugin, um {{feature}} hier zu verwenden.",
@@ -8020,8 +8126,18 @@ var playtimeScreens$k = {
 	missingGameId: "Λείπει το αναγνωριστικό παιχνιδιού από αυτόν τον σύνδεσμο.",
 	adjustmentSaved: "Η χειροκίνητη προσαρμογή χρόνου παιχνιδιού αποθηκεύτηκε.",
 	trackingLegend: "Παύση: σταματά την καταγραφή. Απόκρυψη: κρύβει τον χρόνο από τις αναφορές. Αγνόηση: εξαιρεί το παιχνίδι.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Σύνοψη",
+	refreshList: "Ανανέωση λίστας",
+	refreshData: "Ανανέωση δεδομένων",
+	trackingRulesHeading: "Κανόνες παρακολούθησης",
+	addAction: "Προσθήκη",
+	ruleModes: "Λειτουργίες κανόνων",
+	groupsHeading: "Ομάδες",
+	createAction: "Δημιουργία",
+	groupParent: "Κύριο παιχνίδι",
+	removeGroup: "Αφαίρεση ομάδας",
+	adjustTimeHeading: "Προσαρμογή χρόνου",
+	applyAdjustment: "Εφαρμογή προσαρμογής"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -8191,8 +8307,6 @@ var playtimeSetup$k = {
 	r2ConnectionSuccess: "Η σύνδεση πέτυχε.",
 	syncNow: "Συγχρονισμός τώρα",
 	syncing: "Συγχρονισμός...",
-	syncPublished: "Ο συγχρονισμός ολοκληρώθηκε. Ενημερώθηκαν {{count}} συσκευές.",
-	syncNoChange: "Ο συγχρονισμός ολοκληρώθηκε. {{count}} συσκευές είναι ενημερωμένες.",
 	disconnectR2: "Αποσύνδεση R2",
 	disconnectTitle: "Αποσύνδεση Cloudflare R2;",
 	disconnectBody: "Αφαιρούνται τα αποθηκευμένα διαπιστευτήρια R2. Για ανάκληση πρόσβασης, άνοιξε τον πίνακα Cloudflare και πήγαινε στο R2 > Διαχείριση διακριτικών API για να ανακαλέσεις το διακριτικό.",
@@ -8204,21 +8318,32 @@ var playtimeSetup$k = {
 	importAccountsHeading: "Λογαριασμοί προς εισαγωγή",
 	importNoAccounts: "Δεν υπάρχουν διαθέσιμοι λογαριασμοί για εισαγωγή.",
 	importLastPlayed: "Τελευταίο παιχνίδι: {{value}}",
-	importAccountSummary: "{{sessions}} συνεδρίες · {{games}} παιχνίδια",
 	legacyTarget: "Ανάθεση παλιών βασικών δεδομένων σε λογαριασμό Steam",
 	legacyDoNotImport: "Χωρίς εισαγωγή",
 	importing: "Εισαγωγή δεδομένων PlayTime...",
 	done: "Τέλος",
-	importResultSummary: "Εισήχθησαν {{count}} γραμμές.",
 	syncthingNotDetected: "Δεν εντοπίστηκε το Syncthing",
 	syncthingNotDetectedHint: "Ξεκίνα το Syncthing και σύζευξε συσκευές πριν ρυθμίσεις κοινόχρηστο φάκελο.",
 	syncthingFolderPath: "Διαδρομή φακέλου",
-	syncthingDefaultFolderPath: "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync",
 	syncthingNoDevices: "Δεν βρέθηκαν συζευγμένες συσκευές.",
 	r2ReviewTitle: "Έλεγχος ρυθμίσεων Cloudflare R2",
 	r2Bucket: "Κάδος",
 	r2Endpoint: "Τελικό σημείο",
-	r2AccessKey: "Πρόθεμα κλειδιού πρόσβασης"
+	r2AccessKey: "Πρόθεμα κλειδιού πρόσβασης",
+	importAction: "Εισαγωγή",
+	configureAction: "Ρύθμιση",
+	manualSync: "Χειροκίνητος συγχρονισμός",
+	sessionCount_one: "{{value}} συνεδρία",
+	sessionCount_other: "{{value}} συνεδρίες",
+	gameCount_one: "{{value}} παιχνίδι",
+	gameCount_other: "{{value}} παιχνίδια",
+	syncPublished_one: "Ο συγχρονισμός ολοκληρώθηκε. Ενημερώθηκε {{value}} συσκευή.",
+	syncPublished_other: "Ο συγχρονισμός ολοκληρώθηκε. Ενημερώθηκαν {{value}} συσκευές.",
+	syncNoChange_one: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευή είναι ήδη ενημερωμένη.",
+	syncNoChange_other: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευές είναι ήδη ενημερωμένες.",
+	importResultSummary_one: "Εισήχθη {{value}} γραμμή.",
+	importResultSummary_other: "Εισήχθησαν {{value}} γραμμές."
 };
 var conflicts$k = {
 	pluginConflict: "Το {{pluginName}} είναι ενεργό στο Decky Loader. Απενεργοποιήστε αυτό το πρόσθετο για να χρησιμοποιήσετε {{feature}} εδώ.",
@@ -9151,7 +9276,7 @@ var playtimeScreens$j = {
 	minutes: "Minutes",
 	seconds: "Seconds",
 	delta: "Change",
-	reviewApply: "Review & Apply",
+	reviewApply: "Review & apply",
 	manualReviewTitle: "Apply manual correction?",
 	manualReviewBody: "This replaces the selected game's total with the new total.",
 	selectGame: "Select a game",
@@ -9184,8 +9309,18 @@ var playtimeScreens$j = {
 	missingGameId: "A game ID is missing from this link.",
 	adjustmentSaved: "Manual time adjustment saved.",
 	trackingLegend: "Pause: stop tracking. Hidden: hide time from reports. Ignore: exclude the game.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Summary",
+	refreshList: "Refresh list",
+	refreshData: "Refresh data",
+	trackingRulesHeading: "Tracking rules",
+	addAction: "Add",
+	ruleModes: "Rule modes",
+	groupsHeading: "Groups",
+	createAction: "Create",
+	groupParent: "Group parent",
+	removeGroup: "Remove group",
+	adjustTimeHeading: "Time adjustment",
+	applyAdjustment: "Apply adjustment"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -9355,8 +9490,6 @@ var playtimeSetup$j = {
 	r2ConnectionSuccess: "Connection successful.",
 	syncNow: "Sync now",
 	syncing: "Syncing...",
-	syncPublished: "Sync finished. {{count}} peer(s) updated.",
-	syncNoChange: "Sync finished. {{count}} peer(s) already up to date.",
 	disconnectR2: "Disconnect R2",
 	disconnectTitle: "Disconnect Cloudflare R2?",
 	disconnectBody: "This removes the saved R2 credentials. To revoke access, open the Cloudflare dashboard, go to R2 > Manage API tokens, and revoke the token.",
@@ -9368,21 +9501,32 @@ var playtimeSetup$j = {
 	importAccountsHeading: "Accounts to import",
 	importNoAccounts: "No accounts are available to import.",
 	importLastPlayed: "Last played: {{value}}",
-	importAccountSummary: "{{sessions}} sessions · {{games}} games",
 	legacyTarget: "Assign legacy root data to Steam account",
 	legacyDoNotImport: "Do not import",
 	importing: "Importing PlayTime data...",
 	done: "Done",
-	importResultSummary: "Imported {{count}} rows.",
 	syncthingNotDetected: "Syncthing not detected",
 	syncthingNotDetectedHint: "Start Syncthing and pair devices before setting up a shared folder.",
 	syncthingFolderPath: "Folder path",
-	syncthingDefaultFolderPath: "Created automatically under ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Created automatically in ~/PlayTime Sync",
 	syncthingNoDevices: "No paired devices found.",
 	r2ReviewTitle: "Review Cloudflare R2 settings",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Endpoint",
-	r2AccessKey: "Access key prefix"
+	r2AccessKey: "Access key prefix",
+	importAction: "Import",
+	configureAction: "Configure",
+	manualSync: "Manual sync",
+	sessionCount_one: "{{value}} session",
+	sessionCount_other: "{{value}} sessions",
+	gameCount_one: "{{value}} game",
+	gameCount_other: "{{value}} games",
+	syncPublished_one: "Sync finished. {{value}} peer updated.",
+	syncPublished_other: "Sync finished. {{value}} peers updated.",
+	syncNoChange_one: "Sync finished. {{value}} peer already up to date.",
+	syncNoChange_other: "Sync finished. {{value}} peers already up to date.",
+	importResultSummary_one: "Imported {{value}} row.",
+	importResultSummary_other: "Imported {{value}} rows."
 };
 var conflicts$j = {
 	pluginConflict: "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",
@@ -10349,8 +10493,18 @@ var playtimeScreens$i = {
 	missingGameId: "Falta el ID del juego en este enlace.",
 	adjustmentSaved: "Se ha guardado el ajuste manual del tiempo de juego.",
 	trackingLegend: "Pausar: detiene el seguimiento. Oculto: oculta el tiempo en los informes. Ignorar: excluye el juego.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Resumen",
+	refreshList: "Actualizar lista",
+	refreshData: "Actualizar datos",
+	trackingRulesHeading: "Reglas de seguimiento",
+	addAction: "Añadir",
+	ruleModes: "Modos de regla",
+	groupsHeading: "Grupos",
+	createAction: "Crear",
+	groupParent: "Juego principal",
+	removeGroup: "Eliminar grupo",
+	adjustTimeHeading: "Ajuste de tiempo",
+	applyAdjustment: "Aplicar ajuste"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -10520,8 +10674,6 @@ var playtimeSetup$i = {
 	r2ConnectionSuccess: "Conexión correcta.",
 	syncNow: "Sincronizar ahora",
 	syncing: "Sincronizando...",
-	syncPublished: "Sincronización completada. Dispositivos actualizados: {{count}}.",
-	syncNoChange: "Sincronización completada. Dispositivos al día: {{count}}.",
 	disconnectR2: "Desconectar R2",
 	disconnectTitle: "¿Desconectar Cloudflare R2?",
 	disconnectBody: "Se eliminarán las credenciales de R2 guardadas. Para revocar el acceso, abre el panel de Cloudflare, ve a R2 > Administrar tokens de API y revoca el token.",
@@ -10533,21 +10685,37 @@ var playtimeSetup$i = {
 	importAccountsHeading: "Cuentas que importar",
 	importNoAccounts: "No hay cuentas disponibles para importar.",
 	importLastPlayed: "Última partida: {{value}}",
-	importAccountSummary: "{{sessions}} sesiones · {{games}} juegos",
 	legacyTarget: "Asignar los datos raíz antiguos a una cuenta de Steam",
 	legacyDoNotImport: "No importar",
 	importing: "Importando datos de PlayTime...",
 	done: "Hecho",
-	importResultSummary: "Filas importadas: {{count}}.",
 	syncthingNotDetected: "Syncthing no detectado",
 	syncthingNotDetectedHint: "Inicia Syncthing y vincula los dispositivos antes de configurar una carpeta compartida.",
 	syncthingFolderPath: "Ruta de la carpeta",
-	syncthingDefaultFolderPath: "Se creará automáticamente en ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Se creará automáticamente en ~/PlayTime Sync",
 	syncthingNoDevices: "No se encontraron dispositivos vinculados.",
 	r2ReviewTitle: "Revisar la configuración de Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Punto de conexión",
-	r2AccessKey: "Prefijo de la clave de acceso"
+	r2AccessKey: "Prefijo de la clave de acceso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronización manual",
+	sessionCount_one: "{{value}} sesión",
+	sessionCount_many: "{{value}} sesiones",
+	sessionCount_other: "{{value}} sesiones",
+	gameCount_one: "{{value}} juego",
+	gameCount_many: "{{value}} juegos",
+	gameCount_other: "{{value}} juegos",
+	syncPublished_one: "Sincronización completada. {{value}} dispositivo actualizado.",
+	syncPublished_many: "Sincronización completada. {{value}} dispositivos actualizados.",
+	syncPublished_other: "Sincronización completada. {{value}} dispositivos actualizados.",
+	syncNoChange_one: "Sincronización completada. {{value}} dispositivo ya está al día.",
+	syncNoChange_many: "Sincronización completada. {{value}} dispositivos ya están al día.",
+	syncNoChange_other: "Sincronización completada. {{value}} dispositivos ya están al día.",
+	importResultSummary_one: "Se importó {{value}} fila.",
+	importResultSummary_many: "Se importaron {{value}} filas.",
+	importResultSummary_other: "Se importaron {{value}} filas."
 };
 var conflicts$i = {
 	pluginConflict: "{{pluginName}} está activado en Decky Loader. Desactiva ese plugin para usar {{feature}} aquí.",
@@ -11513,8 +11681,18 @@ var playtimeScreens$h = {
 	missingGameId: "Tästä linkistä puuttuu pelin tunnus.",
 	adjustmentSaved: "Peliajan manuaalinen säätö tallennettiin.",
 	trackingLegend: "Keskeytä: pysäyttää seurannan. Piilotettu: piilottaa ajan raporteista. Ohita: jättää pelin pois.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Yhteenveto",
+	refreshList: "Päivitä luettelo",
+	refreshData: "Päivitä tiedot",
+	trackingRulesHeading: "Seurantasäännöt",
+	addAction: "Lisää",
+	ruleModes: "Sääntötilat",
+	groupsHeading: "Ryhmät",
+	createAction: "Luo",
+	groupParent: "Ryhmän pääpeli",
+	removeGroup: "Poista ryhmä",
+	adjustTimeHeading: "Ajan mukautus",
+	applyAdjustment: "Käytä mukautus"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -11684,8 +11862,6 @@ var playtimeSetup$h = {
 	r2ConnectionSuccess: "Yhteys onnistui.",
 	syncNow: "Synkronoi nyt",
 	syncing: "Synkronoidaan...",
-	syncPublished: "Synkronointi valmis. Päivitettyjä laitteita: {{count}}.",
-	syncNoChange: "Synkronointi valmis. Ajantasaisia laitteita: {{count}}.",
 	disconnectR2: "Katkaise R2-yhteys",
 	disconnectTitle: "Katkaistaanko Cloudflare R2 -yhteys?",
 	disconnectBody: "Tallennetut R2-tunnistetiedot poistetaan. Peru käyttöoikeus Cloudflare-hallintapaneelissa kohdassa R2 > Hallitse API-tunnuksia.",
@@ -11697,21 +11873,32 @@ var playtimeSetup$h = {
 	importAccountsHeading: "Tuotavat tilit",
 	importNoAccounts: "Tuotavia tilejä ei ole.",
 	importLastPlayed: "Viimeksi pelattu: {{value}}",
-	importAccountSummary: "{{sessions}} istuntoa · {{games}} peliä",
 	legacyTarget: "Määritä vanhat juuritiedot Steam-tilille",
 	legacyDoNotImport: "Älä tuo",
 	importing: "Tuodaan PlayTime-tietoja...",
 	done: "Valmis",
-	importResultSummary: "Tuotuja rivejä: {{count}}.",
 	syncthingNotDetected: "Syncthingiä ei havaittu",
 	syncthingNotDetectedHint: "Käynnistä Syncthing ja muodosta laiteparit ennen jaetun kansion määritystä.",
 	syncthingFolderPath: "Kansion polku",
-	syncthingDefaultFolderPath: "Luodaan automaattisesti kansioon ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Luodaan automaattisesti kansioon ~/PlayTime Sync",
 	syncthingNoDevices: "Laitepareja ei löytynyt.",
 	r2ReviewTitle: "Tarkista Cloudflare R2 -asetukset",
 	r2Bucket: "Säilö",
 	r2Endpoint: "Päätepiste",
-	r2AccessKey: "Käyttöavaimen etuliite"
+	r2AccessKey: "Käyttöavaimen etuliite",
+	importAction: "Tuo",
+	configureAction: "Määritä",
+	manualSync: "Manuaalinen synkronointi",
+	sessionCount_one: "{{value}} istunto",
+	sessionCount_other: "{{value}} istuntoa",
+	gameCount_one: "{{value}} peli",
+	gameCount_other: "{{value}} peliä",
+	syncPublished_one: "Synkronointi valmis. {{value}} laite päivitetty.",
+	syncPublished_other: "Synkronointi valmis. {{value}} laitetta päivitetty.",
+	syncNoChange_one: "Synkronointi valmis. {{value}} laite on jo ajan tasalla.",
+	syncNoChange_other: "Synkronointi valmis. {{value}} laitetta on jo ajan tasalla.",
+	importResultSummary_one: "Tuotiin {{value}} rivi.",
+	importResultSummary_other: "Tuotiin {{value}} riviä."
 };
 var conflicts$h = {
 	pluginConflict: "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",
@@ -12678,8 +12865,18 @@ var playtimeScreens$g = {
 	missingGameId: "L’identifiant du jeu est absent de ce lien.",
 	adjustmentSaved: "L’ajustement manuel du temps de jeu a été enregistré.",
 	trackingLegend: "Pause : arrête le suivi. Masqué : masque le temps dans les rapports. Ignorer : exclut le jeu.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Résumé",
+	refreshList: "Actualiser la liste",
+	refreshData: "Actualiser les données",
+	trackingRulesHeading: "Règles de suivi",
+	addAction: "Ajouter",
+	ruleModes: "Modes de règle",
+	groupsHeading: "Groupes",
+	createAction: "Créer",
+	groupParent: "Jeu principal",
+	removeGroup: "Supprimer le groupe",
+	adjustTimeHeading: "Ajustement du temps",
+	applyAdjustment: "Appliquer l'ajustement"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -12849,8 +13046,6 @@ var playtimeSetup$g = {
 	r2ConnectionSuccess: "Connexion réussie.",
 	syncNow: "Synchroniser",
 	syncing: "Synchronisation...",
-	syncPublished: "Synchronisation terminée. {{count}} pairs mis à jour.",
-	syncNoChange: "Synchronisation terminée. {{count}} pairs sont à jour.",
 	disconnectR2: "Déconnecter R2",
 	disconnectTitle: "Déconnecter Cloudflare R2 ?",
 	disconnectBody: "Les identifiants R2 enregistrés seront supprimés. Pour révoquer l'accès, ouvrez le tableau de bord Cloudflare, puis R2 > Gérer les jetons API, et révoquez le jeton.",
@@ -12862,21 +13057,37 @@ var playtimeSetup$g = {
 	importAccountsHeading: "Comptes à importer",
 	importNoAccounts: "Aucun compte disponible à importer.",
 	importLastPlayed: "Dernière partie : {{value}}",
-	importAccountSummary: "{{sessions}} sessions · {{games}} jeux",
 	legacyTarget: "Associer les anciennes données racine à un compte Steam",
 	legacyDoNotImport: "Ne pas importer",
 	importing: "Importation des données PlayTime...",
 	done: "Terminé",
-	importResultSummary: "{{count}} lignes importées.",
 	syncthingNotDetected: "Syncthing n'est pas détecté",
 	syncthingNotDetectedHint: "Démarrez Syncthing et associez les appareils avant de configurer un dossier partagé.",
 	syncthingFolderPath: "Chemin du dossier",
-	syncthingDefaultFolderPath: "Créé automatiquement dans ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Créé automatiquement dans ~/PlayTime Sync",
 	syncthingNoDevices: "Aucun appareil associé trouvé.",
 	r2ReviewTitle: "Vérifier les paramètres Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Point de terminaison",
-	r2AccessKey: "Préfixe de la clé d'accès"
+	r2AccessKey: "Préfixe de la clé d'accès",
+	importAction: "Importer",
+	configureAction: "Configurer",
+	manualSync: "Synchronisation manuelle",
+	sessionCount_one: "{{value}} session",
+	sessionCount_many: "{{value}} sessions",
+	sessionCount_other: "{{value}} sessions",
+	gameCount_one: "{{value}} jeu",
+	gameCount_many: "{{value}} jeux",
+	gameCount_other: "{{value}} jeux",
+	syncPublished_one: "Synchronisation terminée. {{value}} pair mis à jour.",
+	syncPublished_many: "Synchronisation terminée. {{value}} pairs mis à jour.",
+	syncPublished_other: "Synchronisation terminée. {{value}} pairs mis à jour.",
+	syncNoChange_one: "Synchronisation terminée. {{value}} pair est déjà à jour.",
+	syncNoChange_many: "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
+	syncNoChange_other: "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
+	importResultSummary_one: "{{value}} ligne importée.",
+	importResultSummary_many: "{{value}} lignes importées.",
+	importResultSummary_other: "{{value}} lignes importées."
 };
 var conflicts$g = {
 	pluginConflict: "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",
@@ -13843,8 +14054,18 @@ var playtimeScreens$f = {
 	missingGameId: "In questo link manca l’ID del gioco.",
 	adjustmentSaved: "Regolazione manuale del tempo di gioco salvata.",
 	trackingLegend: "Pausa: interrompe il tracciamento. Nascosto: nasconde il tempo dai report. Ignora: esclude il gioco.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Riepilogo",
+	refreshList: "Aggiorna elenco",
+	refreshData: "Aggiorna dati",
+	trackingRulesHeading: "Regole di monitoraggio",
+	addAction: "Aggiungi",
+	ruleModes: "Modalità delle regole",
+	groupsHeading: "Gruppi",
+	createAction: "Crea",
+	groupParent: "Gioco principale",
+	removeGroup: "Rimuovi gruppo",
+	adjustTimeHeading: "Regolazione del tempo",
+	applyAdjustment: "Applica regolazione"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -14014,8 +14235,6 @@ var playtimeSetup$f = {
 	r2ConnectionSuccess: "Connessione riuscita.",
 	syncNow: "Sincronizza ora",
 	syncing: "Sincronizzazione...",
-	syncPublished: "Sincronizzazione completata. Peer aggiornati: {{count}}.",
-	syncNoChange: "Sincronizzazione completata. Peer già aggiornati: {{count}}.",
 	disconnectR2: "Disconnetti R2",
 	disconnectTitle: "Disconnettere Cloudflare R2?",
 	disconnectBody: "Le credenziali R2 salvate verranno rimosse. Per revocare l'accesso, apri la dashboard Cloudflare, vai a R2 > Gestisci token API e revoca il token.",
@@ -14027,21 +14246,37 @@ var playtimeSetup$f = {
 	importAccountsHeading: "Account da importare",
 	importNoAccounts: "Nessun account disponibile per l'importazione.",
 	importLastPlayed: "Ultima partita: {{value}}",
-	importAccountSummary: "{{sessions}} sessioni · {{games}} giochi",
 	legacyTarget: "Assegna i vecchi dati principali a un account Steam",
 	legacyDoNotImport: "Non importare",
 	importing: "Importazione dei dati PlayTime...",
 	done: "Fine",
-	importResultSummary: "Righe importate: {{count}}.",
 	syncthingNotDetected: "Syncthing non rilevato",
 	syncthingNotDetectedHint: "Avvia Syncthing e associa i dispositivi prima di configurare una cartella condivisa.",
 	syncthingFolderPath: "Percorso cartella",
-	syncthingDefaultFolderPath: "Creata automaticamente in ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Creata automaticamente in ~/PlayTime Sync",
 	syncthingNoDevices: "Nessun dispositivo associato trovato.",
 	r2ReviewTitle: "Verifica le impostazioni Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Endpoint",
-	r2AccessKey: "Prefisso della chiave di accesso"
+	r2AccessKey: "Prefisso della chiave di accesso",
+	importAction: "Importa",
+	configureAction: "Configura",
+	manualSync: "Sincronizzazione manuale",
+	sessionCount_one: "{{value}} sessione",
+	sessionCount_many: "{{value}} sessioni",
+	sessionCount_other: "{{value}} sessioni",
+	gameCount_one: "{{value}} gioco",
+	gameCount_many: "{{value}} giochi",
+	gameCount_other: "{{value}} giochi",
+	syncPublished_one: "Sincronizzazione completata. {{value}} dispositivo aggiornato.",
+	syncPublished_many: "Sincronizzazione completata. {{value}} dispositivi aggiornati.",
+	syncPublished_other: "Sincronizzazione completata. {{value}} dispositivi aggiornati.",
+	syncNoChange_one: "Sincronizzazione completata. {{value}} dispositivo è già aggiornato.",
+	syncNoChange_many: "Sincronizzazione completata. {{value}} dispositivi sono già aggiornati.",
+	syncNoChange_other: "Sincronizzazione completata. {{value}} dispositivi sono già aggiornati.",
+	importResultSummary_one: "Importata {{value}} riga.",
+	importResultSummary_many: "Importate {{value}} righe.",
+	importResultSummary_other: "Importate {{value}} righe."
 };
 var conflicts$f = {
 	pluginConflict: "{{pluginName}} è abilitato in Decky Loader. Disattiva quel plugin per usare {{feature}} qui.",
@@ -15006,8 +15241,18 @@ var playtimeScreens$e = {
 	missingGameId: "このリンクにはゲーム ID がありません。",
 	adjustmentSaved: "プレイ時間の手動調整を保存しました。",
 	trackingLegend: "一時停止: 記録を停止します。非表示: レポートで時間を隠します。無視: ゲームを除外します。",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "概要",
+	refreshList: "一覧を更新",
+	refreshData: "データを更新",
+	trackingRulesHeading: "計測ルール",
+	addAction: "追加",
+	ruleModes: "ルール種別",
+	groupsHeading: "グループ",
+	createAction: "作成",
+	groupParent: "親ゲーム",
+	removeGroup: "グループを削除",
+	adjustTimeHeading: "時間調整",
+	applyAdjustment: "調整を適用"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -15177,8 +15422,6 @@ var playtimeSetup$e = {
 	r2ConnectionSuccess: "接続しました。",
 	syncNow: "今すぐ同期",
 	syncing: "同期中...",
-	syncPublished: "同期が完了しました。{{count}}台のピアを更新しました。",
-	syncNoChange: "同期が完了しました。{{count}}台のピアは最新です。",
 	disconnectR2: "R2を切断",
 	disconnectTitle: "Cloudflare R2を切断しますか？",
 	disconnectBody: "保存済みのR2認証情報を削除します。アクセスを取り消すには、CloudflareダッシュボードでR2 > APIトークンを管理を開き、トークンを失効させてください。",
@@ -15190,21 +15433,27 @@ var playtimeSetup$e = {
 	importAccountsHeading: "インポートするアカウント",
 	importNoAccounts: "インポートできるアカウントがありません。",
 	importLastPlayed: "最終プレイ: {{value}}",
-	importAccountSummary: "{{sessions}}セッション · {{games}}ゲーム",
 	legacyTarget: "旧ルートデータを割り当てるSteamアカウント",
 	legacyDoNotImport: "インポートしない",
 	importing: "PlayTimeデータをインポート中...",
 	done: "完了",
-	importResultSummary: "{{count}}行をインポートしました。",
 	syncthingNotDetected: "Syncthingが見つかりません",
 	syncthingNotDetectedHint: "共有フォルダーを設定する前にSyncthingを起動し、デバイスをペアリングしてください。",
 	syncthingFolderPath: "フォルダーのパス",
-	syncthingDefaultFolderPath: "~/PlayTime Sync/<id>に自動作成されます",
+	syncthingDefaultFolderPath: "~/PlayTime Syncに自動作成されます",
 	syncthingNoDevices: "ペアリングされたデバイスがありません。",
 	r2ReviewTitle: "Cloudflare R2設定を確認",
 	r2Bucket: "バケット",
 	r2Endpoint: "エンドポイント",
-	r2AccessKey: "アクセスキーのプレフィックス"
+	r2AccessKey: "アクセスキーのプレフィックス",
+	importAction: "インポート",
+	configureAction: "設定",
+	manualSync: "手動同期",
+	sessionCount_other: "{{value}}回のセッション",
+	gameCount_other: "{{value}}本のゲーム",
+	syncPublished_other: "同期が完了しました。{{value}}台のデバイスを更新しました。",
+	syncNoChange_other: "同期が完了しました。{{value}}台のデバイスは既に最新です。",
+	importResultSummary_other: "{{value}}行をインポートしました。"
 };
 var conflicts$e = {
 	pluginConflict: "{{pluginName}} が Decky Loader で有効です。ここで {{feature}} を使用するには、そのプラグインを無効にしてください。",
@@ -16170,8 +16419,18 @@ var playtimeScreens$d = {
 	missingGameId: "ამ ბმულში თამაშის ID არ არის.",
 	adjustmentSaved: "თამაშის დროის ხელით შესწორება შენახულია.",
 	trackingLegend: "შეჩერება: აჩერებს თვალყურის დევნებას. დამალული: მალავს დროს ანგარიშებიდან. იგნორირება: გამორიცხავს თამაშს.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "შეჯამება",
+	refreshList: "სიის განახლება",
+	refreshData: "მონაცემების განახლება",
+	trackingRulesHeading: "აღრიცხვის წესები",
+	addAction: "დამატება",
+	ruleModes: "წესის რეჟიმები",
+	groupsHeading: "ჯგუფები",
+	createAction: "შექმნა",
+	groupParent: "ჯგუფის მთავარი თამაში",
+	removeGroup: "ჯგუფის წაშლა",
+	adjustTimeHeading: "დროის კორექტირება",
+	applyAdjustment: "კორექტირების გამოყენება"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -16341,8 +16600,6 @@ var playtimeSetup$d = {
 	r2ConnectionSuccess: "კავშირი წარმატებულია.",
 	syncNow: "ახლავე სინქრონიზაცია",
 	syncing: "სინქრონიზაცია...",
-	syncPublished: "სინქრონიზაცია დასრულდა. განახლებული მოწყობილობები: {{count}}.",
-	syncNoChange: "სინქრონიზაცია დასრულდა. განახლებულია {{count}} მოწყობილობა.",
 	disconnectR2: "R2-ის გათიშვა",
 	disconnectTitle: "გაითიშოს Cloudflare R2?",
 	disconnectBody: "შენახული R2 მონაცემები წაიშლება. წვდომის გასაუქმებლად გახსენით Cloudflare-ის პანელი, გადადით R2 > API ტოკენების მართვა და გააუქმეთ ტოკენი.",
@@ -16354,21 +16611,32 @@ var playtimeSetup$d = {
 	importAccountsHeading: "იმპორტის ანგარიშები",
 	importNoAccounts: "იმპორტისთვის ანგარიშები არ არის.",
 	importLastPlayed: "ბოლო თამაში: {{value}}",
-	importAccountSummary: "{{sessions}} სესია · {{games}} თამაში",
 	legacyTarget: "ძველი ძირეული მონაცემების Steam ანგარიშისთვის მინიჭება",
 	legacyDoNotImport: "არ იმპორტიო",
 	importing: "PlayTime მონაცემების იმპორტი...",
 	done: "მზადაა",
-	importResultSummary: "იმპორტირებულია {{count}} ჩანაწერი.",
 	syncthingNotDetected: "Syncthing ვერ მოიძებნა",
 	syncthingNotDetectedHint: "გაზიარებული საქაღალდის დაყენებამდე გაუშვით Syncthing და დააწყვილეთ მოწყობილობები.",
 	syncthingFolderPath: "საქაღალდის მისამართი",
-	syncthingDefaultFolderPath: "ავტომატურად შეიქმნება ~/PlayTime Sync/<id>-ში",
+	syncthingDefaultFolderPath: "ავტომატურად შეიქმნება ~/PlayTime Sync-ში",
 	syncthingNoDevices: "დაწყვილებული მოწყობილობები ვერ მოიძებნა.",
 	r2ReviewTitle: "Cloudflare R2 პარამეტრების შემოწმება",
 	r2Bucket: "საცავი",
 	r2Endpoint: "ბოლო წერტილი",
-	r2AccessKey: "წვდომის გასაღების პრეფიქსი"
+	r2AccessKey: "წვდომის გასაღების პრეფიქსი",
+	importAction: "იმპორტი",
+	configureAction: "კონფიგურაცია",
+	manualSync: "ხელით სინქრონიზაცია",
+	sessionCount_one: "{{value}} სესია",
+	sessionCount_other: "{{value}} სესია",
+	gameCount_one: "{{value}} თამაში",
+	gameCount_other: "{{value}} თამაში",
+	syncPublished_one: "სინქრონიზაცია დასრულდა. განახლდა {{value}} მოწყობილობა.",
+	syncPublished_other: "სინქრონიზაცია დასრულდა. განახლდა {{value}} მოწყობილობა.",
+	syncNoChange_one: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
+	syncNoChange_other: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
+	importResultSummary_one: "იმპორტირებულია {{value}} ჩანაწერი.",
+	importResultSummary_other: "იმპორტირებულია {{value}} ჩანაწერი."
 };
 var conflicts$d = {
 	pluginConflict: "{{pluginName}} ჩართულია Decky Loader-ში. გამორთეთ ეს პლაგინი, რომ აქ {{feature}} გამოიყენოთ.",
@@ -17333,8 +17601,18 @@ var playtimeScreens$c = {
 	missingGameId: "이 링크에 게임 ID가 없습니다.",
 	adjustmentSaved: "플레이 시간 수동 조정이 저장되었습니다.",
 	trackingLegend: "일시 중지: 추적을 중지합니다. 숨김: 보고서에서 시간을 숨깁니다. 무시: 게임을 제외합니다.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "요약",
+	refreshList: "목록 새로고침",
+	refreshData: "데이터 새로고침",
+	trackingRulesHeading: "추적 규칙",
+	addAction: "추가",
+	ruleModes: "규칙 모드",
+	groupsHeading: "그룹",
+	createAction: "만들기",
+	groupParent: "상위 게임",
+	removeGroup: "그룹 제거",
+	adjustTimeHeading: "시간 조정",
+	applyAdjustment: "조정 적용"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -17504,8 +17782,6 @@ var playtimeSetup$c = {
 	r2ConnectionSuccess: "연결에 성공했습니다.",
 	syncNow: "지금 동기화",
 	syncing: "동기화 중...",
-	syncPublished: "동기화 완료. {{count}}개 기기가 업데이트되었습니다.",
-	syncNoChange: "동기화 완료. {{count}}개 기기가 최신 상태입니다.",
 	disconnectR2: "R2 연결 해제",
 	disconnectTitle: "Cloudflare R2 연결을 해제할까요?",
 	disconnectBody: "저장된 R2 자격 증명이 삭제됩니다. 액세스 권한을 취소하려면 Cloudflare 대시보드에서 R2 > API 토큰 관리를 열고 토큰을 폐기하세요.",
@@ -17517,21 +17793,27 @@ var playtimeSetup$c = {
 	importAccountsHeading: "가져올 계정",
 	importNoAccounts: "가져올 계정이 없습니다.",
 	importLastPlayed: "마지막 플레이: {{value}}",
-	importAccountSummary: "{{sessions}}개 세션 · {{games}}개 게임",
 	legacyTarget: "기존 루트 데이터를 Steam 계정에 할당",
 	legacyDoNotImport: "가져오지 않음",
 	importing: "PlayTime 데이터 가져오는 중...",
 	done: "완료",
-	importResultSummary: "{{count}}개 행을 가져왔습니다.",
 	syncthingNotDetected: "Syncthing을 찾을 수 없음",
 	syncthingNotDetectedHint: "공유 폴더를 설정하기 전에 Syncthing을 시작하고 기기를 페어링하세요.",
 	syncthingFolderPath: "폴더 경로",
-	syncthingDefaultFolderPath: "~/PlayTime Sync/<id>에 자동으로 생성됩니다",
+	syncthingDefaultFolderPath: "~/PlayTime Sync에 자동으로 생성됩니다",
 	syncthingNoDevices: "페어링된 기기가 없습니다.",
 	r2ReviewTitle: "Cloudflare R2 설정 검토",
 	r2Bucket: "버킷",
 	r2Endpoint: "엔드포인트",
-	r2AccessKey: "액세스 키 접두사"
+	r2AccessKey: "액세스 키 접두사",
+	importAction: "가져오기",
+	configureAction: "설정",
+	manualSync: "수동 동기화",
+	sessionCount_other: "세션 {{value}}회",
+	gameCount_other: "게임 {{value}}개",
+	syncPublished_other: "동기화가 완료되었습니다. {{value}}개 기기가 업데이트되었습니다.",
+	syncNoChange_other: "동기화가 완료되었습니다. {{value}}개 기기가 이미 최신 상태입니다.",
+	importResultSummary_other: "{{value}}개 항목을 가져왔습니다."
 };
 var conflicts$c = {
 	pluginConflict: "{{pluginName}}이(가) Decky Loader에서 활성 상태입니다. 여기서 {{feature}}을(를) 사용하려면 해당 플러그인을 끄세요.",
@@ -18497,8 +18779,18 @@ var playtimeScreens$b = {
 	missingGameId: "De game-ID ontbreekt in deze link.",
 	adjustmentSaved: "De handmatige aanpassing van de speeltijd is opgeslagen.",
 	trackingLegend: "Pauzeren: stopt het bijhouden. Verborgen: verbergt tijd in rapporten. Negeren: sluit de game uit.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Overzicht",
+	refreshList: "Lijst vernieuwen",
+	refreshData: "Gegevens vernieuwen",
+	trackingRulesHeading: "Volgregels",
+	addAction: "Toevoegen",
+	ruleModes: "Regelmodi",
+	groupsHeading: "Groepen",
+	createAction: "Maken",
+	groupParent: "Hoofdspel",
+	removeGroup: "Groep verwijderen",
+	adjustTimeHeading: "Tijdaanpassing",
+	applyAdjustment: "Aanpassing toepassen"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -18668,8 +18960,6 @@ var playtimeSetup$b = {
 	r2ConnectionSuccess: "Verbinding geslaagd.",
 	syncNow: "Nu synchroniseren",
 	syncing: "Synchroniseren...",
-	syncPublished: "Synchronisatie voltooid. {{count}} peers bijgewerkt.",
-	syncNoChange: "Synchronisatie voltooid. {{count}} peers zijn actueel.",
 	disconnectR2: "R2 verbreken",
 	disconnectTitle: "Cloudflare R2 verbreken?",
 	disconnectBody: "De opgeslagen R2-inloggegevens worden verwijderd. Trek toegang in via het Cloudflare-dashboard: R2 > API-tokens beheren en trek het token in.",
@@ -18681,21 +18971,32 @@ var playtimeSetup$b = {
 	importAccountsHeading: "Te importeren accounts",
 	importNoAccounts: "Er zijn geen accounts beschikbaar om te importeren.",
 	importLastPlayed: "Laatst gespeeld: {{value}}",
-	importAccountSummary: "{{sessions}} sessies · {{games}} games",
 	legacyTarget: "Oude hoofdgegevens toewijzen aan Steam-account",
 	legacyDoNotImport: "Niet importeren",
 	importing: "PlayTime-gegevens importeren...",
 	done: "Gereed",
-	importResultSummary: "{{count}} rijen geïmporteerd.",
 	syncthingNotDetected: "Syncthing niet gevonden",
 	syncthingNotDetectedHint: "Start Syncthing en koppel apparaten voordat je een gedeelde map instelt.",
 	syncthingFolderPath: "Mappad",
-	syncthingDefaultFolderPath: "Wordt automatisch aangemaakt in ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Wordt automatisch aangemaakt in ~/PlayTime Sync",
 	syncthingNoDevices: "Geen gekoppelde apparaten gevonden.",
 	r2ReviewTitle: "Cloudflare R2-instellingen controleren",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Eindpunt",
-	r2AccessKey: "Voorvoegsel van toegangssleutel"
+	r2AccessKey: "Voorvoegsel van toegangssleutel",
+	importAction: "Importeren",
+	configureAction: "Instellen",
+	manualSync: "Handmatig synchroniseren",
+	sessionCount_one: "{{value}} sessie",
+	sessionCount_other: "{{value}} sessies",
+	gameCount_one: "{{value}} spel",
+	gameCount_other: "{{value}} spellen",
+	syncPublished_one: "Synchronisatie voltooid. {{value}} apparaat bijgewerkt.",
+	syncPublished_other: "Synchronisatie voltooid. {{value}} apparaten bijgewerkt.",
+	syncNoChange_one: "Synchronisatie voltooid. {{value}} apparaat is al up-to-date.",
+	syncNoChange_other: "Synchronisatie voltooid. {{value}} apparaten zijn al up-to-date.",
+	importResultSummary_one: "{{value}} rij geïmporteerd.",
+	importResultSummary_other: "{{value}} rijen geïmporteerd."
 };
 var conflicts$b = {
 	pluginConflict: "{{pluginName}} is ingeschakeld in Decky Loader. Schakel die plug-in uit om {{feature}} hier te gebruiken.",
@@ -19663,8 +19964,18 @@ var playtimeScreens$a = {
 	missingGameId: "W tym linku brakuje identyfikatora gry.",
 	adjustmentSaved: "Zapisano ręczną korektę czasu gry.",
 	trackingLegend: "Wstrzymaj: zatrzymuje śledzenie. Ukryte: ukrywa czas w raportach. Ignoruj: wyklucza grę.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Podsumowanie",
+	refreshList: "Odśwież listę",
+	refreshData: "Odśwież dane",
+	trackingRulesHeading: "Reguły śledzenia",
+	addAction: "Dodaj",
+	ruleModes: "Tryby reguł",
+	groupsHeading: "Grupy",
+	createAction: "Utwórz",
+	groupParent: "Gra nadrzędna",
+	removeGroup: "Usuń grupę",
+	adjustTimeHeading: "Korekta czasu",
+	applyAdjustment: "Zastosuj korektę"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -19834,8 +20145,6 @@ var playtimeSetup$a = {
 	r2ConnectionSuccess: "Połączenie działa.",
 	syncNow: "Synchronizuj teraz",
 	syncing: "Synchronizowanie...",
-	syncPublished: "Synchronizacja zakończona. Zaktualizowano urządzenia: {{count}}.",
-	syncNoChange: "Synchronizacja zakończona. Aktualne urządzenia: {{count}}.",
 	disconnectR2: "Odłącz R2",
 	disconnectTitle: "Odłączyć Cloudflare R2?",
 	disconnectBody: "Zapisane dane logowania R2 zostaną usunięte. Aby cofnąć dostęp, otwórz panel Cloudflare, przejdź do R2 > Zarządzaj tokenami API i unieważnij token.",
@@ -19847,21 +20156,42 @@ var playtimeSetup$a = {
 	importAccountsHeading: "Konta do zaimportowania",
 	importNoAccounts: "Brak kont dostępnych do importu.",
 	importLastPlayed: "Ostatnio grano: {{value}}",
-	importAccountSummary: "{{sessions}} sesji · {{games}} gier",
 	legacyTarget: "Przypisz stare dane główne do konta Steam",
 	legacyDoNotImport: "Nie importuj",
 	importing: "Importowanie danych PlayTime...",
 	done: "Gotowe",
-	importResultSummary: "Zaimportowane wiersze: {{count}}.",
 	syncthingNotDetected: "Nie wykryto Syncthing",
 	syncthingNotDetectedHint: "Uruchom Syncthing i sparuj urządzenia przed skonfigurowaniem folderu współdzielonego.",
 	syncthingFolderPath: "Ścieżka folderu",
-	syncthingDefaultFolderPath: "Zostanie automatycznie utworzony w ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Zostanie automatycznie utworzony w ~/PlayTime Sync",
 	syncthingNoDevices: "Nie znaleziono sparowanych urządzeń.",
 	r2ReviewTitle: "Sprawdź ustawienia Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Punkt końcowy",
-	r2AccessKey: "Prefiks klucza dostępu"
+	r2AccessKey: "Prefiks klucza dostępu",
+	importAction: "Importuj",
+	configureAction: "Skonfiguruj",
+	manualSync: "Synchronizacja ręczna",
+	sessionCount_one: "{{value}} sesja",
+	sessionCount_few: "{{value}} sesje",
+	sessionCount_many: "{{value}} sesji",
+	sessionCount_other: "{{value}} sesji",
+	gameCount_one: "{{value}} gra",
+	gameCount_few: "{{value}} gry",
+	gameCount_many: "{{value}} gier",
+	gameCount_other: "{{value}} gry",
+	syncPublished_one: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenie.",
+	syncPublished_few: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenia.",
+	syncPublished_many: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzeń.",
+	syncPublished_other: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenia.",
+	syncNoChange_one: "Synchronizacja zakończona. {{value}} urządzenie jest już aktualne.",
+	syncNoChange_few: "Synchronizacja zakończona. {{value}} urządzenia są już aktualne.",
+	syncNoChange_many: "Synchronizacja zakończona. {{value}} urządzeń jest już aktualnych.",
+	syncNoChange_other: "Synchronizacja zakończona. {{value}} urządzenia jest już aktualnych.",
+	importResultSummary_one: "Zaimportowano {{value}} wiersz.",
+	importResultSummary_few: "Zaimportowano {{value}} wiersze.",
+	importResultSummary_many: "Zaimportowano {{value}} wierszy.",
+	importResultSummary_other: "Zaimportowano {{value}} wiersza."
 };
 var conflicts$a = {
 	pluginConflict: "Wtyczka {{pluginName}} jest włączona w Decky Loader. Wyłącz ją, aby używać tutaj {{feature}}.",
@@ -20828,8 +21158,18 @@ var playtimeScreens$9 = {
 	missingGameId: "Falta o ID do jogo neste link.",
 	adjustmentSaved: "Ajuste manual do tempo de jogo salvo.",
 	trackingLegend: "Pausar: interrompe o registro. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Resumo",
+	refreshList: "Atualizar lista",
+	refreshData: "Atualizar dados",
+	trackingRulesHeading: "Regras de rastreamento",
+	addAction: "Adicionar",
+	ruleModes: "Modos de regra",
+	groupsHeading: "Grupos",
+	createAction: "Criar",
+	groupParent: "Jogo principal",
+	removeGroup: "Remover grupo",
+	adjustTimeHeading: "Ajuste de tempo",
+	applyAdjustment: "Aplicar ajuste"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -20999,8 +21339,6 @@ var playtimeSetup$9 = {
 	r2ConnectionSuccess: "Conexão bem-sucedida.",
 	syncNow: "Sincronizar agora",
 	syncing: "Sincronizando...",
-	syncPublished: "Sincronização concluída. Dispositivos atualizados: {{count}}.",
-	syncNoChange: "Sincronização concluída. Dispositivos atualizados: {{count}}.",
 	disconnectR2: "Desconectar R2",
 	disconnectTitle: "Desconectar o Cloudflare R2?",
 	disconnectBody: "As credenciais salvas do R2 serão removidas. Para revogar o acesso, abra o painel do Cloudflare, acesse R2 > Gerenciar tokens de API e revogue o token.",
@@ -21012,21 +21350,37 @@ var playtimeSetup$9 = {
 	importAccountsHeading: "Contas para importar",
 	importNoAccounts: "Não há contas disponíveis para importar.",
 	importLastPlayed: "Última partida: {{value}}",
-	importAccountSummary: "{{sessions}} sessões · {{games}} jogos",
 	legacyTarget: "Atribuir os dados antigos da raiz a uma conta Steam",
 	legacyDoNotImport: "Não importar",
 	importing: "Importando dados do PlayTime...",
 	done: "Concluído",
-	importResultSummary: "{{count}} linhas importadas.",
 	syncthingNotDetected: "Syncthing não detectado",
 	syncthingNotDetectedHint: "Inicie o Syncthing e pareie os dispositivos antes de configurar uma pasta compartilhada.",
 	syncthingFolderPath: "Caminho da pasta",
-	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
 	syncthingNoDevices: "Nenhum dispositivo pareado foi encontrado.",
 	r2ReviewTitle: "Revisar as configurações do Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Endpoint",
-	r2AccessKey: "Prefixo da chave de acesso"
+	r2AccessKey: "Prefixo da chave de acesso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronização manual",
+	sessionCount_one: "{{value}} sessão",
+	sessionCount_many: "{{value}} sessões",
+	sessionCount_other: "{{value}} sessões",
+	gameCount_one: "{{value}} jogo",
+	gameCount_many: "{{value}} jogos",
+	gameCount_other: "{{value}} jogos",
+	syncPublished_one: "Sincronização concluída. {{value}} dispositivo atualizado.",
+	syncPublished_many: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncPublished_other: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncNoChange_one: "Sincronização concluída. {{value}} dispositivo já está atualizado.",
+	syncNoChange_many: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	importResultSummary_one: "{{value}} linha importada.",
+	importResultSummary_many: "{{value}} linhas importadas.",
+	importResultSummary_other: "{{value}} linhas importadas."
 };
 var conflicts$9 = {
 	pluginConflict: "{{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -21993,8 +22347,18 @@ var playtimeScreens$8 = {
 	missingGameId: "Falta o ID do jogo nesta ligação.",
 	adjustmentSaved: "Ajuste manual do tempo de jogo guardado.",
 	trackingLegend: "Pausa: para o registo. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Resumo",
+	refreshList: "Atualizar lista",
+	refreshData: "Atualizar dados",
+	trackingRulesHeading: "Regras de registo",
+	addAction: "Adicionar",
+	ruleModes: "Modos de regra",
+	groupsHeading: "Grupos",
+	createAction: "Criar",
+	groupParent: "Jogo principal",
+	removeGroup: "Remover grupo",
+	adjustTimeHeading: "Ajuste de tempo",
+	applyAdjustment: "Aplicar ajuste"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -22164,8 +22528,6 @@ var playtimeSetup$8 = {
 	r2ConnectionSuccess: "Ligação efetuada com sucesso.",
 	syncNow: "Sincronizar agora",
 	syncing: "A sincronizar...",
-	syncPublished: "Sincronização concluída. Dispositivos atualizados: {{count}}.",
-	syncNoChange: "Sincronização concluída. Dispositivos atualizados: {{count}}.",
 	disconnectR2: "Desligar R2",
 	disconnectTitle: "Desligar o Cloudflare R2?",
 	disconnectBody: "As credenciais R2 guardadas serão removidas. Para revogar o acesso, abra o painel do Cloudflare, aceda a R2 > Gerir tokens de API e revogue o token.",
@@ -22177,21 +22539,37 @@ var playtimeSetup$8 = {
 	importAccountsHeading: "Contas a importar",
 	importNoAccounts: "Não há contas disponíveis para importar.",
 	importLastPlayed: "Último jogo: {{value}}",
-	importAccountSummary: "{{sessions}} sessões · {{games}} jogos",
 	legacyTarget: "Atribuir os dados antigos da raiz a uma conta Steam",
 	legacyDoNotImport: "Não importar",
 	importing: "A importar dados do PlayTime...",
 	done: "Concluído",
-	importResultSummary: "{{count}} linhas importadas.",
 	syncthingNotDetected: "Syncthing não detetado",
 	syncthingNotDetectedHint: "Inicie o Syncthing e emparelhe os dispositivos antes de configurar uma pasta partilhada.",
 	syncthingFolderPath: "Caminho da pasta",
-	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
 	syncthingNoDevices: "Não foram encontrados dispositivos emparelhados.",
 	r2ReviewTitle: "Rever as definições do Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Ponto final",
-	r2AccessKey: "Prefixo da chave de acesso"
+	r2AccessKey: "Prefixo da chave de acesso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronização manual",
+	sessionCount_one: "{{value}} sessão",
+	sessionCount_many: "{{value}} sessões",
+	sessionCount_other: "{{value}} sessões",
+	gameCount_one: "{{value}} jogo",
+	gameCount_many: "{{value}} jogos",
+	gameCount_other: "{{value}} jogos",
+	syncPublished_one: "Sincronização concluída. {{value}} dispositivo atualizado.",
+	syncPublished_many: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncPublished_other: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncNoChange_one: "Sincronização concluída. {{value}} dispositivo já está atualizado.",
+	syncNoChange_many: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	importResultSummary_one: "{{value}} linha importada.",
+	importResultSummary_many: "{{value}} linhas importadas.",
+	importResultSummary_other: "{{value}} linhas importadas."
 };
 var conflicts$8 = {
 	pluginConflict: "O {{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -23158,8 +23536,18 @@ var playtimeScreens$7 = {
 	missingGameId: "Acest link nu conține ID-ul jocului.",
 	adjustmentSaved: "Ajustarea manuală a timpului de joc a fost salvată.",
 	trackingLegend: "Pauză: oprește urmărirea. Ascuns: ascunde timpul din rapoarte. Ignoră: exclude jocul.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Rezumat",
+	refreshList: "Reîmprospătează lista",
+	refreshData: "Reîmprospătează datele",
+	trackingRulesHeading: "Reguli de urmărire",
+	addAction: "Adaugă",
+	ruleModes: "Moduri de reguli",
+	groupsHeading: "Grupuri",
+	createAction: "Creează",
+	groupParent: "Joc principal",
+	removeGroup: "Elimină grupul",
+	adjustTimeHeading: "Ajustare timp",
+	applyAdjustment: "Aplică ajustarea"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -23329,8 +23717,6 @@ var playtimeSetup$7 = {
 	r2ConnectionSuccess: "Conexiunea a reușit.",
 	syncNow: "Sincronizează acum",
 	syncing: "Se sincronizează...",
-	syncPublished: "Sincronizare încheiată. Dispozitive actualizate: {{count}}.",
-	syncNoChange: "Sincronizare încheiată. Dispozitive actualizate: {{count}}.",
 	disconnectR2: "Deconectează R2",
 	disconnectTitle: "Deconectezi Cloudflare R2?",
 	disconnectBody: "Acreditările R2 salvate vor fi eliminate. Pentru a revoca accesul, deschide tabloul de bord Cloudflare, accesează R2 > Gestionează tokenuri API și revocă tokenul.",
@@ -23342,21 +23728,37 @@ var playtimeSetup$7 = {
 	importAccountsHeading: "Conturi de importat",
 	importNoAccounts: "Nu există conturi disponibile pentru import.",
 	importLastPlayed: "Ultima sesiune: {{value}}",
-	importAccountSummary: "{{sessions}} sesiuni · {{games}} jocuri",
 	legacyTarget: "Atribuie datele vechi principale unui cont Steam",
 	legacyDoNotImport: "Nu importa",
 	importing: "Se importă datele PlayTime...",
 	done: "Gata",
-	importResultSummary: "Rânduri importate: {{count}}.",
 	syncthingNotDetected: "Syncthing nu a fost detectat",
 	syncthingNotDetectedHint: "Pornește Syncthing și asociază dispozitivele înainte de a configura un folder partajat.",
 	syncthingFolderPath: "Calea folderului",
-	syncthingDefaultFolderPath: "Creat automat în ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Creat automat în ~/PlayTime Sync",
 	syncthingNoDevices: "Nu s-au găsit dispozitive asociate.",
 	r2ReviewTitle: "Verifică setările Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Punct final",
-	r2AccessKey: "Prefixul cheii de acces"
+	r2AccessKey: "Prefixul cheii de acces",
+	importAction: "Importă",
+	configureAction: "Configurează",
+	manualSync: "Sincronizare manuală",
+	sessionCount_one: "{{value}} sesiune",
+	sessionCount_few: "{{value}} sesiuni",
+	sessionCount_other: "{{value}} de sesiuni",
+	gameCount_one: "{{value}} joc",
+	gameCount_few: "{{value}} jocuri",
+	gameCount_other: "{{value}} de jocuri",
+	syncPublished_one: "Sincronizare încheiată. {{value}} dispozitiv actualizat.",
+	syncPublished_few: "Sincronizare încheiată. {{value}} dispozitive actualizate.",
+	syncPublished_other: "Sincronizare încheiată. {{value}} de dispozitive actualizate.",
+	syncNoChange_one: "Sincronizare încheiată. {{value}} dispozitiv este deja actualizat.",
+	syncNoChange_few: "Sincronizare încheiată. {{value}} dispozitive sunt deja actualizate.",
+	syncNoChange_other: "Sincronizare încheiată. {{value}} de dispozitive sunt deja actualizate.",
+	importResultSummary_one: "A fost importat {{value}} rând.",
+	importResultSummary_few: "Au fost importate {{value}} rânduri.",
+	importResultSummary_other: "Au fost importate {{value}} de rânduri."
 };
 var conflicts$7 = {
 	pluginConflict: "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",
@@ -24324,8 +24726,18 @@ var playtimeScreens$6 = {
 	missingGameId: "В этой ссылке отсутствует идентификатор игры.",
 	adjustmentSaved: "Ручная корректировка игрового времени сохранена.",
 	trackingLegend: "Пауза: остановить отслеживание. Скрыто: убрать время из отчётов. Игнорировать: исключить игру.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Сводка",
+	refreshList: "Обновить список",
+	refreshData: "Обновить данные",
+	trackingRulesHeading: "Правила учёта",
+	addAction: "Добавить",
+	ruleModes: "Режимы правил",
+	groupsHeading: "Группы",
+	createAction: "Создать",
+	groupParent: "Основная игра",
+	removeGroup: "Удалить группу",
+	adjustTimeHeading: "Корректировка времени",
+	applyAdjustment: "Применить корректировку"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -24495,8 +24907,6 @@ var playtimeSetup$6 = {
 	r2ConnectionSuccess: "Подключение успешно.",
 	syncNow: "Синхронизировать",
 	syncing: "Синхронизация...",
-	syncPublished: "Синхронизация завершена. Обновлено устройств: {{count}}.",
-	syncNoChange: "Синхронизация завершена. Устройств в актуальном состоянии: {{count}}.",
 	disconnectR2: "Отключить R2",
 	disconnectTitle: "Отключить Cloudflare R2?",
 	disconnectBody: "Сохранённые данные R2 будут удалены. Чтобы отозвать доступ, откройте панель Cloudflare, перейдите в R2 > Управление API-токенами и отзовите токен.",
@@ -24508,21 +24918,42 @@ var playtimeSetup$6 = {
 	importAccountsHeading: "Аккаунты для импорта",
 	importNoAccounts: "Нет аккаунтов для импорта.",
 	importLastPlayed: "Последняя игра: {{value}}",
-	importAccountSummary: "{{sessions}} сеансов · {{games}} игр",
 	legacyTarget: "Назначить старые корневые данные аккаунту Steam",
 	legacyDoNotImport: "Не импортировать",
 	importing: "Импорт данных PlayTime...",
 	done: "Готово",
-	importResultSummary: "Импортировано строк: {{count}}.",
 	syncthingNotDetected: "Syncthing не обнаружен",
 	syncthingNotDetectedHint: "Запустите Syncthing и объедините устройства в пару перед настройкой общей папки.",
 	syncthingFolderPath: "Путь к папке",
-	syncthingDefaultFolderPath: "Будет создана автоматически в ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Будет создана автоматически в ~/PlayTime Sync",
 	syncthingNoDevices: "Сопряжённые устройства не найдены.",
 	r2ReviewTitle: "Проверка настроек Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Конечная точка",
-	r2AccessKey: "Префикс ключа доступа"
+	r2AccessKey: "Префикс ключа доступа",
+	importAction: "Импортировать",
+	configureAction: "Настроить",
+	manualSync: "Ручная синхронизация",
+	sessionCount_one: "{{value}} сеанс",
+	sessionCount_few: "{{value}} сеанса",
+	sessionCount_many: "{{value}} сеансов",
+	sessionCount_other: "{{value}} сеанса",
+	gameCount_one: "{{value}} игра",
+	gameCount_few: "{{value}} игры",
+	gameCount_many: "{{value}} игр",
+	gameCount_other: "{{value}} игры",
+	syncPublished_one: "Синхронизация завершена. Обновлено {{value}} устройство.",
+	syncPublished_few: "Синхронизация завершена. Обновлено {{value}} устройства.",
+	syncPublished_many: "Синхронизация завершена. Обновлено {{value}} устройств.",
+	syncPublished_other: "Синхронизация завершена. Обновлено {{value}} устройства.",
+	syncNoChange_one: "Синхронизация завершена. {{value}} устройство уже актуально.",
+	syncNoChange_few: "Синхронизация завершена. {{value}} устройства уже актуальны.",
+	syncNoChange_many: "Синхронизация завершена. {{value}} устройств уже актуальны.",
+	syncNoChange_other: "Синхронизация завершена. {{value}} устройства уже актуальны.",
+	importResultSummary_one: "Импортирована {{value}} строка.",
+	importResultSummary_few: "Импортировано {{value}} строки.",
+	importResultSummary_many: "Импортировано {{value}} строк.",
+	importResultSummary_other: "Импортировано {{value}} строки."
 };
 var conflicts$6 = {
 	pluginConflict: "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",
@@ -25488,8 +25919,18 @@ var playtimeScreens$5 = {
 	missingGameId: "Mungon ID-ja e lojës në këtë lidhje.",
 	adjustmentSaved: "Rregullimi manual i kohës së lojës u ruajt.",
 	trackingLegend: "Pauzë: ndalon gjurmimin. E fshehur: fsheh kohën nga raportet. Injoro: përjashton lojën.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Përmbledhje",
+	refreshList: "Rifresko listën",
+	refreshData: "Rifresko të dhënat",
+	trackingRulesHeading: "Rregullat e gjurmimit",
+	addAction: "Shto",
+	ruleModes: "Mënyrat e rregullave",
+	groupsHeading: "Grupet",
+	createAction: "Krijo",
+	groupParent: "Loja kryesore",
+	removeGroup: "Hiq grupin",
+	adjustTimeHeading: "Rregullimi i kohës",
+	applyAdjustment: "Zbato rregullimin"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -25659,8 +26100,6 @@ var playtimeSetup$5 = {
 	r2ConnectionSuccess: "Lidhja u krye me sukses.",
 	syncNow: "Sinkronizo tani",
 	syncing: "Po sinkronizohet...",
-	syncPublished: "Sinkronizimi përfundoi. U përditësuan {{count}} pajisje.",
-	syncNoChange: "Sinkronizimi përfundoi. {{count}} pajisje janë të përditësuara.",
 	disconnectR2: "Shkëput R2",
 	disconnectTitle: "Të shkëputet Cloudflare R2?",
 	disconnectBody: "Kredencialet e ruajtura R2 do të hiqen. Për të revokuar hyrjen, hap panelin Cloudflare, shko te R2 > Menaxho tokenët API dhe revoko tokenin.",
@@ -25672,21 +26111,32 @@ var playtimeSetup$5 = {
 	importAccountsHeading: "Llogaritë për import",
 	importNoAccounts: "Nuk ka llogari të disponueshme për import.",
 	importLastPlayed: "Luajtur së fundmi: {{value}}",
-	importAccountSummary: "{{sessions}} sesione · {{games}} lojëra",
 	legacyTarget: "Cakto të dhënat e vjetra rrënjë te një llogari Steam",
 	legacyDoNotImport: "Mos importo",
 	importing: "Po importohen të dhënat e PlayTime...",
 	done: "U krye",
-	importResultSummary: "U importuan {{count}} rreshta.",
 	syncthingNotDetected: "Syncthing nuk u zbulua",
 	syncthingNotDetectedHint: "Nis Syncthing dhe çifto pajisjet para se të konfigurosh një dosje të përbashkët.",
 	syncthingFolderPath: "Shtegu i dosjes",
-	syncthingDefaultFolderPath: "Do të krijohet automatikisht te ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Do të krijohet automatikisht te ~/PlayTime Sync",
 	syncthingNoDevices: "Nuk u gjetën pajisje të çiftuara.",
 	r2ReviewTitle: "Shqyrto cilësimet e Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Pika fundore",
-	r2AccessKey: "Parashtesa e çelësit të hyrjes"
+	r2AccessKey: "Parashtesa e çelësit të hyrjes",
+	importAction: "Importo",
+	configureAction: "Konfiguro",
+	manualSync: "Sinkronizim manual",
+	sessionCount_one: "{{value}} sesion",
+	sessionCount_other: "{{value}} sesione",
+	gameCount_one: "{{value}} lojë",
+	gameCount_other: "{{value}} lojëra",
+	syncPublished_one: "Sinkronizimi përfundoi. U përditësua {{value}} pajisje.",
+	syncPublished_other: "Sinkronizimi përfundoi. U përditësuan {{value}} pajisje.",
+	syncNoChange_one: "Sinkronizimi përfundoi. {{value}} pajisje është tashmë e përditësuar.",
+	syncNoChange_other: "Sinkronizimi përfundoi. {{value}} pajisje janë tashmë të përditësuara.",
+	importResultSummary_one: "U importua {{value}} rresht.",
+	importResultSummary_other: "U importuan {{value}} rreshta."
 };
 var conflicts$5 = {
 	pluginConflict: "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",
@@ -26652,8 +27102,18 @@ var playtimeScreens$4 = {
 	missingGameId: "Spel-ID saknas i den här länken.",
 	adjustmentSaved: "Manuell justering av speltid har sparats.",
 	trackingLegend: "Pausa: stoppar spårning. Dold: döljer tid i rapporter. Ignorera: utesluter spelet.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Sammanfattning",
+	refreshList: "Uppdatera lista",
+	refreshData: "Uppdatera data",
+	trackingRulesHeading: "Spårningsregler",
+	addAction: "Lägg till",
+	ruleModes: "Regellägen",
+	groupsHeading: "Grupper",
+	createAction: "Skapa",
+	groupParent: "Huvudspel",
+	removeGroup: "Ta bort grupp",
+	adjustTimeHeading: "Tidsjustering",
+	applyAdjustment: "Tillämpa justering"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -26823,8 +27283,6 @@ var playtimeSetup$4 = {
 	r2ConnectionSuccess: "Anslutningen lyckades.",
 	syncNow: "Synkronisera nu",
 	syncing: "Synkroniserar...",
-	syncPublished: "Synkroniseringen är klar. Uppdaterade enheter: {{count}}.",
-	syncNoChange: "Synkroniseringen är klar. Aktuella enheter: {{count}}.",
 	disconnectR2: "Koppla från R2",
 	disconnectTitle: "Koppla från Cloudflare R2?",
 	disconnectBody: "Sparade R2-uppgifter tas bort. Återkalla åtkomst i Cloudflare-instrumentpanelen under R2 > Hantera API-token och återkalla tokenen.",
@@ -26836,21 +27294,32 @@ var playtimeSetup$4 = {
 	importAccountsHeading: "Konton att importera",
 	importNoAccounts: "Det finns inga konton att importera.",
 	importLastPlayed: "Senast spelat: {{value}}",
-	importAccountSummary: "{{sessions}} sessioner · {{games}} spel",
 	legacyTarget: "Tilldela äldre rotdata till ett Steam-konto",
 	legacyDoNotImport: "Importera inte",
 	importing: "Importerar PlayTime-data...",
 	done: "Klart",
-	importResultSummary: "Importerade rader: {{count}}.",
 	syncthingNotDetected: "Syncthing hittades inte",
 	syncthingNotDetectedHint: "Starta Syncthing och parkoppla enheter innan du konfigurerar en delad mapp.",
 	syncthingFolderPath: "Sökväg till mapp",
-	syncthingDefaultFolderPath: "Skapas automatiskt under ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Skapas automatiskt under ~/PlayTime Sync",
 	syncthingNoDevices: "Inga parkopplade enheter hittades.",
 	r2ReviewTitle: "Granska Cloudflare R2-inställningar",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Slutpunkt",
-	r2AccessKey: "Åtkomstnyckelns prefix"
+	r2AccessKey: "Åtkomstnyckelns prefix",
+	importAction: "Importera",
+	configureAction: "Konfigurera",
+	manualSync: "Manuell synkronisering",
+	sessionCount_one: "{{value}} session",
+	sessionCount_other: "{{value}} sessioner",
+	gameCount_one: "{{value}} spel",
+	gameCount_other: "{{value}} spel",
+	syncPublished_one: "Synkroniseringen är klar. {{value}} enhet uppdaterad.",
+	syncPublished_other: "Synkroniseringen är klar. {{value}} enheter uppdaterade.",
+	syncNoChange_one: "Synkroniseringen är klar. {{value}} enhet är redan uppdaterad.",
+	syncNoChange_other: "Synkroniseringen är klar. {{value}} enheter är redan uppdaterade.",
+	importResultSummary_one: "Importerade {{value}} rad.",
+	importResultSummary_other: "Importerade {{value}} rader."
 };
 var conflicts$4 = {
 	pluginConflict: "{{pluginName}} är aktiverat i Decky Loader. Inaktivera det plugin-programmet för att använda {{feature}} här.",
@@ -27816,8 +28285,18 @@ var playtimeScreens$3 = {
 	missingGameId: "Bu bağlantıda oyun kimliği eksik.",
 	adjustmentSaved: "Oyun süresi için manuel ayarlama kaydedildi.",
 	trackingLegend: "Duraklat: takibi durdurur. Gizli: süreyi raporlardan gizler. Yoksay: oyunu hariç tutar.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Özet",
+	refreshList: "Listeyi yenile",
+	refreshData: "Verileri yenile",
+	trackingRulesHeading: "İzleme kuralları",
+	addAction: "Ekle",
+	ruleModes: "Kural modları",
+	groupsHeading: "Gruplar",
+	createAction: "Oluştur",
+	groupParent: "Ana oyun",
+	removeGroup: "Grubu kaldır",
+	adjustTimeHeading: "Süre ayarı",
+	applyAdjustment: "Ayarı uygula"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -27987,8 +28466,6 @@ var playtimeSetup$3 = {
 	r2ConnectionSuccess: "Bağlantı başarılı.",
 	syncNow: "Şimdi senkronize et",
 	syncing: "Senkronize ediliyor...",
-	syncPublished: "Senkronizasyon tamamlandı. Güncellenen cihaz: {{count}}.",
-	syncNoChange: "Senkronizasyon tamamlandı. Güncel cihaz: {{count}}.",
 	disconnectR2: "R2 bağlantısını kes",
 	disconnectTitle: "Cloudflare R2 bağlantısı kesilsin mi?",
 	disconnectBody: "Kaydedilen R2 kimlik bilgileri kaldırılır. Erişimi iptal etmek için Cloudflare panosunda R2 > API belirteçlerini yönet bölümüne gidip belirteci iptal et.",
@@ -28000,21 +28477,32 @@ var playtimeSetup$3 = {
 	importAccountsHeading: "İçe aktarılacak hesaplar",
 	importNoAccounts: "İçe aktarılacak hesap yok.",
 	importLastPlayed: "Son oynama: {{value}}",
-	importAccountSummary: "{{sessions}} oturum · {{games}} oyun",
 	legacyTarget: "Eski kök verilerini Steam hesabına ata",
 	legacyDoNotImport: "İçe aktarma",
 	importing: "PlayTime verileri içe aktarılıyor...",
 	done: "Bitti",
-	importResultSummary: "{{count}} satır içe aktarıldı.",
 	syncthingNotDetected: "Syncthing algılanmadı",
 	syncthingNotDetectedHint: "Paylaşılan klasör kurmadan önce Syncthing'i başlatıp cihazları eşleştir.",
 	syncthingFolderPath: "Klasör yolu",
-	syncthingDefaultFolderPath: "~/PlayTime Sync/<id> altında otomatik oluşturulur",
+	syncthingDefaultFolderPath: "~/PlayTime Sync altında otomatik oluşturulur",
 	syncthingNoDevices: "Eşleştirilmiş cihaz bulunamadı.",
 	r2ReviewTitle: "Cloudflare R2 ayarlarını gözden geçir",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Uç nokta",
-	r2AccessKey: "Erişim anahtarı öneki"
+	r2AccessKey: "Erişim anahtarı öneki",
+	importAction: "İçe aktar",
+	configureAction: "Yapılandır",
+	manualSync: "Manuel senkronizasyon",
+	sessionCount_one: "{{value}} oturum",
+	sessionCount_other: "{{value}} oturum",
+	gameCount_one: "{{value}} oyun",
+	gameCount_other: "{{value}} oyun",
+	syncPublished_one: "Senkronizasyon tamamlandı. {{value}} cihaz güncellendi.",
+	syncPublished_other: "Senkronizasyon tamamlandı. {{value}} cihaz güncellendi.",
+	syncNoChange_one: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
+	syncNoChange_other: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
+	importResultSummary_one: "{{value}} satır içe aktarıldı.",
+	importResultSummary_other: "{{value}} satır içe aktarıldı."
 };
 var conflicts$3 = {
 	pluginConflict: "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
@@ -28982,8 +29470,18 @@ var playtimeScreens$2 = {
 	missingGameId: "У цьому посиланні немає ідентифікатора гри.",
 	adjustmentSaved: "Ручне коригування часу гри збережено.",
 	trackingLegend: "Пауза: зупиняє відстеження. Приховано: приховує час у звітах. Ігнорувати: виключає гру.",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "Підсумок",
+	refreshList: "Оновити список",
+	refreshData: "Оновити дані",
+	trackingRulesHeading: "Правила обліку",
+	addAction: "Додати",
+	ruleModes: "Режими правил",
+	groupsHeading: "Групи",
+	createAction: "Створити",
+	groupParent: "Основна гра",
+	removeGroup: "Видалити групу",
+	adjustTimeHeading: "Коригування часу",
+	applyAdjustment: "Застосувати коригування"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -29153,8 +29651,6 @@ var playtimeSetup$2 = {
 	r2ConnectionSuccess: "З’єднання успішне.",
 	syncNow: "Синхронізувати зараз",
 	syncing: "Синхронізація...",
-	syncPublished: "Синхронізацію завершено. Оновлено пристроїв: {{count}}.",
-	syncNoChange: "Синхронізацію завершено. Актуальних пристроїв: {{count}}.",
 	disconnectR2: "Від’єднати R2",
 	disconnectTitle: "Від’єднати Cloudflare R2?",
 	disconnectBody: "Збережені облікові дані R2 буде видалено. Щоб відкликати доступ, відкрийте панель Cloudflare, перейдіть до R2 > Керування токенами API та відкличте токен.",
@@ -29166,21 +29662,42 @@ var playtimeSetup$2 = {
 	importAccountsHeading: "Облікові записи для імпорту",
 	importNoAccounts: "Немає облікових записів для імпорту.",
 	importLastPlayed: "Востаннє грали: {{value}}",
-	importAccountSummary: "{{sessions}} сеансів · {{games}} ігор",
 	legacyTarget: "Призначити старі кореневі дані обліковому запису Steam",
 	legacyDoNotImport: "Не імпортувати",
 	importing: "Імпорт даних PlayTime...",
 	done: "Готово",
-	importResultSummary: "Імпортовано рядків: {{count}}.",
 	syncthingNotDetected: "Syncthing не виявлено",
 	syncthingNotDetectedHint: "Запустіть Syncthing і з’єднайте пристрої перед налаштуванням спільної папки.",
 	syncthingFolderPath: "Шлях до папки",
-	syncthingDefaultFolderPath: "Буде створено автоматично в ~/PlayTime Sync/<id>",
+	syncthingDefaultFolderPath: "Буде створено автоматично в ~/PlayTime Sync",
 	syncthingNoDevices: "Не знайдено з’єднаних пристроїв.",
 	r2ReviewTitle: "Перевірити налаштування Cloudflare R2",
 	r2Bucket: "Bucket",
 	r2Endpoint: "Кінцева точка",
-	r2AccessKey: "Префікс ключа доступу"
+	r2AccessKey: "Префікс ключа доступу",
+	importAction: "Імпортувати",
+	configureAction: "Налаштувати",
+	manualSync: "Ручна синхронізація",
+	sessionCount_one: "{{value}} сеанс",
+	sessionCount_few: "{{value}} сеанси",
+	sessionCount_many: "{{value}} сеансів",
+	sessionCount_other: "{{value}} сеансу",
+	gameCount_one: "{{value}} гра",
+	gameCount_few: "{{value}} гри",
+	gameCount_many: "{{value}} ігор",
+	gameCount_other: "{{value}} гри",
+	syncPublished_one: "Синхронізацію завершено. Оновлено {{value}} пристрій.",
+	syncPublished_few: "Синхронізацію завершено. Оновлено {{value}} пристрої.",
+	syncPublished_many: "Синхронізацію завершено. Оновлено {{value}} пристроїв.",
+	syncPublished_other: "Синхронізацію завершено. Оновлено {{value}} пристрою.",
+	syncNoChange_one: "Синхронізацію завершено. {{value}} пристрій уже актуальний.",
+	syncNoChange_few: "Синхронізацію завершено. {{value}} пристрої вже актуальні.",
+	syncNoChange_many: "Синхронізацію завершено. {{value}} пристроїв уже актуальні.",
+	syncNoChange_other: "Синхронізацію завершено. {{value}} пристрою вже актуальні.",
+	importResultSummary_one: "Імпортовано {{value}} рядок.",
+	importResultSummary_few: "Імпортовано {{value}} рядки.",
+	importResultSummary_many: "Імпортовано {{value}} рядків.",
+	importResultSummary_other: "Імпортовано {{value}} рядка."
 };
 var conflicts$2 = {
 	pluginConflict: "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
@@ -30145,8 +30662,18 @@ var playtimeScreens$1 = {
 	missingGameId: "此链接缺少游戏 ID。",
 	adjustmentSaved: "手动游戏时间调整已保存。",
 	trackingLegend: "暂停：停止追踪。隐藏：不在报告中显示时间。忽略：排除该游戏。",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "摘要",
+	refreshList: "刷新列表",
+	refreshData: "刷新数据",
+	trackingRulesHeading: "统计规则",
+	addAction: "添加",
+	ruleModes: "规则说明",
+	groupsHeading: "分组",
+	createAction: "创建",
+	groupParent: "主游戏",
+	removeGroup: "移除分组",
+	adjustTimeHeading: "时间调整",
+	applyAdjustment: "应用调整"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -30316,8 +30843,6 @@ var playtimeSetup$1 = {
 	r2ConnectionSuccess: "连接成功。",
 	syncNow: "立即同步",
 	syncing: "正在同步...",
-	syncPublished: "同步完成。已更新 {{count}} 个设备。",
-	syncNoChange: "同步完成。{{count}} 个设备已是最新。",
 	disconnectR2: "断开 R2",
 	disconnectTitle: "断开 Cloudflare R2？",
 	disconnectBody: "这会移除已保存的 R2 凭据。如需撤销访问权限，请打开 Cloudflare 控制面板，进入 R2 > 管理 API 令牌并撤销该令牌。",
@@ -30329,21 +30854,27 @@ var playtimeSetup$1 = {
 	importAccountsHeading: "要导入的账户",
 	importNoAccounts: "没有可导入的账户。",
 	importLastPlayed: "上次游玩：{{value}}",
-	importAccountSummary: "{{sessions}} 个会话 · {{games}} 个游戏",
 	legacyTarget: "将旧根目录数据分配给 Steam 账户",
 	legacyDoNotImport: "不导入",
 	importing: "正在导入 PlayTime 数据...",
 	done: "完成",
-	importResultSummary: "已导入 {{count}} 行。",
 	syncthingNotDetected: "未检测到 Syncthing",
 	syncthingNotDetectedHint: "请先启动 Syncthing 并配对设备，再设置共享文件夹。",
 	syncthingFolderPath: "文件夹路径",
-	syncthingDefaultFolderPath: "将在 ~/PlayTime Sync/<id> 下自动创建",
+	syncthingDefaultFolderPath: "将在 ~/PlayTime Sync 下自动创建",
 	syncthingNoDevices: "未找到已配对的设备。",
 	r2ReviewTitle: "检查 Cloudflare R2 设置",
 	r2Bucket: "存储桶",
 	r2Endpoint: "端点",
-	r2AccessKey: "访问密钥前缀"
+	r2AccessKey: "访问密钥前缀",
+	importAction: "导入",
+	configureAction: "配置",
+	manualSync: "手动同步",
+	sessionCount_other: "{{value}} 个会话",
+	gameCount_other: "{{value}} 个游戏",
+	syncPublished_other: "同步完成。已更新 {{value}} 个设备。",
+	syncNoChange_other: "同步完成。{{value}} 个设备已是最新。",
+	importResultSummary_other: "已导入 {{value}} 行。"
 };
 var conflicts$1 = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中启用。请禁用该插件以在此处使用{{feature}}。",
@@ -31308,8 +31839,18 @@ var playtimeScreens = {
 	missingGameId: "此連結缺少遊戲 ID。",
 	adjustmentSaved: "手動遊戲時間調整已儲存。",
 	trackingLegend: "暫停：停止追蹤。隱藏：不在報告中顯示時間。忽略：排除此遊戲。",
-	leftTrigger: "L2",
-	rightTrigger: "R2"
+	summary: "摘要",
+	refreshList: "重新整理清單",
+	refreshData: "重新整理資料",
+	trackingRulesHeading: "統計規則",
+	addAction: "新增",
+	ruleModes: "規則模式",
+	groupsHeading: "群組",
+	createAction: "建立",
+	groupParent: "主遊戲",
+	removeGroup: "移除群組",
+	adjustTimeHeading: "時間調整",
+	applyAdjustment: "套用調整"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -31479,8 +32020,6 @@ var playtimeSetup = {
 	r2ConnectionSuccess: "連線成功。",
 	syncNow: "立即同步",
 	syncing: "正在同步...",
-	syncPublished: "同步完成。已更新 {{count}} 個裝置。",
-	syncNoChange: "同步完成。{{count}} 個裝置已是最新。",
 	disconnectR2: "中斷 R2 連線",
 	disconnectTitle: "中斷 Cloudflare R2 連線？",
 	disconnectBody: "這會移除已儲存的 R2 認證資料。若要撤銷存取權，請開啟 Cloudflare 控制台，前往 R2 > 管理 API 權杖並撤銷權杖。",
@@ -31492,21 +32031,27 @@ var playtimeSetup = {
 	importAccountsHeading: "要匯入的帳戶",
 	importNoAccounts: "沒有可匯入的帳戶。",
 	importLastPlayed: "上次遊玩：{{value}}",
-	importAccountSummary: "{{sessions}} 個工作階段 · {{games}} 個遊戲",
 	legacyTarget: "將舊根目錄資料指派給 Steam 帳戶",
 	legacyDoNotImport: "不要匯入",
 	importing: "正在匯入 PlayTime 資料...",
 	done: "完成",
-	importResultSummary: "已匯入 {{count}} 列。",
 	syncthingNotDetected: "找不到 Syncthing",
 	syncthingNotDetectedHint: "請先啟動 Syncthing 並配對裝置，再設定共用資料夾。",
 	syncthingFolderPath: "資料夾路徑",
-	syncthingDefaultFolderPath: "將在 ~/PlayTime Sync/<id> 中自動建立",
+	syncthingDefaultFolderPath: "將在 ~/PlayTime Sync 中自動建立",
 	syncthingNoDevices: "找不到已配對的裝置。",
 	r2ReviewTitle: "檢查 Cloudflare R2 設定",
 	r2Bucket: "儲存貯體",
 	r2Endpoint: "端點",
-	r2AccessKey: "存取金鑰前綴"
+	r2AccessKey: "存取金鑰前綴",
+	importAction: "匯入",
+	configureAction: "設定",
+	manualSync: "手動同步",
+	sessionCount_other: "{{value}} 個工作階段",
+	gameCount_other: "{{value}} 個遊戲",
+	syncPublished_other: "同步完成。已更新 {{value}} 個裝置。",
+	syncNoChange_other: "同步完成。{{value}} 個裝置已是最新。",
+	importResultSummary_other: "已匯入 {{value}} 列。"
 };
 var conflicts = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中啟用。請停用該外掛，才能在此使用{{feature}}。",
@@ -32163,8 +32708,10 @@ const formatNumber = (value, options) => new Intl.NumberFormat(currentLocale(), 
 // dateStyle/timeStyle exist at runtime but not in this project's ES2020 Intl typings.
 const DEFAULT_DATE_TIME = { dateStyle: "short", timeStyle: "short" };
 const DEFAULT_DATE = { dateStyle: "medium" };
+const DEFAULT_TIME = { timeStyle: "short" };
 const formatDateTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_DATE_TIME).format(value);
 const formatDate = (value, options) => new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE).format(value);
+const formatTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_TIME).format(value);
 const formatHours = (hours) => t("common.hours", {
     count: hours,
     value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
@@ -34867,7 +35414,10 @@ const colors = {
 const space = {
     xs: 4,
     sm: 8,
-    md: 12};
+    md: 12,
+    xl: 24,
+    xxl: 32,
+};
 // Type scale - px, matching the reference (12 / 13 / 14 / 16 / 20).
 const fontSize = {
     xs: 12,
@@ -35645,7 +36195,13 @@ const artworkController = new ArtworkController({
     toastError,
 });
 
-const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
+const SteamActionButton = { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 };
+const FALLBACK_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/sd_l1.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/sd_r1.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/sd_l2.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/sd_r2.svg",
+};
 let mapper;
 let glyphLookup;
 let helpersMissedAt;
@@ -35703,7 +36259,7 @@ const findGlyphHelpers = () => {
     helpersMissedAt = Date.now();
     return false;
 };
-function SteamActionGlyph({ button, className }) {
+function SteamActionGlyph({ button, className, style, }) {
     const [, rerender] = SP_REACT.useState(0);
     SP_REACT.useEffect(() => {
         let info;
@@ -35735,7 +36291,7 @@ function SteamActionGlyph({ button, className }) {
         }, GLYPH_RETRY_INTERVAL);
         return () => clearInterval(timer);
     }, []);
-    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    const fallback = FALLBACK_GLYPHS[button];
     let strPath;
     try {
         if (findGlyphHelpers()) {
@@ -35750,7 +36306,7 @@ function SteamActionGlyph({ button, className }) {
     catch {
         strPath = undefined;
     }
-    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
+    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, style: style, alt: "", "aria-hidden": true });
 }
 
 const takeNativeFocus = (element) => {
@@ -41472,6 +42028,10 @@ const OVERVIEW_FIELDS = [
     "rt_last_time_played",
     "rt_last_time_played_or_installed",
 ];
+const DETAILS_FIELDS = [
+    "nPlaytimeForever",
+    "rtLastTimePlayed",
+];
 const overviewSnapshots = new Map();
 const detailsSnapshots = new Map();
 const getPlaytimeOverviewAppIds = () => {
@@ -41521,23 +42081,69 @@ const valuesFor = (entry) => {
         !Number.isFinite(entry.secondsLastTwoWeeks) || entry.secondsLastTwoWeeks < 0 ||
         !Number.isFinite(entry.lastPlayedUnix))
         return null;
-    return {
-        minutes_playtime_forever: +(entry.secondsForever / 60).toFixed(1),
-        minutes_playtime_last_two_weeks: +(entry.secondsLastTwoWeeks / 60).toFixed(1),
-        rt_last_time_locally_played: entry.lastPlayedUnix,
-        rt_last_time_played: entry.lastPlayedUnix,
-        rt_last_time_played_or_installed: entry.lastPlayedUnix,
+    const values = {
+        minutes_playtime_forever: Math.max(1, Math.round(entry.secondsForever / 60)),
+        minutes_playtime_last_two_weeks: Math.round(entry.secondsLastTwoWeeks / 60),
     };
+    if (entry.lastPlayedUnix > 0) {
+        values.rt_last_time_locally_played = entry.lastPlayedUnix;
+        values.rt_last_time_played = entry.lastPlayedUnix;
+        values.rt_last_time_played_or_installed = entry.lastPlayedUnix;
+    }
+    return values;
 };
-const restoreOverview = (appId, overview, snapshot) => {
+const restoreFields = (fields, target, snapshot) => {
     let changed = false;
-    for (const field of OVERVIEW_FIELDS) {
-        const current = readField(overview, field);
+    for (const field of fields) {
+        const current = readField(target, field);
         if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
             Object.is(current, snapshot.applied[field]) &&
             !Object.is(current, snapshot.original[field]))
-            changed = writeField(overview, field, snapshot.original[field]) || changed;
+            changed = writeField(target, field, snapshot.original[field]) || changed;
     }
+    return changed;
+};
+const applyFields = (fields, target, values, snapshot) => {
+    let changed = false;
+    for (const field of fields) {
+        if (Object.prototype.hasOwnProperty.call(values, field)) {
+            const value = values[field];
+            if (!Object.is(readField(target, field), value) && writeField(target, field, value))
+                changed = true;
+            if (Object.is(readField(target, field), value))
+                snapshot.applied[field] = value;
+        }
+        else if (Object.prototype.hasOwnProperty.call(snapshot.applied, field)) {
+            const current = readField(target, field);
+            if (Object.is(current, snapshot.applied[field]) && !Object.is(current, snapshot.original[field])) {
+                changed = writeField(target, field, snapshot.original[field]) || changed;
+            }
+            delete snapshot.applied[field];
+        }
+    }
+    return changed;
+};
+const prepareSnapshot = (map, appId, fields, target) => {
+    let snapshot = map.get(appId);
+    if (!snapshot) {
+        const original = {};
+        for (const field of fields)
+            original[field] = readField(target, field);
+        snapshot = { target, original, applied: {} };
+        map.set(appId, snapshot);
+        return snapshot;
+    }
+    for (const field of fields) {
+        const current = readField(target, field);
+        if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+            !Object.is(current, snapshot.applied[field]))
+            snapshot.original[field] = current;
+    }
+    snapshot.target = target;
+    return snapshot;
+};
+const restoreOverview = (appId, overview, snapshot) => {
+    const changed = restoreFields(OVERVIEW_FIELDS, overview, snapshot);
     overviewSnapshots.delete(appId);
     return changed;
 };
@@ -41548,34 +42154,11 @@ const applyPlaytimeToOverview = (appId, overview) => {
     const provider = getPlaytimeOverviewProvider();
     const entry = provider?.get(appId);
     const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
-    let snapshot = overviewSnapshots.get(appId);
+    const existing = overviewSnapshots.get(appId);
     if (!values)
-        return snapshot ? restoreOverview(appId, overview, snapshot) : false;
-    if (!snapshot) {
-        const original = {};
-        for (const field of OVERVIEW_FIELDS)
-            original[field] = readField(overview, field);
-        snapshot = { target: overview, original, applied: {} };
-        overviewSnapshots.set(appId, snapshot);
-    }
-    else {
-        for (const field of OVERVIEW_FIELDS) {
-            const current = readField(overview, field);
-            if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
-                !Object.is(current, snapshot.applied[field]))
-                snapshot.original[field] = current;
-        }
-        snapshot.target = overview;
-    }
-    let changed = false;
-    for (const field of OVERVIEW_FIELDS) {
-        const value = values[field];
-        if (!Object.is(readField(overview, field), value) && writeField(overview, field, value))
-            changed = true;
-        if (Object.is(readField(overview, field), value))
-            snapshot.applied[field] = value;
-    }
-    return changed;
+        return existing ? restoreOverview(appId, overview, existing) : false;
+    const snapshot = prepareSnapshot(overviewSnapshots, appId, OVERVIEW_FIELDS, overview);
+    return applyFields(OVERVIEW_FIELDS, overview, values, snapshot);
 };
 /** Apply merged/shortcut time to a details object when its native overview is eligible. */
 const applyPlaytimeToDetails = (appId, details, overview) => {
@@ -41584,26 +42167,20 @@ const applyPlaytimeToDetails = (appId, details, overview) => {
     const provider = getPlaytimeOverviewProvider();
     const entry = details && overview ? provider?.get(appId) : undefined;
     const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
-    const value = values?.minutes_playtime_forever;
-    const snapshot = detailsSnapshots.get(appId);
-    if (typeof value !== "number") {
-        if (!snapshot)
+    const existing = detailsSnapshots.get(appId);
+    if (!values || typeof values.minutes_playtime_forever !== "number") {
+        if (!existing)
             return false;
-        const target = details ?? snapshot.target;
-        const current = readField(target, "nPlaytimeForever");
-        const restored = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
-            ? writeField(target, "nPlaytimeForever", snapshot.original)
-            : false;
+        const restored = restoreFields(DETAILS_FIELDS, details ?? existing.target, existing);
         detailsSnapshots.delete(appId);
         return restored;
     }
-    const current = readField(details, "nPlaytimeForever");
-    const original = snapshot && Object.is(current, snapshot.applied) ? snapshot.original : current;
-    if (!snapshot)
-        detailsSnapshots.set(appId, { target: details, original, applied: value });
-    else
-        Object.assign(snapshot, { target: details, original, applied: value });
-    return Object.is(current, value) ? false : writeField(details, "nPlaytimeForever", value);
+    const detailValues = { nPlaytimeForever: values.minutes_playtime_forever };
+    if (typeof values.rt_last_time_played === "number" && values.rt_last_time_played > 0) {
+        detailValues.rtLastTimePlayed = values.rt_last_time_played;
+    }
+    const snapshot = prepareSnapshot(detailsSnapshots, appId, DETAILS_FIELDS, details);
+    return applyFields(DETAILS_FIELDS, details, detailValues, snapshot);
 };
 /** Restore and forget one overview snapshot, including when its app left Steam's map. */
 const restorePlaytimeOverview = (appId, overview) => {
@@ -41615,11 +42192,7 @@ const restorePlaytimeDetails = (appId, details) => {
     const snapshot = detailsSnapshots.get(appId);
     if (!snapshot)
         return false;
-    const target = details ?? snapshot.target;
-    const current = readField(target, "nPlaytimeForever");
-    const changed = Object.is(current, snapshot.applied) && !Object.is(current, snapshot.original)
-        ? writeField(target, "nPlaytimeForever", snapshot.original)
-        : false;
+    const changed = restoreFields(DETAILS_FIELDS, details ?? snapshot.target, snapshot);
     detailsSnapshots.delete(appId);
     return changed;
 };
@@ -53510,6 +54083,28 @@ function playtimeGameRoute(gameId) {
     return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
 }
 
+/** Resolve the active Steam account's persona name when available, falling back to SteamID64. */
+function steamUserDisplayName(steamId) {
+    try {
+        const globals = globalThis;
+        const current = globals.App?.m_CurrentUser;
+        const self = globals.friendStore?.self;
+        const currentId = current?.strSteamID || self?.persona?.m_steamid?.ConvertTo64BitString?.();
+        if (currentId && currentId === steamId) {
+            const name = current?.strPersonaName?.trim()
+                || self?.persona?.m_strPlayerName?.trim()
+                || self?.display_name?.trim()
+                || current?.strAccountName?.trim();
+            if (name)
+                return name;
+        }
+    }
+    catch {
+        // Steam globals may be absent outside Gaming Mode.
+    }
+    return steamId;
+}
+
 const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
 function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }) {
     const t = useT();
@@ -53520,18 +54115,25 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
     const failedPeers = new Set(peerStatuses
         .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
         .map((peer) => peer.device_id));
-    const devices = status
+    const syncConfigured = Boolean(status && status.mode !== "none");
+    const devices = syncConfigured && status
         ? [
-            { device_id: status.device_id, last_seen: status.last_sync_at, failed: false },
+            { device_id: status.device_id, last_seen: status.last_sync_at, failed: false, isLocal: true },
             ...status.peers.map((peer) => ({
                 device_id: peer.device_id,
                 last_seen: peer.imported_at,
                 failed: failedPeers.has(peer.device_id),
+                isLocal: peer.device_id === status.device_id,
             })),
-            ...[...failedPeers].map((device_id) => ({ device_id, last_seen: null, failed: true })),
+            ...[...failedPeers].map((device_id) => ({
+                device_id,
+                last_seen: null,
+                failed: true,
+                isLocal: device_id === status.device_id,
+            })),
         ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
         : [];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !status ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.noDeviceData") })) : devices.map((device) => {
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
                 const timestamp = Number(device.last_seen);
                 const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
                 const freshness = device.failed ? "error" : fresh ? "success" : "warning";
@@ -53541,7 +54143,7 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
                 const lastSynced = Number.isFinite(timestamp) && timestamp > 0
                     ? formatDateTime(new Date(timestamp * 1000))
                     : t("playtimeSetup.neverSynced");
-                return SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.deviceLabel"), description: `${shortDeviceId(device.device_id)} · ${t("playtimeSetup.lastSynced", { value: lastSynced })}`, focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+                return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: t("playtimeSetup.lastSynced", { value: lastSynced }), focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
             })] });
 }
 
@@ -53573,8 +54175,8 @@ function formatPlaytimeDate(value) {
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
-const ModalScrollPanel$2 = DFL.ScrollPanelGroup;
-const modalScrollStyle$2 = { maxHeight: "60vh", overflowY: "auto" };
+const ModalScrollPanel$3 = DFL.ScrollPanelGroup;
+const modalScrollStyle$3 = { maxHeight: "60vh", overflowY: "auto" };
 function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const t = useT();
     const accounts = scan.accounts.filter((account) => !account.already_imported);
@@ -53615,23 +54217,27 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         ])];
     const legacyOptions = [
         { data: "", label: t("playtimeSetup.legacyDoNotImport") },
-        ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamId })),
+        ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamUserDisplayName(steamId) })),
     ];
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importFromPlayTime"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), bCancelDisabled: busy, onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$2, { style: modalScrollStyle$2, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : accounts.map((account) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx(DFL.ToggleField, { label: account.steam_id, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
-                                    ? [...new Set([...current, account.steam_id])]
-                                    : current.filter((id) => id !== account.steam_id)) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }), children: t("playtimeSetup.importAccountSummary", {
-                                    sessions: formatNumber(account.sessions),
-                                    games: formatNumber(account.games),
-                                }) })] }, account.steam_id)), scan.legacy?.present ? scan.legacy.claimed_by
-                        ? SP_JSX.jsx(DFL.Field, { focusable: false, description: scan.legacy.claimed_by, children: t("playtimeSetup.legacyTarget") })
+            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$3, { style: modalScrollStyle$3, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : accounts.map((account) => {
+                        const summary = [
+                            t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
+                            t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
+                            t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
+                        ].join(" · ");
+                        return SP_JSX.jsx(DFL.ToggleField, { label: steamUserDisplayName(account.steam_id), description: summary, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
+                                ? [...new Set([...current, account.steam_id])]
+                                : current.filter((id) => id !== account.steam_id)) }, account.steam_id);
+                    }), scan.legacy?.present ? scan.legacy.claimed_by
+                        ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.legacyTarget"), focusable: false, children: steamUserDisplayName(scan.legacy.claimed_by) })
                         : SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) })
-                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importNoAccounts") }) : null] }) }) });
+                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !scan.legacy?.present ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : null] }) }) });
 }
 
-const ModalScrollPanel$1 = DFL.ScrollPanelGroup;
-const modalScrollStyle$1 = { maxHeight: "60vh", overflowY: "auto" };
+const ModalScrollPanel$2 = DFL.ScrollPanelGroup;
+const modalScrollStyle$2 = { maxHeight: "60vh", overflowY: "auto" };
 function R2SetupModal({ summary, closeModal }) {
     const t = useT();
     const [busy, setBusy] = SP_REACT.useState(false);
@@ -53661,14 +54267,14 @@ function R2SetupModal({ summary, closeModal }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, onOK: () => { if (!busy)
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, bCancelDisabled: busy, onOK: () => { if (!busy)
             closeModal?.(); }, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(ModalScrollPanel$1, { style: modalScrollStyle$1, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
+            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(ModalScrollPanel$2, { style: modalScrollStyle$2, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
 }
 
-const ModalScrollPanel = DFL.ScrollPanelGroup;
-const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" };
+const ModalScrollPanel$1 = DFL.ScrollPanelGroup;
+const modalScrollStyle$1 = { maxHeight: "60vh", overflowY: "auto" };
 function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const t = useT();
     const [detection, setDetection] = SP_REACT.useState(null);
@@ -53715,9 +54321,9 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const devices = detection?.detected
         ? detection.devices.filter((device) => device.device_id !== detection.my_id)
         : [];
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureSyncthing"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel, { style: modalScrollStyle, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, detection && !detection.detected ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: t("playtimeSetup.syncthingNotDetected") }), SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetectedHint") })] }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNoDevices") }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
+            closeModal?.(); }, children: SP_JSX.jsx(ModalScrollPanel$1, { style: modalScrollStyle$1, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: t("playtimeSetup.syncthingNotDetected") }), SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetectedHint") })] }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
                             ? [...new Set([...current, device.device_id])]
                             : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
@@ -53862,9 +54468,7 @@ function PlayTimeSection() {
     const settings = snapshot.settings;
     const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
     const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
-    const toolsDisabledReason = snapshot.conflict.pluginName
-        ? notice
-        : !settings.enabled ? t("playtimeSetup.enableLabel") : t("playtimeSetup.loading");
+    const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
     const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
     const refreshImportScan = playtimeSetupStore.refreshImportScan;
     const updateSettings = (update) => {
@@ -53942,8 +54546,8 @@ function PlayTimeSection() {
             playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
             setSyncResult(result.published
-                ? t("playtimeSetup.syncPublished", { count: formatNumber(peers) })
-                : t("playtimeSetup.syncNoChange", { count: formatNumber(peers) }));
+                ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+                : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
             await refreshSyncStatus();
         }
         catch (error) {
@@ -53983,7 +54587,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), focusable: false, children: snapshot.currentUser }) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") }), toolsDisabled ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: toolsDisabledReason }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.syncthingNotDetected") }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureSyncthing") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.testConnection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncHeading"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanLoading") }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, children: t("playtimeSetup.importScanEmpty") }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importHeading"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importFromPlayTime") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.reports), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.tracking), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("settings.action.view") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.adjust), children: t("settings.action.view") }), snapshot.conflict.pluginName && notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -61704,6 +62308,71 @@ const installStoreInfoRow = () => {
     };
 };
 
+// @decky/ui types only children, but Steam's ScrollPanelGroup forwards style to its panel.
+const PageScrollPanel = DFL.ScrollPanelGroup;
+const PLAYTIME_SHELL_STYLE = {
+    position: "absolute",
+    top: "var(--basicui-header-height, 40px)",
+    bottom: "var(--gamepadui-current-footer-height, 40px)",
+    left: 0,
+    right: 0,
+    display: "flex",
+    flexDirection: "column",
+    boxSizing: "border-box",
+    overflow: "hidden",
+};
+const PLAYTIME_CONTENT_STYLE = {
+    maxWidth: 960,
+    width: "100%",
+    margin: "0 auto",
+    padding: `${space.md}px 2.8vw ${space.xl}px`,
+    boxSizing: "border-box",
+};
+const tabbedHeaderStyle = {
+    maxWidth: 960,
+    width: "100%",
+    margin: "0 auto",
+    padding: `${space.sm}px 2.8vw 0`,
+    boxSizing: "border-box",
+    flexShrink: 0,
+};
+const tabbedBodyHostStyle = {
+    flex: 1,
+    minHeight: 0,
+    position: "relative",
+};
+const scrollPanelStyle = {
+    flex: 1,
+    minHeight: 0,
+};
+const bodyStackStyle = {
+    display: "flex",
+    flexDirection: "column",
+    gap: space.md,
+};
+const loadingContainerStyle = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: `${space.xxl}px 0`,
+    minHeight: 160,
+};
+const spinnerStyle = {
+    width: 48,
+    height: 48,
+};
+function PlayTimePageShell({ title, scrollable = true, onButtonDown, children, }) {
+    return (SP_JSX.jsx(DFL.Focusable, { className: "DialogContent", style: PLAYTIME_SHELL_STYLE, onCancelButton: () => DFL.Navigation.NavigateBack(), onButtonDown: onButtonDown, children: scrollable ? (SP_JSX.jsx(PageScrollPanel, { style: scrollPanelStyle, children: SP_JSX.jsxs("div", { style: PLAYTIME_CONTENT_STYLE, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), SP_JSX.jsx(DFL.DialogBody, { style: bodyStackStyle, children: children })] }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { style: tabbedHeaderStyle, children: SP_JSX.jsx(DFL.DialogHeader, { children: title }) }), SP_JSX.jsx("div", { style: tabbedBodyHostStyle, children: children })] })) }));
+}
+function PlayTimeLoadingState() {
+    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, onActivate: () => undefined, style: loadingContainerStyle, children: SP_JSX.jsx(DFL.SteamSpinner, { style: spinnerStyle }) }));
+}
+function PlayTimeEmptyFocus({ children }) {
+    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, onActivate: () => undefined, style: bodyStackStyle, children: children }));
+}
+
+const ModalScrollPanel = DFL.ScrollPanelGroup;
+const modalScrollStyle = { maxHeight: "60vh", overflowY: "auto" };
 function groupsFromRecords(records) {
     const groups = new Map();
     for (const record of records) {
@@ -61804,6 +62473,7 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
                 return;
             }
             onSaved();
+            closeModal?.();
         }
         catch (cause) {
             setError(translateBackendError(cause));
@@ -61816,7 +62486,9 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
     if (initialGame && !editorGames.some((game) => game.id === initialGame.id))
         editorGames.unshift(initialGame);
     const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.associations"), onOK: confirm, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, closeModal: closeModal, children: SP_JSX.jsxs("div", { style: { maxHeight: "60vh", overflowY: "auto" }, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.associations"), onOK: confirm, onCancel: () => { if (!saving)
+            closeModal?.(); }, onEscKeypress: () => { if (!saving)
+            closeModal?.(); }, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(ModalScrollPanel, { style: modalScrollStyle, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
                         setAnchorId(String(option.data));
                         setComponent(null);
                         setSelectedIds(new Set());
@@ -61904,35 +62576,68 @@ function AssociationsPage() {
         } }));
     let content;
     if (!snapshot.settingsLoaded) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (!available) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else if (loading) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.associations") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: () => openEditor(), children: t("playtimeScreens.createGroup") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }), groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), description: group.parentGameName, focusable: false }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: group.parentGameName, layout: "inline", disabled: busy, onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: group.parentGameName, layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId))) : !error && !loading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noAssociations"), focusable: false }) : null, error && !groups.length ? SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.associations"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) : null] });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.groupsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", disabled: busy, onClick: () => openEditor(), children: t("playtimeScreens.createAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }), groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), focusable: false, children: group.parentGameName }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.groupParent"), layout: "inline", disabled: busy, onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.removeGroup"), layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId))) : !error && !loading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noAssociations"), focusable: false }) : null, error && !groups.length ? SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) : null] });
     }
-    return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.associations") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.associations"), children: content }));
 }
 
 const rowStyle = {
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
+    alignItems: "center",
     width: "100%",
-    gap: space.xs,
+    gap: space.sm,
 };
 const trackStyle = {
-    width: "100%",
+    flex: 1,
+    minWidth: 0,
     height: 6,
     overflow: "hidden",
     borderRadius: 3,
     background: "rgba(255,255,255,0.08)",
 };
+const valueStyle = {
+    flexShrink: 0,
+    whiteSpace: "nowrap",
+    fontWeight: fontWeight.semibold,
+    textAlign: "right",
+};
+function resolveCoverUrl(gameId) {
+    if (!gameId || !/^\d+$/.test(gameId))
+        return undefined;
+    const numericId = Number(gameId);
+    if (!Number.isSafeInteger(numericId) || numericId <= 0)
+        return undefined;
+    try {
+        const appStore = globalThis.appStore;
+        const overview = appStore?.GetAppOverviewByAppID?.(numericId);
+        if (overview) {
+            const custom = appStore?.GetCustomVerticalCapsuleURLs?.(overview)?.find((url) => typeof url === "string" && url.length > 0);
+            if (custom)
+                return custom;
+            const native = appStore?.GetVerticalCapsuleURLForApp?.(overview);
+            if (typeof native === "string" && native.length > 0)
+                return native;
+        }
+    }
+    catch {
+        // Fall back to Steam CDN when appStore is unavailable.
+    }
+    return numericId < 0x80000000
+        ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`
+        : undefined;
+}
 function PlayTimeBarRow({ title, seconds, maxSeconds, displayTime, detail, gameId, coverScale = 1, emptyLabel, focusable, onActivate, }) {
     const positive = Number.isFinite(seconds) && seconds > 0;
     const width = positive && maxSeconds > 0
@@ -61940,15 +62645,41 @@ function PlayTimeBarRow({ title, seconds, maxSeconds, displayTime, detail, gameI
         : "0%";
     const coverWidth = 36 * coverScale;
     const coverHeight = 54 * coverScale;
-    const coverUrl = gameId && /^\d+$/.test(gameId) && Number(gameId) < 0x80000000
-        ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_600x900.jpg`
-        : undefined;
+    const coverUrl = resolveCoverUrl(gameId);
     const coverIcon = gameId ? (SP_JSX.jsxs("span", { style: { position: "relative", display: "block", flexShrink: 0, width: coverWidth, height: coverHeight, overflow: "hidden", borderRadius: 2 }, children: [SP_JSX.jsx("span", { "aria-hidden": "true", style: { display: "block", width: coverWidth, height: coverHeight, background: colors.surfaceKnockout } }), coverUrl ? SP_JSX.jsx("img", { src: coverUrl, alt: "", loading: "lazy", decoding: "async", style: { position: "absolute", inset: 0, width: coverWidth, height: coverHeight, objectFit: "cover", borderRadius: 2 }, onError: (event) => { event.currentTarget.style.display = "none"; } }, gameId) : null] })) : undefined;
     const isFocusable = focusable ?? Boolean(onActivate);
-    return (SP_JSX.jsx(DFL.Field, { label: title, description: detail, icon: coverIcon, focusable: isFocusable, highlightOnFocus: isFocusable, onActivate: onActivate, onClick: onActivate, bottomSeparator: "standard", childrenLayout: "below", children: SP_JSX.jsxs("div", { style: rowStyle, children: [SP_JSX.jsx("span", { style: { fontWeight: fontWeight.semibold }, children: positive ? formatPlaytimeDuration(seconds, displayTime) : emptyLabel ?? formatPlaytimeDuration(0, displayTime) }), SP_JSX.jsx("div", { style: trackStyle, children: SP_JSX.jsx("div", { style: { height: "100%", width, background: colors.accent } }) })] }) }));
+    return (SP_JSX.jsx(DFL.Field, { label: title, description: detail, icon: coverIcon, focusable: isFocusable, highlightOnFocus: isFocusable, onActivate: onActivate, onClick: onActivate, bottomSeparator: "standard", childrenLayout: "below", children: SP_JSX.jsxs("div", { style: rowStyle, children: [SP_JSX.jsx("div", { style: trackStyle, children: SP_JSX.jsx("div", { style: { height: "100%", width, background: colors.accent } }) }), SP_JSX.jsx("span", { style: valueStyle, children: positive ? formatPlaytimeDuration(seconds, displayTime) : emptyLabel ?? formatPlaytimeDuration(0, displayTime) })] }) }));
 }
 
-function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }) {
+const pagerRowStyle = {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.md,
+};
+const pagerButtonStyle = {
+    flex: "0 0 auto",
+    width: "auto",
+    minWidth: 120,
+};
+const pagerButtonContentStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.xs,
+};
+const pagerLabelHostStyle = {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
+};
+const triggerGlyphStyle = {
+    height: 18,
+    width: "auto",
+    flexShrink: 0,
+};
+function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext, bindTriggers = true, showTriggerGlyphs = true, }) {
     const t = useT();
     const handleButtonDown = (event) => {
         if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && hasPrevious) {
@@ -61960,14 +62691,36 @@ function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext }) {
             onNext();
         }
     };
-    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", onButtonDown: handleButtonDown, children: [SP_JSX.jsx(FocusableButton, { disabled: !hasPrevious, onClick: onPrevious, children: `${t("playtimeScreens.leftTrigger")} ${t("playtimeScreens.previous")}` }), SP_JSX.jsx(DFL.Field, { label: label, focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(FocusableButton, { disabled: !hasNext, onClick: onNext, children: `${t("playtimeScreens.rightTrigger")} ${t("playtimeScreens.next")}` })] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: pagerRowStyle, onButtonDown: bindTriggers ? handleButtonDown : undefined, children: [SP_JSX.jsx(FocusableButton, { style: pagerButtonStyle, disabled: !hasPrevious, onClick: onPrevious, children: showTriggerGlyphs ? (SP_JSX.jsxs("span", { style: pagerButtonContentStyle, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, style: triggerGlyphStyle }), t("playtimeScreens.previous")] })) : t("playtimeScreens.previous") }), SP_JSX.jsx("div", { style: pagerLabelHostStyle, children: SP_JSX.jsx(DFL.Field, { label: label, focusable: false, bottomSeparator: "none" }) }), SP_JSX.jsx(FocusableButton, { style: pagerButtonStyle, disabled: !hasNext, onClick: onNext, children: showTriggerGlyphs ? (SP_JSX.jsxs("span", { style: pagerButtonContentStyle, children: [t("playtimeScreens.next"), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, style: triggerGlyphStyle })] })) : t("playtimeScreens.next") })] }));
 }
 
 const SESSION_LIMIT = 50;
 const dateKey$1 = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const sessionPagerStyle = {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.md,
+};
+const sessionPagerButtonStyle = {
+    flex: "0 0 auto",
+    width: "auto",
+    minWidth: 120,
+};
+const sessionPagerLabelStyle = {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
+};
+const isSameLocalDay = (left, right) => left.getFullYear() === right.getFullYear()
+    && left.getMonth() === right.getMonth()
+    && left.getDate() === right.getDate();
 function GameActivityPage({ gameId }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+    const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
     const [year, setYear] = SP_REACT.useState(new Date().getFullYear());
     const [offset, setOffset] = SP_REACT.useState(0);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
@@ -61982,6 +62735,17 @@ function GameActivityPage({ gameId }) {
     const [sessionsError, setSessionsError] = SP_REACT.useState("");
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const range = SP_REACT.useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+    const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+    SP_REACT.useEffect(() => {
+        if (!available || resolvedLocalDeviceId || typeof syncStatus !== "function")
+            return;
+        let cancelled = false;
+        void syncStatus().then((status) => {
+            if (!cancelled && status?.device_id)
+                setLocalDeviceId(status.device_id);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
     SP_REACT.useEffect(() => {
         setOffset(0);
     }, [gameId, snapshot.currentUser, snapshot.scope]);
@@ -62062,38 +62826,72 @@ function GameActivityPage({ gameId }) {
     const maxMonth = Math.max(0, ...activeMonths.map((item) => item.seconds));
     const monthLabel = (month) => formatDate(new Date(2024, month, 1), { month: "long" });
     new Date().getFullYear();
+    const handleTriggerNavigation = available && Boolean(gameId)
+        ? (event) => {
+            if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+                event.preventDefault();
+                setYear((value) => value - 1);
+                setOffset(0);
+            }
+            else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+                event.preventDefault();
+                setYear((value) => value + 1);
+                setOffset(0);
+            }
+        }
+        : undefined;
     let content;
     if (!snapshot.settingsLoaded) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (!available) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else if (!gameId) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: t("playtimeScreens.missingGameId") }) }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: t("playtimeScreens.missingGameId") }) }) }));
     }
     else {
         const sessionRows = sessions?.sessions ?? [];
         content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: snapshot.scope, rgOptions: [
                         { data: "device", label: t("playtimeScreens.thisDevice") },
                         { data: "all", label: t("playtimeScreens.allDevices") },
-                    ], onChange: (option) => { setOffset(0); void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, description: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: Boolean(daily?.hasPrev), hasNext: Boolean(daily?.hasNext), onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); } }), loading || dailyLoading || totalLoading ? SP_JSX.jsx(BusySpinner, {}) : overallError || dailyError || sessionsError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: overallError }) }) : null, dailyError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: dailyError }) }) : null, sessionsError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: sessionsError }) }) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime, focusable: true }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
+                    ], onChange: (option) => { setOffset(0); void playtimeController.setScope(option.data); } }), SP_JSX.jsx(DFL.Field, { label: game?.game.name ?? gameId, focusable: false, children: formatPlaytimeDuration(game?.totalTime ?? 0, snapshot.settings.displayTime) }), SP_JSX.jsx(PeriodPager, { label: String(year), hasPrevious: Boolean(daily?.hasPrev), hasNext: Boolean(daily?.hasNext), onPrevious: () => { setYear((value) => value - 1); setOffset(0); }, onNext: () => { setYear((value) => value + 1); setOffset(0); }, bindTriggers: false }), loading || dailyLoading || totalLoading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : overallError || dailyError || sessionsError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: overallError }) }) : null, dailyError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: dailyError }) }) : null, sessionsError ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: sessionsError }) }) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.monthlyActivity") }), activeMonths.length ? activeMonths.map(({ month, seconds }) => (SP_JSX.jsx(PlayTimeBarRow, { title: monthLabel(month), seconds: seconds, maxSeconds: maxMonth, displayTime: snapshot.settings.displayTime, focusable: true }, month))) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), focusable: false })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.sessions") }), sessionRows.length ? sessionRows.map((session) => {
                                     const start = new Date(session.date);
                                     const end = new Date(start.getTime() + session.duration * 1000);
                                     const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+                                    const deviceLabel = !session.deviceId
+                                        ? ""
+                                        : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                                            ? t("playtimeScreens.thisDevice")
+                                            : session.deviceId.slice(0, 8);
                                     const details = [
                                         session.duration < 0 ? `−${formatPlaytimeDuration(Math.abs(session.duration), snapshot.settings.displayTime)}` : formatPlaytimeDuration(session.duration, snapshot.settings.displayTime),
-                                        session.deviceId ? session.deviceId.slice(0, 8) : "",
+                                        deviceLabel,
                                         session.migrated === "manually-changed" ? t("playtimeScreens.manual") : "",
                                     ].filter(Boolean).join(" · ");
-                                    return SP_JSX.jsx(DFL.Field, { label: validDates ? session.duration < 0 ? formatDateTime(start) : `${formatDateTime(start)} – ${formatDateTime(end)}` : session.date, description: details, focusable: true, highlightOnFocus: true }, `${session.date}-${session.duration}`);
-                                }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false })] })] })), sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(FocusableButton, { disabled: loading || !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx(DFL.Field, { label: sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0), focusable: false }), SP_JSX.jsx(FocusableButton, { disabled: loading || !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), layout: "inline", disabled: loading || dailyLoading || totalLoading, onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
+                                    const sessionLabel = validDates
+                                        ? session.duration < 0
+                                            ? formatDateTime(start)
+                                            : `${formatDateTime(start)} – ${isSameLocalDay(start, end) ? formatTime(end) : formatDateTime(end)}`
+                                        : session.date;
+                                    return SP_JSX.jsx(DFL.Field, { label: sessionLabel, description: details, focusable: true, highlightOnFocus: true }, `${session.date}-${session.duration}`);
+                                }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noSessions"), focusable: false })] })] })), sessions && (sessionRows.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: sessionPagerStyle, children: [SP_JSX.jsx(FocusableButton, { style: sessionPagerButtonStyle, disabled: loading || !sessions.hasPrev, onClick: () => setOffset((value) => Math.max(0, value - SESSION_LIMIT)), children: t("playtimeScreens.previous") }), SP_JSX.jsx("div", { style: sessionPagerLabelStyle, children: SP_JSX.jsx(DFL.Field, { label: sessionRows.length ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + sessionRows.length)}` : formatNumber(0), focusable: false, bottomSeparator: "none" }) }), SP_JSX.jsx(FocusableButton, { style: sessionPagerButtonStyle, disabled: loading || !sessions.hasNext, onClick: () => setOffset((value) => value + SESSION_LIMIT), children: t("playtimeScreens.next") })] })) : null, SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshData"), layout: "inline", disabled: loading || dailyLoading || totalLoading, onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
     }
-    return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.gameActivity") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.gameActivity"), onButtonDown: handleTriggerNavigation, children: content }));
 }
 
+const timeInputsRowStyle = {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: space.md,
+};
+const timeInputCellStyle = {
+    flex: 1,
+    minWidth: 0,
+};
 function secondsFromFields(hours, minutes, seconds) {
     const values = [hours, minutes, seconds].map((value) => value === "" ? 0 : Number(value));
     if (values.some((value) => !Number.isSafeInteger(value) || value < 0))
@@ -62195,27 +62993,28 @@ function ManualAdjustPage() {
                 setError(t("playtimeScreens.invalidTime"));
             return;
         }
-        DFL.showModal(SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.manualReviewTitle"), strDescription: t("playtimeScreens.manualReviewBody"), onOK: () => { void apply(); }, bOKDisabled: busy, bCancelDisabled: busy, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.newTotal"), description: formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime), focusable: false })] }));
+        DFL.showModal(SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.manualReviewTitle"), strDescription: t("playtimeScreens.manualReviewBody"), onOK: () => { void apply(); }, bOKDisabled: busy, bCancelDisabled: busy, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), focusable: false, children: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.newTotal"), focusable: false, children: formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime) })] }));
     };
     let content;
     if (!snapshot.settingsLoaded) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (!available) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else if (loading) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (error && games.length === 0) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.manualAdjust"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), layout: "inline", onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", onClick: () => setRefreshCount((count) => count + 1), children: t("settings.action.refresh") })] });
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.manualAdjust") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: !games.length || busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setSelectedGame(String(option.data)) }), games.length === 0 ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), description: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime), focusable: false }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, disabled: busy, value: hours, onChange: (event) => { setHours(event.currentTarget.value); setSaved(false); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, disabled: busy, value: minutes, onChange: (event) => { setMinutes(event.currentTarget.value); setSaved(false); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.seconds"), mustBeNumeric: true, disabled: busy, value: seconds, onChange: (event) => { setSeconds(event.currentTarget.value); setSaved(false); } })] }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.delta"), description: delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), layout: "inline", disabled: !selectedGame || targetTotal === null || delta === 0 || busy, onClick: review, children: t("playtimeScreens.reviewApply") }), saved ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeScreens.adjustmentSaved") }) }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) });
+        const inputsDisabled = !selectedGame || busy;
+        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.adjustTimeHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: !games.length || busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setSelectedGame(String(option.data)) }), games.length === 0 ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.currentTotal"), focusable: false, children: formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: timeInputsRowStyle, children: [SP_JSX.jsx("div", { style: timeInputCellStyle, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, disabled: inputsDisabled, value: hours, onChange: (event) => { setHours(event.currentTarget.value); setSaved(false); } }) }), SP_JSX.jsx("div", { style: timeInputCellStyle, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, disabled: inputsDisabled, value: minutes, onChange: (event) => { setMinutes(event.currentTarget.value); setSaved(false); } }) }), SP_JSX.jsx("div", { style: timeInputCellStyle, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.seconds"), mustBeNumeric: true, disabled: inputsDisabled, value: seconds, onChange: (event) => { setSeconds(event.currentTarget.value); setSaved(false); } }) })] }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.delta"), focusable: false, children: delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}` }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.applyAdjustment"), layout: "inline", disabled: !selectedGame || targetTotal === null || delta === 0 || busy, onClick: review, children: t("playtimeScreens.reviewApply") }), saved ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeScreens.adjustmentSaved") }) }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) });
     }
-    return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.manualAdjust") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), children: content }));
 }
 
 const dateKey = (date) => {
@@ -62351,10 +63150,10 @@ function reportBody(props) {
         });
     })();
     const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: scope, rgOptions: [
+    return (SP_JSX.jsxs(DFL.DialogBody, { style: { ...PLAYTIME_CONTENT_STYLE, display: "flex", flexDirection: "column", gap: space.md }, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: scope, rgOptions: [
                     { data: "device", label: t("playtimeScreens.thisDevice") },
                     { data: "all", label: t("playtimeScreens.allDevices") },
-                ], onChange: (option) => onScopeChange(option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), selectedOption: sortBy, rgOptions: sortOptions.map((value) => ({ data: value, label: t(`playtimeSetup.sort_${value}`) })), onChange: (option) => onSortChange(String(option.data)) }), tab !== "allTime" ? (SP_JSX.jsx(PeriodPager, { label: reportLabel(range), hasPrevious: hasPrevious, hasNext: hasNext, onPrevious: onPrevious, onNext: onNext })) : null, loading ? SP_JSX.jsx(BusySpinner, {}) : error ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.reports"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.reports") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.total"), description: formatPlaytimeDuration(totalTime, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.dailyAverage"), description: formatPlaytimeDuration(dailyAverage, displayTime), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.activeDays"), description: formatNumber(activeDays), focusable: false })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byDay") }), dailyRows.length ? dailyRows.map((day) => {
+                ], onChange: (option) => onScopeChange(option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), selectedOption: sortBy, rgOptions: sortOptions.map((value) => ({ data: value, label: t(`playtimeSetup.sort_${value}`) })), onChange: (option) => onSortChange(String(option.data)) }), tab !== "allTime" ? (SP_JSX.jsx(PeriodPager, { label: reportLabel(range), hasPrevious: hasPrevious, hasNext: hasNext, onPrevious: onPrevious, onNext: onNext, bindTriggers: false })) : null, loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshData"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.summary") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.total"), focusable: false, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.dailyAverage"), focusable: false, children: formatPlaytimeDuration(dailyAverage, displayTime) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.activeDays"), focusable: false, children: formatNumber(activeDays) })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byDay") }), dailyRows.length ? dailyRows.map((day) => {
                                 const topGame = day.games.slice().sort((left, right) => right.totalTime - left.totalTime)[0]?.game.name;
                                 return (SP_JSX.jsx(PlayTimeBarRow, { title: formatDate(displayDate(day.date), { weekday: "short", month: "short", day: "numeric" }), detail: topGame, seconds: day.total, maxSeconds: maxDayTime, displayTime: displayTime, emptyLabel: t("playtimeScreens.noTime") }, day.date));
                             }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noPeriodActivity"), description: scope === "device" ? `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` : undefined, focusable: false })] })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.byGame") }), shownGames.length ? shownGames.map((item) => {
@@ -62364,7 +63163,7 @@ function reportBody(props) {
                                     tab === "allTime" && recentIds.has(item.game.id) ? t("playtimeScreens.recent") : "",
                                 ].filter(Boolean).join(" · ");
                                 return (SP_JSX.jsx(PlayTimeBarRow, { gameId: item.game.id, coverScale: coverScale, title: item.game.name, detail: detail, seconds: item.totalTime, maxSeconds: maxGameTime, displayTime: displayTime, onActivate: () => DFL.Navigation.Navigate(playtimeGameRoute(item.game.id)) }, item.game.id));
-                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }), periodGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < periodGames.length, onPrevious: () => onGamePage(safeGamePage - 1), onNext: () => onGamePage(safeGamePage + 1) })) : null] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.reports"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] }))] }));
+                            }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noGameActivity"), focusable: false }), periodGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(periodGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < periodGames.length, onPrevious: () => onGamePage(safeGamePage - 1), onNext: () => onGamePage(safeGamePage + 1), bindTriggers: false, showTriggerGlyphs: false })) : null] }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshData"), layout: "inline", onClick: onRefresh, children: t("settings.action.refresh") })] }))] }));
 }
 function ReportsPage() {
     const t = useT();
@@ -62422,14 +63221,27 @@ function ReportsPage() {
         { data: "monthly", title: t("playtimeScreens.monthly"), content: null },
         { data: "allTime", title: t("playtimeScreens.allTime"), content: null },
     ];
+    const showTabs = snapshot.settingsLoaded && available;
+    const handleTriggerNavigation = showTabs && tab !== "allTime"
+        ? (event) => {
+            if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+                event.preventDefault();
+                setOffset((value) => value - 1);
+            }
+            else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+                event.preventDefault();
+                setOffset((value) => value + 1);
+            }
+        }
+        : undefined;
     let content;
     if (!snapshot.settingsLoaded) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (!available) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else {
         content = SP_JSX.jsx(DFL.Tabs, { activeTab: tab, onShowTab: changeTab, autoFocusContents: true, tabs: scopeOptions.map((item) => ({
@@ -62463,7 +63275,7 @@ function ReportsPage() {
                 }) : null,
             })) });
     }
-    return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.reports") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.reports"), scrollable: !showTabs, onButtonDown: handleTriggerNavigation, children: content }));
 }
 
 const statusKeys = {
@@ -62479,18 +63291,26 @@ function AddRuleModal({ games, onSave, closeModal, }) {
     const [gameId, setGameId] = SP_REACT.useState("");
     const [status, setStatus] = SP_REACT.useState("pause");
     const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
     const save = async () => {
         if (!gameId || busy)
             return;
         setBusy(true);
+        setError("");
         try {
             await onSave(gameId, status);
+            closeModal?.();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
         }
         finally {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: save, bOKDisabled: !gameId || busy, bCancelDisabled: busy, closeModal: closeModal, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, disabled: busy, rgOptions: newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) })] });
+    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: save, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, bOKDisabled: !gameId || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, disabled: busy, rgOptions: newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] });
 }
 function TrackingStatusPage() {
     const t = useT();
@@ -62563,12 +63383,12 @@ function TrackingStatusPage() {
             refresh();
         });
     };
-    const add = (gameId, status) => performAction(async () => {
+    const add = async (gameId, status) => {
         const saved = await setGameTrackingStatus({ game_id: gameId, status });
         if (!saved)
             throw new Error(t("playtimeScreens.ruleFailure"));
         refresh();
-    });
+    };
     const openAddRule = () => {
         if (busy)
             return;
@@ -62582,20 +63402,20 @@ function TrackingStatusPage() {
     };
     let content;
     if (!snapshot.settingsLoaded) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else if (!available) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
-                        ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
-                        : t("playtimeScreens.disabledNotice"), focusable: false }), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else if (loading) {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx(FocusableButton, { onClick: () => DFL.Navigation.NavigateBack(), children: t("playtimeScreens.back") })] });
+        content = SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.trackingStatus") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.trackingStatus"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addGameRule") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.allDefault"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.trackingStatus"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.trackingStatus"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
+        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.trackingRulesHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.addGameRule"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.allDefault"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.ruleModes"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
     }
-    return (SP_JSX.jsxs(DFL.Focusable, { style: { height: "100%" }, onCancelButton: () => DFL.Navigation.NavigateBack(), children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.trackingStatus") }), SP_JSX.jsx(DFL.ScrollPanelGroup, { children: SP_JSX.jsx("div", { style: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md }, children: content }) })] }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingStatus"), children: content }));
 }
 
 const GameRoute = () => {
