@@ -64,6 +64,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setOverall(items);
       setTotalLoading(false);
     }).catch((cause: unknown) => {
+      if (cancelled) return;
       setOverallError(translateBackendError(cause));
       setTotalLoading(false);
     });
@@ -83,6 +84,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setDaily(period);
       setDailyLoading(false);
     }).catch((cause: unknown) => {
+      if (cancelled) return;
       setDailyError(translateBackendError(cause));
       setDailyLoading(false);
     });
