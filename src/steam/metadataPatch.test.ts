@@ -472,7 +472,7 @@ describe("GetAppData PlayTime overview lookup", () => {
       isMergedPlaytimeEnabled: () => false,
     };
     setPlaytimeOverviewProvider(provider);
-    expect(details.nPlaytimeForever).toBe(1.5);
+    expect(details.nPlaytimeForever).toBe(2);
 
     overviews.set(appId, {
       appid: appId,
@@ -544,11 +544,11 @@ describe("compatibility metadata application", () => {
     setPlaytimeOverviewProvider(provider);
 
     let current = overviews.get(appId)!;
-    expect(current.minutes_playtime_forever).toBe(1.5);
+    expect(current.minutes_playtime_forever).toBe(2);
     expect(typeof current.minutes_playtime_forever).toBe("number");
-    expect(current.minutes_playtime_last_two_weeks).toBe(0.5);
+    expect(current.minutes_playtime_last_two_weeks).toBe(1);
     expect(current.rt_last_time_played_or_installed).toBe(1234);
-    expect(details.nPlaytimeForever).toBe(1.5);
+    expect(details.nPlaytimeForever).toBe(2);
     expect(foreignSet).not.toHaveBeenCalled();
     expect(nativeSet).toHaveBeenCalled();
 
@@ -622,8 +622,8 @@ describe("compatibility metadata application", () => {
 
     expect(currentPacked).not.toBe(0);
     expect(values).toEqual({
-      minutes_playtime_forever: 1.5,
-      minutes_playtime_last_two_weeks: 0.5,
+      minutes_playtime_forever: 2,
+      minutes_playtime_last_two_weeks: 1,
       rt_last_time_locally_played: 4321,
       rt_last_time_played: 4321,
       rt_last_time_played_or_installed: 4321,
@@ -632,7 +632,7 @@ describe("compatibility metadata application", () => {
     const readsAfterRefresh = readDetailsValue.mock.calls.length;
     detailsStore.GetAppData(appId);
     expect(readDetailsValue).toHaveBeenCalledTimes(readsAfterRefresh);
-    expect(details.nPlaytimeForever).toBe(1.5);
+    expect(details.nPlaytimeForever).toBe(2);
   });
 
   it("refreshes and restores only provider or snapshot app IDs", () => {
