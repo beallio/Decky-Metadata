@@ -20,6 +20,7 @@ export class UserStateManager {
   private loading: Promise<string | null> | undefined;
   private pending: PendingUser | undefined;
   private applying = false;
+  private generation = 0;
   private readonly listeners = new Set<(event: UserStateEvent) => void>();
 
   constructor(private readonly api: UserStateApi = defaultApi) {}
@@ -42,18 +43,26 @@ export class UserStateManager {
   }
 
   reset(): void {
+    this.generation += 1;
     this.currentUserId = null;
     this.loaded = false;
+    this.loading = undefined;
+    this.pending?.waiters.forEach(({ resolve }) => resolve());
+    this.pending = undefined;
   }
 
   async getCurrentUser(): Promise<string | null> {
     if (this.loaded) return this.currentUserId;
     if (!this.loading) {
+      const generation = this.generation;
       this.loading = this.api.getCurrentUser().then((steamId) => {
+        if (generation !== this.generation) return null;
         this.currentUserId = steamId;
         this.loaded = true;
         return steamId;
-      }).finally(() => { this.loading = undefined; });
+      }).finally(() => {
+        if (generation === this.generation) this.loading = undefined;
+      });
     }
     return this.loading;
   }
@@ -83,9 +92,14 @@ export class UserStateManager {
       while (this.pending) {
         const pending = this.pending;
         this.pending = undefined;
+        const generation = this.generation;
         try {
           if (pending.steamId === null) await this.api.clearCurrentUser();
           else await this.api.setCurrentUser(pending.steamId);
+          if (generation !== this.generation) {
+            pending.waiters.forEach(({ resolve }) => resolve());
+            continue;
+          }
           this.currentUserId = pending.steamId;
           this.loaded = true;
           const event: UserStateEvent = pending.steamId === null
@@ -96,7 +110,10 @@ export class UserStateManager {
           }
           pending.waiters.forEach(({ resolve }) => resolve());
         } catch (error) {
-          pending.waiters.forEach(({ reject }) => reject(error));
+          pending.waiters.forEach((waiter) => {
+            if (generation === this.generation) waiter.reject(error);
+            else waiter.resolve();
+          });
         }
       }
     } finally {

@@ -209,6 +209,49 @@ describe("PlaytimeSessionTracker", () => {
     expect(harness.api.getCurrentUser).not.toHaveBeenCalled();
     harness.tracker.stop();
   });
+  it("does not publish initialization after tracking is disabled during the account read", async () => {
+    const harness = setup();
+    const reading = deferred<string | null>();
+    harness.api.getCurrentUser.mockReturnValueOnce(reading.promise);
+    const starting = harness.tracker.start();
+    await flush();
+
+    await harness.tracker.setEligibility(false, false);
+    reading.resolve(USER_A);
+    await starting;
+
+    expect(harness.tracker.getCurrentUser()).toBeNull();
+    harness.tracker.stop();
+  });
+
+  it("does not publish initialization after a conflicted account open finishes", async () => {
+    const harness = setup();
+    const opening = deferred<null>();
+    harness.api.getCurrentUser.mockResolvedValueOnce(null);
+    harness.api.setCurrentUser.mockReturnValueOnce(opening.promise);
+    const starting = harness.tracker.start();
+    await flush();
+    expect(harness.api.setCurrentUser).toHaveBeenCalledWith(USER_A);
+
+    const conflicting = harness.tracker.setEligibility(true, true);
+    opening.resolve(null);
+    await Promise.all([starting, conflicting]);
+
+    expect(harness.tracker.getCurrentUser()).toBeNull();
+    expect(harness.api.clearCurrentUser).toHaveBeenCalledOnce();
+    harness.tracker.stop();
+  });
+
+  it("closes the backend account when tracking becomes conflicted", async () => {
+    const harness = setup();
+    await harness.tracker.start();
+
+    await harness.tracker.setEligibility(true, true);
+
+    expect(harness.api.clearCurrentUser).toHaveBeenCalledOnce();
+    harness.tracker.stop();
+  });
+
 
   it("handles login changes locally while conflicted", async () => {
     const harness = setup({ conflict: true });
@@ -283,6 +326,46 @@ describe("PlaytimeSessionTracker", () => {
     expect(harness.api.setCurrentUser).toHaveBeenCalledWith(USER_B);
     harness.tracker.stop();
   });
+  it("waits for a suspend commit before switching accounts", async () => {
+    const harness = setup();
+    const saving = deferred<null>();
+    harness.api.addTime.mockReturnValueOnce(saving.promise);
+    await harness.tracker.start();
+    harness.setApps([{ id: "440", name: "Team Fortress 2" }]);
+    harness.setNow(11_000);
+
+    harness.suspend();
+    await flush();
+    const switching = harness.tracker.handleUserChange(USER_B);
+    await flush();
+    expect(harness.api.setCurrentUser).not.toHaveBeenCalledWith(USER_B);
+
+    saving.resolve(null);
+    await switching;
+    expect(harness.api.setCurrentUser).toHaveBeenCalledWith(USER_B);
+    harness.tracker.stop();
+  });
+
+  it("does not switch accounts when a commit finishes after a conflict", async () => {
+    const harness = setup();
+    const saving = deferred<null>();
+    harness.api.addTime.mockReturnValueOnce(saving.promise);
+    await harness.tracker.start();
+    harness.setApps([{ id: "440", name: "Team Fortress 2" }]);
+    harness.setNow(11_000);
+    harness.setApps([]);
+
+    const switching = harness.tracker.handleUserChange(USER_B);
+    await flush();
+    const conflicting = harness.tracker.setEligibility(true, true);
+    saving.resolve(null);
+    await Promise.all([switching, conflicting]);
+
+    expect(harness.api.setCurrentUser).not.toHaveBeenCalledWith(USER_B);
+    expect(harness.api.clearCurrentUser).toHaveBeenCalledOnce();
+    harness.tracker.stop();
+  });
+
 
   it("handles logout locally while PlayTime is disabled", async () => {
     const harness = setup({ enabled: false });

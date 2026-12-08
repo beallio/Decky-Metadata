@@ -175,6 +175,76 @@ describe("PlaytimeController", () => {
     expect(harness.controller.getSnapshot().lastError).toBe("");
     harness.controller.stop();
   });
+  it("publishes an enabled account only after settings and its database are ready", async () => {
+    const harness = setup({ import_settings_done: true });
+    harness.controller.start();
+    await flush();
+
+    const events: string[] = [];
+    const saving = deferred<PlaytimeSettings>();
+    harness.settingsStore.set.mockImplementation((settings) => {
+      events.push("set_playtime_settings");
+      return saving.promise.then(() => settings);
+    });
+    const setCurrentUser = vi.fn(async () => { events.push("setCurrentUser"); });
+    harness.tracker.setEligibility = vi.fn(async (enabled, conflict) => {
+      if (!enabled || conflict) return;
+      await setCurrentUser();
+      harness.tracker.user(USER);
+    });
+    let wasReady = false;
+    const unsubscribe = harness.controller.subscribe(() => {
+      const snapshot = harness.controller.getSnapshot();
+      const ready = snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+      if (ready && !wasReady) events.push("published snapshot");
+      wasReady = ready;
+    });
+
+    const enabling = harness.controller.setSettings({
+      ...harness.controller.getSnapshot().settings,
+      enabled: true,
+    });
+    await flush();
+    expect(events).toEqual(["set_playtime_settings"]);
+
+    saving.resolve({ ...DEFAULT_PLAYTIME_SETTINGS, enabled: true, import_settings_done: true });
+    await enabling;
+    await flush();
+
+    expect(events).toEqual(["set_playtime_settings", "setCurrentUser", "published snapshot"]);
+    unsubscribe();
+    harness.controller.stop();
+  });
+
+  it("does not publish an enabled account when a conflict clears until the database opens", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.setConflict(true);
+    harness.controller.start();
+    await flush();
+
+    const events: string[] = [];
+    const setCurrentUser = vi.fn(async () => { events.push("setCurrentUser"); });
+    harness.tracker.setEligibility = vi.fn(async (enabled, conflict) => {
+      if (!enabled || conflict) return;
+      await setCurrentUser();
+      harness.tracker.user(USER);
+    });
+    let wasReady = false;
+    const unsubscribe = harness.controller.subscribe(() => {
+      const snapshot = harness.controller.getSnapshot();
+      const ready = snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+      if (ready && !wasReady) events.push("published snapshot");
+      wasReady = ready;
+    });
+
+    harness.setConflict(false);
+    await flush();
+
+    expect(events).toEqual(["setCurrentUser", "published snapshot"]);
+    unsubscribe();
+    harness.controller.stop();
+  });
+
 
   it("does not disable PlayTime when tracker startup fails", async () => {
     const harness = setup({ enabled: true, import_settings_done: true });

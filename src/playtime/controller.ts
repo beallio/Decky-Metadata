@@ -149,6 +149,8 @@ export class PlaytimeController {
   private mounted = false;
   private generation = 0;
   private overviewGeneration = 0;
+  private runtimeGeneration = 0;
+  private runtimeReady = false;
   private snapshot: PlaytimeSnapshot;
   private readonly listeners = new Set<() => void>();
   private readonly settingsBackend: SettingsStore;
@@ -196,11 +198,17 @@ export class PlaytimeController {
     this.mounted = true;
     const generation = ++this.generation;
     this.unsubscribeConflicts = this.conflicts.subscribe(() => {
-      this.publish({ conflict: this.conflicts.getConflict("playtime") });
+      const conflict = this.conflicts.getConflict("playtime");
+      const clearingConflict = this.snapshot.settings.enabled
+        && Boolean(this.snapshot.conflict.pluginName)
+        && !conflict.pluginName;
+      if (clearingConflict) this.runtimeReady = false;
+      this.publish({ conflict, ...(clearingConflict ? { currentUser: null } : {}) });
       this.applyRuntime();
     });
     this.publish({ conflict: this.conflicts.getConflict("playtime") });
     this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
+      if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName && !this.runtimeReady) return;
       this.publish({ currentUser });
       void this.refreshOverview();
     });
@@ -211,6 +219,8 @@ export class PlaytimeController {
     if (!this.mounted) return;
     this.mounted = false;
     this.generation += 1;
+    this.runtimeGeneration += 1;
+    this.runtimeReady = false;
     this.overviewGeneration += 1;
     this.queued?.waiters.forEach(({ resolve }) => resolve(false));
     this.queued = undefined;
@@ -229,7 +239,15 @@ export class PlaytimeController {
     if (!this.mounted || !this.snapshot.settingsLoaded) return false;
     const settings = normalizeSettings(next);
     if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName) return false;
-    this.publish({ settings, scope: settings.scope, busy: true, lastError: "" });
+    const enabling = settings.enabled && !this.snapshot.settings.enabled;
+    if (enabling) this.runtimeReady = false;
+    this.publish({
+      settings,
+      scope: settings.scope,
+      busy: true,
+      lastError: "",
+      ...(enabling ? { currentUser: null } : {}),
+    });
     return new Promise<boolean>((resolve) => {
       if (this.queued) {
         this.queued.settings = settings;
@@ -372,15 +390,22 @@ export class PlaytimeController {
 
   private applyRuntime(): void {
     if (!this.snapshot.settingsLoaded) return;
+    const generation = ++this.runtimeGeneration;
+    this.runtimeReady = false;
     const ready = this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
-    const overviewGeneration = this.overviewGeneration;
     if (this.shouldProvideOverview()) {
       if (this.providerRegistered) notifyPlaytimeOverviewChanged();
     } else this.clearProvider();
+    const overviewGeneration = this.overviewGeneration;
     void Promise.resolve(ready).then(() => {
+      if (!this.mounted || generation !== this.runtimeGeneration) return;
+      this.runtimeReady = true;
+      if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
+        this.publish({ currentUser: this.tracker.getCurrentUser() });
+      }
       if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview()) return this.refreshOverview();
     }).catch((error) => {
-      if (this.mounted) this.publish({ lastError: translateBackendError(error) });
+      if (this.mounted && generation === this.runtimeGeneration) this.publish({ lastError: translateBackendError(error) });
     });
   }
 
