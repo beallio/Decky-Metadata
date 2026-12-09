@@ -627,7 +627,19 @@
     "sessionSortOldest": "오래된순",
     "sessionSortLongest": "긴 시간순",
     "noMonthSessions": "{{month}}에 기록된 세션이 없습니다.",
-    "yearShare": "연간 {{value}}%"
+    "yearShare": "연간 {{value}}%",
+    "editorActivityHeading": "활동",
+    "editorTrackingHeading": "추적",
+    "editorLastPlayedLabel": "마지막 플레이",
+    "editorNoPlaytimeYet": "기록된 플레이 시간이 없습니다",
+    "editorLaunchToTrack": "게임을 실행하면 기록이 시작됩니다",
+    "editorNoSessionsRecorded": "기록된 세션이 없습니다",
+    "editorActivityDescription": "이 게임의 월별 추이, 기기별 비중 및 개별 플레이 세션을 확인합니다.",
+    "editorOpenActivityAction": "활동 열기",
+    "editorAdjustDescription": "이 게임의 총 기록 플레이 시간을 조정합니다.",
+    "editorAdjustAction": "시간 조정",
+    "editorSettingsLabel": "PlayTime 설정",
+    "editorSettingsDescription": "동기화, 리포트, 휴식 알림 및 가져오기 옵션을 설정합니다."
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat 시간",
@@ -849,7 +861,8 @@
       "storeCategories": "상점 카테고리",
       "shortcutName": "바로가기 이름",
       "advanced": "고급",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "현재 일치 항목",
     "loadFromSteam": "Steam에서 불러오기",

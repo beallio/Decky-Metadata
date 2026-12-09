@@ -615,6 +615,15 @@ describe("PlayTime screens", () => {
     resolvePage({ sessions: [], offset: 50, limit: 50, hasPrev: true, hasNext: false });
   });
 
+  it("pre-selects initialGameId on ManualAdjustPage when opened from Edit Metadata", async () => {
+    const tree = nodes(await renderWithEffects(() => ManualAdjustPage({ initialGameId: game.id })));
+    const select = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
+    expect(select.props.selectedOption).toBe(game.id);
+    const hours = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!;
+    expect(hours.props.value).toBe("2");
+    expect(hours.props.disabled).toBe(false);
+  });
+
   it("clears manual adjustment input when the active account changes", async () => {
     let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     (tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!.props.onChange as (option: SelectEvent) => void)({ data: game.id });

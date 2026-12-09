@@ -80,6 +80,7 @@ const toast = vi.hoisted(() => ({
 
 // What the game page shows for this game; tests set it per case.
 const hltbMatch = vi.hoisted(() => ({ entry: null as HltbEntry | null, effectiveEnabled: true }));
+const playtimeMock = vi.hoisted(() => ({ available: true }));
 const state = vi.hoisted(() => ({ values: [] as any[], cursor: 0 }));
 const refs = vi.hoisted(() => ({ values: [] as any[], cursor: 0 }));
 type MockEffect = (() => unknown) & { deps: readonly unknown[] | undefined };
@@ -112,6 +113,10 @@ vi.mock("./artwork/controller", () => ({
 }));
 vi.mock("./components/editor/ArtworkEditorPage", () => ({
   ArtworkEditorPage: "ArtworkEditorPage",
+}));
+vi.mock("./playtime/components/PlayTimeEditorTab", () => ({
+  PlayTimeEditorTab: "PlayTimeEditorTab",
+  usePlaytimeEditorAvailability: () => playtimeMock.available,
 }));
 vi.mock("./steam", () => steam);
 vi.mock("./steam/gamepadTextArea", () => ({ getGamepadTextArea: () => textarea.component }));
@@ -567,11 +572,16 @@ describe("MetadataPage compatibility status", () => {
     expect(layout.pages.map(({ id }) => id)).toEqual(EDITOR_PAGE_ORDER);
     expect(layout.pages.every(({ icon }) => icon !== undefined)).toBe(true);
     expect(layout.pages.map(({ visible }) => visible)).toEqual(
-      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "artwork" || id === "hltb")),
+      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "artwork" || id === "hltb" || id === "playtime")),
     );
     expect(layout.pages.filter(({ separatorBefore }) => separatorBefore === true).map(({ id }) => id)).toEqual(
       nonSteam ? ["advanced"] : [],
     );
+
+    playtimeMock.available = false;
+    const disabledLayout = layoutProps(renderPage());
+    expect(disabledLayout.pages.find(({ id }) => id === "playtime")?.visible).toBe(false);
+    playtimeMock.available = true;
   });
 
   it("puts Steam App ID and shortcut-name actions on their own pages", () => {
@@ -1181,7 +1191,7 @@ describe("MetadataPage compatibility status", () => {
     const initialPage = renderPage();
     const initialLayout = layoutProps(initialPage);
     expect(initialLayout.page).toBe("artwork");
-    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "hltb"]);
+    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "hltb", "playtime"]);
 
     const page = openPage("HowLongToBeat");
     const layout = layoutProps(page);
@@ -1211,15 +1221,20 @@ describe("MetadataPage compatibility status", () => {
     expect(backend.saveSteamOverride).toHaveBeenLastCalledWith(65540, { hltb_game_id: null });
   });
 
-  it("hides the Steam game HLTB page and shows only Artwork when HLTB times are off", () => {
+  it("hides the Steam game HLTB page when HLTB times are off and shows only Artwork when PlayTime is also off", () => {
     steam.isNonSteamApp.mockReturnValue(false);
     hltbMatch.effectiveEnabled = false;
     try {
       const layout = layoutProps(renderPage());
       expect(layout.page).toBe("artwork");
-      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork"]);
+      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "playtime"]);
+
+      playtimeMock.available = false;
+      const layoutNoPlaytime = layoutProps(renderPage());
+      expect(layoutNoPlaytime.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork"]);
     } finally {
       hltbMatch.effectiveEnabled = true;
+      playtimeMock.available = true;
     }
   });
 

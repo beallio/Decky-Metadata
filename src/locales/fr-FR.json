@@ -629,7 +629,19 @@
     "sessionSortOldest": "Plus anciennes",
     "sessionSortLongest": "Plus longues",
     "noMonthSessions": "Aucune session enregistrée en {{month}}.",
-    "yearShare": "{{value}} % de l’année"
+    "yearShare": "{{value}} % de l’année",
+    "editorActivityHeading": "Activité",
+    "editorTrackingHeading": "Suivi",
+    "editorLastPlayedLabel": "Dernière partie",
+    "editorNoPlaytimeYet": "Aucun temps de jeu enregistré",
+    "editorLaunchToTrack": "Lancez le jeu pour démarrer le suivi",
+    "editorNoSessionsRecorded": "Aucune session enregistrée",
+    "editorActivityDescription": "Consultez le détail mensuel, la répartition par appareil et les sessions de ce jeu.",
+    "editorOpenActivityAction": "Ouvrir l’activité",
+    "editorAdjustDescription": "Ajuster le temps total enregistré pour ce jeu.",
+    "editorAdjustAction": "Ajuster le temps",
+    "editorSettingsLabel": "Paramètres PlayTime",
+    "editorSettingsDescription": "Configurer la synchronisation, les rapports, les rappels et l’importation."
   },
   "storeRow": {
     "hltbAriaLabel": "Temps HowLongToBeat",
@@ -861,7 +873,8 @@
       "storeCategories": "Catégories du magasin",
       "shortcutName": "Nom du raccourci",
       "advanced": "Avancé",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "Correspondance actuelle",
     "loadFromSteam": "Charger depuis Steam",

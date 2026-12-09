@@ -3424,7 +3424,19 @@ var playtimeScreens$o = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -3671,7 +3683,8 @@ var editor$o = {
 		storeCategories: "فئات المتجر",
 		shortcutName: "اسم الاختصار",
 		advanced: "إعدادات متقدمة",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "المطابقة الحالية",
 	loadFromSteam: "تحميل من Steam",
@@ -4679,7 +4692,19 @@ var playtimeScreens$n = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -4906,7 +4931,8 @@ var editor$n = {
 		storeCategories: "Категории в магазина",
 		shortcutName: "Име на прекия път",
 		advanced: "Разширени",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Текущо съвпадение",
 	loadFromSteam: "Зареждане от Steam",
@@ -5916,7 +5942,19 @@ var playtimeScreens$m = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -6153,7 +6191,8 @@ var editor$m = {
 		storeCategories: "Kategorie v obchodu",
 		shortcutName: "Název zástupce",
 		advanced: "Pokročilé",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuální shoda",
 	loadFromSteam: "Načíst ze Steamu",
@@ -7161,7 +7200,19 @@ var playtimeScreens$l = {
 	sessionSortOldest: "Älteste zuerst",
 	sessionSortLongest: "Längste zuerst",
 	noMonthSessions: "Keine Sitzungen im {{month}} erfasst.",
-	yearShare: "{{value}} % des Jahres"
+	yearShare: "{{value}} % des Jahres",
+	editorActivityHeading: "Aktivität",
+	editorTrackingHeading: "Erfassung",
+	editorLastPlayedLabel: "Zuletzt gespielt",
+	editorNoPlaytimeYet: "Noch keine Spielzeit erfasst",
+	editorLaunchToTrack: "Spiel starten, um die Erfassung zu beginnen",
+	editorNoSessionsRecorded: "Keine Sitzungen erfasst",
+	editorActivityDescription: "Monatsübersicht, Geräteverteilung und einzelne Spielsitzungen für dieses Spiel ansehen.",
+	editorOpenActivityAction: "Aktivität öffnen",
+	editorAdjustDescription: "Erfasste Gesamtspielzeit für dieses Spiel anpassen.",
+	editorAdjustAction: "Zeit anpassen",
+	editorSettingsLabel: "PlayTime-Einstellungen",
+	editorSettingsDescription: "Synchronisierung, Berichte, Pausenerinnerungen und Import konfigurieren."
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -7388,7 +7439,8 @@ var editor$l = {
 		storeCategories: "Shop-Kategorien",
 		shortcutName: "Verknüpfungsname",
 		advanced: "Erweitert",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuelle Zuordnung",
 	loadFromSteam: "Von Steam laden",
@@ -8396,7 +8448,19 @@ var playtimeScreens$k = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -8623,7 +8687,8 @@ var editor$k = {
 		storeCategories: "Κατηγορίες καταστήματος",
 		shortcutName: "Όνομα συντόμευσης",
 		advanced: "Για προχωρημένους",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Τρέχουσα αντιστοίχιση",
 	loadFromSteam: "Φόρτωση από το Steam",
@@ -9631,7 +9696,19 @@ var playtimeScreens$j = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -9858,7 +9935,8 @@ var editor$j = {
 		storeCategories: "Store Categories",
 		shortcutName: "Shortcut Name",
 		advanced: "Advanced",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Current match",
 	loadFromSteam: "Load from Steam",
@@ -10867,7 +10945,19 @@ var playtimeScreens$i = {
 	sessionSortOldest: "Más antiguas",
 	sessionSortLongest: "Más largas",
 	noMonthSessions: "No hay sesiones registradas en {{month}}.",
-	yearShare: "{{value}}% del año"
+	yearShare: "{{value}}% del año",
+	editorActivityHeading: "Actividad",
+	editorTrackingHeading: "Seguimiento",
+	editorLastPlayedLabel: "Última partida",
+	editorNoPlaytimeYet: "Aún no hay tiempo registrado",
+	editorLaunchToTrack: "Inicia el juego para comenzar a registrar",
+	editorNoSessionsRecorded: "No hay sesiones registradas",
+	editorActivityDescription: "Consulta el desglose mensual, el reparto por dispositivo y las sesiones de este juego.",
+	editorOpenActivityAction: "Abrir actividad",
+	editorAdjustDescription: "Ajusta el tiempo total registrado para este juego.",
+	editorAdjustAction: "Ajustar tiempo",
+	editorSettingsLabel: "Ajustes de PlayTime",
+	editorSettingsDescription: "Configura sincronización, informes, avisos de descanso e importación."
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -11099,7 +11189,8 @@ var editor$i = {
 		storeCategories: "Categorías de la tienda",
 		shortcutName: "Nombre del acceso directo",
 		advanced: "Avanzado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Coincidencia actual",
 	loadFromSteam: "Cargar desde Steam",
@@ -12107,7 +12198,19 @@ var playtimeScreens$h = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -12334,7 +12437,8 @@ var editor$h = {
 		storeCategories: "Kaupan kategoriat",
 		shortcutName: "Pikakuvakkeen nimi",
 		advanced: "Lisäasetukset",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Nykyinen vastaavuus",
 	loadFromSteam: "Lataa Steamistä",
@@ -13343,7 +13447,19 @@ var playtimeScreens$g = {
 	sessionSortOldest: "Plus anciennes",
 	sessionSortLongest: "Plus longues",
 	noMonthSessions: "Aucune session enregistrée en {{month}}.",
-	yearShare: "{{value}} % de l’année"
+	yearShare: "{{value}} % de l’année",
+	editorActivityHeading: "Activité",
+	editorTrackingHeading: "Suivi",
+	editorLastPlayedLabel: "Dernière partie",
+	editorNoPlaytimeYet: "Aucun temps de jeu enregistré",
+	editorLaunchToTrack: "Lancez le jeu pour démarrer le suivi",
+	editorNoSessionsRecorded: "Aucune session enregistrée",
+	editorActivityDescription: "Consultez le détail mensuel, la répartition par appareil et les sessions de ce jeu.",
+	editorOpenActivityAction: "Ouvrir l’activité",
+	editorAdjustDescription: "Ajuster le temps total enregistré pour ce jeu.",
+	editorAdjustAction: "Ajuster le temps",
+	editorSettingsLabel: "Paramètres PlayTime",
+	editorSettingsDescription: "Configurer la synchronisation, les rapports, les rappels et l’importation."
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -13575,7 +13691,8 @@ var editor$g = {
 		storeCategories: "Catégories du magasin",
 		shortcutName: "Nom du raccourci",
 		advanced: "Avancé",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondance actuelle",
 	loadFromSteam: "Charger depuis Steam",
@@ -14584,7 +14701,19 @@ var playtimeScreens$f = {
 	sessionSortOldest: "Meno recenti",
 	sessionSortLongest: "Più lunghe",
 	noMonthSessions: "Nessuna sessione registrata in {{month}}.",
-	yearShare: "{{value}}% dell’anno"
+	yearShare: "{{value}}% dell’anno",
+	editorActivityHeading: "Attività",
+	editorTrackingHeading: "Monitoraggio",
+	editorLastPlayedLabel: "Ultima partita",
+	editorNoPlaytimeYet: "Nessun tempo di gioco registrato",
+	editorLaunchToTrack: "Avvia il gioco per iniziare il monitoraggio",
+	editorNoSessionsRecorded: "Nessuna sessione registrata",
+	editorActivityDescription: "Visualizza il riepilogo mensile, la quota per dispositivo e le singole sessioni.",
+	editorOpenActivityAction: "Apri attività",
+	editorAdjustDescription: "Modifica il tempo totale registrato per questo gioco.",
+	editorAdjustAction: "Modifica tempo",
+	editorSettingsLabel: "Impostazioni PlayTime",
+	editorSettingsDescription: "Configura sincronizzazione, report, promemoria e importazione."
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -14816,7 +14945,8 @@ var editor$f = {
 		storeCategories: "Categorie del Negozio",
 		shortcutName: "Nome del collegamento",
 		advanced: "Avanzate",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Corrispondenza attuale",
 	loadFromSteam: "Carica da Steam",
@@ -15823,7 +15953,19 @@ var playtimeScreens$e = {
 	sessionSortOldest: "古い順",
 	sessionSortLongest: "長い順",
 	noMonthSessions: "{{month}}のセッション記録はありません。",
-	yearShare: "年間の{{value}}%"
+	yearShare: "年間の{{value}}%",
+	editorActivityHeading: "アクティビティ",
+	editorTrackingHeading: "計測",
+	editorLastPlayedLabel: "最終プレイ",
+	editorNoPlaytimeYet: "プレイ時間の記録はまだありません",
+	editorLaunchToTrack: "ゲームを起動すると記録が始まります",
+	editorNoSessionsRecorded: "セッションの記録はありません",
+	editorActivityDescription: "月別グラフ、デバイス別の割合、各プレイセッションを確認します。",
+	editorOpenActivityAction: "アクティビティを開く",
+	editorAdjustDescription: "このゲームの累計プレイ時間を手動で調整します。",
+	editorAdjustAction: "時間を調整",
+	editorSettingsLabel: "PlayTime 設定",
+	editorSettingsDescription: "同期、レポート、休憩リマインダー、インポートを設定します。"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -16045,7 +16187,8 @@ var editor$e = {
 		storeCategories: "ストアカテゴリ",
 		shortcutName: "ショートカット名",
 		advanced: "詳細設定",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "現在の一致",
 	loadFromSteam: "Steam から読み込む",
@@ -17053,7 +17196,19 @@ var playtimeScreens$d = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -17280,7 +17435,8 @@ var editor$d = {
 		storeCategories: "მაღაზიის კატეგორიები",
 		shortcutName: "მალსახმობის სახელი",
 		advanced: "დამატებითი პარამეტრები",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "მიმდინარე შესატყვისი",
 	loadFromSteam: "Steam-იდან ჩატვირთვა",
@@ -18287,7 +18443,19 @@ var playtimeScreens$c = {
 	sessionSortOldest: "오래된순",
 	sessionSortLongest: "긴 시간순",
 	noMonthSessions: "{{month}}에 기록된 세션이 없습니다.",
-	yearShare: "연간 {{value}}%"
+	yearShare: "연간 {{value}}%",
+	editorActivityHeading: "활동",
+	editorTrackingHeading: "추적",
+	editorLastPlayedLabel: "마지막 플레이",
+	editorNoPlaytimeYet: "기록된 플레이 시간이 없습니다",
+	editorLaunchToTrack: "게임을 실행하면 기록이 시작됩니다",
+	editorNoSessionsRecorded: "기록된 세션이 없습니다",
+	editorActivityDescription: "이 게임의 월별 추이, 기기별 비중 및 개별 플레이 세션을 확인합니다.",
+	editorOpenActivityAction: "활동 열기",
+	editorAdjustDescription: "이 게임의 총 기록 플레이 시간을 조정합니다.",
+	editorAdjustAction: "시간 조정",
+	editorSettingsLabel: "PlayTime 설정",
+	editorSettingsDescription: "동기화, 리포트, 휴식 알림 및 가져오기 옵션을 설정합니다."
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -18509,7 +18677,8 @@ var editor$c = {
 		storeCategories: "상점 카테고리",
 		shortcutName: "바로가기 이름",
 		advanced: "고급",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "현재 일치 항목",
 	loadFromSteam: "Steam에서 불러오기",
@@ -19517,7 +19686,19 @@ var playtimeScreens$b = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -19744,7 +19925,8 @@ var editor$b = {
 		storeCategories: "Winkelcategorieën",
 		shortcutName: "Naam van snelkoppeling",
 		advanced: "Geavanceerd",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Huidige match",
 	loadFromSteam: "Laden vanuit Steam",
@@ -20754,7 +20936,19 @@ var playtimeScreens$a = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -20991,7 +21185,8 @@ var editor$a = {
 		storeCategories: "Kategorie sklepu",
 		shortcutName: "Nazwa skrótu",
 		advanced: "Zaawansowane",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Bieżące dopasowanie",
 	loadFromSteam: "Wczytaj ze Steam",
@@ -22000,7 +22195,19 @@ var playtimeScreens$9 = {
 	sessionSortOldest: "Mais antigas",
 	sessionSortLongest: "Mais longas",
 	noMonthSessions: "Nenhuma sessão registrada em {{month}}.",
-	yearShare: "{{value}}% do ano"
+	yearShare: "{{value}}% do ano",
+	editorActivityHeading: "Atividade",
+	editorTrackingHeading: "Monitoramento",
+	editorLastPlayedLabel: "Última partida",
+	editorNoPlaytimeYet: "Nenhum tempo registrado ainda",
+	editorLaunchToTrack: "Inicie o jogo para começar a registrar",
+	editorNoSessionsRecorded: "Nenhuma sessão registrada",
+	editorActivityDescription: "Veja o resumo mensal, a divisão por dispositivo e as sessões deste jogo.",
+	editorOpenActivityAction: "Abrir atividade",
+	editorAdjustDescription: "Ajuste o tempo total registrado para este jogo.",
+	editorAdjustAction: "Ajustar tempo",
+	editorSettingsLabel: "Configurações do PlayTime",
+	editorSettingsDescription: "Configure sincronização, relatórios, lembretes de pausa e importação."
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -22232,7 +22439,8 @@ var editor$9 = {
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
 		advanced: "Avançado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar da Steam",
@@ -23241,7 +23449,19 @@ var playtimeScreens$8 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -23473,7 +23693,8 @@ var editor$8 = {
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
 		advanced: "Avançado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar a partir da Steam",
@@ -24482,7 +24703,19 @@ var playtimeScreens$7 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -24714,7 +24947,8 @@ var editor$7 = {
 		storeCategories: "Categorii din magazin",
 		shortcutName: "Numele scurtăturii",
 		advanced: "Avansat",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Potrivirea curentă",
 	loadFromSteam: "Încarcă din Steam",
@@ -25724,7 +25958,19 @@ var playtimeScreens$6 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -25961,7 +26207,8 @@ var editor$6 = {
 		storeCategories: "Категории магазина",
 		shortcutName: "Название ярлыка",
 		advanced: "Дополнительно",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Текущее совпадение",
 	loadFromSteam: "Загрузить из Steam",
@@ -26969,7 +27216,19 @@ var playtimeScreens$5 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -27196,7 +27455,8 @@ var editor$5 = {
 		storeCategories: "Kategoritë e dyqanit",
 		shortcutName: "Emri i shkurtores",
 		advanced: "Të avancuara",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Përputhja aktuale",
 	loadFromSteam: "Ngarko nga Steam",
@@ -28204,7 +28464,19 @@ var playtimeScreens$4 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -28431,7 +28703,8 @@ var editor$4 = {
 		storeCategories: "Butikskategorier",
 		shortcutName: "Genvägens namn",
 		advanced: "Avancerat",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuell matchning",
 	loadFromSteam: "Läs in från Steam",
@@ -29439,7 +29712,19 @@ var playtimeScreens$3 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -29666,7 +29951,8 @@ var editor$3 = {
 		storeCategories: "Mağaza Kategorileri",
 		shortcutName: "Kısayol Adı",
 		advanced: "Gelişmiş",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Geçerli eşleşme",
 	loadFromSteam: "Steam'den yükle",
@@ -30676,7 +30962,19 @@ var playtimeScreens$2 = {
 	sessionSortOldest: "Oldest first",
 	sessionSortLongest: "Longest first",
 	noMonthSessions: "No sessions recorded in {{month}}.",
-	yearShare: "{{value}}% of year"
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options."
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -30913,7 +31211,8 @@ var editor$2 = {
 		storeCategories: "Категорії крамниці",
 		shortcutName: "Назва ярлика",
 		advanced: "Додатково",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Поточний збіг",
 	loadFromSteam: "Завантажити зі Steam",
@@ -31920,7 +32219,19 @@ var playtimeScreens$1 = {
 	sessionSortOldest: "最早优先",
 	sessionSortLongest: "时长最长",
 	noMonthSessions: "{{month}}没有游玩会话记录。",
-	yearShare: "占全年 {{value}}%"
+	yearShare: "占全年 {{value}}%",
+	editorActivityHeading: "活动",
+	editorTrackingHeading: "统计",
+	editorLastPlayedLabel: "上次游玩",
+	editorNoPlaytimeYet: "尚无游玩时间记录",
+	editorLaunchToTrack: "启动游戏即可开始记录",
+	editorNoSessionsRecorded: "无会话记录",
+	editorActivityDescription: "查看该游戏的月度统计、设备分布及单次游玩会话。",
+	editorOpenActivityAction: "打开活动",
+	editorAdjustDescription: "手动调整该游戏的总记录游玩时间。",
+	editorAdjustAction: "调整时间",
+	editorSettingsLabel: "PlayTime 设置",
+	editorSettingsDescription: "配置同步、报告、休息提醒和导入选项。"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -32142,7 +32453,8 @@ var editor$1 = {
 		storeCategories: "商店分类",
 		shortcutName: "快捷方式名称",
 		advanced: "高级",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "当前匹配",
 	loadFromSteam: "从 Steam 加载",
@@ -33149,7 +33461,19 @@ var playtimeScreens = {
 	sessionSortOldest: "最舊優先",
 	sessionSortLongest: "時長最長",
 	noMonthSessions: "{{month}}沒有遊玩工作階段記錄。",
-	yearShare: "佔全年 {{value}}%"
+	yearShare: "佔全年 {{value}}%",
+	editorActivityHeading: "活動",
+	editorTrackingHeading: "統計",
+	editorLastPlayedLabel: "上次遊玩",
+	editorNoPlaytimeYet: "尚無遊玩時間記錄",
+	editorLaunchToTrack: "啟動遊戲即可開始記錄",
+	editorNoSessionsRecorded: "無工作階段記錄",
+	editorActivityDescription: "檢視此遊戲的每月統計、裝置分布與單次遊玩工作階段。",
+	editorOpenActivityAction: "開啟活動",
+	editorAdjustDescription: "手動調整此遊戲的總記錄遊玩時間。",
+	editorAdjustAction: "調整時間",
+	editorSettingsLabel: "PlayTime 設定",
+	editorSettingsDescription: "設定同步、報告、休息提醒與匯入選項。"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -33371,7 +33695,8 @@ var editor = {
 		storeCategories: "商店分類",
 		shortcutName: "捷徑名稱",
 		advanced: "進階",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "目前比對",
 	loadFromSteam: "從 Steam 載入",
@@ -34311,6 +34636,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"},"child":[]}]})(props);
 }function FaCheckCircle (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"},"child":[]}]})(props);
+}function FaChartBar (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M332.8 320h38.4c6.4 0 12.8-6.4 12.8-12.8V172.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v134.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V76.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v230.4c0 6.4 6.4 12.8 12.8 12.8zm-288 0h38.4c6.4 0 12.8-6.4 12.8-12.8v-70.4c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v70.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V108.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v198.4c0 6.4 6.4 12.8 12.8 12.8zM496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"},"child":[]}]})(props);
 }function FaCaretDown (props) {
   return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"},"child":[]}]})(props);
 }function FaBars (props) {
@@ -41741,6 +42068,1685 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
             SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
 }
 
+const setCurrentUser = callable("playtime_set_current_user");
+const clearCurrentUser = callable("playtime_clear_current_user");
+const getCurrentUser = callable("playtime_get_current_user");
+const addTime = callable("playtime_add_time");
+const applyManualTimeCorrection = callable("playtime_apply_manual_time_correction");
+const getGamesDictionary = callable("playtime_get_games_dictionary");
+const getAllTrackingConfigs = callable("playtime_get_all_tracking_configs");
+const setGameTrackingStatus = callable("playtime_set_game_tracking_status");
+const removeGameTrackingStatus = callable("playtime_remove_game_tracking_status");
+const getGameTrackingStatus = callable("playtime_get_game_tracking_status");
+const dailyStatisticsForPeriod = callable("playtime_daily_statistics_for_period");
+const statisticsForLastTwoWeeks = callable("playtime_statistics_for_last_two_weeks");
+const fetchPlaytimeInformation = callable("playtime_fetch_playtime_information");
+const perGameOverallStatistics = callable("playtime_per_game_overall_statistics");
+const gameSessions = callable("playtime_game_sessions");
+const allTimeSummary = callable("playtime_all_time_summary");
+const getAssociationCandidates = callable("playtime_get_association_candidates");
+callable("playtime_create_game_association");
+const getGameAssociationComponent = callable("playtime_get_game_association_component");
+const confirmGameAssociationComponent = callable("playtime_confirm_game_association_component");
+const detachGameAssociationMember = callable("playtime_detach_game_association_member");
+const dissolveGameAssociationComponent = callable("playtime_dissolve_game_association_component");
+const getAllGameAssociations = callable("playtime_get_all_game_associations");
+const resolveCovers = callable("playtime_resolve_covers");
+const importScan = callable("playtime_import_scan");
+const importRun = callable("playtime_import_run");
+const syncStatus = callable("playtime_sync_status");
+const syncSyncthingDetect = callable("playtime_sync_syncthing_detect");
+const syncSyncthingSetup = callable("playtime_sync_syncthing_setup");
+const syncR2ImportConfig = callable("playtime_sync_r2_import_config");
+const syncR2Test = callable("playtime_sync_r2_test");
+const syncDisconnect = callable("playtime_sync_disconnect");
+const syncNow = callable("playtime_sync_now");
+
+let provider = null;
+const listeners = new Set();
+/** The tracker registers its data here; `null` (feature off, conflict, logout) restores Steam's values. */
+function setPlaytimeOverviewProvider(next) {
+    provider = next;
+    notifyPlaytimeOverviewChanged();
+}
+function getPlaytimeOverviewProvider() {
+    return provider;
+}
+/** Call after the provider's data changed so the bridge re-applies overview fields. */
+function notifyPlaytimeOverviewChanged() {
+    for (const listener of [...listeners])
+        listener();
+}
+function subscribePlaytimeOverview(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Reminds once per configured play interval while a game is running. */
+class BreakReminder {
+    constructor(getIntervalMinutes, notify = (_kind, heading, body) => toastWarn(heading, body)) {
+        Object.defineProperty(this, "getIntervalMinutes", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: getIntervalMinutes
+        });
+        Object.defineProperty(this, "notify", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: notify
+        });
+        Object.defineProperty(this, "active", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "timer", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+    }
+    setActive(active) {
+        if (this.active === active)
+            return;
+        this.active = active;
+        this.refresh();
+    }
+    refresh() {
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.timer = setTimeout(() => this.onTime(), minutes * 60 * 1000);
+    }
+    stop() {
+        this.active = false;
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+    }
+    onTime() {
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.notify("warning", t("playtimeCore.breakReminder.title"), t("playtimeCore.breakReminder.body", { minutes: formatNumber(minutes) }));
+        this.refresh();
+    }
+}
+
+const defaultApi$1 = { setCurrentUser, clearCurrentUser, getCurrentUser };
+/** Keeps the active PlayTime account aligned with Steam while serializing account switches. */
+class UserStateManager {
+    constructor(api = defaultApi$1) {
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: api
+        });
+        Object.defineProperty(this, "currentUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "loaded", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "loading", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "pending", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "applying", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+    }
+    getAccountId(steamUserId) {
+        if (!/^\d+$/.test(steamUserId))
+            throw new Error("Invalid Steam user ID");
+        return BigInt.asUintN(32, BigInt(steamUserId));
+    }
+    setCurrentUser(steamUserId) {
+        if (this.getAccountId(steamUserId) === 0n)
+            return Promise.reject(new Error("Invalid Steam user ID"));
+        if (this.loaded && this.currentUserId === steamUserId && !this.applying && !this.pending) {
+            return Promise.resolve();
+        }
+        return this.enqueue(steamUserId);
+    }
+    clear() {
+        return this.enqueue(null);
+    }
+    reset() {
+        this.generation += 1;
+        this.currentUserId = null;
+        this.loaded = false;
+        this.loading = undefined;
+        this.pending?.waiters.forEach(({ resolve }) => resolve());
+        this.pending = undefined;
+    }
+    async getCurrentUser() {
+        if (this.loaded)
+            return this.currentUserId;
+        if (!this.loading) {
+            const generation = this.generation;
+            this.loading = this.api.getCurrentUser().then((steamId) => {
+                if (generation !== this.generation)
+                    return null;
+                this.currentUserId = steamId;
+                this.loaded = true;
+                return steamId;
+            }).finally(() => {
+                if (generation === this.generation)
+                    this.loading = undefined;
+            });
+        }
+        return this.loading;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+    }
+    enqueue(steamId) {
+        const promise = new Promise((resolve, reject) => {
+            if (this.pending) {
+                this.pending.steamId = steamId;
+                this.pending.waiters.push({ resolve, reject });
+            }
+            else {
+                this.pending = { steamId, waiters: [{ resolve, reject }] };
+            }
+        });
+        void this.drain();
+        return promise;
+    }
+    async drain() {
+        if (this.applying)
+            return;
+        this.applying = true;
+        try {
+            while (this.pending) {
+                const pending = this.pending;
+                this.pending = undefined;
+                const generation = this.generation;
+                try {
+                    if (pending.steamId === null)
+                        await this.api.clearCurrentUser();
+                    else
+                        await this.api.setCurrentUser(pending.steamId);
+                    if (generation !== this.generation) {
+                        pending.waiters.forEach(({ resolve }) => resolve());
+                        continue;
+                    }
+                    this.currentUserId = pending.steamId;
+                    this.loaded = true;
+                    const event = pending.steamId === null
+                        ? { type: "UserCleared", createdAt: Date.now() }
+                        : { type: "UserInitialized", createdAt: Date.now(), steamId: pending.steamId };
+                    for (const listener of this.listeners) {
+                        try {
+                            listener(event);
+                        }
+                        catch { /* State listeners cannot block account changes. */ }
+                    }
+                    pending.waiters.forEach(({ resolve }) => resolve());
+                }
+                catch (error) {
+                    pending.waiters.forEach((waiter) => {
+                        if (generation === this.generation)
+                            waiter.reject(error);
+                        else
+                            waiter.resolve();
+                    });
+                }
+            }
+        }
+        finally {
+            this.applying = false;
+            if (this.pending)
+                void this.drain();
+        }
+    }
+}
+
+const defaultApi = { addTime, setCurrentUser, clearCurrentUser, getCurrentUser };
+const globals = () => globalThis;
+const toGames = (apps) => Array.isArray(apps)
+    ? apps.flatMap((app) => {
+        if (!app || typeof app !== "object")
+            return [];
+        const { appid, display_name } = app;
+        return typeof appid === "number" && appid > 0 && typeof display_name === "string"
+            ? [{ id: String(appid), name: display_name }]
+            : [];
+    })
+    : [];
+function validSteamUserId(steamId) {
+    if (!steamId || !/^\d+$/.test(steamId))
+        return null;
+    return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
+}
+/** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
+function registerWhenReady(register, onRetry) {
+    let hook;
+    let timer;
+    let attempts = 0;
+    let disposed = false;
+    const attempt = () => {
+        if (disposed)
+            return;
+        attempts += 1;
+        try {
+            hook = register();
+        }
+        catch {
+            if (attempts < 30)
+                timer = setTimeout(attempt, 1000);
+            return;
+        }
+        if (attempts > 1)
+            onRetry?.();
+    };
+    attempt();
+    return () => {
+        disposed = true;
+        clearTimeout(timer);
+        hook?.unregister();
+    };
+}
+function registerPair(first, second) {
+    const a = first();
+    try {
+        const b = second();
+        return { unregister: () => { a.unregister(); b.unregister(); } };
+    }
+    catch (error) {
+        a.unregister();
+        throw error;
+    }
+}
+function steamRuntime() {
+    return {
+        getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
+        getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
+        subscribeRunningApps(listener) {
+            const register = () => {
+                const store = globals().SteamUIStore;
+                if (!store)
+                    throw new Error("Steam running-apps store is not ready");
+                const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
+                if (!symbol)
+                    throw new Error("Steam running-apps store is not observable yet");
+                const admin = store[symbol];
+                const observable = admin.values_?.get("RunningApps");
+                if (typeof observable?.observe_ !== "function")
+                    throw new Error("Steam running-apps observer is not ready");
+                const unobserve = observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps)));
+                return { unregister: () => unobserve?.() };
+            };
+            return registerWhenReady(register, () => listener(toGames(globals().SteamUIStore?.RunningApps)));
+        },
+        subscribeLoginState(listener) {
+            const register = () => {
+                const user = globals().SteamClient?.User;
+                const method = user?.RegisterForLoginStateChange;
+                if (typeof method !== "function")
+                    throw new Error("Steam login hook is not ready");
+                return method.call(user, (username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
+            };
+            return registerWhenReady(register, () => listener(validSteamUserId(globals().App?.m_CurrentUser?.strSteamID)));
+        },
+        subscribeSuspendResume(listener) {
+            const register = () => {
+                const client = globals().SteamClient;
+                const system = client?.System;
+                const user = client?.User;
+                if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
+                    try {
+                        return registerPair(() => system.RegisterForOnSuspendRequest(listener.onSuspend), () => system.RegisterForOnResumeFromSuspend(listener.onResume));
+                    }
+                    catch (error) {
+                        if (typeof user?.RegisterForPrepareForSystemSuspendProgress !== "function" || typeof user.RegisterForResumeSuspendedGamesProgress !== "function") {
+                            throw error;
+                        }
+                    }
+                }
+                if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
+                    return registerPair(() => user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend), () => user.RegisterForResumeSuspendedGamesProgress(listener.onResume));
+                }
+                throw new Error("Steam suspend hooks are not ready");
+            };
+            return registerWhenReady(register);
+        },
+    };
+}
+/** Records running-game intervals with the Steam account captured when each interval starts. */
+class PlaytimeSessionTracker {
+    constructor(options = {}) {
+        Object.defineProperty(this, "runtime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "userState", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getEnabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getConflict", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getReminderInterval", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onCommitted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onError", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "now", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "breakReminder", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "activeIntervals", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "inFlightCommits", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "knownRunning", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "hooks", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: []
+        });
+        Object.defineProperty(this, "userListeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "enabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "conflicted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "started", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "suspended", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "switching", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "failedSwitch", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "activeUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "requestedUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "switchPromise", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "stoppedCommit", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: Promise.resolve()
+        });
+        Object.defineProperty(this, "lifecycle", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        this.runtime = options.runtime ?? steamRuntime();
+        this.api = options.api ?? defaultApi;
+        this.userState = new UserStateManager(this.api);
+        this.getEnabled = options.getEnabled ?? (() => false);
+        this.getConflict = options.hasConflict ?? (() => false);
+        this.getReminderInterval = options.getReminderInterval ?? (() => -1);
+        this.onCommitted = options.onCommitted ?? (() => undefined);
+        this.onError = options.onError ?? (() => undefined);
+        this.now = options.now ?? Date.now;
+        this.breakReminder = new BreakReminder(this.getReminderInterval, options.notify);
+    }
+    async start() {
+        if (this.started)
+            return;
+        await this.stoppedCommit;
+        if (this.started)
+            return;
+        const lifecycle = ++this.lifecycle;
+        this.started = true;
+        this.enabled = this.getEnabled();
+        this.conflicted = this.getConflict();
+        this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
+        this.hooks.push(this.runtime.subscribeLoginState((steamId) => {
+            void this.handleUserChange(steamId).then(() => this.onRunningApps(this.runtime.getRunningApps()));
+        }));
+        this.hooks.push(this.runtime.subscribeSuspendResume({
+            onSuspend: () => { void this.suspend(); },
+            onResume: () => this.resume(),
+        }));
+        this.onRunningApps(this.runtime.getRunningApps());
+        await this.initializeUser();
+        if (this.started && this.lifecycle === lifecycle)
+            this.beginIntervalsForRunningGames();
+    }
+    stop() {
+        if (!this.started)
+            return;
+        const canCommit = this.enabled && !this.conflicted;
+        const endedAt = this.now();
+        this.started = false;
+        ++this.lifecycle;
+        for (const unregister of this.hooks.splice(0)) {
+            try {
+                unregister();
+            }
+            catch (error) {
+                this.onError(error);
+            }
+        }
+        this.breakReminder.stop();
+        this.userState.reset();
+        this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
+    }
+    setEligibility(enabled, conflicted) {
+        const becameConflicted = conflicted && !this.conflicted;
+        const wasAllowed = this.enabled && !this.conflicted;
+        this.enabled = enabled;
+        this.conflicted = conflicted;
+        const allowed = this.enabled && !this.conflicted;
+        if (!allowed) {
+            this.userState.reset();
+            this.requestedUserId = undefined;
+            this.activeIntervals.clear();
+            this.breakReminder.setActive(false);
+            if (becameConflicted)
+                return this.userState.clear();
+            return;
+        }
+        if (!wasAllowed && this.started) {
+            return this.initializeUser().then(() => this.beginIntervalsForRunningGames());
+        }
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    getCurrentUser() {
+        return this.activeUserId;
+    }
+    subscribeUser(listener) {
+        this.userListeners.add(listener);
+        return () => { this.userListeners.delete(listener); };
+    }
+    async handleUserChange(steamId) {
+        if (!this.enabled || this.conflicted) {
+            this.activeUserId = steamId;
+            this.publishUser();
+            return;
+        }
+        this.requestedUserId = steamId;
+        this.failedSwitch = false;
+        if (!this.switchPromise) {
+            this.switchPromise = this.drainUserChanges().finally(() => { this.switchPromise = undefined; });
+        }
+        return this.switchPromise;
+    }
+    async initializeUser() {
+        const lifecycle = this.lifecycle;
+        if (!this.enabled || this.conflicted) {
+            this.activeUserId = this.runtime.getCurrentSteamUserId();
+            this.publishUser();
+            return;
+        }
+        const canInitialize = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
+        const steamId = this.runtime.getCurrentSteamUserId();
+        let storedUser = null;
+        try {
+            storedUser = await this.userState.getCurrentUser();
+        }
+        catch (error) {
+            this.onError(error);
+        }
+        if (!canInitialize())
+            return;
+        const target = steamId ?? storedUser;
+        if (target !== null && target !== storedUser)
+            await this.userState.setCurrentUser(target);
+        if (!canInitialize())
+            return;
+        this.activeUserId = target;
+        this.publishUser();
+    }
+    async drainUserChanges() {
+        const lifecycle = this.lifecycle;
+        const canSwitch = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
+        this.switching = true;
+        this.syncBreakReminder();
+        let failed = false;
+        try {
+            while (this.requestedUserId !== undefined) {
+                if (!canSwitch()) {
+                    this.requestedUserId = undefined;
+                    break;
+                }
+                const nextUser = this.requestedUserId;
+                this.requestedUserId = undefined;
+                try {
+                    await this.commitAll(this.now(), this.enabled && !this.conflicted);
+                }
+                catch (error) {
+                    this.onError(error);
+                }
+                if (!canSwitch()) {
+                    this.requestedUserId = undefined;
+                    break;
+                }
+                try {
+                    if (nextUser === null)
+                        await this.userState.clear();
+                    else if (nextUser !== this.activeUserId)
+                        await this.userState.setCurrentUser(nextUser);
+                    if (!canSwitch()) {
+                        this.requestedUserId = undefined;
+                        break;
+                    }
+                    this.activeUserId = nextUser;
+                    failed = false;
+                }
+                catch (error) {
+                    if (!canSwitch()) {
+                        this.requestedUserId = undefined;
+                        break;
+                    }
+                    this.onError(error);
+                    failed = true;
+                    if (this.requestedUserId !== undefined)
+                        continue;
+                    if (nextUser === null)
+                        this.activeUserId = null;
+                    else {
+                        try {
+                            const storedUser = await this.userState.getCurrentUser();
+                            if (!canSwitch()) {
+                                this.requestedUserId = undefined;
+                                break;
+                            }
+                            this.activeUserId = storedUser;
+                        }
+                        catch { /* Preserve the last known user. */ }
+                    }
+                }
+            }
+        }
+        finally {
+            if (lifecycle !== this.lifecycle)
+                return;
+            this.switching = false;
+            this.failedSwitch = failed;
+            this.publishUser();
+            if (!failed)
+                this.beginIntervalsForRunningGames();
+            this.syncBreakReminder();
+        }
+    }
+    onRunningApps(games) {
+        const next = new Map(games.map((game) => [game.id, game]));
+        const endedAt = this.now();
+        for (const [id] of this.knownRunning) {
+            if (!next.has(id)) {
+                const commit = this.commitInterval(id, endedAt, this.enabled && !this.conflicted);
+                this.inFlightCommits.add(commit);
+                void commit.catch(this.onError).finally(() => this.inFlightCommits.delete(commit));
+            }
+        }
+        this.knownRunning.clear();
+        for (const [id, game] of next)
+            this.knownRunning.set(id, game);
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    beginIntervalsForRunningGames() {
+        if (!this.canRecord())
+            return;
+        const startedAt = this.now();
+        for (const [id, game] of this.knownRunning) {
+            if (!this.activeIntervals.has(id)) {
+                this.activeIntervals.set(id, { startedAt, game, steamUserId: this.activeUserId });
+            }
+        }
+    }
+    canRecord() {
+        return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
+    }
+    async commitInterval(gameId, endedAt, allowed, interval = this.activeIntervals.get(gameId)) {
+        if (!interval)
+            return;
+        if (this.activeIntervals.get(gameId) === interval)
+            this.activeIntervals.delete(gameId);
+        if (!allowed || endedAt - interval.startedAt < 5000)
+            return;
+        await this.api.addTime({
+            steam_user_id: interval.steamUserId,
+            started_at: Math.floor(interval.startedAt / 1000),
+            ended_at: Math.floor(endedAt / 1000),
+            game_id: interval.game.id,
+            game_name: interval.game.name,
+            tz_offset_min: -new Date().getTimezoneOffset(),
+        });
+        this.onCommitted();
+    }
+    async commitAll(endedAt, allowed) {
+        const intervals = [...this.activeIntervals];
+        this.activeIntervals.clear();
+        const pending = [...this.inFlightCommits];
+        const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
+        for (const commit of commits) {
+            this.inFlightCommits.add(commit);
+            void commit.then(() => this.inFlightCommits.delete(commit), () => this.inFlightCommits.delete(commit));
+        }
+        const results = await Promise.allSettled([...pending, ...commits]);
+        const failed = results.slice(pending.length).find((result) => result.status === "rejected");
+        if (failed?.status === "rejected")
+            throw failed.reason;
+    }
+    async suspend() {
+        if (this.suspended)
+            return;
+        this.suspended = true;
+        this.breakReminder.setActive(false);
+        try {
+            await this.commitAll(this.now(), this.enabled && !this.conflicted);
+        }
+        catch (error) {
+            this.onError(error);
+        }
+    }
+    resume() {
+        this.suspended = false;
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    syncBreakReminder() {
+        this.breakReminder.setActive(this.canRecord() && this.knownRunning.size > 0 && this.getReminderInterval() > 0);
+    }
+    publishUser() {
+        for (const listener of this.userListeners) {
+            try {
+                listener(this.activeUserId);
+            }
+            catch { /* Store subscribers cannot block tracking. */ }
+        }
+    }
+}
+
+const DEFAULT_PLAYTIME_SETTINGS = {
+    enabled: false,
+    reminderToTakeBreaksInterval: -1,
+    displayTime: { showTimeInHours: true, showSeconds: false },
+    coverScale: 1,
+    selectedSortByOption: "mostPlayed",
+    isMergedPlaytimeEnabled: false,
+    weekStartsOn: 1,
+    scope: "all",
+    import_settings_done: false,
+};
+const settingsStore = {
+    get: getPlaytimeSettings,
+    set: setPlaytimeSettings,
+};
+const overviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks };
+const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
+const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
+function initialSnapshot$1(conflict) {
+    return Object.freeze({
+        settings: DEFAULT_PLAYTIME_SETTINGS,
+        settingsLoaded: false,
+        busy: false,
+        conflict,
+        currentUser: null,
+        scope: DEFAULT_PLAYTIME_SETTINGS.scope,
+        lastError: "",
+    });
+}
+function defaultLegacySettings() {
+    const storage = globalThis.SteamClient?.Storage;
+    return typeof storage?.GetJSON === "function" ? storage.GetJSON(LEGACY_SETTINGS_KEY) : Promise.resolve(undefined);
+}
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function legacyBoolean(value) {
+    if (typeof value === "boolean")
+        return value;
+    if (value === 1 || value === "1" || value === "true")
+        return true;
+    if (value === 0 || value === "0" || value === "false")
+        return false;
+    return undefined;
+}
+function legacyNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value))
+        return value;
+    if (typeof value !== "string" || value.trim() === "")
+        return undefined;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : undefined;
+}
+function importLegacySettings(current, raw) {
+    if (!isObject(raw))
+        return current;
+    const next = { ...current, displayTime: { ...current.displayTime } };
+    const enabled = legacyBoolean(raw.enabled);
+    if (enabled !== undefined)
+        next.enabled = enabled;
+    if (BREAK_INTERVALS.includes(raw.reminderToTakeBreaksInterval)) {
+        next.reminderToTakeBreaksInterval = raw.reminderToTakeBreaksInterval;
+    }
+    if (isObject(raw.displayTime)) {
+        const showTimeInHours = legacyBoolean(raw.displayTime.showTimeInHours);
+        const showSeconds = legacyBoolean(raw.displayTime.showSeconds);
+        if (showTimeInHours !== undefined)
+            next.displayTime.showTimeInHours = showTimeInHours;
+        if (showSeconds !== undefined)
+            next.displayTime.showSeconds = showSeconds;
+    }
+    const coverScale = legacyNumber(raw.coverScale);
+    if (coverScale !== undefined && coverScale >= 0.5 && coverScale <= 2)
+        next.coverScale = coverScale;
+    if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
+        next.selectedSortByOption = raw.selectedSortByOption;
+    }
+    const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
+    if (mergedEnabled !== undefined)
+        next.isMergedPlaytimeEnabled = mergedEnabled;
+    if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1)
+        next.weekStartsOn = raw.weekStartsOn;
+    if (raw.scope === "device" || raw.scope === "all")
+        next.scope = raw.scope;
+    return next;
+}
+function normalizeSettings$1(settings) {
+    return {
+        ...DEFAULT_PLAYTIME_SETTINGS,
+        ...settings,
+        displayTime: { ...DEFAULT_PLAYTIME_SETTINGS.displayTime, ...settings.displayTime },
+    };
+}
+function nativeAppId(gameId) {
+    if (!/^\d+$/.test(gameId))
+        return null;
+    const appId = Number(gameId);
+    return Number.isSafeInteger(appId) && appId > 0 ? appId : null;
+}
+function unixSeconds(date) {
+    if (!date)
+        return 0;
+    const timestamp = new Date(date).getTime();
+    return Number.isFinite(timestamp) ? Math.floor(timestamp / 1000) : 0;
+}
+/** Owns PlayTime settings, account state, conflicts, and Steam's overview provider. */
+class PlaytimeController {
+    constructor(options = {}) {
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "overviewGeneration", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "runtimeGeneration", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "runtimeReady", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "settingsBackend", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "tracker", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "readLegacySettings", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeUser", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "providerRegistered", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "overview", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "provider", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: {
+                get: (appId) => this.overview.get(appId),
+                appIds: () => this.overview.keys(),
+                isMergedPlaytimeEnabled: () => this.snapshot.settings.isMergedPlaytimeEnabled,
+            }
+        });
+        Object.defineProperty(this, "getSnapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.snapshot
+        });
+        Object.defineProperty(this, "subscribe", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (listener) => {
+                this.listeners.add(listener);
+                return () => { this.listeners.delete(listener); };
+            }
+        });
+        this.conflicts = options.conflicts ?? pluginConflicts;
+        this.snapshot = initialSnapshot$1(this.conflicts.getConflict("playtime"));
+        this.settingsBackend = options.settingsStore ?? settingsStore;
+        this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
+        this.api = options.api ?? overviewApi;
+        this.tracker = options.tracker ?? new PlaytimeSessionTracker({
+            getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
+            hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
+            getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
+            onCommitted: () => { void this.refreshOverview(); },
+            onError: (error) => this.publish({ lastError: translateBackendError(error) }),
+        });
+    }
+    start() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const generation = ++this.generation;
+        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+            const conflict = this.conflicts.getConflict("playtime");
+            const clearingConflict = this.snapshot.settings.enabled
+                && Boolean(this.snapshot.conflict.pluginName)
+                && !conflict.pluginName;
+            if (clearingConflict)
+                this.runtimeReady = false;
+            this.publish({ conflict, ...(clearingConflict ? { currentUser: null } : {}) });
+            this.applyRuntime();
+        });
+        this.publish({ conflict: this.conflicts.getConflict("playtime") });
+        this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
+            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName && !this.runtimeReady)
+                return;
+            this.publish({ currentUser });
+            void this.refreshOverview();
+        });
+        void this.loadSettings(generation);
+    }
+    stop() {
+        if (!this.mounted)
+            return;
+        this.mounted = false;
+        this.generation += 1;
+        this.runtimeGeneration += 1;
+        this.runtimeReady = false;
+        this.overviewGeneration += 1;
+        this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = undefined;
+        this.unsubscribeUser?.();
+        this.unsubscribeUser = undefined;
+        this.tracker.stop();
+        this.clearProvider();
+        this.publish({ settingsLoaded: false, busy: false });
+        this.listeners.clear();
+    }
+    async setSettings(next) {
+        if (!this.mounted || !this.snapshot.settingsLoaded)
+            return false;
+        const settings = normalizeSettings$1(next);
+        if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName)
+            return false;
+        const enabling = settings.enabled && !this.snapshot.settings.enabled;
+        if (enabling)
+            this.runtimeReady = false;
+        this.publish({
+            settings,
+            scope: settings.scope,
+            busy: true,
+            lastError: "",
+            ...(enabling ? { currentUser: null } : {}),
+        });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                this.queued.settings = settings;
+                this.queued.waiters.push({ resolve });
+            }
+            else {
+                this.queued = { settings, waiters: [{ resolve }] };
+            }
+            if (!this.saving) {
+                this.saving = true;
+                void this.drainSaves();
+            }
+        });
+    }
+    setScope(scope) {
+        return this.setSettings({ ...this.snapshot.settings, scope });
+    }
+    async refreshOverview() {
+        if (!this.shouldProvideOverview()) {
+            this.clearProvider();
+            return;
+        }
+        const generation = ++this.overviewGeneration;
+        const scope = this.snapshot.scope;
+        try {
+            const [allTime, lastTwoWeeks] = await Promise.all([
+                this.api.fetchPlaytimeInformation(scope),
+                this.api.statisticsForLastTwoWeeks(scope),
+            ]);
+            if (!this.mounted || generation !== this.overviewGeneration || !this.shouldProvideOverview())
+                return;
+            const recent = new Map();
+            for (const game of lastTwoWeeks) {
+                const appId = nativeAppId(game.game.id);
+                if (appId !== null)
+                    recent.set(appId, game.totalTime);
+            }
+            const entries = new Map();
+            for (const game of allTime) {
+                const appId = nativeAppId(game.game.id);
+                if (appId === null)
+                    continue;
+                entries.set(appId, {
+                    secondsForever: game.totalTime,
+                    secondsLastTwoWeeks: recent.get(appId) ?? 0,
+                    lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+                    isMerged: Boolean(game.aliasesId),
+                });
+            }
+            this.overview = entries;
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
+            else {
+                setPlaytimeOverviewProvider(this.provider);
+                this.providerRegistered = true;
+            }
+            this.publish({ lastError: "" });
+        }
+        catch (error) {
+            if (this.mounted && generation === this.overviewGeneration) {
+                this.publish({ lastError: translateBackendError(error) });
+            }
+        }
+    }
+    async loadSettings(generation) {
+        let settings;
+        try {
+            settings = normalizeSettings$1(await this.settingsBackend.get());
+            if (!settings.import_settings_done) {
+                const legacy = await this.readLegacySettingsSafely();
+                if (legacy.read) {
+                    settings = { ...importLegacySettings(settings, legacy.value), import_settings_done: true };
+                    settings = normalizeSettings$1(await this.settingsBackend.set(settings));
+                }
+            }
+        }
+        catch (error) {
+            if (!this.isCurrent(generation))
+                return;
+            this.publish({ busy: false, lastError: translateBackendError(error) });
+            this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
+            try {
+                await this.tracker.start();
+            }
+            catch (trackerError) {
+                this.publish({ lastError: translateBackendError(trackerError) });
+            }
+            return;
+        }
+        if (!this.isCurrent(generation))
+            return;
+        this.confirmed = settings;
+        this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
+        this.applyRuntime();
+        try {
+            await this.tracker.start();
+        }
+        catch (error) {
+            if (this.isCurrent(generation))
+                this.publish({ lastError: translateBackendError(error) });
+            return;
+        }
+        if (this.isCurrent(generation))
+            await this.refreshOverview();
+    }
+    /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */
+    async readLegacySettingsSafely() {
+        try {
+            return { read: true, value: await this.readLegacySettings() };
+        }
+        catch (error) {
+            // Steam rejects with a plain object like {result: 2, message: "Not found"}, not an Error.
+            const message = error !== null && typeof error === "object" && "message" in error ? String(error.message) : String(error);
+            if (/not found/i.test(message))
+                return { read: true };
+            return { read: false };
+        }
+    }
+    async drainSaves() {
+        const generation = this.generation;
+        while (this.queued && this.isCurrent(generation)) {
+            const { settings, waiters } = this.queued;
+            this.queued = undefined;
+            let saved = false;
+            try {
+                const confirmed = normalizeSettings$1(await this.settingsBackend.set(settings));
+                if (this.isCurrent(generation)) {
+                    this.confirmed = confirmed;
+                    saved = true;
+                    if (!this.queued) {
+                        this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
+                        this.applyRuntime();
+                    }
+                }
+            }
+            catch (error) {
+                if (this.isCurrent(generation)) {
+                    this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+                    this.queued = undefined;
+                    this.publish({
+                        settings: this.confirmed ?? this.snapshot.settings,
+                        scope: (this.confirmed ?? this.snapshot.settings).scope,
+                        busy: false,
+                        lastError: translateBackendError(error),
+                    });
+                    this.applyRuntime();
+                }
+            }
+            waiters.forEach(({ resolve }) => resolve(saved));
+        }
+        if (this.isCurrent(generation))
+            this.saving = false;
+    }
+    applyRuntime() {
+        if (!this.snapshot.settingsLoaded)
+            return;
+        const generation = ++this.runtimeGeneration;
+        this.runtimeReady = false;
+        const ready = this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+        if (this.shouldProvideOverview()) {
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
+        }
+        else
+            this.clearProvider();
+        const overviewGeneration = this.overviewGeneration;
+        void Promise.resolve(ready).then(() => {
+            if (!this.mounted || generation !== this.runtimeGeneration)
+                return;
+            this.runtimeReady = true;
+            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
+                this.publish({ currentUser: this.tracker.getCurrentUser() });
+            }
+            if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview())
+                return this.refreshOverview();
+        }).catch((error) => {
+            if (this.mounted && generation === this.runtimeGeneration)
+                this.publish({ lastError: translateBackendError(error) });
+        });
+    }
+    isOverviewEnabled() {
+        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName;
+    }
+    shouldProvideOverview() {
+        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null;
+    }
+    clearProvider() {
+        this.overviewGeneration += 1;
+        this.overview.clear();
+        if (this.providerRegistered) {
+            setPlaytimeOverviewProvider(null);
+            this.providerRegistered = false;
+        }
+    }
+    isCurrent(generation) {
+        return this.mounted && generation === this.generation;
+    }
+    publish(update) {
+        this.snapshot = Object.freeze({ ...this.snapshot, ...update });
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch { /* A closing settings view cannot block the controller. */ }
+        }
+    }
+}
+const playtimeController = new PlaytimeController();
+
+function formatPlaytimeDuration(seconds, display) {
+    const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    const days = display.showTimeInHours ? 0 : Math.floor(total / 86400);
+    const hours = display.showTimeInHours ? Math.floor(total / 3600) : Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const remainderSeconds = total % 60;
+    const parts = [];
+    const add = (unit, value) => {
+        if (value > 0)
+            parts.push(t(`playtimeCore.units.${unit}`, { value: formatNumber(value) }));
+    };
+    add("daysShort", days);
+    add("hoursShort", hours);
+    add("minutesShort", minutes);
+    if (display.showSeconds)
+        add("secondsShort", remainderSeconds);
+    if (parts.length === 0)
+        parts.push(t(`playtimeCore.units.${display.showSeconds ? "secondsShort" : "minutesShort"}`, { value: formatNumber(0) }));
+    return parts.join(" ");
+}
+function formatPlaytimeDate(value) {
+    if (value == null || value === 0)
+        return "";
+    const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : formatDate(date);
+}
+
+/** Full-screen PlayTime routes. Kept apart from `/decky-metadata/:appid` so they cannot collide. */
+const PLAYTIME_ROUTES = {
+    reports: "/decky-metadata-playtime/reports",
+    game: "/decky-metadata-playtime/game/:gameId",
+    tracking: "/decky-metadata-playtime/tracking",
+    associations: "/decky-metadata-playtime/associations",
+    adjust: "/decky-metadata-playtime/adjust",
+    adjustGame: "/decky-metadata-playtime/adjust/:gameId",
+};
+function playtimeGameRoute(gameId) {
+    return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
+}
+function playtimeAdjustRoute(gameId) {
+    if (!gameId)
+        return PLAYTIME_ROUTES.adjust;
+    return PLAYTIME_ROUTES.adjustGame.replace(":gameId", encodeURIComponent(gameId));
+}
+
+const editorRootClassName = "decky-metadata-editor";
+const editorFocusTargetClassName = "decky-metadata-editor__focus-target";
+const editorSearchRowStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+};
+const editorSearchInputStyle = {
+    flex: "1 1 auto",
+    minWidth: 0,
+};
+const editorSearchButtonStyle = {
+    flex: "0 0 auto",
+    // DialogButton is width:100% natively, which squeezed the input to nothing.
+    width: "auto",
+    minWidth: 112,
+    whiteSpace: "nowrap",
+};
+const editorSteamMatchImageStyle = {
+    width: 138,
+    height: 52,
+    flexShrink: 0,
+    objectFit: "cover",
+    borderRadius: 4,
+};
+const editorIgnResultImageStyle = {
+    width: 64,
+    height: 64,
+    flexShrink: 0,
+    objectFit: "cover",
+    borderRadius: 4,
+};
+const editorFieldEditedLabelStyle = {
+    color: colors.accent,
+};
+const editorFieldPreviewLabelStyle = {
+    color: colors.warning,
+};
+const editorFieldMarkerTagStyle = {
+    marginLeft: 8,
+    fontSize: 12,
+    fontWeight: 600,
+};
+// Mirrors Steam's Properties > Shortcut > Launch Options block (AppProperties SectionTopLine/TopGap, Title, input row).
+const editorNativeInputSectionStyle = {
+    marginTop: 20,
+    paddingTop: 20,
+    borderTop: "1px solid rgba(59, 63, 72, 0.5)",
+};
+// The first stacked field on a page has no separator line above it.
+const editorNativeInputFirstStyle = {
+    marginBottom: 20,
+};
+const editorNativeInputGapStyle = {
+    marginTop: 10,
+    marginBottom: 20,
+};
+const editorNativeInputTitleStyle = {
+    color: "#8b929a",
+    fontSize: 15,
+    fontWeight: 500,
+    letterSpacing: "0.5px",
+    textTransform: "uppercase",
+};
+// Block-level row lets Steam's flex input wrapper take the full width.
+const editorNativeInputRowStyle = {
+    marginTop: 6,
+};
+// Steam's Custom Sort Name input keeps this width beside its inline label.
+const editorInlineInputStyle = {
+    minWidth: "20vw",
+};
+const editorScopedCss = `
+/* Steam's own settings wrapper fills the route host; without this the page stops short of the footer. */
+.decky-metadata-editor {
+  height: 100%;
+}
+
+.decky-metadata-editor .decky-metadata-editor__focus-target {
+  scroll-margin-block: 12px;
+}
+
+/* Steam drops its white focus look when the on-screen keyboard takes focus; keep it while the box holds the cursor. */
+.decky-metadata-editor input.DialogInput[data-decky-metadata-active-input]:not(:disabled) {
+  background-color: #fff;
+  color: #000;
+}
+`;
+
+const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
+const fieldStyle = {
+    width: "100%",
+    maxWidth: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+};
+const compactTextStyle = {
+    color: colors.textSecondary,
+    fontSize: fontSize.sm,
+    lineHeight: 1.35,
+};
+const inlineStatusBaseStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    ...compactTextStyle,
+};
+const inlineStatusStyle = (kind) => ({
+    ...inlineStatusBaseStyle,
+    color: statusColor(kind),
+});
+const busySpinnerStyle = {
+    width: "18px",
+    height: "18px",
+    color: colors.accent,
+};
+const buttonLabelStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    minWidth: 136,
+};
+const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
+const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
+
+const TRACKING_STATUSES = ["default", "pause", "hidden", "ignore"];
+const summaryGridStyle = {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    gap: 12,
+    marginBottom: 16,
+};
+const statCardStyle = {
+    background: "rgba(255, 255, 255, 0.04)",
+    border: "1px solid rgba(255, 255, 255, 0.07)",
+    borderRadius: 5,
+    padding: "12px 14px",
+    display: "flex",
+    flexDirection: "column",
+    gap: 3,
+    minWidth: 0,
+};
+const statLabelStyle = {
+    fontSize: 10.5,
+    fontWeight: fontWeight.bold,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: colors.textSecondary,
+};
+const statValueStyle = {
+    fontSize: 20,
+    fontWeight: fontWeight.bold,
+    color: colors.text,
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+};
+const statSubStyle = {
+    fontSize: fontSize.xs,
+    color: colors.textSecondary,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+};
+function usePlaytimeEditorAvailability() {
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    return Boolean(snapshot.settingsLoaded
+        && snapshot.settings.enabled
+        && !snapshot.conflict.pluginName
+        && snapshot.currentUser);
+}
+function PlayTimeEditorTab({ appId, steamAppId, onOpenPlaytimeSettings, }) {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const rawGameId = String(appId);
+    const matchedSteamId = steamAppId && steamAppId > 0 ? String(steamAppId) : null;
+    const [overall, setOverall] = SP_REACT.useState([]);
+    const [firstSessions, setFirstSessions] = SP_REACT.useState({});
+    const [trackingStatus, setTrackingStatus] = SP_REACT.useState("default");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        let cancelled = false;
+        setError("");
+        const summaryPromise = typeof allTimeSummary === "function"
+            ? allTimeSummary(snapshot.scope).catch(() => null)
+            : Promise.resolve(null);
+        const trackingPromise = typeof getGameTrackingStatus === "function"
+            ? getGameTrackingStatus(rawGameId).catch(() => "default")
+            : Promise.resolve("default");
+        void Promise.all([
+            perGameOverallStatistics(snapshot.scope),
+            summaryPromise,
+            trackingPromise,
+        ]).then(([items, summary, status]) => {
+            if (cancelled)
+                return;
+            setOverall(items);
+            setFirstSessions(summary?.first_sessions ?? {});
+            setTrackingStatus(status);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+        });
+        return () => { cancelled = true; };
+    }, [rawGameId, snapshot.currentUser, snapshot.scope]);
+    const matchedEntry = overall.find((item) => item.game.id === rawGameId)
+        ?? (matchedSteamId ? overall.find((item) => item.game.id === matchedSteamId) : undefined);
+    const effectiveGameId = matchedEntry?.game.id ?? rawGameId;
+    SP_REACT.useEffect(() => {
+        if (effectiveGameId === rawGameId || trackingStatus !== "default")
+            return;
+        if (typeof getGameTrackingStatus !== "function")
+            return;
+        let cancelled = false;
+        void getGameTrackingStatus(effectiveGameId).then((status) => {
+            if (!cancelled && status !== "default")
+                setTrackingStatus(status);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [effectiveGameId, rawGameId, trackingStatus]);
+    const totalTime = matchedEntry?.totalTime ?? 0;
+    const totalSessions = matchedEntry?.totalSessions ?? 0;
+    const hasData = totalTime > 0 || totalSessions > 0;
+    const avgSeconds = totalSessions > 0 && totalTime > 0 ? Math.round(totalTime / totalSessions) : 0;
+    const lastPlayedDate = matchedEntry?.lastSession?.date ?? null;
+    const firstRecordedDate = firstSessions[effectiveGameId] ?? firstSessions[rawGameId] ?? null;
+    const displayTime = snapshot.settings.displayTime;
+    const updateTrackingRule = async (next) => {
+        if (busy || next === trackingStatus)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            const ok = next === "default"
+                ? await removeGameTrackingStatus(effectiveGameId)
+                : await setGameTrackingStatus({ game_id: effectiveGameId, status: next });
+            if (!ok) {
+                setError(t("playtimeScreens.ruleFailure"));
+            }
+            else {
+                setTrackingStatus(next);
+                await playtimeController.refreshOverview();
+            }
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const handleTrackingChange = (next) => {
+        if (next === trackingStatus)
+            return;
+        if (next === "default") {
+            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), onOK: () => { void updateTrackingRule("default"); } }));
+            return;
+        }
+        void updateTrackingRule(next);
+    };
+    const scopeLabel = snapshot.scope === "all"
+        ? t("playtimeScreens.allDevices")
+        : t("playtimeScreens.thisDevice");
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { style: summaryGridStyle, "data-playtime-editor-summary": "", children: [SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.allTime") }), SP_JSX.jsx("span", { style: statValueStyle, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { style: statSubStyle, children: hasData ? scopeLabel : t("playtimeScreens.editorNoPlaytimeYet") })] }), SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.sessions") }), SP_JSX.jsx("span", { style: statValueStyle, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { style: statSubStyle, children: hasData && avgSeconds > 0
+                                    ? t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })
+                                    : t("playtimeScreens.editorLaunchToTrack") })] }), SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.editorLastPlayedLabel") }), SP_JSX.jsx("span", { style: statValueStyle, children: lastPlayedDate ? formatPlaytimeDate(lastPlayedDate) : "—" }), SP_JSX.jsx("span", { style: statSubStyle, children: firstRecordedDate
+                                    ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstRecordedDate) })
+                                    : t("playtimeScreens.editorNoSessionsRecorded") })] })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.editorActivityHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), description: t("playtimeScreens.editorActivityDescription"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(playtimeGameRoute(effectiveGameId)), children: t("playtimeScreens.editorOpenActivityAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), description: t("playtimeScreens.editorAdjustDescription"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(playtimeAdjustRoute(effectiveGameId)), children: t("playtimeScreens.editorAdjustAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.trackingStatus"), description: t("playtimeScreens.trackingLegend"), selectedOption: trackingStatus, disabled: busy, bottomSeparator: "standard", rgOptions: TRACKING_STATUSES.map((status) => ({
+                            data: status,
+                            label: t(`playtimeScreens.${status}`),
+                        })), onChange: (option) => handleTrackingChange(option.data) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.editorSettingsLabel"), description: t("playtimeScreens.editorSettingsDescription"), layout: "inline", bottomSeparator: "none", onClick: onOpenPlaytimeSettings, children: t("editor.artwork.openSettingsAction") }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { className: editorFocusTargetClassName, style: inlineStatusStyle("error"), children: error }) })) : null] })] }));
+}
+
 const PLAYHUB_COMMUNITY_IGN_ICON = "data:image/png;base64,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";
 const PLAYHUB_COMMUNITY_RAWG_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAGlQTFRFAAAABAQElJSU////9vb23NzcxcXFubm5s7OzZWVlEBAQCAgIjIyM/Pz86enpy8vLHh4e1tbWe3t7m5ub+fn5U1NTWVlZSEhIgYGBqampbW1t4+PjJSUlLCwsNjY2Ozs78PDwGBgY8/Pz0uSjuQAACCBJREFUeJztnXtbEzkUxk8oUJuWy4gWEBB3v/93WlYWlVsLYqcUKLPJgKurpT15cqZvMs37h/LocHL6ay4ntzOKFlwK7QBaCQDaAbQSALQDaCUAaAfQSgDQDqCVAKAdQCsBQDuAVgKAdgCtBADtAFoJANoBtBIAtANoJQBoB9BKANAOoJUAoB1AKwFAO4BWAoB2AK0EAO0AWgkA2gG0EgC0A2glAGgH0EoA0A6glQCgHUArAUA7gFYCgHYArQQA7QBaCYDv7xeqEHHk/zapqMLwxML8TSwJ1SJlZP/ILQKi9kDG7KxSvQ0UnaGAHzrXeflDe6hHt/bjz6cC+DcBkgFgZRBoysu/jeHOXS5kd6oCagK/a131LGGqsjIEDcCosXZZVrPKCggZgGkKWV8vXVv7lREIGQBl1NfNUb6+fF5dIwgawLNMTdg6qwpBDADM2KBapxVFRjEAyEYmSFAP1dSBGACQ2uybT9+4q8S2v4nqAXzX5qWdJMgOCVEBoHEZE4i2hagAqGJ1qLTsLCEmAJqaV5sXwnFhTACeNJY1Fx+At6eLXQOy/ptTSXvRATAxQfezpD1/E3NuAkbbn+Q6wigB7JwsOICsuBSzFSUAncuNhXECoOXVU6F4MEoAZiwsCqFOIEoAmZkdj4VC4igBmDZAq0L94PwA6Cn7HOV+iKPGMp1ACDWg3BFqjtwgSC2RzQ/A7uTHlLqlr2M7rE2rIpOKvXd6/CXND8B44g5X+W/2j03V6LuVK9MG5ghglr9b124f6N2x0+MvaJ41YLofhSp2zrX9mdUUdC4zKQwFQNkO2oOOopzdF7z9wnxwarH+JuQAGG92T1WLBSDr0/KIVfCMYv1NyDSB4vm40Z7D1zq5X3VTKAB+6PU9ezgcC+wXhgfAIbDa+8h98mWFBsB+o2+4AcGbM//5UGgALILmAzMq3BSYEIUHwKjBjYsFFoaCBPDhmAugjqOAVYMZDNW1BtA685hsbQHsM8P8mgJQxR8XvAnRTU37AFUwO4Ga1gALgPdgXQGUkYC4zclKAPxNJAAJAOuxBMDFZgLAe6ymAEwkyFzqqSkAou4jb1GotgDY02H/MwJBAti+YO6X1xOAKj4c82rA8qh+AOwe4f4Vc2dg79h/fzg4AHpA6wVzf3D3pI4bI6o14p6Yqd3OkN0gpOLDZc4hoPPsglXwjDL9TUgCMC1g45G7O9z6xip4Rpn+JkRrAK3lGXNnbLl1xXtwepn+JgT7ANVa+caMgVSrU7MTIrYCdC/ZZ8WkDkzP85DUS0FLeTbE9OdL7dzhrFz7a2ynxKZmRdlc6VHZs7G1dcZ/doqCaAIHt+p2UKZLcPhSYzsqO71uP/+vy2FRgYmQVQhnhZ1lc+5IHI+xihKAGQO3jhb5vkBG/Y2eUKqlKAGoYqMnZsvfBKAJCMUAVlECyL7ditmKEoC+kbMVHYBslNP7I7kL9NEBMB1A55OgtegAZLK35+MDoO9GC5tEpZTILYmfFBWAp1sii5xFJrsZtfMFTqREK6NCOr9kHACe1gkau3+TeH7RGACY6b+9TCibPue7YgBQRn+HJ8Ld/7MiAdB87MnX/lJRAJDZBJusGAC8/VJhZuUYANDW+YIDkE6h97PmuC8wYduHuRMkuQDyq+ZXAyZsenB3wvSwopy6NEcA5hP8iiDr8wjoJkmcBZks7N4g70CkbvY7104uOQgMgFeCIbD3saJGgASgite8L9bUk+1PFb1mAbw93h0yM6bY4wCRh8ITagAR936c6TAl8mVMELYJEO2ecc8EFI8uTrGFPiFy2GPmzVFKJnXWb3b9TfgdkeFmjdFUTTgIB0DLvLxBpJcqiQXQAEw/sMY9GFTJQIAGwL8pTrTRq2AcQAMwH2lnwE8eVsMaQOyAuDwdK04AD0AVr1a4KfTu7sRfOYUHYOLhS+7KwMER6zEXhQCAnTSG1IrUq/1+mPQ34Q/gcDBirgvIng6xCgIAHbA/lsg9oZ8VAgD7Fil2ae+OZUeCEAC0B/SKPdM5OIp1e3xaE1B7/INPQvcE/iva34TInaHmAzMg1rf3tWsCVp0he5NAdlocCgDi3hgnfS93UJjCAaB2b5qsYICEF8dCAUC095W7QCyUV/5J4QDgJ5Ol/Y9yI2EwAFThkFNacLs8GACk3v/DLVE/5nWsAQ7x8EqMN0ZmVlvVvGemjojzTVMMn9e4LxcQjAWCArD0mv2qGbFGEBQAbgYpTTR8YBU6WyEBMNNil3WByG6PszJI2KziXMV2fZ6XRGWbveKVrcqsDgYGgN8G9PJVZLfHeUN384GdRmMscn48MACqWGPuEqmisS2xPhoSAJtJRu0wc6OYoLFzXcNcYvyzg9TsSwTEQQEope/YX+rWeTE1Nw9H4QGgP88d3rRUu4ySJhzs8l+e0/1crz7AymldQCCVRnAA2gO1yn3REulX5+YXvPqB0ACUAxv//Gz7ftjOvfqB0ACUBLgHJkws0P3sOQ6EBqB87yD7uIAh8P4v5rMvFej36/Yqd4d3bMUlufr+LXuPYOek7bVE7F0DFBsAe8x2Ggh8Xzs5xybAb6zlG/e42vZbF/BuAuzpiMPExS2+84sGq7/1GbgSALQDaCUAaAfQSgDQDqCVAKAdQCsBQDuAVgKAdgCtBADtAFoJANoBtBIAtANoJQBoB9BKANAOoJUAoB1AKwFAO4BWAoB2AK0EAO0AWgkA2gG0EgC0A2glAGgH0EoA0A6glQCgHUArAUA7gFYCgHYArQQA7QBaCQDaAbQSALQDaC08gH8B8MCNH1oGk2wAAAAASUVORK5CYII=";
 const PLAYHUB_COMMUNITY_STEAM_ICON = "https://store.steampowered.com/favicon.ico";
@@ -43706,26 +45712,6 @@ const refreshNativeReleaseDateView = (appId) => {
         return undefined;
     }) ?? false;
 };
-
-let provider = null;
-const listeners = new Set();
-/** The tracker registers its data here; `null` (feature off, conflict, logout) restores Steam's values. */
-function setPlaytimeOverviewProvider(next) {
-    provider = next;
-    notifyPlaytimeOverviewChanged();
-}
-function getPlaytimeOverviewProvider() {
-    return provider;
-}
-/** Call after the provider's data changed so the bridge re-applies overview fields. */
-function notifyPlaytimeOverviewChanged() {
-    for (const listener of [...listeners])
-        listener();
-}
-function subscribePlaytimeOverview(listener) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-}
 
 const OVERVIEW_FIELDS = [
     "minutes_playtime_forever",
@@ -50122,133 +52108,6 @@ const categoryLabel = (category, t) => {
     }
 };
 
-const editorRootClassName = "decky-metadata-editor";
-const editorFocusTargetClassName = "decky-metadata-editor__focus-target";
-const editorSearchRowStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-};
-const editorSearchInputStyle = {
-    flex: "1 1 auto",
-    minWidth: 0,
-};
-const editorSearchButtonStyle = {
-    flex: "0 0 auto",
-    // DialogButton is width:100% natively, which squeezed the input to nothing.
-    width: "auto",
-    minWidth: 112,
-    whiteSpace: "nowrap",
-};
-const editorSteamMatchImageStyle = {
-    width: 138,
-    height: 52,
-    flexShrink: 0,
-    objectFit: "cover",
-    borderRadius: 4,
-};
-const editorIgnResultImageStyle = {
-    width: 64,
-    height: 64,
-    flexShrink: 0,
-    objectFit: "cover",
-    borderRadius: 4,
-};
-const editorFieldEditedLabelStyle = {
-    color: colors.accent,
-};
-const editorFieldPreviewLabelStyle = {
-    color: colors.warning,
-};
-const editorFieldMarkerTagStyle = {
-    marginLeft: 8,
-    fontSize: 12,
-    fontWeight: 600,
-};
-// Mirrors Steam's Properties > Shortcut > Launch Options block (AppProperties SectionTopLine/TopGap, Title, input row).
-const editorNativeInputSectionStyle = {
-    marginTop: 20,
-    paddingTop: 20,
-    borderTop: "1px solid rgba(59, 63, 72, 0.5)",
-};
-// The first stacked field on a page has no separator line above it.
-const editorNativeInputFirstStyle = {
-    marginBottom: 20,
-};
-const editorNativeInputGapStyle = {
-    marginTop: 10,
-    marginBottom: 20,
-};
-const editorNativeInputTitleStyle = {
-    color: "#8b929a",
-    fontSize: 15,
-    fontWeight: 500,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-};
-// Block-level row lets Steam's flex input wrapper take the full width.
-const editorNativeInputRowStyle = {
-    marginTop: 6,
-};
-// Steam's Custom Sort Name input keeps this width beside its inline label.
-const editorInlineInputStyle = {
-    minWidth: "20vw",
-};
-const editorScopedCss = `
-/* Steam's own settings wrapper fills the route host; without this the page stops short of the footer. */
-.decky-metadata-editor {
-  height: 100%;
-}
-
-.decky-metadata-editor .decky-metadata-editor__focus-target {
-  scroll-margin-block: 12px;
-}
-
-/* Steam drops its white focus look when the on-screen keyboard takes focus; keep it while the box holds the cursor. */
-.decky-metadata-editor input.DialogInput[data-decky-metadata-active-input]:not(:disabled) {
-  background-color: #fff;
-  color: #000;
-}
-`;
-
-const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
-const fieldStyle = {
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-};
-const compactTextStyle = {
-    color: colors.textSecondary,
-    fontSize: fontSize.sm,
-    lineHeight: 1.35,
-};
-const inlineStatusBaseStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    ...compactTextStyle,
-};
-const inlineStatusStyle = (kind) => ({
-    ...inlineStatusBaseStyle,
-    color: statusColor(kind),
-});
-const busySpinnerStyle = {
-    width: "18px",
-    height: "18px",
-    color: colors.accent,
-};
-const buttonLabelStyle = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "10px",
-    minWidth: 136,
-};
-const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
-const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
-
 const EMPTY_MATCHES = [];
 const SteamMatchPicker = ({ initialQuery, matchedSteamAppId, disabled, savedSearch, onSearchChange, onApply, }) => {
     const t = useT();
@@ -51007,6 +52866,7 @@ const EDITOR_PAGE_ORDER = [
     "hltb",
     "compatibility",
     "shortcut-name",
+    "playtime",
     "advanced",
 ];
 // Exhaustive: a new draft field fails typecheck until it has a page.
@@ -51170,6 +53030,7 @@ const PAGE_LABEL_KEYS = {
     hltb: "editor.page.hltb",
     compatibility: "editor.page.compatibility",
     "shortcut-name": "editor.page.shortcutName",
+    playtime: "editor.page.playtime",
     advanced: "editor.page.advanced",
 };
 const PAGE_ICONS = {
@@ -51179,6 +53040,7 @@ const PAGE_ICONS = {
     hltb: SP_JSX.jsx(FaClock, { size: 20 }),
     compatibility: SP_JSX.jsx(SiSteamdeck, { size: 20 }),
     "shortcut-name": SP_JSX.jsx(FaPencilAlt, { size: 20 }),
+    playtime: SP_JSX.jsx(FaChartBar, { size: 20 }),
     advanced: SP_JSX.jsx(FaCog, { size: 20 }),
 };
 /** Steam's raw language values to BCP-47 tags, for `Intl.DisplayNames`. */
@@ -51812,6 +53674,7 @@ const MetadataPage = () => {
     // The HLTB game the game page shows, chosen or found automatically.
     const hltbSnapshot = useHltbSnapshot();
     const hltbMatch = useHltbMatch(appId, hltbSnapshot.effectiveEnabled).entry;
+    const playtimeAvailable = usePlaytimeEditorAvailability();
     // Declared after the other hooks so their slots stay unchanged.
     const mountedRef = SP_REACT.useRef(true);
     // The form revision this entry began with: an edit typed before the record
@@ -52701,6 +54564,10 @@ const MetadataPage = () => {
         const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
         return (SP_JSX.jsx(ArtworkEditorPage, { appId: appId, gameName: appName(appId), isSteamGame: !nonSteam, savedSteamAppId: effectiveSteamAppId, unsavedSteamAppId: nonSteam ? formSteamAppId : effectiveSteamAppId, entryBusy: entryBusy, onGoToSteamMatch: () => setPage("steam-match"), onSaveMatch: () => void saveCurrent(), onOpenArtworkSettings: () => openSettings("artwork") }));
     }
+    function renderPlaytimePage() {
+        const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
+        return (SP_JSX.jsx(PlayTimeEditorTab, { appId: appId, steamAppId: effectiveSteamAppId, onOpenPlaytimeSettings: () => openSettings("playtime") }));
+    }
     const renderPageContent = {
         details: renderDetailsPage,
         "steam-match": renderSteamMatchPage,
@@ -52708,12 +54575,15 @@ const MetadataPage = () => {
         hltb: renderHltbPage,
         compatibility: renderCompatibilityPage,
         "shortcut-name": renderShortcutNamePage,
+        playtime: renderPlaytimePage,
         advanced: renderAdvancedPage,
     };
     const pages = EDITOR_PAGE_ORDER.map((id) => {
         const visible = nonSteam
-            ? true
-            : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
+            ? (id === "playtime" ? playtimeAvailable : true)
+            : id === "artwork"
+                || (hltbSnapshot.effectiveEnabled && id === "hltb")
+                || (playtimeAvailable && id === "playtime");
         return {
             id,
             label: t(PAGE_LABEL_KEYS[id]),
@@ -52726,10 +54596,12 @@ const MetadataPage = () => {
         };
     });
     const activePage = nonSteam
-        ? page
+        ? (page === "playtime" && !playtimeAvailable ? "details" : page)
         : page === "hltb" && hltbSnapshot.effectiveEnabled
             ? "hltb"
-            : "artwork";
+            : page === "playtime" && playtimeAvailable
+                ? "playtime"
+                : "artwork";
     return (SP_JSX.jsxs(DFL.Focusable, { ref: editorRootRef, className: editorRootClassName, onSecondaryButton: () => {
             if (!saveDisabled)
                 void saveCurrent();
@@ -54318,1354 +56190,6 @@ function TestingBody() {
                                                 }, children: sortValue(pr) }), SP_JSX.jsxs(DFL.Focusable, { style: { display: "flex", gap: "8px", height: "40px", flexShrink: 0 }, navEntryPreferPosition: DFL.NavEntryPositionPreferences.MAINTAIN_X, children: [SP_JSX.jsx(DFL.DialogButton, { style: iconButtonStyle, "aria-label": t("qam.testing.install"), onClick: () => openInstallModal(pr), children: SP_JSX.jsx(FaDownload, { "aria-hidden": "true", style: { display: "block" } }) }), SP_JSX.jsx(DFL.DialogButton, { style: iconButtonStyle, "aria-label": t("qam.testing.info"), onClick: () => DFL.Navigation.NavigateToExternalWeb(pr.link), children: SP_JSX.jsx(FaInfo, { "aria-hidden": "true", style: { display: "block" } }) })] })] }) }, `${pr.id}_${pr.head_sha}`))) })] }))] })] }));
 }
 
-const setCurrentUser = callable("playtime_set_current_user");
-const clearCurrentUser = callable("playtime_clear_current_user");
-const getCurrentUser = callable("playtime_get_current_user");
-const addTime = callable("playtime_add_time");
-const applyManualTimeCorrection = callable("playtime_apply_manual_time_correction");
-const getGamesDictionary = callable("playtime_get_games_dictionary");
-const getAllTrackingConfigs = callable("playtime_get_all_tracking_configs");
-const setGameTrackingStatus = callable("playtime_set_game_tracking_status");
-const removeGameTrackingStatus = callable("playtime_remove_game_tracking_status");
-callable("playtime_get_game_tracking_status");
-const dailyStatisticsForPeriod = callable("playtime_daily_statistics_for_period");
-const statisticsForLastTwoWeeks = callable("playtime_statistics_for_last_two_weeks");
-const fetchPlaytimeInformation = callable("playtime_fetch_playtime_information");
-const perGameOverallStatistics = callable("playtime_per_game_overall_statistics");
-const gameSessions = callable("playtime_game_sessions");
-const allTimeSummary = callable("playtime_all_time_summary");
-const getAssociationCandidates = callable("playtime_get_association_candidates");
-callable("playtime_create_game_association");
-const getGameAssociationComponent = callable("playtime_get_game_association_component");
-const confirmGameAssociationComponent = callable("playtime_confirm_game_association_component");
-const detachGameAssociationMember = callable("playtime_detach_game_association_member");
-const dissolveGameAssociationComponent = callable("playtime_dissolve_game_association_component");
-const getAllGameAssociations = callable("playtime_get_all_game_associations");
-const resolveCovers = callable("playtime_resolve_covers");
-const importScan = callable("playtime_import_scan");
-const importRun = callable("playtime_import_run");
-const syncStatus = callable("playtime_sync_status");
-const syncSyncthingDetect = callable("playtime_sync_syncthing_detect");
-const syncSyncthingSetup = callable("playtime_sync_syncthing_setup");
-const syncR2ImportConfig = callable("playtime_sync_r2_import_config");
-const syncR2Test = callable("playtime_sync_r2_test");
-const syncDisconnect = callable("playtime_sync_disconnect");
-const syncNow = callable("playtime_sync_now");
-
-/** Reminds once per configured play interval while a game is running. */
-class BreakReminder {
-    constructor(getIntervalMinutes, notify = (_kind, heading, body) => toastWarn(heading, body)) {
-        Object.defineProperty(this, "getIntervalMinutes", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: getIntervalMinutes
-        });
-        Object.defineProperty(this, "notify", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: notify
-        });
-        Object.defineProperty(this, "active", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "timer", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-    }
-    setActive(active) {
-        if (this.active === active)
-            return;
-        this.active = active;
-        this.refresh();
-    }
-    refresh() {
-        if (this.timer !== undefined)
-            clearTimeout(this.timer);
-        this.timer = undefined;
-        const minutes = this.getIntervalMinutes();
-        if (!this.active || minutes <= 0)
-            return;
-        this.timer = setTimeout(() => this.onTime(), minutes * 60 * 1000);
-    }
-    stop() {
-        this.active = false;
-        if (this.timer !== undefined)
-            clearTimeout(this.timer);
-        this.timer = undefined;
-    }
-    onTime() {
-        this.timer = undefined;
-        const minutes = this.getIntervalMinutes();
-        if (!this.active || minutes <= 0)
-            return;
-        this.notify("warning", t("playtimeCore.breakReminder.title"), t("playtimeCore.breakReminder.body", { minutes: formatNumber(minutes) }));
-        this.refresh();
-    }
-}
-
-const defaultApi$1 = { setCurrentUser, clearCurrentUser, getCurrentUser };
-/** Keeps the active PlayTime account aligned with Steam while serializing account switches. */
-class UserStateManager {
-    constructor(api = defaultApi$1) {
-        Object.defineProperty(this, "api", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: api
-        });
-        Object.defineProperty(this, "currentUserId", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "loaded", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "loading", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "pending", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "applying", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-    }
-    getAccountId(steamUserId) {
-        if (!/^\d+$/.test(steamUserId))
-            throw new Error("Invalid Steam user ID");
-        return BigInt.asUintN(32, BigInt(steamUserId));
-    }
-    setCurrentUser(steamUserId) {
-        if (this.getAccountId(steamUserId) === 0n)
-            return Promise.reject(new Error("Invalid Steam user ID"));
-        if (this.loaded && this.currentUserId === steamUserId && !this.applying && !this.pending) {
-            return Promise.resolve();
-        }
-        return this.enqueue(steamUserId);
-    }
-    clear() {
-        return this.enqueue(null);
-    }
-    reset() {
-        this.generation += 1;
-        this.currentUserId = null;
-        this.loaded = false;
-        this.loading = undefined;
-        this.pending?.waiters.forEach(({ resolve }) => resolve());
-        this.pending = undefined;
-    }
-    async getCurrentUser() {
-        if (this.loaded)
-            return this.currentUserId;
-        if (!this.loading) {
-            const generation = this.generation;
-            this.loading = this.api.getCurrentUser().then((steamId) => {
-                if (generation !== this.generation)
-                    return null;
-                this.currentUserId = steamId;
-                this.loaded = true;
-                return steamId;
-            }).finally(() => {
-                if (generation === this.generation)
-                    this.loading = undefined;
-            });
-        }
-        return this.loading;
-    }
-    subscribe(listener) {
-        this.listeners.add(listener);
-        return () => { this.listeners.delete(listener); };
-    }
-    enqueue(steamId) {
-        const promise = new Promise((resolve, reject) => {
-            if (this.pending) {
-                this.pending.steamId = steamId;
-                this.pending.waiters.push({ resolve, reject });
-            }
-            else {
-                this.pending = { steamId, waiters: [{ resolve, reject }] };
-            }
-        });
-        void this.drain();
-        return promise;
-    }
-    async drain() {
-        if (this.applying)
-            return;
-        this.applying = true;
-        try {
-            while (this.pending) {
-                const pending = this.pending;
-                this.pending = undefined;
-                const generation = this.generation;
-                try {
-                    if (pending.steamId === null)
-                        await this.api.clearCurrentUser();
-                    else
-                        await this.api.setCurrentUser(pending.steamId);
-                    if (generation !== this.generation) {
-                        pending.waiters.forEach(({ resolve }) => resolve());
-                        continue;
-                    }
-                    this.currentUserId = pending.steamId;
-                    this.loaded = true;
-                    const event = pending.steamId === null
-                        ? { type: "UserCleared", createdAt: Date.now() }
-                        : { type: "UserInitialized", createdAt: Date.now(), steamId: pending.steamId };
-                    for (const listener of this.listeners) {
-                        try {
-                            listener(event);
-                        }
-                        catch { /* State listeners cannot block account changes. */ }
-                    }
-                    pending.waiters.forEach(({ resolve }) => resolve());
-                }
-                catch (error) {
-                    pending.waiters.forEach((waiter) => {
-                        if (generation === this.generation)
-                            waiter.reject(error);
-                        else
-                            waiter.resolve();
-                    });
-                }
-            }
-        }
-        finally {
-            this.applying = false;
-            if (this.pending)
-                void this.drain();
-        }
-    }
-}
-
-const defaultApi = { addTime, setCurrentUser, clearCurrentUser, getCurrentUser };
-const globals = () => globalThis;
-const toGames = (apps) => Array.isArray(apps)
-    ? apps.flatMap((app) => {
-        if (!app || typeof app !== "object")
-            return [];
-        const { appid, display_name } = app;
-        return typeof appid === "number" && appid > 0 && typeof display_name === "string"
-            ? [{ id: String(appid), name: display_name }]
-            : [];
-    })
-    : [];
-function validSteamUserId(steamId) {
-    if (!steamId || !/^\d+$/.test(steamId))
-        return null;
-    return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
-}
-/** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
-function registerWhenReady(register, onRetry) {
-    let hook;
-    let timer;
-    let attempts = 0;
-    let disposed = false;
-    const attempt = () => {
-        if (disposed)
-            return;
-        attempts += 1;
-        try {
-            hook = register();
-        }
-        catch {
-            if (attempts < 30)
-                timer = setTimeout(attempt, 1000);
-            return;
-        }
-        if (attempts > 1)
-            onRetry?.();
-    };
-    attempt();
-    return () => {
-        disposed = true;
-        clearTimeout(timer);
-        hook?.unregister();
-    };
-}
-function registerPair(first, second) {
-    const a = first();
-    try {
-        const b = second();
-        return { unregister: () => { a.unregister(); b.unregister(); } };
-    }
-    catch (error) {
-        a.unregister();
-        throw error;
-    }
-}
-function steamRuntime() {
-    return {
-        getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
-        getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
-        subscribeRunningApps(listener) {
-            const register = () => {
-                const store = globals().SteamUIStore;
-                if (!store)
-                    throw new Error("Steam running-apps store is not ready");
-                const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
-                if (!symbol)
-                    throw new Error("Steam running-apps store is not observable yet");
-                const admin = store[symbol];
-                const observable = admin.values_?.get("RunningApps");
-                if (typeof observable?.observe_ !== "function")
-                    throw new Error("Steam running-apps observer is not ready");
-                const unobserve = observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps)));
-                return { unregister: () => unobserve?.() };
-            };
-            return registerWhenReady(register, () => listener(toGames(globals().SteamUIStore?.RunningApps)));
-        },
-        subscribeLoginState(listener) {
-            const register = () => {
-                const user = globals().SteamClient?.User;
-                const method = user?.RegisterForLoginStateChange;
-                if (typeof method !== "function")
-                    throw new Error("Steam login hook is not ready");
-                return method.call(user, (username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
-            };
-            return registerWhenReady(register, () => listener(validSteamUserId(globals().App?.m_CurrentUser?.strSteamID)));
-        },
-        subscribeSuspendResume(listener) {
-            const register = () => {
-                const client = globals().SteamClient;
-                const system = client?.System;
-                const user = client?.User;
-                if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
-                    try {
-                        return registerPair(() => system.RegisterForOnSuspendRequest(listener.onSuspend), () => system.RegisterForOnResumeFromSuspend(listener.onResume));
-                    }
-                    catch (error) {
-                        if (typeof user?.RegisterForPrepareForSystemSuspendProgress !== "function" || typeof user.RegisterForResumeSuspendedGamesProgress !== "function") {
-                            throw error;
-                        }
-                    }
-                }
-                if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
-                    return registerPair(() => user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend), () => user.RegisterForResumeSuspendedGamesProgress(listener.onResume));
-                }
-                throw new Error("Steam suspend hooks are not ready");
-            };
-            return registerWhenReady(register);
-        },
-    };
-}
-/** Records running-game intervals with the Steam account captured when each interval starts. */
-class PlaytimeSessionTracker {
-    constructor(options = {}) {
-        Object.defineProperty(this, "runtime", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "api", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "userState", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "getEnabled", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "getConflict", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "getReminderInterval", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "onCommitted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "onError", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "now", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "breakReminder", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "activeIntervals", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "inFlightCommits", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "knownRunning", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "hooks", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: []
-        });
-        Object.defineProperty(this, "userListeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "enabled", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "conflicted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "started", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "suspended", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "switching", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "failedSwitch", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "activeUserId", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "requestedUserId", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "switchPromise", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "stoppedCommit", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: Promise.resolve()
-        });
-        Object.defineProperty(this, "lifecycle", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        this.runtime = options.runtime ?? steamRuntime();
-        this.api = options.api ?? defaultApi;
-        this.userState = new UserStateManager(this.api);
-        this.getEnabled = options.getEnabled ?? (() => false);
-        this.getConflict = options.hasConflict ?? (() => false);
-        this.getReminderInterval = options.getReminderInterval ?? (() => -1);
-        this.onCommitted = options.onCommitted ?? (() => undefined);
-        this.onError = options.onError ?? (() => undefined);
-        this.now = options.now ?? Date.now;
-        this.breakReminder = new BreakReminder(this.getReminderInterval, options.notify);
-    }
-    async start() {
-        if (this.started)
-            return;
-        await this.stoppedCommit;
-        if (this.started)
-            return;
-        const lifecycle = ++this.lifecycle;
-        this.started = true;
-        this.enabled = this.getEnabled();
-        this.conflicted = this.getConflict();
-        this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
-        this.hooks.push(this.runtime.subscribeLoginState((steamId) => {
-            void this.handleUserChange(steamId).then(() => this.onRunningApps(this.runtime.getRunningApps()));
-        }));
-        this.hooks.push(this.runtime.subscribeSuspendResume({
-            onSuspend: () => { void this.suspend(); },
-            onResume: () => this.resume(),
-        }));
-        this.onRunningApps(this.runtime.getRunningApps());
-        await this.initializeUser();
-        if (this.started && this.lifecycle === lifecycle)
-            this.beginIntervalsForRunningGames();
-    }
-    stop() {
-        if (!this.started)
-            return;
-        const canCommit = this.enabled && !this.conflicted;
-        const endedAt = this.now();
-        this.started = false;
-        ++this.lifecycle;
-        for (const unregister of this.hooks.splice(0)) {
-            try {
-                unregister();
-            }
-            catch (error) {
-                this.onError(error);
-            }
-        }
-        this.breakReminder.stop();
-        this.userState.reset();
-        this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
-    }
-    setEligibility(enabled, conflicted) {
-        const becameConflicted = conflicted && !this.conflicted;
-        const wasAllowed = this.enabled && !this.conflicted;
-        this.enabled = enabled;
-        this.conflicted = conflicted;
-        const allowed = this.enabled && !this.conflicted;
-        if (!allowed) {
-            this.userState.reset();
-            this.requestedUserId = undefined;
-            this.activeIntervals.clear();
-            this.breakReminder.setActive(false);
-            if (becameConflicted)
-                return this.userState.clear();
-            return;
-        }
-        if (!wasAllowed && this.started) {
-            return this.initializeUser().then(() => this.beginIntervalsForRunningGames());
-        }
-        this.beginIntervalsForRunningGames();
-        this.syncBreakReminder();
-    }
-    getCurrentUser() {
-        return this.activeUserId;
-    }
-    subscribeUser(listener) {
-        this.userListeners.add(listener);
-        return () => { this.userListeners.delete(listener); };
-    }
-    async handleUserChange(steamId) {
-        if (!this.enabled || this.conflicted) {
-            this.activeUserId = steamId;
-            this.publishUser();
-            return;
-        }
-        this.requestedUserId = steamId;
-        this.failedSwitch = false;
-        if (!this.switchPromise) {
-            this.switchPromise = this.drainUserChanges().finally(() => { this.switchPromise = undefined; });
-        }
-        return this.switchPromise;
-    }
-    async initializeUser() {
-        const lifecycle = this.lifecycle;
-        if (!this.enabled || this.conflicted) {
-            this.activeUserId = this.runtime.getCurrentSteamUserId();
-            this.publishUser();
-            return;
-        }
-        const canInitialize = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
-        const steamId = this.runtime.getCurrentSteamUserId();
-        let storedUser = null;
-        try {
-            storedUser = await this.userState.getCurrentUser();
-        }
-        catch (error) {
-            this.onError(error);
-        }
-        if (!canInitialize())
-            return;
-        const target = steamId ?? storedUser;
-        if (target !== null && target !== storedUser)
-            await this.userState.setCurrentUser(target);
-        if (!canInitialize())
-            return;
-        this.activeUserId = target;
-        this.publishUser();
-    }
-    async drainUserChanges() {
-        const lifecycle = this.lifecycle;
-        const canSwitch = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
-        this.switching = true;
-        this.syncBreakReminder();
-        let failed = false;
-        try {
-            while (this.requestedUserId !== undefined) {
-                if (!canSwitch()) {
-                    this.requestedUserId = undefined;
-                    break;
-                }
-                const nextUser = this.requestedUserId;
-                this.requestedUserId = undefined;
-                try {
-                    await this.commitAll(this.now(), this.enabled && !this.conflicted);
-                }
-                catch (error) {
-                    this.onError(error);
-                }
-                if (!canSwitch()) {
-                    this.requestedUserId = undefined;
-                    break;
-                }
-                try {
-                    if (nextUser === null)
-                        await this.userState.clear();
-                    else if (nextUser !== this.activeUserId)
-                        await this.userState.setCurrentUser(nextUser);
-                    if (!canSwitch()) {
-                        this.requestedUserId = undefined;
-                        break;
-                    }
-                    this.activeUserId = nextUser;
-                    failed = false;
-                }
-                catch (error) {
-                    if (!canSwitch()) {
-                        this.requestedUserId = undefined;
-                        break;
-                    }
-                    this.onError(error);
-                    failed = true;
-                    if (this.requestedUserId !== undefined)
-                        continue;
-                    if (nextUser === null)
-                        this.activeUserId = null;
-                    else {
-                        try {
-                            const storedUser = await this.userState.getCurrentUser();
-                            if (!canSwitch()) {
-                                this.requestedUserId = undefined;
-                                break;
-                            }
-                            this.activeUserId = storedUser;
-                        }
-                        catch { /* Preserve the last known user. */ }
-                    }
-                }
-            }
-        }
-        finally {
-            if (lifecycle !== this.lifecycle)
-                return;
-            this.switching = false;
-            this.failedSwitch = failed;
-            this.publishUser();
-            if (!failed)
-                this.beginIntervalsForRunningGames();
-            this.syncBreakReminder();
-        }
-    }
-    onRunningApps(games) {
-        const next = new Map(games.map((game) => [game.id, game]));
-        const endedAt = this.now();
-        for (const [id] of this.knownRunning) {
-            if (!next.has(id)) {
-                const commit = this.commitInterval(id, endedAt, this.enabled && !this.conflicted);
-                this.inFlightCommits.add(commit);
-                void commit.catch(this.onError).finally(() => this.inFlightCommits.delete(commit));
-            }
-        }
-        this.knownRunning.clear();
-        for (const [id, game] of next)
-            this.knownRunning.set(id, game);
-        this.beginIntervalsForRunningGames();
-        this.syncBreakReminder();
-    }
-    beginIntervalsForRunningGames() {
-        if (!this.canRecord())
-            return;
-        const startedAt = this.now();
-        for (const [id, game] of this.knownRunning) {
-            if (!this.activeIntervals.has(id)) {
-                this.activeIntervals.set(id, { startedAt, game, steamUserId: this.activeUserId });
-            }
-        }
-    }
-    canRecord() {
-        return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
-    }
-    async commitInterval(gameId, endedAt, allowed, interval = this.activeIntervals.get(gameId)) {
-        if (!interval)
-            return;
-        if (this.activeIntervals.get(gameId) === interval)
-            this.activeIntervals.delete(gameId);
-        if (!allowed || endedAt - interval.startedAt < 5000)
-            return;
-        await this.api.addTime({
-            steam_user_id: interval.steamUserId,
-            started_at: Math.floor(interval.startedAt / 1000),
-            ended_at: Math.floor(endedAt / 1000),
-            game_id: interval.game.id,
-            game_name: interval.game.name,
-            tz_offset_min: -new Date().getTimezoneOffset(),
-        });
-        this.onCommitted();
-    }
-    async commitAll(endedAt, allowed) {
-        const intervals = [...this.activeIntervals];
-        this.activeIntervals.clear();
-        const pending = [...this.inFlightCommits];
-        const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
-        for (const commit of commits) {
-            this.inFlightCommits.add(commit);
-            void commit.then(() => this.inFlightCommits.delete(commit), () => this.inFlightCommits.delete(commit));
-        }
-        const results = await Promise.allSettled([...pending, ...commits]);
-        const failed = results.slice(pending.length).find((result) => result.status === "rejected");
-        if (failed?.status === "rejected")
-            throw failed.reason;
-    }
-    async suspend() {
-        if (this.suspended)
-            return;
-        this.suspended = true;
-        this.breakReminder.setActive(false);
-        try {
-            await this.commitAll(this.now(), this.enabled && !this.conflicted);
-        }
-        catch (error) {
-            this.onError(error);
-        }
-    }
-    resume() {
-        this.suspended = false;
-        this.beginIntervalsForRunningGames();
-        this.syncBreakReminder();
-    }
-    syncBreakReminder() {
-        this.breakReminder.setActive(this.canRecord() && this.knownRunning.size > 0 && this.getReminderInterval() > 0);
-    }
-    publishUser() {
-        for (const listener of this.userListeners) {
-            try {
-                listener(this.activeUserId);
-            }
-            catch { /* Store subscribers cannot block tracking. */ }
-        }
-    }
-}
-
-const DEFAULT_PLAYTIME_SETTINGS = {
-    enabled: false,
-    reminderToTakeBreaksInterval: -1,
-    displayTime: { showTimeInHours: true, showSeconds: false },
-    coverScale: 1,
-    selectedSortByOption: "mostPlayed",
-    isMergedPlaytimeEnabled: false,
-    weekStartsOn: 1,
-    scope: "all",
-    import_settings_done: false,
-};
-const settingsStore = {
-    get: getPlaytimeSettings,
-    set: setPlaytimeSettings,
-};
-const overviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks };
-const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
-const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
-const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
-function initialSnapshot$1(conflict) {
-    return Object.freeze({
-        settings: DEFAULT_PLAYTIME_SETTINGS,
-        settingsLoaded: false,
-        busy: false,
-        conflict,
-        currentUser: null,
-        scope: DEFAULT_PLAYTIME_SETTINGS.scope,
-        lastError: "",
-    });
-}
-function defaultLegacySettings() {
-    const storage = globalThis.SteamClient?.Storage;
-    return typeof storage?.GetJSON === "function" ? storage.GetJSON(LEGACY_SETTINGS_KEY) : Promise.resolve(undefined);
-}
-function isObject(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-function legacyBoolean(value) {
-    if (typeof value === "boolean")
-        return value;
-    if (value === 1 || value === "1" || value === "true")
-        return true;
-    if (value === 0 || value === "0" || value === "false")
-        return false;
-    return undefined;
-}
-function legacyNumber(value) {
-    if (typeof value === "number" && Number.isFinite(value))
-        return value;
-    if (typeof value !== "string" || value.trim() === "")
-        return undefined;
-    const number = Number(value);
-    return Number.isFinite(number) ? number : undefined;
-}
-function importLegacySettings(current, raw) {
-    if (!isObject(raw))
-        return current;
-    const next = { ...current, displayTime: { ...current.displayTime } };
-    const enabled = legacyBoolean(raw.enabled);
-    if (enabled !== undefined)
-        next.enabled = enabled;
-    if (BREAK_INTERVALS.includes(raw.reminderToTakeBreaksInterval)) {
-        next.reminderToTakeBreaksInterval = raw.reminderToTakeBreaksInterval;
-    }
-    if (isObject(raw.displayTime)) {
-        const showTimeInHours = legacyBoolean(raw.displayTime.showTimeInHours);
-        const showSeconds = legacyBoolean(raw.displayTime.showSeconds);
-        if (showTimeInHours !== undefined)
-            next.displayTime.showTimeInHours = showTimeInHours;
-        if (showSeconds !== undefined)
-            next.displayTime.showSeconds = showSeconds;
-    }
-    const coverScale = legacyNumber(raw.coverScale);
-    if (coverScale !== undefined && coverScale >= 0.5 && coverScale <= 2)
-        next.coverScale = coverScale;
-    if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
-        next.selectedSortByOption = raw.selectedSortByOption;
-    }
-    const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
-    if (mergedEnabled !== undefined)
-        next.isMergedPlaytimeEnabled = mergedEnabled;
-    if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1)
-        next.weekStartsOn = raw.weekStartsOn;
-    if (raw.scope === "device" || raw.scope === "all")
-        next.scope = raw.scope;
-    return next;
-}
-function normalizeSettings$1(settings) {
-    return {
-        ...DEFAULT_PLAYTIME_SETTINGS,
-        ...settings,
-        displayTime: { ...DEFAULT_PLAYTIME_SETTINGS.displayTime, ...settings.displayTime },
-    };
-}
-function nativeAppId(gameId) {
-    if (!/^\d+$/.test(gameId))
-        return null;
-    const appId = Number(gameId);
-    return Number.isSafeInteger(appId) && appId > 0 ? appId : null;
-}
-function unixSeconds(date) {
-    if (!date)
-        return 0;
-    const timestamp = new Date(date).getTime();
-    return Number.isFinite(timestamp) ? Math.floor(timestamp / 1000) : 0;
-}
-/** Owns PlayTime settings, account state, conflicts, and Steam's overview provider. */
-class PlaytimeController {
-    constructor(options = {}) {
-        Object.defineProperty(this, "mounted", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "generation", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "overviewGeneration", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "runtimeGeneration", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-        Object.defineProperty(this, "runtimeReady", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "snapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "listeners", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Set()
-        });
-        Object.defineProperty(this, "settingsBackend", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "conflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "tracker", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "readLegacySettings", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "api", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "unsubscribeConflicts", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "unsubscribeUser", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "confirmed", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "queued", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: void 0
-        });
-        Object.defineProperty(this, "saving", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "providerRegistered", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: false
-        });
-        Object.defineProperty(this, "overview", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: new Map()
-        });
-        Object.defineProperty(this, "provider", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: {
-                get: (appId) => this.overview.get(appId),
-                appIds: () => this.overview.keys(),
-                isMergedPlaytimeEnabled: () => this.snapshot.settings.isMergedPlaytimeEnabled,
-            }
-        });
-        Object.defineProperty(this, "getSnapshot", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: () => this.snapshot
-        });
-        Object.defineProperty(this, "subscribe", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: (listener) => {
-                this.listeners.add(listener);
-                return () => { this.listeners.delete(listener); };
-            }
-        });
-        this.conflicts = options.conflicts ?? pluginConflicts;
-        this.snapshot = initialSnapshot$1(this.conflicts.getConflict("playtime"));
-        this.settingsBackend = options.settingsStore ?? settingsStore;
-        this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
-        this.api = options.api ?? overviewApi;
-        this.tracker = options.tracker ?? new PlaytimeSessionTracker({
-            getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
-            hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
-            getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
-            onCommitted: () => { void this.refreshOverview(); },
-            onError: (error) => this.publish({ lastError: translateBackendError(error) }),
-        });
-    }
-    start() {
-        if (this.mounted)
-            return;
-        this.mounted = true;
-        const generation = ++this.generation;
-        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
-            const conflict = this.conflicts.getConflict("playtime");
-            const clearingConflict = this.snapshot.settings.enabled
-                && Boolean(this.snapshot.conflict.pluginName)
-                && !conflict.pluginName;
-            if (clearingConflict)
-                this.runtimeReady = false;
-            this.publish({ conflict, ...(clearingConflict ? { currentUser: null } : {}) });
-            this.applyRuntime();
-        });
-        this.publish({ conflict: this.conflicts.getConflict("playtime") });
-        this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
-            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName && !this.runtimeReady)
-                return;
-            this.publish({ currentUser });
-            void this.refreshOverview();
-        });
-        void this.loadSettings(generation);
-    }
-    stop() {
-        if (!this.mounted)
-            return;
-        this.mounted = false;
-        this.generation += 1;
-        this.runtimeGeneration += 1;
-        this.runtimeReady = false;
-        this.overviewGeneration += 1;
-        this.queued?.waiters.forEach(({ resolve }) => resolve(false));
-        this.queued = undefined;
-        this.saving = false;
-        this.unsubscribeConflicts?.();
-        this.unsubscribeConflicts = undefined;
-        this.unsubscribeUser?.();
-        this.unsubscribeUser = undefined;
-        this.tracker.stop();
-        this.clearProvider();
-        this.publish({ settingsLoaded: false, busy: false });
-        this.listeners.clear();
-    }
-    async setSettings(next) {
-        if (!this.mounted || !this.snapshot.settingsLoaded)
-            return false;
-        const settings = normalizeSettings$1(next);
-        if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName)
-            return false;
-        const enabling = settings.enabled && !this.snapshot.settings.enabled;
-        if (enabling)
-            this.runtimeReady = false;
-        this.publish({
-            settings,
-            scope: settings.scope,
-            busy: true,
-            lastError: "",
-            ...(enabling ? { currentUser: null } : {}),
-        });
-        return new Promise((resolve) => {
-            if (this.queued) {
-                this.queued.settings = settings;
-                this.queued.waiters.push({ resolve });
-            }
-            else {
-                this.queued = { settings, waiters: [{ resolve }] };
-            }
-            if (!this.saving) {
-                this.saving = true;
-                void this.drainSaves();
-            }
-        });
-    }
-    setScope(scope) {
-        return this.setSettings({ ...this.snapshot.settings, scope });
-    }
-    async refreshOverview() {
-        if (!this.shouldProvideOverview()) {
-            this.clearProvider();
-            return;
-        }
-        const generation = ++this.overviewGeneration;
-        const scope = this.snapshot.scope;
-        try {
-            const [allTime, lastTwoWeeks] = await Promise.all([
-                this.api.fetchPlaytimeInformation(scope),
-                this.api.statisticsForLastTwoWeeks(scope),
-            ]);
-            if (!this.mounted || generation !== this.overviewGeneration || !this.shouldProvideOverview())
-                return;
-            const recent = new Map();
-            for (const game of lastTwoWeeks) {
-                const appId = nativeAppId(game.game.id);
-                if (appId !== null)
-                    recent.set(appId, game.totalTime);
-            }
-            const entries = new Map();
-            for (const game of allTime) {
-                const appId = nativeAppId(game.game.id);
-                if (appId === null)
-                    continue;
-                entries.set(appId, {
-                    secondsForever: game.totalTime,
-                    secondsLastTwoWeeks: recent.get(appId) ?? 0,
-                    lastPlayedUnix: unixSeconds(game.lastPlayedDate),
-                    isMerged: Boolean(game.aliasesId),
-                });
-            }
-            this.overview = entries;
-            if (this.providerRegistered)
-                notifyPlaytimeOverviewChanged();
-            else {
-                setPlaytimeOverviewProvider(this.provider);
-                this.providerRegistered = true;
-            }
-            this.publish({ lastError: "" });
-        }
-        catch (error) {
-            if (this.mounted && generation === this.overviewGeneration) {
-                this.publish({ lastError: translateBackendError(error) });
-            }
-        }
-    }
-    async loadSettings(generation) {
-        let settings;
-        try {
-            settings = normalizeSettings$1(await this.settingsBackend.get());
-            if (!settings.import_settings_done) {
-                const legacy = await this.readLegacySettingsSafely();
-                if (legacy.read) {
-                    settings = { ...importLegacySettings(settings, legacy.value), import_settings_done: true };
-                    settings = normalizeSettings$1(await this.settingsBackend.set(settings));
-                }
-            }
-        }
-        catch (error) {
-            if (!this.isCurrent(generation))
-                return;
-            this.publish({ busy: false, lastError: translateBackendError(error) });
-            this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
-            try {
-                await this.tracker.start();
-            }
-            catch (trackerError) {
-                this.publish({ lastError: translateBackendError(trackerError) });
-            }
-            return;
-        }
-        if (!this.isCurrent(generation))
-            return;
-        this.confirmed = settings;
-        this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
-        this.applyRuntime();
-        try {
-            await this.tracker.start();
-        }
-        catch (error) {
-            if (this.isCurrent(generation))
-                this.publish({ lastError: translateBackendError(error) });
-            return;
-        }
-        if (this.isCurrent(generation))
-            await this.refreshOverview();
-    }
-    /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */
-    async readLegacySettingsSafely() {
-        try {
-            return { read: true, value: await this.readLegacySettings() };
-        }
-        catch (error) {
-            // Steam rejects with a plain object like {result: 2, message: "Not found"}, not an Error.
-            const message = error !== null && typeof error === "object" && "message" in error ? String(error.message) : String(error);
-            if (/not found/i.test(message))
-                return { read: true };
-            return { read: false };
-        }
-    }
-    async drainSaves() {
-        const generation = this.generation;
-        while (this.queued && this.isCurrent(generation)) {
-            const { settings, waiters } = this.queued;
-            this.queued = undefined;
-            let saved = false;
-            try {
-                const confirmed = normalizeSettings$1(await this.settingsBackend.set(settings));
-                if (this.isCurrent(generation)) {
-                    this.confirmed = confirmed;
-                    saved = true;
-                    if (!this.queued) {
-                        this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
-                        this.applyRuntime();
-                    }
-                }
-            }
-            catch (error) {
-                if (this.isCurrent(generation)) {
-                    this.queued?.waiters.forEach(({ resolve }) => resolve(false));
-                    this.queued = undefined;
-                    this.publish({
-                        settings: this.confirmed ?? this.snapshot.settings,
-                        scope: (this.confirmed ?? this.snapshot.settings).scope,
-                        busy: false,
-                        lastError: translateBackendError(error),
-                    });
-                    this.applyRuntime();
-                }
-            }
-            waiters.forEach(({ resolve }) => resolve(saved));
-        }
-        if (this.isCurrent(generation))
-            this.saving = false;
-    }
-    applyRuntime() {
-        if (!this.snapshot.settingsLoaded)
-            return;
-        const generation = ++this.runtimeGeneration;
-        this.runtimeReady = false;
-        const ready = this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
-        if (this.shouldProvideOverview()) {
-            if (this.providerRegistered)
-                notifyPlaytimeOverviewChanged();
-        }
-        else
-            this.clearProvider();
-        const overviewGeneration = this.overviewGeneration;
-        void Promise.resolve(ready).then(() => {
-            if (!this.mounted || generation !== this.runtimeGeneration)
-                return;
-            this.runtimeReady = true;
-            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
-                this.publish({ currentUser: this.tracker.getCurrentUser() });
-            }
-            if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview())
-                return this.refreshOverview();
-        }).catch((error) => {
-            if (this.mounted && generation === this.runtimeGeneration)
-                this.publish({ lastError: translateBackendError(error) });
-        });
-    }
-    isOverviewEnabled() {
-        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName;
-    }
-    shouldProvideOverview() {
-        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null;
-    }
-    clearProvider() {
-        this.overviewGeneration += 1;
-        this.overview.clear();
-        if (this.providerRegistered) {
-            setPlaytimeOverviewProvider(null);
-            this.providerRegistered = false;
-        }
-    }
-    isCurrent(generation) {
-        return this.mounted && generation === this.generation;
-    }
-    publish(update) {
-        this.snapshot = Object.freeze({ ...this.snapshot, ...update });
-        for (const listener of this.listeners) {
-            try {
-                listener();
-            }
-            catch { /* A closing settings view cannot block the controller. */ }
-        }
-    }
-}
-const playtimeController = new PlaytimeController();
-
-/** Full-screen PlayTime routes. Kept apart from `/decky-metadata/:appid` so they cannot collide. */
-const PLAYTIME_ROUTES = {
-    reports: "/decky-metadata-playtime/reports",
-    game: "/decky-metadata-playtime/game/:gameId",
-    tracking: "/decky-metadata-playtime/tracking",
-    associations: "/decky-metadata-playtime/associations",
-    adjust: "/decky-metadata-playtime/adjust",
-};
-function playtimeGameRoute(gameId) {
-    return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
-}
-
 /** Resolve the active Steam account's persona name when available, falling back to SteamID64. */
 function steamUserDisplayName(steamId) {
     try {
@@ -55783,33 +56307,6 @@ function resolvePlayTimeScrollPanel() {
 function PlayTimeScrollPanel(props) {
     const Panel = resolvePlayTimeScrollPanel();
     return SP_JSX.jsx(Panel, { ...props });
-}
-
-function formatPlaytimeDuration(seconds, display) {
-    const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
-    const days = display.showTimeInHours ? 0 : Math.floor(total / 86400);
-    const hours = display.showTimeInHours ? Math.floor(total / 3600) : Math.floor((total % 86400) / 3600);
-    const minutes = Math.floor((total % 3600) / 60);
-    const remainderSeconds = total % 60;
-    const parts = [];
-    const add = (unit, value) => {
-        if (value > 0)
-            parts.push(t(`playtimeCore.units.${unit}`, { value: formatNumber(value) }));
-    };
-    add("daysShort", days);
-    add("hoursShort", hours);
-    add("minutesShort", minutes);
-    if (display.showSeconds)
-        add("secondsShort", remainderSeconds);
-    if (parts.length === 0)
-        parts.push(t(`playtimeCore.units.${display.showSeconds ? "secondsShort" : "minutesShort"}`, { value: formatNumber(0) }));
-    return parts.join(" ");
-}
-function formatPlaytimeDate(value) {
-    if (value == null || value === 0)
-        return "";
-    const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : formatDate(date);
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
@@ -66343,7 +66840,7 @@ function fieldsFromSeconds(total) {
     const safe = Math.max(0, Math.floor(total));
     return [String(Math.floor(safe / 3600)), String(Math.floor((safe % 3600) / 60)), String(safe % 60)];
 }
-function ManualAdjustPage() {
+function ManualAdjustPage({ initialGameId = "" } = {}) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const [games, setGames] = SP_REACT.useState([]);
@@ -66380,8 +66877,21 @@ function ManualAdjustPage() {
             if (cancelled)
                 return;
             const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
-            setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
+            const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
+            setGames(sortedGames);
             setOverall(items);
+            if (initialGameId && unique.has(initialGameId)) {
+                setGameId((current) => {
+                    if (current)
+                        return current;
+                    const total = items.find((item) => item.game.id === initialGameId)?.totalTime ?? 0;
+                    const [nextHours, nextMinutes, nextSeconds] = fieldsFromSeconds(total);
+                    setHours(nextHours);
+                    setMinutes(nextMinutes);
+                    setSeconds(nextSeconds);
+                    return initialGameId;
+                });
+            }
             setLoading(false);
         }).catch((cause) => {
             if (cancelled)
@@ -66390,7 +66900,7 @@ function ManualAdjustPage() {
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, refreshCount, snapshot.currentUser]);
+    }, [available, initialGameId, refreshCount, snapshot.currentUser]);
     const selectedGame = games.find((game) => game.id === gameId);
     const setSelectedGame = (nextId) => {
         setGameId(nextId);
@@ -67316,21 +67826,27 @@ function TrackingStatusPage() {
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingStatus"), children: content }));
 }
 
-const GameRoute = () => {
-    const { gameId = "" } = DFL.useParams();
-    let decodedGameId = "";
+const decodeGameIdParam = (gameId) => {
     try {
-        decodedGameId = decodeURIComponent(gameId);
+        return decodeURIComponent(gameId);
     }
     catch {
-        // A malformed route parameter is treated as a missing game ID.
+        return "";
     }
-    return SP_JSX.jsx(GameActivityPage, { gameId: decodedGameId });
+};
+const GameRoute = () => {
+    const { gameId = "" } = DFL.useParams();
+    return SP_JSX.jsx(GameActivityPage, { gameId: decodeGameIdParam(gameId) });
+};
+const AdjustGameRoute = () => {
+    const { gameId = "" } = DFL.useParams();
+    return SP_JSX.jsx(ManualAdjustPage, { initialGameId: decodeGameIdParam(gameId) });
 };
 const routes = [
     [PLAYTIME_ROUTES.reports, ReportsPage],
     [PLAYTIME_ROUTES.game, GameRoute],
     [PLAYTIME_ROUTES.adjust, ManualAdjustPage],
+    [PLAYTIME_ROUTES.adjustGame, AdjustGameRoute],
     [PLAYTIME_ROUTES.tracking, TrackingStatusPage],
     [PLAYTIME_ROUTES.associations, AssociationsPage],
 ];

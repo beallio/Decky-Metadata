@@ -8,22 +8,30 @@ import { ManualAdjustPage } from "./ManualAdjustPage";
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
 
+const decodeGameIdParam = (gameId: string): string => {
+  try {
+    return decodeURIComponent(gameId);
+  } catch {
+    return "";
+  }
+};
+
 type GameRouteProps = { gameId?: string };
 const GameRoute: ComponentType<GameRouteProps> = () => {
   const { gameId = "" } = useParams<{ gameId: string }>();
-  let decodedGameId = "";
-  try {
-    decodedGameId = decodeURIComponent(gameId);
-  } catch {
-    // A malformed route parameter is treated as a missing game ID.
-  }
-  return <GameActivityPage gameId={decodedGameId} />;
+  return <GameActivityPage gameId={decodeGameIdParam(gameId)} />;
+};
+
+const AdjustGameRoute: ComponentType<GameRouteProps> = () => {
+  const { gameId = "" } = useParams<{ gameId: string }>();
+  return <ManualAdjustPage initialGameId={decodeGameIdParam(gameId)} />;
 };
 
 const routes: Array<[string, ComponentType]> = [
   [PLAYTIME_ROUTES.reports, ReportsPage],
   [PLAYTIME_ROUTES.game, GameRoute],
   [PLAYTIME_ROUTES.adjust, ManualAdjustPage],
+  [PLAYTIME_ROUTES.adjustGame, AdjustGameRoute],
   [PLAYTIME_ROUTES.tracking, TrackingStatusPage],
   [PLAYTIME_ROUTES.associations, AssociationsPage],
 ];

@@ -630,7 +630,19 @@
     "sessionSortOldest": "Oldest first",
     "sessionSortLongest": "Longest first",
     "noMonthSessions": "No sessions recorded in {{month}}.",
-    "yearShare": "{{value}}% of year"
+    "yearShare": "{{value}}% of year",
+    "editorActivityHeading": "Activity",
+    "editorTrackingHeading": "Tracking",
+    "editorLastPlayedLabel": "Last played",
+    "editorNoPlaytimeYet": "No playtime recorded yet",
+    "editorLaunchToTrack": "Launch the game to start tracking",
+    "editorNoSessionsRecorded": "No sessions recorded",
+    "editorActivityDescription": "View monthly breakdown, device share, and individual play sessions for this game.",
+    "editorOpenActivityAction": "Open activity",
+    "editorAdjustDescription": "Adjust total recorded playtime for this game.",
+    "editorAdjustAction": "Adjust time",
+    "editorSettingsLabel": "PlayTime settings",
+    "editorSettingsDescription": "Configure sync, reports, break reminders, and import options."
   },
   "storeRow": {
     "hltbAriaLabel": "Časy HowLongToBeat",
@@ -867,7 +879,8 @@
       "storeCategories": "Kategorie v obchodu",
       "shortcutName": "Název zástupce",
       "advanced": "Pokročilé",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "Aktuální shoda",
     "loadFromSteam": "Načíst ze Steamu",

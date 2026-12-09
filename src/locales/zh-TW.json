@@ -627,7 +627,19 @@
     "sessionSortOldest": "最舊優先",
     "sessionSortLongest": "時長最長",
     "noMonthSessions": "{{month}}沒有遊玩工作階段記錄。",
-    "yearShare": "佔全年 {{value}}%"
+    "yearShare": "佔全年 {{value}}%",
+    "editorActivityHeading": "活動",
+    "editorTrackingHeading": "統計",
+    "editorLastPlayedLabel": "上次遊玩",
+    "editorNoPlaytimeYet": "尚無遊玩時間記錄",
+    "editorLaunchToTrack": "啟動遊戲即可開始記錄",
+    "editorNoSessionsRecorded": "無工作階段記錄",
+    "editorActivityDescription": "檢視此遊戲的每月統計、裝置分布與單次遊玩工作階段。",
+    "editorOpenActivityAction": "開啟活動",
+    "editorAdjustDescription": "手動調整此遊戲的總記錄遊玩時間。",
+    "editorAdjustAction": "調整時間",
+    "editorSettingsLabel": "PlayTime 設定",
+    "editorSettingsDescription": "設定同步、報告、休息提醒與匯入選項。"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat 時數",
@@ -849,7 +861,8 @@
       "storeCategories": "商店分類",
       "shortcutName": "捷徑名稱",
       "advanced": "進階",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "目前比對",
     "loadFromSteam": "從 Steam 載入",

@@ -13,10 +13,11 @@ import {
 } from "@decky/ui";
 import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { FaClock, FaCog, FaImage, FaInfoCircle, FaPencilAlt, FaSteam } from "react-icons/fa";
+import { FaChartBar, FaClock, FaCog, FaImage, FaInfoCircle, FaPencilAlt, FaSteam } from "react-icons/fa";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
 import { ArtworkEditorPage } from "./components/editor/ArtworkEditorPage";
+import { PlayTimeEditorTab, usePlaytimeEditorAvailability } from "./playtime/components/PlayTimeEditorTab";
 import {
   frontendLog,
   clearShortcutNameState,
@@ -151,6 +152,7 @@ const PAGE_LABEL_KEYS: Record<EditorPageId, string> = {
   hltb: "editor.page.hltb",
   compatibility: "editor.page.compatibility",
   "shortcut-name": "editor.page.shortcutName",
+  playtime: "editor.page.playtime",
   advanced: "editor.page.advanced",
 };
 const PAGE_ICONS: Record<EditorPageId, ReactNode> = {
@@ -160,6 +162,7 @@ const PAGE_ICONS: Record<EditorPageId, ReactNode> = {
   hltb: <FaClock size={20} />,
   compatibility: <SiSteamdeck size={20} />,
   "shortcut-name": <FaPencilAlt size={20} />,
+  playtime: <FaChartBar size={20} />,
   advanced: <FaCog size={20} />,
 };
 
@@ -862,6 +865,7 @@ export const MetadataPage = () => {
   // The HLTB game the game page shows, chosen or found automatically.
   const hltbSnapshot = useHltbSnapshot();
   const hltbMatch = useHltbMatch(appId, hltbSnapshot.effectiveEnabled).entry;
+  const playtimeAvailable = usePlaytimeEditorAvailability();
   // Declared after the other hooks so their slots stay unchanged.
   const mountedRef = useRef(true);
   // The form revision this entry began with: an edit typed before the record
@@ -2268,6 +2272,17 @@ export const MetadataPage = () => {
     );
   }
 
+  function renderPlaytimePage() {
+    const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
+    return (
+      <PlayTimeEditorTab
+        appId={appId}
+        steamAppId={effectiveSteamAppId}
+        onOpenPlaytimeSettings={() => openSettings("playtime")}
+      />
+    );
+  }
+
   const renderPageContent = {
     details: renderDetailsPage,
     "steam-match": renderSteamMatchPage,
@@ -2275,12 +2290,15 @@ export const MetadataPage = () => {
     hltb: renderHltbPage,
     compatibility: renderCompatibilityPage,
     "shortcut-name": renderShortcutNamePage,
+    playtime: renderPlaytimePage,
     advanced: renderAdvancedPage,
   };
   const pages = EDITOR_PAGE_ORDER.map((id) => {
     const visible = nonSteam
-      ? true
-      : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
+      ? (id === "playtime" ? playtimeAvailable : true)
+      : id === "artwork"
+        || (hltbSnapshot.effectiveEnabled && id === "hltb")
+        || (playtimeAvailable && id === "playtime");
     return {
       id,
       label: t(PAGE_LABEL_KEYS[id]),
@@ -2293,10 +2311,12 @@ export const MetadataPage = () => {
     };
   });
   const activePage: EditorPageId = nonSteam
-    ? page
+    ? (page === "playtime" && !playtimeAvailable ? "details" : page)
     : page === "hltb" && hltbSnapshot.effectiveEnabled
       ? "hltb"
-      : "artwork";
+      : page === "playtime" && playtimeAvailable
+        ? "playtime"
+        : "artwork";
 
   return (
     <Focusable

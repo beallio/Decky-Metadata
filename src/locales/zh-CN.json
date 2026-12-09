@@ -627,7 +627,19 @@
     "sessionSortOldest": "最早优先",
     "sessionSortLongest": "时长最长",
     "noMonthSessions": "{{month}}没有游玩会话记录。",
-    "yearShare": "占全年 {{value}}%"
+    "yearShare": "占全年 {{value}}%",
+    "editorActivityHeading": "活动",
+    "editorTrackingHeading": "统计",
+    "editorLastPlayedLabel": "上次游玩",
+    "editorNoPlaytimeYet": "尚无游玩时间记录",
+    "editorLaunchToTrack": "启动游戏即可开始记录",
+    "editorNoSessionsRecorded": "无会话记录",
+    "editorActivityDescription": "查看该游戏的月度统计、设备分布及单次游玩会话。",
+    "editorOpenActivityAction": "打开活动",
+    "editorAdjustDescription": "手动调整该游戏的总记录游玩时间。",
+    "editorAdjustAction": "调整时间",
+    "editorSettingsLabel": "PlayTime 设置",
+    "editorSettingsDescription": "配置同步、报告、休息提醒和导入选项。"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat 时长",
@@ -849,7 +861,8 @@
       "storeCategories": "商店分类",
       "shortcutName": "快捷方式名称",
       "advanced": "高级",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "当前匹配",
     "loadFromSteam": "从 Steam 加载",

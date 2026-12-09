@@ -627,7 +627,19 @@
     "sessionSortOldest": "古い順",
     "sessionSortLongest": "長い順",
     "noMonthSessions": "{{month}}のセッション記録はありません。",
-    "yearShare": "年間の{{value}}%"
+    "yearShare": "年間の{{value}}%",
+    "editorActivityHeading": "アクティビティ",
+    "editorTrackingHeading": "計測",
+    "editorLastPlayedLabel": "最終プレイ",
+    "editorNoPlaytimeYet": "プレイ時間の記録はまだありません",
+    "editorLaunchToTrack": "ゲームを起動すると記録が始まります",
+    "editorNoSessionsRecorded": "セッションの記録はありません",
+    "editorActivityDescription": "月別グラフ、デバイス別の割合、各プレイセッションを確認します。",
+    "editorOpenActivityAction": "アクティビティを開く",
+    "editorAdjustDescription": "このゲームの累計プレイ時間を手動で調整します。",
+    "editorAdjustAction": "時間を調整",
+    "editorSettingsLabel": "PlayTime 設定",
+    "editorSettingsDescription": "同期、レポート、休憩リマインダー、インポートを設定します。"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat の時間",
@@ -849,7 +861,8 @@
       "storeCategories": "ストアカテゴリ",
       "shortcutName": "ショートカット名",
       "advanced": "詳細設定",
-      "artwork": "Artwork"
+      "artwork": "Artwork",
+      "playtime": "PlayTime"
     },
     "currentMatch": "現在の一致",
     "loadFromSteam": "Steam から読み込む",

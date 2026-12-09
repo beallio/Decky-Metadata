@@ -44,7 +44,9 @@ function fieldsFromSeconds(total: number): [string, string, string] {
   return [String(Math.floor(safe / 3600)), String(Math.floor((safe % 3600) / 60)), String(safe % 60)];
 }
 
-export function ManualAdjustPage(): JSX.Element {
+export type ManualAdjustPageProps = { initialGameId?: string };
+
+export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps = {}): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
@@ -82,8 +84,20 @@ export function ManualAdjustPage(): JSX.Element {
     void Promise.all([getGamesDictionary(), perGameOverallStatistics("all")]).then(([dictionary, items]) => {
       if (cancelled) return;
       const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
-      setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
+      const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
+      setGames(sortedGames);
       setOverall(items);
+      if (initialGameId && unique.has(initialGameId)) {
+        setGameId((current) => {
+          if (current) return current;
+          const total = items.find((item) => item.game.id === initialGameId)?.totalTime ?? 0;
+          const [nextHours, nextMinutes, nextSeconds] = fieldsFromSeconds(total);
+          setHours(nextHours);
+          setMinutes(nextMinutes);
+          setSeconds(nextSeconds);
+          return initialGameId;
+        });
+      }
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
@@ -91,7 +105,7 @@ export function ManualAdjustPage(): JSX.Element {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, refreshCount, snapshot.currentUser]);
+  }, [available, initialGameId, refreshCount, snapshot.currentUser]);
 
   const selectedGame = games.find((game) => game.id === gameId);
   const setSelectedGame = (nextId: string) => {
