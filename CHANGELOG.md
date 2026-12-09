@@ -10,6 +10,13 @@ All notable changes to this project are documented here in Keep a Changelog form
   for Steam and non-Steam games, with reports, per-game controls, import from
   the separate PlayTime plugin, and device sync with Syncthing or Cloudflare R2.
 
+- **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
+  packages now bundle an `x86_64` and an `aarch64` native backend in a single
+  universal `Decky-Metadata.zip` and dispatch automatically by host
+  architecture, fixing startup on ARM64 environments such as DroidDeck. The
+  `aarch64` backend uses the system C library, so it also works in DroidDeck's
+  default mode that runs without PRoot.
+
 - **Matching recents capsule.** Added a **Matching recents capsule** toggle
   under **Settings → Artwork → Home screen** (off by default) that makes the
   most recently played game on the Home screen render with the same portrait

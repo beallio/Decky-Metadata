@@ -15,7 +15,57 @@ concurrency:
   cancel-in-progress: ${{ github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch' }}
 
 jobs:
+  build-backends:
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
+    name: Build Rust Backend (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            artifact: backend-x86_64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            artifact: backend-aarch64
+    steps:
+      - name: Check out triggering revision
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install pinned Rust and target
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          rustup toolchain install 1.99.0 --profile minimal --target ${{ matrix.target }}
+
+      - name: Test Rust backend (${{ matrix.arch }})
+        run: ./run.sh npm run test:backend
+
+      - name: Build locked Rust backend (${{ matrix.arch }})
+        env:
+          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+        run: ./run.sh node scripts/build_backend.mjs --target ${{ matrix.target }} --output "${{ runner.temp }}/${{ matrix.artifact }}"
+
+      - name: Upload ${{ matrix.arch }} backend
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ runner.temp }}/${{ matrix.artifact }}
+          retention-days: 1
+          if-no-files-found: error
+
   publish:
+    needs: build-backends
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
@@ -32,29 +82,33 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install pinned Rust and musl target
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y musl-tools
-          rustup toolchain install 1.99.0 --profile minimal --target x86_64-unknown-linux-musl
-
       - name: Install dependencies
         run: ./run.sh npm ci
 
-      - name: Test Rust backend
-        run: ./run.sh npm run test:backend
-
       - name: Build plugin
         run: ./run.sh npm run build
+
+      - name: Download x86_64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-x86_64
+          path: ${{ runner.temp }}/backends
+
+      - name: Download aarch64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-aarch64
+          path: ${{ runner.temp }}/backends
 
       - name: Package selected release channel
         id: package
         shell: bash
         env:
           DECKY_PACKAGE_DIR: ${{ github.workspace }}
-          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+          BACKENDS_DIR: ${{ runner.temp }}/backends
         run: |
           set -euo pipefail
+          chmod 0755 "$BACKENDS_DIR/backend-x86_64" "$BACKENDS_DIR/backend-aarch64"
           short_hash="${GITHUB_SHA::7}"
           echo "short_hash=$short_hash" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -73,12 +127,18 @@ jobs:
               --release-version "$version" \
               --release-tag "$tag" \
               --channel stable \
+              --backend-x86_64 "$BACKENDS_DIR/backend-x86_64" \
+              --backend-aarch64 "$BACKENDS_DIR/backend-aarch64" \
+              --require-all-arches \
               --emit-release-metadata
             echo "channel=stable" >> "$GITHUB_OUTPUT"
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
           else
-            ./run.sh node scripts/package.mjs
+            ./run.sh node scripts/package.mjs \
+              --backend-x86_64 "$BACKENDS_DIR/backend-x86_64" \
+              --backend-aarch64 "$BACKENDS_DIR/backend-aarch64" \
+              --require-all-arches
             echo "channel=dev" >> "$GITHUB_OUTPUT"
           fi
 

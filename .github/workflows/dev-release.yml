@@ -27,10 +27,15 @@ permissions:
   contents: write
 
 jobs:
-  dev-release:
+  prepare:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
-    name: Build and Publish Dev Prerelease
+    name: Validate Dev Prerelease Inputs
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      full_sha: ${{ steps.resolve.outputs.full_sha }}
+      dev_version: ${{ steps.resolve.outputs.dev_version }}
     steps:
       - name: Validate commit input
         shell: bash
@@ -65,15 +70,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
 
-      - name: Install pinned Rust and musl target
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y musl-tools
-          rustup toolchain install 1.99.0 --profile minimal --target x86_64-unknown-linux-musl
-
-      - name: Resolve dev version
+      - name: Resolve dev version and validate changelog
+        id: resolve
         shell: bash
         run: |
           set -euo pipefail
@@ -89,6 +88,7 @@ jobs:
           if ! python3 scripts/version_guard.py check-base "$base"; then
             exit 1
           fi
+          python3 scripts/changelog.py check --unreleased
           full_sha="$(git rev-parse HEAD)"
           short_sha="$(git rev-parse --short HEAD)"
           dev_version="${base}-dev.g${short_sha}"
@@ -96,34 +96,118 @@ jobs:
             echo "Tag v${dev_version} already exists." >&2
             exit 1
           fi
-          echo "FULL_SHA=$full_sha" >> "$GITHUB_ENV"
-          echo "DEV_VERSION=$dev_version" >> "$GITHUB_ENV"
+          echo "full_sha=$full_sha" >> "$GITHUB_OUTPUT"
+          echo "dev_version=$dev_version" >> "$GITHUB_OUTPUT"
+
+  build-backends:
+    needs: prepare
+    name: Build Rust Backend (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            artifact: backend-x86_64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            artifact: backend-aarch64
+    steps:
+      - name: Check out resolved commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.full_sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install pinned Rust and target
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          rustup toolchain install 1.99.0 --profile minimal --target ${{ matrix.target }}
+
+      - name: Test Rust backend (${{ matrix.arch }})
+        run: ./run.sh npm run test:backend
+
+      - name: Build locked Rust backend (${{ matrix.arch }})
+        env:
+          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+        run: ./run.sh node scripts/build_backend.mjs --target ${{ matrix.target }} --output "${{ runner.temp }}/${{ matrix.artifact }}"
+
+      - name: Upload ${{ matrix.arch }} backend
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ runner.temp }}/${{ matrix.artifact }}
+          retention-days: 1
+          if-no-files-found: error
+
+  dev-release:
+    needs: [prepare, build-backends]
+    name: Package and Publish Dev Prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out resolved commit and tags
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.full_sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: ./run.sh npm ci
 
-      - name: Test Rust backend
-        run: ./run.sh npm run test:backend
-
       - name: Build plugin
         run: ./run.sh npm run build
 
-      - name: Package dev prerelease
+      - name: Download x86_64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-x86_64
+          path: ${{ runner.temp }}/backends
+
+      - name: Download aarch64 backend
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-aarch64
+          path: ${{ runner.temp }}/backends
+
+      - name: Package universal dev prerelease
         shell: bash
         env:
           DECKY_PACKAGE_DIR: ${{ github.workspace }}
-          DECKY_SGDB_API_KEY: ${{ secrets.SGDB_API_KEY }}
+          DEV_VERSION: ${{ needs.prepare.outputs.dev_version }}
+          BACKENDS_DIR: ${{ runner.temp }}/backends
         run: |
           set -euo pipefail
+          chmod 0755 "$BACKENDS_DIR/backend-x86_64" "$BACKENDS_DIR/backend-aarch64"
           ./run.sh node scripts/package.mjs --release \
             --release-version "$DEV_VERSION" \
             --release-tag "v$DEV_VERSION" \
             --channel dev \
+            --backend-x86_64 "$BACKENDS_DIR/backend-x86_64" \
+            --backend-aarch64 "$BACKENDS_DIR/backend-aarch64" \
+            --require-all-arches \
             --emit-release-metadata
           sha256sum -c "Decky-Metadata-v$DEV_VERSION.zip.sha256"
 
       - name: Validate and prepare dev release notes
         shell: bash
+        env:
+          FULL_SHA: ${{ needs.prepare.outputs.full_sha }}
         run: |
           set -euo pipefail
           python3 scripts/changelog.py check --unreleased
@@ -135,6 +219,9 @@ jobs:
 
       - name: Create and push dev tag
         shell: bash
+        env:
+          FULL_SHA: ${{ needs.prepare.outputs.full_sha }}
+          DEV_VERSION: ${{ needs.prepare.outputs.dev_version }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -145,6 +232,8 @@ jobs:
       - name: Publish dev prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+          FULL_SHA: ${{ needs.prepare.outputs.full_sha }}
+          DEV_VERSION: ${{ needs.prepare.outputs.dev_version }}
         shell: bash
         run: |
           set -euo pipefail
