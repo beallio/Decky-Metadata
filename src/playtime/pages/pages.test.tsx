@@ -72,6 +72,7 @@ const state = vi.hoisted(() => ({
     refreshOverview: vi.fn(async () => undefined),
   },
   gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, BUMPER_LEFT: 9, BUMPER_RIGHT: 10 },
+  historyKey: null as string | null,
 }));
 
 vi.mock("react", async (importOriginal) => {
@@ -153,6 +154,10 @@ vi.mock("../../i18n", async (importOriginal) => {
 });
 vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
+vi.mock("../../settingsRoute", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  currentRouteHistoryKey: () => state.historyKey,
+}));
 
 import { AssociationsPage } from "./AssociationsPage";
 import { DailyReportPage } from "./DailyReportPage";
@@ -630,6 +635,36 @@ describe("PlayTime screens", () => {
     expect(modal.type).toBe(ManageGamePlaytimeModal);
     expect((modal.props.game as { id: string }).id).toBe(game.id);
     expect(modal.props.currentTotalSeconds).toBe(7200);
+  });
+
+  it("opens a route's Manage window once per history entry and restores it only if the page unmounted with it open", async () => {
+    state.historyKey = "entry-remount-test";
+    const handle = { Close: vi.fn() };
+    state.ui.showModal.mockReturnValue(handle);
+    const mount = async () => {
+      state.states = [];
+      state.memoValues = [];
+      state.memoDeps = [];
+      state.effectDeps = [];
+      state.effectCleanup = [];
+      await renderWithEffects(() => ManualAdjustPage({ initialGameId: game.id }));
+    };
+    const unmount = () => { for (const cleanup of state.effectCleanup) cleanup?.(); };
+    await mount();
+    expect(state.ui.showModal).toHaveBeenCalledTimes(1);
+    // The page goes away (left and came back, or remounted) with the window open: close it, restore it once.
+    unmount();
+    expect(handle.Close).toHaveBeenCalledTimes(1);
+    await mount();
+    expect(state.ui.showModal).toHaveBeenCalledTimes(2);
+    // After the user closes the window, the same history entry never reopens it.
+    (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ onClosed: () => void }>).props.onClosed();
+    unmount();
+    await mount();
+    expect(state.ui.showModal).toHaveBeenCalledTimes(2);
+    expect(handle.Close).toHaveBeenCalledTimes(1);
+    state.historyKey = null;
+    state.ui.showModal.mockReset();
   });
 
   it("reloads ManualAdjustPage games list when the active account changes", async () => {
@@ -1127,13 +1162,38 @@ describe("PlayTime screens", () => {
     })));
     const deleteBtn = modalTree.find((node) => node.type === "Focusable" && node.props["data-adjust-action"] === "delete-game")!;
     (deleteBtn.props.onActivate as () => void)();
-    const confirmModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    const owned = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<ConfirmProps> }>;
+    const confirmModal = owned.props.modal;
     expect(confirmModal.props.bDestructiveWarning).toBe(true);
     expect(state.api.deleteGame).not.toHaveBeenCalled();
     await confirmModal.props.onOK();
     expect(state.api.deleteGame).toHaveBeenCalledWith(game.id);
     expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
     expect(closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("closes the Manage window's open dialogs when the window goes away, but not ones already closed", () => {
+    const editorHandle = { Close: vi.fn() };
+    const confirmHandle = { Close: vi.fn() };
+    state.ui.showModal.mockReturnValueOnce(editorHandle).mockReturnValueOnce(confirmHandle);
+    const tree = nodes(renderOnce(() => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged: vi.fn(),
+    })));
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    (tree.find((node) => node.props["data-adjust-action"] === "delete-game")!.props.onActivate as () => void)();
+    (tree.find((node) => node.props["data-adjust-action"] === "delete-game")!.props.onActivate as () => void)();
+    // The user already dismissed the first dialog; only the second is still showing.
+    const first = state.ui.showModal.mock.calls[0]![0] as React.ReactElement<{ onGone: () => void }>;
+    first.props.onGone();
+    for (const cleanup of state.effectCleanup) cleanup?.();
+    expect(editorHandle.Close).not.toHaveBeenCalled();
+    expect(confirmHandle.Close).toHaveBeenCalledOnce();
+    state.ui.showModal.mockReset();
   });
 
   it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanel", async () => {

@@ -29,8 +29,10 @@ import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
+import { currentRouteHistoryKey } from "../../settingsRoute";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import {
   confirmDeletePlaytimeSession,
@@ -42,6 +44,7 @@ import {
   playtimeReportsCss,
 } from "../components/reportsStyles";
 import { assignGameColors, rankedGameColors } from "../gameColors";
+import { playtimeAdjustRoute } from "../routes";
 import { playtimeSetupStore } from "../settings/store";
 
 type ManageSortOption = "mostPlayed" | "recentlyLaunched" | "name";
@@ -77,6 +80,11 @@ const MODAL_SCROLL_STYLE: CSSProperties = {
   boxSizing: "border-box",
 };
 
+// Steam history entries whose route-opened Manage window was already shown. Returning to one does
+// not reopen it unless the page unmounted while the window was still open (then it is restored once).
+const routeModalEntries = new Set<string>();
+const MAX_ROUTE_MODAL_ENTRIES = 50;
+
 const sortArrowIcon = (
   <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
     <path d="M1.5 3.5h9L6 9.5 1.5 3.5Z" />
@@ -91,6 +99,8 @@ export type ManageGamePlaytimeModalProps = {
   localDeviceId: string;
   onChanged: (statusMessage: string) => void | Promise<void>;
   closeModal?: () => void;
+  /** Called when the window unmounts, however it was closed. */
+  onClosed?: () => void;
 };
 
 export function ManageGamePlaytimeModal({
@@ -101,8 +111,11 @@ export function ManageGamePlaytimeModal({
   localDeviceId,
   onChanged,
   closeModal,
+  onClosed,
 }: ManageGamePlaytimeModalProps): JSX.Element {
   const t = useT();
+  useEffect(() => () => onClosed?.(), []);
+  const showOwned = useOwnedModals();
   const [activeTab, setActiveTab] = useState<ManageModalTab>("adjust");
   const initialMinutes = Math.max(0, Math.round(currentTotalSeconds / 60));
   const [baseSeconds, setBaseSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
@@ -232,7 +245,7 @@ export function ManageGamePlaytimeModal({
       value: formatNumber(sessionsTotal),
     });
     let confirmHandle: { Close: () => void } | undefined;
-    confirmHandle = showModal(
+    confirmHandle = showOwned(
       <ConfirmModal
         strTitle={t("playtimeScreens.deleteGameTitle", { game: game.name })}
         strDescription={t("playtimeScreens.deleteGameBody", {
@@ -262,7 +275,7 @@ export function ManageGamePlaytimeModal({
   const openSessionEditor = (item: PlaytimeSession) => {
     const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
     let sessionModal: { Close: () => void } | undefined;
-    sessionModal = showModal(
+    sessionModal = showOwned(
       <SessionEditModal
         gameName={game.name}
         session={item}
@@ -307,6 +320,7 @@ export function ManageGamePlaytimeModal({
         await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
       },
       onError: (msg) => setError(msg),
+      show: showOwned,
     });
   };
 
@@ -659,6 +673,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const [statusMessage, setStatusMessage] = useState("");
   const openedInitialRef = useRef<string>("");
   const requestedCoversRef = useRef<Set<string>>(new Set());
+  // The Manage window this page opened, if it is still showing.
+  const openModalRef = useRef<{ handle: { Close: () => void }; historyEntry: string | null } | null>(null);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
@@ -697,7 +713,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     return () => { cancelled = true; };
   }, [available, refreshCount, snapshot.currentUser]);
 
-  const openManageModal = (targetGame: PlaytimeGame) => {
+  const openManageModal = (targetGame: PlaytimeGame, historyEntry: string | null = null) => {
     const entry = overall.find((item) => item.game.id === targetGame.id);
     let modal: { Close: () => void } | undefined;
     modal = showModal(
@@ -712,8 +728,12 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           setRefreshCount((count) => count + 1);
         }}
         closeModal={() => modal?.Close()}
+        onClosed={() => {
+          if (openModalRef.current?.handle === modal) openModalRef.current = null;
+        }}
       />,
     );
+    openModalRef.current = { handle: modal, historyEntry };
   };
 
   useEffect(() => {
@@ -721,8 +741,27 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     const matched = games.find((game) => game.id === initialGameId);
     if (!matched) return;
     openedInitialRef.current = initialGameId;
-    openManageModal(matched);
+    const historyEntry = currentRouteHistoryKey(playtimeAdjustRoute(initialGameId));
+    if (historyEntry) {
+      if (routeModalEntries.has(historyEntry)) return;
+      routeModalEntries.add(historyEntry);
+      for (const oldest of routeModalEntries) {
+        if (routeModalEntries.size <= MAX_ROUTE_MODAL_ENTRIES) break;
+        routeModalEntries.delete(oldest);
+      }
+    }
+    openManageModal(matched, historyEntry);
   }, [available, games, initialGameId, loading]);
+
+  // Close the window with the page so it never floats over another page; a window still open here
+  // is restored once if the user comes back to the same history entry.
+  useEffect(() => () => {
+    const open = openModalRef.current;
+    if (!open) return;
+    openModalRef.current = null;
+    if (open.historyEntry) routeModalEntries.delete(open.historyEntry);
+    open.handle.Close();
+  }, []);
 
   const trackedIds = useMemo(() => new Set(overall.map((item) => item.game.id)), [overall]);
   const rankedColors = useMemo(() => rankedGameColors(overall), [overall]);

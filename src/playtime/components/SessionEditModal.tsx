@@ -12,6 +12,7 @@ import { deleteSession, updateSession } from "../api";
 import type { PlaytimeSession } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
+import { useOwnedModals, type ModalHandle } from "./ownedModals";
 import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 import { playtimeReportsClass, playtimeReportsCss } from "./reportsStyles";
 
@@ -92,6 +93,8 @@ export type ConfirmDeleteSessionOptions = {
   t: (key: string, options?: Record<string, unknown>) => string;
   onDeleted: () => void | Promise<void>;
   onError?: (message: string) => void;
+  /** Opens the dialog; owners pass their `useOwnedModals` so it closes with them. */
+  show?: (modal: JSX.Element) => ModalHandle;
 };
 
 export function confirmDeletePlaytimeSession({
@@ -102,6 +105,7 @@ export function confirmDeletePlaytimeSession({
   t,
   onDeleted,
   onError,
+  show = showModal,
 }: ConfirmDeleteSessionOptions): void {
   const sessionId = session.sessionId;
   if (!sessionId) return;
@@ -119,7 +123,7 @@ export function confirmDeletePlaytimeSession({
       game: gameName,
     });
   let modal: { Close: () => void } | undefined;
-  modal = showModal(
+  modal = show(
     <ConfirmModal
       strTitle={t("playtimeScreens.deleteSessionTitle")}
       strDescription={description}
@@ -162,6 +166,7 @@ export function SessionEditModal({
   closeModal,
 }: SessionEditModalProps): JSX.Element {
   const t = useT();
+  const showOwned = useOwnedModals();
   const initialParsed = parseSessionDateTime(session.date);
   const origSeconds = Math.max(1, Math.round(session.duration));
   const [datePart, setDatePart] = useState(initialParsed.datePart);
@@ -219,6 +224,7 @@ export function SessionEditModal({
         await onDeleted();
       },
       onError: (msg) => setError(msg),
+      show: showOwned,
     });
   };
 
