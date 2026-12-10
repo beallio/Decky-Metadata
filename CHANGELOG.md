@@ -10,6 +10,14 @@ All notable changes to this project are documented here in Keep a Changelog form
   for Steam and non-Steam games, with reports, per-game controls, import from
   the separate PlayTime plugin, and device sync with Syncthing or Cloudflare R2.
 
+- **Play-time editing and daily reports.** You can now edit or delete a single
+  play session, or delete all play time for a game, from **Manage playtime**,
+  **Game activity**, or the new **Daily report**. Changes and deletions also
+  apply to your other synced devices. The Daily report shows a 24-hour
+  timeline with each game's sessions, and the Weekly and Monthly bars now show
+  each game's share of the day. Edits keep the exact recorded time and split a
+  session that runs past midnight between the two days.
+
 - **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
   packages now bundle an `x86_64` and an `aarch64` native backend in a single
   universal `Decky-Metadata.zip` and dispatch automatically by host
