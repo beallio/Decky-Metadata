@@ -199,6 +199,11 @@ function hasWidth(node: TestElement, width: string): boolean {
 function lastCall<T>(calls: readonly T[]): T {
   return calls[calls.length - 1]!;
 }
+// Owned dialogs are wrapped; tests act on the real dialog element.
+function lastModal<T = Record<string, unknown>>(): React.ReactElement<T> {
+  const wrapper = lastCall(state.ui.showModal.mock.calls)[0] as TestElement;
+  return wrapper.props.modal as React.ReactElement<T>;
+}
 function reportTabButton(tree: TestElement[], id: string): TestElement {
   const button = tree.find((node) => node.type === "Focusable" && node.props["data-reports-tab"] === id);
   if (!button) throw new Error(`Report tab ${id} missing`);
@@ -260,6 +265,7 @@ beforeEach(() => {
     busy: false,
   };
   vi.clearAllMocks();
+  state.ui.showModal.mockImplementation(() => ({ Close: vi.fn() }));
   state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => daily(start_date));
   state.api.allTimeSummary.mockResolvedValue({ active_days: 3, first_sessions: { "42": session.date } });
   state.api.perGameOverallStatistics.mockResolvedValue(overall);
@@ -486,9 +492,9 @@ describe("PlayTime screens", () => {
     const filterBtn = tree.find((node) => node.type === "Focusable" && node.props["data-reports-action"] === "filter")!;
     (filterBtn.props.onActivate as () => void)();
     expect(state.ui.showModal).toHaveBeenCalledOnce();
-    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{
+    const modal = lastModal<{
       onApply: (filter: { search: string; source: "all" | "steam" | "nonSteam"; activity: "any" | "recent" | "multi"; minSeconds: 0 | 1800 | 3600 | 10800 }, scope: "device" | "all") => void;
-    }>;
+    }>();
     modal.props.onApply({ search: "", source: "nonSteam", activity: "any", minSeconds: 0 }, "device");
 
     tree = nodes(await renderWithEffects(() => ReportsPage()));
@@ -980,7 +986,7 @@ describe("PlayTime screens", () => {
     const tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
     const rule = tree.find((node) => node.type === "DropdownItem" && node.props.label === game.name)!;
     (rule.props.onChange as (option: SelectEvent) => void)({ data: "default" });
-    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    const modal = lastModal<ConfirmProps>();
     expect(state.api.removeGameTrackingStatus).not.toHaveBeenCalled();
     modal.props.onOK();
     await Promise.resolve();
@@ -991,7 +997,7 @@ describe("PlayTime screens", () => {
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     const dissolve = tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.dissolve")!;
     (dissolve.props.onClick as () => void)();
-    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    const modal = lastModal<ConfirmProps>();
     expect(state.api.dissolveGameAssociationComponent).not.toHaveBeenCalled();
     expect(modal.props.bDestructiveWarning).toBe(true);
     modal.props.onOK();
@@ -1194,6 +1200,110 @@ describe("PlayTime screens", () => {
     expect(editorHandle.Close).not.toHaveBeenCalled();
     expect(confirmHandle.Close).toHaveBeenCalledOnce();
     state.ui.showModal.mockReset();
+  });
+
+  it("closes dialogs owned by each PlayTime page when that page unmounts", async () => {
+    const mounts: Array<{
+      name: string;
+      prepare?: () => void;
+      render: () => React.ReactNode;
+      open: (tree: TestElement[]) => void | Promise<void>;
+    }> = [
+      {
+        name: "ReportsPage",
+        render: () => ReportsPage(),
+        open: (tree) => {
+          (tree.find((node) => node.type === "Focusable" && node.props["data-reports-action"] === "filter")!.props.onActivate as () => void)();
+        },
+      },
+      {
+        name: "DailyReportPage",
+        prepare: () => {
+          state.api.dailyStatisticsForPeriod.mockResolvedValue({
+            data: [{ date: "2026-12-09", games: [{ game, totalTime: 3600, sessions: [session], lastSession: session }], total: 3600 }],
+            hasPrev: false,
+            hasNext: false,
+          });
+        },
+        render: () => DailyReportPage({ date: "2026-12-09" }),
+        open: async (tree) => {
+          (tree.find((node) => node.type === "Focusable" && node.props["data-timeline-session"] !== undefined)!.props.onActivate as () => void)();
+          const expanded = nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+          (expanded.find((node) => node.type === "Focusable" && node.props["data-daily-session-edit"] !== undefined)!.props.onActivate as () => void)();
+        },
+      },
+      {
+        name: "GameActivityPage",
+        render: () => GameActivityPage({ gameId: game.id }),
+        open: (tree) => {
+          (tree.find((node) => node.props["data-activity-session-row"] !== undefined)!.props.onActivate as () => void)();
+        },
+      },
+      {
+        name: "TrackingStatusPage",
+        render: () => TrackingStatusPage(),
+        open: (tree) => {
+          (tree.find((node) => node.type === "DropdownItem" && node.props.label === game.name)!.props.onChange as (option: SelectEvent) => void)({ data: "default" });
+        },
+      },
+      {
+        name: "AssociationsPage",
+        render: () => AssociationsPage(),
+        open: (tree) => {
+          (tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.dissolve")!.props.onClick as () => void)();
+        },
+      },
+    ];
+    for (const mount of mounts) {
+      state.hookCursor = 0;
+      state.states = [];
+      state.memoValues = [];
+      state.memoDeps = [];
+      state.effectDeps = [];
+      state.effectCleanup = [];
+      state.pendingEffects = [];
+      state.ui.showModal.mockClear();
+      const handle = { Close: vi.fn() };
+      state.ui.showModal.mockReturnValue(handle);
+      mount.prepare?.();
+      const tree = nodes(await renderWithEffects(mount.render));
+      await mount.open(tree);
+      expect(state.ui.showModal, `${mount.name} should own its dialog`).toHaveBeenCalledOnce();
+      for (const cleanup of state.effectCleanup) cleanup?.();
+      expect(handle.Close, `${mount.name} should close its dialog on unmount`).toHaveBeenCalledOnce();
+    }
+  });
+
+  it("does not close a dialog its PlayTime page already dismissed", async () => {
+    state.api.getAllTrackingConfigs.mockResolvedValue([
+      { gameId: game.id, gameName: game.name, status: "pause" },
+      { gameId: "99", gameName: "Balatro", status: "hidden" },
+    ]);
+    const first = { Close: vi.fn() };
+    const second = { Close: vi.fn() };
+    state.ui.showModal.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    for (const label of [game.name, "Balatro"]) {
+      (tree.find((node) => node.type === "DropdownItem" && node.props.label === label)!.props.onChange as (option: SelectEvent) => void)({ data: "default" });
+    }
+    expect(state.ui.showModal).toHaveBeenCalledTimes(2);
+    const firstDialog = state.ui.showModal.mock.calls[0]![0] as TestElement;
+    (firstDialog.props.onGone as () => void)();
+    for (const cleanup of state.effectCleanup) cleanup?.();
+    expect(first.Close).not.toHaveBeenCalled();
+    expect(second.Close).toHaveBeenCalledOnce();
+  });
+
+  it("does not open the association editor when its page unmounts while candidates load", async () => {
+    const pending = Promise.withResolvers<Array<{ game: typeof game; duration: number }>>();
+    state.api.getAssociationCandidates.mockImplementationOnce(() => pending.promise);
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    (tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!.props.onClick as () => void)();
+    for (const cleanup of state.effectCleanup) cleanup?.();
+    pending.resolve([{ game, duration: 3600 }]);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
   });
 
   it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanel", async () => {
@@ -1650,7 +1760,7 @@ describe("PlayTime screens", () => {
     (editBtn.props.onActivate as () => void)();
     expect(state.ui.showModal).toHaveBeenCalledTimes(1);
     (deleteBtn.props.onActivate as () => void)();
-    const confirmModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    const confirmModal = lastModal<ConfirmProps>();
     expect(confirmModal.props.bDestructiveWarning).toBe(true);
     await confirmModal.props.onOK();
     expect(state.api.deleteSession).toHaveBeenCalledWith("s2");

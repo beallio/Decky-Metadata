@@ -8,7 +8,6 @@ import {
   NavEntryPositionPreferences,
   Navigation,
   showContextMenu,
-  showModal,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -23,6 +22,7 @@ import { currentRouteHistoryKey } from "../../settingsRoute";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
+import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { PeriodPager } from "../components/PeriodPager";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { assignGameColors, useRankedGameColors } from "../gameColors";
@@ -269,6 +269,7 @@ const minSecondsLabelKey = (minSeconds: ReportsFilterState["minSeconds"]): strin
 export function ReportsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const [initialReturn] = useState(() => consumeReportsReturnState());
   const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
   const [offset, setOffset] = useState(() => initialReturn?.offset ?? 0);
@@ -501,8 +502,8 @@ export function ReportsPage(): JSX.Element {
 
   const openFilterModal = () => {
     returnFocusKeyRef.current = null;
-    let modal: { Close: () => void } | undefined;
-    modal = showModal(
+    let modal: ModalHandle | undefined;
+    modal = showOwned(
       <ReportsFilterModal
         initialFilter={filters}
         initialScope={snapshot.scope}

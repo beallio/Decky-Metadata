@@ -5,7 +5,6 @@ import {
   DropdownItem,
   Field,
   ToggleField,
-  showModal,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -27,6 +26,7 @@ import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
 import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
+import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 
@@ -215,6 +215,7 @@ function AssociationEditorModal({
 export function AssociationsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const [records, setRecords] = useState<GameAssociationRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -264,7 +265,7 @@ export function AssociationsPage(): JSX.Element {
         setError(t("playtimeScreens.emptyCandidates"));
         return;
       }
-      showModal(<AssociationEditorModal
+      showOwned(<AssociationEditorModal
         candidates={candidates}
         initialAnchorId={initialGame?.id}
         initialGame={initialGame}
@@ -273,7 +274,7 @@ export function AssociationsPage(): JSX.Element {
     });
   };
 
-  const detach = (record: GameAssociationRecord) => showModal(
+  const detach = (record: GameAssociationRecord) => showOwned(
     <ConfirmModal
       strTitle={t("playtimeScreens.detachTitle")}
       strDescription={t("playtimeScreens.detachBody")}
@@ -289,7 +290,7 @@ export function AssociationsPage(): JSX.Element {
       }}
     />,
   );
-  const dissolve = (group: AssociationGroup) => showModal(
+  const dissolve = (group: AssociationGroup) => showOwned(
     <ConfirmModal
       strTitle={t("playtimeScreens.dissolveTitle")}
       strDescription={t("playtimeScreens.dissolveBody")}

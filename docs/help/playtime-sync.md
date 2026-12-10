@@ -72,6 +72,9 @@ the token in the Cloudflare dashboard under **R2 → Manage API tokens**.
 
 - **Syncthing says “Not detected”:** Make sure Syncthing is installed and
   running on this device.
+- **File browser stays open after you leave settings:** Press **B** to close it.
+  Automatic closing needs a Decky Loader version that supports cancelling file
+  selection.
 - **R2 test connection fails:** Check the Account ID and bucket name for typos;
   the bucket name must be lowercase. Confirm the token has **Object Read &
   Write** permission and is limited to the correct bucket.

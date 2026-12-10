@@ -4,7 +4,6 @@ import {
   DialogControlsSection,
   DropdownItem,
   Field,
-  showModal,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -14,6 +13,7 @@ import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
 import { BusySpinner, inlineStatusStyle } from "../../styles";
+import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 
 const statusKeys: Record<TrackingStatus, string> = {
@@ -83,6 +83,7 @@ function AddRuleModal({
 export function TrackingStatusPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const [configs, setConfigs] = useState<TrackingConfig[]>([]);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +127,7 @@ export function TrackingStatusPage(): JSX.Element {
       setBusy(false);
     }
   };
-  const remove = (config: TrackingConfig) => showModal(
+  const remove = (config: TrackingConfig) => showOwned(
     <ConfirmModal
       strTitle={t("playtimeScreens.removeRuleTitle")}
       strDescription={t("playtimeScreens.removeRuleBody")}
@@ -167,7 +168,7 @@ export function TrackingStatusPage(): JSX.Element {
       setError(t("playtimeScreens.emptyCandidates"));
       return;
     }
-    showModal(<AddRuleModal games={candidates} onSave={add} />);
+    showOwned(<AddRuleModal games={candidates} onSave={add} />);
   };
 
   let content: JSX.Element;

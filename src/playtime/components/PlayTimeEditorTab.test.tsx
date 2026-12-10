@@ -49,6 +49,11 @@ vi.mock("react", async (importOriginal) => {
         state.states[index] = typeof next === "function" ? (next as (previous: T) => T)(state.states[index] as T) : next;
       }];
     },
+    useRef: <T,>(initial: T): { current: T } => {
+      const index = state.hookCursor++;
+      if (!(index in state.states)) state.states[index] = { current: initial };
+      return state.states[index] as { current: T };
+    },
     useEffect: (effect: () => void | (() => void), deps?: readonly unknown[]) => {
       const index = state.hookCursor++;
       if (deps === undefined || !equalDeps(state.effectDeps[index], deps)) {
@@ -131,6 +136,7 @@ beforeEach(() => {
     scope: "all",
   };
   vi.clearAllMocks();
+  state.ui.showModal.mockImplementation(() => ({ Close: vi.fn() }));
   state.api.perGameOverallStatistics.mockResolvedValue([
     {
       game: { id: "1145350", name: "Hades II" },
@@ -218,11 +224,29 @@ describe("PlayTimeEditorTab", () => {
     (dropdownAfter.props.onChange as (opt: { data: string }) => void)({ data: "default" });
     expect(state.ui.showModal).toHaveBeenCalledOnce();
     expect(state.api.removeGameTrackingStatus).not.toHaveBeenCalled();
-    const confirm = state.ui.showModal.mock.calls[0]![0] as React.ReactElement<{ onOK: () => void }>;
+    const wrapper = state.ui.showModal.mock.calls[0]![0] as TestElement;
+    const confirm = wrapper.props.modal as React.ReactElement<{ onOK: () => void }>;
     confirm.props.onOK();
     await Promise.resolve();
     await Promise.resolve();
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("1145350");
+  });
+
+  it("closes the remove-rule confirmation when the editor tab unmounts", async () => {
+    const handle = { Close: vi.fn() };
+    state.ui.showModal.mockReturnValue(handle);
+    const props = { appId: 1145350, steamAppId: 1145350, onOpenPlaytimeSettings: vi.fn() };
+    let tree = nodes(await renderWithEffects(() => PlayTimeEditorTab(props)));
+    const change = (data: string) =>
+      (tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.trackingStatus")!.props.onChange as (option: { data: string }) => void)({ data });
+    change("pause");
+    await Promise.resolve();
+    await Promise.resolve();
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(props)));
+    change("default");
+    expect(state.ui.showModal).toHaveBeenCalledOnce();
+    for (const cleanup of state.effectCleanup) cleanup?.();
+    expect(handle.Close).toHaveBeenCalledOnce();
   });
 
   it("renders empty-state summary copy cleanly when no playtime is recorded yet", async () => {

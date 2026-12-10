@@ -5,7 +5,6 @@ import {
   DropdownItem,
   Field,
   Navigation,
-  showModal,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -24,6 +23,7 @@ import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { editorFocusTargetClassName } from "../../metadataEditorStyles";
 import { inlineStatusStyle } from "../../styles";
 import { colors, fontSize, fontWeight } from "../../tokens";
+import { useOwnedModals } from "./ownedModals";
 
 const TRACKING_STATUSES: readonly TrackingStatus[] = ["default", "pause", "hidden", "ignore"];
 
@@ -94,6 +94,7 @@ export function PlayTimeEditorTab({
 }: PlayTimeEditorTabProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const rawGameId = String(appId);
   const matchedSteamId = steamAppId && steamAppId > 0 ? String(steamAppId) : null;
 
@@ -174,7 +175,7 @@ export function PlayTimeEditorTab({
   const handleTrackingChange = (next: TrackingStatus) => {
     if (next === trackingStatus) return;
     if (next === "default") {
-      showModal(
+      showOwned(
         <ConfirmModal
           strTitle={t("playtimeScreens.removeRuleTitle")}
           strDescription={t("playtimeScreens.removeRuleBody")}

@@ -45013,6 +45013,37 @@ const buttonLabelStyle = {
 const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
 const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
 
+// Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
+function OwnedModal({ modal, onGone, ...injected }) {
+    SP_REACT.useEffect(() => onGone, []);
+    return SP_REACT.cloneElement(modal, injected);
+}
+/** `showModal` for dialogs a component owns: any still open close when that component unmounts. */
+function useOwnedModals() {
+    const open = SP_REACT.useRef(new Set());
+    const alive = SP_REACT.useRef(true);
+    SP_REACT.useEffect(() => {
+        alive.current = true;
+        return () => {
+            alive.current = false;
+            const handles = [...open.current];
+            open.current.clear();
+            for (const handle of handles)
+                handle.Close();
+        };
+    }, []);
+    return (modal, props) => {
+        // An async handler can land after the owner left; its dialog must not appear over another page.
+        if (!alive.current)
+            return undefined;
+        let handle;
+        handle = DFL.showModal(SP_JSX.jsx(OwnedModal, { modal: modal, onGone: () => { if (handle)
+                open.current.delete(handle); } }), undefined, props);
+        open.current.add(handle);
+        return handle;
+    };
+}
+
 const TRACKING_STATUSES = ["default", "pause", "hidden", "ignore"];
 const summaryGridStyle = {
     display: "grid",
@@ -45063,6 +45094,7 @@ function usePlaytimeEditorAvailability() {
 function PlayTimeEditorTab({ appId, steamAppId, onOpenPlaytimeSettings, }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const rawGameId = String(appId);
     const matchedSteamId = steamAppId && steamAppId > 0 ? String(steamAppId) : null;
     const [overall, setOverall] = SP_REACT.useState([]);
@@ -45146,7 +45178,7 @@ function PlayTimeEditorTab({ appId, steamAppId, onOpenPlaytimeSettings, }) {
         if (next === trackingStatus)
             return;
         if (next === "default") {
-            DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), onOK: () => { void updateTrackingRule("default"); } }));
+            showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), onOK: () => { void updateTrackingRule("default"); } }));
             return;
         }
         void updateTrackingRule(next);
@@ -58004,6 +58036,9 @@ function PlayTimeSection() {
     const t = useT();
     const snapshot = usePlaytimeSnapshot();
     const setup = usePlaytimeSetupSnapshot();
+    const showOwned = useOwnedModals();
+    const pickerAbort = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => () => pickerAbort.current?.abort(), []);
     SP_REACT.useEffect(() => {
         if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
             void playtimeSetupStore.refreshSyncStatus();
@@ -58038,25 +58073,27 @@ function PlayTimeSection() {
     const updateDisplayTime = (key, value) => updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
     const openSyncthingSetup = () => {
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
     };
     const openImportWizard = () => {
         if (!scan || snapshot.conflict.pluginName)
             return;
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(ImportWizardModal, { scan: scan, currentUser: snapshot.currentUser, onComplete: async () => { await refreshImportScan(); }, closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(ImportWizardModal, { scan: scan, currentUser: snapshot.currentUser, onComplete: async () => { await refreshImportScan(); }, closeModal: () => modal?.Close() }));
     };
     const openR2Test = () => {
         if (!syncStatus?.r2.configured)
             return;
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(R2SetupModal, { summary: { bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }, closeModal: () => { modal?.Close(); void refreshSyncStatus(); } }));
+        modal = showOwned(SP_JSX.jsx(R2SetupModal, { summary: { bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }, closeModal: () => { modal?.Close(); void refreshSyncStatus(); } }));
     };
     const importR2Credentials = async () => {
         if (r2Busy)
             return;
         setR2Busy(true);
         playtimeSetupStore.setSyncError("");
+        const controller = new AbortController();
+        pickerAbort.current = controller;
         try {
             const picker = typeof openFilePicker === "function"
                 ? openFilePicker
@@ -58065,7 +58102,9 @@ function PlayTimeSection() {
                 playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
                 return;
             }
-            const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"]);
+            const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"], undefined, undefined, undefined, controller.signal);
+            if (controller.signal.aborted)
+                return;
             const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
             if (!path)
                 return;
@@ -58077,14 +58116,15 @@ function PlayTimeSection() {
                 access_key_prefix: imported.access_key_prefix,
             };
             let modal;
-            modal = DFL.showModal(SP_JSX.jsx(R2SetupModal, { summary: summary, closeModal: () => modal?.Close() }), undefined, { fnOnClose: () => { void refreshSyncStatus(); } });
+            modal = showOwned(SP_JSX.jsx(R2SetupModal, { summary: summary, closeModal: () => modal?.Close() }), { fnOnClose: () => { void refreshSyncStatus(); } });
         }
         catch (error) {
             const message = error instanceof Error ? error.message : String(error ?? "");
-            if (message && !/cancel/i.test(message))
+            if (!controller.signal.aborted && message && !/cancel/i.test(message))
                 playtimeSetupStore.setSyncError(translateBackendError(error));
         }
         finally {
+            pickerAbort.current = null;
             setR2Busy(false);
         }
     };
@@ -58113,7 +58153,7 @@ function PlayTimeSection() {
     };
     const disconnectR2 = () => {
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
                 try {
                     await syncDisconnect();
                     await refreshSyncStatus();
@@ -66097,6 +66137,7 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
 function AssociationsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const [records, setRecords] = SP_REACT.useState([]);
     const [loading, setLoading] = SP_REACT.useState(true);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
@@ -66150,10 +66191,10 @@ function AssociationsPage() {
                 setError(t("playtimeScreens.emptyCandidates"));
                 return;
             }
-            DFL.showModal(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, initialAnchorId: initialGame?.id, initialGame: initialGame, onSaved: refresh }));
+            showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, initialAnchorId: initialGame?.id, initialGame: initialGame, onSaved: refresh }));
         });
     };
-    const detach = (record) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const detach = (record) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const result = await detachGameAssociationMember(record.childGameId);
                 if (result.success === false)
@@ -66161,7 +66202,7 @@ function AssociationsPage() {
                 refresh();
             });
         } }));
-    const dissolve = (group) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const dissolve = (group) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const result = await dissolveGameAssociationComponent(group.parentGameId);
                 if (result.success === false)
@@ -67953,29 +67994,6 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
     return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: onActivate, onClick: onActivate, onOKActionDescription: t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackBg }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: fallbackTitle })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: "lazy", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
-// Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
-function OwnedModal({ modal, onGone, ...injected }) {
-    SP_REACT.useEffect(() => onGone, []);
-    return SP_REACT.cloneElement(modal, injected);
-}
-/** `showModal` for dialogs a component owns: any still open close when that component unmounts. */
-function useOwnedModals() {
-    const open = SP_REACT.useRef(new Set());
-    SP_REACT.useEffect(() => () => {
-        const handles = [...open.current];
-        open.current.clear();
-        for (const handle of handles)
-            handle.Close();
-    }, []);
-    return (modal) => {
-        let handle;
-        handle = DFL.showModal(SP_JSX.jsx(OwnedModal, { modal: modal, onGone: () => { if (handle)
-                open.current.delete(handle); } }));
-        open.current.add(handle);
-        return handle;
-    };
-}
-
 const MODAL_SCROLL_STYLE$1 = {
     maxHeight: "48vh",
     overflowY: "auto",
@@ -68242,6 +68260,7 @@ function formatClockWindow(session) {
 function DailyReportPage({ date }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
     const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
     const [currentDate, setCurrentDate] = SP_REACT.useState(() => (ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())));
@@ -68415,7 +68434,7 @@ function DailyReportPage({ date }) {
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const handleDeleteSession = (item) => {
         if (!item.session.sessionId)
@@ -68429,6 +68448,7 @@ function DailyReportPage({ date }) {
             t,
             onDeleted: () => setRefreshCount((count) => count + 1),
             onError: (msg) => setError(msg),
+            show: showOwned,
         });
     };
     const showChrome = snapshot.settingsLoaded && available;
@@ -68587,6 +68607,7 @@ const sessionSortLabelKey = (sort) => {
 function GameActivityPage({ gameId }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
     const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
     const [year, setYear] = SP_REACT.useState(new Date().getFullYear());
@@ -68943,11 +68964,12 @@ function GameActivityPage({ gameId }) {
                 displayTime,
                 t,
                 onDeleted: () => setRefreshCount((count) => count + 1),
+                show: showOwned,
             });
             return;
         }
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const openSessionSortMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.sortActionHint"), children: SESSION_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sessionSort, tone: option === sessionSort ? "emphasis" : undefined, onSelected: () => {
@@ -69802,6 +69824,7 @@ const minSecondsLabelKey = (minSeconds) => {
 function ReportsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const [initialReturn] = SP_REACT.useState(() => consumeReportsReturnState());
     const [tab, setTab] = SP_REACT.useState(() => initialReturn?.tab ?? "weekly");
     const [offset, setOffset] = SP_REACT.useState(() => initialReturn?.offset ?? 0);
@@ -70026,7 +70049,7 @@ function ReportsPage() {
     const openFilterModal = () => {
         returnFocusKeyRef.current = null;
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: snapshot.scope, onApply: (nextFilter, nextScope) => {
+        modal = showOwned(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: snapshot.scope, onApply: (nextFilter, nextScope) => {
                 setFilters(nextFilter);
                 if (nextScope !== snapshot.scope) {
                     void playtimeController.setScope(nextScope);
@@ -70340,6 +70363,7 @@ function AddRuleModal({ games, onSave, closeModal, }) {
 function TrackingStatusPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
     const [configs, setConfigs] = SP_REACT.useState([]);
     const [games, setGames] = SP_REACT.useState([]);
     const [loading, setLoading] = SP_REACT.useState(true);
@@ -70386,7 +70410,7 @@ function TrackingStatusPage() {
             setBusy(false);
         }
     };
-    const remove = (config) => DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const remove = (config) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const removed = await removeGameTrackingStatus(config.gameId);
                 if (!removed)
@@ -70423,7 +70447,7 @@ function TrackingStatusPage() {
             setError(t("playtimeScreens.emptyCandidates"));
             return;
         }
-        DFL.showModal(SP_JSX.jsx(AddRuleModal, { games: candidates, onSave: add }));
+        showOwned(SP_JSX.jsx(AddRuleModal, { games: candidates, onSave: add }));
     };
     let content;
     if (!snapshot.settingsLoaded) {

@@ -6,7 +6,6 @@ import {
   Menu,
   MenuItem,
   showContextMenu,
-  showModal,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -41,6 +40,7 @@ import {
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { confirmDeletePlaytimeSession, SessionEditModal } from "../components/SessionEditModal";
 import {
   PLAYTIME_USAGE_PALETTE,
@@ -110,6 +110,7 @@ export type GameActivityPageProps = { gameId: string };
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [year, setYear] = useState(new Date().getFullYear());
@@ -489,11 +490,12 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         displayTime,
         t,
         onDeleted: () => setRefreshCount((count) => count + 1),
+        show: showOwned,
       });
       return;
     }
-    let modal: { Close: () => void } | undefined;
-    modal = showModal(
+    let modal: ModalHandle | undefined;
+    modal = showOwned(
       <SessionEditModal
         gameName={gameName}
         session={item}

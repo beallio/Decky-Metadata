@@ -94,7 +94,7 @@ export type ConfirmDeleteSessionOptions = {
   onDeleted: () => void | Promise<void>;
   onError?: (message: string) => void;
   /** Opens the dialog; owners pass their `useOwnedModals` so it closes with them. */
-  show?: (modal: JSX.Element) => ModalHandle;
+  show?: (modal: JSX.Element) => ModalHandle | undefined;
 };
 
 export function confirmDeletePlaytimeSession({

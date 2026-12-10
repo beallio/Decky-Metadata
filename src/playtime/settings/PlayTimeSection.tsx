@@ -1,4 +1,4 @@
-import { openFilePicker } from "@decky/api";
+import { openFilePicker, type FilePickerRes } from "@decky/api";
 import {
   ButtonItem,
   ConfirmModal,
@@ -6,14 +6,14 @@ import {
   DropdownItem,
   Field,
   ToggleField,
-  showModal,
 } from "@decky/ui";
-import { useEffect, useState, type ComponentProps, type FC } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type FC } from "react";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { openSettingsSubpage } from "../../settingsRoute";
 import { ButtonLabel, inlineStatusStyle } from "../../styles";
+import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { playtimeController } from "../controller";
 import type { PlaytimeSettings } from "../controller";
 import { PLAYTIME_ROUTES } from "../routes";
@@ -25,7 +25,10 @@ import { R2SetupModal } from "./R2SetupModal";
 import { SyncthingSetupModal } from "./SyncthingSetupModal";
 import { playtimeSetupStore } from "./store";
 
-type ModalHandle = { Close: () => void };
+// shortcut: older Loaders ignore cancellation; use the SDK type once it includes the trailing signal.
+type CancellableFilePicker = (
+  ...args: [...Parameters<typeof openFilePicker>, signal?: AbortSignal]
+) => Promise<FilePickerRes>;
 type DeckyLoaderWithPicker = typeof globalThis & {
   DeckyPluginLoader?: { openFilePicker?: typeof openFilePicker };
 };
@@ -71,6 +74,9 @@ export function PlayTimeSection() {
   const t = useT();
   const snapshot = usePlaytimeSnapshot();
   const setup = usePlaytimeSetupSnapshot();
+  const showOwned = useOwnedModals();
+  const pickerAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => pickerAbort.current?.abort(), []);
   useEffect(() => {
     if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
       void playtimeSetupStore.refreshSyncStatus();
@@ -106,12 +112,12 @@ export function PlayTimeSection() {
 
   const openSyncthingSetup = () => {
     let modal: ModalHandle | undefined;
-    modal = showModal(<SyncthingSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
+    modal = showOwned(<SyncthingSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
   };
   const openImportWizard = () => {
     if (!scan || snapshot.conflict.pluginName) return;
     let modal: ModalHandle | undefined;
-    modal = showModal(<ImportWizardModal
+    modal = showOwned(<ImportWizardModal
       scan={scan}
       currentUser={snapshot.currentUser}
       onComplete={async () => { await refreshImportScan(); }}
@@ -121,7 +127,7 @@ export function PlayTimeSection() {
   const openR2Test = () => {
     if (!syncStatus?.r2.configured) return;
     let modal: ModalHandle | undefined;
-    modal = showModal(<R2SetupModal
+    modal = showOwned(<R2SetupModal
       summary={{ bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }}
       closeModal={() => { modal?.Close(); void refreshSyncStatus(); }}
     />);
@@ -130,15 +136,21 @@ export function PlayTimeSection() {
     if (r2Busy) return;
     setR2Busy(true);
     playtimeSetupStore.setSyncError("");
+    const controller = new AbortController();
+    pickerAbort.current = controller;
     try {
-      const picker = typeof openFilePicker === "function"
+      const picker: CancellableFilePicker | undefined = typeof openFilePicker === "function"
         ? openFilePicker
         : (globalThis as DeckyLoaderWithPicker).DeckyPluginLoader?.openFilePicker;
       if (!picker) {
         playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
         return;
       }
-      const selected = await picker(0 as never, "/home/deck/Downloads", true, false, undefined, ["json"]);
+      const selected = await picker(
+        0 as never, "/home/deck/Downloads", true, false, undefined, ["json"],
+        undefined, undefined, undefined, controller.signal,
+      );
+      if (controller.signal.aborted) return;
       const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
       if (!path) return;
       const imported = await syncR2ImportConfig(path);
@@ -149,15 +161,15 @@ export function PlayTimeSection() {
         access_key_prefix: imported.access_key_prefix,
       };
       let modal: ModalHandle | undefined;
-      modal = showModal(
+      modal = showOwned(
         <R2SetupModal summary={summary} closeModal={() => modal?.Close()} />,
-        undefined,
         { fnOnClose: () => { void refreshSyncStatus(); } },
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error ?? "");
-      if (message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
+      if (!controller.signal.aborted && message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
     } finally {
+      pickerAbort.current = null;
       setR2Busy(false);
     }
   };
@@ -183,7 +195,7 @@ export function PlayTimeSection() {
   };
   const disconnectR2 = () => {
     let modal: ModalHandle | undefined;
-    modal = showModal(<ConfirmModal
+    modal = showOwned(<ConfirmModal
       strTitle={t("playtimeSetup.disconnectTitle")}
       strDescription={t("playtimeSetup.disconnectBody")}
       strOKButtonText={t("playtimeSetup.disconnectR2")}

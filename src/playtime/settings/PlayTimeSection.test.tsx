@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as ReactModule from "react";
 
 const harness = vi.hoisted(() => {
   const state = {
@@ -23,10 +24,12 @@ const harness = vi.hoisted(() => {
   const value = {
     cursor: 0,
     slots: [] as unknown[],
+    refs: [] as Array<{ current: unknown }>,
     effects: [] as Array<() => void | (() => void)>,
     cleanups: [] as Array<() => void>,
     closeModal: vi.fn(),
     modal: null as unknown,
+    modalProps: null as Record<string, unknown> | null,
     snapshot: state,
     syncStatusValue: {
       device_id: "local-device-id",
@@ -46,7 +49,7 @@ const harness = vi.hoisted(() => {
       ],
       legacy: { present: true as const, sessions: 2, games: 1, claimed_by: null as string | null, already_imported: false },
     },
-    openFilePicker: vi.fn(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
+    openFilePicker: vi.fn<(...args: unknown[]) => Promise<{ realpath: string }>>(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
     navigation: { Navigate: vi.fn() },
     openSettingsSubpage: vi.fn(),
     controller: {} as Record<string, any>,
@@ -79,19 +82,28 @@ const harness = vi.hoisted(() => {
   return mock;
 });
 
-vi.mock("react", () => ({
-  useState: (initial: unknown) => {
-    const index = harness.cursor++;
-    if (index >= harness.slots.length) harness.slots.push(typeof initial === "function" ? (initial as () => unknown)() : initial);
-    return [harness.slots[index], (next: unknown) => {
-      harness.slots[index] = typeof next === "function" ? (next as (current: unknown) => unknown)(harness.slots[index]) : next;
-    }];
-  },
-  useEffect: (effect: () => void | (() => void)) => harness.effects.push(() => {
-    const cleanup = effect();
-    if (typeof cleanup === "function") harness.cleanups.push(cleanup);
-  }),
-}));
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactModule>();
+  return {
+    ...actual,
+    useState: (initial: unknown) => {
+      const index = harness.cursor++;
+      if (!(index in harness.slots)) harness.slots[index] = typeof initial === "function" ? (initial as () => unknown)() : initial;
+      return [harness.slots[index], (next: unknown) => {
+        harness.slots[index] = typeof next === "function" ? (next as (current: unknown) => unknown)(harness.slots[index]) : next;
+      }];
+    },
+    useRef: (initial: unknown) => {
+      const index = harness.cursor++;
+      if (!(index in harness.refs)) harness.refs[index] = { current: initial };
+      return harness.refs[index];
+    },
+    useEffect: (effect: () => void | (() => void)) => harness.effects.push(() => {
+      const cleanup = effect();
+      if (typeof cleanup === "function") harness.cleanups.push(cleanup);
+    }),
+  };
+});
 vi.mock("@decky/api", () => ({ openFilePicker: harness.openFilePicker }));
 vi.mock("@decky/ui", () => ({
   ButtonItem: "ButtonItem",
@@ -106,8 +118,9 @@ vi.mock("@decky/ui", () => ({
   ScrollPanelGroup: "ScrollPanelGroup",
   ProgressBarWithInfo: "ProgressBarWithInfo",
   ToggleField: "ToggleField",
-  showModal: vi.fn((modal: unknown) => {
-    harness.modal = modal;
+  showModal: vi.fn((modal: ReactModule.ReactElement<{ modal: unknown }>, _parent: unknown, props?: Record<string, unknown>) => {
+    harness.modal = modal.props.modal;
+    harness.modalProps = props ?? null;
     harness.slots = [];
     harness.cursor = 0;
     return { Close: harness.closeModal };
@@ -174,8 +187,10 @@ beforeEach(async () => {
   harness.cleanups.splice(0).forEach((cleanup) => cleanup());
   harness.cursor = 0;
   harness.slots = [];
+  harness.refs = [];
   harness.effects = [];
   harness.modal = null;
+  harness.modalProps = null;
   harness.closeModal.mockClear();
   harness.snapshot = {
     settings: {
@@ -326,7 +341,10 @@ describe("PlayTime settings setup", () => {
     await settle();
     const modal = harness.modal as { props: Record<string, any> };
 
-    expect(harness.openFilePicker).toHaveBeenCalledWith(0, "/home/deck/Downloads", true, false, undefined, ["json"]);
+    expect(harness.openFilePicker).toHaveBeenCalledWith(
+      0, "/home/deck/Downloads", true, false, undefined, ["json"],
+      undefined, undefined, undefined, expect.any(AbortSignal),
+    );
     expect(harness.api.syncR2ImportConfig).toHaveBeenCalledWith("/home/deck/Downloads/r2.json");
     expect(modal.props.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
     expect(harness.api.syncStatus).toHaveBeenCalledTimes(2);
@@ -334,6 +352,71 @@ describe("PlayTime settings setup", () => {
     expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(JSON.stringify(nodes(modalTree))).not.toContain("TOP-SECRET");
+  });
+
+  it("closes a setup dialog when the settings section unmounts", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.syncMode_syncthing")!.props?.onClick();
+    expect(harness.modal).not.toBeNull();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    expect(harness.closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("does not open the imported R2 dialog when the section unmounts while credentials import", async () => {
+    const pending = Promise.withResolvers<{ bucket: string; endpoint_host: string; access_key_prefix: string }>();
+    harness.api.syncR2ImportConfig.mockImplementationOnce(() => pending.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+    expect(harness.api.syncR2ImportConfig).toHaveBeenCalledOnce();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    harness.modal = null;
+    pending.resolve({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
+    await settle();
+    await settle();
+    expect(harness.modal).toBeNull();
+  });
+
+  it("aborts the open file picker when settings unmount without importing credentials", async () => {
+    harness.openFilePicker.mockImplementationOnce((...args) => {
+      const { promise, reject } = Promise.withResolvers<{ realpath: string }>();
+      const signal = args[9] as AbortSignal;
+      signal.addEventListener("abort", () => reject(new DOMException("File picker aborted", "AbortError")), { once: true });
+      return promise;
+    });
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    const signal = harness.openFilePicker.mock.calls[0]![9] as AbortSignal;
+    expect(signal.aborted).toBe(false);
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    await settle();
+    expect(signal.aborted).toBe(true);
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(playtimeSetupStore.getSnapshot().syncError).toBe("");
+  });
+
+  it("does not import a late file selection from an older Loader after settings unmount", async () => {
+    const pending = Promise.withResolvers<{ realpath: string }>();
+    harness.openFilePicker.mockImplementationOnce(() => pending.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    pending.resolve({ realpath: "/home/deck/Downloads/r2.json" });
+    await settle();
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(harness.modal).toBeNull();
+  });
+
+  it("forwards fnOnClose to the imported R2 setup dialog", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+    await settle();
+    expect(harness.modal).not.toBeNull();
+    expect(harness.modalProps?.fnOnClose).toBeTypeOf("function");
+    const calls = harness.api.syncStatus.mock.calls.length;
+    (harness.modalProps?.fnOnClose as () => void)();
+    expect(harness.api.syncStatus.mock.calls.length).toBe(calls + 1);
   });
 
   it("sends only the chosen legacy target from the import wizard", async () => {

@@ -4,7 +4,6 @@ import {
   Focusable,
   GamepadButton,
   Navigation,
-  showModal,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -26,6 +25,7 @@ import {
   PlayTimeCoverImage,
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
+import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
 import {
   confirmDeletePlaytimeSession,
@@ -111,6 +111,7 @@ export type DailyReportPageProps = { date: string };
 export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [currentDate, setCurrentDate] = useState<string>(() => (
@@ -291,8 +292,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const openSessionEditor = (item: DaySessionItem) => {
     if (!item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
-    let modal: { Close: () => void } | undefined;
-    modal = showModal(
+    let modal: ModalHandle | undefined;
+    modal = showOwned(
       <SessionEditModal
         gameName={item.game.name}
         session={item.session}
@@ -316,6 +317,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       t,
       onDeleted: () => setRefreshCount((count) => count + 1),
       onError: (msg) => setError(msg),
+      show: showOwned,
     });
   };
 
