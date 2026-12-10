@@ -23,6 +23,7 @@ import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
 import {
   fallbackTileGradient,
+  PlayTimeCoverImage,
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
@@ -31,10 +32,10 @@ import {
   SessionEditModal,
 } from "../components/SessionEditModal";
 import {
-  PLAYTIME_EXTENDED_PALETTE,
   playtimeReportsClass,
   playtimeReportsCss,
 } from "../components/reportsStyles";
+import { assignGameColors, useRankedGameColors } from "../gameColors";
 import { playtimeSetupStore } from "../settings/store";
 
 const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -126,6 +127,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+  const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
 
   useEffect(() => {
     if (ISO_DAY_PATTERN.test(date)) setCurrentDate(date);
@@ -176,8 +178,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     const timeline: DaySessionItem[] = [];
     let longest = 0;
 
-    sortedEntries.forEach((entry, index) => {
-      const color = PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]!;
+    const colors = assignGameColors(sortedEntries.map((entry) => entry.game.id), rankedColors);
+    sortedEntries.forEach((entry) => {
+      const color = colors.get(entry.game.id)!;
       const items: DaySessionItem[] = entry.sessions.map((session, sIdx) => {
         if (session.duration > longest) longest = session.duration;
         const { startMin, durMin, windowLabel } = formatClockWindow(session);
@@ -210,7 +213,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       timelineSessions: timeline,
       longestSeconds: longest,
     };
-  }, [daily, currentDate]);
+  }, [daily, currentDate, rankedColors]);
 
   useEffect(() => {
     if (gameGroups.length > 0) {
@@ -240,6 +243,17 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, loading, coverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
 
   const displayTime = snapshot.settings.displayTime;
   const parsedDate = parseIsoDay(currentDate);
@@ -277,17 +291,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const openSessionEditor = (item: DaySessionItem) => {
     if (!item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
-    const deviceLabel = !item.session.deviceId
-      ? t("playtimeScreens.thisDevice")
-      : isRemote
-        ? item.session.deviceId.slice(0, 8)
-        : t("playtimeScreens.thisDevice");
     let modal: { Close: () => void } | undefined;
     modal = showModal(
       <SessionEditModal
         gameName={item.game.name}
         session={item.session}
-        deviceLabel={deviceLabel}
         isRemote={isRemote}
         displayTime={displayTime}
         onSaved={() => setRefreshCount((count) => count + 1)}
@@ -300,15 +308,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const handleDeleteSession = (item: DaySessionItem) => {
     if (!item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
-    const deviceLabel = !item.session.deviceId
-      ? t("playtimeScreens.thisDevice")
-      : isRemote
-        ? item.session.deviceId.slice(0, 8)
-        : t("playtimeScreens.thisDevice");
     confirmDeletePlaytimeSession({
       session: item.session,
       gameName: item.game.name,
-      deviceLabel,
       isRemote,
       displayTime,
       t,
@@ -602,7 +604,6 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                       group.game.id,
                       resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]!] : undefined,
                     );
-                    const coverUrl = coverUrls[0];
                     const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
                     return (
                       <div
@@ -628,14 +629,12 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                             >
                               <span className={`${playtimeReportsClass}__cover-placeholder-title`}>{group.game.name}</span>
                             </div>
-                            {coverUrl ? (
-                              <img
-                                className={`${playtimeReportsClass}__cover-img`}
-                                src={coverUrl}
-                                alt=""
-                                decoding="async"
-                              />
-                            ) : null}
+                            <PlayTimeCoverImage
+                              gameId={group.game.id}
+                              title={group.game.name}
+                              coverUrls={coverUrls}
+                              onCoverMissing={handleCoverMissing}
+                            />
                           </div>
 
                           <div className={`${playtimeReportsClass}__row-info`}>
@@ -688,7 +687,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                               const deviceLabel = !item.session.deviceId
                                 ? ""
                                 : isRemote
-                                  ? item.session.deviceId.slice(0, 8)
+                                  ? t("playtimeScreens.otherDevice")
                                   : t("playtimeScreens.thisDevice");
                               const rowSelected = activeTimelineItem?.key === item.key;
                               return (

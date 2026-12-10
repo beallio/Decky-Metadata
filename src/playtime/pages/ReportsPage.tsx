@@ -25,6 +25,7 @@ import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { inlineStatusStyle } from "../../styles";
 import { PeriodPager } from "../components/PeriodPager";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
+import { assignGameColors, useRankedGameColors } from "../gameColors";
 import {
   PlayTimeEmptyFocus,
   PlayTimeLoadingState,
@@ -285,6 +286,7 @@ export function ReportsPage(): JSX.Element {
   const [error, setError] = useState("");
   const loading = periodLoading || scopeLoading;
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
   const range = useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
   const [gamePage, setGamePage] = useState(() => initialReturn?.gamePage ?? 0);
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -643,15 +645,20 @@ export function ReportsPage(): JSX.Element {
     () => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime),
     [allPeriodGames],
   );
+  // One color per game across Weekly, Monthly and Daily (ranked by all-time play time).
+  const barColorByGameId = useMemo(
+    () => assignGameColors(gamesByTime.map((item) => item.game.id), rankedColors),
+    [gamesByTime, rankedColors],
+  );
   const usageSegments = useMemo(() => {
     if (totalTime <= 0 || gamesByTime.length === 0) return [];
     const top4 = gamesByTime.slice(0, 4);
     const rest = gamesByTime.slice(4).reduce((sum, item) => sum + item.totalTime, 0);
-    const segments = top4.map((item, index) => ({
+    const segments = top4.map((item) => ({
       id: item.game.id,
       name: item.game.name,
       seconds: item.totalTime,
-      color: PLAYTIME_USAGE_PALETTE[index] ?? PLAYTIME_USAGE_PALETTE[0],
+      color: barColorByGameId.get(item.game.id)!,
     }));
     if (rest > 0) {
       segments.push({
@@ -662,26 +669,7 @@ export function ReportsPage(): JSX.Element {
       });
     }
     return segments;
-  }, [gamesByTime, totalTime, t]);
-
-  const segmentColorByGameId = useMemo(
-    () => new Map(usageSegments.filter((seg) => seg.id !== "__other__").map((seg) => [seg.id, seg.color])),
-    [usageSegments],
-  );
-
-  // Every game in the period receives a deterministic distinct color for stacked bars;
-  // top 4 match the Playtime Share legend above identically.
-  const barColorByGameId = useMemo(() => {
-    const map = new Map<string, string>();
-    gamesByTime.forEach((item, index) => {
-      map.set(
-        item.game.id,
-        segmentColorByGameId.get(item.game.id)
-          ?? PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]!,
-      );
-    });
-    return map;
-  }, [gamesByTime, segmentColorByGameId]);
+  }, [gamesByTime, totalTime, barColorByGameId, t]);
 
   const dailyRows = useMemo(() => {
     if (!daily || tab === "allTime" || daily.data.every((day) => day.total <= 0)) return [];
@@ -1195,7 +1183,7 @@ export function ReportsPage(): JSX.Element {
                       displayTime={displayTime}
                       coverScale={snapshot.settings.coverScale}
                       recent={tab === "allTime" && recentIds.has(item.game.id)}
-                      barColor={segmentColorByGameId.get(item.game.id)}
+                      barColor={barColorByGameId.get(item.game.id)}
                       resolvedCoverUrl={resolvedCovers[item.game.id]}
                       onCoverMissing={handleCoverMissing}
                       focusKey={gameFocusKey(item.game.id)}

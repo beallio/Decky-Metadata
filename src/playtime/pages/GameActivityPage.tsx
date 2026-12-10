@@ -390,18 +390,30 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       if (leftLocal !== rightLocal) return leftLocal ? -1 : 1;
       return (right[1] - left[1]) || left[0].localeCompare(right[0]);
     });
-    return entries.map(([deviceId, seconds], index) => ({
-      id: deviceId,
-      name: resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId
-        ? t("playtimeScreens.thisDevice")
-        : deviceId.slice(0, 8),
-      seconds,
-      color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length]!,
-    }));
+    const remoteCount = entries.filter(([deviceId]) => deviceId !== resolvedLocalDeviceId).length;
+    let remoteNumber = 0;
+    return entries.map(([deviceId, seconds], index) => {
+      const isLocal = Boolean(resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId);
+      if (!isLocal) remoteNumber += 1;
+      return {
+        id: deviceId,
+        name: isLocal
+          ? t("playtimeScreens.thisDevice")
+          : remoteCount > 1
+            ? t("playtimeScreens.otherDeviceNumbered", { number: remoteNumber })
+            : t("playtimeScreens.otherDevice"),
+        seconds,
+        color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length]!,
+      };
+    });
   }, [effectiveDeviceTotals, resolvedLocalDeviceId, t]);
 
   const deviceColorById = useMemo(
     () => new Map(deviceSegments.map((segment) => [segment.id, segment.color])),
+    [deviceSegments],
+  );
+  const deviceNameById = useMemo(
+    () => new Map(deviceSegments.map((segment) => [segment.id, segment.name])),
     [deviceSegments],
   );
 
@@ -469,16 +481,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const openSessionActions = (item: PlaytimeSession) => {
     if (!item.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.deviceId && item.deviceId !== resolvedLocalDeviceId);
-    const deviceLabel = !item.deviceId
-      ? t("playtimeScreens.thisDevice")
-      : isRemote
-        ? item.deviceId.slice(0, 8)
-        : t("playtimeScreens.thisDevice");
     if (item.migrated === "manually-changed") {
       confirmDeletePlaytimeSession({
         session: item,
         gameName,
-        deviceLabel,
         isRemote,
         displayTime,
         t,
@@ -491,7 +497,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       <SessionEditModal
         gameName={gameName}
         session={item}
-        deviceLabel={deviceLabel}
         isRemote={isRemote}
         displayTime={displayTime}
         onSaved={() => setRefreshCount((count) => count + 1)}
@@ -972,9 +977,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                         : 0;
                       const deviceLabel = !session.deviceId
                         ? ""
-                        : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
-                          ? t("playtimeScreens.thisDevice")
-                          : session.deviceId.slice(0, 8);
+                        : deviceNameById.get(session.deviceId)
+                          ?? (resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                            ? t("playtimeScreens.thisDevice")
+                            : t("playtimeScreens.otherDevice"));
                       const dotColor = isNegative
                         ? "#e67e22"
                         : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;

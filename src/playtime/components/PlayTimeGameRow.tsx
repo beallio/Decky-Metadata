@@ -216,6 +216,45 @@ const chevronIcon = (
   </svg>
 );
 
+/** Tries each cover URL in turn on load errors; reports the game once every URL failed. */
+export function useCoverFallback(
+  gameId: string,
+  title: string,
+  coverUrls: readonly string[],
+  onCoverMissing?: (gameId: string, title: string) => void,
+): { coverUrl: string | undefined; urlIndex: number; handleCoverError: () => void } {
+  const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
+  const [failedCover, setFailedCover] = useState<{ key: string; index: number }>({ key: coverKey, index: 0 });
+  const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
+  const handleCoverError = () => {
+    const nextIndex = urlIndex + 1;
+    setFailedCover({ key: coverKey, index: nextIndex });
+    if (nextIndex >= coverUrls.length) onCoverMissing?.(gameId, title);
+  };
+  return { coverUrl: coverUrls[urlIndex], urlIndex, handleCoverError };
+}
+
+/** Cover `<img>` with the shared fallback chain; renders nothing once every URL failed. */
+export function PlayTimeCoverImage({ gameId, title, coverUrls, onCoverMissing }: {
+  gameId: string;
+  title: string;
+  coverUrls: readonly string[];
+  onCoverMissing?: (gameId: string, title: string) => void;
+}): JSX.Element | null {
+  const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
+  if (!coverUrl) return null;
+  return (
+    <img
+      key={`${gameId}-${urlIndex}`}
+      className={`${playtimeReportsClass}__cover-img`}
+      src={coverUrl}
+      alt=""
+      decoding="async"
+      onError={handleCoverError}
+    />
+  );
+}
+
 export function PlayTimeGameRow({
   gameId,
   title,
@@ -239,10 +278,7 @@ export function PlayTimeGameRow({
   const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
   const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
   const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
-  const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
-  const [failedCover, setFailedCover] = useState<{ key: string; index: number }>({ key: coverKey, index: 0 });
-  const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
-  const coverUrl = coverUrls[urlIndex];
+  const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
 
   const positive = Number.isFinite(seconds) && seconds > 0;
   const barWidth = positive && maxSeconds > 0
@@ -255,14 +291,6 @@ export function PlayTimeGameRow({
   const source = classifyGameSource(gameId);
   const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
   const fallbackTitle = title.trim() || gameId;
-
-  const handleCoverError = () => {
-    const nextIndex = urlIndex + 1;
-    setFailedCover({ key: coverKey, index: nextIndex });
-    if (nextIndex >= coverUrls.length) {
-      onCoverMissing?.(gameId, title);
-    }
-  };
 
   return (
     <NavFocusable

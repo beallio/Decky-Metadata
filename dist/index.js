@@ -3302,6 +3302,8 @@ var playtimeScreens$o = {
 	allTime: "كل الوقت",
 	scope: "النطاق",
 	thisDevice: "هذا الجهاز",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "جميع الأجهزة",
 	total: "الإجمالي",
 	dailyAverage: "المتوسط اليومي",
@@ -3459,7 +3461,8 @@ var playtimeScreens$o = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -3468,7 +3471,7 @@ var playtimeScreens$o = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -4623,6 +4626,8 @@ var playtimeScreens$n = {
 	allTime: "За цялото време",
 	scope: "Обхват",
 	thisDevice: "Това устройство",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Всички устройства",
 	total: "Общо",
 	dailyAverage: "Средно на ден",
@@ -4780,7 +4785,8 @@ var playtimeScreens$n = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -4789,7 +4795,7 @@ var playtimeScreens$n = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -5926,6 +5932,8 @@ var playtimeScreens$m = {
 	allTime: "Celkem",
 	scope: "Rozsah",
 	thisDevice: "Toto zařízení",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Všechna zařízení",
 	total: "Celkem",
 	dailyAverage: "Denní průměr",
@@ -6083,7 +6091,8 @@ var playtimeScreens$m = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -6092,7 +6101,7 @@ var playtimeScreens$m = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -7237,6 +7246,8 @@ var playtimeScreens$l = {
 	allTime: "Gesamtzeit",
 	scope: "Umfang",
 	thisDevice: "Dieses Gerät",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Alle Geräte",
 	total: "Gesamt",
 	dailyAverage: "Tagesdurchschnitt",
@@ -7394,7 +7405,8 @@ var playtimeScreens$l = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -7403,7 +7415,7 @@ var playtimeScreens$l = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -8538,6 +8550,8 @@ var playtimeScreens$k = {
 	allTime: "Όλο το διάστημα",
 	scope: "Εύρος",
 	thisDevice: "Αυτή η συσκευή",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Όλες οι συσκευές",
 	total: "Σύνολο",
 	dailyAverage: "Ημερήσιος μέσος όρος",
@@ -8695,7 +8709,8 @@ var playtimeScreens$k = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -8704,7 +8719,7 @@ var playtimeScreens$k = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -9839,6 +9854,8 @@ var playtimeScreens$j = {
 	allTime: "All time",
 	scope: "Scope",
 	thisDevice: "This device",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "All devices",
 	total: "Total",
 	dailyAverage: "Daily average",
@@ -9996,7 +10013,8 @@ var playtimeScreens$j = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -10005,7 +10023,7 @@ var playtimeScreens$j = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -11141,6 +11159,8 @@ var playtimeScreens$i = {
 	allTime: "Todo el tiempo",
 	scope: "Ámbito",
 	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Todos los dispositivos",
 	total: "Total",
 	dailyAverage: "Promedio diario",
@@ -11298,7 +11318,8 @@ var playtimeScreens$i = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -11307,7 +11328,7 @@ var playtimeScreens$i = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -12447,6 +12468,8 @@ var playtimeScreens$h = {
 	allTime: "Kaikki aika",
 	scope: "Laajuus",
 	thisDevice: "Tämä laite",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Kaikki laitteet",
 	total: "Yhteensä",
 	dailyAverage: "Päivittäinen keskiarvo",
@@ -12604,7 +12627,8 @@ var playtimeScreens$h = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -12613,7 +12637,7 @@ var playtimeScreens$h = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -13749,6 +13773,8 @@ var playtimeScreens$g = {
 	allTime: "Durée totale",
 	scope: "Portée",
 	thisDevice: "Cet appareil",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Tous les appareils",
 	total: "Total",
 	dailyAverage: "Moyenne quotidienne",
@@ -13906,7 +13932,8 @@ var playtimeScreens$g = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -13915,7 +13942,7 @@ var playtimeScreens$g = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -15056,6 +15083,8 @@ var playtimeScreens$f = {
 	allTime: "Sempre",
 	scope: "Ambito",
 	thisDevice: "Questo dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Tutti i dispositivi",
 	total: "Totale",
 	dailyAverage: "Media giornaliera",
@@ -15213,7 +15242,8 @@ var playtimeScreens$f = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -15222,7 +15252,7 @@ var playtimeScreens$f = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -16361,6 +16391,8 @@ var playtimeScreens$e = {
 	allTime: "全期間",
 	scope: "範囲",
 	thisDevice: "このデバイス",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "すべてのデバイス",
 	total: "合計",
 	dailyAverage: "1日平均",
@@ -16518,7 +16550,8 @@ var playtimeScreens$e = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -16527,7 +16560,7 @@ var playtimeScreens$e = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -17657,6 +17690,8 @@ var playtimeScreens$d = {
 	allTime: "მთელი დრო",
 	scope: "არეალი",
 	thisDevice: "ეს მოწყობილობა",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "ყველა მოწყობილობა",
 	total: "ჯამი",
 	dailyAverage: "დღიური საშუალო",
@@ -17814,7 +17849,8 @@ var playtimeScreens$d = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -17823,7 +17859,7 @@ var playtimeScreens$d = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -18957,6 +18993,8 @@ var playtimeScreens$c = {
 	allTime: "전체 기간",
 	scope: "범위",
 	thisDevice: "이 기기",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "모든 기기",
 	total: "합계",
 	dailyAverage: "일일 평균",
@@ -19114,7 +19152,8 @@ var playtimeScreens$c = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -19123,7 +19162,7 @@ var playtimeScreens$c = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -20253,6 +20292,8 @@ var playtimeScreens$b = {
 	allTime: "Altijd",
 	scope: "Bereik",
 	thisDevice: "Dit apparaat",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Alle apparaten",
 	total: "Totaal",
 	dailyAverage: "Dagelijks gemiddelde",
@@ -20410,7 +20451,8 @@ var playtimeScreens$b = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -20419,7 +20461,7 @@ var playtimeScreens$b = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -21556,6 +21598,8 @@ var playtimeScreens$a = {
 	allTime: "Cały czas",
 	scope: "Zakres",
 	thisDevice: "To urządzenie",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Wszystkie urządzenia",
 	total: "Łącznie",
 	dailyAverage: "Średnia dzienna",
@@ -21713,7 +21757,8 @@ var playtimeScreens$a = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -21722,7 +21767,7 @@ var playtimeScreens$a = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -22868,6 +22913,8 @@ var playtimeScreens$9 = {
 	allTime: "Todo o período",
 	scope: "Escopo",
 	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Todos os dispositivos",
 	total: "Total",
 	dailyAverage: "Média diária",
@@ -23025,7 +23072,8 @@ var playtimeScreens$9 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -23034,7 +23082,7 @@ var playtimeScreens$9 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -24175,6 +24223,8 @@ var playtimeScreens$8 = {
 	allTime: "Todo o período",
 	scope: "Âmbito",
 	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Todos os dispositivos",
 	total: "Total",
 	dailyAverage: "Média diária",
@@ -24332,7 +24382,8 @@ var playtimeScreens$8 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -24341,7 +24392,7 @@ var playtimeScreens$8 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -25482,6 +25533,8 @@ var playtimeScreens$7 = {
 	allTime: "Tot timpul",
 	scope: "Domeniu",
 	thisDevice: "Acest dispozitiv",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Toate dispozitivele",
 	total: "Total",
 	dailyAverage: "Media zilnică",
@@ -25639,7 +25692,8 @@ var playtimeScreens$7 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -25648,7 +25702,7 @@ var playtimeScreens$7 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -26790,6 +26844,8 @@ var playtimeScreens$6 = {
 	allTime: "За всё время",
 	scope: "Область",
 	thisDevice: "Это устройство",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Все устройства",
 	total: "Всего",
 	dailyAverage: "Среднее за день",
@@ -26947,7 +27003,8 @@ var playtimeScreens$6 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -26956,7 +27013,7 @@ var playtimeScreens$6 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -28101,6 +28158,8 @@ var playtimeScreens$5 = {
 	allTime: "Gjithë kohës",
 	scope: "Fusha",
 	thisDevice: "Kjo pajisje",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Të gjitha pajisjet",
 	total: "Gjithsej",
 	dailyAverage: "Mesatarja ditore",
@@ -28258,7 +28317,8 @@ var playtimeScreens$5 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -28267,7 +28327,7 @@ var playtimeScreens$5 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -29402,6 +29462,8 @@ var playtimeScreens$4 = {
 	allTime: "All tid",
 	scope: "Omfattning",
 	thisDevice: "Den här enheten",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Alla enheter",
 	total: "Totalt",
 	dailyAverage: "Dagligt genomsnitt",
@@ -29559,7 +29621,8 @@ var playtimeScreens$4 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -29568,7 +29631,7 @@ var playtimeScreens$4 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -30703,6 +30766,8 @@ var playtimeScreens$3 = {
 	allTime: "Tüm zamanlar",
 	scope: "Kapsam",
 	thisDevice: "Bu cihaz",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Tüm cihazlar",
 	total: "Toplam",
 	dailyAverage: "Günlük ortalama",
@@ -30860,7 +30925,8 @@ var playtimeScreens$3 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -30869,7 +30935,7 @@ var playtimeScreens$3 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -32006,6 +32072,8 @@ var playtimeScreens$2 = {
 	allTime: "За весь час",
 	scope: "Область",
 	thisDevice: "Цей пристрій",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "Усі пристрої",
 	total: "Усього",
 	dailyAverage: "Середньодобове",
@@ -32163,7 +32231,8 @@ var playtimeScreens$2 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -32172,7 +32241,7 @@ var playtimeScreens$2 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -33316,6 +33385,8 @@ var playtimeScreens$1 = {
 	allTime: "总时长",
 	scope: "范围",
 	thisDevice: "此设备",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "所有设备",
 	total: "总计",
 	dailyAverage: "日均",
@@ -33473,7 +33544,8 @@ var playtimeScreens$1 = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -33482,7 +33554,7 @@ var playtimeScreens$1 = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -34611,6 +34683,8 @@ var playtimeScreens = {
 	allTime: "全部時間",
 	scope: "範圍",
 	thisDevice: "這部裝置",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
 	allDevices: "所有裝置",
 	total: "總計",
 	dailyAverage: "每日平均",
@@ -34768,7 +34842,8 @@ var playtimeScreens = {
 	saveSessionAction: "Save session",
 	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
 	editSessionTitle: "Edit session",
-	editSessionRemoteNotice: "Recorded on {{device}}. Saving this change will also update it on your other synced devices.",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
 	sessionDateLabel: "Session date",
 	sessionStartTimeLabel: "Start time",
 	sessionWindowPreview: "Window: {{window}}",
@@ -34777,7 +34852,7 @@ var playtimeScreens = {
 	timeMoved: "Time moved",
 	deleteSessionTitle: "Delete play session?",
 	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
-	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on {{device}} and will also be removed from your other synced devices.",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
@@ -67837,16 +67912,33 @@ const sessionsIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", st
 const clockIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9" }), SP_JSX.jsx("path", { d: "M12 7v5l3 2" })] }));
 const avgIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M4 18h16M7 14v-4M12 14V6M17 14v-6" }) }));
 const chevronIcon = (SP_JSX.jsx("svg", { className: `${playtimeReportsClass}__row-chevron`, width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "m9 6 6 6-6 6" }) }));
+/** Tries each cover URL in turn on load errors; reports the game once every URL failed. */
+function useCoverFallback(gameId, title, coverUrls, onCoverMissing) {
+    const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
+    const [failedCover, setFailedCover] = SP_REACT.useState({ key: coverKey, index: 0 });
+    const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
+    const handleCoverError = () => {
+        const nextIndex = urlIndex + 1;
+        setFailedCover({ key: coverKey, index: nextIndex });
+        if (nextIndex >= coverUrls.length)
+            onCoverMissing?.(gameId, title);
+    };
+    return { coverUrl: coverUrls[urlIndex], urlIndex, handleCoverError };
+}
+/** Cover `<img>` with the shared fallback chain; renders nothing once every URL failed. */
+function PlayTimeCoverImage({ gameId, title, coverUrls, onCoverMissing }) {
+    const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
+    if (!coverUrl)
+        return null;
+    return (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`));
+}
 function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, onActivate, }) {
     const t = useT();
     const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
     const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
     const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
     const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
-    const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
-    const [failedCover, setFailedCover] = SP_REACT.useState({ key: coverKey, index: 0 });
-    const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
-    const coverUrl = coverUrls[urlIndex];
+    const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
     const positive = Number.isFinite(seconds) && seconds > 0;
     const barWidth = positive && maxSeconds > 0
         ? `${Math.min(100, Math.max(4, Math.round((seconds / maxSeconds) * 100)))}%`
@@ -67858,13 +67950,6 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
     const source = classifyGameSource(gameId);
     const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
     const fallbackTitle = title.trim() || gameId;
-    const handleCoverError = () => {
-        const nextIndex = urlIndex + 1;
-        setFailedCover({ key: coverKey, index: nextIndex });
-        if (nextIndex >= coverUrls.length) {
-            onCoverMissing?.(gameId, title);
-        }
-    };
     return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: onActivate, onClick: onActivate, onOKActionDescription: t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackBg }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: fallbackTitle })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: "lazy", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
@@ -67933,7 +68018,7 @@ function formatSessionWindowLabel(iso, durationSeconds) {
         && start.getDate() === end.getDate();
     return `${formatDate(start, { month: "short", day: "numeric" })} · ${formatTime(start)} – ${sameDay ? formatTime(end) : formatDateTime(end)}`;
 }
-function confirmDeletePlaytimeSession({ session, gameName, deviceLabel, isRemote, displayTime, t, onDeleted, onError, }) {
+function confirmDeletePlaytimeSession({ session, gameName, isRemote, displayTime, t, onDeleted, onError, }) {
     const sessionId = session.sessionId;
     if (!sessionId)
         return;
@@ -67944,7 +68029,6 @@ function confirmDeletePlaytimeSession({ session, gameName, deviceLabel, isRemote
             window: windowLabel,
             duration: durationLabel,
             game: gameName,
-            device: deviceLabel,
         })
         : t("playtimeScreens.deleteSessionBody", {
             window: windowLabel,
@@ -67964,7 +68048,7 @@ function confirmDeletePlaytimeSession({ session, gameName, deviceLabel, isRemote
             }
         }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
 }
-function SessionEditModal({ gameName, session, deviceLabel, isRemote, displayTime, onSaved, onDeleted, closeModal, }) {
+function SessionEditModal({ gameName, session, isRemote, displayTime, onSaved, onDeleted, closeModal, }) {
     const t = useT();
     const initialParsed = parseSessionDateTime(session.date);
     const origSeconds = Math.max(1, Math.round(session.duration));
@@ -68013,7 +68097,6 @@ function SessionEditModal({ gameName, session, deviceLabel, isRemote, displayTim
         confirmDeletePlaytimeSession({
             session,
             gameName,
-            deviceLabel,
             isRemote,
             displayTime,
             t,
@@ -68029,7 +68112,7 @@ function SessionEditModal({ gameName, session, deviceLabel, isRemote, displayTim
     const deltaText = deltaSeconds === 0
         ? (changed ? t("playtimeScreens.timeMoved") : t("playtimeScreens.noChange"))
         : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
-    return (SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: `${t("playtimeScreens.editSessionTitle")} · ${gameName}`, strOKButtonText: t("playtimeScreens.saveSessionAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !canSave, bCancelDisabled: busy, onOK: () => { void handleSave(); }, onCancel: () => closeModal?.(), onEscKeypress: () => closeModal?.(), children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", style: MODAL_SCROLL_STYLE$1, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [isRemote ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.editSessionRemoteNotice", { device: deviceLabel }) })) : null, SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__adj-summary`, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.originalDuration") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(origSeconds, displayTime) })] }), SP_JSX.jsx("div", { style: {
+    return (SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: `${t("playtimeScreens.editSessionTitle")} · ${gameName}`, strOKButtonText: t("playtimeScreens.saveSessionAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !canSave, bCancelDisabled: busy, onOK: () => { void handleSave(); }, onCancel: () => closeModal?.(), onEscKeypress: () => closeModal?.(), children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", style: MODAL_SCROLL_STYLE$1, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [isRemote ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.editSessionRemoteNotice") })) : null, SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__adj-summary`, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.originalDuration") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(origSeconds, displayTime) })] }), SP_JSX.jsx("div", { style: {
                                         padding: "3px 9px",
                                         borderRadius: 999,
                                         fontSize: 11,
@@ -68054,6 +68137,50 @@ function SessionEditModal({ gameName, session, deviceLabel, isRemote, displayTim
                                     } })] })), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.sessionDateLabel"), disabled: busy, value: datePart, onChange: (event) => { setDatePart(event.currentTarget.value); setError(""); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.sessionStartTimeLabel"), disabled: busy, value: timePart, onChange: (event) => { setTimePart(event.currentTarget.value); setError(""); } })] }), SP_JSX.jsx(DFL.Field, { focusable: false, bottomSeparator: "none", children: SP_JSX.jsx("div", { style: { fontSize: 12, color: builtIso ? "#dcdedf" : "#ff9c9c" }, children: builtIso
                                     ? t("playtimeScreens.sessionWindowPreview", { window: formatSessionWindowLabel(builtIso, draftSeconds) })
                                     : t("playtimeScreens.invalidDateTime") }) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setExactMode((value) => !value), onClick: () => setExactMode((value) => !value), children: exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime") }), session.sessionId ? (SP_JSX.jsx(DFL.Focusable, { "data-session-action": "delete", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: handleDelete, onClick: handleDelete, children: t("playtimeScreens.deleteAction") })) : null] }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : null] }) })] }));
+}
+
+/** Ranks games by all-time play time so each game keeps one color in every report view. */
+function rankedGameColors(allTime) {
+    const sorted = allTime
+        .slice()
+        .sort((left, right) => (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name));
+    return new Map(sorted.map((item, index) => [
+        item.game.id,
+        PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length],
+    ]));
+}
+/**
+ * Colors for the games in one view, most-played first. A game keeps its ranked color unless a
+ * game earlier in the list already uses it; then it takes the first color still free.
+ */
+function assignGameColors(gameIds, ranked) {
+    const used = new Set();
+    const colors = new Map();
+    for (const id of gameIds) {
+        let color = ranked.get(id);
+        if (!color || used.has(color)) {
+            color = PLAYTIME_EXTENDED_PALETTE.find((candidate) => !used.has(candidate))
+                ?? PLAYTIME_EXTENDED_PALETTE[colors.size % PLAYTIME_EXTENDED_PALETTE.length];
+        }
+        used.add(color);
+        colors.set(id, color);
+    }
+    return colors;
+}
+/** All-device ranked colors, refetched whenever `refreshKey` changes. */
+function useRankedGameColors(active, refreshKey) {
+    const [ranked, setRanked] = SP_REACT.useState(() => new Map());
+    SP_REACT.useEffect(() => {
+        if (!active)
+            return;
+        let cancelled = false;
+        void perGameOverallStatistics("all").then((stats) => {
+            if (!cancelled && Array.isArray(stats))
+                setRanked(rankedGameColors(stats));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [active, refreshKey]);
+    return ranked;
 }
 
 const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -68103,6 +68230,7 @@ function DailyReportPage({ date }) {
     const requestedCoversRef = SP_REACT.useRef(new Set());
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+    const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
     SP_REACT.useEffect(() => {
         if (ISO_DAY_PATTERN.test(date))
             setCurrentDate(date);
@@ -68150,8 +68278,9 @@ function DailyReportPage({ date }) {
         const groups = [];
         const timeline = [];
         let longest = 0;
-        sortedEntries.forEach((entry, index) => {
-            const color = PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length];
+        const colors = assignGameColors(sortedEntries.map((entry) => entry.game.id), rankedColors);
+        sortedEntries.forEach((entry) => {
+            const color = colors.get(entry.game.id);
             const items = entry.sessions.map((session, sIdx) => {
                 if (session.duration > longest)
                     longest = session.duration;
@@ -68184,7 +68313,7 @@ function DailyReportPage({ date }) {
             timelineSessions: timeline,
             longestSeconds: longest,
         };
-    }, [daily, currentDate]);
+    }, [daily, currentDate, rankedColors]);
     SP_REACT.useEffect(() => {
         if (gameGroups.length > 0) {
             setExpandedGameIds((current) => {
@@ -68218,6 +68347,17 @@ function DailyReportPage({ date }) {
         }).catch(() => undefined);
         return () => { cancelled = true; };
     }, [available, loading, coverKey]);
+    const handleCoverMissing = (gameId, name) => {
+        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+            return;
+        requestedCoversRef.current.add(gameId);
+        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0) {
+                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+            }
+        }).catch(() => undefined);
+    };
     const displayTime = snapshot.settings.displayTime;
     const parsedDate = parseIsoDay(currentDate);
     const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
@@ -68249,27 +68389,16 @@ function DailyReportPage({ date }) {
         if (!item.session.sessionId)
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
-        const deviceLabel = !item.session.deviceId
-            ? t("playtimeScreens.thisDevice")
-            : isRemote
-                ? item.session.deviceId.slice(0, 8)
-                : t("playtimeScreens.thisDevice");
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, deviceLabel: deviceLabel, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const handleDeleteSession = (item) => {
         if (!item.session.sessionId)
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
-        const deviceLabel = !item.session.deviceId
-            ? t("playtimeScreens.thisDevice")
-            : isRemote
-                ? item.session.deviceId.slice(0, 8)
-                : t("playtimeScreens.thisDevice");
         confirmDeletePlaytimeSession({
             session: item.session,
             gameName: item.game.name,
-            deviceLabel,
             isRemote,
             displayTime,
             t,
@@ -68327,9 +68456,8 @@ function DailyReportPage({ date }) {
                                             const isHighlighted = activeTimelineItem?.game.id === group.game.id;
                                             const sharePct = dayTotal > 0 ? Math.max(1, Math.round((group.totalTime / dayTotal) * 100)) : 0;
                                             const coverUrls = resolveLandscapeCoverUrls(group.game.id, resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]] : undefined);
-                                            const coverUrl = coverUrls[0];
                                             const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
-                                            return (SP_JSX.jsxs("div", { "data-daily-game-group": group.game.id, className: `${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-game-toggle": group.game.id, className: `${playtimeReportsClass}__game-row`, noFocusRing: true, onActivate: () => toggleGameExpanded(group.game.id), onClick: () => toggleGameExpanded(group.game.id), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: 96, height: 45 }, "aria-hidden": "true", children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${group.game.id}:${group.game.name}`) }, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: group.game.name }) }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", decoding: "async" })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-title-line`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: group.game.name }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: t("playtimeSetup.sessionCount", {
+                                            return (SP_JSX.jsxs("div", { "data-daily-game-group": group.game.id, className: `${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-game-toggle": group.game.id, className: `${playtimeReportsClass}__game-row`, noFocusRing: true, onActivate: () => toggleGameExpanded(group.game.id), onClick: () => toggleGameExpanded(group.game.id), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: 96, height: 45 }, "aria-hidden": "true", children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${group.game.id}:${group.game.name}`) }, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: group.game.name }) }), SP_JSX.jsx(PlayTimeCoverImage, { gameId: group.game.id, title: group.game.name, coverUrls: coverUrls, onCoverMissing: handleCoverMissing })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-title-line`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: group.game.name }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: t("playtimeSetup.sessionCount", {
                                                                                             count: group.sessions.length,
                                                                                             value: formatNumber(group.sessions.length),
                                                                                         }) }), windowsSummary ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: windowsSummary })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: {
@@ -68340,7 +68468,7 @@ function DailyReportPage({ date }) {
                                                                 const deviceLabel = !item.session.deviceId
                                                                     ? ""
                                                                     : isRemote
-                                                                        ? item.session.deviceId.slice(0, 8)
+                                                                        ? t("playtimeScreens.otherDevice")
                                                                         : t("playtimeScreens.thisDevice");
                                                                 const rowSelected = activeTimelineItem?.key === item.key;
                                                                 return (SP_JSX.jsxs("div", { "data-daily-session-row": item.key, className: `${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: group.color, marginRight: 0 } }), SP_JSX.jsx("span", { style: { fontSize: 13, fontWeight: 600, color: "#ffffff" }, children: item.windowLabel }), deviceLabel ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`, children: deviceLabel })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__drawer-actions`, children: [SP_JSX.jsx("span", { style: { fontSize: 13, fontWeight: 700, color: "#ffffff", marginRight: 4 }, children: formatPlaytimeDuration(item.session.duration, displayTime) }), item.session.sessionId ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Focusable, { "data-daily-session-edit": item.session.sessionId, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => openSessionEditor(item), onClick: () => openSessionEditor(item), children: t("playtimeScreens.editAction") }), SP_JSX.jsx(DFL.Focusable, { "data-daily-session-delete": item.session.sessionId, className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: () => handleDeleteSession(item), onClick: () => handleDeleteSession(item), children: t("playtimeScreens.deleteAction") })] })) : null] })] }, item.key));
@@ -68704,16 +68832,26 @@ function GameActivityPage({ gameId }) {
                 return leftLocal ? -1 : 1;
             return (right[1] - left[1]) || left[0].localeCompare(right[0]);
         });
-        return entries.map(([deviceId, seconds], index) => ({
-            id: deviceId,
-            name: resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId
-                ? t("playtimeScreens.thisDevice")
-                : deviceId.slice(0, 8),
-            seconds,
-            color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length],
-        }));
+        const remoteCount = entries.filter(([deviceId]) => deviceId !== resolvedLocalDeviceId).length;
+        let remoteNumber = 0;
+        return entries.map(([deviceId, seconds], index) => {
+            const isLocal = Boolean(resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId);
+            if (!isLocal)
+                remoteNumber += 1;
+            return {
+                id: deviceId,
+                name: isLocal
+                    ? t("playtimeScreens.thisDevice")
+                    : remoteCount > 1
+                        ? t("playtimeScreens.otherDeviceNumbered", { number: remoteNumber })
+                        : t("playtimeScreens.otherDevice"),
+                seconds,
+                color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length],
+            };
+        });
     }, [effectiveDeviceTotals, resolvedLocalDeviceId, t]);
     const deviceColorById = SP_REACT.useMemo(() => new Map(deviceSegments.map((segment) => [segment.id, segment.color])), [deviceSegments]);
+    const deviceNameById = SP_REACT.useMemo(() => new Map(deviceSegments.map((segment) => [segment.id, segment.name])), [deviceSegments]);
     const maxMonthSeconds = Math.max(0, ...monthTotals);
     const peakMonth = SP_REACT.useMemo(() => {
         let best = -1;
@@ -68772,16 +68910,10 @@ function GameActivityPage({ gameId }) {
         if (!item.sessionId)
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.deviceId && item.deviceId !== resolvedLocalDeviceId);
-        const deviceLabel = !item.deviceId
-            ? t("playtimeScreens.thisDevice")
-            : isRemote
-                ? item.deviceId.slice(0, 8)
-                : t("playtimeScreens.thisDevice");
         if (item.migrated === "manually-changed") {
             confirmDeletePlaytimeSession({
                 session: item,
                 gameName,
-                deviceLabel,
                 isRemote,
                 displayTime,
                 t,
@@ -68790,7 +68922,7 @@ function GameActivityPage({ gameId }) {
             return;
         }
         let modal;
-        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, deviceLabel: deviceLabel, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const openSessionSortMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.sortActionHint"), children: SESSION_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sessionSort, tone: option === sessionSort ? "emphasis" : undefined, onSelected: () => {
@@ -68909,9 +69041,10 @@ function GameActivityPage({ gameId }) {
                                                     : 0;
                                                 const deviceLabel = !session.deviceId
                                                     ? ""
-                                                    : resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
-                                                        ? t("playtimeScreens.thisDevice")
-                                                        : session.deviceId.slice(0, 8);
+                                                    : deviceNameById.get(session.deviceId)
+                                                        ?? (resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                                                            ? t("playtimeScreens.thisDevice")
+                                                            : t("playtimeScreens.otherDevice"));
                                                 const dotColor = isNegative
                                                     ? "#e67e22"
                                                     : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;
@@ -68951,6 +69084,20 @@ function GameActivityPage({ gameId }) {
 
 const MANAGE_SORT_OPTIONS = ["mostPlayed", "recentlyLaunched", "name"];
 const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60];
+// Largest page `playtime_game_sessions` returns (backend `stats.rs`).
+const MAX_SESSIONS_PAGE = 5000;
+/** Adds older sessions that are not already shown (offset paging can repeat rows after sync). */
+function appendUnseenSessions(current, older) {
+    const shown = new Set(current.map((item) => item.sessionId));
+    return [...current, ...older.filter((item) => !item.sessionId || !shown.has(item.sessionId))];
+}
+/** Next Load older request: re-read the whole prefix while it fits in one backend page, else page by offset. */
+function olderSessionsRequest(shown, readOffset) {
+    const wanted = shown + 50;
+    return wanted <= MAX_SESSIONS_PAGE
+        ? { offset: 0, limit: wanted, replace: true }
+        : { offset: readOffset, limit: 50, replace: false };
+}
 const MODAL_SCROLL_STYLE = {
     maxHeight: "48vh",
     overflowY: "auto",
@@ -68972,6 +69119,10 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
     const [sessionsTotal, setSessionsTotal] = SP_REACT.useState(totalSessions);
     const [sessionsLoading, setSessionsLoading] = SP_REACT.useState(false);
     const [sessionsRefresh, setSessionsRefresh] = SP_REACT.useState(0);
+    const [sessionsHasMore, setSessionsHasMore] = SP_REACT.useState(false);
+    const [loadingMoreSessions, setLoadingMoreSessions] = SP_REACT.useState(false);
+    // Rows already read from the backend; differs from `sessions.length` once duplicates are dropped.
+    const sessionsOffsetRef = SP_REACT.useRef(0);
     const [busy, setBusy] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
     SP_REACT.useEffect(() => {
@@ -68985,6 +69136,8 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
             if (cancelled)
                 return;
             setSessions(page.sessions ?? []);
+            sessionsOffsetRef.current = page.sessions?.length ?? 0;
+            setSessionsHasMore(Boolean(page.hasNext));
             setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
             setSessionsLoading(false);
         })
@@ -69017,6 +69170,40 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
         }
         setActiveTab(next);
         setError("");
+    };
+    const loadMoreSessions = async () => {
+        if (loadingMoreSessions)
+            return;
+        // Park focus on a safe control that survives the reload; the button disappears on the last page.
+        const root = modalRootRef.current;
+        const editButtons = root?.querySelectorAll("[data-manage-session-edit]");
+        takeNativeFocus(editButtons?.[editButtons.length - 1] ?? root?.querySelector('[data-manage-tab="sessions"]') ?? null);
+        setLoadingMoreSessions(true);
+        try {
+            const request = olderSessionsRequest(sessions.length, sessionsOffsetRef.current);
+            const page = await gameSessions(game.id, null, null, "all", request.offset, request.limit, "newest");
+            const received = page.sessions ?? [];
+            if (request.replace) {
+                // Re-read from the newest session so sync changes cannot skip or repeat rows between pages.
+                setSessions(received);
+                sessionsOffsetRef.current = received.length;
+                setSessionsTotal(page.total ?? received.length);
+            }
+            else {
+                // Past the backend's one-page limit, page by offset, drop rows already shown, and always
+                // advance past what was read so newer synced rows cannot stall paging.
+                // shortcut: a sync delete during this paging can skip one older row; add a backend cursor if that matters.
+                setSessions((current) => appendUnseenSessions(current, received));
+                sessionsOffsetRef.current = request.offset + received.length;
+            }
+            setSessionsHasMore(Boolean(page.hasNext) && received.length > 0);
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setLoadingMoreSessions(false);
+        }
     };
     const handleModalButtonDown = (event) => {
         const button = event.detail.button;
@@ -69070,13 +69257,8 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
     };
     const openSessionEditor = (item) => {
         const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-        const deviceLabel = !item.deviceId
-            ? t("playtimeScreens.thisDevice")
-            : isRemote
-                ? item.deviceId.slice(0, 8)
-                : t("playtimeScreens.thisDevice");
         let sessionModal;
-        sessionModal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, deviceLabel: deviceLabel, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote) => {
+        sessionModal = DFL.showModal(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote) => {
                 setSessionsRefresh((count) => count + 1);
                 const refreshed = await perGameOverallStatistics("all").catch(() => null);
                 const updated = refreshed?.find((entry) => entry.game.id === game.id);
@@ -69096,15 +69278,9 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
     };
     const deleteSingleSession = (item) => {
         const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-        const deviceLabel = !item.deviceId
-            ? t("playtimeScreens.thisDevice")
-            : isRemote
-                ? item.deviceId.slice(0, 8)
-                : t("playtimeScreens.thisDevice");
         confirmDeletePlaytimeSession({
             session: item,
             gameName: game.name,
-            deviceLabel,
             isRemote,
             displayTime,
             t,
@@ -69153,7 +69329,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                                             const deviceLabel = !item.deviceId
                                                 ? ""
                                                 : isRemote
-                                                    ? item.deviceId.slice(0, 8)
+                                                    ? t("playtimeScreens.otherDevice")
                                                     : t("playtimeScreens.thisDevice");
                                             const isManual = item.migrated === "manually-changed";
                                             const isNegative = item.duration < 0;
@@ -69161,7 +69337,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                                                 ? `−${formatPlaytimeDuration(Math.abs(item.duration), displayTime)}`
                                                 : formatPlaytimeDuration(item.duration, displayTime);
                                             return (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__drawer-row`, children: [SP_JSX.jsxs("div", { style: { flex: "1 1 180px", minWidth: 0 }, children: [SP_JSX.jsx("div", { style: { fontSize: 13, fontWeight: 600, color: "#ffffff" }, children: formatSessionWindowLabel(item.date, item.duration) }), SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 6, marginTop: 3, flexWrap: "wrap" }, children: [deviceLabel ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`, children: deviceLabel })) : null, isManual ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tag-manual`, children: t("playtimeScreens.manual") })) : null] })] }), SP_JSX.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: isNegative ? "#ffad66" : "#ffffff" }, children: durationText }), item.sessionId ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__drawer-actions`, children: [!isManual ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-session-edit": item.sessionId, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => openSessionEditor(item), onClick: () => openSessionEditor(item), children: t("playtimeScreens.editAction") })) : null, SP_JSX.jsx(DFL.Focusable, { "data-manage-session-delete": item.sessionId, className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: () => deleteSingleSession(item), onClick: () => deleteSingleSession(item), children: t("playtimeScreens.deleteAction") })] })) : null] }, item.sessionId ?? `${item.date}-${item.duration}-${index}`));
-                                        }) })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.editorNoSessionsRecorded") }) })), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "flex-start" }, children: SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") }) })] })), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : null] })] })] }));
+                                        }) })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.editorNoSessionsRecorded") }) })), sessionsHasMore && !sessionsLoading ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "center" }, children: SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "load-more-sessions", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => { void loadMoreSessions(); }, onClick: () => { void loadMoreSessions(); }, children: t("playtimeScreens.loadMoreSessions") }) })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "flex-start" }, children: SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") }) })] })), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : null] })] })] }));
 }
 function ManualAdjustPage({ initialGameId = "" } = {}) {
     const t = useT();
@@ -69237,6 +69413,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
         openManageModal(matched);
     }, [available, games, initialGameId, loading]);
     const trackedIds = SP_REACT.useMemo(() => new Set(overall.map((item) => item.game.id)), [overall]);
+    const rankedColors = SP_REACT.useMemo(() => rankedGameColors(overall), [overall]);
     const unplayedGames = SP_REACT.useMemo(() => games.filter((game) => !trackedIds.has(game.id)), [games, trackedIds]);
     const filteredOverall = SP_REACT.useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -69251,6 +69428,8 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
             return (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name);
         });
     }, [overall, search, sortBy]);
+    // Most-played visible games keep their ranked color; colliding ones take a free color.
+    const manageColors = SP_REACT.useMemo(() => assignGameColors(filteredOverall.slice().sort((left, right) => right.totalTime - left.totalTime).map((item) => item.game.id), rankedColors), [filteredOverall, rankedColors]);
     const totalAllTime = SP_REACT.useMemo(() => overall.reduce((sum, item) => sum + Math.max(0, item.totalTime), 0), [overall]);
     const maxGameTime = Math.max(0, ...filteredOverall.map((item) => item.totalTime));
     const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
@@ -69282,7 +69461,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     const openAddUnplayedMenu = (target) => {
         if (unplayedGames.length === 0)
             return;
-        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.addUnplayedGameTitle"), children: unplayedGames.slice(0, 40).map((game) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openManageModal(game), children: game.name }, game.id))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.addUnplayedGameTitle"), children: unplayedGames.map((game) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openManageModal(game), children: game.name }, game.id))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
     };
     const showChrome = snapshot.settingsLoaded && available;
     let topBar;
@@ -69297,7 +69476,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.managePlaytimeSubtitle") })] }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openAddUnplayedMenu(event?.currentTarget ?? null), onClick: (event) => openAddUnplayedMenu(event.currentTarget), children: SP_JSX.jsx("span", { children: `+ ${t("playtimeScreens.addUnplayedGame")}` }) })) : null] }) }) })] }));
-        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error })) : null, SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length], resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, onActivate: () => openManageModal(item.game) }, item.game.id))) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeScreens.clearFilters") })) : null] })) })] })] }) }));
+        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error })) : null, SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, onActivate: () => openManageModal(item.game) }, item.game.id))) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeScreens.clearFilters") })) : null] })) })] })] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, hideHeader: showChrome, topBar: topBar, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
 }
@@ -69580,6 +69759,7 @@ function ReportsPage() {
     const [error, setError] = SP_REACT.useState("");
     const loading = periodLoading || scopeLoading;
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
     const range = SP_REACT.useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
     const [gamePage, setGamePage] = SP_REACT.useState(() => initialReturn?.gamePage ?? 0);
     const shellRef = SP_REACT.useRef(null);
@@ -69899,16 +70079,18 @@ function ReportsPage() {
     };
     // Segmented Storage-style share bar: top 4 games by duration + "Other games".
     const gamesByTime = SP_REACT.useMemo(() => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime), [allPeriodGames]);
+    // One color per game across Weekly, Monthly and Daily (ranked by all-time play time).
+    const barColorByGameId = SP_REACT.useMemo(() => assignGameColors(gamesByTime.map((item) => item.game.id), rankedColors), [gamesByTime, rankedColors]);
     const usageSegments = SP_REACT.useMemo(() => {
         if (totalTime <= 0 || gamesByTime.length === 0)
             return [];
         const top4 = gamesByTime.slice(0, 4);
         const rest = gamesByTime.slice(4).reduce((sum, item) => sum + item.totalTime, 0);
-        const segments = top4.map((item, index) => ({
+        const segments = top4.map((item) => ({
             id: item.game.id,
             name: item.game.name,
             seconds: item.totalTime,
-            color: PLAYTIME_USAGE_PALETTE[index] ?? PLAYTIME_USAGE_PALETTE[0],
+            color: barColorByGameId.get(item.game.id),
         }));
         if (rest > 0) {
             segments.push({
@@ -69919,18 +70101,7 @@ function ReportsPage() {
             });
         }
         return segments;
-    }, [gamesByTime, totalTime, t]);
-    const segmentColorByGameId = SP_REACT.useMemo(() => new Map(usageSegments.filter((seg) => seg.id !== "__other__").map((seg) => [seg.id, seg.color])), [usageSegments]);
-    // Every game in the period receives a deterministic distinct color for stacked bars;
-    // top 4 match the Playtime Share legend above identically.
-    const barColorByGameId = SP_REACT.useMemo(() => {
-        const map = new Map();
-        gamesByTime.forEach((item, index) => {
-            map.set(item.game.id, segmentColorByGameId.get(item.game.id)
-                ?? PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]);
-        });
-        return map;
-    }, [gamesByTime, segmentColorByGameId]);
+    }, [gamesByTime, totalTime, barColorByGameId, t]);
     const dailyRows = SP_REACT.useMemo(() => {
         if (!daily || tab === "allTime" || daily.data.every((day) => day.total <= 0))
             return [];
@@ -70059,7 +70230,7 @@ function ReportsPage() {
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
-                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(DFL.Focusable, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, noFocusRing: true, onActivate: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: segmentColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
+                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(DFL.Focusable, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, noFocusRing: true, onActivate: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
                                                 returnFocusKeyRef.current = null;
                                                 pendingPageScrollResetRef.current = true;
                                                 setGamePage(safeGamePage - 1);

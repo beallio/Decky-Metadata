@@ -38,10 +38,10 @@ import {
   SessionEditModal,
 } from "../components/SessionEditModal";
 import {
-  PLAYTIME_EXTENDED_PALETTE,
   playtimeReportsClass,
   playtimeReportsCss,
 } from "../components/reportsStyles";
+import { assignGameColors, rankedGameColors } from "../gameColors";
 import { playtimeSetupStore } from "../settings/store";
 
 type ManageSortOption = "mostPlayed" | "recentlyLaunched" | "name";
@@ -49,6 +49,23 @@ type ManageModalTab = "adjust" | "sessions";
 
 const MANAGE_SORT_OPTIONS: readonly ManageSortOption[] = ["mostPlayed", "recentlyLaunched", "name"];
 const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60] as const;
+
+// Largest page `playtime_game_sessions` returns (backend `stats.rs`).
+const MAX_SESSIONS_PAGE = 5000;
+
+/** Adds older sessions that are not already shown (offset paging can repeat rows after sync). */
+export function appendUnseenSessions(current: PlaytimeSession[], older: readonly PlaytimeSession[]): PlaytimeSession[] {
+  const shown = new Set(current.map((item) => item.sessionId));
+  return [...current, ...older.filter((item) => !item.sessionId || !shown.has(item.sessionId))];
+}
+
+/** Next Load older request: re-read the whole prefix while it fits in one backend page, else page by offset. */
+export function olderSessionsRequest(shown: number, readOffset: number): { offset: number; limit: number; replace: boolean } {
+  const wanted = shown + 50;
+  return wanted <= MAX_SESSIONS_PAGE
+    ? { offset: 0, limit: wanted, replace: true }
+    : { offset: readOffset, limit: 50, replace: false };
+}
 
 const MODAL_SCROLL_STYLE: CSSProperties = {
   maxHeight: "48vh",
@@ -95,6 +112,10 @@ export function ManageGamePlaytimeModal({
   const [sessionsTotal, setSessionsTotal] = useState(totalSessions);
   const [sessionsLoading, setSessionsLoading] = useState(false);
   const [sessionsRefresh, setSessionsRefresh] = useState(0);
+  const [sessionsHasMore, setSessionsHasMore] = useState(false);
+  const [loadingMoreSessions, setLoadingMoreSessions] = useState(false);
+  // Rows already read from the backend; differs from `sessions.length` once duplicates are dropped.
+  const sessionsOffsetRef = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -107,6 +128,8 @@ export function ManageGamePlaytimeModal({
       .then((page) => {
         if (cancelled) return;
         setSessions(page.sessions ?? []);
+        sessionsOffsetRef.current = page.sessions?.length ?? 0;
+        setSessionsHasMore(Boolean(page.hasNext));
         setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
         setSessionsLoading(false);
       })
@@ -141,6 +164,37 @@ export function ManageGamePlaytimeModal({
     }
     setActiveTab(next);
     setError("");
+  };
+
+  const loadMoreSessions = async () => {
+    if (loadingMoreSessions) return;
+    // Park focus on a safe control that survives the reload; the button disappears on the last page.
+    const root = modalRootRef.current;
+    const editButtons = root?.querySelectorAll("[data-manage-session-edit]");
+    takeNativeFocus(editButtons?.[editButtons.length - 1] ?? root?.querySelector('[data-manage-tab="sessions"]') ?? null);
+    setLoadingMoreSessions(true);
+    try {
+      const request = olderSessionsRequest(sessions.length, sessionsOffsetRef.current);
+      const page = await gameSessions(game.id, null, null, "all", request.offset, request.limit, "newest");
+      const received = page.sessions ?? [];
+      if (request.replace) {
+        // Re-read from the newest session so sync changes cannot skip or repeat rows between pages.
+        setSessions(received);
+        sessionsOffsetRef.current = received.length;
+        setSessionsTotal(page.total ?? received.length);
+      } else {
+        // Past the backend's one-page limit, page by offset, drop rows already shown, and always
+        // advance past what was read so newer synced rows cannot stall paging.
+        // shortcut: a sync delete during this paging can skip one older row; add a backend cursor if that matters.
+        setSessions((current) => appendUnseenSessions(current, received));
+        sessionsOffsetRef.current = request.offset + received.length;
+      }
+      setSessionsHasMore(Boolean(page.hasNext) && received.length > 0);
+    } catch (cause) {
+      setError(translateBackendError(cause));
+    } finally {
+      setLoadingMoreSessions(false);
+    }
   };
 
   const handleModalButtonDown = (event: GamepadEvent) => {
@@ -207,17 +261,11 @@ export function ManageGamePlaytimeModal({
 
   const openSessionEditor = (item: PlaytimeSession) => {
     const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-    const deviceLabel = !item.deviceId
-      ? t("playtimeScreens.thisDevice")
-      : isRemote
-        ? item.deviceId.slice(0, 8)
-        : t("playtimeScreens.thisDevice");
     let sessionModal: { Close: () => void } | undefined;
     sessionModal = showModal(
       <SessionEditModal
         gameName={game.name}
         session={item}
-        deviceLabel={deviceLabel}
         isRemote={isRemote}
         displayTime={displayTime}
         onSaved={async (replacedRemote) => {
@@ -245,15 +293,9 @@ export function ManageGamePlaytimeModal({
 
   const deleteSingleSession = (item: PlaytimeSession) => {
     const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-    const deviceLabel = !item.deviceId
-      ? t("playtimeScreens.thisDevice")
-      : isRemote
-        ? item.deviceId.slice(0, 8)
-        : t("playtimeScreens.thisDevice");
     confirmDeletePlaytimeSession({
       session: item,
       gameName: game.name,
-      deviceLabel,
       isRemote,
       displayTime,
       t,
@@ -496,7 +538,7 @@ export function ManageGamePlaytimeModal({
                     const deviceLabel = !item.deviceId
                       ? ""
                       : isRemote
-                        ? item.deviceId.slice(0, 8)
+                        ? t("playtimeScreens.otherDevice")
                         : t("playtimeScreens.thisDevice");
                     const isManual = item.migrated === "manually-changed";
                     const isNegative = item.duration < 0;
@@ -561,6 +603,19 @@ export function ManageGamePlaytimeModal({
                   <div>{t("playtimeScreens.editorNoSessionsRecorded")}</div>
                 </div>
               )}
+              {sessionsHasMore && !sessionsLoading ? (
+                <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center" }}>
+                  <Focusable
+                    data-manage-action="load-more-sessions"
+                    className={`${playtimeReportsClass}__inline-btn`}
+                    noFocusRing
+                    onActivate={() => { void loadMoreSessions(); }}
+                    onClick={() => { void loadMoreSessions(); }}
+                  >
+                    {t("playtimeScreens.loadMoreSessions")}
+                  </Focusable>
+                </Focusable>
+              ) : null}
               <Focusable flow-children="row" style={{ display: "flex", justifyContent: "flex-start" }}>
                 <Focusable
                   data-adjust-action="delete-game"
@@ -670,6 +725,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   }, [available, games, initialGameId, loading]);
 
   const trackedIds = useMemo(() => new Set(overall.map((item) => item.game.id)), [overall]);
+  const rankedColors = useMemo(() => rankedGameColors(overall), [overall]);
   const unplayedGames = useMemo(
     () => games.filter((game) => !trackedIds.has(game.id)),
     [games, trackedIds],
@@ -687,6 +743,15 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       return (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name);
     });
   }, [overall, search, sortBy]);
+
+  // Most-played visible games keep their ranked color; colliding ones take a free color.
+  const manageColors = useMemo(
+    () => assignGameColors(
+      filteredOverall.slice().sort((left, right) => right.totalTime - left.totalTime).map((item) => item.game.id),
+      rankedColors,
+    ),
+    [filteredOverall, rankedColors],
+  );
 
   const totalAllTime = useMemo(
     () => overall.reduce((sum, item) => sum + Math.max(0, item.totalTime), 0),
@@ -735,7 +800,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     if (unplayedGames.length === 0) return;
     showContextMenu(
       <Menu label={t("playtimeScreens.addUnplayedGameTitle")}>
-        {unplayedGames.slice(0, 40).map((game) => (
+        {unplayedGames.map((game) => (
           <MenuItem key={game.id} onSelected={() => openManageModal(game)}>
             {game.name}
           </MenuItem>
@@ -854,7 +919,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   lastPlayedLabel={item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined}
                   displayTime={snapshot.settings.displayTime}
                   coverScale={snapshot.settings.coverScale}
-                  barColor={PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]}
+                  barColor={manageColors.get(item.game.id)}
                   resolvedCoverUrl={resolvedCovers[item.game.id]}
                   focusKey={`playtime-manage-${item.game.id}`}
                   initialFocus={index === 0}

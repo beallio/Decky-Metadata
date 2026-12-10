@@ -87,7 +87,6 @@ export function formatSessionWindowLabel(iso: string, durationSeconds: number): 
 export type ConfirmDeleteSessionOptions = {
   session: PlaytimeSession;
   gameName: string;
-  deviceLabel: string;
   isRemote: boolean;
   displayTime: PlaytimeDisplayTime;
   t: (key: string, options?: Record<string, unknown>) => string;
@@ -98,7 +97,6 @@ export type ConfirmDeleteSessionOptions = {
 export function confirmDeletePlaytimeSession({
   session,
   gameName,
-  deviceLabel,
   isRemote,
   displayTime,
   t,
@@ -114,7 +112,6 @@ export function confirmDeletePlaytimeSession({
       window: windowLabel,
       duration: durationLabel,
       game: gameName,
-      device: deviceLabel,
     })
     : t("playtimeScreens.deleteSessionBody", {
       window: windowLabel,
@@ -148,7 +145,6 @@ export function confirmDeletePlaytimeSession({
 export type SessionEditModalProps = {
   gameName: string;
   session: PlaytimeSession;
-  deviceLabel: string;
   isRemote: boolean;
   displayTime: PlaytimeDisplayTime;
   onSaved: (replacedRemote: boolean) => void | Promise<void>;
@@ -159,7 +155,6 @@ export type SessionEditModalProps = {
 export function SessionEditModal({
   gameName,
   session,
-  deviceLabel,
   isRemote,
   displayTime,
   onSaved,
@@ -216,7 +211,6 @@ export function SessionEditModal({
     confirmDeletePlaytimeSession({
       session,
       gameName,
-      deviceLabel,
       isRemote,
       displayTime,
       t,
@@ -250,7 +244,7 @@ export function SessionEditModal({
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {isRemote ? (
             <div className={`${playtimeReportsClass}__notice-banner`}>
-              {t("playtimeScreens.editSessionRemoteNotice", { device: deviceLabel })}
+              {t("playtimeScreens.editSessionRemoteNotice")}
             </div>
           ) : null}
 

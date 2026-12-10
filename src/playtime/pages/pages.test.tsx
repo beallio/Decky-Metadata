@@ -157,7 +157,7 @@ vi.mock("../controller", () => ({ playtimeController: state.controller }));
 import { AssociationsPage } from "./AssociationsPage";
 import { DailyReportPage } from "./DailyReportPage";
 import { GameActivityPage } from "./GameActivityPage";
-import { ManageGamePlaytimeModal, ManualAdjustPage } from "./ManualAdjustPage";
+import { appendUnseenSessions, ManageGamePlaytimeModal, ManualAdjustPage, olderSessionsRequest } from "./ManualAdjustPage";
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
 import { buildSessionIso, parseSessionDateTime, SessionEditModal } from "../components/SessionEditModal";
@@ -666,8 +666,9 @@ describe("PlayTime screens", () => {
     const sessionRowNodes = tree.filter((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__session-row"));
     expect(sessionRowNodes).toHaveLength(2);
     expect(sessionRowNodes.every((node) => typeof node.props.onActivate === "function" && typeof node.props.onClick === "function")).toBe(true);
-    // Remote device shows short ID + manual tag; local device shows "This device"
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && nodes(node.props.children as React.ReactNode).length >= 0 && JSON.stringify(node.props.children).includes("12345678"))).toBe(true);
+    // Remote device shows a plain "Other device" label (never its raw ID) + manual tag; local device shows "This device"
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && JSON.stringify(node.props.children).includes("playtimeScreens.otherDevice"))).toBe(true);
+    expect(tree.some((node) => [node.props.children].flat().some((child) => typeof child === "string" && child.includes("12345678")))).toBe(false);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__tag-manual") && node.props.children === "playtimeScreens.manual")).toBe(true);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__meta-item") && JSON.stringify(node.props.children).includes("playtimeScreens.thisDevice"))).toBe(true);
     // Saturday 2026-01-03 receives weekend date-tile tint; Friday 2026-01-02 does not
@@ -865,7 +866,6 @@ describe("PlayTime screens", () => {
     const renderEditor = () => SessionEditModal({
       gameName: game.name,
       session: exact,
-      deviceLabel: "playtimeScreens.thisDevice",
       isRemote: false,
       displayTime: { showTimeInHours: true, showSeconds: false },
       onSaved: vi.fn(),
@@ -883,6 +883,62 @@ describe("PlayTime screens", () => {
       date_time: "2026-01-02T11:00:00",
       duration: 3625,
     });
+  });
+
+  it("loads older sessions in the Manage window beyond the first page without parking focus on Delete", async () => {
+    const older = { ...session, sessionId: "sess-older", date: "2025-06-01T10:00:00", migrated: null };
+    state.api.gameSessions
+      .mockResolvedValueOnce({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true })
+      .mockResolvedValueOnce({ sessions: [session, older], offset: 0, limit: 51, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 2,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    let tree = nodes(renderOnce(renderModal));
+    (tree.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
+    tree = nodes(await renderWithEffects(renderModal));
+    const editButton = { id: "last-edit" };
+    const host = tree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
+    (host.props.ref as { current: unknown }).current = {
+      querySelectorAll: (selector: string) => (selector === "[data-manage-session-edit]" ? [editButton] : []),
+      querySelector: () => null,
+    };
+    const loadMore = tree.find((node) => node.props["data-manage-action"] === "load-more-sessions")!;
+    (loadMore.props.onActivate as () => void)();
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(editButton);
+    tree = nodes(await renderWithEffects(renderModal));
+    // Re-reads from the newest session so sync changes cannot skip or repeat rows.
+    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, null, null, "all", 0, 51, "newest");
+    expect(tree.filter((node) => node.props["data-manage-session-delete"]).map((node) => node.props["data-manage-session-delete"]))
+      .toEqual(["sess-1", "sess-older"]);
+    expect(tree.some((node) => node.props["data-manage-action"] === "load-more-sessions")).toBe(false);
+  });
+
+  it("keeps advancing past the backend's one-page limit even when synced newer rows repeat shown ones", () => {
+    expect(olderSessionsRequest(4950, 4950)).toEqual({ offset: 0, limit: 5000, replace: true });
+    // 5000 shown; sync inserted 50 newer rows, so OFFSET 5000 returns 50 rows already shown.
+    const first = olderSessionsRequest(5000, 5000);
+    expect(first).toEqual({ offset: 5000, limit: 50, replace: false });
+    const shown = Array.from({ length: 5000 }, (_, index) => ({ ...session, sessionId: `s${index}` }));
+    const repeated = shown.slice(4950);
+    expect(appendUnseenSessions(shown, repeated)).toHaveLength(5000);
+    // The read position still moves past those rows, so the next click reads further back.
+    expect(olderSessionsRequest(5000, first.offset + repeated.length).offset).toBe(5050);
+    const older = [{ ...session, sessionId: "b" }, { ...session, sessionId: "c" }];
+    expect(appendUnseenSessions(shown.slice(0, 2), older).map((item) => item.sessionId)).toEqual(["s0", "s1", "b", "c"]);
+  });
+
+  it("lists every unplayed library game in Add game", async () => {
+    const unplayed = Array.from({ length: 45 }, (_, index) => ({ game: { id: `u${index}`, name: `Unplayed ${index}` }, files: [] }));
+    state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }, ...unplayed]);
+    const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    (tree.find((node) => node.props["data-manage-action"] === "add-unplayed")!.props.onClick as (event: { currentTarget: null }) => void)({ currentTarget: null });
+    const menu = lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement;
+    expect(nodes(menu).filter((node) => node.type === "MenuItem")).toHaveLength(45);
   });
 
   it("requires confirmation before removing a tracking rule with Default", async () => {
