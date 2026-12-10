@@ -2,11 +2,11 @@ import {
   ButtonItem,
   ConfirmModal,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   showModal,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getAllTrackingConfigs, getGamesDictionary, removeGameTrackingStatus, setGameTrackingStatus } from "../api";
 import type { PlaytimeGame, TrackingConfig, TrackingStatus } from "../api";
@@ -196,7 +196,7 @@ export function TrackingStatusPage(): JSX.Element {
   } else {
     content = <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.trackingRulesHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("playtimeScreens.trackingRulesHeading")}</SettingsSectionHeader>
         <ButtonItem label={t("playtimeScreens.addGameRule")} layout="inline" disabled={busy} onClick={openAddRule}>
           {t("playtimeScreens.addAction")}
         </ButtonItem>

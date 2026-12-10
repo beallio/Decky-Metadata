@@ -3,6 +3,7 @@ import { useParams } from "@decky/ui";
 import type { ComponentType } from "react";
 import { PLAYTIME_ROUTES } from "../routes";
 import { AssociationsPage } from "./AssociationsPage";
+import { DailyReportPage } from "./DailyReportPage";
 import { GameActivityPage } from "./GameActivityPage";
 import { ManualAdjustPage } from "./ManualAdjustPage";
 import { ReportsPage } from "./ReportsPage";
@@ -22,6 +23,11 @@ const GameRoute: ComponentType<GameRouteProps> = () => {
   return <GameActivityPage gameId={decodeGameIdParam(gameId)} />;
 };
 
+const DayRoute: ComponentType<{ date?: string }> = () => {
+  const { date = "" } = useParams<{ date: string }>();
+  return <DailyReportPage date={decodeGameIdParam(date)} />;
+};
+
 const AdjustGameRoute: ComponentType<GameRouteProps> = () => {
   const { gameId = "" } = useParams<{ gameId: string }>();
   return <ManualAdjustPage initialGameId={decodeGameIdParam(gameId)} />;
@@ -29,6 +35,7 @@ const AdjustGameRoute: ComponentType<GameRouteProps> = () => {
 
 const routes: Array<[string, ComponentType]> = [
   [PLAYTIME_ROUTES.reports, ReportsPage],
+  [PLAYTIME_ROUTES.day, DayRoute],
   [PLAYTIME_ROUTES.game, GameRoute],
   [PLAYTIME_ROUTES.adjust, ManualAdjustPage],
   [PLAYTIME_ROUTES.adjustGame, AdjustGameRoute],

@@ -3,13 +3,13 @@ import {
   ButtonItem,
   ConfirmModal,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   ToggleField,
   showModal,
 } from "@decky/ui";
 import { useEffect, useState, type ComponentProps, type FC } from "react";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { openSettingsSubpage } from "../../settingsRoute";
@@ -246,7 +246,7 @@ export function PlayTimeSection() {
     </DialogControlsSection>
 
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("playtimeSetup.toolsHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("playtimeSetup.toolsHeading")}</SettingsSectionHeader>
       <NavButtonItem
         layout="inline"
         label={t("playtimeSetup.reports")}
@@ -283,7 +283,7 @@ export function PlayTimeSection() {
     </DialogControlsSection>
 
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("playtimeSetup.preferencesHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("playtimeSetup.preferencesHeading")}</SettingsSectionHeader>
       <ToggleField label={t("playtimeSetup.timeInHours")} checked={settings.displayTime.showTimeInHours} disabled={preferenceDisabled} onChange={(value) => updateDisplayTime("showTimeInHours", value)} />
       <ToggleField label={t("playtimeSetup.showSeconds")} checked={settings.displayTime.showSeconds} disabled={preferenceDisabled} onChange={(value) => updateDisplayTime("showSeconds", value)} />
       <DropdownItem label={t("playtimeSetup.weekStart")} rgOptions={weekOptions} selectedOption={settings.weekStartsOn} disabled={preferenceDisabled} onChange={(option) => updateSetting("weekStartsOn", option.data)} />
@@ -294,7 +294,7 @@ export function PlayTimeSection() {
     </DialogControlsSection>
 
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("playtimeSetup.syncHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("playtimeSetup.syncHeading")}</SettingsSectionHeader>
       {syncLoading ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
         {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
       </Field> : <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("common.unknown")}</Field>}
@@ -321,7 +321,7 @@ export function PlayTimeSection() {
     </DialogControlsSection>
 
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("playtimeSetup.importHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("playtimeSetup.importHeading")}</SettingsSectionHeader>
       {scanLoading ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
       {scanError ? <Field focusable highlightOnFocus childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
       {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}

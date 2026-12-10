@@ -2,12 +2,12 @@ import {
   ButtonItem,
   ConfirmModal,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   ToggleField,
   showModal,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   confirmGameAssociationComponent,
@@ -193,7 +193,7 @@ function AssociationEditorModal({
           }}
         />
         <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("playtimeScreens.members")}</DialogControlsSectionHeader>
+          <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
           {members.filter((member) => existingIds.has(member.gameId)).map((member) => (
             <Field key={member.gameId} label={member.gameName} focusable={false} />
           ))}
@@ -332,7 +332,7 @@ export function AssociationsPage(): JSX.Element {
   } else {
     content = <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.groupsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("playtimeScreens.groupsHeading")}</SettingsSectionHeader>
         <ButtonItem label={t("playtimeScreens.createGroup")} layout="inline" disabled={busy} onClick={() => openEditor()}>
           {t("playtimeScreens.createAction")}
         </ButtonItem>
@@ -344,7 +344,7 @@ export function AssociationsPage(): JSX.Element {
       </DialogControlsSection>
       {groups.length ? groups.map((group) => (
         <DialogControlsSection key={group.parentGameId}>
-          <DialogControlsSectionHeader>{group.parentGameName}</DialogControlsSectionHeader>
+          <SettingsSectionHeader>{group.parentGameName}</SettingsSectionHeader>
           <Field label={t("playtimeScreens.parent")} focusable={false}>{group.parentGameName}</Field>
           {group.children.map((record) => (
             <Field

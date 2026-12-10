@@ -5,7 +5,6 @@ import {
   ConfirmModal,
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   Focusable,
@@ -18,6 +17,7 @@ import {
   ToggleField,
 } from "@decky/ui";
 
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import {
   ARTWORK_TAB_ORDER,
   defaultArtworkFilters,
@@ -195,7 +195,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.homeHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.homeHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.artwork.matchRecentsCapsuleLabel")}
           description={t("qam.artwork.matchRecentsCapsuleDescription")}
@@ -213,7 +213,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.browserHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.browserHeading")}</SettingsSectionHeader>
         <Field
           label={t("qam.artwork.sgdbApiKeyLabel")}
           description={t("qam.artwork.sgdbApiKeyDescription")}
@@ -298,7 +298,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.tabOrderLabel")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.tabOrderLabel")}</SettingsSectionHeader>
         <DropdownItem
           label={t("qam.artwork.defaultTabLabel")}
           description={t("qam.artwork.defaultTabDescription")}
@@ -336,7 +336,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.automaticHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.automaticHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.artwork.autoApplyLabel")}
           description={t("qam.artwork.autoApplyDescription")}
@@ -360,7 +360,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.slotsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.slotsHeading")}</SettingsSectionHeader>
         {ARTWORK_SLOT_ORDER.map((slot) => (
           <ToggleField
             key={slot}
@@ -384,7 +384,7 @@ export function ArtworkBody({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.artwork.bulkHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.artwork.bulkHeading")}</SettingsSectionHeader>
         {busy && progress ? (
           <ProgressBarField
             nProgress={progress.total > 0 ? (progress.completed / progress.total) * 100 : 0}

@@ -1,6 +1,7 @@
-use chrono::{Days, Local, TimeZone};
+use chrono::{Days, Local, NaiveDateTime, TimeZone};
 use ring::rand::{SecureRandom, SystemRandom};
-use rusqlite::{Connection, params, params_from_iter};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
+use serde_json::{Value, json};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -345,6 +346,208 @@ impl DbState {
         }
         result
     }
+
+    pub async fn delete_session(&self, session_id: String) -> Result<bool, String> {
+        let session_id = session_id.trim().to_owned();
+        if session_id.is_empty() {
+            return Err("session_id must be a non-empty string".to_owned());
+        }
+        let device_id = self.device_id();
+        if device_id.is_empty() {
+            return Err("playtime_device_unknown".to_owned());
+        }
+        let deleted_at = Local::now().timestamp();
+        let result = self
+            .with_conn(move |connection| {
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                let deleted = tx
+                    .execute("DELETE FROM play_time WHERE session_id = ?1", [&session_id])
+                    .map_err(|error| error.to_string())?;
+                if deleted > 0 {
+                    tx.execute(
+                        "INSERT OR IGNORE INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                         VALUES (?1, ?2, ?3)",
+                        params![session_id, deleted_at, device_id],
+                    )
+                    .map_err(|error| error.to_string())?;
+                }
+                tx.commit().map_err(|error| error.to_string())?;
+                Ok(deleted > 0)
+            })
+            .await;
+        if matches!(result, Ok(true)) {
+            self.write_notify.notify_one();
+        }
+        result
+    }
+
+    pub async fn update_session(
+        &self,
+        session_id: String,
+        date_time: String,
+        duration: i64,
+        tz_offset_min: Option<i64>,
+    ) -> Result<Value, String> {
+        let session_id = session_id.trim().to_owned();
+        if session_id.is_empty() {
+            return Err("session_id must be a non-empty string".to_owned());
+        }
+        if duration <= 0 {
+            return Err("session duration must be positive".to_owned());
+        }
+        if duration > MAX_SESSION_SECONDS {
+            return Err("session duration exceeds 7 days".to_owned());
+        }
+        let parsed = NaiveDateTime::parse_from_str(date_time.trim(), "%Y-%m-%dT%H:%M:%S")
+            .or_else(|_| NaiveDateTime::parse_from_str(date_time.trim(), "%Y-%m-%dT%H:%M:%S%.f"))
+            .map_err(|_| "date_time must be an ISO local datetime (YYYY-MM-DDTHH:MM:SS)".to_owned())?;
+        let pieces = split_wall_clock_at_midnight(parsed, duration)?;
+        let default_tz = i64::from(Local::now().offset().local_minus_utc() / 60);
+        let device_id = self.device_id();
+        if device_id.is_empty() {
+            return Err("playtime_device_unknown".to_owned());
+        }
+        let deleted_at = Local::now().timestamp();
+        let result = self
+            .with_conn(move |connection| {
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                let existing: Option<(String, String, Option<String>, Option<i64>)> = tx
+                    .query_row(
+                        "SELECT game_id, device_id, migrated, tz_offset_min
+                         FROM play_time WHERE session_id = ?1",
+                        [&session_id],
+                        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                    )
+                    .optional()
+                    .map_err(|error| error.to_string())?;
+                let Some((game_id, row_device_id, migrated, existing_tz)) = existing else {
+                    return Err("playtime_session_not_found".to_owned());
+                };
+                // The wall-clock time belongs to the session's own offset, not this device's zone.
+                let effective_tz = tz_offset_min.or(existing_tz).unwrap_or(default_tz);
+                let replaced_remote = row_device_id != device_id;
+                // Every edit replaces the row with a group whose IDs derive from the original. Two
+                // devices editing the same session produce the same group, and sync keeps one
+                // whole group (see `snapshot::import_validated_peer_files`).
+                tx.execute("DELETE FROM play_time WHERE session_id = ?1", [&session_id])
+                    .map_err(|error| error.to_string())?;
+                tx.execute(
+                    "INSERT OR IGNORE INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                     VALUES (?1, ?2, ?3)",
+                    params![session_id, deleted_at, device_id],
+                )
+                .map_err(|error| error.to_string())?;
+                let mut first_id = None;
+                for (index, (start, seconds)) in pieces.iter().enumerate() {
+                    let piece_id = derived_session_id(&session_id, index);
+                    insert_play_time_with_id(
+                        &tx,
+                        &piece_id,
+                        &game_id,
+                        &start.format("%Y-%m-%dT%H:%M:%S").to_string(),
+                        start.and_utc().timestamp() - effective_tz * 60,
+                        seconds,
+                        migrated.as_deref(),
+                        &device_id,
+                        effective_tz,
+                    )?;
+                    first_id.get_or_insert(piece_id);
+                }
+                tx.commit().map_err(|error| error.to_string())?;
+                Ok(json!({ "sessionId": first_id, "replacedRemote": replaced_remote }))
+            })
+            .await;
+        if result.is_ok() {
+            self.write_notify.notify_one();
+        }
+        result
+    }
+
+    pub async fn delete_game(&self, game_id: String) -> Result<usize, String> {
+        let game_id = game_id.trim().to_owned();
+        if game_id.is_empty() {
+            return Err("game_id must be a non-empty string".to_owned());
+        }
+        let device_id = self.device_id();
+        if device_id.is_empty() {
+            return Err("playtime_device_unknown".to_owned());
+        }
+        let deleted_at = Local::now().timestamp();
+        let result = self
+            .with_conn(move |connection| {
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                let identities = super::identity::load(&tx)?;
+                let member_ids: Vec<String> = identities
+                    .component(&game_id)
+                    .map(|component| component.members.clone())
+                    .unwrap_or_else(|| vec![game_id.clone()]);
+                let placeholders = (1..=member_ids.len())
+                    .map(|index| format!("?{index}"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let session_ids: Vec<String> = {
+                    let mut statement = tx
+                        .prepare(&format!(
+                            "SELECT session_id FROM play_time
+                             WHERE game_id IN ({placeholders})
+                               AND session_id IS NOT NULL AND session_id != ''"
+                        ))
+                        .map_err(|error| error.to_string())?;
+                    statement
+                        .query_map(params_from_iter(member_ids.iter()), |row| row.get(0))
+                        .map_err(|error| error.to_string())?
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_err(|error| error.to_string())?
+                };
+                for sid in &session_ids {
+                    tx.execute(
+                        "INSERT OR IGNORE INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                         VALUES (?1, ?2, ?3)",
+                        params![sid, deleted_at, device_id],
+                    )
+                    .map_err(|error| error.to_string())?;
+                }
+                let deleted = tx
+                    .execute(
+                        &format!("DELETE FROM play_time WHERE game_id IN ({placeholders})"),
+                        params_from_iter(member_ids.iter()),
+                    )
+                    .map_err(|error| error.to_string())?;
+                tx.execute(
+                    &format!("DELETE FROM overall_time WHERE game_id IN ({placeholders})"),
+                    params_from_iter(member_ids.iter()),
+                )
+                .map_err(|error| error.to_string())?;
+                for member in &member_ids {
+                    let referenced: bool = tx
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM game_tracking_status WHERE game_id = ?1)
+                                 OR EXISTS(SELECT 1 FROM game_association WHERE parent_game_id = ?1 OR child_game_id = ?1)
+                                 OR EXISTS(SELECT 1 FROM game_file_checksum WHERE game_id = ?1)",
+                            [member],
+                            |row| row.get(0),
+                        )
+                        .map_err(|error| error.to_string())?;
+                    if !referenced {
+                        tx.execute("DELETE FROM game_dict WHERE game_id = ?1", [member])
+                            .map_err(|error| error.to_string())?;
+                    }
+                }
+                tx.commit().map_err(|error| error.to_string())?;
+                Ok(deleted)
+            })
+            .await;
+        if result.is_ok() {
+            self.write_notify.notify_one();
+        }
+        result
+    }
 }
 
 fn checkpoint(connection: &Connection) -> Result<(), String> {
@@ -451,7 +654,31 @@ fn insert_play_time(
     device_id: &str,
     tz_offset_min: i64,
 ) -> Result<(), String> {
-    let session_id = random_session_id()?;
+    insert_play_time_with_id(
+        connection,
+        &random_session_id()?,
+        game_id,
+        date_time,
+        started_at_utc,
+        duration,
+        migrated,
+        device_id,
+        tz_offset_min,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn insert_play_time_with_id(
+    connection: &Connection,
+    session_id: &str,
+    game_id: &str,
+    date_time: &str,
+    started_at_utc: i64,
+    duration: impl rusqlite::ToSql,
+    migrated: Option<&str>,
+    device_id: &str,
+    tz_offset_min: i64,
+) -> Result<(), String> {
     connection
         .execute(
             "INSERT INTO play_time(
@@ -473,17 +700,50 @@ fn insert_play_time(
     Ok(())
 }
 
+/// Splits a wall-clock interval at each midnight so daily totals match recorded sessions.
+fn split_wall_clock_at_midnight(
+    start: NaiveDateTime,
+    duration: i64,
+) -> Result<Vec<(NaiveDateTime, i64)>, String> {
+    let end = start
+        .checked_add_signed(chrono::Duration::seconds(duration))
+        .ok_or_else(|| "Invalid session end".to_owned())?;
+    let mut pieces = Vec::new();
+    let mut current = start;
+    while current < end {
+        let next_midnight = current
+            .date()
+            .succ_opt()
+            .and_then(|day| day.and_hms_opt(0, 0, 0))
+            .ok_or_else(|| "Invalid local date".to_owned())?;
+        let piece_end = end.min(next_midnight);
+        pieces.push((current, (piece_end - current).num_seconds()));
+        current = piece_end;
+    }
+    Ok(pieces)
+}
+
+fn hex_id(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Hex characters shared by every piece of one edit's replacement group.
+pub(crate) const EDIT_GROUP_PREFIX_LEN: usize = 28;
+
+/// 28-hex group prefix from the original session ID plus a 4-hex piece index.
+fn derived_session_id(original: &str, index: usize) -> String {
+    let digest = ring::digest::digest(&ring::digest::SHA256, format!("{original}:edit").as_bytes());
+    let mut id = hex_id(&digest.as_ref()[..EDIT_GROUP_PREFIX_LEN / 2]);
+    id.push_str(&format!("{:04x}", index & 0xffff));
+    id
+}
+
 fn random_session_id() -> Result<String, String> {
     let mut bytes = [0_u8; 16];
     SystemRandom::new()
         .fill(&mut bytes)
         .map_err(|_| "Unable to generate PlayTime session id".to_owned())?;
-    let mut id = String::with_capacity(32);
-    for byte in bytes {
-        use std::fmt::Write;
-        write!(&mut id, "{byte:02x}").map_err(|error| error.to_string())?;
-    }
-    Ok(id)
+    Ok(hex_id(&bytes))
 }
 
 #[cfg(test)]
@@ -674,6 +934,85 @@ mod tests {
         db.clear_current_user().await.unwrap();
         fs::remove_dir_all(root).unwrap();
     }
+
+    type SessionRow = (String, String, i64, i64, i64, String);
+
+    async fn edit_fixture(device_id: &str, session_device: &str, tz: i64) -> (PathBuf, DbState) {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id(device_id);
+        db.set_current_user(&root, "100").await.unwrap();
+        let session_device = session_device.to_owned();
+        db.with_conn(move |connection| {
+            connection
+                .execute(
+                    "INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min)
+                     VALUES ('2026-03-01T20:00:00', 600, 'game', NULL, 'original', ?1, 0, ?2)",
+                    params![session_device, tz],
+                )
+                .map_err(|error| error.to_string())?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+        (root, db)
+    }
+
+    async fn session_rows(db: &DbState) -> Vec<SessionRow> {
+        db.with_conn(|connection| {
+            let mut statement = connection
+                .prepare(
+                    "SELECT session_id, date_time, duration, started_at_utc, tz_offset_min, device_id
+                     FROM play_time ORDER BY date_time",
+                )
+                .map_err(|error| error.to_string())?;
+            statement
+                .query_map([], |row| {
+                    Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?))
+                })
+                .map_err(|error| error.to_string())?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap()
+    }
+
+    fn utc(date_time: &str) -> i64 {
+        NaiveDateTime::parse_from_str(date_time, "%Y-%m-%dT%H:%M:%S")
+            .unwrap()
+            .and_utc()
+            .timestamp()
+    }
+
+    #[tokio::test]
+    async fn session_edit_keeps_the_sessions_offset_and_splits_at_midnight() {
+        let local = "0123456789abcdef0123456789abcdef";
+        let (root, db) = edit_fixture(local, local, -480).await;
+        let result = db
+            .update_session("original".into(), "2026-03-01T23:30:00".into(), 3600, None)
+            .await
+            .unwrap();
+        assert_eq!(result["replacedRemote"], json!(false));
+        let rows = session_rows(&db).await;
+        assert_eq!(rows.len(), 2);
+        // Wall-clock time is UTC-8 regardless of the editing host's zone.
+        assert_eq!(result["sessionId"], json!(rows[0].0));
+        assert_ne!(rows[0].0, "original");
+        assert_eq!(
+            (&rows[0].1, rows[0].2, rows[0].3, rows[0].4, &rows[0].5),
+            (&"2026-03-01T23:30:00".to_owned(), 1800, utc("2026-03-02T07:30:00"), -480, &local.to_owned())
+        );
+        // Both pieces belong to one replacement group.
+        assert_eq!(rows[0].0[..EDIT_GROUP_PREFIX_LEN], rows[1].0[..EDIT_GROUP_PREFIX_LEN]);
+        assert_eq!(
+            (&rows[1].1, rows[1].2, rows[1].3, rows[1].4),
+            (&"2026-03-02T00:00:00".to_owned(), 1800, utc("2026-03-02T08:00:00"), -480)
+        );
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn splits_a_session_at_the_local_day_boundary() {
         let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
@@ -947,5 +1286,96 @@ mod tests {
             .unwrap_err(),
             "session duration exceeds 7 days"
         );
+    }
+
+    #[tokio::test]
+    async fn delete_and_update_session_record_tombstones_and_handle_remote_rows() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        db.with_conn(|connection| {
+            connection
+                .execute_batch(
+                    "INSERT INTO game_dict VALUES ('g1', 'Hades II');
+                     INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min)
+                         VALUES ('2026-12-09T20:20:00', 4200, 'g1', NULL, 'sess-local', 'local-device', 1765311600, 0),
+                                ('2026-12-09T10:15:00', 5100, 'g1', NULL, 'sess-remote', 'remote-device', 1765275300, 0);",
+                )
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap();
+
+        // Every edit tombstones the old session_id and inserts a replacement owned by this device.
+        let local_update = db
+            .update_session("sess-local".into(), "2026-12-09T20:30:00".into(), 3600, None)
+            .await
+            .unwrap();
+        assert_eq!(local_update["replacedRemote"], false);
+        let local_id = local_update["sessionId"].as_str().unwrap().to_owned();
+        assert_ne!(local_id, "sess-local");
+
+        // Remote update also reports that the replaced row came from another device.
+        let remote_update = db
+            .update_session("sess-remote".into(), "2026-12-09T10:00:00".into(), 4800, None)
+            .await
+            .unwrap();
+        assert_eq!(remote_update["replacedRemote"], true);
+        let new_id = remote_update["sessionId"].as_str().unwrap().to_owned();
+        assert_ne!(new_id, "sess-remote");
+
+        // Deleting a session deletes the row and writes a tombstone.
+        assert!(db.delete_session(local_id.clone()).await.unwrap());
+        assert!(!db.delete_session(local_id.clone()).await.unwrap());
+
+        let (remaining, tombstones): (Vec<String>, Vec<String>) = db
+            .with_conn(|connection| {
+                let remaining = connection
+                    .prepare("SELECT session_id FROM play_time ORDER BY session_id")
+                    .map_err(|error| error.to_string())?
+                    .query_map([], |row| row.get(0))
+                    .map_err(|error| error.to_string())?
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|error| error.to_string())?;
+                let tombstones = connection
+                    .prepare("SELECT session_id FROM play_time_tombstone ORDER BY session_id")
+                    .map_err(|error| error.to_string())?
+                    .query_map([], |row| row.get(0))
+                    .map_err(|error| error.to_string())?
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|error| error.to_string())?;
+                Ok((remaining, tombstones))
+            })
+            .await
+            .unwrap();
+        assert_eq!(remaining, vec![new_id.clone()]);
+        let mut expected_tombstones = vec![local_id, "sess-local".to_owned(), "sess-remote".to_owned()];
+        expected_tombstones.sort();
+        assert_eq!(tombstones, expected_tombstones);
+
+        // Deleting the game wipes remaining sessions, tombstones them, and prunes unreferenced game_dict.
+        let deleted = db.delete_game("g1".into()).await.unwrap();
+        assert_eq!(deleted, 1);
+        let (rows_left, dict_left, tombstone_count): (i64, i64, i64) = db
+            .with_conn(|connection| {
+                Ok((
+                    connection
+                        .query_row("SELECT COUNT(*) FROM play_time", [], |r| r.get(0))
+                        .map_err(|e| e.to_string())?,
+                    connection
+                        .query_row("SELECT COUNT(*) FROM game_dict", [], |r| r.get(0))
+                        .map_err(|e| e.to_string())?,
+                    connection
+                        .query_row("SELECT COUNT(*) FROM play_time_tombstone", [], |r| r.get(0))
+                        .map_err(|e| e.to_string())?,
+                ))
+            })
+            .await
+            .unwrap();
+        assert_eq!((rows_left, dict_left, tombstone_count), (0, 0, 4));
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
     }
 }

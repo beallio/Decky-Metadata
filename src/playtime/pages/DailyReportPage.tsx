@@ -1,0 +1,777 @@
+import {
+  DialogButton,
+  Field,
+  Focusable,
+  GamepadButton,
+  Navigation,
+  showModal,
+} from "@decky/ui";
+import type { GamepadEvent } from "@decky/ui";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  dailyStatisticsForPeriod,
+  resolveCovers,
+  syncStatus as fetchSyncStatus,
+} from "../api";
+import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession } from "../api";
+import { playtimeController } from "../controller";
+import { formatPlaytimeDuration } from "../formatters";
+import { playtimeGameRoute } from "../routes";
+import { featureConflictNotice } from "../../pluginConflicts";
+import { formatDate, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { inlineStatusStyle } from "../../styles";
+import {
+  fallbackTileGradient,
+  resolveLandscapeCoverUrls,
+} from "../components/PlayTimeGameRow";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import {
+  confirmDeletePlaytimeSession,
+  SessionEditModal,
+} from "../components/SessionEditModal";
+import {
+  PLAYTIME_EXTENDED_PALETTE,
+  playtimeReportsClass,
+  playtimeReportsCss,
+} from "../components/reportsStyles";
+import { playtimeSetupStore } from "../settings/store";
+
+const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const formatIsoDate = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const parseIsoDay = (iso: string): Date => {
+  if (ISO_DAY_PATTERN.test(iso)) {
+    const [year, month, day] = iso.split("-").map(Number);
+    return new Date(year!, month! - 1, day!);
+  }
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+const shiftIsoDay = (iso: string, deltaDays: number): string => {
+  const base = parseIsoDay(iso);
+  base.setDate(base.getDate() + deltaDays);
+  return formatIsoDate(base);
+};
+
+const allDevicesIcon = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="2" y="4" width="13" height="9" rx="2" />
+    <path d="M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" />
+  </svg>
+);
+
+const thisDeviceIcon = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="2" y="6" width="20" height="12" rx="3" />
+    <circle cx="7" cy="12" r="1.5" fill="currentColor" />
+    <circle cx="17" cy="12" r="1.5" fill="currentColor" />
+    <rect x="10" y="9" width="4" height="6" rx="0.8" />
+  </svg>
+);
+
+type DaySessionItem = {
+  key: string;
+  game: PlaytimeGame;
+  color: string;
+  session: PlaytimeSession;
+  startMin: number;
+  durMin: number;
+  windowLabel: string;
+};
+
+type DayGameGroup = {
+  game: PlaytimeGame;
+  color: string;
+  totalTime: number;
+  sessions: DaySessionItem[];
+};
+
+function formatClockWindow(session: PlaytimeSession): { startMin: number; durMin: number; windowLabel: string } {
+  const start = new Date(session.date);
+  if (!Number.isFinite(start.getTime())) {
+    return { startMin: 0, durMin: Math.max(0, session.duration / 60), windowLabel: session.date };
+  }
+  const end = new Date(start.getTime() + Math.max(0, session.duration) * 1000);
+  const startMin = start.getHours() * 60 + start.getMinutes() + start.getSeconds() / 60;
+  const durMin = Math.max(0, session.duration / 60);
+  return {
+    startMin,
+    durMin,
+    windowLabel: `${formatTime(start)} – ${formatTime(end)}`,
+  };
+}
+
+export type DailyReportPageProps = { date: string };
+
+export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
+  const t = useT();
+  const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+  const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
+  const [currentDate, setCurrentDate] = useState<string>(() => (
+    ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())
+  ));
+  const [daily, setDaily] = useState<DailyStatistics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [expandedGameIds, setExpandedGameIds] = useState<string[]>([]);
+  const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null);
+  const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
+  const requestedCoversRef = useRef<Set<string>>(new Set());
+
+  const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+
+  useEffect(() => {
+    if (ISO_DAY_PATTERN.test(date)) setCurrentDate(date);
+  }, [date]);
+
+  useEffect(() => {
+    if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
+    let cancelled = false;
+    void fetchSyncStatus().then((status) => {
+      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
+
+  useEffect(() => {
+    if (!available) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    void dailyStatisticsForPeriod(
+      { start_date: currentDate, end_date: currentDate },
+      snapshot.scope,
+    ).then((result) => {
+      if (cancelled) return;
+      setDaily(result);
+      setLoading(false);
+    }).catch((cause: unknown) => {
+      if (cancelled) return;
+      setError(translateBackendError(cause));
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [available, currentDate, refreshCount, snapshot.currentUser, snapshot.scope]);
+
+  const { dayTotal, gameGroups, timelineSessions, longestSeconds } = useMemo(() => {
+    const bucket = daily?.data.find((entry) => entry.date === currentDate) ?? daily?.data[0];
+    if (!bucket) {
+      return { dayTotal: 0, gameGroups: [] as DayGameGroup[], timelineSessions: [] as DaySessionItem[], longestSeconds: 0 };
+    }
+    const sortedEntries = bucket.games
+      .filter((entry) => entry.totalTime > 0 || entry.sessions.length > 0)
+      .slice()
+      .sort((left, right) => right.totalTime - left.totalTime || left.game.name.localeCompare(right.game.name));
+    const groups: DayGameGroup[] = [];
+    const timeline: DaySessionItem[] = [];
+    let longest = 0;
+
+    sortedEntries.forEach((entry, index) => {
+      const color = PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]!;
+      const items: DaySessionItem[] = entry.sessions.map((session, sIdx) => {
+        if (session.duration > longest) longest = session.duration;
+        const { startMin, durMin, windowLabel } = formatClockWindow(session);
+        return {
+          key: session.sessionId ?? `${entry.game.id}-${session.date}-${session.duration}-${sIdx}`,
+          game: entry.game,
+          color,
+          session,
+          startMin,
+          durMin,
+          windowLabel,
+        };
+      }).sort((left, right) => right.startMin - left.startMin);
+
+      groups.push({
+        game: entry.game,
+        color,
+        totalTime: entry.totalTime,
+        sessions: items,
+      });
+      for (const item of items) {
+        if (item.session.duration > 0) timeline.push(item);
+      }
+    });
+
+    timeline.sort((left, right) => left.startMin - right.startMin);
+    return {
+      dayTotal: bucket.total,
+      gameGroups: groups,
+      timelineSessions: timeline,
+      longestSeconds: longest,
+    };
+  }, [daily, currentDate]);
+
+  useEffect(() => {
+    if (gameGroups.length > 0) {
+      setExpandedGameIds((current) => {
+        const valid = current.filter((id) => gameGroups.some((group) => group.game.id === id));
+        return valid.length > 0 ? valid : [gameGroups[0]!.game.id];
+      });
+    } else {
+      setExpandedGameIds([]);
+    }
+  }, [currentDate, gameGroups.map((group) => group.game.id).join(",")]);
+
+  const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
+  useEffect(() => {
+    if (!available || loading || typeof resolveCovers !== "function") return;
+    const missing = gameGroups
+      .filter((group) => !requestedCoversRef.current.has(group.game.id) && resolveLandscapeCoverUrls(group.game.id).length === 0)
+      .map((group) => ({ game_id: group.game.id, name: group.game.name, allow_online: true }));
+    if (missing.length === 0) return;
+    for (const item of missing) requestedCoversRef.current.add(item.game_id);
+    let cancelled = false;
+    void resolveCovers(missing).then((result) => {
+      if (cancelled || !result?.covers) return;
+      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+      if (entries.length === 0) return;
+      setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, loading, coverKey]);
+
+  const displayTime = snapshot.settings.displayTime;
+  const parsedDate = parseIsoDay(currentDate);
+  const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+  const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
+  const hasPrevDay = !loading && Boolean(daily?.hasPrev);
+  const hasNextDay = !loading && Boolean(daily?.hasNext);
+  const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
+  const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
+  const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
+
+  const changeScope = (scope: PlaytimeScope) => {
+    if (scope === snapshot.scope) return;
+    void playtimeController.setScope(scope);
+  };
+
+  const stepDay = (deltaDays: number) => {
+    setSelectedSessionKey(null);
+    setCurrentDate((value) => shiftIsoDay(value, deltaDays));
+  };
+
+  const toggleGameExpanded = (gameId: string) => {
+    setExpandedGameIds((current) => (
+      current.includes(gameId)
+        ? current.filter((id) => id !== gameId)
+        : [...current, gameId]
+    ));
+  };
+
+  const selectTimelineSession = (item: DaySessionItem) => {
+    setSelectedSessionKey(item.key);
+    setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
+  };
+
+  const openSessionEditor = (item: DaySessionItem) => {
+    if (!item.session.sessionId) return;
+    const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
+    const deviceLabel = !item.session.deviceId
+      ? t("playtimeScreens.thisDevice")
+      : isRemote
+        ? item.session.deviceId.slice(0, 8)
+        : t("playtimeScreens.thisDevice");
+    let modal: { Close: () => void } | undefined;
+    modal = showModal(
+      <SessionEditModal
+        gameName={item.game.name}
+        session={item.session}
+        deviceLabel={deviceLabel}
+        isRemote={isRemote}
+        displayTime={displayTime}
+        onSaved={() => setRefreshCount((count) => count + 1)}
+        onDeleted={() => setRefreshCount((count) => count + 1)}
+        closeModal={() => modal?.Close()}
+      />,
+    );
+  };
+
+  const handleDeleteSession = (item: DaySessionItem) => {
+    if (!item.session.sessionId) return;
+    const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
+    const deviceLabel = !item.session.deviceId
+      ? t("playtimeScreens.thisDevice")
+      : isRemote
+        ? item.session.deviceId.slice(0, 8)
+        : t("playtimeScreens.thisDevice");
+    confirmDeletePlaytimeSession({
+      session: item.session,
+      gameName: item.game.name,
+      deviceLabel,
+      isRemote,
+      displayTime,
+      t,
+      onDeleted: () => setRefreshCount((count) => count + 1),
+      onError: (msg) => setError(msg),
+    });
+  };
+
+  const showChrome = snapshot.settingsLoaded && available;
+  const handleButtonDown = showChrome
+    ? (event: GamepadEvent) => {
+      if (loading) return;
+      if (event.detail.button === GamepadButton.TRIGGER_LEFT && hasPrevDay) {
+        event.preventDefault();
+        stepDay(-1);
+      } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && hasNextDay) {
+        event.preventDefault();
+        stepDay(1);
+      }
+    }
+    : undefined;
+
+  const activeScopeSummary = `${formatPlaytimeDuration(dayTotal, displayTime)} · ${t("playtimeSetup.gameCount", {
+    count: gameGroups.length,
+    value: formatNumber(gameGroups.length),
+  })}`;
+
+  let topBar: JSX.Element | undefined;
+  let content: JSX.Element;
+
+  if (!snapshot.settingsLoaded) {
+    content = snapshot.lastError ? (
+      <PlayTimeEmptyFocus>
+        <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
+        </Field>
+      </PlayTimeEmptyFocus>
+    ) : <PlayTimeLoadingState />;
+  } else if (!available) {
+    content = (
+      <PlayTimeEmptyFocus>
+        <Field
+          label={t("playtimeScreens.featureName")}
+          description={snapshot.conflict.pluginName
+            ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+            : t("playtimeScreens.disabledNotice")}
+          focusable={false}
+        />
+      </PlayTimeEmptyFocus>
+    );
+  } else {
+    topBar = (
+      <>
+        <style>{playtimeReportsCss}</style>
+        <div className={`${playtimeReportsClass}__header`}>
+          <div className={`${playtimeReportsClass}__header-inner`}>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__activity-header-row`}>
+              <div className={`${playtimeReportsClass}__activity-title-block`}>
+                <span className={`${playtimeReportsClass}__activity-subtitle`}>{t("playtimeScreens.dailyReportTitle")}</span>
+                <span className={`${playtimeReportsClass}__activity-title`}>{fullDateTitle}</span>
+              </div>
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__period-nav`}>
+                {hasPrevDay ? (
+                  <Focusable
+                    data-daily-nav="prev"
+                    className={`${playtimeReportsClass}__period-btn`}
+                    noFocusRing
+                    onActivate={() => stepDay(-1)}
+                    onClick={() => stepDay(-1)}
+                  >
+                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                    <span>{t("playtimeScreens.previous")}</span>
+                  </Focusable>
+                ) : (
+                  <div
+                    data-daily-nav="prev"
+                    aria-disabled="true"
+                    className={`${playtimeReportsClass}__period-btn is-disabled`}
+                  >
+                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                    <span>{t("playtimeScreens.previous")}</span>
+                  </div>
+                )}
+                <span className={`${playtimeReportsClass}__period-label`}>{shortDateLabel}</span>
+                {hasNextDay ? (
+                  <Focusable
+                    data-daily-nav="next"
+                    className={`${playtimeReportsClass}__period-btn`}
+                    noFocusRing
+                    onActivate={() => stepDay(1)}
+                    onClick={() => stepDay(1)}
+                  >
+                    <span>{t("playtimeScreens.next")}</span>
+                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                  </Focusable>
+                ) : (
+                  <div
+                    data-daily-nav="next"
+                    aria-disabled="true"
+                    className={`${playtimeReportsClass}__period-btn is-disabled`}
+                  >
+                    <span>{t("playtimeScreens.next")}</span>
+                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
+                  </div>
+                )}
+              </Focusable>
+            </Focusable>
+          </div>
+        </div>
+      </>
+    );
+
+    content = (
+      <div className={playtimeReportsClass}>
+        <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
+          {/* SCOPE PILLS + DAY KPIS */}
+          <div className={`${playtimeReportsClass}__scope-row`}>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__scope-pills`}>
+              <Focusable
+                data-daily-scope="all"
+                className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
+                noFocusRing
+                onActivate={() => changeScope("all")}
+                onClick={() => changeScope("all")}
+              >
+                <span className={`${playtimeReportsClass}__scope-icon`}>{allDevicesIcon}</span>
+                <span className={`${playtimeReportsClass}__scope-text`}>
+                  <span className={`${playtimeReportsClass}__scope-title`}>
+                    {t("playtimeScreens.allDevices")}
+                    {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
+                  </span>
+                  <span className={`${playtimeReportsClass}__scope-sub`}>
+                    {snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                  </span>
+                </span>
+              </Focusable>
+
+              <Focusable
+                data-daily-scope="device"
+                className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`}
+                noFocusRing
+                onActivate={() => changeScope("device")}
+                onClick={() => changeScope("device")}
+              >
+                <span className={`${playtimeReportsClass}__scope-icon`}>{thisDeviceIcon}</span>
+                <span className={`${playtimeReportsClass}__scope-text`}>
+                  <span className={`${playtimeReportsClass}__scope-title`}>
+                    {t("playtimeScreens.thisDevice")}
+                    {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
+                  </span>
+                  <span className={`${playtimeReportsClass}__scope-sub`}>
+                    {snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                  </span>
+                </span>
+              </Focusable>
+            </Focusable>
+
+            {!loading && !error ? (
+              <div className={`${playtimeReportsClass}__kpi-strip`}>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(dayTotal, displayTime)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.total")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatNumber(gameGroups.length)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.gamesHeading")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatNumber(totalSessions)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.sessions")}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__kpi`}>
+                  <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(longestSeconds, displayTime)}</span>
+                  <span className={`${playtimeReportsClass}__kpi-label`}>{t("playtimeScreens.longestLabel")}</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {loading ? <PlayTimeLoadingState /> : error ? (
+            <div className={`${playtimeReportsClass}__empty-card`}>
+              <div style={inlineStatusStyle("error")}>{error}</div>
+              <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setRefreshCount((c) => c + 1)}>
+                {t("settings.action.refresh")}
+              </DialogButton>
+            </div>
+          ) : gameGroups.length === 0 ? (
+            <div className={`${playtimeReportsClass}__empty-card`}>
+              <div style={{ color: "#dcdedf", fontWeight: 600 }}>{t("playtimeScreens.noDayActivity")}</div>
+            </div>
+          ) : (
+            <>
+              {/* DAY BREAKDOWN SHARE BAR */}
+              <div className={`${playtimeReportsClass}__usage-block`}>
+                <div className={`${playtimeReportsClass}__usage-eyebrow`}>
+                  <span>{`${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}`}</span>
+                  <span>{t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) })}</span>
+                </div>
+                <div className={`${playtimeReportsClass}__usage-track`}>
+                  {gameGroups.map((group) => (
+                    <div
+                      key={group.game.id}
+                      className={`${playtimeReportsClass}__usage-seg`}
+                      style={{
+                        width: `${Math.max(2, (group.totalTime / Math.max(1, dayTotal)) * 100)}%`,
+                        background: group.color,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className={`${playtimeReportsClass}__usage-legend`}>
+                  {gameGroups.map((group) => (
+                    <span key={group.game.id} className={`${playtimeReportsClass}__usage-item`}>
+                      <span className={`${playtimeReportsClass}__usage-dot`} style={{ background: group.color }} />
+                      <span className={`${playtimeReportsClass}__usage-name`}>{group.game.name}</span>
+                      <span className={`${playtimeReportsClass}__usage-num`}>
+                        {formatPlaytimeDuration(group.totalTime, displayTime)}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* 24-HOUR COLOR-CODED DAY TIMELINE (3C) */}
+              {timelineSessions.length > 0 ? (
+                <div className={`${playtimeReportsClass}__daily-card`}>
+                  <div className={`${playtimeReportsClass}__daily-header`}>
+                    <span>{t("playtimeScreens.dayTimelineHeading")}</span>
+                    <span className={`${playtimeReportsClass}__daily-detail`}>
+                      {activeTimelineItem
+                        ? `${activeTimelineItem.game.name} · ${activeTimelineItem.windowLabel} (${formatPlaytimeDuration(activeTimelineItem.session.duration, displayTime)})`
+                        : t("playtimeScreens.dayTimelineHint")}
+                    </span>
+                  </div>
+                  <Focusable flow-children="row" className={`${playtimeReportsClass}__timeline-track`}>
+                    {[4, 8, 12, 16, 20].map((hour) => (
+                      <div
+                        key={hour}
+                        className={`${playtimeReportsClass}__timeline-gridline`}
+                        style={{ left: `${(hour / 24) * 100}%` }}
+                        aria-hidden="true"
+                      />
+                    ))}
+                    {timelineSessions.map((item) => {
+                      const leftPct = Math.max(0, Math.min(99.2, (item.startMin / 1440) * 100));
+                      const widthPct = Math.min(100 - leftPct, Math.max(0.8, (item.durMin / 1440) * 100));
+                      const isSelected = activeTimelineItem?.key === item.key;
+                      return (
+                        <Focusable
+                          key={item.key}
+                          data-timeline-session={item.key}
+                          className={`${playtimeReportsClass}__timeline-block${isSelected ? " is-selected" : ""}`}
+                          style={{
+                            left: `${leftPct}%`,
+                            width: `${widthPct}%`,
+                            background: item.color,
+                          }}
+                          noFocusRing
+                          onGamepadFocus={() => selectTimelineSession(item)}
+                          onMouseEnter={() => selectTimelineSession(item)}
+                          onActivate={() => selectTimelineSession(item)}
+                          onClick={() => selectTimelineSession(item)}
+                        >
+                          <span aria-hidden="true" />
+                        </Focusable>
+                      );
+                    })}
+                  </Focusable>
+                  <div className={`${playtimeReportsClass}__timeline-axis`} aria-hidden="true">
+                    {[0, 4, 8, 12, 16, 20, 0].map((hour, index) => (
+                      <span key={index}>{formatTime(new Date(2026, 0, 1, hour, 0, 0))}</span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* GAMES PLAYED WITH EXPANDABLE INLINE SESSION DRAWERS (3B) */}
+              <Focusable flow-children="column">
+                <div className={`${playtimeReportsClass}__list-header`}>
+                  <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.gamesPlayedHeading")}</span>
+                  <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(gameGroups.length)}</span>
+                  <div className={`${playtimeReportsClass}__list-rule`} />
+                </div>
+
+                <Focusable flow-children="column" className={`${playtimeReportsClass}__game-list`} style={{ gap: 8 }}>
+                  {gameGroups.map((group) => {
+                    const isOpen = expandedGameIds.includes(group.game.id);
+                    const isHighlighted = activeTimelineItem?.game.id === group.game.id;
+                    const sharePct = dayTotal > 0 ? Math.max(1, Math.round((group.totalTime / dayTotal) * 100)) : 0;
+                    const coverUrls = resolveLandscapeCoverUrls(
+                      group.game.id,
+                      resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]!] : undefined,
+                    );
+                    const coverUrl = coverUrls[0];
+                    const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
+                    return (
+                      <div
+                        key={group.game.id}
+                        data-daily-game-group={group.game.id}
+                        className={`${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`}
+                      >
+                        <Focusable
+                          data-daily-game-toggle={group.game.id}
+                          className={`${playtimeReportsClass}__game-row`}
+                          noFocusRing
+                          onActivate={() => toggleGameExpanded(group.game.id)}
+                          onClick={() => toggleGameExpanded(group.game.id)}
+                        >
+                          <div
+                            className={`${playtimeReportsClass}__cover-wrap`}
+                            style={{ width: 96, height: 45 }}
+                            aria-hidden="true"
+                          >
+                            <div
+                              className={`${playtimeReportsClass}__cover-placeholder`}
+                              style={{ background: fallbackTileGradient(`${group.game.id}:${group.game.name}`) }}
+                            >
+                              <span className={`${playtimeReportsClass}__cover-placeholder-title`}>{group.game.name}</span>
+                            </div>
+                            {coverUrl ? (
+                              <img
+                                className={`${playtimeReportsClass}__cover-img`}
+                                src={coverUrl}
+                                alt=""
+                                decoding="async"
+                              />
+                            ) : null}
+                          </div>
+
+                          <div className={`${playtimeReportsClass}__row-info`}>
+                            <div className={`${playtimeReportsClass}__row-left`}>
+                              <div className={`${playtimeReportsClass}__row-title-line`}>
+                                <span className={`${playtimeReportsClass}__row-name`}>{group.game.name}</span>
+                              </div>
+                              <div className={`${playtimeReportsClass}__row-meta`}>
+                                <span className={`${playtimeReportsClass}__meta-item`}>
+                                  {t("playtimeSetup.sessionCount", {
+                                    count: group.sessions.length,
+                                    value: formatNumber(group.sessions.length),
+                                  })}
+                                </span>
+                                {windowsSummary ? (
+                                  <span className={`${playtimeReportsClass}__meta-item`}>{windowsSummary}</span>
+                                ) : null}
+                              </div>
+                              <div className={`${playtimeReportsClass}__row-bar-track`} aria-hidden="true">
+                                <div
+                                  className={`${playtimeReportsClass}__row-bar-fill`}
+                                  style={{
+                                    width: `${Math.max(4, Math.round((group.totalTime / maxGameTime) * 100))}%`,
+                                    background: group.color,
+                                  }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className={`${playtimeReportsClass}__row-right`}>
+                              <div className={`${playtimeReportsClass}__row-time-stack`}>
+                                <span className={`${playtimeReportsClass}__row-duration`}>
+                                  {formatPlaytimeDuration(group.totalTime, displayTime)}
+                                </span>
+                                <span className={`${playtimeReportsClass}__row-share`}>
+                                  {t("playtimeScreens.dayShare", { value: formatNumber(sharePct) })} ·{" "}
+                                  {isOpen ? `${t("playtimeScreens.hideSessionsAction")} ▴` : `${t("playtimeScreens.showSessionsAction")} ▾`}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </Focusable>
+
+                        {isOpen ? (
+                          <div className={`${playtimeReportsClass}__drawer`}>
+                            {group.sessions.map((item) => {
+                              const isRemote = Boolean(
+                                resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId,
+                              );
+                              const deviceLabel = !item.session.deviceId
+                                ? ""
+                                : isRemote
+                                  ? item.session.deviceId.slice(0, 8)
+                                  : t("playtimeScreens.thisDevice");
+                              const rowSelected = activeTimelineItem?.key === item.key;
+                              return (
+                                <div
+                                  key={item.key}
+                                  data-daily-session-row={item.key}
+                                  className={`${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`}
+                                >
+                                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                                    <span className={`${playtimeReportsClass}__usage-dot`} style={{ background: group.color, marginRight: 0 }} />
+                                    <span style={{ fontSize: 13, fontWeight: 600, color: "#ffffff" }}>{item.windowLabel}</span>
+                                    {deviceLabel ? (
+                                      <span className={`${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`}>
+                                        {deviceLabel}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <Focusable flow-children="row" className={`${playtimeReportsClass}__drawer-actions`}>
+                                    <span style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginRight: 4 }}>
+                                      {formatPlaytimeDuration(item.session.duration, displayTime)}
+                                    </span>
+                                    {item.session.sessionId ? (
+                                      <>
+                                        <Focusable
+                                          data-daily-session-edit={item.session.sessionId}
+                                          className={`${playtimeReportsClass}__inline-btn`}
+                                          noFocusRing
+                                          onActivate={() => openSessionEditor(item)}
+                                          onClick={() => openSessionEditor(item)}
+                                        >
+                                          {t("playtimeScreens.editAction")}
+                                        </Focusable>
+                                        <Focusable
+                                          data-daily-session-delete={item.session.sessionId}
+                                          className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
+                                          noFocusRing
+                                          onActivate={() => handleDeleteSession(item)}
+                                          onClick={() => handleDeleteSession(item)}
+                                        >
+                                          {t("playtimeScreens.deleteAction")}
+                                        </Focusable>
+                                      </>
+                                    ) : null}
+                                  </Focusable>
+                                </div>
+                              );
+                            })}
+                            <Focusable flow-children="row" style={{ display: "flex", justifyContent: "flex-end", paddingTop: 2 }}>
+                              <Focusable
+                                data-daily-open-game={group.game.id}
+                                className={`${playtimeReportsClass}__inline-btn`}
+                                noFocusRing
+                                onActivate={() => Navigation.Navigate(playtimeGameRoute(group.game.id))}
+                                onClick={() => Navigation.Navigate(playtimeGameRoute(group.game.id))}
+                              >
+                                {t("playtimeScreens.editorOpenActivityAction")}
+                              </Focusable>
+                            </Focusable>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </Focusable>
+              </Focusable>
+            </>
+          )}
+        </Focusable>
+      </div>
+    );
+  }
+
+  return (
+    <PlayTimePageShell
+      title={t("playtimeScreens.dailyReportTitle")}
+      scrollable
+      hideHeader={showChrome}
+      topBar={topBar}
+      onButtonDown={handleButtonDown}
+      onMenuButton={showChrome ? () => setRefreshCount((count) => count + 1) : undefined}
+      onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}
+    >
+      {content}
+    </PlayTimePageShell>
+  );
+}

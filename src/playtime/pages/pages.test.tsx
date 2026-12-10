@@ -39,6 +39,9 @@ const state = vi.hoisted(() => ({
     statisticsForLastTwoWeeks: vi.fn(),
     gameSessions: vi.fn(),
     applyManualTimeCorrection: vi.fn(),
+    deleteSession: vi.fn(),
+    updateSession: vi.fn(),
+    deleteGame: vi.fn(),
     getGamesDictionary: vi.fn(),
     getAllTrackingConfigs: vi.fn(),
     removeGameTrackingStatus: vi.fn(),
@@ -152,12 +155,14 @@ vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
 
 import { AssociationsPage } from "./AssociationsPage";
+import { DailyReportPage } from "./DailyReportPage";
 import { GameActivityPage } from "./GameActivityPage";
-import { ManualAdjustPage } from "./ManualAdjustPage";
+import { ManageGamePlaytimeModal, ManualAdjustPage } from "./ManualAdjustPage";
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
+import { buildSessionIso, parseSessionDateTime, SessionEditModal } from "../components/SessionEditModal";
 
-const session = { date: "2026-01-02T10:00:00", duration: 1800, migrated: "manually-changed", checksum: null, deviceId: "12345678abcdef" };
+const session = { sessionId: "sess-1", date: "2026-01-02T10:00:00", duration: 1800, migrated: "manually-changed", checksum: null, deviceId: "12345678abcdef" };
 const game = { id: "42", name: "Example Game" };
 const daily = (date: string) => ({
   data: [{ date, games: [{ game, totalTime: 3600, sessions: [session], lastSession: session }], total: 3600 }],
@@ -256,6 +261,9 @@ beforeEach(() => {
   state.api.statisticsForLastTwoWeeks.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date, aliasesId: null }]);
   state.api.gameSessions.mockResolvedValue({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true });
   state.api.applyManualTimeCorrection.mockResolvedValue(null);
+  state.api.deleteSession.mockResolvedValue(true);
+  state.api.updateSession.mockResolvedValue({ sessionId: "sess-1", replacedRemote: false });
+  state.api.deleteGame.mockResolvedValue({ deleted: 2 });
   state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }]);
   state.api.getAllTrackingConfigs.mockResolvedValue([{ gameId: game.id, gameName: game.name, status: "pause" }]);
   state.api.removeGameTrackingStatus.mockResolvedValue(true);
@@ -615,24 +623,21 @@ describe("PlayTime screens", () => {
     resolvePage({ sessions: [], offset: 50, limit: 50, hasPrev: true, hasNext: false });
   });
 
-  it("pre-selects initialGameId on ManualAdjustPage when opened from Edit Metadata", async () => {
-    const tree = nodes(await renderWithEffects(() => ManualAdjustPage({ initialGameId: game.id })));
-    const select = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
-    expect(select.props.selectedOption).toBe(game.id);
-    const hours = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!;
-    expect(hours.props.value).toBe("2");
-    expect(hours.props.disabled).toBe(false);
+  it("auto-opens ManageGamePlaytimeModal for initialGameId on ManualAdjustPage when opened from Edit Metadata", async () => {
+    await renderWithEffects(() => ManualAdjustPage({ initialGameId: game.id }));
+    expect(state.ui.showModal).toHaveBeenCalledOnce();
+    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+    expect(modal.type).toBe(ManageGamePlaytimeModal);
+    expect((modal.props.game as { id: string }).id).toBe(game.id);
+    expect(modal.props.currentTotalSeconds).toBe(7200);
   });
 
-  it("clears manual adjustment input when the active account changes", async () => {
-    let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
-    (tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!.props.onChange as (option: SelectEvent) => void)({ data: game.id });
-    tree = nodes(renderOnce(() => ManualAdjustPage()));
-    (tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "3" } } as unknown as React.ChangeEvent<HTMLInputElement>);
+  it("reloads ManualAdjustPage games list when the active account changes", async () => {
+    await renderWithEffects(() => ManualAdjustPage());
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(1);
     state.snapshot.currentUser = "other-user";
-    tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
-    expect(tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")?.props.selectedOption).toBe("");
-    expect(tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")?.props.value).toBe("");
+    await renderWithEffects(() => ManualAdjustPage());
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
   });
 
   it("paginates game sessions, formats same-day end time as time-only, and labels local device as This device", async () => {
@@ -766,39 +771,118 @@ describe("PlayTime screens", () => {
     expect(durations).toEqual(["10 min", "1 h"]);
   });
 
-  it("applies a manual correction only after review with the absolute total", async () => {
-    let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
-    const select = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
-    expect(select.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
-    // H/M/S inputs stay disabled until a game is selected and sit in a horizontal flex row
-    expect(tree.filter((node) => node.type === "TextField").every((field) => field.props.disabled === true)).toBe(true);
-    expect(tree.some((node) => node.type === "Focusable" && node.props["flow-children"] === "horizontal" && (node.props.style as Record<string, unknown> | undefined)?.display === "flex")).toBe(true);
-    (select.props.onChange as (option: SelectEvent) => void)({ data: game.id });
-    tree = nodes(renderOnce(() => ManualAdjustPage()));
-    expect(tree.filter((node) => node.type === "TextField").every((field) => field.props.disabled === false)).toBe(true);
-    const hours = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.hours")!;
-    (hours.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "1" } } as unknown as React.ChangeEvent<HTMLInputElement>);
-    tree = nodes(renderOnce(() => ManualAdjustPage()));
-    const minutes = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.minutes")!;
-    (minutes.props.onChange as (event: React.ChangeEvent<HTMLInputElement>) => void)({ currentTarget: { value: "30" } } as unknown as React.ChangeEvent<HTMLInputElement>);
-    tree = nodes(renderOnce(() => ManualAdjustPage()));
-    const review = tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.reviewApply")!;
-    expect(review.props.label).toBe("playtimeScreens.applyAdjustment");
-    (review.props.onClick as () => void)();
-    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
-    expect(state.api.applyManualTimeCorrection).not.toHaveBeenCalled();
-    modal.props.onOK();
+  it("opens ManageGamePlaytimeModal from a game row, switches tabs with L1/R1 bumpers, nudges total, and applies", async () => {
+    const pageTree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    const gameRow = reportGameRows(pageTree)[0]!;
+    (gameRow.props.onActivate as () => void)();
+    expect(state.ui.showModal).toHaveBeenCalledOnce();
+    const modalEl = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+
+    // Render ManageGamePlaytimeModal in isolated hook state
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const modalProps = modalEl.props as Parameters<typeof ManageGamePlaytimeModal>[0];
+    const renderModal = () => ManageGamePlaytimeModal({ ...modalProps, closeModal, onChanged });
+
+    let modalTree = nodes(renderOnce(renderModal));
+    let confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
+    // Apply button disabled when no delta yet
+    expect(confirm.props.bOKDisabled).toBe(true);
+
+    // Quick nudge -30m via two -15m clicks -> 2h (7200s) becomes 1h 30m (5400s)
+    const minus15 = modalTree.find((node) => node.type === "Focusable" && node.props["data-adjust-nudge"] === -15)!;
+    (minus15.props.onActivate as () => void)();
+    (minus15.props.onActivate as () => void)();
+    modalTree = nodes(renderOnce(renderModal));
+    confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props.bOKDisabled).toBe(false);
+
+    // L1/R1 bumper switches between Adjust total and Sessions tabs
+    const bumperHost = modalTree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
+    const preventDefault = vi.fn();
+    (bumperHost.props.onButtonDown as (e: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_RIGHT },
+      preventDefault,
+    });
+    expect(preventDefault).toHaveBeenCalledOnce();
+    modalTree = nodes(await renderWithEffects(renderModal));
+    expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, null, null, "all", 0, 50, "newest");
+    expect(modalTree.some((node) => node.type === "Focusable" && node.props["data-manage-tab"] === "sessions" && String(node.props.className).includes("is-active"))).toBe(true);
+
+    // L1 returns to Adjust total and applies the 5400s total
+    (bumperHost.props.onButtonDown as (e: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_LEFT },
+      preventDefault: vi.fn(),
+    });
+    modalTree = nodes(renderOnce(renderModal));
+    confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
+    (confirm.props.onOK as () => void)();
     await Promise.resolve();
     await Promise.resolve();
     expect(state.api.applyManualTimeCorrection).toHaveBeenCalledWith([{ game, time: 5400 }]);
     expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
-    expect(state.api.perGameOverallStatistics).toHaveBeenCalledWith("all");
-    state.api.perGameOverallStatistics.mockResolvedValue([{ ...overall[0]!, totalTime: 5400 }]);
-    await renderWithEffects(() => ManualAdjustPage());
-    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
-    tree = nodes(renderOnce(() => ManualAdjustPage()));
-    expect(tree.some((node) => node.type === "div" && node.props.children === "playtimeScreens.adjustmentSaved")).toBe(true);
-    expect(tree.some((node) => node.type === "Field" && node.props.label === "playtimeScreens.currentTotal" && node.props.children === "1 h 30 min" && node.props.description === undefined)).toBe(true);
+    expect(closeModal).toHaveBeenCalledOnce();
+    expect(onChanged).toHaveBeenCalledWith("playtimeScreens.adjustmentSaved");
+  });
+
+  it("parks focus on the next tab before L1/R1 removes the focused control, and keeps an exact total unchanged", () => {
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 91,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    const tree = nodes(renderOnce(renderModal));
+    // 91 s displays as 2 min; opening the modal alone must not enable Apply.
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+
+    const host = tree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
+    const focused = { id: "minus-1h" };
+    const sessionsTab = { id: "sessions-tab" };
+    (host.props.ref as { current: unknown }).current = {
+      contains: (element: unknown) => element === focused,
+      querySelector: (selector: string) => (selector === '[data-manage-tab="sessions"]' ? sessionsTab : null),
+    };
+    state.nativeFocus.nativeFocusedElement.mockReturnValue(focused as unknown as Element);
+    (host.props.onButtonDown as (e: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_RIGHT },
+      preventDefault: vi.fn(),
+    });
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(sessionsTab);
+  });
+
+  it("saves a session's exact seconds when only its start time changes", async () => {
+    const exact = { ...session, duration: 3625 };
+    const renderEditor = () => SessionEditModal({
+      gameName: game.name,
+      session: exact,
+      deviceLabel: "playtimeScreens.thisDevice",
+      isRemote: false,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      onSaved: vi.fn(),
+      onDeleted: vi.fn(),
+      closeModal: vi.fn(),
+    });
+    let tree = nodes(renderOnce(renderEditor));
+    const startTime = tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.sessionStartTimeLabel")!;
+    (startTime.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "11:00" } });
+    tree = nodes(renderOnce(renderEditor));
+    (tree.find((node) => node.type === "ConfirmModal")!.props.onOK as () => void)();
+    await Promise.resolve();
+    expect(state.api.updateSession).toHaveBeenCalledWith({
+      session_id: "sess-1",
+      date_time: "2026-01-02T11:00:00",
+      duration: 3625,
+    });
   });
 
   it("requires confirmation before removing a tracking rule with Default", async () => {
@@ -973,11 +1057,27 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.noSessions")).toBe(true);
   });
 
-  it("disables manual adjustment when the new total equals the current total", async () => {
-    const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
-    const apply = tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.reviewApply")!;
-    expect(apply.props.disabled).toBe(true);
-    expect(state.ui.showModal).not.toHaveBeenCalled();
+  it("deletes all game history from ManageGamePlaytimeModal after destructive confirmation", async () => {
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const modalTree = nodes(renderOnce(() => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    })));
+    const deleteBtn = modalTree.find((node) => node.type === "Focusable" && node.props["data-adjust-action"] === "delete-game")!;
+    (deleteBtn.props.onActivate as () => void)();
+    const confirmModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    expect(confirmModal.props.bDestructiveWarning).toBe(true);
+    expect(state.api.deleteGame).not.toHaveBeenCalled();
+    await confirmModal.props.onOK();
+    expect(state.api.deleteGame).toHaveBeenCalledWith(game.id);
+    expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
+    expect(closeModal).toHaveBeenCalledOnce();
   });
 
   it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanel", async () => {
@@ -1081,8 +1181,8 @@ describe("PlayTime screens", () => {
       {
         name: "ManualAdjustPage",
         render: () => ManualAdjustPage(),
-        firstControlType: "DropdownItem",
-        firstControlLabel: "playtimeScreens.selectGame",
+        firstControlType: "TextField",
+        firstControlLabel: "playtimeScreens.filterSearchLabel",
       },
     ];
 
@@ -1121,7 +1221,7 @@ describe("PlayTime screens", () => {
       expect(loadedRoot.props.autoFocus, `${page.name} loaded autoFocus`).toBe(true);
       expect(loadedRoot.props.focusableIfEmpty, `${page.name} loaded focusableIfEmpty`).toBe(true);
       const firstControl = loadedTree.find((node) =>
-        node.type === "DropdownItem" || node.type === "ButtonItem" || node.type === "DialogButton",
+        node.type === "DropdownItem" || node.type === "ButtonItem" || node.type === "DialogButton" || node.type === "TextField",
       )!;
       expect(firstControl.type, `${page.name} first control type`).toBe(page.firstControlType);
       expect(firstControl.props.label, `${page.name} first control label`).toBe(page.firstControlLabel);
@@ -1363,5 +1463,91 @@ describe("PlayTime screens", () => {
     tree = nodes(ReportsPage());
     expect(tree.some((node) => node.type === "Field" && String(node.props.description).includes("PlayTime"))).toBe(true);
     expect(state.api.dailyStatisticsForPeriod).not.toHaveBeenCalled();
+  });
+
+  it("renders stacked per-game colored segments in Weekly bars and opens DailyReportPage only for days with playtime", async () => {
+    const game2 = { id: "99", name: "Balatro" };
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [{
+        date: start_date,
+        games: [
+          { game, totalTime: 3600, sessions: [session], lastSession: session },
+          { game: game2, totalTime: 1800, sessions: [{ ...session, sessionId: "sess-2" }], lastSession: session },
+        ],
+        total: 5400,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    }));
+
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    const dayCols = tree.filter((node) => node.type === "Focusable" && typeof node.props["data-reports-day"] === "string");
+    expect(dayCols).toHaveLength(7);
+
+    // Day 0 has 2 games stacked with 2 distinct colors
+    const firstDaySegs = nodes(dayCols[0]!).filter((node) => String(node.props.className ?? "").includes("__daily-seg"));
+    expect(firstDaySegs).toHaveLength(2);
+    const colors = firstDaySegs.map((seg) => (seg.props.style as Record<string, string>).background);
+    expect(colors[0]).not.toBe(colors[1]);
+
+    // Clicking an empty day (day 1) does NOT navigate
+    (dayCols[1]!.props.onActivate as () => void)();
+    expect(state.ui.navigate).not.toHaveBeenCalled();
+
+    // Clicking day 0 (has playtime) opens the Daily Report route for that date
+    const activeDate = String(dayCols[0]!.props["data-reports-day"]);
+    (dayCols[0]!.props.onActivate as () => void)();
+    expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/day/${encodeURIComponent(activeDate)}`);
+  });
+
+  it("renders combined DailyReportPage with 24h timeline, expandable game drawers, and inline session edit/delete", async () => {
+    const game2 = { id: "99", name: "Balatro" };
+    const s1 = { sessionId: "s1", date: "2026-12-09T10:15:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const s2 = { sessionId: "s2", date: "2026-12-09T18:30:00", duration: 1800, migrated: null, checksum: null, deviceId: "remote-device-id" };
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{
+        date: "2026-12-09",
+        games: [
+          { game, totalTime: 3600, sessions: [s1], lastSession: s1 },
+          { game: game2, totalTime: 1800, sessions: [s2], lastSession: s2 },
+        ],
+        total: 5400,
+      }],
+      hasPrev: true,
+      hasNext: true,
+    });
+
+    let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+    const blocks = tree.filter((node) => node.type === "Focusable" && typeof node.props["data-timeline-session"] === "string");
+    expect(blocks).toHaveLength(2);
+
+    // Selecting game2's timeline block expands game2's inline drawer and exposes Edit / Delete session buttons
+    const game2Block = blocks.find((b) => b.props["data-timeline-session"] === "s2")!;
+    (game2Block.props.onActivate as () => void)();
+    tree = nodes(renderOnce(() => DailyReportPage({ date: "2026-12-09" })));
+    const editBtn = tree.find((node) => node.type === "Focusable" && node.props["data-daily-session-edit"] === "s2")!;
+    const deleteBtn = tree.find((node) => node.type === "Focusable" && node.props["data-daily-session-delete"] === "s2")!;
+    expect(editBtn).toBeDefined();
+    expect(deleteBtn).toBeDefined();
+
+    // Clicking Edit opens SessionEditModal; clicking Delete opens destructive confirm and calls deleteSession
+    (editBtn.props.onActivate as () => void)();
+    expect(state.ui.showModal).toHaveBeenCalledTimes(1);
+    (deleteBtn.props.onActivate as () => void)();
+    const confirmModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<ConfirmProps>;
+    expect(confirmModal.props.bDestructiveWarning).toBe(true);
+    await confirmModal.props.onOK();
+    expect(state.api.deleteSession).toHaveBeenCalledWith("s2");
+  });
+
+  it("parses and builds valid ISO local session datetimes in SessionEditModal helpers", () => {
+    expect(parseSessionDateTime("2026-12-09T20:20:15")).toEqual({
+      datePart: "2026-12-09",
+      timePart: "20:20",
+      secondsPart: 15,
+    });
+    expect(buildSessionIso("2026-12-09", "8:05", 0)).toBe("2026-12-09T08:05:00");
+    expect(buildSessionIso("2026-02-30", "10:00", 0)).toBeNull();
+    expect(buildSessionIso("2026-12-09", "25:00", 0)).toBeNull();
   });
 });

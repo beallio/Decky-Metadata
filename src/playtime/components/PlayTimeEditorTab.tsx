@@ -2,12 +2,12 @@ import {
   ButtonItem,
   ConfirmModal,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   Navigation,
   showModal,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   allTimeSummary,
@@ -221,7 +221,7 @@ export function PlayTimeEditorTab({
       </div>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.editorActivityHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("playtimeScreens.editorActivityHeading")}</SettingsSectionHeader>
         <ButtonItem
           label={t("playtimeScreens.gameActivity")}
           description={t("playtimeScreens.editorActivityDescription")}
@@ -243,7 +243,7 @@ export function PlayTimeEditorTab({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.editorTrackingHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("playtimeScreens.editorTrackingHeading")}</SettingsSectionHeader>
         <DropdownItem
           label={t("playtimeScreens.trackingStatus")}
           description={t("playtimeScreens.trackingLegend")}

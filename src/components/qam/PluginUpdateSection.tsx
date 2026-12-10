@@ -3,13 +3,13 @@ import {
   ConfirmModal,
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   DropdownItem,
   Field,
   Navigation,
   showModal,
   ToggleField,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { useEffect, useState } from "react";
 import { FaExclamationTriangle } from "react-icons/fa";
 import {
@@ -251,7 +251,7 @@ export function PluginUpdateBody() {
         />
       </DialogControlsSection>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.update.developerHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.update.developerHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.update.enableTestingTab")}
           description={t("qam.update.enableTestingTabDescription")}

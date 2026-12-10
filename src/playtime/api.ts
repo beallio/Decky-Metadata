@@ -2,11 +2,25 @@ import { callable } from "@decky/api";
 
 export type PlaytimeGame = { id: string; name: string };
 export type PlaytimeSession = {
+  sessionId?: string;
   date: string;
   duration: number;
   migrated: string | null;
   checksum: string | null;
   deviceId?: string;
+};
+export type UpdateSessionRequest = {
+  session_id: string;
+  date_time: string;
+  duration: number;
+  tz_offset_min?: number | null;
+};
+export type UpdateSessionResult = {
+  sessionId: string;
+  replacedRemote: boolean;
+};
+export type DeleteGameResult = {
+  deleted: number;
 };
 export type AddTimeRequest = {
   steam_user_id: string;
@@ -94,6 +108,9 @@ export const addTime = callable<[request: AddTimeRequest], null>("playtime_add_t
 export const applyManualTimeCorrection = callable<[
   entries: Array<{ game: PlaytimeGame; time: number }>,
 ], null>("playtime_apply_manual_time_correction");
+export const deleteSession = callable<[sessionId: string], boolean>("playtime_delete_session");
+export const updateSession = callable<[request: UpdateSessionRequest], UpdateSessionResult>("playtime_update_session");
+export const deleteGame = callable<[gameId: string], DeleteGameResult>("playtime_delete_game");
 export const getGamesDictionary = callable<[], Array<{
   game: PlaytimeGame;
   files: string[];

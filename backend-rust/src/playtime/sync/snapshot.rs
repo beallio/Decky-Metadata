@@ -5,10 +5,54 @@ use rusqlite::{Connection, OpenFlags, params};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::playtime::db::EDIT_GROUP_PREFIX_LEN;
+
 const DELETE_STALE_PEER_ROWS: &str = "DELETE FROM play_time WHERE device_id=?1
     AND (session_id IS NULL OR session_id NOT IN (
         SELECT session_id FROM peer.play_time WHERE device_id=?1 AND session_id IS NOT NULL
     ))";
+
+/// Two devices that edit the same session publish the same replacement group (a shared ID
+/// prefix, see `db::state::derived_session_id`) with possibly different piece counts. Keep one
+/// whole group, the lowest device ID's, so no device mixes pieces of two revisions.
+fn resolve_edit_group_conflicts(conn: &Connection, peer_device_id: &str) -> rusqlite::Result<()> {
+    let prefix = EDIT_GROUP_PREFIX_LEN;
+    conn.execute_batch(
+        "CREATE TEMP TABLE IF NOT EXISTS sync_local_group(prefix TEXT NOT NULL, device_id TEXT NOT NULL);
+         CREATE INDEX IF NOT EXISTS temp.sync_local_group_prefix ON sync_local_group(prefix);
+         CREATE TEMP TABLE IF NOT EXISTS sync_group_conflict(prefix TEXT PRIMARY KEY, peer_wins INTEGER NOT NULL);
+         DELETE FROM temp.sync_local_group;
+         DELETE FROM temp.sync_group_conflict;",
+    )?;
+    conn.execute(
+        &format!(
+            "INSERT INTO temp.sync_local_group(prefix, device_id)
+             SELECT substr(session_id, 1, {prefix}), device_id FROM play_time
+             WHERE device_id != ?1 AND length(session_id) = 32"
+        ),
+        [peer_device_id],
+    )?;
+    conn.execute(
+        &format!(
+            "INSERT INTO temp.sync_group_conflict(prefix, peer_wins)
+             SELECT peer_group.prefix, MIN(?1 < local_group.device_id)
+             FROM (SELECT DISTINCT substr(session_id, 1, {prefix}) AS prefix FROM peer.play_time
+                   WHERE device_id = ?1 AND length(session_id) = 32) AS peer_group
+             JOIN temp.sync_local_group AS local_group ON local_group.prefix = peer_group.prefix
+             GROUP BY peer_group.prefix"
+        ),
+        [peer_device_id],
+    )?;
+    conn.execute(
+        &format!(
+            "DELETE FROM play_time WHERE device_id != ?1 AND length(session_id) = 32
+             AND substr(session_id, 1, {prefix}) IN (SELECT prefix FROM temp.sync_group_conflict WHERE peer_wins = 1)"
+        ),
+        [peer_device_id],
+    )?;
+    Ok(())
+}
 
 
 pub struct PeerImport {
@@ -125,6 +169,24 @@ fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(
                       WHERE entry.device_id=?1 AND entry.game_id=cc.game_id
                    )",
                 [device_id],
+            )
+            .map_err(database_error)?;
+    }
+    let has_tombstones: bool = transaction
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM source.sqlite_master WHERE type='table' AND name='play_time_tombstone')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap_or(false);
+    if has_tombstones {
+        transaction
+            .execute(
+                "CREATE TABLE play_time_tombstone AS
+                 SELECT session_id,deleted_at,deleted_by_device_id
+                 FROM source.play_time_tombstone
+                 WHERE session_id IS NOT NULL AND session_id != ''",
+                [],
             )
             .map_err(database_error)?;
     }
@@ -339,11 +401,49 @@ pub(crate) fn import_validated_peer_files(
         }
         let transaction = (|| -> rusqlite::Result<usize> {
             conn.execute_batch("BEGIN IMMEDIATE")?;
+            let peer_has_tombstones: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM peer.sqlite_master WHERE type='table' AND name='play_time_tombstone')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            let local_has_tombstones: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='play_time_tombstone')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            if peer_has_tombstones && local_has_tombstones {
+                conn.execute(
+                    "INSERT OR IGNORE INTO play_time_tombstone(session_id,deleted_at,deleted_by_device_id)
+                     SELECT session_id,deleted_at,deleted_by_device_id
+                     FROM peer.play_time_tombstone
+                     WHERE session_id IS NOT NULL AND session_id != ''",
+                    [],
+                )?;
+                conn.execute(
+                    "DELETE FROM play_time
+                     WHERE session_id IN (SELECT session_id FROM play_time_tombstone)",
+                    [],
+                )?;
+            }
             conn.execute(DELETE_STALE_PEER_ROWS, [&file.device_id])?;
-            let rows = conn.execute(
+            resolve_edit_group_conflicts(conn, &file.device_id)?;
+            let tombstone_filter = if local_has_tombstones {
+                " AND (session_id IS NULL OR session_id NOT IN (SELECT session_id FROM play_time_tombstone))"
+            } else {
+                ""
+            };
+            let losing_groups_filter = format!(
+                " AND (session_id IS NULL OR length(session_id) != 32 OR substr(session_id, 1, {EDIT_GROUP_PREFIX_LEN})
+                    NOT IN (SELECT prefix FROM temp.sync_group_conflict WHERE peer_wins = 0))"
+            );
+            let insert_sql = format!(
                 "INSERT INTO play_time(date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min)
                  SELECT date_time,duration,game_id,migrated,session_id,device_id,started_at_utc,tz_offset_min
-                 FROM peer.play_time WHERE device_id=?1
+                 FROM peer.play_time WHERE device_id=?1{tombstone_filter}{losing_groups_filter}
                  ON CONFLICT(session_id) DO UPDATE SET
                     date_time=excluded.date_time,duration=excluded.duration,game_id=excluded.game_id,
                     migrated=excluded.migrated,device_id=excluded.device_id,
@@ -354,9 +454,9 @@ pub(crate) fn import_validated_peer_files(
                      play_time.game_id IS NOT excluded.game_id OR
                      play_time.migrated IS NOT excluded.migrated OR
                      play_time.started_at_utc IS NOT excluded.started_at_utc OR
-                     play_time.tz_offset_min IS NOT excluded.tz_offset_min)",
-                [&file.device_id],
-            )?;
+                     play_time.tz_offset_min IS NOT excluded.tz_offset_min)"
+            );
+            let rows = conn.execute(&insert_sql, [&file.device_id])?;
             conn.execute(
                 "INSERT OR IGNORE INTO game_dict(game_id,name)
                  SELECT game_id,name FROM peer.game_dict
@@ -952,6 +1052,71 @@ mod tests {
             )
             .unwrap();
         assert!(synced_cover.contains("1145350/header.jpg"));
+
+        drop(local);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn snapshot_propagates_tombstones_and_prevents_resurrection() {
+        let dir = temp_dir();
+        let peer_id = "dddddddddddddddddddddddddddddddd";
+        let local_id = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+        // Peer publishes a snapshot that contains a tombstone for local's session AND a live session of its own.
+        let peer_source = dir.join("peer-source.db");
+        let peer_conn = Connection::open(&peer_source).unwrap();
+        crate::playtime::db::migrate(&peer_conn, peer_id).unwrap();
+        peer_conn
+            .execute_batch(&format!(
+                "INSERT INTO game_dict VALUES ('g1', 'Hades II');
+                 INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min)
+                   VALUES ('2026-12-09T10:00:00', 1200, 'g1', NULL, 'peer-sess-keep', '{peer_id}', 1765274400, 0),
+                          ('2026-12-09T11:00:00', 1800, 'g1', NULL, 'peer-sess-deleted-locally', '{peer_id}', 1765278000, 0);
+                 INSERT INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                   VALUES ('local-sess-deleted-by-peer', 1765280000, '{peer_id}');"
+            ))
+            .unwrap();
+        drop(peer_conn);
+        publish(&peer_source, &dir, peer_id).unwrap();
+
+        // Local DB has its own session (tombstoned by peer) and already tombstoned one of peer's sessions locally.
+        let local = Connection::open_in_memory().unwrap();
+        crate::playtime::db::migrate(&local, local_id).unwrap();
+        local
+            .execute_batch(&format!(
+                "INSERT INTO game_dict VALUES ('g1', 'Hades II');
+                 INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min)
+                   VALUES ('2026-12-09T09:00:00', 900, 'g1', NULL, 'local-sess-deleted-by-peer', '{local_id}', 1765270800, 0),
+                          ('2026-12-09T12:00:00', 600, 'g1', NULL, 'local-sess-keep', '{local_id}', 1765281600, 0);
+                 INSERT INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                   VALUES ('peer-sess-deleted-locally', 1765280500, '{local_id}');"
+            ))
+            .unwrap();
+
+        let report = import_peers(&local, &dir, local_id).unwrap();
+        assert_eq!(report.peers[0].status, "imported");
+
+        let remaining: Vec<String> = local
+            .prepare("SELECT session_id FROM play_time ORDER BY session_id")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(remaining, vec!["local-sess-keep", "peer-sess-keep"]);
+
+        let tombstones: Vec<String> = local
+            .prepare("SELECT session_id FROM play_time_tombstone ORDER BY session_id")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(
+            tombstones,
+            vec!["local-sess-deleted-by-peer", "peer-sess-deleted-locally"]
+        );
 
         drop(local);
         fs::remove_dir_all(dir).unwrap();

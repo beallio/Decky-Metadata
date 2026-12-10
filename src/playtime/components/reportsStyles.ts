@@ -8,6 +8,21 @@ export const PLAYTIME_USAGE_PALETTE = [
   "#67707b",
 ] as const;
 
+export const PLAYTIME_EXTENDED_PALETTE = [
+  "#1a9fff",
+  "#a45cff",
+  "#ffc53d",
+  "#5ba32b",
+  "#ff6b8b",
+  "#2dd4bf",
+  "#fb923c",
+  "#60a5fa",
+  "#c084fc",
+  "#facc15",
+  "#4ade80",
+  "#f472b6",
+] as const;
+
 export const playtimeReportsCss = `
 .${playtimeReportsClass} {
   display: flex;
@@ -472,11 +487,12 @@ export const playtimeReportsCss = `
   display: grid;
   gap: 6px;
   align-items: end;
-  height: 54px;
+  height: 74px;
 }
 
 .${playtimeReportsClass}__daily-bars.is-monthly {
   gap: 3px;
+  height: 70px;
 }
 
 .${playtimeReportsClass}__daily-col {
@@ -1314,5 +1330,270 @@ export const playtimeReportsCss = `
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ======================== STACKED DAILY BARS ======================== */
+.${playtimeReportsClass}__daily-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-stack.is-zero {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-stack.is-zero {
+  background: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__daily-seg {
+  width: 100%;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-seg + .${playtimeReportsClass}__daily-seg {
+  border-bottom: 1px solid rgba(14, 20, 27, 0.6);
+}
+
+.${playtimeReportsClass}__daily-breakdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.${playtimeReportsClass}__daily-breakdown-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.${playtimeReportsClass}__daily-open-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd2ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ======================== 24H DAY TIMELINE & EXPANDABLE DRAWERS (DAILY REPORT) ======================== */
+.${playtimeReportsClass}__timeline-track {
+  position: relative;
+  height: 30px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__timeline-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.${playtimeReportsClass}__timeline-block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  min-width: 6px;
+  cursor: pointer;
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+
+.${playtimeReportsClass}__timeline-block.is-selected,
+.${playtimeReportsClass}__timeline-block.gpfocus,
+.${playtimeReportsClass}__timeline-block:focus {
+  box-shadow: 0 0 0 2px #ffffff;
+  filter: brightness(1.18);
+  outline: none;
+  z-index: 2;
+}
+
+.${playtimeReportsClass}__timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__game-group {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__game-group.is-highlighted {
+  border-color: rgba(26, 159, 255, 0.48);
+}
+
+.${playtimeReportsClass}__drawer {
+  padding: 8px 12px 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+}
+
+.${playtimeReportsClass}__drawer-row.is-selected {
+  background: rgba(26, 159, 255, 0.16);
+  border-color: rgba(26, 159, 255, 0.45);
+}
+
+.${playtimeReportsClass}__drawer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
+.${playtimeReportsClass}__modal-bumper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+
+.${playtimeReportsClass}__adj-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${playtimeReportsClass}__adj-nudges {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__adj-steppers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__stepper-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__notice-banner {
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: rgba(164, 92, 255, 0.14);
+  border: 1px solid rgba(164, 92, 255, 0.3);
+  color: #d7beff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.${playtimeReportsClass}__inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__inline-btn.gpfocus,
+.${playtimeReportsClass}__inline-btn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__inline-btn--danger {
+  background: rgba(224, 82, 82, 0.22);
+  color: #ff9c9c;
+}
+
+.${playtimeReportsClass}__inline-btn--danger.gpfocus,
+.${playtimeReportsClass}__inline-btn--danger:focus {
+  background: #e05252;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__inline-btn--primary {
+  background: #1a9fff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn--primary.gpfocus,
+.${playtimeReportsClass}__inline-btn--primary:focus {
+  background: #6cc5ff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn.is-disabled {
+  opacity: 0.38;
+  cursor: default;
 }
 `;

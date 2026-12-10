@@ -6,6 +6,7 @@ mod state;
 mod stats;
 
 pub use migrations::migrate;
+pub(crate) use state::EDIT_GROUP_PREFIX_LEN;
 pub use state::{DbState, db_path};
 
 pub const METHODS: &[&str] = &[
@@ -14,6 +15,9 @@ pub const METHODS: &[&str] = &[
     "playtime_get_current_user",
     "playtime_add_time",
     "playtime_apply_manual_time_correction",
+    "playtime_delete_session",
+    "playtime_update_session",
+    "playtime_delete_game",
     "playtime_get_games_dictionary",
     "playtime_get_all_tracking_configs",
     "playtime_set_game_tracking_status",

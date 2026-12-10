@@ -31,6 +31,7 @@ vi.mock("../../../toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn() })
 
 import { defaultSlotFilter } from "../../../artwork/controller";
 import type { SgdbSlotFilter } from "../../../types";
+import { SettingsSectionHeader } from "../../SettingsSectionHeader";
 import { ArtworkFilterModal } from "./ArtworkFilterModal";
 import { mimeLabel } from "./artworkStyles";
 
@@ -68,7 +69,7 @@ beforeEach(() => {
 describe("ArtworkFilterModal", () => {
   it("hides the Source section when official artwork is unavailable", () => {
     const modal = renderModal(vi.fn(async () => true), vi.fn(), false);
-    expect(nodes(modal).some((node) => node.type === "DialogControlsSectionHeader" && node.props?.children === "editor.artwork.sourceHeading")).toBe(false);
+    expect(nodes(modal).some((node) => node.type === SettingsSectionHeader && node.props?.children === "editor.artwork.sourceHeading")).toBe(false);
   });
 
   it("discards row and source changes when cancelled", () => {

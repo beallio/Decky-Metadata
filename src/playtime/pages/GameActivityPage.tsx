@@ -6,6 +6,7 @@ import {
   Menu,
   MenuItem,
   showContextMenu,
+  showModal,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -40,6 +41,7 @@ import {
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { confirmDeletePlaytimeSession, SessionEditModal } from "../components/SessionEditModal";
 import {
   PLAYTIME_USAGE_PALETTE,
   playtimeReportsClass,
@@ -462,6 +464,41 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const toggleMonthFilter = (month: number) => {
     setSelectedMonth((current) => (current === month ? null : month));
     setOffset(0);
+  };
+
+  const openSessionActions = (item: PlaytimeSession) => {
+    if (!item.sessionId) return;
+    const isRemote = Boolean(resolvedLocalDeviceId && item.deviceId && item.deviceId !== resolvedLocalDeviceId);
+    const deviceLabel = !item.deviceId
+      ? t("playtimeScreens.thisDevice")
+      : isRemote
+        ? item.deviceId.slice(0, 8)
+        : t("playtimeScreens.thisDevice");
+    if (item.migrated === "manually-changed") {
+      confirmDeletePlaytimeSession({
+        session: item,
+        gameName,
+        deviceLabel,
+        isRemote,
+        displayTime,
+        t,
+        onDeleted: () => setRefreshCount((count) => count + 1),
+      });
+      return;
+    }
+    let modal: { Close: () => void } | undefined;
+    modal = showModal(
+      <SessionEditModal
+        gameName={gameName}
+        session={item}
+        deviceLabel={deviceLabel}
+        isRemote={isRemote}
+        displayTime={displayTime}
+        onSaved={() => setRefreshCount((count) => count + 1)}
+        onDeleted={() => setRefreshCount((count) => count + 1)}
+        closeModal={() => modal?.Close()}
+      />,
+    );
   };
 
   const openSessionSortMenu = (target?: EventTarget | null) => {
@@ -955,12 +992,15 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
                       return (
                         <Focusable
-                          key={`${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`}
+                          key={session.sessionId ?? `${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`}
                           data-activity-session-row={index === 0 ? "first" : "item"}
                           className={`${playtimeReportsClass}__session-row`}
                           noFocusRing
-                          onActivate={() => undefined}
-                          onClick={() => undefined}
+                          onActivate={() => openSessionActions(session)}
+                          onClick={() => openSessionActions(session)}
+                          onOKActionDescription={session.sessionId
+                            ? (session.migrated === "manually-changed" ? t("playtimeScreens.deleteAction") : t("playtimeScreens.editAction"))
+                            : undefined}
                         >
                           <div className={`${playtimeReportsClass}__date-tile${isWeekend ? " is-weekend" : ""}`} aria-hidden="true">
                             <span className={`${playtimeReportsClass}__date-tile-month`}>{tileMonth}</span>

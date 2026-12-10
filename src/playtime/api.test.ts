@@ -14,7 +14,8 @@ describe("PlayTime RPC bindings", () => {
   it("binds every backend PlayTime method", () => {
     expect(methods).toEqual([
       "playtime_set_current_user", "playtime_clear_current_user", "playtime_get_current_user", "playtime_add_time",
-      "playtime_apply_manual_time_correction", "playtime_get_games_dictionary", "playtime_get_all_tracking_configs",
+      "playtime_apply_manual_time_correction", "playtime_delete_session", "playtime_update_session", "playtime_delete_game",
+      "playtime_get_games_dictionary", "playtime_get_all_tracking_configs",
       "playtime_set_game_tracking_status", "playtime_remove_game_tracking_status", "playtime_get_game_tracking_status",
       "playtime_daily_statistics_for_period", "playtime_statistics_for_last_two_weeks", "playtime_fetch_playtime_information",
       "playtime_per_game_overall_statistics", "playtime_game_sessions", "playtime_all_time_summary", "playtime_get_association_candidates",

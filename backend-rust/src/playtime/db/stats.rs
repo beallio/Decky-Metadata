@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 #[derive(Clone)]
 struct Session {
+    session_id: Option<String>,
     date: String,
     duration: f64,
     migrated: Option<String>,
@@ -21,6 +22,9 @@ impl Session {
             "migrated": self.migrated,
             "checksum": self.checksum,
         });
+        if let Some(session_id) = &self.session_id {
+            value["sessionId"] = json!(session_id);
+        }
         if let Some(device_id) = &self.device_id {
             value["deviceId"] = json!(device_id);
         }
@@ -65,6 +69,7 @@ fn in_clause(ids: &[String], first_index: usize) -> String {
 
 fn row_session(row: &rusqlite::Row<'_>, date_index: usize) -> rusqlite::Result<Session> {
     Ok(Session {
+        session_id: None,
         date: row.get(date_index)?,
         duration: row.get(date_index + 1)?,
         migrated: row.get(date_index + 2)?,
@@ -211,7 +216,7 @@ pub fn daily_statistics(
     );
     let session_sql = format!(
         "SELECT STRFTIME('%Y-%m-%d', pt.date_time), pt.game_id, pt.date_time,
-                pt.duration, pt.migrated, gfc.checksum, pt.device_id
+                pt.duration, pt.migrated, gfc.checksum, pt.device_id, pt.session_id
          FROM play_time pt
          LEFT JOIN (
              SELECT game_id, MIN(checksum) AS checksum
@@ -265,6 +270,7 @@ pub fn daily_statistics(
             .query_map(params_from_iter(base_values.iter()), |row| {
                 let mut session = row_session(row, 2)?;
                 session.device_id = row.get(6)?;
+                session.session_id = row.get(7)?;
                 Ok((
                     row.get::<_, String>(0)?,
                     row.get::<_, String>(1)?,
@@ -422,6 +428,7 @@ fn all_time_rows(
         .query_map(params_from_iter(values.iter()), |row| {
             let session = if row.get::<_, Option<String>>(4)?.is_some() {
                 Some(Session {
+                    session_id: None,
                     date: row.get(4)?,
                     duration: row.get(5)?,
                     migrated: row.get(6)?,
@@ -869,7 +876,7 @@ pub fn game_sessions(
         .map_err(|error| error.to_string())?;
     let checksum = session_checksum_sql("pt.game_id");
     let query = format!(
-        "SELECT pt.date_time, pt.duration, pt.migrated, {checksum}, pt.device_id
+        "SELECT pt.date_time, pt.duration, pt.migrated, {checksum}, pt.device_id, pt.session_id
          FROM play_time pt WHERE {filter}
          ORDER BY {order_by} LIMIT ?{} OFFSET ?{}",
         values.len() + 1,
@@ -884,6 +891,7 @@ pub fn game_sessions(
         .query_map(params_from_iter(values.iter()), |row| {
             let mut session = row_session(row, 0)?;
             session.device_id = Some(row.get(4)?);
+            session.session_id = row.get(5)?;
             Ok(session.value())
         })
         .map_err(|error| error.to_string())?;

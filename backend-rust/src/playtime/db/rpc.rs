@@ -63,6 +63,38 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             db.apply_manual_time_correction(entries).await?;
             Ok(Value::Null)
         }
+        "playtime_delete_session" => {
+            let session_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("session_id must be a string")?
+                .to_owned();
+            let deleted = db.delete_session(session_id).await?;
+            Ok(Value::Bool(deleted))
+        }
+        "playtime_update_session" => {
+            let payload = arg(&args, 0)?;
+            let session_id = field_str(payload, "session_id")?.to_owned();
+            let date_time = field_str(payload, "date_time")?.to_owned();
+            let duration = field_i64(payload, "duration")?;
+            let tz_offset_min = match payload.get("tz_offset_min") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(
+                    value
+                        .as_i64()
+                        .ok_or("tz_offset_min must be an integer or null")?,
+                ),
+            };
+            db.update_session(session_id, date_time, duration, tz_offset_min)
+                .await
+        }
+        "playtime_delete_game" => {
+            let game_id = arg(&args, 0)?
+                .as_str()
+                .ok_or("game_id must be a string")?
+                .to_owned();
+            let deleted = db.delete_game(game_id).await?;
+            Ok(json!({ "deleted": deleted }))
+        }
         "playtime_get_games_dictionary" => db.with_conn(get_games_dictionary).await,
         "playtime_get_all_tracking_configs" => db.with_conn(get_all_tracking_configs).await,
         "playtime_set_game_tracking_status" => {

@@ -1059,3 +1059,85 @@ async fn two_node_syncthing() {
         assert_eq!(conflicts, 0);
     }
 }
+
+const EDITED_SESSION: &str = "0123456789abcdef0123456789abcdef";
+
+async fn device_with_peer_session(root: &Path, device: &str) -> DbState {
+    let db = DbState::default();
+    db.set_device_id(device);
+    db.set_current_user(root, "100").await.unwrap();
+    db.with_conn(|connection| {
+        connection
+            .execute(
+                "INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id, started_at_utc, tz_offset_min)
+                 VALUES ('2026-03-01T20:00:00', 600, 'g', NULL, ?1, ?2, 0, 0)",
+                [EDITED_SESSION, DEVICE_C],
+            )
+            .map_err(|error| error.to_string())?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    db
+}
+
+async fn import_from(db: &DbState, dir: &Path, local_device: &str) {
+    let (dir, local_device) = (dir.to_owned(), local_device.to_owned());
+    let statuses = db
+        .with_conn(move |connection| {
+            let report = snapshot::import_peers(connection, &dir, &local_device)?;
+            Ok(report.peers.into_iter().map(|peer| peer.status).collect::<Vec<_>>())
+        })
+        .await
+        .unwrap();
+    assert_eq!(statuses, ["imported"]);
+}
+
+async fn play_rows(db: &DbState) -> Vec<(String, String, String, i64)> {
+    db.with_conn(|connection| {
+        let mut statement = connection
+            .prepare("SELECT session_id, device_id, date_time, duration FROM play_time ORDER BY session_id")
+            .map_err(|error| error.to_string())?;
+        statement
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))
+            .map_err(|error| error.to_string())?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn concurrent_edits_with_unequal_piece_counts_converge_on_one_group() {
+    // One edit stays on one day, the other crosses midnight and splits into two pieces.
+    for (a_start, b_start) in [("2026-03-01T22:00:00", "2026-03-01T23:30:00"), ("2026-03-01T23:30:00", "2026-03-01T22:00:00")] {
+        let (root_a, root_b, dir_a, dir_b) = (TestRoot::new(), TestRoot::new(), TestRoot::new(), TestRoot::new());
+        let db_a = device_with_peer_session(root_a.path(), DEVICE_A).await;
+        let db_b = device_with_peer_session(root_b.path(), DEVICE_B).await;
+        db_a.update_session(EDITED_SESSION.into(), a_start.into(), 3600, None).await.unwrap();
+        db_b.update_session(EDITED_SESSION.into(), b_start.into(), 3600, None).await.unwrap();
+        // DEVICE_A has the lowest device ID, so its whole group wins everywhere.
+        let winner = play_rows(&db_a).await;
+        assert_eq!(winner.iter().map(|row| row.3).sum::<i64>(), 3600);
+        snapshot::publish(&db_path(root_a.path(), "100"), dir_a.path(), DEVICE_A).unwrap();
+        snapshot::publish(&db_path(root_b.path(), "100"), dir_b.path(), DEVICE_B).unwrap();
+
+        import_from(&db_a, dir_b.path(), DEVICE_A).await;
+        import_from(&db_b, dir_a.path(), DEVICE_B).await;
+        assert_eq!(play_rows(&db_a).await, winner, "editor A after importing B ({a_start})");
+        assert_eq!(play_rows(&db_b).await, winner, "editor B after importing A ({a_start})");
+
+        for order in [[&dir_a, &dir_b], [&dir_b, &dir_a]] {
+            let root = TestRoot::new();
+            let observer = device_with_peer_session(root.path(), DEVICE_C).await;
+            for dir in order {
+                import_from(&observer, dir.path(), DEVICE_C).await;
+            }
+            assert_eq!(play_rows(&observer).await, winner, "observer ({a_start})");
+            observer.clear_current_user().await.unwrap();
+        }
+        db_a.clear_current_user().await.unwrap();
+        db_b.clear_current_user().await.unwrap();
+    }
+}

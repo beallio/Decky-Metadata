@@ -1,4 +1,5 @@
-import { ConfirmModal, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ProgressBarWithInfo, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, DropdownItem, Field, ProgressBarWithInfo, ToggleField } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import type { ComponentProps, ComponentType } from "react";
 import { useState } from "react";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
@@ -74,7 +75,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   >
     <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
     <DialogControlsSection style={{ marginTop: 0 }}>
-      <DialogControlsSectionHeader>{t("playtimeSetup.importAccountsHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("playtimeSetup.importAccountsHeading")}</SettingsSectionHeader>
       {accounts.length === 0 ? (
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>
       ) : accounts.map((account) => {

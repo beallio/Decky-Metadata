@@ -1,47 +1,589 @@
 import {
-  ButtonItem,
   ConfirmModal,
-  DialogControlsSection,
-  DialogControlsSectionHeader,
-  DropdownItem,
+  DialogButton,
   Field,
   Focusable,
+  GamepadButton,
+  Menu,
+  MenuItem,
   TextField,
+  showContextMenu,
   showModal,
 } from "@decky/ui";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { applyManualTimeCorrection, getGamesDictionary, perGameOverallStatistics } from "../api";
-import type { PlaytimeGame, PlaytimeOverallStats } from "../api";
+import type { GamepadEvent } from "@decky/ui";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  applyManualTimeCorrection,
+  deleteGame,
+  gameSessions,
+  getGamesDictionary,
+  perGameOverallStatistics,
+  resolveCovers,
+  syncStatus as fetchSyncStatus,
+} from "../api";
+import type { PlaytimeGame, PlaytimeOverallStats, PlaytimeSession } from "../api";
 import { playtimeController } from "../controller";
-import { formatPlaytimeDuration } from "../formatters";
+import { formatPlaytimeDate, formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
-import { translateBackendError, useT } from "../../i18n";
+import { formatNumber, translateBackendError, useT } from "../../i18n";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
+import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
-import { space } from "../../tokens";
+import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
+import {
+  confirmDeletePlaytimeSession,
+  formatSessionWindowLabel,
+  SessionEditModal,
+} from "../components/SessionEditModal";
+import {
+  PLAYTIME_EXTENDED_PALETTE,
+  playtimeReportsClass,
+  playtimeReportsCss,
+} from "../components/reportsStyles";
+import { playtimeSetupStore } from "../settings/store";
 
-const timeInputsRowStyle = {
-  display: "flex",
-  flexDirection: "row",
-  alignItems: "flex-end",
-  gap: space.md,
-} as const;
+type ManageSortOption = "mostPlayed" | "recentlyLaunched" | "name";
+type ManageModalTab = "adjust" | "sessions";
 
-const timeInputCellStyle = {
-  flex: 1,
-  minWidth: 0,
-} as const;
+const MANAGE_SORT_OPTIONS: readonly ManageSortOption[] = ["mostPlayed", "recentlyLaunched", "name"];
+const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60] as const;
 
-function secondsFromFields(hours: string, minutes: string, seconds: string): number | null {
-  const values = [hours, minutes, seconds].map((value) => value === "" ? 0 : Number(value));
-  if (values.some((value) => !Number.isSafeInteger(value) || value < 0)) return null;
-  const total = values[0] * 3600 + values[1] * 60 + values[2];
-  return Number.isSafeInteger(total) ? total : null;
-}
+const MODAL_SCROLL_STYLE: CSSProperties = {
+  maxHeight: "48vh",
+  overflowY: "auto",
+  marginTop: 8,
+  padding: "10px 8px",
+  borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+  borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+  boxSizing: "border-box",
+};
 
-function fieldsFromSeconds(total: number): [string, string, string] {
-  const safe = Math.max(0, Math.floor(total));
-  return [String(Math.floor(safe / 3600)), String(Math.floor((safe % 3600) / 60)), String(safe % 60)];
+const sortArrowIcon = (
+  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+    <path d="M1.5 3.5h9L6 9.5 1.5 3.5Z" />
+  </svg>
+);
+
+export type ManageGamePlaytimeModalProps = {
+  game: PlaytimeGame;
+  currentTotalSeconds: number;
+  totalSessions: number;
+  displayTime: PlaytimeDisplayTime;
+  localDeviceId: string;
+  onChanged: (statusMessage: string) => void | Promise<void>;
+  closeModal?: () => void;
+};
+
+export function ManageGamePlaytimeModal({
+  game,
+  currentTotalSeconds,
+  totalSessions,
+  displayTime,
+  localDeviceId,
+  onChanged,
+  closeModal,
+}: ManageGamePlaytimeModalProps): JSX.Element {
+  const t = useT();
+  const [activeTab, setActiveTab] = useState<ManageModalTab>("adjust");
+  const initialMinutes = Math.max(0, Math.round(currentTotalSeconds / 60));
+  const [baseSeconds, setBaseSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
+  const [draftMinutes, setDraftMinutes] = useState(initialMinutes);
+  const [exactMode, setExactMode] = useState(false);
+  const [sessions, setSessions] = useState<PlaytimeSession[]>([]);
+  const [sessionsTotal, setSessionsTotal] = useState(totalSessions);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [sessionsRefresh, setSessionsRefresh] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (activeTab !== "sessions") return;
+    let cancelled = false;
+    setSessionsLoading(true);
+    setError("");
+    void gameSessions(game.id, null, null, "all", 0, 50, "newest")
+      .then((page) => {
+        if (cancelled) return;
+        setSessions(page.sessions ?? []);
+        setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
+        setSessionsLoading(false);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(translateBackendError(cause));
+        setSessionsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [activeTab, game.id, sessionsRefresh]);
+
+  // Keep the exact recorded total until the user actually changes it.
+  const draftSeconds = draftMinutes === Math.round(baseSeconds / 60) ? baseSeconds : draftMinutes * 60;
+  const deltaSeconds = draftSeconds - baseSeconds;
+  const hours = Math.floor(draftMinutes / 60);
+  const minutes = draftMinutes % 60;
+
+  const modalRootRef = useRef<HTMLDivElement>(null);
+  // Handlers can outlive a render (fast double press), so track the tab outside the closure.
+  const activeTabRef = useRef<ManageModalTab>(activeTab);
+  activeTabRef.current = activeTab;
+
+  const cycleTab = () => {
+    const next: ManageModalTab = activeTabRef.current === "adjust" ? "sessions" : "adjust";
+    activeTabRef.current = next;
+    // Park focus on the surviving tab pill first; otherwise Steam moves it from the unmounted
+    // control to the nearest one, which was "Delete game history".
+    const root = modalRootRef.current;
+    const focused = nativeFocusedElement();
+    if (root && focused && root.contains(focused)) {
+      takeNativeFocus(root.querySelector(`[data-manage-tab="${next}"]`));
+    }
+    setActiveTab(next);
+    setError("");
+  };
+
+  const handleModalButtonDown = (event: GamepadEvent) => {
+    const button = event.detail.button;
+    if (button === GamepadButton.BUMPER_LEFT || button === GamepadButton.BUMPER_RIGHT) {
+      event.preventDefault();
+      event.stopPropagation?.();
+      cycleTab();
+    }
+  };
+
+  const nudge = (deltaMin: number) => {
+    setDraftMinutes((current) => Math.max(0, current + deltaMin));
+    setError("");
+  };
+
+  const applyTime = async () => {
+    if (deltaSeconds === 0 || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await applyManualTimeCorrection([{ game, time: draftSeconds }]);
+      await playtimeController.refreshOverview();
+      closeModal?.();
+      await onChanged(t("playtimeScreens.adjustmentSaved"));
+    } catch (cause) {
+      setError(translateBackendError(cause));
+      setBusy(false);
+    }
+  };
+
+  const confirmDeleteEntireGame = () => {
+    const sessionsLabel = t("playtimeSetup.sessionCount", {
+      count: sessionsTotal,
+      value: formatNumber(sessionsTotal),
+    });
+    let confirmHandle: { Close: () => void } | undefined;
+    confirmHandle = showModal(
+      <ConfirmModal
+        strTitle={t("playtimeScreens.deleteGameTitle", { game: game.name })}
+        strDescription={t("playtimeScreens.deleteGameBody", {
+          duration: formatPlaytimeDuration(baseSeconds, displayTime),
+          sessions: sessionsLabel,
+        })}
+        strOKButtonText={t("playtimeScreens.deleteAction")}
+        strCancelButtonText={t("editor.artwork.cancelAction")}
+        bDestructiveWarning
+        onOK={async () => {
+          try {
+            await deleteGame(game.id);
+            await playtimeController.refreshOverview();
+            confirmHandle?.Close();
+            closeModal?.();
+            await onChanged(t("playtimeScreens.gameHistoryDeleted", { game: game.name }));
+          } catch (cause) {
+            setError(translateBackendError(cause));
+          }
+        }}
+        onCancel={() => confirmHandle?.Close()}
+        onEscKeypress={() => confirmHandle?.Close()}
+      />,
+    );
+  };
+
+  const openSessionEditor = (item: PlaytimeSession) => {
+    const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+    const deviceLabel = !item.deviceId
+      ? t("playtimeScreens.thisDevice")
+      : isRemote
+        ? item.deviceId.slice(0, 8)
+        : t("playtimeScreens.thisDevice");
+    let sessionModal: { Close: () => void } | undefined;
+    sessionModal = showModal(
+      <SessionEditModal
+        gameName={game.name}
+        session={item}
+        deviceLabel={deviceLabel}
+        isRemote={isRemote}
+        displayTime={displayTime}
+        onSaved={async (replacedRemote) => {
+          setSessionsRefresh((count) => count + 1);
+          const refreshed = await perGameOverallStatistics("all").catch(() => null);
+          const updated = refreshed?.find((entry) => entry.game.id === game.id);
+          if (updated) {
+            const nextSec = Math.max(0, Math.round(updated.totalTime));
+            setBaseSeconds(nextSec);
+            setDraftMinutes(Math.round(nextSec / 60));
+          }
+          await onChanged(replacedRemote ? t("playtimeScreens.sessionUpdatedSynced") : t("playtimeScreens.sessionUpdated"));
+        }}
+        onDeleted={async () => {
+          setSessionsRefresh((count) => count + 1);
+          const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
+          setBaseSeconds(nextSec);
+          setDraftMinutes(Math.round(nextSec / 60));
+          await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
+        }}
+        closeModal={() => sessionModal?.Close()}
+      />,
+    );
+  };
+
+  const deleteSingleSession = (item: PlaytimeSession) => {
+    const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+    const deviceLabel = !item.deviceId
+      ? t("playtimeScreens.thisDevice")
+      : isRemote
+        ? item.deviceId.slice(0, 8)
+        : t("playtimeScreens.thisDevice");
+    confirmDeletePlaytimeSession({
+      session: item,
+      gameName: game.name,
+      deviceLabel,
+      isRemote,
+      displayTime,
+      t,
+      onDeleted: async () => {
+        setSessionsRefresh((count) => count + 1);
+        const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
+        setBaseSeconds(nextSec);
+        setDraftMinutes(Math.round(nextSec / 60));
+        await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
+      },
+      onError: (msg) => setError(msg),
+    });
+  };
+
+  const deltaLabel = deltaSeconds === 0
+    ? t("playtimeScreens.noChange")
+    : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
+
+  return (
+    <ConfirmModal
+      strTitle={game.name}
+      strOKButtonText={activeTab === "adjust" ? t("playtimeScreens.applyAction") : t("playtimeScreens.closeAction")}
+      strCancelButtonText={t("editor.artwork.cancelAction")}
+      bOKDisabled={activeTab === "adjust" ? (deltaSeconds === 0 || busy) : busy}
+      bCancelDisabled={busy}
+      onOK={() => {
+        if (activeTab === "adjust") void applyTime();
+        else closeModal?.();
+      }}
+      onCancel={() => closeModal?.()}
+      onEscKeypress={() => closeModal?.()}
+    >
+      <style>{playtimeReportsCss}</style>
+      <Focusable ref={modalRootRef} flow-children="column" onButtonDown={handleModalButtonDown}>
+        {/* L1 / R1 Bumper-Controlled Pill Switcher */}
+        <Focusable flow-children="row" className={`${playtimeReportsClass}__modal-bumper-bar`}>
+          <span
+            className={`${playtimeReportsClass}__bumper`}
+            aria-label={t("editor.artwork.bumperLeft")}
+            onClick={cycleTab}
+          >
+            <SteamActionGlyph button={SteamActionButton.LeftBumper} />
+          </span>
+          <Focusable
+            data-manage-tab="adjust"
+            className={`${playtimeReportsClass}__tab${activeTab === "adjust" ? " is-active" : ""}`}
+            noFocusRing
+            onActivate={() => setActiveTab("adjust")}
+            onClick={() => setActiveTab("adjust")}
+          >
+            {t("playtimeScreens.adjustTotalTab")}
+          </Focusable>
+          <Focusable
+            data-manage-tab="sessions"
+            className={`${playtimeReportsClass}__tab${activeTab === "sessions" ? " is-active" : ""}`}
+            noFocusRing
+            onActivate={() => setActiveTab("sessions")}
+            onClick={() => setActiveTab("sessions")}
+          >
+            {`${t("playtimeScreens.sessionsTab")} (${formatNumber(sessionsTotal)})`}
+          </Focusable>
+          <span
+            className={`${playtimeReportsClass}__bumper`}
+            aria-label={t("editor.artwork.bumperRight")}
+            onClick={cycleTab}
+          >
+            <SteamActionGlyph button={SteamActionButton.RightBumper} />
+          </span>
+        </Focusable>
+
+        <PlayTimeScrollPanel flow-children="column" style={MODAL_SCROLL_STYLE}>
+          {activeTab === "adjust" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className={`${playtimeReportsClass}__adj-summary`}>
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }}>
+                    {t("playtimeScreens.currentTotal")}
+                  </div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#ffffff" }}>
+                    {formatPlaytimeDuration(baseSeconds, displayTime)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    padding: "3px 9px",
+                    borderRadius: 999,
+                    fontSize: 11,
+                    fontWeight: 800,
+                    background: deltaSeconds > 0
+                      ? "rgba(91, 163, 43, 0.25)"
+                      : deltaSeconds < 0
+                        ? "rgba(224, 82, 82, 0.25)"
+                        : "rgba(255, 255, 255, 0.08)",
+                    color: deltaSeconds > 0 ? "#9de06b" : deltaSeconds < 0 ? "#ff9c9c" : "#dcdedf",
+                  }}
+                >
+                  {deltaLabel}
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }}>
+                    {t("playtimeScreens.newTotal")}
+                  </div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#ffffff" }}>
+                    {formatPlaytimeDuration(draftSeconds, displayTime)}
+                  </div>
+                </div>
+              </div>
+
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-nudges`}>
+                {QUICK_NUDGES_MIN.map((deltaMin) => {
+                  const label = deltaMin < 0
+                    ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
+                    : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
+                  return (
+                    <Focusable
+                      key={deltaMin}
+                      data-adjust-nudge={deltaMin}
+                      className={`${playtimeReportsClass}__inline-btn`}
+                      noFocusRing
+                      onActivate={() => nudge(deltaMin)}
+                      onClick={() => nudge(deltaMin)}
+                    >
+                      {label}
+                    </Focusable>
+                  );
+                })}
+              </Focusable>
+
+              {!exactMode ? (
+                <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
+                  <div className={`${playtimeReportsClass}__stepper-box`}>
+                    <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
+                      {t("playtimeScreens.hours")}
+                    </div>
+                    <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
+                      <Focusable
+                        className={`${playtimeReportsClass}__inline-btn`}
+                        noFocusRing
+                        onActivate={() => nudge(-60)}
+                        onClick={() => nudge(-60)}
+                      >−</Focusable>
+                      <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{hours}</span>
+                      <Focusable
+                        className={`${playtimeReportsClass}__inline-btn`}
+                        noFocusRing
+                        onActivate={() => nudge(60)}
+                        onClick={() => nudge(60)}
+                      >+</Focusable>
+                    </Focusable>
+                  </div>
+                  <div className={`${playtimeReportsClass}__stepper-box`}>
+                    <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
+                      {t("playtimeScreens.minutes")}
+                    </div>
+                    <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
+                      <Focusable
+                        className={`${playtimeReportsClass}__inline-btn`}
+                        noFocusRing
+                        onActivate={() => nudge(-1)}
+                        onClick={() => nudge(-1)}
+                      >−</Focusable>
+                      <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{minutes}</span>
+                      <Focusable
+                        className={`${playtimeReportsClass}__inline-btn`}
+                        noFocusRing
+                        onActivate={() => nudge(1)}
+                        onClick={() => nudge(1)}
+                      >+</Focusable>
+                    </Focusable>
+                  </div>
+                </Focusable>
+              ) : (
+                <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
+                  <TextField
+                    label={t("playtimeScreens.hours")}
+                    mustBeNumeric
+                    disabled={busy}
+                    value={String(hours)}
+                    onChange={(event) => {
+                      const nextHours = Math.max(0, Number(event.currentTarget.value || "0") || 0);
+                      setDraftMinutes(nextHours * 60 + minutes);
+                    }}
+                  />
+                  <TextField
+                    label={t("playtimeScreens.minutes")}
+                    mustBeNumeric
+                    disabled={busy}
+                    value={String(minutes)}
+                    onChange={(event) => {
+                      const nextMins = Math.max(0, Math.min(59, Number(event.currentTarget.value || "0") || 0));
+                      setDraftMinutes(hours * 60 + nextMins);
+                    }}
+                  />
+                </Focusable>
+              )}
+
+              <Focusable flow-children="row" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Focusable
+                    data-adjust-action="toggle-exact"
+                    className={`${playtimeReportsClass}__inline-btn`}
+                    noFocusRing
+                    onActivate={() => setExactMode((value) => !value)}
+                    onClick={() => setExactMode((value) => !value)}
+                  >
+                    {exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime")}
+                  </Focusable>
+                  <Focusable
+                    data-adjust-action="reset"
+                    className={`${playtimeReportsClass}__inline-btn`}
+                    noFocusRing
+                    onActivate={() => setDraftMinutes(Math.round(baseSeconds / 60))}
+                    onClick={() => setDraftMinutes(Math.round(baseSeconds / 60))}
+                  >
+                    {t("playtimeScreens.resetAction")}
+                  </Focusable>
+                </div>
+                <Focusable
+                  data-adjust-action="delete-game"
+                  className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
+                  noFocusRing
+                  onActivate={confirmDeleteEntireGame}
+                  onClick={confirmDeleteEntireGame}
+                >
+                  {t("playtimeScreens.deleteGameHistory")}
+                </Focusable>
+              </Focusable>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className={`${playtimeReportsClass}__notice-banner`}>
+                {t("playtimeScreens.sessionsSyncNotice")}
+              </div>
+              {sessionsLoading ? (
+                <PlayTimeLoadingState />
+              ) : sessions.length > 0 ? (
+                <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {sessions.map((item, index) => {
+                    const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+                    const deviceLabel = !item.deviceId
+                      ? ""
+                      : isRemote
+                        ? item.deviceId.slice(0, 8)
+                        : t("playtimeScreens.thisDevice");
+                    const isManual = item.migrated === "manually-changed";
+                    const isNegative = item.duration < 0;
+                    const durationText = isNegative
+                      ? `−${formatPlaytimeDuration(Math.abs(item.duration), displayTime)}`
+                      : formatPlaytimeDuration(item.duration, displayTime);
+                    return (
+                      <div
+                        key={item.sessionId ?? `${item.date}-${item.duration}-${index}`}
+                        className={`${playtimeReportsClass}__drawer-row`}
+                      >
+                        <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: "#ffffff" }}>
+                            {formatSessionWindowLabel(item.date, item.duration)}
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3, flexWrap: "wrap" }}>
+                            {deviceLabel ? (
+                              <span className={`${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`}>
+                                {deviceLabel}
+                              </span>
+                            ) : null}
+                            {isManual ? (
+                              <span className={`${playtimeReportsClass}__tag-manual`}>
+                                {t("playtimeScreens.manual")}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: isNegative ? "#ffad66" : "#ffffff" }}>
+                          {durationText}
+                        </div>
+                        {item.sessionId ? (
+                          <Focusable flow-children="row" className={`${playtimeReportsClass}__drawer-actions`}>
+                            {!isManual ? (
+                              <Focusable
+                                data-manage-session-edit={item.sessionId}
+                                className={`${playtimeReportsClass}__inline-btn`}
+                                noFocusRing
+                                onActivate={() => openSessionEditor(item)}
+                                onClick={() => openSessionEditor(item)}
+                              >
+                                {t("playtimeScreens.editAction")}
+                              </Focusable>
+                            ) : null}
+                            <Focusable
+                              data-manage-session-delete={item.sessionId}
+                              className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
+                              noFocusRing
+                              onActivate={() => deleteSingleSession(item)}
+                              onClick={() => deleteSingleSession(item)}
+                            >
+                              {t("playtimeScreens.deleteAction")}
+                            </Focusable>
+                          </Focusable>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </Focusable>
+              ) : (
+                <div className={`${playtimeReportsClass}__empty-card`}>
+                  <div>{t("playtimeScreens.editorNoSessionsRecorded")}</div>
+                </div>
+              )}
+              <Focusable flow-children="row" style={{ display: "flex", justifyContent: "flex-start" }}>
+                <Focusable
+                  data-adjust-action="delete-game"
+                  className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
+                  noFocusRing
+                  onActivate={confirmDeleteEntireGame}
+                  onClick={confirmDeleteEntireGame}
+                >
+                  {t("playtimeScreens.deleteGameHistory")}
+                </Focusable>
+              </Focusable>
+            </div>
+          )}
+
+          {error ? (
+            <Field focusable={false} childrenLayout="below" bottomSeparator="none">
+              <div style={inlineStatusStyle("error")}>{error}</div>
+            </Field>
+          ) : null}
+        </PlayTimeScrollPanel>
+      </Focusable>
+    </ConfirmModal>
+  );
 }
 
 export type ManualAdjustPageProps = { initialGameId?: string };
@@ -49,29 +591,31 @@ export type ManualAdjustPageProps = { initialGameId?: string };
 export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps = {}): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+  const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
-  const [gameId, setGameId] = useState("");
-  const [hours, setHours] = useState("");
-  const [minutes, setMinutes] = useState("");
-  const [seconds, setSeconds] = useState("");
+  const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<ManageSortOption>("mostPlayed");
   const [loading, setLoading] = useState(true);
   const [refreshCount, setRefreshCount] = useState(0);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const openedInitialRef = useRef<string>("");
+  const requestedCoversRef = useRef<Set<string>>(new Set());
+
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
-  const currentTotal = overall.find((item) => item.game.id === gameId)?.totalTime ?? 0;
-  const targetTotal = secondsFromFields(hours, minutes, seconds);
-  const delta = targetTotal === null ? null : targetTotal - currentTotal;
+  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
 
   useEffect(() => {
-    setGameId("");
-    setHours("");
-    setMinutes("");
-    setSeconds("");
-    setSaved(false);
-  }, [available, snapshot.currentUser]);
+    if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
+    let cancelled = false;
+    void fetchSyncStatus().then((status) => {
+      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
 
   useEffect(() => {
     if (!available) {
@@ -83,21 +627,12 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     setError("");
     void Promise.all([getGamesDictionary(), perGameOverallStatistics("all")]).then(([dictionary, items]) => {
       if (cancelled) return;
-      const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
+      const unique = new Map<string, PlaytimeGame>();
+      for (const entry of dictionary) unique.set(entry.game.id, entry.game);
+      for (const item of items) unique.set(item.game.id, item.game);
       const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
       setGames(sortedGames);
       setOverall(items);
-      if (initialGameId && unique.has(initialGameId)) {
-        setGameId((current) => {
-          if (current) return current;
-          const total = items.find((item) => item.game.id === initialGameId)?.totalTime ?? 0;
-          const [nextHours, nextMinutes, nextSeconds] = fieldsFromSeconds(total);
-          setHours(nextHours);
-          setMinutes(nextMinutes);
-          setSeconds(nextSeconds);
-          return initialGameId;
-        });
-      }
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
@@ -105,67 +640,115 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, initialGameId, refreshCount, snapshot.currentUser]);
+  }, [available, refreshCount, snapshot.currentUser]);
 
-  const selectedGame = games.find((game) => game.id === gameId);
-  const setSelectedGame = (nextId: string) => {
-    setGameId(nextId);
-    const total = overall.find((item) => item.game.id === nextId)?.totalTime ?? 0;
-    const [nextHours, nextMinutes, nextSeconds] = fieldsFromSeconds(total);
-    setHours(nextHours);
-    setMinutes(nextMinutes);
-    setSeconds(nextSeconds);
-    setError("");
-    setSaved(false);
-  };
-
-  const apply = async () => {
-    if (!selectedGame || targetTotal === null || delta === 0 || busy) return;
-    setBusy(true);
-    setError("");
-    setSaved(false);
-    try {
-      await applyManualTimeCorrection([{ game: selectedGame, time: targetTotal }]);
-      setOverall((items) => {
-        const existing = items.find((item) => item.game.id === selectedGame.id);
-        return existing
-          ? items.map((item) => item.game.id === selectedGame.id ? { ...item, totalTime: targetTotal } : item)
-          : [...items, { game: selectedGame, totalTime: targetTotal, totalSessions: 0, lastSession: null }];
-      });
-      setSaved(true);
-      setRefreshCount((count) => count + 1);
-      await playtimeController.refreshOverview();
-    } catch (cause) {
-      setError(translateBackendError(cause));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const review = () => {
-    if (!selectedGame || targetTotal === null || delta === null || delta === 0) {
-      if (targetTotal === null) setError(t("playtimeScreens.invalidTime"));
-      return;
-    }
-    showModal(
-      <ConfirmModal
-        strTitle={t("playtimeScreens.manualReviewTitle")}
-        strDescription={t("playtimeScreens.manualReviewBody")}
-        onOK={() => { void apply(); }}
-        bOKDisabled={busy}
-        bCancelDisabled={busy}
-      >
-        <Field label={t("playtimeScreens.currentTotal")} focusable={false}>
-          {formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)}
-        </Field>
-        <Field label={t("playtimeScreens.newTotal")} focusable={false}>
-          {formatPlaytimeDuration(targetTotal, snapshot.settings.displayTime)}
-        </Field>
-      </ConfirmModal>,
+  const openManageModal = (targetGame: PlaytimeGame) => {
+    const entry = overall.find((item) => item.game.id === targetGame.id);
+    let modal: { Close: () => void } | undefined;
+    modal = showModal(
+      <ManageGamePlaytimeModal
+        game={targetGame}
+        currentTotalSeconds={entry?.totalTime ?? 0}
+        totalSessions={entry?.totalSessions ?? 0}
+        displayTime={snapshot.settings.displayTime}
+        localDeviceId={resolvedLocalDeviceId}
+        onChanged={(message) => {
+          setStatusMessage(message);
+          setRefreshCount((count) => count + 1);
+        }}
+        closeModal={() => modal?.Close()}
+      />,
     );
   };
 
+  useEffect(() => {
+    if (!initialGameId || loading || !available || openedInitialRef.current === initialGameId) return;
+    const matched = games.find((game) => game.id === initialGameId);
+    if (!matched) return;
+    openedInitialRef.current = initialGameId;
+    openManageModal(matched);
+  }, [available, games, initialGameId, loading]);
+
+  const trackedIds = useMemo(() => new Set(overall.map((item) => item.game.id)), [overall]);
+  const unplayedGames = useMemo(
+    () => games.filter((game) => !trackedIds.has(game.id)),
+    [games, trackedIds],
+  );
+
+  const filteredOverall = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const list = overall.filter((item) => !query || item.game.name.toLowerCase().includes(query));
+    return list.slice().sort((left, right) => {
+      if (sortBy === "name") return left.game.name.localeCompare(right.game.name);
+      if (sortBy === "recentlyLaunched") {
+        return (right.lastSession?.date ?? "").localeCompare(left.lastSession?.date ?? "")
+          || left.game.name.localeCompare(right.game.name);
+      }
+      return (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name);
+    });
+  }, [overall, search, sortBy]);
+
+  const totalAllTime = useMemo(
+    () => overall.reduce((sum, item) => sum + Math.max(0, item.totalTime), 0),
+    [overall],
+  );
+  const maxGameTime = Math.max(0, ...filteredOverall.map((item) => item.totalTime));
+  const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
+
+  useEffect(() => {
+    if (!available || loading || typeof resolveCovers !== "function") return;
+    const missing = filteredOverall
+      .slice(0, 50)
+      .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+      .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
+    if (missing.length === 0) return;
+    for (const item of missing) requestedCoversRef.current.add(item.game_id);
+    let cancelled = false;
+    void resolveCovers(missing).then((result) => {
+      if (cancelled || !result?.covers) return;
+      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+      if (entries.length === 0) return;
+      setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, loading, shownCoverKey]);
+
+  const openSortMenu = (target?: EventTarget | null) => {
+    showContextMenu(
+      <Menu label={t("playtimeSetup.sortBy")}>
+        {MANAGE_SORT_OPTIONS.map((option) => (
+          <MenuItem
+            key={option}
+            selected={option === sortBy}
+            tone={option === sortBy ? "emphasis" : undefined}
+            onSelected={() => setSortBy(option)}
+          >
+            {option === sortBy ? `✓ ${t(`playtimeSetup.sort_${option}`)}` : t(`playtimeSetup.sort_${option}`)}
+          </MenuItem>
+        ))}
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
+  const openAddUnplayedMenu = (target?: EventTarget | null) => {
+    if (unplayedGames.length === 0) return;
+    showContextMenu(
+      <Menu label={t("playtimeScreens.addUnplayedGameTitle")}>
+        {unplayedGames.slice(0, 40).map((game) => (
+          <MenuItem key={game.id} onSelected={() => openManageModal(game)}>
+            {game.name}
+          </MenuItem>
+        ))}
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
+  const showChrome = snapshot.settingsLoaded && available;
+  let topBar: JSX.Element | undefined;
   let content: JSX.Element;
+
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
@@ -186,66 +769,125 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         />
       </PlayTimeEmptyFocus>
     );
-  } else if (loading) {
-    content = <PlayTimeLoadingState />;
-  } else if (error && games.length === 0) {
-    content = <>
-      <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle("error")}>{error}</div>
-      </Field>
-      <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" onClick={() => setRefreshCount((count) => count + 1)}>
-        {t("settings.action.refresh")}
-      </ButtonItem>
-    </>;
   } else {
-    const inputsDisabled = !selectedGame || busy;
-    content = <>
-      <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("playtimeScreens.adjustTimeHeading")}</DialogControlsSectionHeader>
-        <DropdownItem
-          label={t("playtimeScreens.selectGame")}
-          strDefaultLabel={t("playtimeScreens.selectGame")}
-          selectedOption={gameId}
-          disabled={!games.length || busy}
-          rgOptions={games.map((game) => ({ data: game.id, label: game.name }))}
-          onChange={(option) => setSelectedGame(String(option.data))}
-        />
-        {games.length === 0 ? <Field label={t("playtimeScreens.noGameActivity")} focusable={false} /> : null}
-        <Field label={t("playtimeScreens.currentTotal")} focusable={false}>
-          {formatPlaytimeDuration(currentTotal, snapshot.settings.displayTime)}
-        </Field>
-        <Focusable flow-children="horizontal" style={timeInputsRowStyle}>
-          <div style={timeInputCellStyle}>
-            <TextField label={t("playtimeScreens.hours")} mustBeNumeric disabled={inputsDisabled} value={hours} onChange={(event) => { setHours(event.currentTarget.value); setSaved(false); }} />
+    topBar = (
+      <>
+        <style>{playtimeReportsCss}</style>
+        <div className={`${playtimeReportsClass}__header`}>
+          <div className={`${playtimeReportsClass}__header-inner`}>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__activity-header-row`}>
+              <div className={`${playtimeReportsClass}__activity-title-block`}>
+                <span className={`${playtimeReportsClass}__activity-title`}>{t("playtimeScreens.managePlaytime")}</span>
+                <span className={`${playtimeReportsClass}__activity-subtitle`}>{t("playtimeScreens.managePlaytimeSubtitle")}</span>
+              </div>
+              {unplayedGames.length > 0 ? (
+                <Focusable
+                  data-manage-action="add-unplayed"
+                  className={`${playtimeReportsClass}__header-btn`}
+                  noFocusRing
+                  onActivate={(event) => openAddUnplayedMenu(event?.currentTarget ?? null)}
+                  onClick={(event) => openAddUnplayedMenu(event.currentTarget)}
+                >
+                  <span>{`+ ${t("playtimeScreens.addUnplayedGame")}`}</span>
+                </Focusable>
+              ) : null}
+            </Focusable>
           </div>
-          <div style={timeInputCellStyle}>
-            <TextField label={t("playtimeScreens.minutes")} mustBeNumeric disabled={inputsDisabled} value={minutes} onChange={(event) => { setMinutes(event.currentTarget.value); setSaved(false); }} />
-          </div>
-          <div style={timeInputCellStyle}>
-            <TextField label={t("playtimeScreens.seconds")} mustBeNumeric disabled={inputsDisabled} value={seconds} onChange={(event) => { setSeconds(event.currentTarget.value); setSaved(false); }} />
-          </div>
+        </div>
+      </>
+    );
+
+    content = loading ? <PlayTimeLoadingState /> : error && overall.length === 0 ? (
+      <div className={`${playtimeReportsClass}__body`}>
+        <div className={`${playtimeReportsClass}__empty-card`}>
+          <div style={inlineStatusStyle("error")}>{error}</div>
+          <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setRefreshCount((c) => c + 1)}>
+            {t("settings.action.refresh")}
+          </DialogButton>
+        </div>
+      </div>
+    ) : (
+      <div className={playtimeReportsClass}>
+        <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
+          {statusMessage ? (
+            <div style={inlineStatusStyle("success")}>{statusMessage}</div>
+          ) : null}
+          {error ? (
+            <div style={inlineStatusStyle("error")}>{error}</div>
+          ) : null}
+
+          <TextField
+            label={t("playtimeScreens.filterSearchLabel")}
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+          />
+
+          <Focusable flow-children="column">
+            <div className={`${playtimeReportsClass}__list-header`}>
+              <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.trackedGames")}</span>
+              <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(filteredOverall.length)}</span>
+              <div className={`${playtimeReportsClass}__list-rule`} />
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
+                <Focusable
+                  data-manage-action="sort"
+                  className={`${playtimeReportsClass}__header-btn`}
+                  noFocusRing
+                  onActivate={(event) => openSortMenu(event?.currentTarget ?? null)}
+                  onClick={(event) => openSortMenu(event.currentTarget)}
+                >
+                  {sortArrowIcon}
+                  <span>{t(`playtimeSetup.sort_${sortBy}`)}</span>
+                </Focusable>
+              </Focusable>
+            </div>
+
+            <Focusable flow-children="column" className={`${playtimeReportsClass}__game-list`}>
+              {filteredOverall.length > 0 ? filteredOverall.map((item, index) => (
+                <PlayTimeGameRow
+                  key={item.game.id}
+                  gameId={item.game.id}
+                  title={item.game.name}
+                  seconds={item.totalTime}
+                  maxSeconds={maxGameTime}
+                  totalPeriodSeconds={totalAllTime}
+                  sessions={item.totalSessions}
+                  lastPlayedLabel={item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined}
+                  displayTime={snapshot.settings.displayTime}
+                  coverScale={snapshot.settings.coverScale}
+                  barColor={PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]}
+                  resolvedCoverUrl={resolvedCovers[item.game.id]}
+                  focusKey={`playtime-manage-${item.game.id}`}
+                  initialFocus={index === 0}
+                  onActivate={() => openManageModal(item.game)}
+                />
+              )) : (
+                <div className={`${playtimeReportsClass}__empty-card`}>
+                  <div>{search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity")}</div>
+                  {search.trim() ? (
+                    <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setSearch("")}>
+                      {t("playtimeScreens.clearFilters")}
+                    </DialogButton>
+                  ) : null}
+                </div>
+              )}
+            </Focusable>
+          </Focusable>
         </Focusable>
-        <Field label={t("playtimeScreens.delta")} focusable={false}>
-          {delta === null ? t("playtimeScreens.invalidTime") : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${formatPlaytimeDuration(Math.abs(delta), snapshot.settings.displayTime)}`}
-        </Field>
-        <ButtonItem
-          label={t("playtimeScreens.applyAdjustment")}
-          layout="inline"
-          disabled={!selectedGame || targetTotal === null || delta === 0 || busy}
-          onClick={review}
-        >
-          {t("playtimeScreens.reviewApply")}
-        </ButtonItem>
-        {saved ? <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("success")}>{t("playtimeScreens.adjustmentSaved")}</div>
-        </Field> : null}
-        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
-      </DialogControlsSection>
-    </>;
+      </div>
+    );
   }
 
   return (
-    <PlayTimePageShell title={t("playtimeScreens.manualAdjust")}>
+    <PlayTimePageShell
+      title={t("playtimeScreens.manualAdjust")}
+      scrollable
+      hideHeader={showChrome}
+      topBar={topBar}
+      onOptionsButton={showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined}
+      onOptionsActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
+      onMenuButton={showChrome ? () => setRefreshCount((count) => count + 1) : undefined}
+      onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}
+    >
       {content}
     </PlayTimePageShell>
   );

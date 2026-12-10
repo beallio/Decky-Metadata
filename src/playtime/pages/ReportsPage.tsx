@@ -16,7 +16,7 @@ import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, res
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
-import { PLAYTIME_ROUTES, playtimeGameRoute } from "../routes";
+import { PLAYTIME_ROUTES, playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, translateBackendError, useT } from "../../i18n";
 import { currentRouteHistoryKey } from "../../settingsRoute";
@@ -38,6 +38,7 @@ import {
   type ReportsFilterState,
 } from "../components/ReportsFilterModal";
 import {
+  PLAYTIME_EXTENDED_PALETTE,
   PLAYTIME_USAGE_PALETTE,
   playtimeReportsClass,
   playtimeReportsCss,
@@ -174,7 +175,8 @@ type ReportsReturnState = {
   offset: number;
   gamePage: number;
   filters: ReportsFilterState;
-  gameId: string;
+  gameId?: string;
+  dayDate?: string;
   historyKey: string | null;
 };
 
@@ -182,6 +184,7 @@ const reportsReturnStates = new Map<string, ReportsReturnState>();
 let pendingReportsReturn: ReportsReturnState | null = null;
 
 const gameFocusKey = (gameId: string): string => `playtime-game-${gameId}`;
+const dayFocusKey = (date: string): string => `playtime-day-${date}`;
 
 const rememberReportsReturnState = (state: Omit<ReportsReturnState, "historyKey">) => {
   const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
@@ -269,7 +272,7 @@ export function ReportsPage(): JSX.Element {
   const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
   const [offset, setOffset] = useState(() => initialReturn?.offset ?? 0);
   const [filters, setFilters] = useState<ReportsFilterState>(() => initialReturn?.filters ?? { ...DEFAULT_REPORTS_FILTER });
-  const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
+  const [selectedDayDate, setSelectedDayDate] = useState<string | null>(() => initialReturn?.dayDate ?? null);
   const [refreshCount, setRefreshCount] = useState(0);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
@@ -287,7 +290,13 @@ export function ReportsPage(): JSX.Element {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
-  const returnFocusKeyRef = useRef<string | null>(initialReturn ? gameFocusKey(initialReturn.gameId) : null);
+  const returnFocusKeyRef = useRef<string | null>(
+    initialReturn?.dayDate
+      ? dayFocusKey(initialReturn.dayDate)
+      : initialReturn?.gameId
+        ? gameFocusKey(initialReturn.gameId)
+        : null,
+  );
   const pendingPageScrollResetRef = useRef(false);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
@@ -313,7 +322,12 @@ export function ReportsPage(): JSX.Element {
     }
   };
 
+  const didMountDayResetRef = useRef(false);
   useEffect(() => {
+    if (!didMountDayResetRef.current) {
+      didMountDayResetRef.current = true;
+      return;
+    }
     setSelectedDayDate(null);
     resetShellScroll(shellRef.current);
   }, [range, tab, snapshot.scope]);
@@ -466,6 +480,11 @@ export function ReportsPage(): JSX.Element {
   const openGame = (gameId: string) => {
     rememberReportsReturnState({ tab, offset, gamePage, filters, gameId });
     Navigation.Navigate(playtimeGameRoute(gameId));
+  };
+
+  const openDay = (date: string) => {
+    rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date });
+    Navigation.Navigate(playtimeDayRoute(date));
   };
 
   const leaveReports = () => {
@@ -650,6 +669,20 @@ export function ReportsPage(): JSX.Element {
     [usageSegments],
   );
 
+  // Every game in the period receives a deterministic distinct color for stacked bars;
+  // top 4 match the Playtime Share legend above identically.
+  const barColorByGameId = useMemo(() => {
+    const map = new Map<string, string>();
+    gamesByTime.forEach((item, index) => {
+      map.set(
+        item.game.id,
+        segmentColorByGameId.get(item.game.id)
+          ?? PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length]!,
+      );
+    });
+    return map;
+  }, [gamesByTime, segmentColorByGameId]);
+
   const dailyRows = useMemo(() => {
     if (!daily || tab === "allTime" || daily.data.every((day) => day.total <= 0)) return [];
     const byDate = new Map(daily.data.map((day) => [day.date, day]));
@@ -709,21 +742,31 @@ export function ReportsPage(): JSX.Element {
       </PlayTimeEmptyFocus>
     );
   } else {
-    const activeDayTopGame = activeDay?.games
+    const activeDayGames = (activeDay?.games ?? [])
+      .filter((entry) => entry.totalTime > 0)
       .slice()
-      .sort((left, right) => right.totalTime - left.totalTime)[0]?.game.name;
+      .sort((left, right) => right.totalTime - left.totalTime);
+    const activeDayTopGame = activeDayGames[0]?.game.name;
+    const activeDayLabel = activeDay
+      ? formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" })
+      : "";
     const activeDaySummary = activeDay
-      ? activeDay.total > 0 && activeDayTopGame
-        ? t("playtimeScreens.daySummary", {
-          day: formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" }),
+      ? activeDay.total > 0 && activeDayGames.length > 1
+        ? t("playtimeScreens.daySummaryMulti", {
+          count: activeDayGames.length,
+          day: activeDayLabel,
           duration: formatPlaytimeDuration(activeDay.total, displayTime),
-          game: activeDayTopGame,
+          game: activeDayTopGame ?? "",
         })
-        : activeDay.total > 0
-          ? `${formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" })}: ${formatPlaytimeDuration(activeDay.total, displayTime)}`
-          : t("playtimeScreens.daySummaryEmpty", {
-            day: formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" }),
+        : activeDay.total > 0 && activeDayTopGame
+          ? t("playtimeScreens.daySummary", {
+            day: activeDayLabel,
+            duration: formatPlaytimeDuration(activeDay.total, displayTime),
+            game: activeDayTopGame,
           })
+          : activeDay.total > 0
+            ? `${activeDayLabel}: ${formatPlaytimeDuration(activeDay.total, displayTime)}`
+            : t("playtimeScreens.daySummaryEmpty", { day: activeDayLabel })
       : "";
 
     topBar = (
@@ -980,26 +1023,80 @@ export function ReportsPage(): JSX.Element {
                         const label = tab === "weekly"
                           ? formatDate(dayDate, { weekday: "short" })
                           : formatNumber(dayDate.getDate());
+                        const stackedGames = day.games
+                          .filter((entry) => entry.totalTime > 0)
+                          .slice()
+                          .sort((left, right) => right.totalTime - left.totalTime);
+                        const hasPlaytime = day.total > 0;
+                        const handleDayActivate = () => {
+                          setSelectedDayDate(day.date);
+                          if (hasPlaytime) openDay(day.date);
+                        };
                         return (
                           <Focusable
                             key={day.date}
+                            data-reports-day={day.date}
+                            data-playtime-focus-key={dayFocusKey(day.date)}
                             className={`${playtimeReportsClass}__daily-col${isSelected ? " is-selected" : ""}${isWeekend ? " is-weekend" : ""}`}
                             noFocusRing
                             onGamepadFocus={() => setSelectedDayDate(day.date)}
-                            onActivate={() => setSelectedDayDate(day.date)}
-                            onClick={() => setSelectedDayDate(day.date)}
+                            onMouseEnter={() => setSelectedDayDate(day.date)}
+                            onActivate={handleDayActivate}
+                            onClick={handleDayActivate}
+                            onOKActionDescription={hasPlaytime ? t("playtimeScreens.openDailyReportHint") : undefined}
                           >
                             <div className={`${playtimeReportsClass}__daily-track`}>
-                              <div
-                                className={`${playtimeReportsClass}__daily-fill${day.total <= 0 ? " is-zero" : ""}`}
-                                style={{ height: day.total > 0 ? `${pct}%` : "2px" }}
-                              />
+                              {hasPlaytime ? (
+                                <div
+                                  className={`${playtimeReportsClass}__daily-stack`}
+                                  style={{ height: `${pct}%` }}
+                                >
+                                  {stackedGames.map((entry, segIndex) => (
+                                    <div
+                                      key={entry.game.id}
+                                      data-day-game-id={entry.game.id}
+                                      className={`${playtimeReportsClass}__daily-seg`}
+                                      style={{
+                                        height: `${(entry.totalTime / Math.max(1, day.total)) * 100}%`,
+                                        background: barColorByGameId.get(entry.game.id)
+                                          ?? PLAYTIME_EXTENDED_PALETTE[segIndex % PLAYTIME_EXTENDED_PALETTE.length],
+                                      }}
+                                    />
+                                  ))}
+                                </div>
+                              ) : (
+                                <div className={`${playtimeReportsClass}__daily-stack is-zero`} />
+                              )}
                             </div>
                             <span className={`${playtimeReportsClass}__daily-label`}>{label}</span>
                           </Focusable>
                         );
                       })}
                     </Focusable>
+                    {activeDay && activeDayGames.length > 0 ? (
+                      <div className={`${playtimeReportsClass}__daily-breakdown`}>
+                        <div className={`${playtimeReportsClass}__daily-breakdown-items`}>
+                          {activeDayGames.slice(0, 5).map((entry, idx) => (
+                            <span key={entry.game.id} className={`${playtimeReportsClass}__usage-item`}>
+                              <span
+                                className={`${playtimeReportsClass}__usage-dot`}
+                                style={{
+                                  background: barColorByGameId.get(entry.game.id)
+                                    ?? PLAYTIME_EXTENDED_PALETTE[idx % PLAYTIME_EXTENDED_PALETTE.length],
+                                }}
+                              />
+                              <span className={`${playtimeReportsClass}__usage-name`}>{entry.game.name}</span>
+                              <span className={`${playtimeReportsClass}__usage-num`}>
+                                {formatPlaytimeDuration(entry.totalTime, displayTime)}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                        <span className={`${playtimeReportsClass}__daily-open-hint`}>
+                          {t("playtimeScreens.openDailyReportHint")}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <div className={`${playtimeReportsClass}__empty-card`}>

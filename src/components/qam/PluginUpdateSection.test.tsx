@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import type { PluginUpdateCandidate } from "../../types";
 import type { PluginUpdateController } from "../../updater/pluginUpdateController";
 
@@ -284,7 +285,7 @@ describe("PluginUpdateBody", () => {
 
   it("renders the Developer subsection and toggles the Testing tab", () => {
     const rendered = render();
-    const headers = children(rendered).filter((node) => node.type === "DialogControlsSectionHeader");
+    const headers = children(rendered).filter((node) => node.type === SettingsSectionHeader);
     expect(headers.map((header) => text(header))).toContain("Developer");
     const toggle = children(rendered).find(
       (node) => node.type === "ToggleField" && node.props?.label === "Enable Testing tab",

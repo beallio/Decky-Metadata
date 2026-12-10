@@ -3,7 +3,6 @@ import {
   ConfirmModal,
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   Field,
   Focusable,
   Menu,
@@ -13,6 +12,7 @@ import {
   showContextMenu,
   showModal,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { toaster } from "@decky/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -345,7 +345,7 @@ export function TestingBody() {
     <>
       <style>{testingCss}</style>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.testing.header")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.testing.header")}</SettingsSectionHeader>
         <Field focusable={false} description={t("qam.testing.eligibilityNote")} />
         <ButtonItem
           layout="inline"
