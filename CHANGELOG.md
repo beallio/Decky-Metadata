@@ -4,6 +4,10 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix
+
 ### Added
 
 - **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
