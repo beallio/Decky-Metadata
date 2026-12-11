@@ -283,8 +283,8 @@ export type ArtworkControllerDeps = {
   clearSteamArtworkSlot: (appId: number, slot: ArtworkSlot) => Promise<void>;
   getMetadataCache: () => Record<string, MetadataData>;
   isSteamGridDbActive: () => boolean;
-  getRecentsCapsuleConflict?: () => FeatureConflict;
-  installRecentsCapsulePatch?: () => () => void;
+  getRecentsCapsuleConflict: () => FeatureConflict;
+  installRecentsCapsulePatch: () => () => void;
   subscribePluginConflicts: (listener: () => void) => () => void;
   toastSuccess: (title: string, body: string) => void;
   toastError: (title: string, body: string) => void;
@@ -323,20 +323,13 @@ export class ArtworkController {
   }
 
   private resolveRecentsCapsuleConflict(): FeatureConflict {
-    if (this.deps.getRecentsCapsuleConflict) {
-      return this.deps.getRecentsCapsuleConflict();
-    }
-    return this.deps.isSteamGridDbActive()
-      ? { pluginName: "SteamGridDB", detectionAvailable: true }
-      : { pluginName: null, detectionAvailable: true };
+    return this.deps.getRecentsCapsuleConflict();
   }
 
   private applyRecentsCapsuleRuntime(effective: boolean): void {
     try {
       if (effective) {
-        this.disposeRecentsCapsule ??= (
-          this.deps.installRecentsCapsulePatch ?? installRecentsCapsulePatch
-        )();
+        this.disposeRecentsCapsule ??= this.deps.installRecentsCapsulePatch();
       } else {
         const dispose = this.disposeRecentsCapsule;
         this.disposeRecentsCapsule = undefined;
