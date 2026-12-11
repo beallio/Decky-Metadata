@@ -115,7 +115,7 @@ impl Session {
 }
 
 #[derive(Debug)]
-enum BridgeError {
+pub(crate) enum BridgeError {
     Cancelled,
     Retryable(String),
     Failure(String),
@@ -281,7 +281,7 @@ impl BigPictureEvaluator {
         tokio::select! {
             biased;
             _ = self.cancel.cancelled() => Err(BridgeError::Cancelled),
-            result = discover_targets(&self.discovery, url, timeout) => {
+            result = discover_json(&self.discovery, url, timeout) => {
                 select_big_picture_target(&result?)
             }
         }
@@ -316,36 +316,40 @@ impl BigPictureEvaluator {
         websocket_url: &str,
         handshake_timeout: Duration,
     ) -> Result<WebSocketStream<HandshakeBudgetIo>, BridgeError> {
-        let (url, host, port) = local_websocket_url(websocket_url)?;
-        let stream =
-            tokio::time::timeout(handshake_timeout, TcpStream::connect((host.as_str(), port)))
-                .await
-                .map_err(|_| {
-                    BridgeError::Retryable("DevTools WebSocket connect timed out".into())
-                })?
-                .map_err(|error| BridgeError::Retryable(error.to_string()))?;
-        let handshake_budget = Arc::new(AtomicUsize::new(MAX_UPGRADE_HEADER_BYTES));
-        let handshake_active = Arc::new(AtomicBool::new(true));
-        let transport = HandshakeBudgetIo {
-            stream,
-            remaining: Arc::clone(&handshake_budget),
-            active: Arc::clone(&handshake_active),
-        };
-        let mut config = WebSocketConfig::default();
-        config.max_frame_size = Some(MAX_RESPONSE_BYTES);
-        config.max_message_size = Some(MAX_RESPONSE_BYTES);
-        let (websocket, _) = tokio::time::timeout(
-            handshake_timeout,
-            client_async_with_config(url.as_str(), transport, Some(config)),
-        )
-        .await
-        .map_err(|_| {
-            BridgeError::Retryable("DevTools WebSocket upgrade header timed out".into())
-        })?
-        .map_err(websocket_error)?;
-        handshake_active.store(false, Ordering::Relaxed);
-        Ok(websocket)
+        connect_websocket(websocket_url, handshake_timeout).await
     }
+}
+
+/// A bounded local DevTools WebSocket upgrade, shared by the Big Picture evaluator and the
+/// browser-level Store input session.
+pub(crate) async fn connect_websocket(
+    websocket_url: &str,
+    handshake_timeout: Duration,
+) -> Result<WebSocketStream<HandshakeBudgetIo>, BridgeError> {
+    let (url, host, port) = local_websocket_url(websocket_url)?;
+    let stream = tokio::time::timeout(handshake_timeout, TcpStream::connect((host.as_str(), port)))
+        .await
+        .map_err(|_| BridgeError::Retryable("DevTools WebSocket connect timed out".into()))?
+        .map_err(|error| BridgeError::Retryable(error.to_string()))?;
+    let handshake_budget = Arc::new(AtomicUsize::new(MAX_UPGRADE_HEADER_BYTES));
+    let handshake_active = Arc::new(AtomicBool::new(true));
+    let transport = HandshakeBudgetIo {
+        stream,
+        remaining: Arc::clone(&handshake_budget),
+        active: Arc::clone(&handshake_active),
+    };
+    let mut config = WebSocketConfig::default();
+    config.max_frame_size = Some(MAX_RESPONSE_BYTES);
+    config.max_message_size = Some(MAX_RESPONSE_BYTES);
+    let (websocket, _) = tokio::time::timeout(
+        handshake_timeout,
+        client_async_with_config(url.as_str(), transport, Some(config)),
+    )
+    .await
+    .map_err(|_| BridgeError::Retryable("DevTools WebSocket upgrade header timed out".into()))?
+    .map_err(websocket_error)?;
+    handshake_active.store(false, Ordering::Relaxed);
+    Ok(websocket)
 }
 
 fn websocket_error(error: WebSocketError) -> BridgeError {
@@ -390,7 +394,7 @@ fn local_websocket_url(raw: &str) -> Result<(reqwest::Url, String, u16), BridgeE
     Ok((url, host, port))
 }
 
-async fn discover_targets(
+pub(crate) async fn discover_json(
     client: &Client,
     url: &str,
     timeout: Duration,
@@ -538,7 +542,7 @@ fn evaluation_result(target: &Value, mut response: Value) -> Result<Value, Bridg
 }
 
 #[derive(Debug)]
-struct HandshakeBudgetIo {
+pub(crate) struct HandshakeBudgetIo {
     stream: TcpStream,
     remaining: Arc<AtomicUsize>,
     active: Arc<AtomicBool>,

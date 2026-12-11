@@ -32,6 +32,8 @@ pub struct AppState {
     pub cancel: CancellationToken,
     pub http: Http,
     pub cef: crate::cef_bridge::BigPictureEvaluator,
+    /// Issue 105 Store gamepad workaround. Runs only while the frontend keeps it enabled.
+    pub store_input: crate::store_input::StoreInputWorkaround,
     storage: OnceCell<Mutex<Storage>>,
     pub delisted: Mutex<Option<Arc<Value>>>,
     pub provider_cache: Mutex<crate::provider_cache::ProviderCache>,
@@ -52,11 +54,13 @@ impl AppState {
         let cancel = CancellationToken::new();
         let http = Http::new(cancel.clone())?;
         let cef = crate::cef_bridge::BigPictureEvaluator::new(cancel.child_token())?;
+        let store_input = crate::store_input::StoreInputWorkaround::new(cancel.child_token())?;
         Ok(Arc::new(Self {
             env,
             cancel,
             http,
             cef,
+            store_input,
             storage: OnceCell::new(),
             delisted: Mutex::new(None),
             provider_cache: Mutex::new(Default::default()),
@@ -282,6 +286,7 @@ impl AppState {
             logging::event("load", "provider cache save failed", json!({"error": error}), log::Level::Warn);
         }
         self.cancel.cancel();
+        self.store_input.close().await;
         self.cef.close().await;
         // A replacement already in progress must finish its atomic section.
         tokio::time::timeout(Duration::from_secs(4), async {

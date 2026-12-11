@@ -55330,6 +55330,34 @@ const installStoreInfoRow = () => {
     };
 };
 
+/** True when the backend accepted this owner's start/stop; false only for a stale non-owner stop. */
+const setStoreInputWorkaround = callable("set_store_input_workaround");
+const newOwnerToken = () => `store-input-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+/**
+ * Arms the Store page input multiplexer for this plugin instance's lifetime.
+ *
+ * The backend installs the in-page hook on every new Store document; the owner
+ * token lets a dismount from a previous instance stop only its own hook, never
+ * the hook of an instance that started later.
+ */
+const installStoreInputWorkaround = () => {
+    const owner = newOwnerToken();
+    let stopped = false;
+    // Deferring also turns a synchronous callable failure into a logged rejection.
+    const start = Promise.resolve()
+        .then(() => setStoreInputWorkaround(owner, true))
+        .catch((error) => warn("bridge", "store input workaround start failed", error));
+    return () => {
+        if (stopped)
+            return;
+        stopped = true;
+        // The stop follows the start so it can never overtake it and leave the hook armed.
+        void start
+            .then(() => setStoreInputWorkaround(owner, false))
+            .catch((error) => warn("bridge", "store input workaround stop failed", error));
+    };
+};
+
 const METADATA_ROUTE = "/decky-metadata/:appid";
 const noCleanup = () => undefined;
 const setupOptional = (name, setup, fallback) => {
@@ -55427,6 +55455,7 @@ var index = DFL.definePlugin(() => {
     const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
     const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
     const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
+    const stopStoreInputWorkaround = setupOptional("installStoreInputWorkaround", installStoreInputWorkaround, noCleanup);
     const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
     setupOptional("metadata route registration", () => routerHook.addRoute(METADATA_ROUTE, () => SP_JSX.jsx(MetadataPage, {}), { exact: true }), undefined);
     setupOptional("settings route registration", () => routerHook.addRoute(SETTINGS_ROUTE, () => SP_JSX.jsx(SettingsPage, {}), { exact: true }), undefined);
@@ -55445,6 +55474,7 @@ var index = DFL.definePlugin(() => {
             stopMiniAchievementsController();
             stopProtonDbCovers();
             stopStoreInfoRow();
+            stopStoreInputWorkaround();
             stopProtonDbGameView();
             protonDbBadgeController.stop();
             artworkController.stop();

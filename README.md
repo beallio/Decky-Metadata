@@ -67,6 +67,10 @@ Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by d
 
 ![HowLongToBeat completion times on the Hades game page](assets/decky-metadata-hltb.png?cacheBuster=20261203)
 
+### Store page controller input
+
+Decky Metadata works around a Steam bug that can stop the D-pad and buttons on Store pages. The repair is automatic, and an open page keeps working when you reload or disable the plugin. An already-open page may refresh once to apply the repair, but review or search text is kept; if you are editing, reload the Store page when you are finished.
+
 ### Game trailers
 
 Turn on **Enable trailers** under **Settings → Game trailers** (off by default) to play game trailers over hero artwork on game pages and muted previews behind the Home carousel. Trailers stream from Steam first (with IGN fallback) and never alter your saved artwork. See [watching game trailers](docs/help/game-trailers.md).
