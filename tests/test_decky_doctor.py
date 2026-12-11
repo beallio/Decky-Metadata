@@ -142,6 +142,33 @@ def test_archive_metadata_rejects_invalid_native_payload(
     assert metadata["native_backend"]["valid"] is False
     assert metadata["native_backend"]["error"]
 
+def test_remote_probe_allows_dynamic_aarch64_but_rejects_dynamic_x86_64(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scripts: list[str] = []
+
+    def capture_probe(*args: str) -> subprocess.CompletedProcess[str]:
+        if len(args) > 1 and args[-1] == "exit":
+            return subprocess.CompletedProcess(args, 0, "", "")
+        scripts.append(args[-1])
+        return subprocess.CompletedProcess(args, 0, '{"backend": {"valid": true}}', "")
+
+    monkeypatch.setattr(doctor, "run", capture_probe)
+    doctor.deck_checks(Path("."))
+    probe = scripts[0]
+    source = probe[probe.index("ARCH_MACHINES ="):probe.index("\nplugin_root =")]
+
+    for arch, machine, expected in (
+        ("aarch64", 183, None),
+        ("x86_64", 62, "dynamic interpreter is present"),
+    ):
+        namespace = {
+            "platform": type("Platform", (), {"machine": lambda self, arch=arch: arch})(),
+            "struct": struct,
+        }
+        exec(source, namespace)
+        assert namespace["elf_error"](_elf64(machine=machine, interpreter=True)) == expected
+
 
 def test_aggregation_precedence():
     assert aggregate([check("a", "PASS", "ok")]) == "PASS"

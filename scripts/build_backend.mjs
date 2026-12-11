@@ -10,10 +10,9 @@ export const BACKEND_TARGETS = Object.freeze({
     arch: "x86_64",
     triple: "x86_64-unknown-linux-musl",
     ccEnv: "CC_x86_64_unknown_linux_musl",
+    cc: "musl-gcc",
     elfMachine: 62,
     archivePath: "bin/backend",
-    hostNodeArch: "x64",
-    crossCc: "x86_64-linux-musl-gcc",
   }),
   // DroidDeck's default native userland maps guest paths with an LD_PRELOAD hook,
   // which a static binary bypasses, so aarch64 links dynamically against glibc.
@@ -21,11 +20,9 @@ export const BACKEND_TARGETS = Object.freeze({
     arch: "aarch64",
     triple: "aarch64-unknown-linux-gnu",
     ccEnv: "CC_aarch64_unknown_linux_gnu",
+    cc: "gcc",
     elfMachine: 183,
     archivePath: "bin/backend-aarch64",
-    hostNodeArch: "arm64",
-    nativeCc: "gcc",
-    crossCc: "aarch64-linux-gnu-gcc",
     interpreter: "/lib/ld-linux-aarch64.so.1",
     // ubuntu-24.04-arm build host; DroidDeck's Ubuntu 26.04 rootfs ships glibc 2.43.
     maxGlibcMinor: 39,
@@ -77,8 +74,7 @@ function cargoEnvironment(tmpDir, target) {
   const env = { ...process.env, TMPDIR: tmpDir };
   env.CARGO_HOME ||= path.join(tmpDir, "cargo-home");
   env.CARGO_TARGET_DIR ||= path.join(tmpDir, "cargo-target", "Decky-Metadata");
-  env[target.ccEnv] ||=
-    process.arch === target.hostNodeArch ? (target.nativeCc ?? "musl-gcc") : target.crossCc;
+  env[target.ccEnv] ||= target.cc;
   fs.mkdirSync(env.CARGO_HOME, { recursive: true });
   fs.mkdirSync(env.CARGO_TARGET_DIR, { recursive: true });
   return env;
