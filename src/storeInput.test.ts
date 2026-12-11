@@ -364,6 +364,31 @@ const runGuard = (options: GuardOptions = {}): GuardRun => {
 };
 
 describe("store input guard", () => {
+  it("lets the real guard trust the real Store dispatcher without reloading", () => {
+    const browserView = createNativeBrowserView();
+    const reload = vi.fn();
+    const location = {
+      protocol: "https:",
+      hostname: "store.steampowered.com",
+      port: "",
+      reload,
+    };
+    const window: PayloadWindow = {
+      location: location as unknown as URL,
+      top: undefined,
+      SteamClient: { BrowserView: browserView },
+    };
+    window.top = window;
+    const document = { activeElement: null, querySelectorAll: () => [] };
+    const context = createContext({ window, document, location });
+
+    runInContext(PAYLOAD, context);
+    const result = runInContext(GUARD, context) as GuardResult;
+
+    expect(result).toEqual({ applied: true, dirty: false, store: true, reload: false });
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("reloads once from inside the guard on a clean Store page", () => {
     const focusedButton = { type: "button", value: "Continue" };
     const run = runGuard({
