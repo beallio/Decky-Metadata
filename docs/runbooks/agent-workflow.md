@@ -124,7 +124,7 @@ Pinned inputs (both harness files check them):
 |---|---|
 |Upstream Loader|`SteamDeckHomebrew/decky-loader` `v3.3.0` `PluginLoader` (tag commit `67196adf`); get it with `gh release download v3.3.0 -R SteamDeckHomebrew/decky-loader -p PluginLoader` and check the release asset digest|
 |Fork Loader|`beallio/decky-loader` `main` at `98bce11`, the measured runtime bundle built from source; its constants move only with a new run|
-|Plugin SDK and shim|`58072a7`: `backend-rust/Cargo.toml` `decky-plugin` `rev`, and the root `main.py`, which copies the SDK's `backend-rust/decky-plugin/shim/main.py` (see the `main.py` header; `scripts/package.mjs` stages it)|
+|Plugin SDK and shim|`f642fa5`: `backend-rust/Cargo.toml` `decky-plugin` `rev`, and the root `main.py`, which copies the SDK's `backend-rust/decky-plugin/shim/main.py` (see the `main.py` header; `scripts/package.mjs` stages it)|
 
 Build the fork bundle from a detached clone of that commit. Its build checks the
 upstream `v3.3.0` tag, so fetch it first:

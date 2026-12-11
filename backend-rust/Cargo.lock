@@ -176,7 +176,7 @@ checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "decky-metadata-backend"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "chrono",
  "crc32fast",
@@ -198,7 +198,7 @@ dependencies = [
 [[package]]
 name = "decky-plugin"
 version = "0.1.0"
-source = "git+https://github.com/beallio/decky-loader?rev=58072a72566942368897f88485f0c61cf4afd213#58072a72566942368897f88485f0c61cf4afd213"
+source = "git+https://github.com/beallio/decky-loader?rev=f642fa5bd59d4b43e837eba17955c44c3641f80e#f642fa5bd59d4b43e837eba17955c44c3641f80e"
 dependencies = [
  "libc",
  "log",

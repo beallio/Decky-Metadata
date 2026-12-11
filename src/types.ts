@@ -184,6 +184,7 @@ export type ArtworkSettings = {
   showAssetAuthor: boolean;
   showAssetSize: boolean;
   translucentHeader: boolean;
+  matchRecentsCapsule: boolean;
   slots: ArtworkSlotFlags;
   sgdbApiKey: string;
   defaultTab: ArtworkTabId;

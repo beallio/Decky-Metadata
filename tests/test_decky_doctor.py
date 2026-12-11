@@ -38,9 +38,18 @@ def _elf64(
 
 
 def _write_archive(
-    path: Path, *, backend: str = "bin/backend", mode: int = 0o755, native: bytes | None = None
+    path: Path,
+    *,
+    backend: str = "bin/backend",
+    mode: int = 0o755,
+    native: bytes | None = None,
+    backends: dict[str, str] | None = None,
+    arm64_native: bytes | None = None,
+    arm64_mode: int = 0o755,
 ) -> None:
-    plugin = {"version": "0.5.5+abc123", "backend": backend}
+    plugin: dict[str, object] = {"version": "0.5.5+abc123", "backend": backend}
+    if backends is not None:
+        plugin["backends"] = backends
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr("Decky-Metadata/plugin.json", json.dumps(plugin))
         archive.writestr("Decky-Metadata/dist/index.js", b"frontend")
@@ -48,6 +57,11 @@ def _write_archive(
         info.create_system = 3
         info.external_attr = (stat.S_IFREG | mode) << 16
         archive.writestr(info, _elf64() if native is None else native)
+        if arm64_native is not None:
+            arm_info = zipfile.ZipInfo("Decky-Metadata/bin/backend-aarch64")
+            arm_info.create_system = 3
+            arm_info.external_attr = (stat.S_IFREG | arm64_mode) << 16
+            archive.writestr(arm_info, arm64_native)
 
 
 def test_archive_metadata_reports_verified_native_payload(tmp_path: Path) -> None:
@@ -63,6 +77,47 @@ def test_archive_metadata_reports_verified_native_payload(tmp_path: Path) -> Non
     assert native["mode"] == "100755"
     assert native["sha256"] == hashlib.sha256(_elf64()).hexdigest()
     assert native["valid"] is True
+
+
+def test_archive_metadata_validates_multiarch_backends(tmp_path: Path) -> None:
+    archive = tmp_path / "Decky-Metadata.zip"
+    arm64 = _elf64(machine=183)
+    _write_archive(
+        archive,
+        backends={"x86_64": "bin/backend", "aarch64": "bin/backend-aarch64"},
+        arm64_native=arm64,
+    )
+
+    metadata = archive_metadata(archive)
+
+    assert metadata["native_backend"]["valid"] is True
+    assert metadata["native_backends"]["aarch64"]["valid"] is True
+    assert metadata["native_backends"]["aarch64"]["sha256"] == hashlib.sha256(arm64).hexdigest()
+
+    swapped = tmp_path / "swapped.zip"
+    _write_archive(
+        swapped,
+        backends={"x86_64": "bin/backend", "aarch64": "bin/backend-aarch64"},
+        arm64_native=_elf64(machine=62),
+    )
+    swapped_meta = archive_metadata(swapped)
+    assert swapped_meta["native_backend"]["valid"] is False
+    assert "aarch64" in str(swapped_meta["native_backend"]["error"])
+
+    null_backends = tmp_path / "null-backends.zip"
+    with zipfile.ZipFile(null_backends, "w") as zf:
+        zf.writestr(
+            "Decky-Metadata/plugin.json",
+            json.dumps({"version": "0.5.5+abc123", "backend": "bin/backend", "backends": None}),
+        )
+        zf.writestr("Decky-Metadata/dist/index.js", b"frontend")
+        info = zipfile.ZipInfo("Decky-Metadata/bin/backend")
+        info.create_system = 3
+        info.external_attr = (stat.S_IFREG | 0o755) << 16
+        zf.writestr(info, _elf64())
+    null_meta = archive_metadata(null_backends)
+    assert null_meta["native_backend"]["valid"] is False
+    assert "non-empty object" in str(null_meta["native_backend"]["error"])
 
 
 @pytest.mark.parametrize(
@@ -86,6 +141,33 @@ def test_archive_metadata_rejects_invalid_native_payload(
 
     assert metadata["native_backend"]["valid"] is False
     assert metadata["native_backend"]["error"]
+
+def test_remote_probe_allows_dynamic_aarch64_but_rejects_dynamic_x86_64(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scripts: list[str] = []
+
+    def capture_probe(*args: str) -> subprocess.CompletedProcess[str]:
+        if len(args) > 1 and args[-1] == "exit":
+            return subprocess.CompletedProcess(args, 0, "", "")
+        scripts.append(args[-1])
+        return subprocess.CompletedProcess(args, 0, '{"backend": {"valid": true}}', "")
+
+    monkeypatch.setattr(doctor, "run", capture_probe)
+    doctor.deck_checks(Path("."))
+    probe = scripts[0]
+    source = probe[probe.index("ARCH_MACHINES ="):probe.index("\nplugin_root =")]
+
+    for arch, machine, expected in (
+        ("aarch64", 183, None),
+        ("x86_64", 62, "dynamic interpreter is present"),
+    ):
+        namespace = {
+            "platform": type("Platform", (), {"machine": lambda self, arch=arch: arch})(),
+            "struct": struct,
+        }
+        exec(source, namespace)
+        assert namespace["elf_error"](_elf64(machine=machine, interpreter=True)) == expected
 
 
 def test_aggregation_precedence():

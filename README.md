@@ -47,7 +47,7 @@ Open **Edit Metadata... → Artwork** on any Steam or non-Steam game to browse c
 
 ![Logo position editor with live Game View preview and snap points](assets/decky-metadata-logo-positioner.png?cacheBuster=20261203)
 
-Customize artwork settings (optional SteamGridDB API key, tab order, automatic Official Steam artwork, translucent header, author/size labels) under **Settings → Artwork**. See [editing games](docs/help/editing-games.md) for full controls.
+Customize artwork settings (matching recents capsule, optional SteamGridDB API key, tab order, automatic Official Steam artwork, translucent header, author/size labels) under **Settings → Artwork**. See [editing games](docs/help/editing-games.md) for full controls.
 
 ### Compatibility status
 

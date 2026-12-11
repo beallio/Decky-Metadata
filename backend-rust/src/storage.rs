@@ -34,7 +34,9 @@ impl Storage {
     pub async fn open(settings_dir: PathBuf) -> Result<Self, String> {
         tokio::fs::create_dir_all(&settings_dir)
             .await
-            .map_err(|error| format!("failed creating settings directory: {error}"))?;
+            .map_err(|error| {
+                format!("failed creating settings directory {}: {error}", settings_dir.display())
+            })?;
         let mut store = Self {
             data: default_data(),
             dir: settings_dir,
@@ -527,6 +529,7 @@ pub fn default_artwork_settings() -> Value {
         "showAssetAuthor": false,
         "showAssetSize": false,
         "translucentHeader": false,
+        "matchRecentsCapsule": false,
         "slots": {
             "cover": true,
             "wide": true,
@@ -807,6 +810,7 @@ pub fn normalize_artwork_settings(value: &Value) -> Value {
             "showAssetAuthor",
             "showAssetSize",
             "translucentHeader",
+            "matchRecentsCapsule",
         ] {
             if let Some(flag) = source.get(key).and_then(Value::as_bool) {
                 normalized.insert(key.to_owned(), Value::Bool(flag));
@@ -1079,6 +1083,9 @@ pub fn validate_artwork_settings(value: &Value) -> Result<Value, String> {
             .is_some_and(|value| !value.is_boolean())
         || source
             .get("translucentHeader")
+            .is_some_and(|value| !value.is_boolean())
+        || source
+            .get("matchRecentsCapsule")
             .is_some_and(|value| !value.is_boolean())
     {
         return Err(invalid());
@@ -2249,17 +2256,20 @@ mod tests {
         assert_eq!(artwork["showAssetAuthor"], false);
         assert_eq!(artwork["showAssetSize"], false);
         assert_eq!(artwork["translucentHeader"], false);
+        assert_eq!(artwork["matchRecentsCapsule"], false);
         assert_eq!(artwork["slots"]["cover"], false);
         assert_eq!(artwork["slots"]["logo"], true);
         assert_eq!(validate_artwork_settings(&artwork).unwrap(), artwork);
         let enabled = normalize_artwork_settings(&json!({
             "showAssetAuthor": true,
             "showAssetSize": true,
-            "translucentHeader": true
+            "translucentHeader": true,
+            "matchRecentsCapsule": true
         }));
         assert_eq!(enabled["showAssetAuthor"], true);
         assert_eq!(enabled["showAssetSize"], true);
         assert_eq!(enabled["translucentHeader"], true);
+        assert_eq!(enabled["matchRecentsCapsule"], true);
         assert_eq!(validate_artwork_settings(&enabled).unwrap(), enabled);
         assert!(validate_artwork_settings(&json!({"autoApply": true})).is_err());
         assert!(validate_artwork_settings(&json!({
@@ -2275,10 +2285,12 @@ mod tests {
         legacy_object.remove("showAssetAuthor");
         legacy_object.remove("showAssetSize");
         legacy_object.remove("translucentHeader");
+        legacy_object.remove("matchRecentsCapsule");
         let normalized = validate_artwork_settings(&legacy).unwrap();
         assert_eq!(normalized["showAssetAuthor"], false);
         assert_eq!(normalized["showAssetSize"], false);
         assert_eq!(normalized["translucentHeader"], false);
+        assert_eq!(normalized["matchRecentsCapsule"], false);
 
         let mut invalid = default_artwork_settings();
         invalid["showAssetSize"] = json!("yes");
@@ -2287,6 +2299,10 @@ mod tests {
         let mut invalid_header = default_artwork_settings();
         invalid_header["translucentHeader"] = json!("yes");
         assert!(validate_artwork_settings(&invalid_header).is_err());
+
+        let mut invalid_recents = default_artwork_settings();
+        invalid_recents["matchRecentsCapsule"] = json!("yes");
+        assert!(validate_artwork_settings(&invalid_recents).is_err());
     }
     #[test]
     fn legacy_scopes_and_unknown_settings_follow_loaded_key_presence() {
@@ -2573,6 +2589,15 @@ mod tests {
         std::fs::create_dir(dir.0.join(format!("{SETTINGS_FILE_NAME}.tmp"))).unwrap();
         assert!(Storage::open(dir.0.clone()).await.is_err());
         assert_eq!(tokio::fs::read(path).await.unwrap(), original);
+    }
+    #[tokio::test]
+    async fn settings_directory_failure_names_the_path() {
+        let dir = TempDir::new();
+        let blocker = dir.0.join("not-a-directory");
+        std::fs::write(&blocker, b"").unwrap();
+        let settings_dir = blocker.join("settings");
+        let error = Storage::open(settings_dir.clone()).await.err().unwrap();
+        assert!(error.contains(&settings_dir.display().to_string()), "{error}");
     }
     #[tokio::test]
     async fn cancelled_atomic_settings_write_still_renames_the_complete_file() {

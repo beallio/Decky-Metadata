@@ -47,6 +47,9 @@ def _environment(
     native_mode: int = 0o755,
     backend_path: str = "bin/backend",
     native_elf: bytes | None = None,
+    backends: dict[str, str] | None = None,
+    arm64_elf: bytes | None = None,
+    arm64_mode: int = 0o755,
 ) -> tuple[dict[str, str], str, str, str]:
     package_root = tmp_path / "package-root"
     package_root.mkdir(parents=True, exist_ok=True)
@@ -59,10 +62,14 @@ def _environment(
             manifest["version"] = archive_version
             if name == "plugin.json":
                 manifest["backend"] = backend_path
+                if backends is not None:
+                    manifest["backends"] = backends
             _add_file(output, f"Decky-Metadata/{name}", json.dumps(manifest).encode())
         _add_file(output, "Decky-Metadata/dist/index.js", bundle)
         _add_file(output, "Decky-Metadata/main.py", b"# SPDX-License-Identifier: 0BSD\n")
         _add_file(output, "Decky-Metadata/bin/backend", backend, native_mode)
+        if arm64_elf is not None:
+            _add_file(output, "Decky-Metadata/bin/backend-aarch64", arm64_elf, arm64_mode)
     archive_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     bundle_digest = hashlib.sha256(bundle).hexdigest()
     backend_digest = hashlib.sha256(backend).hexdigest()
@@ -91,7 +98,7 @@ esac
 [[ "${SSH_OFFLINE:-0}" == 1 ]] && exit 1
 case "$*" in
   *sha256sum*) echo "${REMOTE_SHA}" ;;
-  *plugin.json*) echo "${INSTALLED_VERSION} ${INSTALLED_BUNDLE_SHA} ${INSTALLED_NATIVE_SHA} ${INSTALLED_SHIM_SHA} ${INSTALLED_MANIFEST_SHA} ${INSTALLED_PACKAGE_SHA} ${INSTALLED_NATIVE_MODE}" ;;
+  *plugin.json*) echo "${INSTALLED_VERSION} ${INSTALLED_BUNDLE_SHA} ${INSTALLED_NATIVE_SHA} ${INSTALLED_SHIM_SHA} ${INSTALLED_MANIFEST_SHA} ${INSTALLED_PACKAGE_SHA} ${INSTALLED_NATIVE_MODE} ${INSTALLED_ARM64_SHA} ${INSTALLED_ARM64_MODE}" ;;
 esac
 """,
     )
@@ -145,6 +152,8 @@ exit 0
         "INSTALLED_MANIFEST_SHA": manifest_digest,
         "INSTALLED_PACKAGE_SHA": package_digest,
         "INSTALLED_NATIVE_MODE": "755",
+        "INSTALLED_ARM64_SHA": hashlib.sha256(arm64_elf).hexdigest() if arm64_elf is not None else "-",
+        "INSTALLED_ARM64_MODE": "755" if arm64_elf is not None else "-",
     }
     return env, archive_digest, bundle_digest, backend_digest
 
@@ -203,6 +212,51 @@ def test_native_path_elf_and_mode_are_required(tmp_path: Path) -> None:
         result = _invoke(env, "--json")
         assert result.returncode == 1
         assert json.loads(result.stdout)["LOCAL_VALIDATION"] == "FAIL"
+
+
+def test_multiarch_archive_validates_arm64_backend_and_rejects_bad_elf(tmp_path: Path) -> None:
+    valid_env, _, _, _ = _environment(
+        tmp_path / "valid-multiarch",
+        backends={"x86_64": "bin/backend", "aarch64": "bin/backend-aarch64"},
+        arm64_elf=_native_elf(machine=183),
+    )
+    ok = _invoke(valid_env, "--push", "--json")
+    assert ok.returncode == 0, ok.stderr
+    assert json.loads(ok.stdout)["LOCAL_VALIDATION"] == "PASS"
+    assert json.loads(ok.stdout)["INSTALLED_STATE"] == "CURRENT"
+
+    missing_arm64 = _invoke(
+        {**valid_env, "INSTALLED_ARM64_SHA": "missing", "INSTALLED_ARM64_MODE": "missing"},
+        "--push",
+        "--json",
+    )
+    assert missing_arm64.returncode == 0, missing_arm64.stderr
+    assert json.loads(missing_arm64.stdout)["INSTALLED_STATE"] == "REINSTALL_REQUIRED"
+
+    bad_env, _, _, _ = _environment(
+        tmp_path / "bad-multiarch",
+        backends={"x86_64": "bin/backend", "aarch64": "bin/backend-aarch64"},
+        arm64_elf=_native_elf(machine=62),
+    )
+    bad = _invoke(bad_env, "--json")
+    assert bad.returncode == 1
+    assert json.loads(bad.stdout)["LOCAL_VALIDATION"] == "FAIL"
+
+    null_env, _, _, _ = _environment(tmp_path / "null-backends")
+    archive = Path(null_env["DECKY_TEST_PACKAGE_ZIP"])
+    replacement = archive.with_suffix(".new")
+    with zipfile.ZipFile(archive) as src, zipfile.ZipFile(replacement, "w") as dst:
+        for info in src.infolist():
+            content = src.read(info.filename)
+            if info.filename == "Decky-Metadata/plugin.json":
+                manifest = json.loads(content)
+                manifest["backends"] = None
+                content = json.dumps(manifest).encode()
+            dst.writestr(info, content)
+    replacement.replace(archive)
+    null_res = _invoke(null_env, "--json")
+    assert null_res.returncode == 1
+    assert json.loads(null_res.stdout)["LOCAL_VALIDATION"] == "FAIL"
 
 
 def test_test_archive_override_quotes_paths_with_spaces(tmp_path: Path) -> None:

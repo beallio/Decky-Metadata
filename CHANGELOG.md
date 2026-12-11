@@ -4,6 +4,33 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix
+
+### Added
+
+- **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
+  packages now bundle an `x86_64` and an `aarch64` native backend in a single
+  universal `Decky-Metadata.zip` and dispatch automatically by host
+  architecture, fixing startup on ARM64 environments such as DroidDeck. The
+  `aarch64` backend uses the system C library, so it also works in DroidDeck's
+  default mode that runs without PRoot.
+- **Matching recents capsule.** Added a **Matching recents capsule** toggle
+  under **Settings → Artwork → Home screen** (off by default) that makes the
+  most recently played game on the Home screen render with the same portrait
+  capsule and column width as the rest of the Recent Games carousel.
+  Automatically yields when the SteamGridDB plugin is active in Decky Loader,
+  preserving any saved setting until SteamGridDB is disabled.
+
+### Fixed
+
+- **IGN trailer discovery via GraphQL.** Switched IGN game trailer lookup from
+  scraping `www.ign.com` HTML pages (which now return a client challenge page)
+  to IGN's GraphQL `contentFeed` API (`mollusk.apis.ign.com/graphql`), keeping
+  game-identity verification and direct MP4 delivery working in a single
+  request.
+
 ## [0.7.0] - 2026-12-04
 
 Add SteamGridDB artwork browser, Crop & fit, Logo Positioner, direct QAM Settings, and security & stability fixes

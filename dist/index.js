@@ -3276,7 +3276,11 @@ var qam$o = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$o = {
@@ -4266,7 +4270,11 @@ var qam$n = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$n = {
@@ -5258,7 +5266,11 @@ var qam$m = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$m = {
@@ -6248,7 +6260,11 @@ var qam$l = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$l = {
@@ -7238,7 +7254,11 @@ var qam$k = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$k = {
@@ -8228,7 +8248,11 @@ var qam$j = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$j = {
@@ -9219,7 +9243,11 @@ var qam$i = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$i = {
@@ -10209,7 +10237,11 @@ var qam$h = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$h = {
@@ -11200,7 +11232,11 @@ var qam$g = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$g = {
@@ -12191,7 +12227,11 @@ var qam$f = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$f = {
@@ -13180,7 +13220,11 @@ var qam$e = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$e = {
@@ -14170,7 +14214,11 @@ var qam$d = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$d = {
@@ -15159,7 +15207,11 @@ var qam$c = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$c = {
@@ -16149,7 +16201,11 @@ var qam$b = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$b = {
@@ -17141,7 +17197,11 @@ var qam$a = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$a = {
@@ -18132,7 +18192,11 @@ var qam$9 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$9 = {
@@ -19123,7 +19187,11 @@ var qam$8 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$8 = {
@@ -20114,7 +20182,11 @@ var qam$7 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$7 = {
@@ -21106,7 +21178,11 @@ var qam$6 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$6 = {
@@ -22096,7 +22172,11 @@ var qam$5 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$5 = {
@@ -23086,7 +23166,11 @@ var qam$4 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$4 = {
@@ -24076,7 +24160,11 @@ var qam$3 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$3 = {
@@ -25068,7 +25156,11 @@ var qam$2 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$2 = {
@@ -26057,7 +26149,11 @@ var qam$1 = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow$1 = {
@@ -27046,7 +27142,11 @@ var qam = {
 		showAssetSizeLabel: "Show image size on artwork",
 		showAssetSizeDescription: "Show the width and height on each image in Edit Metadata → Artwork.",
 		translucentHeaderLabel: "Translucent artwork header",
-		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header."
+		translucentHeaderDescription: "Use a blurred translucent header like Steam’s Library when scrolling in Edit Metadata → Artwork. Turn off for a solid header.",
+		homeHeading: "Home screen",
+		matchRecentsCapsuleLabel: "Matching recents capsule",
+		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
+		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
 var storeRow = {
@@ -28245,8 +28345,9 @@ const KNOWN_CONFLICTS = {
     trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
     miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
     hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
+    recentsCapsule: Object.freeze({ pluginName: "SteamGridDB", detectionAvailable: true }),
 };
-const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb"];
+const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb", "recentsCapsule"];
 const FALLBACK_POLL_MS = 1000;
 const isPluginList = (value) => Array.isArray(value) && value.every((entry) => entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string");
 const isStateEvents = (value) => value !== null && typeof value === "object" && "addEventListener" in value &&
@@ -28301,6 +28402,7 @@ class PluginConflictMonitor {
                 trailers: UNAVAILABLE,
                 miniAchievements: UNAVAILABLE,
                 hltb: UNAVAILABLE,
+                recentsCapsule: UNAVAILABLE,
             }
         });
         Object.defineProperty(this, "handleUpdate", {
@@ -29479,6 +29581,809 @@ const reassertMatchedAppData = (appData, metadata, screenshots) => {
     return true;
 };
 
+const steamUiWindow = () => {
+    const candidates = [globalThis];
+    try {
+        const currentWindow = globalThis;
+        candidates.push(currentWindow.parent, currentWindow.top);
+    }
+    catch {
+        // A cross-origin frame can still use its own Decky module bridge.
+    }
+    return candidates.find((candidate) => candidate?.webpackChunksteamui || typeof candidate?.DFL?.findModuleChild === "function") ?? globalThis;
+};
+const steamUiDocuments = () => {
+    // SharedJSContext does not own Big Picture's DOM. Resolve the same SteamUI
+    // host bridge for every consumer so cards and Game Info inspect one ordered,
+    // deduplicated set of real browser documents.
+    const contexts = new Set([globalThis, steamUiWindow()]);
+    try {
+        const currentWindow = globalThis;
+        contexts.add(currentWindow.parent);
+        contexts.add(currentWindow.top);
+    }
+    catch {
+        // A cross-origin parent can still leave the SteamUI/webpack bridge usable.
+    }
+    const documents = new Set();
+    try {
+        for (const context of contexts) {
+            const windowStore = context?.SteamUIStore?.m_WindowStore;
+            const browserWindows = [
+                windowStore?.MainWindowInstance?.m_BrowserWindow,
+                windowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow,
+            ];
+            for (const browserWindow of browserWindows) {
+                const document = browserWindow?.document;
+                if (typeof document?.querySelector === "function")
+                    documents.add(document);
+            }
+        }
+    }
+    catch {
+        // Continue with context documents when a Steam private field changes.
+    }
+    for (const context of contexts) {
+        const document = context?.document;
+        if (typeof document?.querySelector === "function")
+            documents.add(document);
+    }
+    return Array.from(documents);
+};
+/** Find an element in Steam's real browser documents, not only Decky's global. */
+const findSteamUiDocumentMatch = (finder) => {
+    for (const document of steamUiDocuments()) {
+        try {
+            const match = finder(document);
+            if (match !== undefined)
+                return match;
+        }
+        catch {
+            // Private DOM access is optional. Try the next known SteamUI document.
+        }
+    }
+    return undefined;
+};
+
+const webpackRequires = new WeakMap();
+const isWebpackRequire = (value) => typeof value === "function" && "m" in value &&
+    typeof value.m === "object" && value.m !== null && !Array.isArray(value.m);
+const collectSafeFunctionSources = (value) => {
+    if (typeof value === "function") {
+        let out = value.toString();
+        const proto = value.prototype;
+        if (proto && typeof proto === "object") {
+            for (const key of Object.getOwnPropertyNames(proto)) {
+                if (key === "constructor")
+                    continue;
+                const desc = Object.getOwnPropertyDescriptor(proto, key);
+                if (!desc)
+                    continue;
+                if (typeof desc.value === "function")
+                    out += `\n${desc.value.toString()}`;
+                if (typeof desc.get === "function")
+                    out += `\n${desc.get.toString()}`;
+                if (typeof desc.set === "function")
+                    out += `\n${desc.set.toString()}`;
+            }
+        }
+        return out;
+    }
+    if (value && typeof value === "object") {
+        let out = "";
+        const renderDesc = Object.getOwnPropertyDescriptor(value, "render");
+        if (typeof renderDesc?.value === "function")
+            out += `${renderDesc.value.toString()}\n`;
+        const typeDesc = Object.getOwnPropertyDescriptor(value, "type");
+        if (typeof typeDesc?.value === "function")
+            out += `${typeDesc.value.toString()}\n`;
+        return out;
+    }
+    return "";
+};
+const findViteEsmModulesBySource = (host, fragments) => {
+    const esm = host && typeof host === "object" && "__DECKY_ESM__" in host
+        ? host.__DECKY_ESM__
+        : undefined;
+    if (!(esm instanceof Map))
+        return [];
+    const matches = [];
+    for (const mod of esm.values()) {
+        if (!mod || typeof mod !== "object")
+            continue;
+        let combined = "";
+        for (const key of Object.keys(mod)) {
+            let exported;
+            try {
+                exported = mod[key];
+            }
+            catch {
+                continue;
+            }
+            const src = collectSafeFunctionSources(exported);
+            if (src)
+                combined += `${src}\n`;
+        }
+        if (combined && fragments.every((fragment) => combined.includes(fragment))) {
+            matches.push(mod);
+        }
+    }
+    return matches;
+};
+const webpackRequireFor = (host, chunks) => {
+    const cached = webpackRequires.get(host);
+    if (cached?.chunks === chunks)
+        return cached.require;
+    const capture = { chunks };
+    webpackRequires.set(host, capture);
+    try {
+        chunks.push([[Symbol("decky-metadata-native-module")], {}, (requireFn) => {
+                if (isWebpackRequire(requireFn))
+                    capture.require = requireFn;
+            }]);
+    }
+    catch {
+        // Fall through to Vite ESM registry inspection.
+    }
+    return capture.require;
+};
+/** Inspect webpack factories (or Vite ESM export sources), never observable Steam stores or render-time state. */
+const findSteamModulesBySource = (fragments) => {
+    const host = steamUiWindow();
+    const chunks = "webpackChunksteamui" in host ? host.webpackChunksteamui : undefined;
+    if (Array.isArray(chunks)) {
+        const requireModule = webpackRequireFor(host, chunks);
+        if (fragments.length === 0) {
+            if (requireModule)
+                return Object.values(requireModule.c ?? {}).map((module) => module.exports);
+            return findViteEsmModulesBySource(host, fragments);
+        }
+        if (requireModule) {
+            const moduleIds = Object.keys(requireModule.m).filter((id) => {
+                const factory = requireModule.m[id];
+                const source = typeof factory === "function" ? factory.toString() : "";
+                return fragments.every((fragment) => source.includes(fragment));
+            });
+            const found = moduleIds.flatMap((moduleId) => {
+                try {
+                    return [requireModule(moduleId)];
+                }
+                catch {
+                    return [];
+                }
+            });
+            if (found.length > 0)
+                return found;
+        }
+    }
+    return findViteEsmModulesBySource(host, fragments);
+};
+const findSteamModuleBySource = (fragments) => {
+    const candidates = findSteamModulesBySource(fragments);
+    return candidates.length === 1 ? candidates[0] : undefined;
+};
+const findLiveModuleChild = (predicate) => {
+    const host = steamUiWindow();
+    const dfl = "DFL" in host ? host.DFL : undefined;
+    if (dfl && typeof dfl === "object" && "findModuleChild" in dfl &&
+        typeof dfl.findModuleChild === "function") {
+        // DFL's runtime export shares Decky's module-finder callback contract.
+        const liveFinder = dfl.findModuleChild;
+        return liveFinder(predicate);
+    }
+    return DFL.findModuleChild(predicate);
+};
+/** ESM Steam (Decky UI 5) keeps many internals as unexported module variables; webpack Steam has no such finder. */
+const findSteamVar = (filter) => {
+    const host = steamUiWindow();
+    const dfl = "DFL" in host ? host.DFL : undefined;
+    if (dfl && typeof dfl === "object" && "findVar" in dfl && typeof dfl.findVar === "function") {
+        return dfl.findVar(filter);
+    }
+    return undefined;
+};
+
+const WRAPPED_MARKER = Symbol("deckyMetadataRecentsCapsule");
+const FEATURED_WIDTH_RATIO_THRESHOLD = 1.1;
+const RECENTS_CAPSULE_ATTR = "data-dm-recents-capsule";
+const RECENTS_CAPSULE_STYLE_ID = "decky-metadata-recents-capsule-style";
+// Specificity (0, 4, 2) beats CSS Loader zoom themes (typically 2-3 classes) without !important,
+// keeping card 0 anchored to its left margin when bFeatured is disabled while still letting
+// explicit !important user overrides win.
+const RECENTS_CAPSULE_CSS = `[${RECENTS_CAPSULE_ATTR}="1"] [role="listitem"][aria-posinset="1"] > div > div[style*="width"] { transform-origin: left bottom; }`;
+const steamUiCardDocument$1 = () => findSteamUiDocumentMatch((doc) => (doc.querySelector("[data-id]") ? doc : undefined));
+const defaultDependencies$2 = {
+    findModuleChild: findLiveModuleChild,
+    findModuleBySource: findSteamModuleBySource,
+    findSteamVar,
+    patchHomeRenderer: (target, handler) => safeAfterPatch(target, "render", handler).unpatch,
+    getCardDocument: steamUiCardDocument$1,
+    scheduleRetry: (callback, delayMs) => window.setTimeout(callback, delayMs),
+    cancelRetry: (retryId) => window.clearTimeout(retryId),
+    retryIntervalMs: 500,
+    maxResolutionAttempts: 240,
+    discoveryIntervalMs: 500,
+    maxDiscoveryAttempts: 20,
+};
+const hasWritableCallableMethod = (target, methodName) => {
+    if (!target || (typeof target !== "object" && typeof target !== "function"))
+        return false;
+    const descriptor = Object.getOwnPropertyDescriptor(target, methodName);
+    return typeof descriptor?.value === "function" && descriptor.writable === true;
+};
+const sourceOfMethod = (target, methodName) => {
+    if (!target || (typeof target !== "object" && typeof target !== "function"))
+        return "";
+    const fn = Reflect.get(target, methodName);
+    return typeof fn === "function" ? fn.toString() : "";
+};
+const isHomeCarouselTarget = (candidate) => {
+    if (!hasWritableCallableMethod(candidate, "render"))
+        return false;
+    const src = sourceOfMethod(candidate, "render");
+    return (src.includes("VBC_") ||
+        (src.includes("fnOnFocusedColumnChange") &&
+            src.includes("focusedColumn") &&
+            src.includes("setFocusedColumn")));
+};
+const findTargetInModule = (mod) => {
+    if (!mod || typeof mod !== "object" || Array.isArray(mod))
+        return undefined;
+    const byName = Reflect.get(mod, "Xd");
+    if (isHomeCarouselTarget(byName))
+        return byName;
+    const matches = [];
+    for (const key of Object.keys(mod)) {
+        try {
+            const candidate = Reflect.get(mod, key);
+            if (isHomeCarouselTarget(candidate))
+                matches.push(candidate);
+        }
+        catch {
+            // Ignore lazy module getters.
+        }
+    }
+    return matches.length === 1 ? matches[0] : undefined;
+};
+const resolveHomeCarouselTarget = (dependencies) => {
+    try {
+        const viaChild = dependencies.findModuleChild((module) => findTargetInModule(module));
+        if (isHomeCarouselTarget(viaChild))
+            return viaChild;
+    }
+    catch {
+        // Fall through to source / ESM variable lookups.
+    }
+    try {
+        const bySource = findTargetInModule(dependencies.findModuleBySource(["VBC_"]));
+        if (bySource)
+            return bySource;
+    }
+    catch {
+        // Fall through to ESM variable lookup.
+    }
+    try {
+        const viaVar = dependencies.findSteamVar(isHomeCarouselTarget);
+        if (isHomeCarouselTarget(viaVar))
+            return viaVar;
+    }
+    catch {
+        // Module may not be loaded yet.
+    }
+    return undefined;
+};
+/**
+ * Steam's BasicGameCarousel always appends a trailing "GoToLibrary" card at index `nNumItems - 1`
+ * whose column width equals the native non-featured portrait capsule width (`nItemWidth`).
+ */
+const isRecentGamesCarouselProps = (props) => {
+    if (!props || typeof props !== "object")
+        return false;
+    const count = Number(props.nNumItems);
+    if (!Number.isInteger(count) || count <= 1)
+        return false;
+    if (typeof props.fnGetColumnWidth !== "function" || typeof props.fnItemRenderer !== "function") {
+        return false;
+    }
+    if (typeof props.fnGetId !== "function")
+        return false;
+    try {
+        return props.fnGetId(count - 1) === "GoToLibrary";
+    }
+    catch {
+        return false;
+    }
+};
+const resolveNormalColumnWidth = (getColumnWidth, numItems) => {
+    try {
+        const candidate = getColumnWidth(numItems - 1);
+        return typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0
+            ? candidate
+            : null;
+    }
+    catch {
+        return null;
+    }
+};
+const shouldShrinkFeaturedWidth = (featuredWidth, normalWidth) => normalWidth !== null &&
+    Number.isFinite(featuredWidth) &&
+    featuredWidth > normalWidth * FEATURED_WIDTH_RATIO_THRESHOLD;
+const unfeatureItemElement = (node, overrideWidth) => {
+    if (!SP_REACT.isValidElement(node))
+        return node;
+    const props = node.props;
+    if (props?.bFeatured !== true)
+        return node;
+    const nextProps = { bFeatured: false };
+    return SP_REACT.cloneElement(node, nextProps);
+};
+const reactFiberFor$1 = (element) => {
+    try {
+        const key = Object.keys(element).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? element[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+};
+const assignRef$1 = (ref, value) => {
+    if (typeof ref === "function") {
+        ref(value);
+    }
+    else if (ref && typeof ref === "object") {
+        ref.current = value;
+    }
+};
+const recomputeCarousel = (carousel) => {
+    try {
+        carousel?.m_refGrid?.recomputeGridSize?.({ columnIndex: 0, rowIndex: 0 });
+    }
+    catch {
+        // A disposed virtual grid does not need recomputation.
+    }
+    try {
+        carousel?.UpdateScrollArrows?.();
+    }
+    catch {
+        // Optional UI arrow update.
+    }
+};
+/**
+ * Forces the Home screen's Recent Games featured tile (index 0) to use the same portrait
+ * capsule component and column width as the rest of the carousel.
+ */
+const installRecentsCapsulePatch = (provided = {}) => {
+    const dependencies = { ...defaultDependencies$2, ...provided };
+    const instanceToken = Symbol("recentsCapsulePatch");
+    let active = true;
+    let cleaned = false;
+    let homeUnpatch;
+    let resolutionRetryId;
+    let discoveryRetryId;
+    let resolutionAttempts = 0;
+    let discoveryAttempts = 0;
+    const trackedCarousels = new Set();
+    const patchedInstances = new Map();
+    const markedContainers = new Map();
+    const injectedStyles = new Set();
+    const unmountHooks = new Map();
+    const widthWrapperCache = new WeakMap();
+    const rawWidthByWrapper = new WeakMap();
+    const rendererWrapperCache = new WeakMap();
+    const refWrapperCache = new WeakMap();
+    let nullRefWrapper;
+    const ensureStyleInDocument = (doc) => {
+        if (!active || !doc || typeof doc.createElement !== "function")
+            return;
+        try {
+            const existing = doc.getElementById?.(RECENTS_CAPSULE_STYLE_ID);
+            if (existing) {
+                if (existing.textContent !== RECENTS_CAPSULE_CSS) {
+                    existing.textContent = RECENTS_CAPSULE_CSS;
+                }
+                injectedStyles.add(existing);
+                return;
+            }
+            const host = doc.head ?? doc.documentElement;
+            if (!host || typeof host.appendChild !== "function")
+                return;
+            const style = doc.createElement("style");
+            style.id = RECENTS_CAPSULE_STYLE_ID;
+            style.textContent = RECENTS_CAPSULE_CSS;
+            host.appendChild(style);
+            injectedStyles.add(style);
+        }
+        catch {
+            // Optional style injection; core width/bFeatured patch still applies.
+        }
+    };
+    const isFeaturedCarousel = (carousel) => {
+        const props = carousel?.props;
+        if (!isRecentGamesCarouselProps(props))
+            return false;
+        const rawWidth = rawWidthByWrapper.get(props.fnGetColumnWidth) ?? props.fnGetColumnWidth;
+        try {
+            const origWidth = rawWidth(0);
+            const normalWidth = resolveNormalColumnWidth(rawWidth, Number(props.nNumItems));
+            return shouldShrinkFeaturedWidth(origWidth, normalWidth);
+        }
+        catch {
+            return false;
+        }
+    };
+    const unmarkCarouselContainer = (carousel) => {
+        const container = markedContainers.get(carousel);
+        if (!container)
+            return;
+        markedContainers.delete(carousel);
+        try {
+            container.removeAttribute?.(RECENTS_CAPSULE_ATTR);
+        }
+        catch {
+            // Best-effort DOM cleanup.
+        }
+    };
+    const markCarouselContainer = (carousel) => {
+        if (!active || !isFeaturedCarousel(carousel)) {
+            unmarkCarouselContainer(carousel);
+            return;
+        }
+        const container = carousel?.m_refContainer?.current ?? carousel?.m_refGridElement;
+        const previous = markedContainers.get(carousel);
+        if (previous && previous !== container) {
+            unmarkCarouselContainer(carousel);
+        }
+        if (!container || typeof container.setAttribute !== "function")
+            return;
+        try {
+            container.setAttribute(RECENTS_CAPSULE_ATTR, "1");
+            markedContainers.set(carousel, container);
+            ensureStyleInDocument(container.ownerDocument ?? dependencies.getCardDocument());
+        }
+        catch {
+            // Optional left-edge anchor styling.
+        }
+    };
+    const restoreMountedProps = (carousel) => {
+        const record = patchedInstances.get(carousel);
+        if (!record)
+            return false;
+        patchedInstances.delete(carousel);
+        try {
+            if (record.replacedPropsObj) {
+                if (carousel.props === record.propsObj) {
+                    carousel.props = record.origProps;
+                }
+            }
+            else if (carousel.props === record.propsObj) {
+                if (carousel.props.fnGetColumnWidth === record.wrappedGetColumnWidth) {
+                    carousel.props.fnGetColumnWidth = record.origGetColumnWidth;
+                }
+                if (carousel.props.fnItemRenderer === record.wrappedItemRenderer) {
+                    carousel.props.fnItemRenderer = record.origItemRenderer;
+                }
+            }
+        }
+        catch {
+            // Best-effort restore; inactive wrappers already pass through natively.
+        }
+        return true;
+    };
+    const restoreUnmountHook = (carousel) => {
+        const hook = unmountHooks.get(carousel);
+        if (!hook)
+            return;
+        unmountHooks.delete(carousel);
+        try {
+            if (carousel.componentWillUnmount === hook.wrapped) {
+                if (hook.hadOwn) {
+                    carousel.componentWillUnmount = hook.orig;
+                }
+                else {
+                    delete carousel.componentWillUnmount;
+                }
+            }
+        }
+        catch {
+            // Best-effort restore.
+        }
+    };
+    const untrackCarousel = (carousel) => {
+        if (!carousel)
+            return;
+        trackedCarousels.delete(carousel);
+        unmarkCarouselContainer(carousel);
+        restoreMountedProps(carousel);
+        restoreUnmountHook(carousel);
+    };
+    const trackCarousel = (carousel) => {
+        if (!carousel || typeof carousel !== "object")
+            return;
+        trackedCarousels.add(carousel);
+        markCarouselContainer(carousel);
+        if (unmountHooks.has(carousel))
+            return;
+        const hadOwn = Object.prototype.hasOwnProperty.call(carousel, "componentWillUnmount");
+        const orig = typeof carousel.componentWillUnmount === "function"
+            ? carousel.componentWillUnmount
+            : undefined;
+        const wrapped = function (...args) {
+            untrackCarousel(carousel);
+            return orig?.apply(this, args);
+        };
+        try {
+            carousel.componentWillUnmount = wrapped;
+            unmountHooks.set(carousel, { orig, hadOwn, wrapped });
+        }
+        catch {
+            // Non-extensible/read-only instances keep no unmount hook; dispose still untracks them.
+        }
+    };
+    const wrapColumnWidth = (original, numItems) => {
+        const existing = widthWrapperCache.get(original);
+        if (existing) {
+            existing.numItems = numItems;
+            return existing.fn;
+        }
+        const entry = {
+            numItems,
+            fn: ((index) => {
+                const origWidth = original(index);
+                if (!active || index !== 0)
+                    return origWidth;
+                const normalWidth = resolveNormalColumnWidth(original, entry.numItems);
+                return shouldShrinkFeaturedWidth(origWidth, normalWidth) ? normalWidth : origWidth;
+            }),
+        };
+        entry.fn[WRAPPED_MARKER] = instanceToken;
+        widthWrapperCache.set(original, entry);
+        rawWidthByWrapper.set(entry.fn, original);
+        return entry.fn;
+    };
+    const wrapItemRenderer = (original) => {
+        const existing = rendererWrapperCache.get(original);
+        if (existing)
+            return existing;
+        const wrapped = (index, ...rest) => {
+            const rendered = original(index, ...rest);
+            if (!active || index !== 0)
+                return rendered;
+            return unfeatureItemElement(rendered);
+        };
+        rendererWrapperCache.set(original, wrapped);
+        return wrapped;
+    };
+    const wrapRef = (originalRef) => {
+        if (originalRef && (typeof originalRef === "function" || typeof originalRef === "object")) {
+            const cached = refWrapperCache.get(originalRef);
+            if (cached)
+                return cached;
+            const wrapped = (instance) => {
+                try {
+                    assignRef$1(originalRef, instance);
+                }
+                catch {
+                    // Never block Steam's own carousel ref wiring.
+                }
+                if (instance && active) {
+                    trackCarousel(instance);
+                }
+            };
+            refWrapperCache.set(originalRef, wrapped);
+            return wrapped;
+        }
+        nullRefWrapper ?? (nullRefWrapper = (instance) => {
+            // No-ref carousels share this stable callback; each instance cleans itself up via
+            // its own componentWillUnmount hook rather than evicting sibling carousels.
+            if (instance && active) {
+                trackCarousel(instance);
+            }
+        });
+        return nullRefWrapper;
+    };
+    const patchMountedCarouselInstance = (carousel) => {
+        if (!active || !carousel || !isRecentGamesCarouselProps(carousel.props))
+            return false;
+        trackCarousel(carousel);
+        const widthFn = carousel.props.fnGetColumnWidth;
+        if (widthFn?.[WRAPPED_MARKER] === instanceToken) {
+            recomputeCarousel(carousel);
+            return true;
+        }
+        const origProps = carousel.props;
+        const origGetColumnWidth = origProps.fnGetColumnWidth;
+        const origItemRenderer = origProps.fnItemRenderer;
+        const numItems = Number(origProps.nNumItems);
+        const wrappedGetColumnWidth = wrapColumnWidth(origGetColumnWidth, numItems);
+        const wrappedItemRenderer = wrapItemRenderer(origItemRenderer);
+        // Steam's @bind defines GetCellColumnWidth/CellRenderer as non-writable own properties,
+        // while carousel.props and its fnGetColumnWidth/fnItemRenderer properties are writable.
+        let propsObj = origProps;
+        let replacedPropsObj = false;
+        try {
+            if (Object.isFrozen(origProps)) {
+                propsObj = {
+                    ...origProps,
+                    fnGetColumnWidth: wrappedGetColumnWidth,
+                    fnItemRenderer: wrappedItemRenderer,
+                };
+                carousel.props = propsObj;
+                replacedPropsObj = true;
+            }
+            else {
+                origProps.fnGetColumnWidth = wrappedGetColumnWidth;
+                origProps.fnItemRenderer = wrappedItemRenderer;
+            }
+        }
+        catch {
+            return false;
+        }
+        if (carousel.props?.fnGetColumnWidth !== wrappedGetColumnWidth) {
+            return false;
+        }
+        patchedInstances.set(carousel, {
+            propsObj,
+            replacedPropsObj,
+            origProps,
+            origGetColumnWidth,
+            wrappedGetColumnWidth,
+            origItemRenderer,
+            wrappedItemRenderer,
+        });
+        recomputeCarousel(carousel);
+        return true;
+    };
+    const patchTarget = (target) => {
+        if (!active || homeUnpatch || !target)
+            return false;
+        try {
+            const unpatch = dependencies.patchHomeRenderer(target, (_args, output) => {
+                if (!active || !SP_REACT.isValidElement(output))
+                    return output;
+                const props = output.props;
+                if (!isRecentGamesCarouselProps(props))
+                    return output;
+                const numItems = Number(props.nNumItems);
+                const originalRef = props.ref !== undefined
+                    ? props.ref
+                    : Object.getOwnPropertyDescriptor(output, "ref")?.value;
+                return SP_REACT.cloneElement(output, {
+                    ref: wrapRef(originalRef),
+                    fnGetColumnWidth: wrapColumnWidth(props.fnGetColumnWidth, numItems),
+                    fnItemRenderer: wrapItemRenderer(props.fnItemRenderer),
+                });
+            });
+            if (typeof unpatch === "function") {
+                homeUnpatch = unpatch;
+                return true;
+            }
+        }
+        catch (error) {
+            warn("patch", "recents capsule patch install failed", error);
+        }
+        return false;
+    };
+    const discoverMountedCarousels = () => {
+        if (!active)
+            return false;
+        let foundAny = false;
+        try {
+            const doc = dependencies.getCardDocument();
+            const cards = doc?.querySelectorAll?.("[data-id]");
+            if (!cards)
+                return false;
+            const seenCarousels = new Set();
+            for (const card of Array.from(cards)) {
+                let fiber = reactFiberFor$1(card);
+                for (let depth = 0; fiber && depth < 24; depth += 1, fiber = fiber.return) {
+                    const carousel = fiber.stateNode;
+                    if (carousel &&
+                        !seenCarousels.has(carousel) &&
+                        carousel.m_refGrid &&
+                        isRecentGamesCarouselProps(carousel.props)) {
+                        seenCarousels.add(carousel);
+                        if (!homeUnpatch) {
+                            for (let anc = fiber.return, steps = 0; anc && steps < 4; anc = anc.return, steps += 1) {
+                                if (isHomeCarouselTarget(anc.type) && patchTarget(anc.type)) {
+                                    break;
+                                }
+                            }
+                        }
+                        if (patchMountedCarouselInstance(carousel)) {
+                            foundAny = true;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        catch {
+            // Optional live DOM discovery; future Home renders are still patched via VBC_.
+        }
+        return foundAny;
+    };
+    const scheduleDiscoveryRetry = () => {
+        if (!active ||
+            discoveryRetryId !== undefined ||
+            discoveryAttempts >= dependencies.maxDiscoveryAttempts) {
+            return;
+        }
+        discoveryRetryId = dependencies.scheduleRetry(() => {
+            discoveryRetryId = undefined;
+            if (!active)
+                return;
+            discoveryAttempts += 1;
+            if (!discoverMountedCarousels()) {
+                scheduleDiscoveryRetry();
+            }
+        }, dependencies.discoveryIntervalMs);
+    };
+    const scheduleResolutionRetry = () => {
+        if (!active ||
+            homeUnpatch !== undefined ||
+            resolutionRetryId !== undefined ||
+            resolutionAttempts >= dependencies.maxResolutionAttempts) {
+            return;
+        }
+        resolutionRetryId = dependencies.scheduleRetry(() => {
+            resolutionRetryId = undefined;
+            tryInstall();
+        }, dependencies.retryIntervalMs);
+    };
+    const tryInstall = () => {
+        if (!active || homeUnpatch)
+            return;
+        resolutionAttempts += 1;
+        const target = resolveHomeCarouselTarget(dependencies);
+        if (target && patchTarget(target)) {
+            if (!discoverMountedCarousels()) {
+                scheduleDiscoveryRetry();
+            }
+            return;
+        }
+        if (discoverMountedCarousels() && homeUnpatch) {
+            return;
+        }
+        scheduleResolutionRetry();
+    };
+    tryInstall();
+    return () => {
+        if (cleaned)
+            return;
+        cleaned = true;
+        active = false;
+        if (resolutionRetryId !== undefined) {
+            dependencies.cancelRetry(resolutionRetryId);
+            resolutionRetryId = undefined;
+        }
+        if (discoveryRetryId !== undefined) {
+            dependencies.cancelRetry(discoveryRetryId);
+            discoveryRetryId = undefined;
+        }
+        const unpatch = homeUnpatch;
+        homeUnpatch = undefined;
+        try {
+            unpatch?.();
+        }
+        catch (error) {
+            warn("patch", "recents capsule unpatch failed", error);
+        }
+        for (const carousel of Array.from(trackedCarousels)) {
+            untrackCarousel(carousel);
+            recomputeCarousel(carousel);
+        }
+        for (const style of Array.from(injectedStyles)) {
+            try {
+                style.remove?.();
+            }
+            catch {
+                // Best-effort style cleanup.
+            }
+        }
+        injectedStyles.clear();
+    };
+};
+
 const steamInternals = () => globalThis;
 /** SteamClient.Apps.SetCustomArtworkForApp / ClearCustomArtworkForApp asset type IDs. */
 const STEAM_ARTWORK_ASSET_TYPE = {
@@ -29760,6 +30665,7 @@ const DEFAULT_ARTWORK_SETTINGS = {
     showAssetAuthor: false,
     showAssetSize: false,
     translucentHeader: false,
+    matchRecentsCapsule: false,
     slots: {
         cover: true,
         wide: true,
@@ -29825,6 +30731,7 @@ function normalizeArtworkSettings(raw) {
         translucentHeader: typeof raw.translucentHeader === "boolean"
             ? raw.translucentHeader
             : defaults.translucentHeader,
+        matchRecentsCapsule: raw.matchRecentsCapsule === true,
         slots: {
             cover: typeof raw.slots?.cover === "boolean" ? raw.slots.cover : defaults.slots.cover,
             wide: typeof raw.slots?.wide === "boolean" ? raw.slots.wide : defaults.slots.wide,
@@ -29896,6 +30803,12 @@ class ArtworkController {
             writable: true,
             value: null
         });
+        Object.defineProperty(this, "disposeRecentsCapsule", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
         Object.defineProperty(this, "settingsLoadPromise", {
             enumerable: true,
             configurable: true,
@@ -29938,8 +30851,28 @@ class ArtworkController {
             busy: false,
             progress: null,
             sgdbInstalled: deps.isSteamGridDbActive(),
+            recentsCapsuleConflict: this.resolveRecentsCapsuleConflict(),
+            effectiveMatchRecentsCapsule: false,
             revision: 0,
         };
+    }
+    resolveRecentsCapsuleConflict() {
+        return this.deps.getRecentsCapsuleConflict();
+    }
+    applyRecentsCapsuleRuntime(effective) {
+        try {
+            if (effective) {
+                this.disposeRecentsCapsule ?? (this.disposeRecentsCapsule = this.deps.installRecentsCapsulePatch());
+            }
+            else {
+                const dispose = this.disposeRecentsCapsule;
+                this.disposeRecentsCapsule = undefined;
+                dispose?.();
+            }
+        }
+        catch (error$1) {
+            error("patch", "recents capsule runtime transition failed", error$1);
+        }
     }
     getSnapshot() {
         return this.snapshot;
@@ -29957,17 +30890,25 @@ class ArtworkController {
         this.mounted = true;
         this.unsubscribeConflicts = this.deps.subscribePluginConflicts(() => {
             const sgdbInstalled = this.deps.isSteamGridDbActive();
-            if (sgdbInstalled !== this.snapshot.sgdbInstalled) {
-                this.publish({ sgdbInstalled });
+            const recentsCapsuleConflict = this.resolveRecentsCapsuleConflict();
+            if (sgdbInstalled !== this.snapshot.sgdbInstalled ||
+                recentsCapsuleConflict.pluginName !== this.snapshot.recentsCapsuleConflict.pluginName ||
+                recentsCapsuleConflict.detectionAvailable !== this.snapshot.recentsCapsuleConflict.detectionAvailable) {
+                this.publish({ sgdbInstalled, recentsCapsuleConflict });
             }
         });
-        this.publish({ sgdbInstalled: this.deps.isSteamGridDbActive() });
+        this.publish({
+            sgdbInstalled: this.deps.isSteamGridDbActive(),
+            recentsCapsuleConflict: this.resolveRecentsCapsuleConflict(),
+        });
         void this.ensureSettingsLoaded();
     }
     stop() {
         this.mounted = false;
         this.unsubscribeConflicts?.();
         this.unsubscribeConflicts = null;
+        this.applyRecentsCapsuleRuntime(false);
+        this.snapshot = { ...this.snapshot, effectiveMatchRecentsCapsule: false };
     }
     async ensureSettingsLoaded() {
         if (this.snapshot.settingsLoaded)
@@ -30026,6 +30967,11 @@ class ArtworkController {
         if (!this.saving)
             this.confirmed = this.snapshot.settings;
         const requested = normalizeArtworkSettings(next);
+        if (requested.matchRecentsCapsule &&
+            !this.snapshot.settings.matchRecentsCapsule &&
+            this.snapshot.recentsCapsuleConflict.pluginName) {
+            return false;
+        }
         this.publish({ settings: requested, settingsError: "" });
         return new Promise((resolve) => {
             if (this.queued) {
@@ -30337,7 +31283,14 @@ class ArtworkController {
         this.publish({ revision: this.snapshot.revision + 1 });
     }
     publish(update) {
-        this.snapshot = { ...this.snapshot, ...update };
+        const next = { ...this.snapshot, ...update };
+        const effective = this.mounted &&
+            next.settingsLoaded &&
+            next.settings.matchRecentsCapsule &&
+            !next.recentsCapsuleConflict.pluginName;
+        next.effectiveMatchRecentsCapsule = effective;
+        this.snapshot = next;
+        this.applyRecentsCapsuleRuntime(effective);
         for (const listener of this.listeners)
             listener();
     }
@@ -30382,212 +31335,12 @@ const artworkController = new ArtworkController({
     clearSteamArtworkSlot,
     getMetadataCache: () => metadataCache,
     isSteamGridDbActive: () => pluginConflicts.isPluginActive("SteamGridDB"),
+    getRecentsCapsuleConflict: () => pluginConflicts.getConflict("recentsCapsule"),
+    installRecentsCapsulePatch,
     subscribePluginConflicts: (listener) => pluginConflicts.subscribe(listener),
     toastSuccess,
     toastError,
 });
-
-const steamUiWindow = () => {
-    const candidates = [globalThis];
-    try {
-        const currentWindow = globalThis;
-        candidates.push(currentWindow.parent, currentWindow.top);
-    }
-    catch {
-        // A cross-origin frame can still use its own Decky module bridge.
-    }
-    return candidates.find((candidate) => candidate?.webpackChunksteamui || typeof candidate?.DFL?.findModuleChild === "function") ?? globalThis;
-};
-const steamUiDocuments = () => {
-    // SharedJSContext does not own Big Picture's DOM. Resolve the same SteamUI
-    // host bridge for every consumer so cards and Game Info inspect one ordered,
-    // deduplicated set of real browser documents.
-    const contexts = new Set([globalThis, steamUiWindow()]);
-    try {
-        const currentWindow = globalThis;
-        contexts.add(currentWindow.parent);
-        contexts.add(currentWindow.top);
-    }
-    catch {
-        // A cross-origin parent can still leave the SteamUI/webpack bridge usable.
-    }
-    const documents = new Set();
-    try {
-        for (const context of contexts) {
-            const windowStore = context?.SteamUIStore?.m_WindowStore;
-            const browserWindows = [
-                windowStore?.MainWindowInstance?.m_BrowserWindow,
-                windowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow,
-            ];
-            for (const browserWindow of browserWindows) {
-                const document = browserWindow?.document;
-                if (typeof document?.querySelector === "function")
-                    documents.add(document);
-            }
-        }
-    }
-    catch {
-        // Continue with context documents when a Steam private field changes.
-    }
-    for (const context of contexts) {
-        const document = context?.document;
-        if (typeof document?.querySelector === "function")
-            documents.add(document);
-    }
-    return Array.from(documents);
-};
-/** Find an element in Steam's real browser documents, not only Decky's global. */
-const findSteamUiDocumentMatch = (finder) => {
-    for (const document of steamUiDocuments()) {
-        try {
-            const match = finder(document);
-            if (match !== undefined)
-                return match;
-        }
-        catch {
-            // Private DOM access is optional. Try the next known SteamUI document.
-        }
-    }
-    return undefined;
-};
-
-const webpackRequires = new WeakMap();
-const isWebpackRequire = (value) => typeof value === "function" && "m" in value &&
-    typeof value.m === "object" && value.m !== null && !Array.isArray(value.m);
-const collectSafeFunctionSources = (value) => {
-    if (typeof value === "function") {
-        let out = value.toString();
-        const proto = value.prototype;
-        if (proto && typeof proto === "object") {
-            for (const key of Object.getOwnPropertyNames(proto)) {
-                if (key === "constructor")
-                    continue;
-                const desc = Object.getOwnPropertyDescriptor(proto, key);
-                if (!desc)
-                    continue;
-                if (typeof desc.value === "function")
-                    out += `\n${desc.value.toString()}`;
-                if (typeof desc.get === "function")
-                    out += `\n${desc.get.toString()}`;
-                if (typeof desc.set === "function")
-                    out += `\n${desc.set.toString()}`;
-            }
-        }
-        return out;
-    }
-    if (value && typeof value === "object") {
-        let out = "";
-        const renderDesc = Object.getOwnPropertyDescriptor(value, "render");
-        if (typeof renderDesc?.value === "function")
-            out += `${renderDesc.value.toString()}\n`;
-        const typeDesc = Object.getOwnPropertyDescriptor(value, "type");
-        if (typeof typeDesc?.value === "function")
-            out += `${typeDesc.value.toString()}\n`;
-        return out;
-    }
-    return "";
-};
-const findViteEsmModulesBySource = (host, fragments) => {
-    const esm = host && typeof host === "object" && "__DECKY_ESM__" in host
-        ? host.__DECKY_ESM__
-        : undefined;
-    if (!(esm instanceof Map))
-        return [];
-    const matches = [];
-    for (const mod of esm.values()) {
-        if (!mod || typeof mod !== "object")
-            continue;
-        let combined = "";
-        for (const key of Object.keys(mod)) {
-            let exported;
-            try {
-                exported = mod[key];
-            }
-            catch {
-                continue;
-            }
-            const src = collectSafeFunctionSources(exported);
-            if (src)
-                combined += `${src}\n`;
-        }
-        if (combined && fragments.every((fragment) => combined.includes(fragment))) {
-            matches.push(mod);
-        }
-    }
-    return matches;
-};
-const webpackRequireFor = (host, chunks) => {
-    const cached = webpackRequires.get(host);
-    if (cached?.chunks === chunks)
-        return cached.require;
-    const capture = { chunks };
-    webpackRequires.set(host, capture);
-    try {
-        chunks.push([[Symbol("decky-metadata-native-module")], {}, (requireFn) => {
-                if (isWebpackRequire(requireFn))
-                    capture.require = requireFn;
-            }]);
-    }
-    catch {
-        // Fall through to Vite ESM registry inspection.
-    }
-    return capture.require;
-};
-/** Inspect webpack factories (or Vite ESM export sources), never observable Steam stores or render-time state. */
-const findSteamModulesBySource = (fragments) => {
-    const host = steamUiWindow();
-    const chunks = "webpackChunksteamui" in host ? host.webpackChunksteamui : undefined;
-    if (Array.isArray(chunks)) {
-        const requireModule = webpackRequireFor(host, chunks);
-        if (fragments.length === 0) {
-            if (requireModule)
-                return Object.values(requireModule.c ?? {}).map((module) => module.exports);
-            return findViteEsmModulesBySource(host, fragments);
-        }
-        if (requireModule) {
-            const moduleIds = Object.keys(requireModule.m).filter((id) => {
-                const factory = requireModule.m[id];
-                const source = typeof factory === "function" ? factory.toString() : "";
-                return fragments.every((fragment) => source.includes(fragment));
-            });
-            const found = moduleIds.flatMap((moduleId) => {
-                try {
-                    return [requireModule(moduleId)];
-                }
-                catch {
-                    return [];
-                }
-            });
-            if (found.length > 0)
-                return found;
-        }
-    }
-    return findViteEsmModulesBySource(host, fragments);
-};
-const findSteamModuleBySource = (fragments) => {
-    const candidates = findSteamModulesBySource(fragments);
-    return candidates.length === 1 ? candidates[0] : undefined;
-};
-const findLiveModuleChild = (predicate) => {
-    const host = steamUiWindow();
-    const dfl = "DFL" in host ? host.DFL : undefined;
-    if (dfl && typeof dfl === "object" && "findModuleChild" in dfl &&
-        typeof dfl.findModuleChild === "function") {
-        // DFL's runtime export shares Decky's module-finder callback contract.
-        const liveFinder = dfl.findModuleChild;
-        return liveFinder(predicate);
-    }
-    return DFL.findModuleChild(predicate);
-};
-/** ESM Steam (Decky UI 5) keeps many internals as unexported module variables; webpack Steam has no such finder. */
-const findSteamVar = (filter) => {
-    const host = steamUiWindow();
-    const dfl = "DFL" in host ? host.DFL : undefined;
-    if (dfl && typeof dfl === "object" && "findVar" in dfl && typeof dfl.findVar === "function") {
-        return dfl.findVar(filter);
-    }
-    return undefined;
-};
 
 const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
 let mapper;
@@ -45295,8 +46048,10 @@ const slotDescKey = (slot) => `qam.artwork.slot.${slot}.description`;
 const tabLabelKey = (tab) => tab === "manage" ? "editor.artwork.tab.manage" : slotLabelKey(tab);
 function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onReplaceAll, }) {
     const t = useT();
-    const { settings, settingsLoaded, settingsError, sgdbKeyStatus, summary, busy, progress, sgdbInstalled, } = snapshot;
+    const { settings, settingsLoaded, settingsError, sgdbKeyStatus, summary, busy, progress, sgdbInstalled, recentsCapsuleConflict, } = snapshot;
     const controlsDisabled = !settingsLoaded || busy;
+    const recentsCapsuleDisabled = controlsDisabled || (Boolean(recentsCapsuleConflict.pluginName) && !settings.matchRecentsCapsule);
+    const recentsCapsuleConflictNotice = featureConflictNotice(recentsCapsuleConflict, t("qam.artwork.recentsCapsuleConflictFeature"), settings.matchRecentsCapsule);
     const enabledSlots = ARTWORK_SLOT_ORDER.filter((slot) => settings.slots[slot]);
     const bulkDisabled = !listReady || controlsDisabled || enabledSlots.length === 0 || summary.matched === 0;
     const [apiKeyDraft, setApiKeyDraft] = SP_REACT.useState(settings.sgdbApiKey ?? "");
@@ -45354,7 +46109,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
     // ReorderableList resets its working order whenever `entries` changes identity, so the entries
     // depend on the saved order (plus language and enabled state), never on visibility.
     const tabEntries = SP_REACT.useMemo(() => tabOrder.map((tab, position) => ({ label: t(tabLabelKey(tab)), position, data: tab })), [tabOrder.join(","), currentLocale(), controlsDisabled]);
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.matchedGames"), focusable: true, highlightOnFocus: true, children: String(summary.matched) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.completeArtwork"), focusable: true, highlightOnFocus: true, children: String(summary.complete) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.missingGames"), focusable: true, highlightOnFocus: true, children: String(summary.missing_games) }), sgdbInstalled ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.artwork.sgdbNotice") }) })) : null, settingsError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.browserHeading") }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.sgdbApiKeyLabel"), description: t("qam.artwork.sgdbApiKeyDescription"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 8, width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: apiKeyDraft, disabled: controlsDisabled, onChange: (e) => setApiKeyDraft(e.target.value), onBlur: saveApiKey }) }), settings.sgdbApiKey ? (SP_JSX.jsx(DFL.DialogButton, { style: { minWidth: 0, width: "auto", padding: "6px 12px" }, disabled: controlsDisabled, onClick: () => {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.matchedGames"), focusable: true, highlightOnFocus: true, children: String(summary.matched) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.completeArtwork"), focusable: true, highlightOnFocus: true, children: String(summary.complete) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.missingGames"), focusable: true, highlightOnFocus: true, children: String(summary.missing_games) }), sgdbInstalled ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.artwork.sgdbNotice") }) })) : null, settingsError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.homeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.matchRecentsCapsuleLabel"), description: t("qam.artwork.matchRecentsCapsuleDescription"), checked: settings.matchRecentsCapsule, disabled: recentsCapsuleDisabled, onChange: (matchRecentsCapsule) => onSettingsChange((current) => ({ ...current, matchRecentsCapsule })) }), recentsCapsuleConflictNotice ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: recentsCapsuleConflictNotice }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.browserHeading") }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.sgdbApiKeyLabel"), description: t("qam.artwork.sgdbApiKeyDescription"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 8, width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: apiKeyDraft, disabled: controlsDisabled, onChange: (e) => setApiKeyDraft(e.target.value), onBlur: saveApiKey }) }), settings.sgdbApiKey ? (SP_JSX.jsx(DFL.DialogButton, { style: { minWidth: 0, width: "auto", padding: "6px 12px" }, disabled: controlsDisabled, onClick: () => {
                                         setApiKeyDraft("");
                                         onSettingsChange((current) => ({ ...current, sgdbApiKey: "" }));
                                     }, children: t("qam.artwork.clearApiKeyAction") })) : null] }) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: keyStatusMessage, bottomSeparator: "standard" }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.resetFiltersLabel"), description: t("qam.artwork.resetFiltersDescription"), disabled: controlsDisabled, onClick: () => onSettingsChange((current) => ({

@@ -12,16 +12,18 @@ const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 const fixtures = [];
 const binaryName = "decky-metadata-backend";
 const targetTriple = "x86_64-unknown-linux-musl";
+const arm64TargetTriple = "aarch64-unknown-linux-gnu";
 
 const fakeCargo = `#!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
 const args = process.argv.slice(2);
 const targetIndex = args.indexOf("--target");
+const target = targetIndex >= 0 ? args[targetIndex + 1] : null;
 if (
   !args.includes("--locked") ||
   !args.includes("--release") ||
-  targetIndex < 0 || args[targetIndex + 1] !== "${targetTriple}" ||
+  (target !== "${targetTriple}" && target !== "${arm64TargetTriple}") ||
   !args.includes("--bin") || args[args.indexOf("--bin") + 1] !== "${binaryName}" ||
   !args.includes("--message-format=json-render-diagnostics")
 ) {
@@ -36,13 +38,21 @@ if (mode === "cargo-failure") {
 if (mode !== "missing-artifact") {
   const targetDirectory = path.join(
     process.env.CARGO_TARGET_DIR,
-    mode === "wrong-target-path" ? "release" : "${targetTriple}/release",
+    mode === "wrong-target-path" ? "release" : \`\${target}/release\`,
   );
   const artifact = path.join(targetDirectory, "${binaryName}");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });
-  let bytes = Buffer.from(process.env.FAKE_ELF_VALID, "base64");
+  let bytes = Buffer.from(
+    target === "${arm64TargetTriple}" ? process.env.FAKE_ELF_ARM64 : process.env.FAKE_ELF_VALID,
+    "base64",
+  );
   if (mode === "not-elf") bytes = Buffer.from("not an ELF executable");
-  if (mode === "wrong-host") bytes = Buffer.from(process.env.FAKE_ELF_WRONG_HOST, "base64");
+  if (mode === "wrong-host") {
+    bytes = Buffer.from(
+      target === "${arm64TargetTriple}" ? process.env.FAKE_ELF_VALID : process.env.FAKE_ELF_WRONG_HOST,
+      "base64",
+    );
+  }
   if (mode === "interpreter") bytes = Buffer.from(process.env.FAKE_ELF_INTERPRETER, "base64");
   if (mode === "dynamic-needed") bytes = Buffer.from(process.env.FAKE_ELF_NEEDED, "base64");
   if (mode === "no-entrypoint") bytes = Buffer.from(process.env.FAKE_ELF_NO_ENTRY, "base64");
@@ -208,6 +218,102 @@ test("missing frontend input fails without replacing the usable ZIP", () => {
   assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
 });
 
+test("packages universal x86_64 and aarch64 backends with manifest map and validates swapped ELFs", () => {
+  const fixture = makeFixture();
+  const x64Prebuilt = path.join(fixture.cacheRoot, "prebuilt-x64");
+  const arm64Prebuilt = path.join(fixture.cacheRoot, "prebuilt-arm64");
+  fs.writeFileSync(x64Prebuilt, validElf);
+  fs.chmodSync(x64Prebuilt, 0o755);
+  fs.writeFileSync(arm64Prebuilt, validArm64Elf);
+  fs.chmodSync(arm64Prebuilt, 0o755);
+
+  const result = packageFixture(fixture, [
+    "--release",
+    "--backend-x86_64",
+    x64Prebuilt,
+    "--backend-aarch64",
+    arm64Prebuilt,
+    "--require-all-arches",
+    "--emit-release-metadata",
+  ]);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const entries = readZip(fixture.zipPath);
+  const x64Entry = entries.get("Decky-Metadata/bin/backend");
+  const arm64Entry = entries.get("Decky-Metadata/bin/backend-aarch64");
+  assert.ok(x64Entry);
+  assert.ok(arm64Entry);
+  assert.deepEqual(x64Entry.bytes, validElf);
+  assert.deepEqual(arm64Entry.bytes, validArm64Elf);
+  assert.equal(x64Entry.mode, 0o100755);
+  assert.equal(arm64Entry.mode, 0o100755);
+  const packagedPluginJson = JSON.parse(
+    entries.get("Decky-Metadata/plugin.json").bytes.toString("utf8"),
+  );
+  assert.equal(packagedPluginJson.backend, "bin/backend");
+  assert.deepEqual(packagedPluginJson.backends, {
+    x86_64: "bin/backend",
+    aarch64: "bin/backend-aarch64",
+  });
+
+  // Require-all-arches fails cleanly without replacing the existing usable ZIP.
+  const oldZip = fs.readFileSync(fixture.zipPath);
+  const missingArm64 = packageFixture(fixture, ["--release", "--require-all-arches"]);
+  assert.notEqual(missingArm64.status, 0);
+  assert.match(missingArm64.stderr, /--require-all-arches/);
+  assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
+
+  // Passing an x86_64 ELF as --backend-aarch64 must be rejected.
+  const swapped = packageFixture(fixture, [
+    "--release",
+    "--backend-x86_64",
+    x64Prebuilt,
+    "--backend-aarch64",
+    x64Prebuilt,
+    "--require-all-arches",
+  ]);
+  assert.notEqual(swapped.status, 0);
+  assert.match(swapped.stderr, /expected little-endian aarch64 ELF executable/);
+  assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
+
+  // The aarch64 backend must be glibc-linked through the standard loader and stay within the glibc ceiling.
+  for (const [elf, message] of [
+    [elf64({ machine: 183 }), /expected dynamic interpreter \/lib\/ld-linux-aarch64\.so\.1, found none/],
+    [elf64({ machine: 183, interpreter: arm64Interpreter, trailer: "GLIBC_2.40\0" }), /requires GLIBC_2\.40/],
+  ]) {
+    fs.writeFileSync(arm64Prebuilt, elf);
+    const rejected = packageFixture(fixture, [
+      "--release",
+      "--backend-x86_64",
+      x64Prebuilt,
+      "--backend-aarch64",
+      arm64Prebuilt,
+      "--require-all-arches",
+    ]);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, message);
+    assert.deepEqual(fs.readFileSync(fixture.zipPath), oldZip);
+  }
+
+  // build_backend.mjs supports --target aarch64-unknown-linux-gnu and --output.
+  const copiedOut = path.join(fixture.cacheRoot, "out", "backend-aarch64");
+  const buildArm = spawnSync(
+    process.execPath,
+    [
+      "scripts/build_backend.mjs",
+      "--target",
+      arm64TargetTriple,
+      "--output",
+      copiedOut,
+    ],
+    { cwd: fixture.repoRoot, env: fixture.env, encoding: "utf8" },
+  );
+  assert.equal(buildArm.status, 0, buildArm.stderr || buildArm.stdout);
+  assert.equal(buildArm.stdout.trim(), copiedOut);
+  assert.deepEqual(fs.readFileSync(copiedOut), validArm64Elf);
+  assert.equal(fs.statSync(copiedOut).mode & 0o777, 0o755);
+});
+
 test("Cargo artifact trust failures preserve a usable ZIP", () => {
   const fixture = makeFixture();
   const packaged = packageFixture(fixture);
@@ -292,6 +398,7 @@ function makeFixture({ cargoMode = "valid" } = {}) {
     CARGO_TARGET_DIR: targetDir,
     FAKE_CARGO_MODE: cargoMode,
     FAKE_ELF_VALID: validElf.toString("base64"),
+    FAKE_ELF_ARM64: validArm64Elf.toString("base64"),
     FAKE_ELF_WRONG_HOST: wrongHostElf.toString("base64"),
     FAKE_ELF_INTERPRETER: interpreterElf.toString("base64"),
     FAKE_ELF_NEEDED: neededElf.toString("base64"),
@@ -358,14 +465,16 @@ function elf64({
   entry = 0x400000n,
   interpreter = false,
   dynamicNeeded = false,
+  trailer = "",
 } = {}) {
   const interpreterBytes = interpreter
-    ? Buffer.from("/lib64/ld-linux-x86-64.so.2\0")
+    ? Buffer.from(`${interpreter === true ? "/lib64/ld-linux-x86-64.so.2" : interpreter}\0`)
     : Buffer.alloc(0);
+  const trailerBytes = Buffer.from(trailer, "latin1");
   const hasProgramHeader = interpreter || dynamicNeeded;
   const dynamicBytes = dynamicNeeded ? 32 : 0;
   const header = Buffer.alloc(
-    64 + (hasProgramHeader ? 56 : 0) + interpreterBytes.length + dynamicBytes,
+    64 + (hasProgramHeader ? 56 : 0) + interpreterBytes.length + dynamicBytes + trailerBytes.length,
   );
   header.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1], 0);
   header.writeUInt16LE(elfType, 16);
@@ -388,10 +497,13 @@ function elf64({
     header.writeBigUInt64LE(32n, 96);
     header.writeBigInt64LE(1n, 120);
   }
+  trailerBytes.copy(header, header.length - trailerBytes.length);
   return header;
 }
 
 const validElf = elf64();
+const arm64Interpreter = "/lib/ld-linux-aarch64.so.1";
+const validArm64Elf = elf64({ machine: 183, interpreter: arm64Interpreter, trailer: "GLIBC_2.17\0GLIBC_2.39\0" });
 const wrongHostElf = elf64({ machine: 183 });
 const interpreterElf = elf64({ interpreter: true });
 const neededElf = elf64({ dynamicNeeded: true });

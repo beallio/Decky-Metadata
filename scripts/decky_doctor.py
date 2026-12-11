@@ -81,20 +81,30 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def static_x64_elf_error(data: bytes) -> str | None:
+ELF_MACHINES: dict[str, tuple[int, str]] = {
+    "x86_64": (62, "x86_64"),
+    "aarch64": (183, "aarch64"),
+}
+
+
+def static_elf_error(
+    data: bytes, expected_machine: int = 62, label: str = "x86_64", allow_dynamic: bool = False
+) -> str | None:
     if (
         len(data) < 64
         or data[:7] != b"\x7fELF\x02\x01\x01"
         or struct.unpack_from("<H", data, 16)[0] not in (2, 3)
-        or struct.unpack_from("<H", data, 18)[0] != 62
+        or struct.unpack_from("<H", data, 18)[0] != expected_machine
         or struct.unpack_from("<Q", data, 24)[0] == 0
     ):
-        return "expected little-endian x86_64 ELF"
+        return f"expected little-endian {label} ELF"
     program_offset = struct.unpack_from("<Q", data, 32)[0]
     entry_size = struct.unpack_from("<H", data, 54)[0]
     count = struct.unpack_from("<H", data, 56)[0]
     if (count and entry_size < 56) or program_offset + entry_size * count > len(data):
         return "malformed ELF program headers"
+    if allow_dynamic:
+        return None
     for index in range(count):
         header = program_offset + index * entry_size
         kind = struct.unpack_from("<I", data, header)[0]
@@ -109,6 +119,10 @@ def static_x64_elf_error(data: bytes) -> str | None:
                 if struct.unpack_from("<q", data, entry)[0] == 1:
                     return "dynamic library dependency is forbidden"
     return None
+
+
+def static_x64_elf_error(data: bytes) -> str | None:
+    return static_elf_error(data, 62, "x86_64")
 
 
 def archive_metadata(path: Path) -> dict[str, object]:
@@ -134,6 +148,54 @@ def archive_metadata(path: Path) -> dict[str, object]:
                 if native_info.create_system != 3 or mode != (stat.S_IFREG | 0o755)
                 else elf_error
             )
+            native_backends: dict[str, dict[str, object]] = {
+                "x86_64": {
+                    "path": plugin.get("backend"),
+                    "archive_path": native_name,
+                    "exists": True,
+                    "sha256": hashlib.sha256(native).hexdigest(),
+                    "mode": f"{mode:06o}",
+                    "valid": error is None,
+                    "error": error,
+                }
+            }
+            if "backends" in plugin:
+                backends_map = plugin["backends"]
+                if not isinstance(backends_map, dict) or not backends_map:
+                    error = error or "manifest backends must be a non-empty object"
+                elif backends_map.get("x86_64") != "bin/backend":
+                    error = error or "manifest backends.x86_64 must be bin/backend"
+                else:
+                    for arch, rel_path in backends_map.items():
+                        if arch == "x86_64":
+                            continue
+                        if arch not in ELF_MACHINES:
+                            error = error or f"unsupported backend architecture: {arch}"
+                            continue
+                        if not isinstance(rel_path, str) or rel_path != f"bin/backend-{arch}":
+                            error = error or f"manifest backends.{arch} must be bin/backend-{arch}"
+                            continue
+                        arch_archive_name = f"Decky-Metadata/{rel_path}"
+                        arch_info = archive.getinfo(arch_archive_name)
+                        arch_bytes = archive.read(arch_archive_name)
+                        arch_mode = arch_info.external_attr >> 16
+                        machine, label = ELF_MACHINES[arch]
+                        arch_error = (
+                            f"backend-{arch} must be a Unix regular executable with mode 0100755"
+                            if arch_info.create_system != 3 or arch_mode != (stat.S_IFREG | 0o755)
+                            else static_elf_error(arch_bytes, machine, label, allow_dynamic=arch == "aarch64")
+                        )
+                        native_backends[arch] = {
+                            "path": rel_path,
+                            "archive_path": arch_archive_name,
+                            "exists": True,
+                            "sha256": hashlib.sha256(arch_bytes).hexdigest(),
+                            "mode": f"{arch_mode:06o}",
+                            "valid": arch_error is None,
+                            "error": arch_error,
+                        }
+                        if arch_error is not None:
+                            error = error or arch_error
             result["version"] = plugin.get("version")
             result["bundle_sha256"] = hashlib.sha256(bundle).hexdigest()
             result["native_backend"] = {
@@ -145,6 +207,8 @@ def archive_metadata(path: Path) -> dict[str, object]:
                 "valid": error is None,
                 "error": error,
             }
+            if len(native_backends) > 1:
+                result["native_backends"] = native_backends
     except (
         OSError,
         KeyError,
@@ -279,23 +343,31 @@ def deck_checks(root: Path) -> list[dict[str, object]]:
 import hashlib
 import json
 import os
+import platform
 import stat
 import struct
 
-def elf_error(data):
+ARCH_MACHINES = {"x86_64": 62, "aarch64": 183}
+raw_arch = platform.machine().lower()
+host_arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(raw_arch, raw_arch)
+expected_machine = ARCH_MACHINES.get(host_arch, 62)
+
+def elf_error(data, machine=expected_machine, arch_label=host_arch):
     if len(data) < 64 or data[:7] != bytes((127, 69, 76, 70, 2, 1, 1)):
         return "not a little-endian ELF64 file"
     if (
         struct.unpack_from("<H", data, 16)[0] not in (2, 3)
-        or struct.unpack_from("<H", data, 18)[0] != 62
+        or struct.unpack_from("<H", data, 18)[0] != machine
         or struct.unpack_from("<Q", data, 24)[0] == 0
     ):
-        return "not an x86_64 executable"
+        return f"not a {arch_label} executable"
     offset = struct.unpack_from("<Q", data, 32)[0]
     size = struct.unpack_from("<H", data, 54)[0]
     count = struct.unpack_from("<H", data, 56)[0]
     if (count and size < 56) or offset + size * count > len(data):
         return "malformed ELF program headers"
+    if host_arch == "aarch64":
+        return None
     for index in range(count):
         header = offset + index * size
         kind = struct.unpack_from("<I", data, header)[0]
@@ -328,17 +400,38 @@ for key, path in paths.items():
         with open(path, encoding="utf-8") as file:
             out[key]["version"] = json.load(file).get("version")
 
-native_path = plugin_root + "/bin/backend"
-backend = {
-    "path": "bin/backend",
-    "exists": os.path.isfile(native_path) and not os.path.islink(native_path),
-    "manifest_path": None,
-    "valid": False,
-}
+manifest_data = None
 if os.path.isfile(paths["manifest"]):
     with open(paths["manifest"], encoding="utf-8") as file:
-        backend["manifest_path"] = json.load(file).get("backend")
-if backend["exists"]:
+        manifest_data = json.load(file)
+
+selected_rel = "bin/backend"
+manifest_error = None
+if isinstance(manifest_data, dict):
+    if "backends" in manifest_data:
+        backends_map = manifest_data["backends"]
+        if not isinstance(backends_map, dict) or not backends_map:
+            manifest_error = "manifest backends must be a non-empty object"
+        elif host_arch not in backends_map or not isinstance(backends_map[host_arch], str):
+            manifest_error = f"manifest backends has no entry for {host_arch}"
+        else:
+            selected_rel = backends_map[host_arch]
+    elif manifest_data.get("backend") != "bin/backend":
+        manifest_error = "manifest backend must be bin/backend"
+else:
+    manifest_error = "manifest is missing"
+
+expected_rel = "bin/backend" if host_arch == "x86_64" else f"bin/backend-{host_arch}"
+native_path = plugin_root + "/" + selected_rel
+backend = {
+    "arch": host_arch,
+    "path": selected_rel,
+    "exists": os.path.isfile(native_path) and not os.path.islink(native_path),
+    "manifest_path": manifest_data.get("backend") if isinstance(manifest_data, dict) else None,
+    "valid": False,
+    "error": manifest_error,
+}
+if backend["exists"] and manifest_error is None:
     with open(native_path, "rb") as file:
         data = file.read()
     mode = os.lstat(native_path).st_mode
@@ -347,7 +440,7 @@ if backend["exists"]:
         sha256=hashlib.sha256(data).hexdigest(),
         mode=format(stat.S_IMODE(mode), "06o"),
         valid=(
-            backend["manifest_path"] == "bin/backend"
+            selected_rel == expected_rel
             and stat.S_ISREG(mode)
             and stat.S_IMODE(mode) == 0o755
             and error is None
