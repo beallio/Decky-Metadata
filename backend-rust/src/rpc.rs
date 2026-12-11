@@ -74,6 +74,7 @@ pub const METHODS: &[&str] = &[
     "frontend_log",
     "get_local_shortcuts",
     "eval_in_big_picture",
+    "set_store_input_workaround",
     "save_metadata",
     "save_previewed_metadata",
     "search_metadata",
@@ -624,6 +625,23 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             arity(&args, 1, 1)?;
             Ok(state.cef.eval_in_big_picture(&args[0]).await)
         }
+        "set_store_input_workaround" => {
+            arity(&args, 2, 2)?;
+            let owner = args[0]
+                .as_str()
+                .map(str::trim)
+                .filter(|owner| !owner.is_empty())
+                .ok_or("invalid store input workaround owner")?;
+            let enabled = args[1]
+                .as_bool()
+                .ok_or("invalid store input workaround state")?;
+            let applied = if enabled {
+                state.store_input.enable(owner).await
+            } else {
+                state.store_input.disable(owner).await
+            };
+            Ok(applied.into())
+        }
         "save_metadata" => {
             arity(&args, 2, 3)?;
             // An optional third argument is the record the caller started from (null = absent).
@@ -876,6 +894,35 @@ mod tests {
         .unwrap();
         state.initialize().await.unwrap();
         (root, state)
+    }
+
+    #[tokio::test]
+    async fn store_input_workaround_requires_an_owner_and_boolean_and_ignores_stale_stops() {
+        let (root, state) = test_state(None).await;
+        let call =
+            |args: Vec<Value>| dispatch(Arc::clone(&state), "set_store_input_workaround", args);
+        for args in [
+            vec![],
+            vec![json!("owner")],
+            vec![json!("owner"), json!(true), json!(true)],
+        ] {
+            assert!(call(args).await.is_err());
+        }
+        for args in [
+            vec![json!(1), json!(true)],
+            vec![json!("   "), json!(true)],
+            vec![json!("owner"), json!("true")],
+            vec![json!("owner"), json!(1)],
+        ] {
+            assert!(call(args).await.is_err());
+        }
+        // A stop from an owner that never started this backend is a no-op, not an error.
+        assert_eq!(
+            call(vec![json!("owner"), json!(false)]).await.unwrap(),
+            json!(false)
+        );
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[tokio::test]

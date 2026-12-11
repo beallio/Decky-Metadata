@@ -24,6 +24,7 @@ import { installProtonDbCoverBadges } from "./protondb/covers";
 import { resetProtonDbAppIdResolution } from "./protondb/identity";
 import { installProtonDbGameView } from "./protondb/gameView";
 import { installStoreInfoRow } from "./storeRow";
+import { installStoreInputWorkaround } from "./storeInput";
 import { startPluginConflicts } from "./pluginConflicts";
 import { hltbController } from "./hltb/gameView";
 import { refreshLanguage } from "./i18n";
@@ -137,6 +138,11 @@ export default definePlugin(() => {
   const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
   const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
   const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
+  const stopStoreInputWorkaround = setupOptional(
+    "installStoreInputWorkaround",
+    installStoreInputWorkaround,
+    noCleanup,
+  );
   const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
 
   setupOptional("metadata route registration", () =>
@@ -163,6 +169,7 @@ export default definePlugin(() => {
       stopMiniAchievementsController();
       stopProtonDbCovers();
       stopStoreInfoRow();
+      stopStoreInputWorkaround();
       stopProtonDbGameView();
       protonDbBadgeController.stop();
       artworkController.stop();

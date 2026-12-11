@@ -26,6 +26,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   to IGN's GraphQL `contentFeed` API (`mollusk.apis.ign.com/graphql`), keeping
   game-identity verification and direct MP4 delivery working in a single
   request.
+- **Steam Store controller input.** Work around a Steam bug that can stop the
+  D-pad and buttons on Store game pages, even without Metadata installed. The
+  repair is automatic, independent of Store info cards, and keeps review and
+  search text intact during plugin reloads.
 
 ## [0.7.0] - 2026-12-04
 
