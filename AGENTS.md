@@ -13,8 +13,9 @@ Decky-Metadata is a **Decky Loader plugin** for SteamOS / Steam Deck (Steam Gami
   `dist/index.js` (the committed plugin artifact). Tooling is **npm / pnpm**.
 - **Backend:** Rust in `backend-rust/`, built as a static x86-64 musl Linux executable
   plus a glibc-linked aarch64 executable (DroidDeck's native userland cannot map static binaries).
-  The fork runs `bin/backend` directly. Upstream Loader uses the Python transport
-  shim in `main.py`; no Python business backend is shipped.
+  The fork selects the architecture-specific binary from plugin.json `backends`
+  (`bin/backend` for x86_64, `bin/backend-aarch64` for aarch64). Upstream Loader uses
+  the Python transport shim in `main.py`; no Python business backend is shipped.
 
 Python development tools and their pytest tests remain. Rust behavior tests run
 through locked Cargo commands (`.protocol: TDD_REQUIRED=true`).

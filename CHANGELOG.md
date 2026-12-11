@@ -19,13 +19,18 @@ All notable changes to this project are documented here in Keep a Changelog form
   exact recorded time and split a session that runs past midnight between the
   two days.
 
+## [0.8.0] - 2026-12-11
+
+Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix
+
+### Added
+
 - **Native ARM64 (`aarch64`) Linux backend support.** Release, dev, and PR
   packages now bundle an `x86_64` and an `aarch64` native backend in a single
   universal `Decky-Metadata.zip` and dispatch automatically by host
   architecture, fixing startup on ARM64 environments such as DroidDeck. The
   `aarch64` backend uses the system C library, so it also works in DroidDeck's
   default mode that runs without PRoot.
-
 - **Matching recents capsule.** Added a **Matching recents capsule** toggle
   under **Settings → Artwork → Home screen** (off by default) that makes the
   most recently played game on the Home screen render with the same portrait

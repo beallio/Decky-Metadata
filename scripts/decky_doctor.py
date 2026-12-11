@@ -366,6 +366,8 @@ def elf_error(data, machine=expected_machine, arch_label=host_arch):
     count = struct.unpack_from("<H", data, 56)[0]
     if (count and size < 56) or offset + size * count > len(data):
         return "malformed ELF program headers"
+    if host_arch == "aarch64":
+        return None
     for index in range(count):
         header = offset + index * size
         kind = struct.unpack_from("<I", data, header)[0]

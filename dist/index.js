@@ -38047,7 +38047,7 @@ const installRecentsCapsulePatch = (provided = {}) => {
             unmountHooks.set(carousel, { orig, hadOwn, wrapped });
         }
         catch {
-            // Non-extensible/read-only instances still untrack via ref(null) when ref-tracked.
+            // Non-extensible/read-only instances keep no unmount hook; dispose still untracks them.
         }
     };
     const wrapColumnWidth = (original, numItems) => {
@@ -38089,7 +38089,6 @@ const installRecentsCapsulePatch = (provided = {}) => {
             const cached = refWrapperCache.get(originalRef);
             if (cached)
                 return cached;
-            let attached = null;
             const wrapped = (instance) => {
                 try {
                     assignRef$1(originalRef, instance);
@@ -38097,22 +38096,8 @@ const installRecentsCapsulePatch = (provided = {}) => {
                 catch {
                     // Never block Steam's own carousel ref wiring.
                 }
-                if (!instance) {
-                    if (attached) {
-                        untrackCarousel(attached);
-                        attached = null;
-                    }
-                    return;
-                }
-                if (attached && attached !== instance) {
-                    untrackCarousel(attached);
-                }
-                if (active) {
-                    attached = instance;
+                if (instance && active) {
                     trackCarousel(instance);
-                }
-                else {
-                    attached = null;
                 }
             };
             refWrapperCache.set(originalRef, wrapped);
@@ -38314,24 +38299,10 @@ const installRecentsCapsulePatch = (provided = {}) => {
         catch (error) {
             warn("patch", "recents capsule unpatch failed", error);
         }
-        const refreshed = new Set();
-        for (const carousel of Array.from(patchedInstances.keys())) {
-            restoreMountedProps(carousel);
-            restoreUnmountHook(carousel);
-            recomputeCarousel(carousel);
-            refreshed.add(carousel);
-        }
-        patchedInstances.clear();
         for (const carousel of Array.from(trackedCarousels)) {
-            restoreUnmountHook(carousel);
-            if (refreshed.has(carousel))
-                continue;
+            untrackCarousel(carousel);
             recomputeCarousel(carousel);
         }
-        for (const carousel of Array.from(markedContainers.keys())) {
-            unmarkCarouselContainer(carousel);
-        }
-        markedContainers.clear();
         for (const style of Array.from(injectedStyles)) {
             try {
                 style.remove?.();
@@ -38341,10 +38312,6 @@ const installRecentsCapsulePatch = (provided = {}) => {
             }
         }
         injectedStyles.clear();
-        for (const carousel of Array.from(unmountHooks.keys())) {
-            restoreUnmountHook(carousel);
-        }
-        trackedCarousels.clear();
     };
 };
 
@@ -38826,17 +38793,12 @@ class ArtworkController {
         };
     }
     resolveRecentsCapsuleConflict() {
-        if (this.deps.getRecentsCapsuleConflict) {
-            return this.deps.getRecentsCapsuleConflict();
-        }
-        return this.deps.isSteamGridDbActive()
-            ? { pluginName: "SteamGridDB", detectionAvailable: true }
-            : { pluginName: null, detectionAvailable: true };
+        return this.deps.getRecentsCapsuleConflict();
     }
     applyRecentsCapsuleRuntime(effective) {
         try {
             if (effective) {
-                this.disposeRecentsCapsule ?? (this.disposeRecentsCapsule = (this.deps.installRecentsCapsulePatch ?? installRecentsCapsulePatch)());
+                this.disposeRecentsCapsule ?? (this.disposeRecentsCapsule = this.deps.installRecentsCapsulePatch());
             }
             else {
                 const dispose = this.disposeRecentsCapsule;
