@@ -1,0 +1,184 @@
+import React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type * as ReactModule from "react";
+
+type TestElement = React.ReactElement<Record<string, unknown>>;
+
+const mocks = vi.hoisted(() => ({
+  hookCursor: 0,
+  states: [] as unknown[],
+}));
+
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactModule>();
+  return {
+    ...actual,
+    useState: <T,>(initial: T | (() => T)): [T, (next: T | ((previous: T) => T)) => void] => {
+      const index = mocks.hookCursor++;
+      if (!(index in mocks.states)) {
+        mocks.states[index] = typeof initial === "function" ? (initial as () => T)() : initial;
+      }
+      return [
+        mocks.states[index] as T,
+        (next) => {
+          mocks.states[index] = typeof next === "function"
+            ? (next as (previous: T) => T)(mocks.states[index] as T)
+            : next;
+        },
+      ];
+    },
+  };
+});
+
+vi.mock("@decky/ui", () => ({
+  Focusable: "Focusable",
+}));
+vi.mock("../../i18n", async (importOriginal) => {
+  const original = await importOriginal<Record<string, unknown>>();
+  return {
+    ...original,
+    useT: () => (key: string, params?: Record<string, unknown>) =>
+      params && "value" in params ? `${key}:${String(params.value)}` : key,
+  };
+});
+
+import {
+  classifyGameSource,
+  PlayTimeGameRow,
+  resolveLandscapeCoverUrls,
+} from "./PlayTimeGameRow";
+
+afterEach(() => {
+  delete (globalThis as Record<string, unknown>).appStore;
+  delete (globalThis as Record<string, unknown>).appDetailsStore;
+  mocks.hookCursor = 0;
+  mocks.states = [];
+  vi.clearAllMocks();
+});
+
+function nodes(node: React.ReactNode): TestElement[] {
+  if (Array.isArray(node)) return node.flatMap(nodes);
+  if (!React.isValidElement<Record<string, unknown>>(node)) return [];
+  if (typeof node.type === "function") {
+    return nodes((node.type as (props: Record<string, unknown>) => React.ReactNode)(node.props));
+  }
+  return [node, ...nodes(node.props.children as React.ReactNode)];
+}
+
+function renderGameRow(props: React.ComponentProps<typeof PlayTimeGameRow>): TestElement[] {
+  mocks.hookCursor = 0;
+  return nodes(PlayTimeGameRow(props));
+}
+
+describe("PlayTimeGameRow", () => {
+  it("resolves custom landscape, appDetailsStore header, custom hero, Steam CDN, and resolved extra URLs without duplicates", () => {
+    const overview = { appid: 1145350 };
+    (globalThis as Record<string, unknown>).appStore = {
+      GetAppOverviewByAppID: vi.fn((id: number) => (id === 1145350 ? overview : null)),
+      GetCustomLandcapeImageURLs: vi.fn(() => ["/customimages/1145350.jpg", "/customimages/1145350.jpg"]),
+      GetCustomHeroImageURLs: vi.fn(() => ["/customimages/1145350_hero.png"]),
+    };
+    (globalThis as Record<string, unknown>).appDetailsStore = {
+      GetHeaderImages: vi.fn(() => ["/customimages/1145350.jpg", "/assets/1145350_header.jpg"]),
+    };
+    expect(resolveLandscapeCoverUrls("1145350", ["https://cdn.example.test/extra.jpg"])).toEqual([
+      "/customimages/1145350.jpg",
+      "/assets/1145350_header.jpg",
+      "/customimages/1145350_hero.png",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg",
+      "https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/capsule_616x353.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/library_hero.jpg",
+      "https://cdn.example.test/extra.jpg",
+    ]);
+  });
+
+  it("classifies Steam vs Non-Steam games from Steam overview and numeric ID bounds", () => {
+    expect(classifyGameSource("1145350")).toBe("steam");
+    expect(classifyGameSource("2147483648")).toBe("nonSteam");
+    expect(classifyGameSource("legacy-game-id")).toBe("nonSteam");
+
+    (globalThis as Record<string, unknown>).appStore = {
+      GetAppOverviewByAppID: vi.fn((id: number) => {
+        if (id === 42) return { appid: 42, app_type: 1073741824, BIsShortcut: () => true };
+        if (id === 730) return { appid: 730, app_type: 1, BIsShortcut: () => false };
+        return null;
+      }),
+    };
+    expect(classifyGameSource("42")).toBe("nonSteam");
+    expect(classifyGameSource("730")).toBe("steam");
+  });
+
+  it("renders wide landscape capsule, proportional share bar, metadata, fallback tile, and calls onCoverMissing when all URLs fail", () => {
+    const activate = vi.fn();
+    const onCoverMissing = vi.fn();
+    const props: React.ComponentProps<typeof PlayTimeGameRow> = {
+      gameId: "12345",
+      title: "Hades II",
+      seconds: 3600,
+      maxSeconds: 7200,
+      totalPeriodSeconds: 14400,
+      sessions: 4,
+      lastPlayedLabel: "Dec 7, 2026",
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      coverScale: 1,
+      recent: true,
+      barColor: "#1a9fff",
+      focusKey: "playtime-game-12345",
+      onCoverMissing,
+      onActivate: activate,
+    };
+
+    const tree = renderGameRow(props);
+    const focusable = tree.find((node) => node.type === "Focusable")!;
+    expect(focusable.props.navKey).toBe("playtime-game-12345");
+    expect(focusable.props["data-playtime-focus-key"]).toBe("playtime-game-12345");
+    expect(focusable.props.noFocusRing).toBe(true);
+
+    const coverWrap = tree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-wrap"))!;
+    expect(coverWrap.props.style).toMatchObject({ width: 118, height: 55 });
+
+    // Tier 4 fallback tile renders deterministic tinted gradient + title + badge.
+    const placeholder = tree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-placeholder"))!;
+    expect(String((placeholder.props.style as { background?: string })?.background)).toContain("linear-gradient(");
+    expect(tree.some((node) => node.type === "span" && String(node.props.className ?? "").includes("__cover-placeholder-title") && node.props.children === "Hades II")).toBe(true);
+
+    const img = tree.find((node) => node.type === "img")!;
+    expect(img.props.src).toBe("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12345/header.jpg");
+
+    const barFill = tree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__row-bar-fill"))!;
+    expect(barFill.props.style).toMatchObject({ width: "50%", background: "#1a9fff" });
+
+    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.recent")).toBe(true);
+    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.periodShare:25")).toBe(true);
+
+    (focusable.props.onActivate as () => void)();
+    expect(activate).toHaveBeenCalledOnce();
+
+    // Stepping through all 4 Steam CDN fallback URLs on image error triggers onCoverMissing at the end.
+    let currentImg: TestElement | undefined = img;
+    for (let step = 0; step < 4; step += 1) {
+      (currentImg!.props.onError as () => void)();
+      const nextTree = renderGameRow(props);
+      currentImg = nextTree.find((node) => node.type === "img");
+    }
+    expect(currentImg).toBeUndefined();
+    expect(onCoverMissing).toHaveBeenCalledWith("12345", "Hades II");
+
+    // Supplying a backend resolvedCoverUrl renders it for deleted non-Steam shortcuts.
+    const deletedShortcutTree = renderGameRow({
+      ...props,
+      gameId: "3430092508",
+      resolvedCoverUrl: "data:image/png;base64,abc",
+    });
+    expect(deletedShortcutTree.find((node) => node.type === "img")?.props.src).toBe("data:image/png;base64,abc");
+
+    // Switching games resets the fallback index.
+    const otherGameTree = renderGameRow({ ...props, gameId: "99999", coverScale: 1.25 });
+    const otherCover = otherGameTree.find((node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-wrap"))!;
+    expect(otherCover.props.style).toMatchObject({ width: 148, height: 69 });
+    expect(otherGameTree.find((node) => node.type === "img")?.props.src).toBe(
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/99999/header.jpg",
+    );
+  });
+});

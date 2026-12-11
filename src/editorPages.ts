@@ -8,6 +8,7 @@ export type EditorPageId =
   | "hltb"
   | "compatibility"
   | "shortcut-name"
+  | "playtime"
   | "advanced";
 
 export const EDITOR_PAGE_ORDER: readonly EditorPageId[] = [
@@ -17,6 +18,7 @@ export const EDITOR_PAGE_ORDER: readonly EditorPageId[] = [
   "hltb",
   "compatibility",
   "shortcut-name",
+  "playtime",
   "advanced",
 ];
 

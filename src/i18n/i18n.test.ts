@@ -3,8 +3,10 @@ import {
   currentLocale,
   currentSteamLanguage,
   formatHours,
+  formatTime,
   i18n,
   refreshLanguage,
+  t,
   translateBackendError,
   translateProgress,
 } from "./index";
@@ -181,5 +183,27 @@ describe("formatting", () => {
   it("formats hours with English plural forms", () => {
     expect(formatHours(12.5)).toBe("12.5 hours");
     expect(formatHours(1)).toBe("1.0 hour");
+  });
+
+  it("formats time-only values without the calendar date", () => {
+    const sample = new Date(2026, 11, 7, 17, 8, 0);
+    const formatted = formatTime(sample);
+    expect(formatted).toMatch(/5:08|17:08/);
+    expect(formatted).not.toContain("2026");
+  });
+
+  it("uses singular and plural PlayTime copy and polished labels", () => {
+    expect(t("playtimeSetup.sessionCount", { count: 1, value: "1" })).toBe("1 session");
+    expect(t("playtimeSetup.sessionCount", { count: 2, value: "2" })).toBe("2 sessions");
+    expect(t("playtimeSetup.gameCount", { count: 1, value: "1" })).toBe("1 game");
+    expect(t("playtimeSetup.gameCount", { count: 3, value: "3" })).toBe("3 games");
+    expect(t("playtimeSetup.syncPublished", { count: 1, value: "1" })).toBe("Sync finished. 1 peer updated.");
+    expect(t("playtimeSetup.syncPublished", { count: 2, value: "2" })).toBe("Sync finished. 2 peers updated.");
+    expect(t("playtimeSetup.syncNoChange", { count: 1, value: "1" })).toBe("Sync finished. 1 peer already up to date.");
+    expect(t("playtimeSetup.syncNoChange", { count: 0, value: "0" })).toBe("Sync finished. 0 peers already up to date.");
+    expect(t("playtimeSetup.importResultSummary", { count: 1, value: "1" })).toBe("Imported 1 row.");
+    expect(t("playtimeSetup.importResultSummary", { count: 4, value: "4" })).toBe("Imported 4 rows.");
+    expect(t("playtimeScreens.reviewApply")).toBe("Review & apply");
+    expect(t("playtimeSetup.syncthingDefaultFolderPath")).not.toContain("<id>");
   });
 });

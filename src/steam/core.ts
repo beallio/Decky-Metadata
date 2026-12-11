@@ -416,13 +416,17 @@ export const getNativeOverview = (appId: number): SteamOverview | null => {
   const nativeAppId = Number(appId);
   if (!Number.isFinite(nativeAppId) || nativeAppId <= 0) return null;
   try {
-    const allApps = appStore?.allApps;
+    const store = appStore as SteamInternals["appStore"] & { m_mapApps?: Map<number, SteamOverview> };
+    if (typeof store?.m_mapApps?.get === "function") {
+      return store.m_mapApps.get(nativeAppId) ?? null;
+    }
+    const allApps = store?.allApps;
     const entries = Array.isArray(allApps)
       ? allApps
       : allApps && typeof allApps === "object"
         ? Object.values(allApps)
         : [];
-    return entries.find((overview: any) => Number(overview?.appid) === nativeAppId) ?? null;
+    return entries.find((overview) => Number(overview?.appid) === nativeAppId) ?? null;
   } catch (_error) {
     return null;
   }

@@ -26,6 +26,8 @@ import { installProtonDbGameView } from "./protondb/gameView";
 import { installStoreInfoRow } from "./storeRow";
 import { startPluginConflicts } from "./pluginConflicts";
 import { hltbController } from "./hltb/gameView";
+import { playtimeController } from "./playtime/controller";
+import { registerPlaytimeRoutes } from "./playtime/pages/register";
 import { refreshLanguage } from "./i18n";
 import { releaseProviderCache } from "./providerCache";
 import {
@@ -116,6 +118,7 @@ export default definePlugin(() => {
   protonDbBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
+  playtimeController.start();
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
   let unpatchSteam: (() => void) | undefined;
@@ -143,6 +146,7 @@ export default definePlugin(() => {
     routerHook.addRoute(METADATA_ROUTE, () => <MetadataPage />, { exact: true }), undefined);
   setupOptional("settings route registration", () =>
     routerHook.addRoute(SETTINGS_ROUTE, () => <SettingsPage />, { exact: true }), undefined);
+  const removePlaytimeRoutes = setupOptional("playtime route registration", registerPlaytimeRoutes, noCleanup);
   const cancelSettingsRefresh = setupOptional(
     "settings route refresh",
     () => refreshOpenSettingsRoute(routerHook),
@@ -167,6 +171,7 @@ export default definePlugin(() => {
       protonDbBadgeController.stop();
       artworkController.stop();
       hltbController.stop();
+      playtimeController.stop();
       stopPluginConflicts();
       resetProtonDbAppIdResolution();
       try {
@@ -228,6 +233,7 @@ export default definePlugin(() => {
       } catch (error) {
         log.error("patch", "settings route remove failed", error);
       }
+      removePlaytimeRoutes();
     },
   };
 });

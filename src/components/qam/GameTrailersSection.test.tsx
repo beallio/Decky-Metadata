@@ -17,6 +17,7 @@ vi.mock("../../i18n", async (importOriginal) => {
 });
 
 import type { TrailerControllerSnapshot } from "../../trailers/controller";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { GameTrailersBody } from "./GameTrailersSection";
 
 type ControlProps = { children?: ReactNode; description?: ReactNode; disabled?: boolean; label?: string };
@@ -97,7 +98,7 @@ describe("GameTrailersBody dependent controls", () => {
     const sections = nodes(render(snapshot(true))).filter((node) => node.type === "DialogControlsSection");
     expect(sections).toHaveLength(3);
     const headerOf = (section: ReactElement<ControlProps>) =>
-      nodes(section).find((node) => node.type === "DialogControlsSectionHeader")?.props.children ?? null;
+      nodes(section).find((node) => node.type === SettingsSectionHeader)?.props.children ?? null;
     const labelsOf = (section: ReactElement<ControlProps>) =>
       nodes(section)
         .filter((node) => ["ToggleField", "DropdownItem", "SliderField", "Field"].includes(String(node.type)))

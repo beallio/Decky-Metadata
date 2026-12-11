@@ -21,6 +21,7 @@ web_atoms = "0.3"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 crc32fast = "1"
 ring = "=0.17.14"
+rusqlite = { version = "0.43", default-features = false, features = ["bundled", "backup"] }
 log = "0.4"
 
 [profile.release]

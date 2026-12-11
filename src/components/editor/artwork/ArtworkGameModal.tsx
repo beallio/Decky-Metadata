@@ -1,12 +1,12 @@
 import {
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   Field,
   Focusable,
   ModalRoot,
   TextField,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../SettingsSectionHeader";
 import { useRef, useState } from "react";
 import { clearSgdbGameOverride, setSgdbGameOverride, sgdbSearchGames } from "../../../backend";
 import { translateBackendError, useT } from "../../../i18n";
@@ -137,7 +137,7 @@ export function ArtworkGameModal({
           {searchError ? <Field focusable={false} description={searchError} bottomSeparator="none" /> : null}
           {searchResults !== null ? (
             <>
-              <DialogControlsSectionHeader>{t("editor.artwork.resultsHeading")}</DialogControlsSectionHeader>
+              <SettingsSectionHeader>{t("editor.artwork.resultsHeading")}</SettingsSectionHeader>
               {searchResults.length === 0 ? (
                 <Field focusable={false} description={t("editor.artwork.noSearchResults")} bottomSeparator="none" />
               ) : searchResults.slice(0, 8).map((game) => (

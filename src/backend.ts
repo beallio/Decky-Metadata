@@ -39,6 +39,8 @@ import {
   ProtonDbTier,
 } from "./types";
 import type { HltbSettings } from "./hltb/settings";
+import type { PlaytimeScope } from "./playtime/api";
+
 
 /** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
 export const getAllMetadata = callable<[], Record<string, MetadataData>>(
@@ -361,6 +363,22 @@ export const saveSteamOverride = callable<
   SteamOverride | null
 >("save_steam_override");
 export const getHltbSettings = callable<[], HltbSettings>("get_hltb_settings");
+export type PlaytimeSettings = {
+  enabled: boolean;
+  reminderToTakeBreaksInterval: -1 | 15 | 30 | 60 | 120;
+  displayTime: { showTimeInHours: boolean; showSeconds: boolean };
+  coverScale: number;
+  selectedSortByOption: string;
+  isMergedPlaytimeEnabled: boolean;
+  weekStartsOn: 0 | 1;
+  scope: PlaytimeScope;
+  import_settings_done: boolean;
+};
+export const getPlaytimeSettings = callable<[], PlaytimeSettings>("get_playtime_settings");
+export const setPlaytimeSettings = callable<
+  [settings: PlaytimeSettings],
+  PlaytimeSettings
+>("set_playtime_settings");
 export const setHltbSettings = callable<[settings: HltbSettings], HltbSettings>("set_hltb_settings");
 export const getHltbStats = callable<
   [appId: number, isShortcut: boolean, title: string, usePinned?: boolean],

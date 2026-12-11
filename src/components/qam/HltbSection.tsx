@@ -1,5 +1,6 @@
 // Controls adapted from HLTB for Deck (MIT).
-import { ButtonItem, DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, SliderField, ToggleField } from "@decky/ui";
+import { ButtonItem, DialogControlsSection, DropdownItem, Field, SliderField, ToggleField } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { DEFAULT_HLTB_SETTINGS } from "../../hltb/settings";
 import type { HltbAppearance, HltbSettings } from "../../hltb/settings";
 import { useT } from "../../i18n";
@@ -64,20 +65,20 @@ export function HltbBody({
       </Field> : null}
     </DialogControlsSection>
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("qam.hltb.statsHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("qam.hltb.statsHeading")}</SettingsSectionHeader>
       {statControls.map(([key, label, description]) => <ToggleField key={key} label={label} description={description} checked={settings[key]} disabled={disabled} onChange={value => update(key, value)} />)}
       <ToggleField label={t("qam.hltb.hideDetailsLabel")} description={t("qam.hltb.hideDetailsDescription")} checked={settings.hideViewDetails} disabled={disabled} onChange={value => update("hideViewDetails", value)} />
       <ToggleField label={t("qam.hltb.nativeCornersLabel")} description={t("qam.hltb.nativeCornersDescription")} checked={settings.nativeDetailsCorners} disabled={disabled} onChange={value => update("nativeDetailsCorners", value)} />
     </DialogControlsSection>
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("qam.hltb.styleHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("qam.hltb.styleHeading")}</SettingsSectionHeader>
       <DropdownItem label={t("qam.hltb.styleLabel")} description={t("qam.hltb.styleDescription")} rgOptions={styles} selectedOption={settings.style} disabled={disabled} onChange={option => { void (onStyleChange ? onStyleChange(option.data) : update("style", option.data)); }} />
       {settings.style === "default" || settings.style === "clean-default" ? <ToggleField label={t("qam.hltb.pushPlayLabel")} description={t("qam.hltb.pushPlayDescription")} checked={settings.pushPlayDown} disabled={disabled} onChange={value => update("pushPlayDown", value)} /> : null}
       {settings.style === "default" || settings.style === "clean-default" ? <ToggleField label={t("qam.hltb.respectMenuBarLabel")} description={t("qam.hltb.respectMenuBarDescription")} checked={settings.respectMenuBar} disabled={disabled || !settings.pushPlayDown} onChange={value => update("respectMenuBar", value)} /> : null}
       {settings.style === "default" ? null : <DropdownItem label={t("qam.hltb.blurLabel")} description={t("qam.hltb.blurDescription")} rgOptions={blurOptions} selectedOption={appearance.blur} disabled={disabled} onChange={option => { void (onBlurChange ? onBlurChange(option.data) : updateAppearance("blur", option.data)); }} />}
     </DialogControlsSection>
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("qam.hltb.customizeHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("qam.hltb.customizeHeading")}</SettingsSectionHeader>
       <ToggleField label={t("qam.hltb.customizeLabel")} description={t("qam.hltb.customizeDescription")} checked={appearance.custom} disabled={disabled} onChange={value => updateAppearance("custom", value)} />
       {appearance.custom ? <>
         {settings.style === "default" ? <SliderField label={t("qam.hltb.opacityLabel")} description={t("qam.hltb.opacityDescription")} value={appearance.barAlpha} min={0} max={100} step={5} showValue valueSuffix="%" resetValue={25} disabled={disabled} onChange={value => updateAppearance("barAlpha", value)} /> : null}
@@ -88,7 +89,7 @@ export function HltbBody({
       </> : null}
     </DialogControlsSection>
     <DialogControlsSection>
-      <DialogControlsSectionHeader>{t("qam.hltb.cacheHeading")}</DialogControlsSectionHeader>
+      <SettingsSectionHeader>{t("qam.hltb.cacheHeading")}</SettingsSectionHeader>
       <ButtonItem layout="inline" label={t("qam.hltb.clearCacheButton")} disabled={controlsDisabled || cacheStatus === "clearing"} onClick={() => { void onClearCache(); }}>
         {t("settings.action.clear")}
       </ButtonItem>

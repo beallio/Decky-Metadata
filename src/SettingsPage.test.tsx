@@ -36,9 +36,17 @@ const controller = (name: string) => {
 };
 const controllers = vi.hoisted(() => ({} as Record<string, ReturnType<typeof controller>>));
 const settingsRoute = vi.hoisted(() => ({
-  consumeSettingsLaunchState: vi.fn(() => ({ tab: null as string | null, returnToQam: false })),
+  consumeSettingsLaunchState: vi.fn(() => ({
+    tab: null as string | null,
+    returnToQam: false,
+    focusKey: undefined as string | undefined,
+  })),
   setActiveSettingsState: vi.fn(),
   exitSettings: vi.fn(),
+}));
+const nativeFocus = vi.hoisted(() => ({
+  takeNativeFocus: vi.fn(() => true),
+  nativeFocusedElement: vi.fn(() => null as Element | null),
 }));
 
 vi.mock("react", () => ({
@@ -49,6 +57,13 @@ vi.mock("react", () => ({
     }
     return [harness.slots[index], (value: unknown) => { harness.slots[index] = value; }];
   },
+  useRef: (initial: unknown) => {
+    const index = harness.cursor++;
+    if (index >= harness.slots.length) {
+      harness.slots.push({ current: initial });
+    }
+    return harness.slots[index];
+  },
   useEffect: (effect: () => void | (() => void)) => harness.effects.push(effect),
 }));
 vi.mock("@decky/ui", () => ({
@@ -56,7 +71,7 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
 }));
 vi.mock("react-icons/fa", () => ({
-  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
+  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaHistory: "FaHistory", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
   FaPlayCircle: "FaPlayCircle", FaSyncAlt: "FaSyncAlt", FaTrophy: "FaTrophy",
 }));
 vi.mock("react-icons/fa6", () => ({ FaTags: "FaTags" }));
@@ -77,8 +92,10 @@ vi.mock("./components/qam/PluginUpdateSection", () => ({ PluginUpdateBody: "Plug
 vi.mock("./components/qam/ProtonDbBadgesSection", () => ({ ProtonDbBadgesBody: "ProtonDbBadgesBody" }));
 vi.mock("./components/qam/TestingSection", () => ({ TestingBody: "TestingBody" }));
 vi.mock("./components/qam/VersionsSection", () => ({ VersionsBody: "VersionsBody" }));
+vi.mock("./playtime/settings/PlayTimeSection", () => ({ PlayTimeSection: "PlayTimeSection" }));
 vi.mock("./settingsLayout", () => ({ SettingsLayout: "SettingsLayout" }));
 vi.mock("./settingsRoute", () => settingsRoute);
+vi.mock("./steam/nativeFocus", () => nativeFocus);
 vi.mock("./i18n", () => ({
   currentSteamLanguage: vi.fn(),
   refreshLanguage: vi.fn(() => Promise.resolve("en-US")),
@@ -156,7 +173,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "versions",
     ]);
     expect(pages.filter((page) => page.separatorBefore).map((page) => page.id)).toEqual(["logs"]);
@@ -167,7 +184,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "testing", "versions",
     ]);
 
@@ -220,9 +237,62 @@ describe("SettingsPage", () => {
 
   it("leaves Settings with B and forwards returnToQam to exitSettings", () => {
     settingsRoute.exitSettings.mockReset();
-    settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({ tab: null, returnToQam: true });
+    settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({ tab: null, returnToQam: true, focusKey: undefined });
     (render().props.onCancelButton as () => void)();
 
     expect(settingsRoute.exitSettings).toHaveBeenCalledWith(true);
+  });
+
+  it("restores the PlayTime tab and opener focus key after returning from a sub-page", () => {
+    vi.useFakeTimers();
+    try {
+      settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({
+        tab: "playtime",
+        returnToQam: false,
+        focusKey: "playtime-tool-tracking",
+      });
+      const root = render();
+      expect(layout(root).page).toBe("playtime");
+
+      const targetButton = {
+        isConnected: true,
+        getAttribute: (name: string) => name === "data-settings-focus-key" ? "playtime-tool-tracking" : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      const rootRef = root.props.ref as { current: unknown };
+      expect(rootRef).toBeDefined();
+      rootRef.current = {
+        contains: () => true,
+        querySelectorAll: (selector: string) => selector === "[data-settings-focus-key]" ? [targetButton] : [],
+      };
+
+      const cleanups = harness.effects.map((effect) => effect());
+      vi.advanceTimersByTime(30);
+      expect(nativeFocus.takeNativeFocus).toHaveBeenCalledWith(targetButton);
+
+      cleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());
+
+      // A popup/QAM focus outside the page root must not be stolen.
+      vi.clearAllMocks();
+      harness.slots = [];
+      nativeFocus.nativeFocusedElement.mockReturnValue({} as Element);
+      settingsRoute.consumeSettingsLaunchState.mockReturnValueOnce({
+        tab: "playtime",
+        returnToQam: false,
+        focusKey: "playtime-tool-tracking",
+      });
+      const secondRoot = render();
+      (secondRoot.props.ref as { current: unknown }).current = {
+        contains: () => false,
+        querySelectorAll: (selector: string) => selector === "[data-settings-focus-key]" ? [targetButton] : [],
+      };
+      const secondCleanups = harness.effects.map((effect) => effect());
+      vi.advanceTimersByTime(30);
+      expect(nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+      secondCleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());
+
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

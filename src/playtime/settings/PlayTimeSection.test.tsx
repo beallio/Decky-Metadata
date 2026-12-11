@@ -1,0 +1,711 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as ReactModule from "react";
+
+const harness = vi.hoisted(() => {
+  const state = {
+    settings: {
+      enabled: false,
+      reminderToTakeBreaksInterval: -1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      coverScale: 1,
+      selectedSortByOption: "mostPlayed",
+      isMergedPlaytimeEnabled: false,
+      weekStartsOn: 1,
+      scope: "all" as "all" | "device",
+      import_settings_done: true,
+    },
+    settingsLoaded: true,
+    busy: false,
+    conflict: { pluginName: null as string | null, detectionAvailable: true },
+    currentUser: "76561198000000001" as string | null,
+    scope: "all" as "all" | "device",
+    lastError: "",
+  };
+  const value = {
+    cursor: 0,
+    slots: [] as unknown[],
+    refs: [] as Array<{ current: unknown }>,
+    effects: [] as Array<() => void | (() => void)>,
+    cleanups: [] as Array<() => void>,
+    closeModal: vi.fn(),
+    modal: null as unknown,
+    modalProps: null as Record<string, unknown> | null,
+    snapshot: state,
+    syncStatusValue: {
+      device_id: "local-device-id",
+      mode: "none" as "none" | "syncthing" | "r2",
+      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] as string[] },
+      r2: { configured: false, bucket: null, endpoint_host: null },
+      peers: [] as Array<{ device_id: string; imported_at: number; mtime: number }>,
+      last_publish_at: null as number | null,
+      last_sync_at: null as number | null,
+      last_error: null as string | null,
+    } as Record<string, any>,
+    scanValue: {
+      available: true,
+      accounts: [
+        { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
+        { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
+      ],
+      legacy: { present: true as const, sessions: 2, games: 1, claimed_by: null as string | null, already_imported: false },
+    },
+    openFilePicker: vi.fn<(...args: unknown[]) => Promise<{ realpath: string }>>(async () => ({ realpath: "/home/deck/Downloads/r2.json" })),
+    navigation: { Navigate: vi.fn() },
+    openSettingsSubpage: vi.fn(),
+    controller: {} as Record<string, any>,
+    api: {} as Record<string, any>,
+  };
+  const mock = value;
+  mock.controller = {
+    getSnapshot: vi.fn(() => mock.snapshot),
+    subscribe: vi.fn(() => () => undefined),
+    setSettings: vi.fn(async (settings: typeof state.settings) => {
+      mock.snapshot = { ...mock.snapshot, settings };
+      return true;
+    }),
+  };
+  mock.api = {
+    importScan: vi.fn(async () => mock.scanValue),
+    importRun: vi.fn(async () => ({ sources: [{ source: "legacy", target: "account", rows: 16, status: "imported" }] })),
+    syncStatus: vi.fn(async () => mock.syncStatusValue),
+    syncSyncthingDetect: vi.fn(async () => ({ detected: true, my_id: "local-id", devices: [
+      { device_id: "local-id", name: "This device" },
+      { device_id: "device-a", name: "Device A" },
+      { device_id: "device-b", name: "Device B" },
+    ] })),
+    syncSyncthingSetup: vi.fn(async () => ({ folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: [] })),
+    syncR2ImportConfig: vi.fn(async () => ({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" })),
+    syncR2Test: vi.fn(async () => ({ ok: true as const })),
+    syncDisconnect: vi.fn(async () => ({ mode: "none" as const })),
+    syncNow: vi.fn(async () => ({ published: true, peers: { peers: [] } })),
+  };
+  return mock;
+});
+
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactModule>();
+  return {
+    ...actual,
+    useState: (initial: unknown) => {
+      const index = harness.cursor++;
+      if (!(index in harness.slots)) harness.slots[index] = typeof initial === "function" ? (initial as () => unknown)() : initial;
+      return [harness.slots[index], (next: unknown) => {
+        harness.slots[index] = typeof next === "function" ? (next as (current: unknown) => unknown)(harness.slots[index]) : next;
+      }];
+    },
+    useRef: (initial: unknown) => {
+      const index = harness.cursor++;
+      if (!(index in harness.refs)) harness.refs[index] = { current: initial };
+      return harness.refs[index];
+    },
+    useEffect: (effect: () => void | (() => void)) => harness.effects.push(() => {
+      const cleanup = effect();
+      if (typeof cleanup === "function") harness.cleanups.push(cleanup);
+    }),
+  };
+});
+vi.mock("@decky/api", () => ({ openFilePicker: harness.openFilePicker }));
+vi.mock("@decky/ui", () => ({
+  ButtonItem: "ButtonItem",
+  ConfirmModal: "ConfirmModal",
+  DialogButton: "DialogButton",
+  DialogControlsSection: "DialogControlsSection",
+  DialogControlsSectionHeader: "DialogControlsSectionHeader",
+  DropdownItem: "DropdownItem",
+  Field: "Field",
+  Navigation: harness.navigation,
+  ScrollPanel: "ScrollPanel",
+  ScrollPanelGroup: "ScrollPanelGroup",
+  ProgressBarWithInfo: "ProgressBarWithInfo",
+  ToggleField: "ToggleField",
+  showModal: vi.fn((modal: ReactModule.ReactElement<{ modal: unknown }>, _parent: unknown, props?: Record<string, unknown>) => {
+    harness.modal = modal.props.modal;
+    harness.modalProps = props ?? null;
+    harness.slots = [];
+    harness.cursor = 0;
+    return { Close: harness.closeModal };
+  }),
+}));
+vi.mock("../../settingsRoute", () => ({ openSettingsSubpage: harness.openSettingsSubpage }));
+vi.mock("../controller", () => ({ playtimeController: harness.controller }));
+vi.mock("../api", () => harness.api);
+vi.mock("../../i18n", () => ({
+  formatDateTime: (value: Date) => value.toISOString(),
+  formatNumber: (value: number) => String(value),
+  translateBackendError: (error: unknown) => error instanceof Error ? error.message : String(error),
+  useT: () => (key: string, values?: Record<string, unknown>) => values
+    ? `${key} ${Object.values(values).join(" ")}`
+    : key,
+}));
+vi.mock("../../pluginConflicts", () => ({
+  featureConflictNotice: (conflict: { pluginName: string | null }) => (conflict.pluginName ? "playtime conflict" : ""),
+}));
+vi.mock("../../styles", () => ({ inlineStatusStyle: (status: string) => ({ status }), ButtonLabel: "ButtonLabel" }));
+vi.mock("../formatters", () => ({ formatPlaytimeDate: (value: unknown) => value ? String(value) : "" }));
+
+import { PlayTimeSection } from "./PlayTimeSection";
+import { DeviceFreshnessList } from "./DeviceFreshnessList";
+import { playtimeSetupStore } from "./store";
+
+type Node = { type?: unknown; props?: Record<string, any> & { children?: unknown } };
+const nodes = (value: unknown): Node[] => {
+  if (value == null || typeof value !== "object") return [];
+  if (Array.isArray(value)) return value.flatMap(nodes);
+  const element = value as Node;
+  const childTree = typeof element.type === "function"
+    ? (element.type as (props: Record<string, unknown>) => unknown)(element.props ?? {})
+    : element.props?.children;
+  return [element, ...nodes(childTree)];
+};
+const renderSection = () => {
+  harness.cursor = 0;
+  harness.effects = [];
+  return PlayTimeSection();
+};
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
+const mountedSection = async () => {
+  renderSection();
+  const effects = [...harness.effects];
+  effects.forEach((effect) => effect());
+  await settle();
+  return renderSection();
+};
+const modalComponent = () => {
+  const modal = harness.modal as { type: (props: Record<string, unknown>) => unknown; props: Record<string, unknown> };
+  harness.cursor = 0;
+  harness.effects = [];
+  return modal.type(modal.props);
+};
+const control = (tree: unknown, type: string, value: string) => nodes(tree).find((node) =>
+  node.type === type && (node.props?.label === value || node.props?.children === value),
+);
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  delete (globalThis as Record<string, unknown>).App;
+  delete (globalThis as Record<string, unknown>).friendStore;
+  harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+  harness.cursor = 0;
+  harness.slots = [];
+  harness.refs = [];
+  harness.effects = [];
+  harness.modal = null;
+  harness.modalProps = null;
+  harness.closeModal.mockClear();
+  harness.snapshot = {
+    settings: {
+      enabled: true,
+      reminderToTakeBreaksInterval: -1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      coverScale: 1,
+      selectedSortByOption: "mostPlayed",
+      isMergedPlaytimeEnabled: false,
+      weekStartsOn: 1,
+      scope: "all",
+      import_settings_done: true,
+    },
+    settingsLoaded: true,
+    busy: false,
+    conflict: { pluginName: null, detectionAvailable: true },
+    currentUser: "76561198000000001",
+    scope: "all",
+    lastError: "",
+  };
+  harness.syncStatusValue = {
+    device_id: "local-device-id", mode: "none",
+    syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+    r2: { configured: false, bucket: null, endpoint_host: null }, peers: [],
+    last_publish_at: null, last_sync_at: null, last_error: null,
+  };
+  harness.scanValue = {
+    available: true,
+    accounts: [
+      { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: false },
+      { steam_id: "76561198000000002", sessions: 4, games: 2, last_played: null, already_imported: false },
+    ],
+    legacy: { present: true, sessions: 2, games: 1, claimed_by: null, already_imported: false },
+  };
+  harness.openFilePicker.mockResolvedValue({ realpath: "/home/deck/Downloads/r2.json" });
+  await Promise.all([
+    playtimeSetupStore.refreshSyncStatus(),
+    playtimeSetupStore.refreshImportScan(),
+  ]);
+  vi.clearAllMocks();
+});
+
+describe("PlayTime settings setup", () => {
+  it("loads sync and import data when PlayTime is enabled after mount", async () => {
+    harness.snapshot.settings.enabled = false;
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    vi.clearAllMocks();
+    harness.snapshot.settings.enabled = true;
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    await settle();
+    expect(harness.api.syncStatus).toHaveBeenCalledOnce();
+    expect(harness.api.importScan).toHaveBeenCalledOnce();
+  });
+
+  it("does not show stuck loading states or active sync controls while PlayTime is off", async () => {
+    harness.syncStatusValue.r2.configured = true;
+    harness.snapshot.settings.enabled = false;
+    const tree = renderSection();
+    expect(nodes(tree).some((node) => node.type === "Field" && [
+      "playtimeSetup.loading",
+      "playtimeSetup.importScanLoading",
+      "playtimeSetup.importScanEmpty",
+    ].includes(String(node.props?.children)))).toBe(false);
+    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")?.props?.disabled).toBe(true);
+    expect(control(tree, "ButtonItem", "playtimeSetup.disconnectR2")?.props?.disabled).toBe(true);
+  });
+  it("blocks enabling PlayTime while a conflicting plugin is active", async () => {
+    harness.snapshot.conflict.pluginName = "PlayTime";
+    harness.snapshot.settings.enabled = false;
+    const tree = await mountedSection();
+    const toggle = control(tree, "ToggleField", "playtimeSetup.enableLabel")!;
+
+    expect(toggle.props?.disabled).toBe(true);
+    toggle.props?.onChange(true);
+    expect(harness.controller.setSettings).not.toHaveBeenCalled();
+  });
+
+  it("saves the selected scope to PlayTime settings", async () => {
+    const tree = await mountedSection();
+    const scope = control(tree, "DropdownItem", "playtimeSetup.scopeLabel")!;
+
+    scope.props?.onChange({ data: "device" });
+    expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ scope: "device" }));
+  });
+
+  it("configures Syncthing with only the selected paired devices and disables Cancel while busy", async () => {
+    const tree = await mountedSection();
+    expect(nodes(tree).some((node) => node.type === "Field"
+      && node.props?.childrenLayout === "below"
+      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.syncthingNotDetected"))).toBe(true);
+    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
+    expect(configureBtn.props?.children).toBe("playtimeSetup.configureAction");
+    configureBtn.props?.onClick();
+    const modal = modalComponent();
+    expect(nodes(modal).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modal).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(nodes(modal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("playtimeSetup.configureAction");
+    expect(nodes(modal).some((node) => node.type === "Field" && node.props?.description === "playtimeSetup.syncthingDefaultFolderPath")).toBe(true);
+    const effects = [...harness.effects];
+    effects.forEach((effect) => effect());
+    await settle();
+    let modalTree = modalComponent();
+    const deviceB = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "Device B")!;
+    deviceB.props?.onChange(false);
+    modalTree = modalComponent();
+    const pendingSetup = Promise.withResolvers<{ folder_id: string; path: string; device_ids: string[] }>();
+    harness.api.syncSyncthingSetup.mockImplementationOnce(() => pendingSetup.promise);
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    const savePromise = confirm.props?.onOK();
+    modalTree = modalComponent();
+    expect(nodes(modalTree).find((node) => node.type === "ConfirmModal")?.props?.bCancelDisabled).toBe(true);
+    pendingSetup.resolve({ folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] });
+    await savePromise;
+
+    expect(harness.api.syncSyncthingSetup).toHaveBeenCalledWith({ device_ids: ["device-a"] });
+  });
+
+  it("renders Syncthing not-detected warning in Field label/description hierarchy", async () => {
+    harness.api.syncSyncthingDetect.mockResolvedValueOnce({ detected: false, my_id: null, devices: [] });
+    const tree = await mountedSection();
+    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
+    configureBtn.props?.onClick();
+    modalComponent();
+    const effects = [...harness.effects];
+    effects.forEach((effect) => effect());
+    await settle();
+    const modalTree = modalComponent();
+    const warningField = nodes(modalTree).find((node) =>
+      node.type === "Field" && node.props?.description === "playtimeSetup.syncthingNotDetectedHint",
+    );
+    expect(warningField).toBeDefined();
+    expect(warningField?.props?.focusable).toBe(false);
+    expect(warningField?.props?.childrenLayout).toBeUndefined();
+    expect(nodes(warningField?.props?.label).some((child) =>
+      child.type === "span" && child.props?.children === "playtimeSetup.syncthingNotDetected",
+    )).toBe(true);
+  });
+
+  it("imports R2 JSON from Downloads and does not expose credentials", async () => {
+    harness.api.syncR2ImportConfig.mockResolvedValue({
+      bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD", secretAccessKey: "TOP-SECRET",
+    });
+    const tree = await mountedSection();
+    const importButton = control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!;
+    await importButton.props?.onClick();
+    await settle();
+    const modal = harness.modal as { props: Record<string, any> };
+
+    expect(harness.openFilePicker).toHaveBeenCalledWith(
+      0, "/home/deck/Downloads", true, false, undefined, ["json"],
+      undefined, undefined, undefined, expect.any(AbortSignal),
+    );
+    expect(harness.api.syncR2ImportConfig).toHaveBeenCalledWith("/home/deck/Downloads/r2.json");
+    expect(modal.props.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
+    expect(harness.api.syncStatus).toHaveBeenCalledTimes(2);
+    const modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(JSON.stringify(nodes(modalTree))).not.toContain("TOP-SECRET");
+  });
+
+  it("closes a setup dialog when the settings section unmounts", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.syncMode_syncthing")!.props?.onClick();
+    expect(harness.modal).not.toBeNull();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    expect(harness.closeModal).toHaveBeenCalledOnce();
+  });
+
+  it("does not open the imported R2 dialog when the section unmounts while credentials import", async () => {
+    const pending = Promise.withResolvers<{ bucket: string; endpoint_host: string; access_key_prefix: string }>();
+    harness.api.syncR2ImportConfig.mockImplementationOnce(() => pending.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+    expect(harness.api.syncR2ImportConfig).toHaveBeenCalledOnce();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    harness.modal = null;
+    pending.resolve({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" });
+    await settle();
+    await settle();
+    expect(harness.modal).toBeNull();
+  });
+
+  it("aborts the open file picker when settings unmount without importing credentials", async () => {
+    harness.openFilePicker.mockImplementationOnce((...args) => {
+      const { promise, reject } = Promise.withResolvers<{ realpath: string }>();
+      const signal = args[9] as AbortSignal;
+      signal.addEventListener("abort", () => reject(new DOMException("File picker aborted", "AbortError")), { once: true });
+      return promise;
+    });
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    const signal = harness.openFilePicker.mock.calls[0]![9] as AbortSignal;
+    expect(signal.aborted).toBe(false);
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    await settle();
+    expect(signal.aborted).toBe(true);
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(playtimeSetupStore.getSnapshot().syncError).toBe("");
+  });
+
+  it("does not import a late file selection from an older Loader after settings unmount", async () => {
+    const pending = Promise.withResolvers<{ realpath: string }>();
+    harness.openFilePicker.mockImplementationOnce(() => pending.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    harness.cleanups.splice(0).forEach((cleanup) => cleanup());
+    pending.resolve({ realpath: "/home/deck/Downloads/r2.json" });
+    await settle();
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(harness.modal).toBeNull();
+  });
+
+  it("forwards fnOnClose to the imported R2 setup dialog", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+    await settle();
+    expect(harness.modal).not.toBeNull();
+    expect(harness.modalProps?.fnOnClose).toBeTypeOf("function");
+    const calls = harness.api.syncStatus.mock.calls.length;
+    (harness.modalProps?.fnOnClose as () => void)();
+    expect(harness.api.syncStatus.mock.calls.length).toBe(calls + 1);
+  });
+
+  it("sends only the chosen legacy target from the import wizard", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    let modalTree = modalComponent();
+    const target = nodes(modalTree).find((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")!;
+    target.props?.onChange({ data: "76561198000000002" });
+    const accountB = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "76561198000000002")!;
+    accountB.props?.onChange(false);
+    modalTree = modalComponent();
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    await confirm.props?.onOK();
+
+    expect(harness.api.importRun).toHaveBeenCalledWith({
+      accounts: ["76561198000000001"],
+      legacy_target: "76561198000000002",
+    });
+  });
+  it("shows the existing legacy owner with proper Field label and does not offer a different target", async () => {
+    harness.scanValue = {
+      ...harness.scanValue,
+      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000002", already_imported: false },
+    };
+    await playtimeSetupStore.refreshImportScan();
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    const modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")).toBe(false);
+    expect(nodes(modalTree).some((node) => node.type === "Field"
+      && node.props?.label === "playtimeSetup.legacyTarget"
+      && node.props?.children === "76561198000000002")).toBe(true);
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.strOKButtonText).toBe("playtimeSetup.importAction");
+    // Account stats are folded into ToggleField description instead of split into a second Field
+    const accountToggle = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "76561198000000001")!;
+    expect(String(accountToggle.props?.description)).toContain("playtimeSetup.sessionCount");
+    expect(String(accountToggle.props?.description)).toContain("playtimeSetup.gameCount");
+    await confirm.props?.onOK();
+    expect(harness.api.importRun).toHaveBeenCalledWith({
+      accounts: ["76561198000000001", "76561198000000002"],
+      legacy_target: "76561198000000002",
+    });
+  });
+
+  it("hides the Import button once all accounts and legacy data are already imported and keeps the Import status focusable for controller scrolling", async () => {
+    harness.scanValue = {
+      available: true,
+      accounts: [
+        { steam_id: "76561198000000001", sessions: 12, games: 3, last_played: "2026-01-01T00:00:00Z", already_imported: true },
+      ],
+      legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000001", already_imported: true },
+    };
+    await playtimeSetupStore.refreshImportScan();
+    const tree = await mountedSection();
+    expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
+    const emptyField = nodes(tree).find((node) =>
+      node.type === "Field"
+      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.importScanEmpty"),
+    );
+    expect(emptyField?.props?.focusable).toBe(true);
+    expect(emptyField?.props?.highlightOnFocus).toBe(true);
+  });
+
+  it("displays the active Steam persona name instead of raw SteamID64 when available", async () => {
+    (globalThis as Record<string, unknown>).App = {
+      m_CurrentUser: { strSteamID: "76561198000000001", strPersonaName: "DeckPlayer" },
+    };
+    const tree = await mountedSection();
+    const accountField = nodes(tree).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount")!;
+    expect(accountField.props?.children).toBe("DeckPlayer");
+
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    const modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "ToggleField" && node.props?.label === "DeckPlayer")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ToggleField" && node.props?.label === "76561198000000002")).toBe(true);
+  });
+
+
+  it("waits for disconnect confirmation before removing R2", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "r2",
+      r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.disconnectR2")!.props?.onClick();
+    let confirm = nodes(harness.modal).find((node) => node.type === "ConfirmModal")!;
+
+    expect(confirm.props?.bDestructiveWarning).toBe(true);
+    expect(harness.api.syncDisconnect).not.toHaveBeenCalled();
+    await confirm.props?.onOK();
+    await settle();
+    expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
+  });
+  it("disables all PlayTime tools without a warning banner when PlayTime is simply off", async () => {
+    harness.snapshot.settings.enabled = false;
+    const tree = await mountedSection();
+    const toolButtons = nodes(tree).filter((node) => node.type === "ButtonItem"
+      && ["playtimeSetup.reports", "playtimeSetup.trackingStatus", "playtimeSetup.associations", "playtimeSetup.manualAdjust"].includes(node.props?.label));
+    expect(toolButtons.map((button) => button.props?.label)).toEqual([
+      "playtimeSetup.reports",
+      "playtimeSetup.trackingStatus",
+      "playtimeSetup.associations",
+      "playtimeSetup.manualAdjust",
+    ]);
+    expect(toolButtons.every((button) => button.props?.disabled)).toBe(true);
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtimeSetup.enableLabel")).toBe(false);
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
+  });
+
+  it("opens PlayTime tool sub-pages with stable opener focus keys so B returns to the same View button", async () => {
+    const tree = await mountedSection();
+    const expected = [
+      ["playtimeSetup.reports", "/decky-metadata-playtime/reports", "playtime-tool-reports"],
+      ["playtimeSetup.trackingStatus", "/decky-metadata-playtime/tracking", "playtime-tool-tracking"],
+      ["playtimeSetup.associations", "/decky-metadata-playtime/associations", "playtime-tool-associations"],
+      ["playtimeSetup.manualAdjust", "/decky-metadata-playtime/adjust", "playtime-tool-adjust"],
+    ] as const;
+
+    for (const [label, route, focusKey] of expected) {
+      const button = control(tree, "ButtonItem", label)!;
+      expect(button.props?.navKey).toBe(focusKey);
+      expect(button.props?.["data-settings-focus-key"]).toBe(focusKey);
+      button.props?.onClick();
+      expect(harness.openSettingsSubpage).toHaveBeenLastCalledWith(route, focusKey, "playtime");
+    }
+  });
+
+  it("disables tools and shows the conflict reason when a competing plugin is active", async () => {
+    harness.snapshot.conflict.pluginName = "PlayTime";
+    const tree = await mountedSection();
+    const tools = nodes(tree).filter((node) => node.type === "ButtonItem"
+      && ["playtimeSetup.reports", "playtimeSetup.trackingStatus", "playtimeSetup.associations", "playtimeSetup.manualAdjust"].includes(node.props?.label));
+
+    expect(tools).toHaveLength(4);
+    expect(tools.every((button) => button.props?.disabled)).toBe(true);
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtime conflict")).toBe(true);
+  });
+
+  it("offers Test connection for a configured R2 bucket", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "r2",
+      r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    const testButton = control(tree, "ButtonItem", "playtimeSetup.testConnection");
+    const disconnectButton = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.children === "playtimeSetup.disconnectR2");
+
+    expect(testButton).toBeDefined();
+    expect(testButton?.props?.label).toBe("playtimeSetup.r2Connection");
+    expect(disconnectButton?.props?.label).toContain("playtime");
+    testButton?.props?.onClick();
+    expect((harness.modal as Node).props?.summary).toEqual({ bucket: "playtime", endpoint_host: "r2.example.test" });
+  });
+
+  it("keeps the import OK button disabled until a source is selected", async () => {
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    let modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    for (const account of nodes(modalTree).filter((node) => node.type === "ToggleField")) {
+      account.props?.onChange(false);
+    }
+    const target = nodes(modalTree).find((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")!;
+    target.props?.onChange({ data: "" });
+    modalTree = modalComponent();
+    let confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.bOKDisabled).toBe(true);
+
+    const selectedTarget = nodes(modalTree).find((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")!;
+    selectedTarget.props?.onChange({ data: "76561198000000002" });
+    modalTree = modalComponent();
+    confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.bOKDisabled).toBe(false);
+    const noAccounts = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "76561198000000001")!;
+    const noneTarget = nodes(modalTree).find((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.legacyTarget")!;
+    noneTarget.props?.onChange({ data: "" });
+    noAccounts.props?.onChange(true);
+    modalTree = modalComponent();
+    confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.bOKDisabled).toBe(false);
+  });
+
+  it("shows an import error without leaving the progress indicator in Importing state", async () => {
+    harness.api.importRun.mockRejectedValueOnce(new Error("import failed"));
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!.props?.onClick();
+    let modalTree = modalComponent();
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    await confirm.props?.onOK();
+    modalTree = modalComponent();
+
+    expect(nodes(modalTree).some((node) => node.type === "ProgressBarWithInfo")).toBe(false);
+    expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.children === "import failed")).toBe(true);
+  });
+
+  it("clears an R2 test error after a successful retry and blocks closing while busy", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "r2",
+      r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    harness.api.syncR2Test.mockRejectedValueOnce(new Error("offline"));
+    const pendingTest = Promise.withResolvers<{ ok: true }>();
+    harness.api.syncR2Test.mockImplementationOnce(() => pendingTest.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.testConnection")!.props?.onClick();
+    let modalTree = modalComponent();
+    let testButton = nodes(modalTree).find((node) => node.type === "DialogButton")!;
+    await testButton.props?.onClick();
+    await settle();
+    modalTree = modalComponent();
+    expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "error")).toBe(true);
+
+    testButton = nodes(modalTree).find((node) => node.type === "DialogButton")!;
+    testButton.props?.onClick();
+    modalTree = modalComponent();
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    const label = nodes(modalTree).find((node) => node.type === "ButtonLabel")!;
+    expect(confirm.props?.bOKDisabled).toBe(true);
+    expect(confirm.props?.bCancelDisabled).toBe(true);
+    expect(label.props?.busy).toBe(true);
+    confirm.props?.onCancel();
+    confirm.props?.onEscKeypress();
+    confirm.props?.onOK();
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(harness.closeModal).not.toHaveBeenCalled();
+    pendingTest.resolve({ ok: true });
+    await settle();
+    modalTree = modalComponent();
+
+    expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "error")).toBe(false);
+    expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(true);
+  });
+
+  it("hides freshness warning rows when Sync is not configured", () => {
+    const tree = DeviceFreshnessList({
+      status: {
+        device_id: "local-device-12345678",
+        mode: "none",
+        syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+        r2: { configured: false, bucket: null, endpoint_host: null },
+        peers: [],
+        last_publish_at: null,
+        last_sync_at: null,
+        last_error: null,
+      },
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+    const list = nodes(tree);
+    expect(list.some((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.scopeLabel")).toBe(true);
+    expect(list.some((node) => node.type === "Field")).toBe(false);
+    expect(list.some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
+  });
+
+  it("uses per-peer failures, right-aligned status, and This device label when Sync is configured", () => {
+    const tree = DeviceFreshnessList({
+      status: {
+        device_id: "local",
+        mode: "syncthing",
+        syncthing: { detected: true, folder_id: "f", path: "/p", device_ids: ["device-b"] },
+        r2: { configured: false, bucket: null, endpoint_host: null },
+        peers: [
+          { device_id: "device-b", imported_at: 1_700_000_000, mtime: 1_700_000_000_000_000_000 },
+        ],
+        last_publish_at: null,
+        last_sync_at: null,
+        last_error: "global sync failed",
+      },
+      peerStatuses: [
+        { device_id: "device-a", rows: 0, status: "invalid", error: "bad snapshot" },
+        { device_id: "device-b", rows: 2, status: "imported", error: null },
+      ],
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+    const list = nodes(tree);
+    const errors = list.filter((node) => node.type === "div" && node.props?.style?.status === "error");
+
+    expect(errors).toHaveLength(1);
+    expect(list.some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.thisDevice" && node.props?.childrenLayout === undefined)).toBe(true);
+    expect(list.some((node) => node.type === "Field" && node.props?.label === "device-b" && String(node.props?.description).includes("2023-11-14T22:13:20.000Z"))).toBe(true);
+  });
+});

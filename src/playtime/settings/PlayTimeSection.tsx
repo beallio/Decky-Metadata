@@ -1,0 +1,349 @@
+import { openFilePicker, type FilePickerRes } from "@decky/api";
+import {
+  ButtonItem,
+  ConfirmModal,
+  DialogControlsSection,
+  DropdownItem,
+  Field,
+  ToggleField,
+} from "@decky/ui";
+import { useEffect, useRef, useState, type ComponentProps, type FC } from "react";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
+import { formatNumber, translateBackendError, useT } from "../../i18n";
+import { featureConflictNotice } from "../../pluginConflicts";
+import { openSettingsSubpage } from "../../settingsRoute";
+import { ButtonLabel, inlineStatusStyle } from "../../styles";
+import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
+import { playtimeController } from "../controller";
+import type { PlaytimeSettings } from "../controller";
+import { PLAYTIME_ROUTES } from "../routes";
+import { syncDisconnect, syncNow, syncR2ImportConfig } from "../api";
+import { steamUserDisplayName } from "../steamUserDisplay";
+import { DeviceFreshnessList } from "./DeviceFreshnessList";
+import { ImportWizardModal } from "./ImportWizardModal";
+import { R2SetupModal } from "./R2SetupModal";
+import { SyncthingSetupModal } from "./SyncthingSetupModal";
+import { playtimeSetupStore } from "./store";
+
+// shortcut: older Loaders ignore cancellation; use the SDK type once it includes the trailing signal.
+type CancellableFilePicker = (
+  ...args: [...Parameters<typeof openFilePicker>, signal?: AbortSignal]
+) => Promise<FilePickerRes>;
+type DeckyLoaderWithPicker = typeof globalThis & {
+  DeckyPluginLoader?: { openFilePicker?: typeof openFilePicker };
+};
+// @decky/ui's ButtonItemProps omits Steam's NavNode navKey/data-* props forwarded to DialogButton.
+type NavButtonItemProps = ComponentProps<typeof ButtonItem> & {
+  navKey?: string;
+  "data-settings-focus-key"?: string;
+};
+const NavButtonItem = ButtonItem as FC<NavButtonItemProps>;
+
+const PLAYTIME_TOOL_FOCUS_KEYS = {
+  reports: "playtime-tool-reports",
+  tracking: "playtime-tool-tracking",
+  associations: "playtime-tool-associations",
+  adjust: "playtime-tool-adjust",
+} as const;
+
+function usePlaytimeSnapshot() {
+  const [snapshot, setSnapshot] = useState(playtimeController.getSnapshot());
+  useEffect(() => {
+    const unsubscribe = playtimeController.subscribe(() => setSnapshot(playtimeController.getSnapshot()));
+    setSnapshot(playtimeController.getSnapshot());
+    return unsubscribe;
+  }, []);
+  return snapshot;
+}
+
+function usePlaytimeSetupSnapshot() {
+  const [snapshot, setSnapshot] = useState(playtimeSetupStore.getSnapshot());
+  useEffect(() => {
+    const unsubscribe = playtimeSetupStore.subscribe(() => setSnapshot(playtimeSetupStore.getSnapshot()));
+    setSnapshot(playtimeSetupStore.getSnapshot());
+    return unsubscribe;
+  }, []);
+  return snapshot;
+}
+
+const sortOptions = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"] as const;
+const coverScales = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+const breakIntervals = [-1, 15, 30, 60, 120] as const;
+
+export function PlayTimeSection() {
+  const t = useT();
+  const snapshot = usePlaytimeSnapshot();
+  const setup = usePlaytimeSetupSnapshot();
+  const showOwned = useOwnedModals();
+  const pickerAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => pickerAbort.current?.abort(), []);
+  useEffect(() => {
+    if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
+      void playtimeSetupStore.refreshSyncStatus();
+      void playtimeSetupStore.refreshImportScan();
+    } else {
+      playtimeSetupStore.reset();
+    }
+  }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncResult, setSyncResult] = useState("");
+  const [r2Busy, setR2Busy] = useState(false);
+  const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
+  const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
+  const preferenceDisabled = controlsDisabled || !snapshot.settings.enabled;
+  const settings = snapshot.settings;
+  const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
+  const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
+  const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
+  const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
+  const refreshImportScan = playtimeSetupStore.refreshImportScan;
+
+  const updateSettings = (update: (current: PlaytimeSettings) => PlaytimeSettings) => {
+    const current = playtimeController.getSnapshot();
+    if (!current.settingsLoaded) return;
+    const next = update(current.settings);
+    if (next.enabled && !current.settings.enabled && current.conflict.pluginName) return;
+    void playtimeController.setSettings(next);
+  };
+  const updateSetting = <K extends keyof PlaytimeSettings>(key: K, value: PlaytimeSettings[K]) =>
+    updateSettings((current) => ({ ...current, [key]: value }));
+  const updateDisplayTime = (key: keyof PlaytimeSettings["displayTime"], value: boolean) =>
+    updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
+
+  const openSyncthingSetup = () => {
+    let modal: ModalHandle | undefined;
+    modal = showOwned(<SyncthingSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
+  };
+  const openImportWizard = () => {
+    if (!scan || snapshot.conflict.pluginName) return;
+    let modal: ModalHandle | undefined;
+    modal = showOwned(<ImportWizardModal
+      scan={scan}
+      currentUser={snapshot.currentUser}
+      onComplete={async () => { await refreshImportScan(); }}
+      closeModal={() => modal?.Close()}
+    />);
+  };
+  const openR2Test = () => {
+    if (!syncStatus?.r2.configured) return;
+    let modal: ModalHandle | undefined;
+    modal = showOwned(<R2SetupModal
+      summary={{ bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }}
+      closeModal={() => { modal?.Close(); void refreshSyncStatus(); }}
+    />);
+  };
+  const importR2Credentials = async () => {
+    if (r2Busy) return;
+    setR2Busy(true);
+    playtimeSetupStore.setSyncError("");
+    const controller = new AbortController();
+    pickerAbort.current = controller;
+    try {
+      const picker: CancellableFilePicker | undefined = typeof openFilePicker === "function"
+        ? openFilePicker
+        : (globalThis as DeckyLoaderWithPicker).DeckyPluginLoader?.openFilePicker;
+      if (!picker) {
+        playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+        return;
+      }
+      const selected = await picker(
+        0 as never, "/home/deck/Downloads", true, false, undefined, ["json"],
+        undefined, undefined, undefined, controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
+      if (!path) return;
+      const imported = await syncR2ImportConfig(path);
+      await refreshSyncStatus();
+      const summary = {
+        bucket: imported.bucket,
+        endpoint_host: imported.endpoint_host,
+        access_key_prefix: imported.access_key_prefix,
+      };
+      let modal: ModalHandle | undefined;
+      modal = showOwned(
+        <R2SetupModal summary={summary} closeModal={() => modal?.Close()} />,
+        { fnOnClose: () => { void refreshSyncStatus(); } },
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error ?? "");
+      if (!controller.signal.aborted && message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
+    } finally {
+      pickerAbort.current = null;
+      setR2Busy(false);
+    }
+  };
+  const runSyncNow = async () => {
+    if (syncBusy) return;
+    setSyncBusy(true);
+    playtimeSetupStore.setSyncError("");
+    playtimeSetupStore.setPeerStatuses([]);
+    setSyncResult("");
+    try {
+      const result = await syncNow();
+      playtimeSetupStore.setPeerStatuses(result.peers.peers);
+      const peers = result.peers.peers.length;
+      setSyncResult(result.published
+        ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+        : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
+      await refreshSyncStatus();
+    } catch (error) {
+      playtimeSetupStore.setSyncError(translateBackendError(error));
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+  const disconnectR2 = () => {
+    let modal: ModalHandle | undefined;
+    modal = showOwned(<ConfirmModal
+      strTitle={t("playtimeSetup.disconnectTitle")}
+      strDescription={t("playtimeSetup.disconnectBody")}
+      strOKButtonText={t("playtimeSetup.disconnectR2")}
+      strCancelButtonText={t("editor.artwork.cancelAction")}
+      bDestructiveWarning
+      onOK={async () => {
+        try {
+          await syncDisconnect();
+          await refreshSyncStatus();
+          modal?.Close();
+        } catch (error) {
+          playtimeSetupStore.setSyncError(translateBackendError(error));
+        }
+      }}
+      onCancel={() => modal?.Close()}
+      onEscKeypress={() => modal?.Close()}
+    />);
+  };
+
+  const canImport = Boolean(scan?.available && (
+    scan.accounts.some((account) => !account.already_imported)
+    || Boolean(scan.legacy?.present && !scan.legacy.already_imported)
+  ));
+  const sortOptionsTranslated = sortOptions.map((value) => ({
+    data: value,
+    label: t(`playtimeSetup.sort_${value}`),
+  }));
+  const coverOptions = coverScales.map((value) => ({
+    data: value,
+    label: t("playtimeSetup.coverScaleOption", { value: formatNumber(value * 100) }),
+  }));
+  const breakOptions = breakIntervals.map((value) => ({
+    data: value,
+    label: value < 0 ? t("playtimeSetup.noReminder") : t("playtimeSetup.minuteOption", { value: formatNumber(value) }),
+  }));
+  const weekOptions = [
+    { data: 1 as const, label: t("playtimeSetup.monday") },
+    { data: 0 as const, label: t("playtimeSetup.sunday") },
+  ];
+
+  return <>
+    <DialogControlsSection>
+      <ToggleField
+        label={t("playtimeSetup.enableLabel")}
+        description={t("playtimeSetup.enableDescription")}
+        checked={settings.enabled}
+        disabled={controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled)}
+        onChange={(enabled) => updateSetting("enabled", enabled)}
+      />
+      {snapshot.currentUser ? <Field
+        label={t("playtimeSetup.activeAccount")}
+        description={accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined}
+        focusable={false}
+      >
+        {accountDisplayName}
+      </Field> : null}
+      {!snapshot.settingsLoaded ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.loading")}</div></Field> : null}
+      {notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
+      {snapshot.lastError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{snapshot.lastError}</div></Field> : null}
+    </DialogControlsSection>
+
+    <DialogControlsSection>
+      <SettingsSectionHeader>{t("playtimeSetup.toolsHeading")}</SettingsSectionHeader>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.reports")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.reports}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.reports}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.trackingStatus")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.tracking}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.tracking}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.associations")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.associations}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.associations}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      <NavButtonItem
+        layout="inline"
+        label={t("playtimeSetup.manualAdjust")}
+        disabled={toolsDisabled}
+        navKey={PLAYTIME_TOOL_FOCUS_KEYS.adjust}
+        data-settings-focus-key={PLAYTIME_TOOL_FOCUS_KEYS.adjust}
+        onClick={() => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime")}
+      >{t("settings.action.view")}</NavButtonItem>
+      {snapshot.conflict.pluginName && notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
+    </DialogControlsSection>
+
+    <DialogControlsSection>
+      <SettingsSectionHeader>{t("playtimeSetup.preferencesHeading")}</SettingsSectionHeader>
+      <ToggleField label={t("playtimeSetup.timeInHours")} checked={settings.displayTime.showTimeInHours} disabled={preferenceDisabled} onChange={(value) => updateDisplayTime("showTimeInHours", value)} />
+      <ToggleField label={t("playtimeSetup.showSeconds")} checked={settings.displayTime.showSeconds} disabled={preferenceDisabled} onChange={(value) => updateDisplayTime("showSeconds", value)} />
+      <DropdownItem label={t("playtimeSetup.weekStart")} rgOptions={weekOptions} selectedOption={settings.weekStartsOn} disabled={preferenceDisabled} onChange={(option) => updateSetting("weekStartsOn", option.data)} />
+      <DropdownItem label={t("playtimeSetup.breakReminder")} rgOptions={breakOptions} selectedOption={settings.reminderToTakeBreaksInterval} disabled={preferenceDisabled} onChange={(option) => updateSetting("reminderToTakeBreaksInterval", option.data)} />
+      <DropdownItem label={t("playtimeSetup.coverSize")} rgOptions={coverOptions} selectedOption={settings.coverScale} disabled={preferenceDisabled} onChange={(option) => updateSetting("coverScale", option.data)} />
+      <DropdownItem label={t("playtimeSetup.sortBy")} rgOptions={sortOptionsTranslated} selectedOption={settings.selectedSortByOption} disabled={preferenceDisabled} onChange={(option) => updateSetting("selectedSortByOption", option.data)} />
+      <ToggleField label={t("playtimeSetup.mergedPlaytime")} checked={settings.isMergedPlaytimeEnabled} disabled={preferenceDisabled} onChange={(value) => updateSetting("isMergedPlaytimeEnabled", value)} />
+    </DialogControlsSection>
+
+    <DialogControlsSection>
+      <SettingsSectionHeader>{t("playtimeSetup.syncHeading")}</SettingsSectionHeader>
+      {syncLoading ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
+        {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
+      </Field> : <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("common.unknown")}</Field>}
+      {syncStatus && !syncStatus.syncthing.detected ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.syncthingNotDetected")}</div></Field> : null}
+      {syncStatus ? <DeviceFreshnessList
+        status={syncStatus}
+        peerStatuses={setup.peerStatuses}
+        scope={settings.scope}
+        disabled={toolsDisabled || !snapshot.currentUser}
+        onScopeChange={(scope) => updateSetting("scope", scope)}
+      /> : null}
+      {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
+      {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureAction")}</ButtonItem>
+      <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
+      {syncStatus?.r2.configured ? <>
+        <ButtonItem layout="inline" label={t("playtimeSetup.r2Connection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
+        <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
+      </> : null}
+      <ButtonItem layout="inline" label={t("playtimeSetup.manualSync")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
+        <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>
+      </ButtonItem>
+      {syncResult ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult}</div></Field> : null}
+    </DialogControlsSection>
+
+    <DialogControlsSection>
+      <SettingsSectionHeader>{t("playtimeSetup.importHeading")}</SettingsSectionHeader>
+      {scanLoading ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
+      {scanError ? <Field focusable highlightOnFocus childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
+      {settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}
+      {canImport ? <ButtonItem
+        layout="inline"
+        label={t("playtimeSetup.importFromPlayTime")}
+        disabled={toolsDisabled || !snapshot.currentUser}
+        onClick={openImportWizard}
+      >{t("playtimeSetup.importAction")}</ButtonItem> : null}
+      {canImport && snapshot.conflict.pluginName ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
+    </DialogControlsSection>
+  </>;
+}

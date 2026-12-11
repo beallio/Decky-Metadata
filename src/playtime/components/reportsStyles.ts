@@ -1,0 +1,1599 @@
+export const playtimeReportsClass = "decky-metadata-playtime-reports";
+
+export const PLAYTIME_USAGE_PALETTE = [
+  "#1a9fff",
+  "#a45cff",
+  "#ffc53d",
+  "#5ba32b",
+  "#67707b",
+] as const;
+
+export const PLAYTIME_EXTENDED_PALETTE = [
+  "#1a9fff",
+  "#a45cff",
+  "#ffc53d",
+  "#5ba32b",
+  "#ff6b8b",
+  "#2dd4bf",
+  "#fb923c",
+  "#60a5fa",
+  "#c084fc",
+  "#facc15",
+  "#4ade80",
+  "#f472b6",
+] as const;
+
+export const playtimeReportsCss = `
+.${playtimeReportsClass} {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ======================== ARTWORK-STYLE PINNED BUMPER NAVIGATION ======================== */
+.${playtimeReportsClass}__header {
+  flex: 0 0 auto;
+  z-index: 10;
+  padding: 10px 2.8vw;
+  background: var(--gpSystemDarkestGrey, #15181e);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__header-inner {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.${playtimeReportsClass}__tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tabs-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${playtimeReportsClass}__bumper img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.${playtimeReportsClass}__tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.${playtimeReportsClass}__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.${playtimeReportsClass}__tab.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__tab.gpfocus,
+.${playtimeReportsClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
+}
+
+.${playtimeReportsClass}[data-reports-tab-handoff] .${playtimeReportsClass}__tab.gpfocus,
+.${playtimeReportsClass}[data-reports-tab-handoff] .${playtimeReportsClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Compact inline L2 / R2 period navigator */
+.${playtimeReportsClass}__period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 3px 6px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__period-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdedf;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.${playtimeReportsClass}__period-btn.is-disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.${playtimeReportsClass}__period-btn.gpfocus:not(.is-disabled),
+.${playtimeReportsClass}__period-btn:focus:not(.is-disabled) {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__period-glyph {
+  height: 18px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+}
+
+.${playtimeReportsClass}__period-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  padding: 0 6px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Active-filter pill strip (shown below the Games list header only when filters are active) */
+.${playtimeReportsClass}__active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 8px 8px;
+}
+
+.${playtimeReportsClass}__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__pill--accent {
+  background: rgba(26, 159, 255, 0.22);
+  color: #c2e6ff;
+}
+
+.${playtimeReportsClass}__pill--clear {
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+}
+
+.${playtimeReportsClass}__pill--clear.gpfocus,
+.${playtimeReportsClass}__pill--clear:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+/* ======================== BODY CONTENT ======================== */
+.${playtimeReportsClass}__body {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 2.8vw 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* ======================== STEAMOS STORAGE SCOPE PILLS & KPI STRIP ======================== */
+.${playtimeReportsClass}__scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.${playtimeReportsClass}__scope-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 22px 10px 16px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8b929a;
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.${playtimeReportsClass}__scope-pill.is-selected {
+  background: #2f353f;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__scope-pill.gpfocus,
+.${playtimeReportsClass}__scope-pill:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.${playtimeReportsClass}__scope-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.${playtimeReportsClass}__scope-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+}
+
+.${playtimeReportsClass}__scope-title {
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__scope-star {
+  color: #ffc53d;
+  font-size: 12px;
+}
+
+.${playtimeReportsClass}__scope-pill.gpfocus .${playtimeReportsClass}__scope-star,
+.${playtimeReportsClass}__scope-pill:focus .${playtimeReportsClass}__scope-star {
+  color: #b57b00;
+}
+
+.${playtimeReportsClass}__scope-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.${playtimeReportsClass}__kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.${playtimeReportsClass}__kpi-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__kpi-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* ======================== STEAMOS STORAGE USAGE BAR & DOT LEGEND ======================== */
+.${playtimeReportsClass}__usage-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__usage-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #67707b;
+}
+
+.${playtimeReportsClass}__usage-track {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  width: 100%;
+  height: 9px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    315deg,
+    #363d48,
+    #363d48 10px,
+    #3d4450 10px,
+    #3d4450 20px
+  );
+}
+
+.${playtimeReportsClass}__usage-seg {
+  height: 100%;
+  transition: width 220ms ease;
+}
+
+.${playtimeReportsClass}__usage-seg + .${playtimeReportsClass}__usage-seg {
+  box-shadow: inset 1px 0 0 rgba(14, 20, 27, 0.45);
+}
+
+.${playtimeReportsClass}__usage-legend {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__usage-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__usage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+  flex: 0 0 8px;
+}
+
+.${playtimeReportsClass}__usage-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-right: 5px;
+}
+
+.${playtimeReportsClass}__usage-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #b8bcbf;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ======================== COMPACT DAILY ACTIVITY STRIP ======================== */
+.${playtimeReportsClass}__daily-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__daily-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__daily-detail {
+  color: #dcdedf;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__daily-bars {
+  display: grid;
+  gap: 6px;
+  align-items: end;
+  height: 74px;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly {
+  gap: 3px;
+  height: 70px;
+}
+
+.${playtimeReportsClass}__daily-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 3px;
+  box-sizing: border-box;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-col {
+  padding: 2px 1px;
+}
+
+.${playtimeReportsClass}__daily-col.is-selected {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.${playtimeReportsClass}__daily-col.gpfocus,
+.${playtimeReportsClass}__daily-col:focus {
+  background: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__daily-track {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-track {
+  background: rgba(164, 92, 255, 0.11);
+}
+
+.${playtimeReportsClass}__daily-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #43b4ff 0%, #1a9fff 100%);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill {
+  background: linear-gradient(180deg, #bc8cff 0%, #9b5cff 100%);
+}
+
+.${playtimeReportsClass}__daily-fill.is-zero {
+  background: rgba(255, 255, 255, 0.08);
+  height: 2px;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill.is-zero {
+  background: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__daily-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b929a;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-label {
+  font-size: 9px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-label {
+  color: #c2a2ff;
+}
+
+.${playtimeReportsClass}__daily-col.is-selected .${playtimeReportsClass}__daily-label,
+.${playtimeReportsClass}__daily-col.gpfocus .${playtimeReportsClass}__daily-label {
+  color: #ffffff;
+}
+
+/* ======================== STEAMOS STORAGE LIST HEADER ======================== */
+.${playtimeReportsClass}__list-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px 6px;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__list-title {
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__list-count {
+  color: #8b929a;
+  margin-left: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__list-rule {
+  flex: 1 1 auto;
+  height: 2px;
+  margin: 0 14px;
+  background-color: rgba(103, 112, 123, 0.3);
+}
+
+.${playtimeReportsClass}__list-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #dcdedf;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__header-btn.gpfocus,
+.${playtimeReportsClass}__header-btn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #1a9fff;
+  color: #06131f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.${playtimeReportsClass}__header-btn.gpfocus .${playtimeReportsClass}__header-badge,
+.${playtimeReportsClass}__header-btn:focus .${playtimeReportsClass}__header-badge {
+  background: #0e141b;
+  color: #ffffff;
+}
+
+/* ======================== STEAMOS STORAGE GAME ROWS ======================== */
+.${playtimeReportsClass}__game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__game-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 24px;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus,
+.${playtimeReportsClass}__game-row:focus {
+  background-color: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__cover-wrap {
+  flex: 0 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0e141b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  transition: transform 180ms ease;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__cover-wrap,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-wrap {
+  transform: scale(1.04);
+}
+
+.${playtimeReportsClass}__cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #21344a 0%, #111924 100%);
+  color: rgba(235, 240, 245, 0.85);
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder-title {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  padding-right: 12px;
+}
+
+.${playtimeReportsClass}__row-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 16px;
+  gap: 16px;
+}
+
+.${playtimeReportsClass}__row-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+
+.${playtimeReportsClass}__row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__row-name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__row-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(26, 159, 255, 0.2);
+  color: #66c0f4;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__row-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.${playtimeReportsClass}__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #8b929a;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__meta-item {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__meta-item svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+  flex: 0 0 13px;
+}
+
+.${playtimeReportsClass}__row-bar-track {
+  width: 100%;
+  max-width: 340px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__row-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.${playtimeReportsClass}__row-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__row-time-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.${playtimeReportsClass}__row-duration {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__row-share {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__row-share,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__row-share {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__row-chevron {
+  color: #67707b;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 120ms ease, transform 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__row-chevron,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__row-chevron {
+  opacity: 1;
+  transform: translateX(0);
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__empty-card {
+  padding: 24px 18px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: #8b929a;
+  font-size: 13px;
+}
+
+.${playtimeReportsClass}__action-btn.DialogButton {
+  padding: 6px 14px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+/* ======================== GAME ACTIVITY HEADER & HERO WASH ======================== */
+.${playtimeReportsClass}__activity-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.${playtimeReportsClass}__activity-mini-cover {
+  width: 82px;
+  height: 38px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: 0 0 82px;
+  position: relative;
+  background: #0e141b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.${playtimeReportsClass}__activity-mini-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: rgba(235, 240, 245, 0.88);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-title-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__activity-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.09);
+  color: #dcdedf;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__activity-badge--accent {
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd3ff;
+}
+
+.${playtimeReportsClass}__activity-badge--merged {
+  background: rgba(164, 92, 255, 0.2);
+  color: #d6beff;
+}
+
+.${playtimeReportsClass}__activity-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-scroll-host {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+.${playtimeReportsClass}__hero-wash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
+}
+
+.${playtimeReportsClass}__hero-wash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1) brightness(0.42);
+  transform: scale(1.12);
+  opacity: 0.52;
+  display: block;
+}
+
+.${playtimeReportsClass}__hero-wash-tint {
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+}
+
+.${playtimeReportsClass}__activity-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ======================== 12-MONTH ACTIVITY CHART ======================== */
+.${playtimeReportsClass}__month-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 66px;
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter {
+  background: rgba(26, 159, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(26, 159, 255, 0.5);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-fill:not(.is-zero) {
+  background: linear-gradient(180deg, #7cd0ff 0%, #2aa8ff 100%);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-label {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(26, 159, 255, 0.22);
+  color: #c2e6ff;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__filter-chip.gpfocus,
+.${playtimeReportsClass}__filter-chip:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+/* ======================== STEAMOS STORAGE SESSION ROWS ======================== */
+.${playtimeReportsClass}__session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__session-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 24px;
+  transition: background-color 140ms ease;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus,
+.${playtimeReportsClass}__session-row:focus {
+  background-color: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__date-tile {
+  width: 52px;
+  height: 44px;
+  flex: 0 0 52px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend {
+  background: rgba(164, 92, 255, 0.14);
+  border-color: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__date-tile-month {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend .${playtimeReportsClass}__date-tile-month {
+  color: #c2a2ff;
+}
+
+.${playtimeReportsClass}__date-tile-day {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.${playtimeReportsClass}__session-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__session-range {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__session-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b929a;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.${playtimeReportsClass}__session-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 7px;
+}
+
+.${playtimeReportsClass}__tag-manual {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(255, 197, 61, 0.18);
+  color: #ffd675;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-bar-track {
+  width: 100%;
+  max-width: 300px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: #1a9fff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-weekend {
+  background: #9b5cff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-negative {
+  background: #e67e22;
+}
+
+.${playtimeReportsClass}__session-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__session-duration {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-duration.is-negative {
+  color: #ffad66;
+}
+
+.${playtimeReportsClass}__session-share {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-weekday,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-weekday {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__pager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.${playtimeReportsClass}__pager-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ======================== STACKED DAILY BARS ======================== */
+.${playtimeReportsClass}__daily-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-stack.is-zero {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-stack.is-zero {
+  background: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__daily-seg {
+  width: 100%;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-seg + .${playtimeReportsClass}__daily-seg {
+  border-bottom: 1px solid rgba(14, 20, 27, 0.6);
+}
+
+.${playtimeReportsClass}__daily-breakdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.${playtimeReportsClass}__daily-breakdown-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.${playtimeReportsClass}__daily-open-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd2ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ======================== 24H DAY TIMELINE & EXPANDABLE DRAWERS (DAILY REPORT) ======================== */
+.${playtimeReportsClass}__timeline-track {
+  position: relative;
+  height: 30px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__timeline-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.${playtimeReportsClass}__timeline-block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  min-width: 6px;
+  cursor: pointer;
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+
+.${playtimeReportsClass}__timeline-block.is-selected,
+.${playtimeReportsClass}__timeline-block.gpfocus,
+.${playtimeReportsClass}__timeline-block:focus {
+  box-shadow: 0 0 0 2px #ffffff;
+  filter: brightness(1.18);
+  outline: none;
+  z-index: 2;
+}
+
+.${playtimeReportsClass}__timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__game-group {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__game-group.is-highlighted {
+  border-color: rgba(26, 159, 255, 0.48);
+}
+
+.${playtimeReportsClass}__drawer {
+  padding: 8px 12px 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+}
+
+.${playtimeReportsClass}__drawer-row.is-selected {
+  background: rgba(26, 159, 255, 0.16);
+  border-color: rgba(26, 159, 255, 0.45);
+}
+
+.${playtimeReportsClass}__drawer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
+.${playtimeReportsClass}__modal-bumper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+
+.${playtimeReportsClass}__adj-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${playtimeReportsClass}__adj-nudges {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__adj-steppers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__stepper-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__notice-banner {
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: rgba(164, 92, 255, 0.14);
+  border: 1px solid rgba(164, 92, 255, 0.3);
+  color: #d7beff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.${playtimeReportsClass}__inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__inline-btn.gpfocus,
+.${playtimeReportsClass}__inline-btn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__inline-btn--danger {
+  background: rgba(224, 82, 82, 0.22);
+  color: #ff9c9c;
+}
+
+.${playtimeReportsClass}__inline-btn--danger.gpfocus,
+.${playtimeReportsClass}__inline-btn--danger:focus {
+  background: #e05252;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__inline-btn--primary {
+  background: #1a9fff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn--primary.gpfocus,
+.${playtimeReportsClass}__inline-btn--primary:focus {
+  background: #6cc5ff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn.is-disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+`;

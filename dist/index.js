@@ -2509,7 +2509,7 @@ const warnOnce = (i18n, code, msg, rest) => {
   if (isString(msg)) {
     let warned = warnedWithoutInstance;
     const owner = i18n?.services?.logger || i18n;
-    if (isObject(owner)) {
+    if (isObject$1(owner)) {
       warned = warnedFor.get(owner);
       if (!warned) warnedFor.set(owner, warned = new Set());
     }
@@ -2558,7 +2558,7 @@ const hasLoadedNamespace = (ns, i18n, options = {}) => {
   });
 };
 const isString = obj => typeof obj === 'string';
-const isObject = obj => typeof obj === 'object' && obj !== null;
+const isObject$1 = obj => typeof obj === 'object' && obj !== null;
 
 const matchHtmlEntity = /&(?:amp|#38|lt|#60|gt|#62|apos|#39|quot|#34|nbsp|#160|copy|#169|reg|#174|hellip|#8230|#x2F|#47);/g;
 const htmlEntities = {
@@ -2629,7 +2629,7 @@ class ReportNamespaces {
 
 const notReadyT = (k, optsOrDefaultValue) => {
   if (isString(optsOrDefaultValue)) return optsOrDefaultValue;
-  if (isObject(optsOrDefaultValue) && isString(optsOrDefaultValue.defaultValue)) return optsOrDefaultValue.defaultValue;
+  if (isObject$1(optsOrDefaultValue) && isString(optsOrDefaultValue.defaultValue)) return optsOrDefaultValue.defaultValue;
   if (typeof k === 'function') return '';
   if (Array.isArray(k)) {
     const last = k[k.length - 1];
@@ -2946,6 +2946,18 @@ var controllerTypes$o = {
 var quickLinks$o = {
 	dlc: "DLC",
 	pointsShop: "متجر النقاط"
+};
+var playtimeCore$o = {
+	breakReminder: {
+		title: "حان وقت الاستراحة",
+		body: "لقد لعبت لمدة {{minutes}} دقيقة. خذ استراحة قصيرة."
+	},
+	units: {
+		daysShort: "{{value}} يوم",
+		hoursShort: "{{value}} س",
+		minutesShort: "{{value}} د",
+		secondsShort: "{{value}} ث"
+	}
 };
 var qam$o = {
 	hltb: {
@@ -3283,6 +3295,205 @@ var qam$o = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$o = {
+	reports: "التقارير",
+	weekly: "أسبوعي",
+	monthly: "شهري",
+	allTime: "كل الوقت",
+	scope: "النطاق",
+	thisDevice: "هذا الجهاز",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "جميع الأجهزة",
+	total: "الإجمالي",
+	dailyAverage: "المتوسط اليومي",
+	activeDays: "أيام النشاط",
+	byDay: "حسب اليوم",
+	byGame: "حسب اللعبة",
+	noPeriodActivity: "لا يوجد وقت لعب في هذه الفترة.",
+	noGameActivity: "لا يوجد نشاط للألعاب بعد.",
+	noTime: "—",
+	lastPlayed: "آخر لعب",
+	sessions: "الجلسات",
+	recent: "حديثًا",
+	gameActivity: "نشاط اللعبة",
+	monthlyActivity: "النشاط الشهري",
+	noSessions: "لا توجد جلسات مسجلة هذا العام.",
+	previous: "السابق",
+	next: "التالي",
+	manual: "يدوي",
+	disabledNotice: "فعّل PlayTime من الإعدادات لعرض هذه الصفحة.",
+	featureName: "PlayTime",
+	manualAdjust: "تعديل وقت اللعب يدويًا",
+	currentTotal: "الإجمالي الحالي",
+	newTotal: "الإجمالي الجديد",
+	hours: "الساعات",
+	minutes: "الدقائق",
+	seconds: "الثواني",
+	delta: "التغيير",
+	reviewApply: "مراجعة وتطبيق",
+	manualReviewTitle: "تطبيق التصحيح اليدوي؟",
+	manualReviewBody: "سيستبدل هذا إجمالي اللعبة المحددة بالإجمالي الجديد.",
+	selectGame: "اختر لعبة",
+	invalidTime: "أدخل مدة صحيحة من أعداد صحيحة غير سالبة.",
+	trackingStatus: "حالة التتبع",
+	allDefault: "تستخدم جميع الألعاب حالة التتبع الافتراضية.",
+	addGameRule: "إضافة قاعدة لعبة",
+	ruleStatus: "الحالة",
+	"default": "افتراضي",
+	pause: "إيقاف مؤقت",
+	hidden: "مخفي",
+	ignore: "تجاهل",
+	removeRuleTitle: "إزالة قاعدة التتبع؟",
+	removeRuleBody: "ستعود هذه اللعبة إلى حالة التتبع الافتراضية.",
+	ruleFailure: "تعذّر تحديث قاعدة التتبع.",
+	emptyCandidates: "لا توجد ألعاب مؤهلة.",
+	associations: "ارتباطات الألعاب",
+	createGroup: "إنشاء مجموعة",
+	noAssociations: "لا توجد ارتباطات للألعاب.",
+	parent: "اللعبة الأصل",
+	members: "الأعضاء",
+	detach: "فصل",
+	detachTitle: "فصل اللعبة؟",
+	detachBody: "لن تشارك هذه اللعبة وقت اللعب مع لعبتها الأصلية.",
+	changeParent: "تغيير اللعبة الأصل",
+	dissolve: "حل المجموعة",
+	dissolveTitle: "حل مجموعة الارتباط؟",
+	dissolveBody: "سيؤدي هذا إلى إزالة كل الارتباطات في المجموعة.",
+	back: "رجوع",
+	missingGameId: "معرّف اللعبة مفقود من هذا الرابط.",
+	adjustmentSaved: "تم حفظ تعديل وقت اللعب اليدوي.",
+	trackingLegend: "إيقاف مؤقت: يوقف التتبع. مخفي: يخفي الوقت من التقارير. تجاهل: يستثني اللعبة.",
+	summary: "الملخص",
+	refreshList: "تحديث القائمة",
+	refreshData: "تحديث البيانات",
+	trackingRulesHeading: "قواعد التتبع",
+	addAction: "إضافة",
+	ruleModes: "أوضاع القواعد",
+	groupsHeading: "المجموعات",
+	createAction: "إنشاء",
+	groupParent: "اللعبة الرئيسية",
+	removeGroup: "إزالة المجموعة",
+	adjustTimeHeading: "تعديل الوقت",
+	applyAdjustment: "تطبيق التعديل",
+	gamesHeading: "الألعاب",
+	sortActionHint: "فرز",
+	refreshActionHint: "تحديث",
+	gameActivityActionHint: "نشاط اللعبة",
+	playtimeShareHeading: "توزيع وقت اللعب",
+	otherGames: "ألعاب أخرى",
+	periodShare: "{{value}}% من الفترة",
+	avgSession: "متوسط {{value}}",
+	allDevicesHint: "الأجهزة المتزامنة",
+	thisDeviceHint: "هذا الجهاز فقط",
+	filterModalTitle: "تصفية التقارير",
+	filterModalDescription: "تضييق الألعاب المعروضة في هذا التقرير دون تغيير البيانات المحفوظة.",
+	filterSearchLabel: "البحث عن لعبة",
+	filterSearchPlaceholder: "التصفية حسب عنوان اللعبة...",
+	filterSourceHeading: "مصدر المكتبة",
+	filterSourceAll: "كل الألعاب",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "خارج Steam",
+	filterActivityHeading: "النشاط",
+	filterActivityAll: "كل النشاط",
+	filterActivityRecent: "حديثاً (14 يوماً)",
+	filterActivityMulti: "جلستان أو أكثر",
+	filterMinTimeHeading: "الحد الأدنى لوقت اللعب",
+	filterMinTimeAny: "الكل",
+	filterMinTime30m: "30د+",
+	filterMinTime1h: "1س+",
+	filterMinTime3h: "3س+",
+	clearFilters: "مسح المرشحات",
+	noMatchingGames: "لا توجد ألعاب تطابق المرشحات النشطة.",
+	daySummary: "{{day}}: {{duration}} · الأعلى: {{game}}",
+	daySummaryEmpty: "{{day}}: لا يوجد وقت لعب",
+	searchChip: "بحث: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
 	protondbRating: "تقييم ProtonDB: {{tier}}",
@@ -3395,6 +3606,121 @@ var panel$o = {
 var contextMenu$o = {
 	editMetadata: "تحرير البيانات الوصفية..."
 };
+var playtimeSetup$o = {
+	title: "PlayTime",
+	enableLabel: "تفعيل PlayTime",
+	enableDescription: "سجّل وقت اللعب لحساب Steam النشط.",
+	activeAccount: "حساب Steam النشط",
+	loading: "جارٍ التحميل...",
+	toolsHeading: "التقارير والأدوات",
+	reports: "التقارير",
+	trackingStatus: "حالة التتبع",
+	associations: "الارتباطات",
+	manualAdjust: "تعديل يدوي",
+	preferencesHeading: "العرض والتتبع",
+	timeInHours: "عرض الوقت بالساعات",
+	showSeconds: "عرض الثواني",
+	weekStart: "يبدأ الأسبوع يوم",
+	monday: "الاثنين",
+	sunday: "الأحد",
+	breakReminder: "الفاصل بين تذكيرات الاستراحة",
+	noReminder: "إيقاف",
+	minuteOption: "{{value}} دقيقة",
+	coverSize: "حجم الغلاف",
+	coverScaleOption: "{{value}}٪",
+	sortBy: "ترتيب الألعاب حسب",
+	sort_name: "الاسم",
+	sort_recentlyLaunched: "الأحدث تشغيلًا",
+	sort_firstPlaytime: "أول لعب",
+	sort_mostPlayed: "الأكثر لعبًا",
+	sort_leastPlayed: "الأقل لعبًا",
+	sort_mostLaunched: "الأكثر تشغيلًا",
+	sort_leastLaunched: "الأقل تشغيلًا",
+	sort_mostAverageTimePlayed: "أعلى متوسط وقت لعب",
+	sort_leastAverageTimePlayed: "أقل متوسط وقت لعب",
+	checksumDetection: "اكتشاف الألعاب عبر بصمة الملف",
+	mergedPlaytime: "عرض وقت اللعب المدمج للألعاب الرئيسية",
+	syncHeading: "المزامنة",
+	scopeLabel: "نطاق وقت اللعب",
+	thisDevice: "هذا الجهاز",
+	allDevices: "كل الأجهزة",
+	syncStatus: "حالة المزامنة",
+	syncMode_none: "غير مُعد",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "لم تتم مزامنة أي جهاز بعد.",
+	deviceLabel: "الجهاز",
+	lastSynced: "آخر مزامنة: {{value}}",
+	neverSynced: "مطلقًا",
+	freshnessCurrent: "محدّث",
+	freshnessStale: "قديم",
+	freshnessFailed: "فشلت المزامنة",
+	configureSyncthing: "إعداد Syncthing",
+	importR2Credentials: "استيراد بيانات اعتماد R2",
+	r2Connection: "اتصال R2",
+	testConnection: "اختبار الاتصال",
+	testingConnection: "جارٍ اختبار الاتصال...",
+	r2ConnectionSuccess: "تم الاتصال بنجاح.",
+	syncNow: "مزامنة الآن",
+	syncing: "جارٍ المزامنة...",
+	disconnectR2: "قطع اتصال R2",
+	disconnectTitle: "قطع اتصال Cloudflare R2؟",
+	disconnectBody: "سيؤدي ذلك إلى إزالة بيانات اعتماد R2 المحفوظة. لإلغاء الوصول، افتح لوحة Cloudflare، ثم R2 > إدارة رموز API، وألغِ الرمز.",
+	filePickerUnavailable: "منتقي الملفات غير متاح.",
+	importHeading: "استيراد",
+	importScanLoading: "جارٍ البحث عن بيانات PlayTime...",
+	importScanEmpty: "لم يتم العثور على بيانات PlayTime غير مستوردة.",
+	importFromPlayTime: "استيراد من PlayTime",
+	importAccountsHeading: "الحسابات المراد استيرادها",
+	importNoAccounts: "لا توجد حسابات متاحة للاستيراد.",
+	importLastPlayed: "آخر لعب: {{value}}",
+	legacyTarget: "تعيين البيانات القديمة الجذرية لحساب Steam",
+	legacyDoNotImport: "عدم الاستيراد",
+	importing: "جارٍ استيراد بيانات PlayTime...",
+	done: "تم",
+	syncthingNotDetected: "لم يتم اكتشاف Syncthing",
+	syncthingNotDetectedHint: "شغّل Syncthing وأقرن الأجهزة قبل إعداد مجلد مشترك.",
+	syncthingFolderPath: "مسار المجلد",
+	syncthingDefaultFolderPath: "سيُنشأ تلقائيًا ضمن ~/PlayTime Sync",
+	syncthingNoDevices: "لم يتم العثور على أجهزة مقترنة.",
+	r2ReviewTitle: "مراجعة إعدادات Cloudflare R2",
+	r2Bucket: "الحاوية",
+	r2Endpoint: "نقطة النهاية",
+	r2AccessKey: "بادئة مفتاح الوصول",
+	importAction: "استيراد",
+	configureAction: "إعداد",
+	manualSync: "مزامنة يدوية",
+	sessionCount_zero: "{{value}} جلسة",
+	sessionCount_one: "جلسة واحدة ({{value}})",
+	sessionCount_two: "جلستان ({{value}})",
+	sessionCount_few: "{{value}} جلسات",
+	sessionCount_many: "{{value}} جلسة",
+	sessionCount_other: "{{value}} جلسة",
+	gameCount_zero: "{{value}} لعبة",
+	gameCount_one: "لعبة واحدة ({{value}})",
+	gameCount_two: "لعبتان ({{value}})",
+	gameCount_few: "{{value}} ألعاب",
+	gameCount_many: "{{value}} لعبة",
+	gameCount_other: "{{value}} لعبة",
+	syncPublished_zero: "اكتملت المزامنة. لم يتم تحديث أي جهاز ({{value}}).",
+	syncPublished_one: "اكتملت المزامنة. تم تحديث جهاز واحد ({{value}}).",
+	syncPublished_two: "اكتملت المزامنة. تم تحديث جهازين ({{value}}).",
+	syncPublished_few: "اكتملت المزامنة. تم تحديث {{value}} أجهزة.",
+	syncPublished_many: "اكتملت المزامنة. تم تحديث {{value}} جهازًا.",
+	syncPublished_other: "اكتملت المزامنة. تم تحديث {{value}} جهاز.",
+	syncNoChange_zero: "اكتملت المزامنة. {{value}} أجهزة محدّثة بالفعل.",
+	syncNoChange_one: "اكتملت المزامنة. جهاز واحد ({{value}}) محدّث بالفعل.",
+	syncNoChange_two: "اكتملت المزامنة. جهازان ({{value}}) محدّثان بالفعل.",
+	syncNoChange_few: "اكتملت المزامنة. {{value}} أجهزة محدّثة بالفعل.",
+	syncNoChange_many: "اكتملت المزامنة. {{value}} جهازًا محدّثًا بالفعل.",
+	syncNoChange_other: "اكتملت المزامنة. {{value}} جهاز محدّث بالفعل.",
+	importResultSummary_zero: "تم استيراد {{value}} صف.",
+	importResultSummary_one: "تم استيراد صف واحد ({{value}}).",
+	importResultSummary_two: "تم استيراد صفين ({{value}}).",
+	importResultSummary_few: "تم استيراد {{value}} صفوف.",
+	importResultSummary_many: "تم استيراد {{value}} صفًا.",
+	importResultSummary_other: "تم استيراد {{value}} صف."
+};
 var conflicts$o = {
 	pluginConflict: "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",
 	pluginConflictSaved: "تم حفظ إعدادك؛ ستُستأنف هذه الميزة عند تعطيل الإضافة الأخرى.",
@@ -3413,7 +3739,8 @@ var editor$o = {
 		storeCategories: "فئات المتجر",
 		shortcutName: "اسم الاختصار",
 		advanced: "إعدادات متقدمة",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "المطابقة الحالية",
 	loadFromSteam: "تحميل من Steam",
@@ -3773,7 +4100,9 @@ var arAA = {
 	miniAchievements: miniAchievements$o,
 	controllerTypes: controllerTypes$o,
 	quickLinks: quickLinks$o,
+	playtimeCore: playtimeCore$o,
 	qam: qam$o,
+	playtimeScreens: playtimeScreens$o,
 	storeRow: storeRow$o,
 	trailers: trailers$o,
 	protondb: protondb$o,
@@ -3781,6 +4110,7 @@ var arAA = {
 	community: community$o,
 	panel: panel$o,
 	contextMenu: contextMenu$o,
+	playtimeSetup: playtimeSetup$o,
 	conflicts: conflicts$o,
 	editor: editor$o,
 	matchPicker: matchPicker$o,
@@ -3940,6 +4270,18 @@ var controllerTypes$n = {
 var quickLinks$n = {
 	dlc: "DLC",
 	pointsShop: "Магазин за точки"
+};
+var playtimeCore$n = {
+	breakReminder: {
+		title: "Време е за почивка",
+		body: "Играете от {{minutes}} мин. Направете кратка почивка."
+	},
+	units: {
+		daysShort: "{{value}} д",
+		hoursShort: "{{value}} ч",
+		minutesShort: "{{value}} мин",
+		secondsShort: "{{value}} сек"
+	}
 };
 var qam$n = {
 	hltb: {
@@ -4277,6 +4619,205 @@ var qam$n = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$n = {
+	reports: "Отчети",
+	weekly: "Седмично",
+	monthly: "Месечно",
+	allTime: "За цялото време",
+	scope: "Обхват",
+	thisDevice: "Това устройство",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Всички устройства",
+	total: "Общо",
+	dailyAverage: "Средно на ден",
+	activeDays: "Активни дни",
+	byDay: "По дни",
+	byGame: "По игри",
+	noPeriodActivity: "Няма време за игра през този период.",
+	noGameActivity: "Все още няма игрова активност.",
+	noTime: "—",
+	lastPlayed: "Последно играно",
+	sessions: "Сесии",
+	recent: "Наскоро",
+	gameActivity: "Игрова активност",
+	monthlyActivity: "Месечна активност",
+	noSessions: "Няма записани сесии тази година.",
+	previous: "Предишен",
+	next: "Следващ",
+	manual: "Ръчно",
+	disabledNotice: "Включете PlayTime в настройките, за да видите тази страница.",
+	featureName: "PlayTime",
+	manualAdjust: "Ръчна корекция на времето за игра",
+	currentTotal: "Текущо общо време",
+	newTotal: "Ново общо време",
+	hours: "Часове",
+	minutes: "Минути",
+	seconds: "Секунди",
+	delta: "Промяна",
+	reviewApply: "Преглед и прилагане",
+	manualReviewTitle: "Прилагане на ръчна корекция?",
+	manualReviewBody: "Това заменя общото време на избраната игра с новото.",
+	selectGame: "Изберете игра",
+	invalidTime: "Въведете цяло неотрицателно време.",
+	trackingStatus: "Състояние на проследяване",
+	allDefault: "Всички игри използват състоянието по подразбиране.",
+	addGameRule: "Добавяне на правило за игра",
+	ruleStatus: "Статус",
+	"default": "По подразбиране",
+	pause: "Пауза",
+	hidden: "Скрито",
+	ignore: "Игнориране",
+	removeRuleTitle: "Премахване на правило за проследяване?",
+	removeRuleBody: "Тази игра ще се върне към състоянието по подразбиране.",
+	ruleFailure: "Правилото за проследяване не можа да се актуализира.",
+	emptyCandidates: "Няма подходящи игри.",
+	associations: "Свързвания на игри",
+	createGroup: "Създаване на група",
+	noAssociations: "Няма свързвания на игри.",
+	parent: "Родител",
+	members: "Членове",
+	detach: "Отделяне",
+	detachTitle: "Отделяне на играта?",
+	detachBody: "Тази игра вече няма да споделя времето за игра с родителя си.",
+	changeParent: "Смяна на родител",
+	dissolve: "Разпускане",
+	dissolveTitle: "Разпускане на групата?",
+	dissolveBody: "Това ще премахне всички асоциации в групата.",
+	back: "Назад",
+	missingGameId: "В тази връзка липсва идентификатор на играта.",
+	adjustmentSaved: "Ръчната корекция на времето за игра е запазена.",
+	trackingLegend: "Пауза: спира проследяването. Скрито: скрива времето от отчетите. Игнорирай: изключва играта.",
+	summary: "Обобщение",
+	refreshList: "Обновяване на списъка",
+	refreshData: "Обновяване на данните",
+	trackingRulesHeading: "Правила за проследяване",
+	addAction: "Добавяне",
+	ruleModes: "Режими на правилата",
+	groupsHeading: "Групи",
+	createAction: "Създаване",
+	groupParent: "Основна игра",
+	removeGroup: "Премахване на групата",
+	adjustTimeHeading: "Корекция на времето",
+	applyAdjustment: "Прилагане на корекцията",
+	gamesHeading: "Игри",
+	sortActionHint: "Сортиране",
+	refreshActionHint: "Обновяване",
+	gameActivityActionHint: "Активност на играта",
+	playtimeShareHeading: "Дял от времето",
+	otherGames: "Други игри",
+	periodShare: "{{value}}% от периода",
+	avgSession: "Средно {{value}}",
+	allDevicesHint: "Синхронизирани устройства",
+	thisDeviceHint: "Само това устройство",
+	filterModalTitle: "Филтриране на отчети",
+	filterModalDescription: "Стеснете показаните игри в този отчет, без да променяте запазените данни.",
+	filterSearchLabel: "Търсене на игра",
+	filterSearchPlaceholder: "Филтриране по име на игра...",
+	filterSourceHeading: "Източник",
+	filterSourceAll: "Всички игри",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Не-Steam",
+	filterActivityHeading: "Активност",
+	filterActivityAll: "Цялата активност",
+	filterActivityRecent: "Скорошни (14 дни)",
+	filterActivityMulti: "2+ сесии",
+	filterMinTimeHeading: "Минимално време",
+	filterMinTimeAny: "Всяко",
+	filterMinTime30m: "30 мин+",
+	filterMinTime1h: "1 ч+",
+	filterMinTime3h: "3 ч+",
+	clearFilters: "Изчистване на филтрите",
+	noMatchingGames: "Няма игри, отговарящи на активните филтри.",
+	daySummary: "{{day}}: {{duration}} · Топ: {{game}}",
+	daySummaryEmpty: "{{day}}: Няма игрово време",
+	searchChip: "Търсене: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
 	protondbRating: "Оценка в ProtonDB: {{tier}}",
@@ -4389,6 +4930,101 @@ var panel$n = {
 var contextMenu$n = {
 	editMetadata: "Редактиране на метаданните..."
 };
+var playtimeSetup$n = {
+	title: "PlayTime",
+	enableLabel: "Включване на PlayTime",
+	enableDescription: "Записване на времето за игра за активния Steam акаунт.",
+	activeAccount: "Активен Steam акаунт",
+	loading: "Зареждане...",
+	toolsHeading: "Отчети и инструменти",
+	reports: "Отчети",
+	trackingStatus: "Състояние на проследяването",
+	associations: "Свързвания",
+	manualAdjust: "Ръчна корекция",
+	preferencesHeading: "Изглед и проследяване",
+	timeInHours: "Показване на времето в часове",
+	showSeconds: "Показване на секундите",
+	weekStart: "Начало на седмицата",
+	monday: "Понеделник",
+	sunday: "Неделя",
+	breakReminder: "Интервал за напомняне за почивка",
+	noReminder: "Изкл.",
+	minuteOption: "{{value}} минути",
+	coverSize: "Размер на обложката",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Подреждане на игрите по",
+	sort_name: "Име",
+	sort_recentlyLaunched: "Последно стартирани",
+	sort_firstPlaytime: "Първо играни",
+	sort_mostPlayed: "Най-много играни",
+	sort_leastPlayed: "Най-малко играни",
+	sort_mostLaunched: "Най-често стартирани",
+	sort_leastLaunched: "Най-рядко стартирани",
+	sort_mostAverageTimePlayed: "Най-високо средно време за игра",
+	sort_leastAverageTimePlayed: "Най-ниско средно време за игра",
+	checksumDetection: "Откриване на игри по контролна сума",
+	mergedPlaytime: "Показване на обединено време за родителските игри",
+	syncHeading: "Синхронизиране",
+	scopeLabel: "Обхват на времето за игра",
+	thisDevice: "Това устройство",
+	allDevices: "Всички устройства",
+	syncStatus: "Състояние на синхронизирането",
+	syncMode_none: "Не е конфигурирано",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Все още няма синхронизирани устройства.",
+	deviceLabel: "Устройство",
+	lastSynced: "Последно синхронизиране: {{value}}",
+	neverSynced: "Никога",
+	freshnessCurrent: "Актуално",
+	freshnessStale: "Остаряло",
+	freshnessFailed: "Синхронизирането не бе успешно",
+	configureSyncthing: "Настройване на Syncthing",
+	importR2Credentials: "Импортиране на идентификационни данни за R2",
+	r2Connection: "R2 връзка",
+	testConnection: "Тестване на връзката",
+	testingConnection: "Тестване на връзката...",
+	r2ConnectionSuccess: "Връзката е успешна.",
+	syncNow: "Синхронизиране сега",
+	syncing: "Синхронизиране...",
+	disconnectR2: "Прекъсване на R2",
+	disconnectTitle: "Прекъсване на Cloudflare R2?",
+	disconnectBody: "Това премахва запазените данни за R2. За да отмените достъпа, отворете таблото на Cloudflare, изберете R2 > Управление на API токени и оттеглете токена.",
+	filePickerUnavailable: "Изборът на файлове не е наличен.",
+	importHeading: "Импортиране",
+	importScanLoading: "Проверка за данни от PlayTime...",
+	importScanEmpty: "Не са открити неимпортирани данни от PlayTime.",
+	importFromPlayTime: "Импортиране от PlayTime",
+	importAccountsHeading: "Акаунти за импортиране",
+	importNoAccounts: "Няма налични акаунти за импортиране.",
+	importLastPlayed: "Последно играно: {{value}}",
+	legacyTarget: "Задаване на акаунт в Steam за старите основни данни",
+	legacyDoNotImport: "Без импортиране",
+	importing: "Импортиране на данни от PlayTime...",
+	done: "Готово",
+	syncthingNotDetected: "Syncthing не е открит",
+	syncthingNotDetectedHint: "Стартирайте Syncthing и сдвоете устройствата, преди да настроите споделена папка.",
+	syncthingFolderPath: "Път до папката",
+	syncthingDefaultFolderPath: "Ще бъде създадена автоматично в ~/PlayTime Sync",
+	syncthingNoDevices: "Не са открити сдвоени устройства.",
+	r2ReviewTitle: "Преглед на настройките на Cloudflare R2",
+	r2Bucket: "Кофа",
+	r2Endpoint: "Крайна точка",
+	r2AccessKey: "Префикс на ключа за достъп",
+	importAction: "Импортиране",
+	configureAction: "Настройване",
+	manualSync: "Ръчно синхронизиране",
+	sessionCount_one: "{{value}} сесия",
+	sessionCount_other: "{{value}} сесии",
+	gameCount_one: "{{value}} игра",
+	gameCount_other: "{{value}} игри",
+	syncPublished_one: "Синхронизирането завърши. Обновен е {{value}} партньор.",
+	syncPublished_other: "Синхронизирането завърши. Обновени са {{value}} партньори.",
+	syncNoChange_one: "Синхронизирането завърши. {{value}} партньор вече е актуален.",
+	syncNoChange_other: "Синхронизирането завърши. {{value}} партньори вече са актуални.",
+	importResultSummary_one: "Импортиран е {{value}} ред.",
+	importResultSummary_other: "Импортирани са {{value}} реда."
+};
 var conflicts$n = {
 	pluginConflict: "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",
 	pluginConflictSaved: "Настройката ви е запазена; тази функция ще се възобнови, когато другата приставка бъде изключена.",
@@ -4407,7 +5043,8 @@ var editor$n = {
 		storeCategories: "Категории в магазина",
 		shortcutName: "Име на прекия път",
 		advanced: "Разширени",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Текущо съвпадение",
 	loadFromSteam: "Зареждане от Steam",
@@ -4767,7 +5404,9 @@ var bgBG = {
 	miniAchievements: miniAchievements$n,
 	controllerTypes: controllerTypes$n,
 	quickLinks: quickLinks$n,
+	playtimeCore: playtimeCore$n,
 	qam: qam$n,
+	playtimeScreens: playtimeScreens$n,
 	storeRow: storeRow$n,
 	trailers: trailers$n,
 	protondb: protondb$n,
@@ -4775,6 +5414,7 @@ var bgBG = {
 	community: community$n,
 	panel: panel$n,
 	contextMenu: contextMenu$n,
+	playtimeSetup: playtimeSetup$n,
 	conflicts: conflicts$n,
 	editor: editor$n,
 	matchPicker: matchPicker$n,
@@ -4936,6 +5576,18 @@ var controllerTypes$m = {
 var quickLinks$m = {
 	dlc: "DLC",
 	pointsShop: "Věrnostní obchod"
+};
+var playtimeCore$m = {
+	breakReminder: {
+		title: "Je čas na přestávku",
+		body: "Hrajete už {{minutes}} min. Dejte si krátkou přestávku."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$m = {
 	hltb: {
@@ -5273,6 +5925,205 @@ var qam$m = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$m = {
+	reports: "Zprávy",
+	weekly: "Týdně",
+	monthly: "Měsíčně",
+	allTime: "Celkem",
+	scope: "Rozsah",
+	thisDevice: "Toto zařízení",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Všechna zařízení",
+	total: "Celkem",
+	dailyAverage: "Denní průměr",
+	activeDays: "Aktivní dny",
+	byDay: "Podle dne",
+	byGame: "Podle hry",
+	noPeriodActivity: "V tomto období není zaznamenán žádný čas hraní.",
+	noGameActivity: "Zatím není zaznamenána žádná herní aktivita.",
+	noTime: "—",
+	lastPlayed: "Naposledy hráno",
+	sessions: "Relace",
+	recent: "Nedávno",
+	gameActivity: "Herní aktivita",
+	monthlyActivity: "Měsíční aktivita",
+	noSessions: "Letos nejsou zaznamenané žádné relace.",
+	previous: "Předchozí",
+	next: "Další",
+	manual: "Ručně",
+	disabledNotice: "Tuto stránku zobrazíte po zapnutí PlayTime v Nastavení.",
+	featureName: "PlayTime",
+	manualAdjust: "Ruční úprava doby hraní",
+	currentTotal: "Aktuální celkový čas",
+	newTotal: "Nový celkový čas",
+	hours: "Hodiny",
+	minutes: "Minuty",
+	seconds: "Sekundy",
+	delta: "Změna",
+	reviewApply: "Zkontrolovat a použít",
+	manualReviewTitle: "Použít ruční opravu?",
+	manualReviewBody: "Celkový čas vybrané hry se nahradí novou hodnotou.",
+	selectGame: "Vyberte hru",
+	invalidTime: "Zadejte celé nezáporné číslo času.",
+	trackingStatus: "Stav sledování",
+	allDefault: "Všechny hry používají výchozí stav sledování.",
+	addGameRule: "Přidat pravidlo hry",
+	ruleStatus: "Stav",
+	"default": "Výchozí",
+	pause: "Pozastavit",
+	hidden: "Skryté",
+	ignore: "Ignorovat",
+	removeRuleTitle: "Odebrat pravidlo sledování?",
+	removeRuleBody: "Tato hra se vrátí k výchozímu stavu sledování.",
+	ruleFailure: "Pravidlo sledování se nepodařilo aktualizovat.",
+	emptyCandidates: "Nejsou dostupné žádné vhodné hry.",
+	associations: "Asociace her",
+	createGroup: "Vytvořit skupinu",
+	noAssociations: "Nejsou k dispozici žádné asociace her.",
+	parent: "Nadřazená hra",
+	members: "Členové",
+	detach: "Odpojit",
+	detachTitle: "Odpojit hru?",
+	detachBody: "Tato hra již nebude sdílet dobu hraní se svou nadřazenou hrou.",
+	changeParent: "Změnit nadřazenou hru",
+	dissolve: "Zrušit skupinu",
+	dissolveTitle: "Zrušit skupinu asociací?",
+	dissolveBody: "Tímto odeberete všechna propojení ve skupině.",
+	back: "Zpět",
+	missingGameId: "V tomto odkazu chybí ID hry.",
+	adjustmentSaved: "Ruční úprava doby hraní byla uložena.",
+	trackingLegend: "Pozastavit: zastaví sledování. Skrýt: skryje čas v přehledech. Ignorovat: vyloučí hru.",
+	summary: "Souhrn",
+	refreshList: "Obnovit seznam",
+	refreshData: "Obnovit data",
+	trackingRulesHeading: "Pravidla sledování",
+	addAction: "Přidat",
+	ruleModes: "Režimy pravidel",
+	groupsHeading: "Skupiny",
+	createAction: "Vytvořit",
+	groupParent: "Nadřazená hra",
+	removeGroup: "Odebrat skupinu",
+	adjustTimeHeading: "Úprava času",
+	applyAdjustment: "Použít úpravu",
+	gamesHeading: "Hry",
+	sortActionHint: "Seřadit",
+	refreshActionHint: "Obnovit",
+	gameActivityActionHint: "Aktivita hry",
+	playtimeShareHeading: "Podíl herního času",
+	otherGames: "Ostatní hry",
+	periodShare: "{{value}} % období",
+	avgSession: "Průměr {{value}}",
+	allDevicesHint: "Synchronizovaná zařízení",
+	thisDeviceHint: "Pouze toto zařízení",
+	filterModalTitle: "Filtrovat přehledy",
+	filterModalDescription: "Zužte hry zobrazené v tomto přehledu beze změny uložených dat.",
+	filterSearchLabel: "Hledat hru",
+	filterSearchPlaceholder: "Filtrovat podle názvu hry...",
+	filterSourceHeading: "Zdroj knihovny",
+	filterSourceAll: "Všechny hry",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Mimo Steam",
+	filterActivityHeading: "Aktivita",
+	filterActivityAll: "Veškerá aktivita",
+	filterActivityRecent: "Nedávné (14 dní)",
+	filterActivityMulti: "2+ relace",
+	filterMinTimeHeading: "Minimální doba hraní",
+	filterMinTimeAny: "Libovolná",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Vymazat filtry",
+	noMatchingGames: "Žádné hry neodpovídají aktivním filtrům.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Žádná aktivita",
+	searchChip: "Hledat: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
 	protondbRating: "Hodnocení ProtonDB: {{tier}}",
@@ -5385,6 +6236,111 @@ var panel$m = {
 var contextMenu$m = {
 	editMetadata: "Upravit metadata..."
 };
+var playtimeSetup$m = {
+	title: "PlayTime",
+	enableLabel: "Povolit PlayTime",
+	enableDescription: "Zaznamenávejte herní čas pro aktivní účet Steam.",
+	activeAccount: "Aktivní účet Steam",
+	loading: "Načítání...",
+	toolsHeading: "Přehledy a nástroje",
+	reports: "Přehledy",
+	trackingStatus: "Stav sledování",
+	associations: "Propojení",
+	manualAdjust: "Ruční úprava",
+	preferencesHeading: "Zobrazení a sledování",
+	timeInHours: "Zobrazovat čas v hodinách",
+	showSeconds: "Zobrazovat sekundy",
+	weekStart: "Začátek týdne",
+	monday: "Pondělí",
+	sunday: "Neděle",
+	breakReminder: "Interval připomenutí přestávky",
+	noReminder: "Vypnuto",
+	minuteOption: "{{value}} minut",
+	coverSize: "Velikost obalu",
+	coverScaleOption: "{{value}} %",
+	sortBy: "Řadit hry podle",
+	sort_name: "Názvu",
+	sort_recentlyLaunched: "Nedávno spuštěné",
+	sort_firstPlaytime: "První hraní",
+	sort_mostPlayed: "Nejhranější",
+	sort_leastPlayed: "Nejméně hrané",
+	sort_mostLaunched: "Nejčastěji spuštěné",
+	sort_leastLaunched: "Nejméně spouštěné",
+	sort_mostAverageTimePlayed: "Nejvyšší průměrná doba hraní",
+	sort_leastAverageTimePlayed: "Nejnižší průměrná doba hraní",
+	checksumDetection: "Rozpoznávat hry podle kontrolního součtu souboru",
+	mergedPlaytime: "Zobrazit souhrnný čas hraní u nadřazených her",
+	syncHeading: "Synchronizace",
+	scopeLabel: "Rozsah času hraní",
+	thisDevice: "Toto zařízení",
+	allDevices: "Všechna zařízení",
+	syncStatus: "Stav synchronizace",
+	syncMode_none: "Nenakonfigurováno",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Zatím nebylo synchronizováno žádné zařízení.",
+	deviceLabel: "Zařízení",
+	lastSynced: "Poslední synchronizace: {{value}}",
+	neverSynced: "Nikdy",
+	freshnessCurrent: "Aktuální",
+	freshnessStale: "Zastaralé",
+	freshnessFailed: "Synchronizace selhala",
+	configureSyncthing: "Nastavit Syncthing",
+	importR2Credentials: "Importovat přihlašovací údaje R2",
+	r2Connection: "Připojení R2",
+	testConnection: "Otestovat připojení",
+	testingConnection: "Testování připojení...",
+	r2ConnectionSuccess: "Připojení je úspěšné.",
+	syncNow: "Synchronizovat",
+	syncing: "Synchronizuji...",
+	disconnectR2: "Odpojit R2",
+	disconnectTitle: "Odpojit Cloudflare R2?",
+	disconnectBody: "Tím se odstraní uložené přihlašovací údaje R2. Přístup zrušíte na řídicím panelu Cloudflare v R2 > Správa tokenů API, kde token odvoláte.",
+	filePickerUnavailable: "Výběr souboru není dostupný.",
+	importHeading: "Import",
+	importScanLoading: "Vyhledávání dat PlayTime...",
+	importScanEmpty: "Nenašla se žádná neimportovaná data PlayTime.",
+	importFromPlayTime: "Importovat z PlayTime",
+	importAccountsHeading: "Účty k importu",
+	importNoAccounts: "Nejsou k dispozici žádné účty k importu.",
+	importLastPlayed: "Naposledy hráno: {{value}}",
+	legacyTarget: "Přiřadit stará kořenová data k účtu Steam",
+	legacyDoNotImport: "Neimportovat",
+	importing: "Importují se data PlayTime...",
+	done: "Hotovo",
+	syncthingNotDetected: "Syncthing nebyl nalezen",
+	syncthingNotDetectedHint: "Před nastavením sdílené složky spusťte Syncthing a spárujte zařízení.",
+	syncthingFolderPath: "Cesta ke složce",
+	syncthingDefaultFolderPath: "Automaticky vytvořeno v ~/PlayTime Sync",
+	syncthingNoDevices: "Nenašla se žádná spárovaná zařízení.",
+	r2ReviewTitle: "Kontrola nastavení Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Koncový bod",
+	r2AccessKey: "Předpona přístupového klíče",
+	importAction: "Importovat",
+	configureAction: "Nastavit",
+	manualSync: "Ruční synchronizace",
+	sessionCount_one: "{{value}} relace",
+	sessionCount_few: "{{value}} relace",
+	sessionCount_many: "{{value}} relace",
+	sessionCount_other: "{{value}} relací",
+	gameCount_one: "{{value}} hra",
+	gameCount_few: "{{value}} hry",
+	gameCount_many: "{{value}} hry",
+	gameCount_other: "{{value}} her",
+	syncPublished_one: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncPublished_few: "Synchronizace dokončena. Aktualizována {{value}} zařízení.",
+	syncPublished_many: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncPublished_other: "Synchronizace dokončena. Aktualizováno {{value}} zařízení.",
+	syncNoChange_one: "Synchronizace dokončena. {{value}} zařízení je již aktuální.",
+	syncNoChange_few: "Synchronizace dokončena. {{value}} zařízení jsou již aktuální.",
+	syncNoChange_many: "Synchronizace dokončena. {{value}} zařízení je již aktuální.",
+	syncNoChange_other: "Synchronizace dokončena. {{value}} zařízení je již aktuálních.",
+	importResultSummary_one: "Importován {{value}} řádek.",
+	importResultSummary_few: "Importovány {{value}} řádky.",
+	importResultSummary_many: "Importováno {{value}} řádku.",
+	importResultSummary_other: "Importováno {{value}} řádků."
+};
 var conflicts$m = {
 	pluginConflict: "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",
 	pluginConflictSaved: "Vaše nastavení je uloženo; tato funkce se obnoví, až bude druhý plugin vypnut.",
@@ -5403,7 +6359,8 @@ var editor$m = {
 		storeCategories: "Kategorie v obchodu",
 		shortcutName: "Název zástupce",
 		advanced: "Pokročilé",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuální shoda",
 	loadFromSteam: "Načíst ze Steamu",
@@ -5763,7 +6720,9 @@ var csCZ = {
 	miniAchievements: miniAchievements$m,
 	controllerTypes: controllerTypes$m,
 	quickLinks: quickLinks$m,
+	playtimeCore: playtimeCore$m,
 	qam: qam$m,
+	playtimeScreens: playtimeScreens$m,
 	storeRow: storeRow$m,
 	trailers: trailers$m,
 	protondb: protondb$m,
@@ -5771,6 +6730,7 @@ var csCZ = {
 	community: community$m,
 	panel: panel$m,
 	contextMenu: contextMenu$m,
+	playtimeSetup: playtimeSetup$m,
 	conflicts: conflicts$m,
 	editor: editor$m,
 	matchPicker: matchPicker$m,
@@ -5930,6 +6890,18 @@ var controllerTypes$l = {
 var quickLinks$l = {
 	dlc: "DLC",
 	pointsShop: "Punkteshop"
+};
+var playtimeCore$l = {
+	breakReminder: {
+		title: "Zeit für eine Pause",
+		body: "Du spielst seit {{minutes}} Min. Mach eine kurze Pause."
+	},
+	units: {
+		daysShort: "{{value}} T",
+		hoursShort: "{{value}} Std.",
+		minutesShort: "{{value}} Min.",
+		secondsShort: "{{value}} Sek."
+	}
 };
 var qam$l = {
 	hltb: {
@@ -6267,6 +7239,205 @@ var qam$l = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$l = {
+	reports: "Berichte",
+	weekly: "Wöchentlich",
+	monthly: "Monatlich",
+	allTime: "Gesamtzeit",
+	scope: "Umfang",
+	thisDevice: "Dieses Gerät",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Alle Geräte",
+	total: "Gesamt",
+	dailyAverage: "Tagesdurchschnitt",
+	activeDays: "Aktive Tage",
+	byDay: "Nach Tag",
+	byGame: "Nach Spiel",
+	noPeriodActivity: "In diesem Zeitraum wurde keine Spielzeit erfasst.",
+	noGameActivity: "Noch keine Spielaktivität.",
+	noTime: "—",
+	lastPlayed: "Zuletzt gespielt",
+	sessions: "Sitzungen",
+	recent: "Kürzlich",
+	gameActivity: "Spielaktivität",
+	monthlyActivity: "Monatliche Aktivität",
+	noSessions: "Dieses Jahr wurden keine Sitzungen aufgezeichnet.",
+	previous: "Zurück",
+	next: "Weiter",
+	manual: "Manuell",
+	disabledNotice: "Aktiviere PlayTime in den Einstellungen, um diese Seite zu sehen.",
+	featureName: "PlayTime",
+	manualAdjust: "Manuelle Spielzeitanpassung",
+	currentTotal: "Aktuelle Gesamtzeit",
+	newTotal: "Neue Gesamtzeit",
+	hours: "Stunden",
+	minutes: "Minuten",
+	seconds: "Sekunden",
+	delta: "Änderung",
+	reviewApply: "Prüfen und anwenden",
+	manualReviewTitle: "Manuelle Korrektur anwenden?",
+	manualReviewBody: "Dadurch wird die Gesamtzeit des ausgewählten Spiels durch die neue Zeit ersetzt.",
+	selectGame: "Spiel auswählen",
+	invalidTime: "Gib eine ganze, nicht negative Zeit ein.",
+	trackingStatus: "Tracking-Status",
+	allDefault: "Für alle Spiele gilt der Standard-Tracking-Status.",
+	addGameRule: "Spielregel hinzufügen",
+	ruleStatus: "Status",
+	"default": "Standard",
+	pause: "Pause",
+	hidden: "Ausgeblendet",
+	ignore: "Ignorieren",
+	removeRuleTitle: "Tracking-Regel entfernen?",
+	removeRuleBody: "Für dieses Spiel gilt danach wieder der Standard-Tracking-Status.",
+	ruleFailure: "Tracking-Regel konnte nicht aktualisiert werden.",
+	emptyCandidates: "Keine geeigneten Spiele verfügbar.",
+	associations: "Spielverknüpfungen",
+	createGroup: "Gruppe erstellen",
+	noAssociations: "Keine Spielverknüpfungen.",
+	parent: "Elternspiel",
+	members: "Mitglieder",
+	detach: "Trennen",
+	detachTitle: "Spiel trennen?",
+	detachBody: "Dieses Spiel teilt danach keine Spielzeit mehr mit seinem Elternspiel.",
+	changeParent: "Elternspiel ändern",
+	dissolve: "Auflösen",
+	dissolveTitle: "Spielgruppe auflösen?",
+	dissolveBody: "Dadurch werden alle Zuordnungen in der Gruppe entfernt.",
+	back: "Zurück",
+	missingGameId: "In diesem Link fehlt eine Spiel-ID.",
+	adjustmentSaved: "Manuelle Spielzeitanpassung gespeichert.",
+	trackingLegend: "Pausiert: stoppt die Aufzeichnung. Ausgeblendet: blendet die Zeit in Berichten aus. Ignorieren: schließt das Spiel aus.",
+	summary: "Übersicht",
+	refreshList: "Liste aktualisieren",
+	refreshData: "Daten aktualisieren",
+	trackingRulesHeading: "Tracking-Regeln",
+	addAction: "Hinzufügen",
+	ruleModes: "Regelmodi",
+	groupsHeading: "Gruppen",
+	createAction: "Erstellen",
+	groupParent: "Elternspiel",
+	removeGroup: "Gruppe entfernen",
+	adjustTimeHeading: "Zeitanpassung",
+	applyAdjustment: "Anpassung anwenden",
+	gamesHeading: "Spiele",
+	sortActionHint: "Sortieren",
+	refreshActionHint: "Aktualisieren",
+	gameActivityActionHint: "Spielaktivität",
+	playtimeShareHeading: "Spielzeitanteil",
+	otherGames: "Andere Spiele",
+	periodShare: "{{value}} % des Zeitraums",
+	avgSession: "Ø {{value}}",
+	allDevicesHint: "Synchronisierte Geräte",
+	thisDeviceHint: "Nur dieses Gerät",
+	filterModalTitle: "Berichte filtern",
+	filterModalDescription: "Schränke die angezeigten Spiele in diesem Bericht ein, ohne gespeicherte Daten zu ändern.",
+	filterSearchLabel: "Spiel suchen",
+	filterSearchPlaceholder: "Nach Spieltitel filtern...",
+	filterSourceHeading: "Bibliotheksquelle",
+	filterSourceAll: "Alle Spiele",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Steam-fremd",
+	filterActivityHeading: "Aktivität",
+	filterActivityAll: "Alle Aktivitäten",
+	filterActivityRecent: "Kürzlich (14 Tage)",
+	filterActivityMulti: "2+ Sitzungen",
+	filterMinTimeHeading: "Mindestspielzeit",
+	filterMinTimeAny: "Beliebig",
+	filterMinTime30m: "30 Min.+",
+	filterMinTime1h: "1 Std.+",
+	filterMinTime3h: "3 Std.+",
+	clearFilters: "Filter zurücksetzen",
+	noMatchingGames: "Keine Spiele entsprechen den aktiven Filtern.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Keine Spielzeit",
+	searchChip: "Suche: {{query}}",
+	yearTotal: "{{year}} gesamt",
+	avgSessionLabel: "Ø Sitzung",
+	playtimeByDevice: "Spielzeit nach Gerät",
+	weekdayVsWeekend: "Werktags vs. Wochenende",
+	weekdays: "Werktags",
+	weekends: "Wochenende",
+	longestSession: "Längste: {{value}}",
+	lastPlayedMeta: "Zuletzt gespielt {{date}}",
+	firstRecordedMeta: "Erstmals erfasst {{date}}",
+	multiDeviceBadge: "Synchronisiert ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: Keine Spielzeit",
+	filterMonthActionHint: "Monat filtern",
+	clearMonthFilter: "Monatsfilter entfernen",
+	sessionSortNewest: "Neueste zuerst",
+	sessionSortOldest: "Älteste zuerst",
+	sessionSortLongest: "Längste zuerst",
+	noMonthSessions: "Keine Sitzungen im {{month}} erfasst.",
+	yearShare: "{{value}} % des Jahres",
+	editorActivityHeading: "Aktivität",
+	editorTrackingHeading: "Erfassung",
+	editorLastPlayedLabel: "Zuletzt gespielt",
+	editorNoPlaytimeYet: "Noch keine Spielzeit erfasst",
+	editorLaunchToTrack: "Spiel starten, um die Erfassung zu beginnen",
+	editorNoSessionsRecorded: "Keine Sitzungen erfasst",
+	editorActivityDescription: "Monatsübersicht, Geräteverteilung und einzelne Spielsitzungen für dieses Spiel ansehen.",
+	editorOpenActivityAction: "Aktivität öffnen",
+	editorAdjustDescription: "Erfasste Gesamtspielzeit für dieses Spiel anpassen.",
+	editorAdjustAction: "Zeit anpassen",
+	editorSettingsLabel: "PlayTime-Einstellungen",
+	editorSettingsDescription: "Synchronisierung, Berichte, Pausenerinnerungen und Import konfigurieren.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
 	protondbRating: "ProtonDB-Bewertung: {{tier}}",
@@ -6379,6 +7550,101 @@ var panel$l = {
 var contextMenu$l = {
 	editMetadata: "Metadaten bearbeiten..."
 };
+var playtimeSetup$l = {
+	title: "PlayTime",
+	enableLabel: "PlayTime aktivieren",
+	enableDescription: "Spielzeit für das aktive Steam-Konto aufzeichnen.",
+	activeAccount: "Aktives Steam-Konto",
+	loading: "Wird geladen...",
+	toolsHeading: "Berichte und Werkzeuge",
+	reports: "Berichte",
+	trackingStatus: "Tracking-Status",
+	associations: "Zuordnungen",
+	manualAdjust: "Manuelle Anpassung",
+	preferencesHeading: "Anzeige und Tracking",
+	timeInHours: "Zeit in Stunden anzeigen",
+	showSeconds: "Sekunden anzeigen",
+	weekStart: "Wochenbeginn",
+	monday: "Montag",
+	sunday: "Sonntag",
+	breakReminder: "Intervall für Pausenerinnerung",
+	noReminder: "Aus",
+	minuteOption: "{{value}} Minuten",
+	coverSize: "Covergröße",
+	coverScaleOption: "{{value}} %",
+	sortBy: "Spiele sortieren nach",
+	sort_name: "Name",
+	sort_recentlyLaunched: "Zuletzt gestartet",
+	sort_firstPlaytime: "Zuerst gespielt",
+	sort_mostPlayed: "Am häufigsten gespielt",
+	sort_leastPlayed: "Am seltensten gespielt",
+	sort_mostLaunched: "Am häufigsten gestartet",
+	sort_leastLaunched: "Am seltensten gestartet",
+	sort_mostAverageTimePlayed: "Höchste durchschnittliche Spielzeit",
+	sort_leastAverageTimePlayed: "Niedrigste durchschnittliche Spielzeit",
+	checksumDetection: "Spiele anhand der Dateiprüfsumme erkennen",
+	mergedPlaytime: "Zusammengeführte Spielzeit bei übergeordneten Spielen anzeigen",
+	syncHeading: "Synchronisierung",
+	scopeLabel: "Spielzeitumfang",
+	thisDevice: "Dieses Gerät",
+	allDevices: "Alle Geräte",
+	syncStatus: "Synchronisierungsstatus",
+	syncMode_none: "Nicht eingerichtet",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Noch keine Geräte synchronisiert.",
+	deviceLabel: "Gerät",
+	lastSynced: "Zuletzt synchronisiert: {{value}}",
+	neverSynced: "Nie",
+	freshnessCurrent: "Aktuell",
+	freshnessStale: "Veraltet",
+	freshnessFailed: "Synchronisierung fehlgeschlagen",
+	configureSyncthing: "Syncthing einrichten",
+	importR2Credentials: "R2-Zugangsdaten importieren",
+	r2Connection: "R2-Verbindung",
+	testConnection: "Verbindung testen",
+	testingConnection: "Verbindung wird getestet...",
+	r2ConnectionSuccess: "Verbindung erfolgreich.",
+	syncNow: "Jetzt synchronisieren",
+	syncing: "Wird synchronisiert...",
+	disconnectR2: "R2 trennen",
+	disconnectTitle: "Cloudflare R2 trennen?",
+	disconnectBody: "Dadurch werden die gespeicherten R2-Zugangsdaten entfernt. Widerrufe den Zugriff im Cloudflare-Dashboard unter R2 > API-Tokens verwalten.",
+	filePickerUnavailable: "Die Dateiauswahl ist nicht verfügbar.",
+	importHeading: "Import",
+	importScanLoading: "PlayTime-Daten werden gesucht...",
+	importScanEmpty: "Keine nicht importierten PlayTime-Daten gefunden.",
+	importFromPlayTime: "Aus PlayTime importieren",
+	importAccountsHeading: "Zu importierende Konten",
+	importNoAccounts: "Keine Konten zum Importieren verfügbar.",
+	importLastPlayed: "Zuletzt gespielt: {{value}}",
+	legacyTarget: "Alte Stammdaten einem Steam-Konto zuweisen",
+	legacyDoNotImport: "Nicht importieren",
+	importing: "PlayTime-Daten werden importiert...",
+	done: "Fertig",
+	syncthingNotDetected: "Syncthing nicht erkannt",
+	syncthingNotDetectedHint: "Starte Syncthing und kopple Geräte, bevor du einen gemeinsamen Ordner einrichtest.",
+	syncthingFolderPath: "Ordnerpfad",
+	syncthingDefaultFolderPath: "Wird automatisch unter ~/PlayTime Sync erstellt",
+	syncthingNoDevices: "Keine gekoppelten Geräte gefunden.",
+	r2ReviewTitle: "Cloudflare-R2-Einstellungen prüfen",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Endpunkt",
+	r2AccessKey: "Präfix des Zugriffsschlüssels",
+	importAction: "Importieren",
+	configureAction: "Einrichten",
+	manualSync: "Manuelle Synchronisierung",
+	sessionCount_one: "{{value}} Sitzung",
+	sessionCount_other: "{{value}} Sitzungen",
+	gameCount_one: "{{value}} Spiel",
+	gameCount_other: "{{value}} Spiele",
+	syncPublished_one: "Synchronisierung abgeschlossen. {{value}} Gegenstelle aktualisiert.",
+	syncPublished_other: "Synchronisierung abgeschlossen. {{value}} Gegenstellen aktualisiert.",
+	syncNoChange_one: "Synchronisierung abgeschlossen. {{value}} Gegenstelle ist bereits aktuell.",
+	syncNoChange_other: "Synchronisierung abgeschlossen. {{value}} Gegenstellen sind bereits aktuell.",
+	importResultSummary_one: "{{value}} Zeile importiert.",
+	importResultSummary_other: "{{value}} Zeilen importiert."
+};
 var conflicts$l = {
 	pluginConflict: "{{pluginName}} ist in Decky Loader aktiviert. Deaktiviere dieses Plugin, um {{feature}} hier zu verwenden.",
 	pluginConflictSaved: "Deine Einstellung ist gespeichert; diese Funktion wird fortgesetzt, sobald das andere Plugin deaktiviert ist.",
@@ -6397,7 +7663,8 @@ var editor$l = {
 		storeCategories: "Shop-Kategorien",
 		shortcutName: "Verknüpfungsname",
 		advanced: "Erweitert",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuelle Zuordnung",
 	loadFromSteam: "Von Steam laden",
@@ -6757,7 +8024,9 @@ var deDE = {
 	miniAchievements: miniAchievements$l,
 	controllerTypes: controllerTypes$l,
 	quickLinks: quickLinks$l,
+	playtimeCore: playtimeCore$l,
 	qam: qam$l,
+	playtimeScreens: playtimeScreens$l,
 	storeRow: storeRow$l,
 	trailers: trailers$l,
 	protondb: protondb$l,
@@ -6765,6 +8034,7 @@ var deDE = {
 	community: community$l,
 	panel: panel$l,
 	contextMenu: contextMenu$l,
+	playtimeSetup: playtimeSetup$l,
 	conflicts: conflicts$l,
 	editor: editor$l,
 	matchPicker: matchPicker$l,
@@ -6924,6 +8194,18 @@ var controllerTypes$k = {
 var quickLinks$k = {
 	dlc: "DLC",
 	pointsShop: "Κατάστημα πόντων"
+};
+var playtimeCore$k = {
+	breakReminder: {
+		title: "Ώρα για διάλειμμα",
+		body: "Παίζετε εδώ και {{minutes}} λεπτά. Κάντε ένα σύντομο διάλειμμα."
+	},
+	units: {
+		daysShort: "{{value}} ημ.",
+		hoursShort: "{{value}} ώρ.",
+		minutesShort: "{{value}} λεπ.",
+		secondsShort: "{{value}} δευτ."
+	}
 };
 var qam$k = {
 	hltb: {
@@ -7261,6 +8543,205 @@ var qam$k = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$k = {
+	reports: "Αναφορές",
+	weekly: "Εβδομαδιαία",
+	monthly: "Μηνιαία",
+	allTime: "Όλο το διάστημα",
+	scope: "Εύρος",
+	thisDevice: "Αυτή η συσκευή",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Όλες οι συσκευές",
+	total: "Σύνολο",
+	dailyAverage: "Ημερήσιος μέσος όρος",
+	activeDays: "Ημέρες δραστηριότητας",
+	byDay: "Ανά ημέρα",
+	byGame: "Ανά παιχνίδι",
+	noPeriodActivity: "Δεν υπάρχει χρόνος παιχνιδιού σε αυτή την περίοδο.",
+	noGameActivity: "Δεν υπάρχει ακόμη δραστηριότητα παιχνιδιών.",
+	noTime: "—",
+	lastPlayed: "Τελευταία αναπαραγωγή",
+	sessions: "Συνεδρίες",
+	recent: "Πρόσφατα",
+	gameActivity: "Δραστηριότητα παιχνιδιού",
+	monthlyActivity: "Μηνιαία δραστηριότητα",
+	noSessions: "Δεν υπάρχουν καταγεγραμμένες συνεδρίες φέτος.",
+	previous: "Προηγούμενο",
+	next: "Επόμενο",
+	manual: "Μη αυτόματο",
+	disabledNotice: "Ενεργοποιήστε το PlayTime στις Ρυθμίσεις για να δείτε αυτή τη σελίδα.",
+	featureName: "PlayTime",
+	manualAdjust: "Χειροκίνητη προσαρμογή χρόνου παιχνιδιού",
+	currentTotal: "Τρέχον σύνολο",
+	newTotal: "Νέο σύνολο",
+	hours: "Ώρες",
+	minutes: "Λεπτά",
+	seconds: "Δευτερόλεπτα",
+	delta: "Αλλαγή",
+	reviewApply: "Έλεγχος και εφαρμογή",
+	manualReviewTitle: "Εφαρμογή μη αυτόματης διόρθωσης;",
+	manualReviewBody: "Αυτό αντικαθιστά τον συνολικό χρόνο του επιλεγμένου παιχνιδιού με τον νέο.",
+	selectGame: "Επιλέξτε παιχνίδι",
+	invalidTime: "Εισαγάγετε ακέραιο μη αρνητικό χρόνο.",
+	trackingStatus: "Κατάσταση παρακολούθησης",
+	allDefault: "Όλα τα παιχνίδια χρησιμοποιούν την προεπιλεγμένη κατάσταση παρακολούθησης.",
+	addGameRule: "Προσθήκη κανόνα παιχνιδιού",
+	ruleStatus: "Κατάσταση",
+	"default": "Προεπιλογή",
+	pause: "Παύση",
+	hidden: "Κρυφό",
+	ignore: "Παράβλεψη",
+	removeRuleTitle: "Κατάργηση κανόνα παρακολούθησης;",
+	removeRuleBody: "Αυτό το παιχνίδι θα επιστρέψει στην προεπιλεγμένη κατάσταση παρακολούθησης.",
+	ruleFailure: "Δεν ήταν δυνατή η ενημέρωση του κανόνα παρακολούθησης.",
+	emptyCandidates: "Δεν υπάρχουν επιλέξιμα παιχνίδια.",
+	associations: "Συσχετίσεις παιχνιδιών",
+	createGroup: "Δημιουργία ομάδας",
+	noAssociations: "Δεν υπάρχουν συσχετίσεις παιχνιδιών.",
+	parent: "Γονικό παιχνίδι",
+	members: "Μέλη",
+	detach: "Αποσύνδεση",
+	detachTitle: "Αποσύνδεση παιχνιδιού;",
+	detachBody: "Αυτό το παιχνίδι δεν θα μοιράζεται πλέον χρόνο παιχνιδιού με το γονικό του.",
+	changeParent: "Αλλαγή γονικού παιχνιδιού",
+	dissolve: "Διάλυση",
+	dissolveTitle: "Διάλυση ομάδας συσχετίσεων;",
+	dissolveBody: "Αυτό θα καταργήσει όλες τις συσχετίσεις στην ομάδα.",
+	back: "Πίσω",
+	missingGameId: "Λείπει το αναγνωριστικό παιχνιδιού από αυτόν τον σύνδεσμο.",
+	adjustmentSaved: "Η χειροκίνητη προσαρμογή χρόνου παιχνιδιού αποθηκεύτηκε.",
+	trackingLegend: "Παύση: σταματά την καταγραφή. Απόκρυψη: κρύβει τον χρόνο από τις αναφορές. Αγνόηση: εξαιρεί το παιχνίδι.",
+	summary: "Σύνοψη",
+	refreshList: "Ανανέωση λίστας",
+	refreshData: "Ανανέωση δεδομένων",
+	trackingRulesHeading: "Κανόνες παρακολούθησης",
+	addAction: "Προσθήκη",
+	ruleModes: "Λειτουργίες κανόνων",
+	groupsHeading: "Ομάδες",
+	createAction: "Δημιουργία",
+	groupParent: "Κύριο παιχνίδι",
+	removeGroup: "Αφαίρεση ομάδας",
+	adjustTimeHeading: "Προσαρμογή χρόνου",
+	applyAdjustment: "Εφαρμογή προσαρμογής",
+	gamesHeading: "Παιχνίδια",
+	sortActionHint: "Ταξινόμηση",
+	refreshActionHint: "Ανανέωση",
+	gameActivityActionHint: "Δραστηριότητα παιχνιδιού",
+	playtimeShareHeading: "Κατανομή χρόνου",
+	otherGames: "Άλλα παιχνίδια",
+	periodShare: "{{value}}% περιόδου",
+	avgSession: "Μ.Ο. {{value}}",
+	allDevicesHint: "Συγχρονισμένες συσκευές",
+	thisDeviceHint: "Μόνο αυτή η συσκευή",
+	filterModalTitle: "Φίλτρο αναφορών",
+	filterModalDescription: "Περιορίστε τα παιχνίδια που εμφανίζονται χωρίς αλλαγή των αποθηκευμένων δεδομένων.",
+	filterSearchLabel: "Αναζήτηση παιχνιδιού",
+	filterSearchPlaceholder: "Φιλτράρισμα κατά τίτλο...",
+	filterSourceHeading: "Πηγή βιβλιοθήκης",
+	filterSourceAll: "Όλα τα παιχνίδια",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Μη Steam",
+	filterActivityHeading: "Δραστηριότητα",
+	filterActivityAll: "Όλη η δραστηριότητα",
+	filterActivityRecent: "Πρόσφατα (14 ημέρες)",
+	filterActivityMulti: "2+ συνεδρίες",
+	filterMinTimeHeading: "Ελάχιστος χρόνος",
+	filterMinTimeAny: "Οποιοσδήποτε",
+	filterMinTime30m: "30λ+",
+	filterMinTime1h: "1ω+",
+	filterMinTime3h: "3ω+",
+	clearFilters: "Καθαρισμός φίλτρων",
+	noMatchingGames: "Κανένα παιχνίδι δεν ταιριάζει με τα ενεργά φίλτρα.",
+	daySummary: "{{day}}: {{duration}} · Κορυφαίο: {{game}}",
+	daySummaryEmpty: "{{day}}: Χωρίς χρόνο παιχνιδιού",
+	searchChip: "Αναζήτηση: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
 	protondbRating: "Αξιολόγηση ProtonDB: {{tier}}",
@@ -7373,6 +8854,101 @@ var panel$k = {
 var contextMenu$k = {
 	editMetadata: "Επεξεργασία μεταδεδομένων..."
 };
+var playtimeSetup$k = {
+	title: "PlayTime",
+	enableLabel: "Ενεργοποίηση PlayTime",
+	enableDescription: "Καταγραφή χρόνου παιχνιδιού για τον ενεργό λογαριασμό Steam.",
+	activeAccount: "Ενεργός λογαριασμός Steam",
+	loading: "Φόρτωση...",
+	toolsHeading: "Αναφορές και εργαλεία",
+	reports: "Αναφορές",
+	trackingStatus: "Κατάσταση παρακολούθησης",
+	associations: "Συσχετίσεις",
+	manualAdjust: "Χειροκίνητη προσαρμογή",
+	preferencesHeading: "Εμφάνιση και παρακολούθηση",
+	timeInHours: "Εμφάνιση χρόνου σε ώρες",
+	showSeconds: "Εμφάνιση δευτερολέπτων",
+	weekStart: "Έναρξη εβδομάδας",
+	monday: "Δευτέρα",
+	sunday: "Κυριακή",
+	breakReminder: "Διάστημα υπενθύμισης διαλείμματος",
+	noReminder: "Ανενεργό",
+	minuteOption: "{{value}} λεπτά",
+	coverSize: "Μέγεθος εξωφύλλου",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Ταξινόμηση παιχνιδιών κατά",
+	sort_name: "Όνομα",
+	sort_recentlyLaunched: "Πρόσφατη εκκίνηση",
+	sort_firstPlaytime: "Πρώτο παιχνίδι",
+	sort_mostPlayed: "Περισσότερο παιγμένα",
+	sort_leastPlayed: "Λιγότερο παιγμένα",
+	sort_mostLaunched: "Περισσότερες εκκινήσεις",
+	sort_leastLaunched: "Λιγότερες εκκινήσεις",
+	sort_mostAverageTimePlayed: "Υψηλότερος μέσος χρόνος παιχνιδιού",
+	sort_leastAverageTimePlayed: "Χαμηλότερος μέσος χρόνος παιχνιδιού",
+	checksumDetection: "Εντοπισμός παιχνιδιών με άθροισμα ελέγχου αρχείου",
+	mergedPlaytime: "Εμφάνιση συνδυασμένου χρόνου στα κύρια παιχνίδια",
+	syncHeading: "Συγχρονισμός",
+	scopeLabel: "Εμβέλεια χρόνου παιχνιδιού",
+	thisDevice: "Αυτή η συσκευή",
+	allDevices: "Όλες οι συσκευές",
+	syncStatus: "Κατάσταση συγχρονισμού",
+	syncMode_none: "Δεν έχει ρυθμιστεί",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Δεν έχει συγχρονιστεί ακόμη καμία συσκευή.",
+	deviceLabel: "Συσκευή",
+	lastSynced: "Τελευταίος συγχρονισμός: {{value}}",
+	neverSynced: "Ποτέ",
+	freshnessCurrent: "Ενημερωμένο",
+	freshnessStale: "Παλιό",
+	freshnessFailed: "Ο συγχρονισμός απέτυχε",
+	configureSyncthing: "Ρύθμιση Syncthing",
+	importR2Credentials: "Εισαγωγή διαπιστευτηρίων R2",
+	r2Connection: "Σύνδεση R2",
+	testConnection: "Δοκιμή σύνδεσης",
+	testingConnection: "Δοκιμή σύνδεσης...",
+	r2ConnectionSuccess: "Η σύνδεση πέτυχε.",
+	syncNow: "Συγχρονισμός τώρα",
+	syncing: "Συγχρονισμός...",
+	disconnectR2: "Αποσύνδεση R2",
+	disconnectTitle: "Αποσύνδεση Cloudflare R2;",
+	disconnectBody: "Αφαιρούνται τα αποθηκευμένα διαπιστευτήρια R2. Για ανάκληση πρόσβασης, άνοιξε τον πίνακα Cloudflare και πήγαινε στο R2 > Διαχείριση διακριτικών API για να ανακαλέσεις το διακριτικό.",
+	filePickerUnavailable: "Η επιλογή αρχείου δεν είναι διαθέσιμη.",
+	importHeading: "Εισαγωγή",
+	importScanLoading: "Έλεγχος για δεδομένα PlayTime...",
+	importScanEmpty: "Δεν βρέθηκαν μη εισαγμένα δεδομένα PlayTime.",
+	importFromPlayTime: "Εισαγωγή από το PlayTime",
+	importAccountsHeading: "Λογαριασμοί προς εισαγωγή",
+	importNoAccounts: "Δεν υπάρχουν διαθέσιμοι λογαριασμοί για εισαγωγή.",
+	importLastPlayed: "Τελευταίο παιχνίδι: {{value}}",
+	legacyTarget: "Ανάθεση παλιών βασικών δεδομένων σε λογαριασμό Steam",
+	legacyDoNotImport: "Χωρίς εισαγωγή",
+	importing: "Εισαγωγή δεδομένων PlayTime...",
+	done: "Τέλος",
+	syncthingNotDetected: "Δεν εντοπίστηκε το Syncthing",
+	syncthingNotDetectedHint: "Ξεκίνα το Syncthing και σύζευξε συσκευές πριν ρυθμίσεις κοινόχρηστο φάκελο.",
+	syncthingFolderPath: "Διαδρομή φακέλου",
+	syncthingDefaultFolderPath: "Θα δημιουργηθεί αυτόματα στο ~/PlayTime Sync",
+	syncthingNoDevices: "Δεν βρέθηκαν συζευγμένες συσκευές.",
+	r2ReviewTitle: "Έλεγχος ρυθμίσεων Cloudflare R2",
+	r2Bucket: "Κάδος",
+	r2Endpoint: "Τελικό σημείο",
+	r2AccessKey: "Πρόθεμα κλειδιού πρόσβασης",
+	importAction: "Εισαγωγή",
+	configureAction: "Ρύθμιση",
+	manualSync: "Χειροκίνητος συγχρονισμός",
+	sessionCount_one: "{{value}} συνεδρία",
+	sessionCount_other: "{{value}} συνεδρίες",
+	gameCount_one: "{{value}} παιχνίδι",
+	gameCount_other: "{{value}} παιχνίδια",
+	syncPublished_one: "Ο συγχρονισμός ολοκληρώθηκε. Ενημερώθηκε {{value}} συσκευή.",
+	syncPublished_other: "Ο συγχρονισμός ολοκληρώθηκε. Ενημερώθηκαν {{value}} συσκευές.",
+	syncNoChange_one: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευή είναι ήδη ενημερωμένη.",
+	syncNoChange_other: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευές είναι ήδη ενημερωμένες.",
+	importResultSummary_one: "Εισήχθη {{value}} γραμμή.",
+	importResultSummary_other: "Εισήχθησαν {{value}} γραμμές."
+};
 var conflicts$k = {
 	pluginConflict: "Το {{pluginName}} είναι ενεργό στο Decky Loader. Απενεργοποιήστε αυτό το πρόσθετο για να χρησιμοποιήσετε {{feature}} εδώ.",
 	pluginConflictSaved: "Η ρύθμιση αποθηκεύτηκε· αυτή η λειτουργία θα επανέλθει όταν απενεργοποιηθεί το άλλο πρόσθετο.",
@@ -7391,7 +8967,8 @@ var editor$k = {
 		storeCategories: "Κατηγορίες καταστήματος",
 		shortcutName: "Όνομα συντόμευσης",
 		advanced: "Για προχωρημένους",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Τρέχουσα αντιστοίχιση",
 	loadFromSteam: "Φόρτωση από το Steam",
@@ -7751,7 +9328,9 @@ var elGR = {
 	miniAchievements: miniAchievements$k,
 	controllerTypes: controllerTypes$k,
 	quickLinks: quickLinks$k,
+	playtimeCore: playtimeCore$k,
 	qam: qam$k,
+	playtimeScreens: playtimeScreens$k,
 	storeRow: storeRow$k,
 	trailers: trailers$k,
 	protondb: protondb$k,
@@ -7759,6 +9338,7 @@ var elGR = {
 	community: community$k,
 	panel: panel$k,
 	contextMenu: contextMenu$k,
+	playtimeSetup: playtimeSetup$k,
 	conflicts: conflicts$k,
 	editor: editor$k,
 	matchPicker: matchPicker$k,
@@ -7918,6 +9498,18 @@ var controllerTypes$j = {
 var quickLinks$j = {
 	dlc: "DLC",
 	pointsShop: "Points Shop"
+};
+var playtimeCore$j = {
+	breakReminder: {
+		title: "Time for a break",
+		body: "You have played for {{minutes}} min. Take a short break."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$j = {
 	hltb: {
@@ -8255,6 +9847,205 @@ var qam$j = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$j = {
+	reports: "Reports",
+	weekly: "Weekly",
+	monthly: "Monthly",
+	allTime: "All time",
+	scope: "Scope",
+	thisDevice: "This device",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "All devices",
+	total: "Total",
+	dailyAverage: "Daily average",
+	activeDays: "Active days",
+	byDay: "By day",
+	byGame: "By game",
+	noPeriodActivity: "No playtime in this period.",
+	noGameActivity: "No game activity yet.",
+	noTime: "—",
+	lastPlayed: "Last played",
+	sessions: "Sessions",
+	recent: "Recent",
+	gameActivity: "Game activity",
+	monthlyActivity: "Monthly activity",
+	noSessions: "No sessions recorded this year.",
+	previous: "Previous",
+	next: "Next",
+	manual: "Manual",
+	disabledNotice: "Enable PlayTime in Settings to view this page.",
+	featureName: "PlayTime",
+	manualAdjust: "Manual time adjustment",
+	currentTotal: "Current total",
+	newTotal: "New total",
+	hours: "Hours",
+	minutes: "Minutes",
+	seconds: "Seconds",
+	delta: "Change",
+	reviewApply: "Review & apply",
+	manualReviewTitle: "Apply manual correction?",
+	manualReviewBody: "This replaces the selected game's total with the new total.",
+	selectGame: "Select a game",
+	invalidTime: "Enter a whole, non-negative time.",
+	trackingStatus: "Tracking status",
+	allDefault: "All games use the default tracking status.",
+	addGameRule: "Add game rule",
+	ruleStatus: "Status",
+	"default": "Default",
+	pause: "Pause",
+	hidden: "Hidden",
+	ignore: "Ignore",
+	removeRuleTitle: "Remove tracking rule?",
+	removeRuleBody: "This game will return to the default tracking status.",
+	ruleFailure: "The tracking rule could not be updated.",
+	emptyCandidates: "No eligible games are available.",
+	associations: "Game associations",
+	createGroup: "Create group",
+	noAssociations: "No game associations.",
+	parent: "Parent",
+	members: "Members",
+	detach: "Detach",
+	detachTitle: "Detach game?",
+	detachBody: "This game will no longer share playtime with its parent.",
+	changeParent: "Change parent",
+	dissolve: "Dissolve",
+	dissolveTitle: "Dissolve association group?",
+	dissolveBody: "This will remove every association in the group.",
+	back: "Back",
+	missingGameId: "A game ID is missing from this link.",
+	adjustmentSaved: "Manual time adjustment saved.",
+	trackingLegend: "Pause: stop tracking. Hidden: hide time from reports. Ignore: exclude the game.",
+	summary: "Summary",
+	refreshList: "Refresh list",
+	refreshData: "Refresh data",
+	trackingRulesHeading: "Tracking rules",
+	addAction: "Add",
+	ruleModes: "Rule modes",
+	groupsHeading: "Groups",
+	createAction: "Create",
+	groupParent: "Group parent",
+	removeGroup: "Remove group",
+	adjustTimeHeading: "Time adjustment",
+	applyAdjustment: "Apply adjustment",
+	gamesHeading: "Games",
+	sortActionHint: "Sort",
+	refreshActionHint: "Refresh",
+	gameActivityActionHint: "Game activity",
+	playtimeShareHeading: "Playtime share",
+	otherGames: "Other games",
+	periodShare: "{{value}}% of period",
+	avgSession: "{{value}} avg",
+	allDevicesHint: "Synced devices",
+	thisDeviceHint: "Local device only",
+	filterModalTitle: "Filter reports",
+	filterModalDescription: "Narrow the games shown in this report without changing saved data.",
+	filterSearchLabel: "Search game",
+	filterSearchPlaceholder: "Filter by game title...",
+	filterSourceHeading: "Library source",
+	filterSourceAll: "All games",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Non-Steam",
+	filterActivityHeading: "Activity",
+	filterActivityAll: "All activity",
+	filterActivityRecent: "Recent (14 days)",
+	filterActivityMulti: "2+ sessions",
+	filterMinTimeHeading: "Minimum playtime",
+	filterMinTimeAny: "Any",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1h+",
+	filterMinTime3h: "3h+",
+	clearFilters: "Clear filters",
+	noMatchingGames: "No games match the active filters.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: No playtime",
+	searchChip: "Search: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
 	protondbRating: "ProtonDB rating: {{tier}}",
@@ -8367,6 +10158,101 @@ var panel$j = {
 var contextMenu$j = {
 	editMetadata: "Edit Metadata..."
 };
+var playtimeSetup$j = {
+	title: "PlayTime",
+	enableLabel: "Enable PlayTime",
+	enableDescription: "Record playtime for the active Steam account.",
+	activeAccount: "Active Steam account",
+	loading: "Loading...",
+	toolsHeading: "Reports & tools",
+	reports: "Reports",
+	trackingStatus: "Tracking status",
+	associations: "Game associations",
+	manualAdjust: "Manual time adjustment",
+	preferencesHeading: "Display & tracking",
+	timeInHours: "Show time in hours",
+	showSeconds: "Show seconds",
+	weekStart: "Week starts on",
+	monday: "Monday",
+	sunday: "Sunday",
+	breakReminder: "Break reminder interval",
+	noReminder: "Off",
+	minuteOption: "{{value}} minutes",
+	coverSize: "Cover size",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Sort games by",
+	sort_name: "Name",
+	sort_recentlyLaunched: "Recently launched",
+	sort_firstPlaytime: "First played",
+	sort_mostPlayed: "Most played",
+	sort_leastPlayed: "Least played",
+	sort_mostLaunched: "Most launched",
+	sort_leastLaunched: "Least launched",
+	sort_mostAverageTimePlayed: "Highest average playtime",
+	sort_leastAverageTimePlayed: "Lowest average playtime",
+	checksumDetection: "Detect games by file checksum",
+	mergedPlaytime: "Show merged playtime on parent games",
+	syncHeading: "Sync",
+	scopeLabel: "Playtime scope",
+	thisDevice: "This device",
+	allDevices: "All devices",
+	syncStatus: "Sync status",
+	syncMode_none: "Not configured",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "No devices have synced yet.",
+	deviceLabel: "Device",
+	lastSynced: "Last synced: {{value}}",
+	neverSynced: "Never",
+	freshnessCurrent: "Up to date",
+	freshnessStale: "Out of date",
+	freshnessFailed: "Sync failed",
+	configureSyncthing: "Configure Syncthing",
+	importR2Credentials: "Import R2 credentials",
+	r2Connection: "R2 connection",
+	testConnection: "Test connection",
+	testingConnection: "Testing connection...",
+	r2ConnectionSuccess: "Connection successful.",
+	syncNow: "Sync now",
+	syncing: "Syncing...",
+	disconnectR2: "Disconnect R2",
+	disconnectTitle: "Disconnect Cloudflare R2?",
+	disconnectBody: "This removes the saved R2 credentials. To revoke access, open the Cloudflare dashboard, go to R2 > Manage API tokens, and revoke the token.",
+	filePickerUnavailable: "The file picker is unavailable.",
+	importHeading: "Import",
+	importScanLoading: "Checking for PlayTime data...",
+	importScanEmpty: "No unimported PlayTime data was found.",
+	importFromPlayTime: "Import from PlayTime",
+	importAccountsHeading: "Accounts to import",
+	importNoAccounts: "No accounts are available to import.",
+	importLastPlayed: "Last played: {{value}}",
+	legacyTarget: "Assign legacy root data to Steam account",
+	legacyDoNotImport: "Do not import",
+	importing: "Importing PlayTime data...",
+	done: "Done",
+	syncthingNotDetected: "Syncthing not detected",
+	syncthingNotDetectedHint: "Start Syncthing and pair devices before setting up a shared folder.",
+	syncthingFolderPath: "Folder path",
+	syncthingDefaultFolderPath: "Created automatically in ~/PlayTime Sync",
+	syncthingNoDevices: "No paired devices found.",
+	r2ReviewTitle: "Review Cloudflare R2 settings",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Endpoint",
+	r2AccessKey: "Access key prefix",
+	importAction: "Import",
+	configureAction: "Configure",
+	manualSync: "Manual sync",
+	sessionCount_one: "{{value}} session",
+	sessionCount_other: "{{value}} sessions",
+	gameCount_one: "{{value}} game",
+	gameCount_other: "{{value}} games",
+	syncPublished_one: "Sync finished. {{value}} peer updated.",
+	syncPublished_other: "Sync finished. {{value}} peers updated.",
+	syncNoChange_one: "Sync finished. {{value}} peer already up to date.",
+	syncNoChange_other: "Sync finished. {{value}} peers already up to date.",
+	importResultSummary_one: "Imported {{value}} row.",
+	importResultSummary_other: "Imported {{value}} rows."
+};
 var conflicts$j = {
 	pluginConflict: "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",
 	pluginConflictSaved: "Your setting is saved; this feature will resume when the other plugin is disabled.",
@@ -8385,7 +10271,8 @@ var editor$j = {
 		storeCategories: "Store Categories",
 		shortcutName: "Shortcut Name",
 		advanced: "Advanced",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Current match",
 	loadFromSteam: "Load from Steam",
@@ -8745,7 +10632,9 @@ var enUS = {
 	miniAchievements: miniAchievements$j,
 	controllerTypes: controllerTypes$j,
 	quickLinks: quickLinks$j,
+	playtimeCore: playtimeCore$j,
 	qam: qam$j,
+	playtimeScreens: playtimeScreens$j,
 	storeRow: storeRow$j,
 	trailers: trailers$j,
 	protondb: protondb$j,
@@ -8753,6 +10642,7 @@ var enUS = {
 	community: community$j,
 	panel: panel$j,
 	contextMenu: contextMenu$j,
+	playtimeSetup: playtimeSetup$j,
 	conflicts: conflicts$j,
 	editor: editor$j,
 	matchPicker: matchPicker$j,
@@ -8913,6 +10803,18 @@ var controllerTypes$i = {
 var quickLinks$i = {
 	dlc: "DLC",
 	pointsShop: "Tienda de puntos"
+};
+var playtimeCore$i = {
+	breakReminder: {
+		title: "Hora de descansar",
+		body: "Llevas jugando {{minutes}} min. Tómate un breve descanso."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$i = {
 	hltb: {
@@ -9250,6 +11152,205 @@ var qam$i = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$i = {
+	reports: "Informes",
+	weekly: "Semanal",
+	monthly: "Mensual",
+	allTime: "Todo el tiempo",
+	scope: "Ámbito",
+	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Todos los dispositivos",
+	total: "Total",
+	dailyAverage: "Promedio diario",
+	activeDays: "Días activos",
+	byDay: "Por día",
+	byGame: "Por juego",
+	noPeriodActivity: "No se ha registrado tiempo de juego en este periodo.",
+	noGameActivity: "Aún no hay actividad de juegos.",
+	noTime: "—",
+	lastPlayed: "Última partida",
+	sessions: "Sesiones",
+	recent: "Reciente",
+	gameActivity: "Actividad del juego",
+	monthlyActivity: "Actividad mensual",
+	noSessions: "No hay sesiones registradas este año.",
+	previous: "Anterior",
+	next: "Siguiente",
+	manual: "Manual",
+	disabledNotice: "Activa PlayTime en Ajustes para ver esta página.",
+	featureName: "PlayTime",
+	manualAdjust: "Ajuste manual del tiempo de juego",
+	currentTotal: "Total actual",
+	newTotal: "Nuevo total",
+	hours: "Horas",
+	minutes: "Minutos",
+	seconds: "Segundos",
+	delta: "Cambio",
+	reviewApply: "Revisar y aplicar",
+	manualReviewTitle: "¿Aplicar corrección manual?",
+	manualReviewBody: "Esto sustituirá el tiempo total del juego seleccionado por el nuevo total.",
+	selectGame: "Selecciona un juego",
+	invalidTime: "Introduce un tiempo entero no negativo.",
+	trackingStatus: "Estado de seguimiento",
+	allDefault: "Todos los juegos usan el estado de seguimiento predeterminado.",
+	addGameRule: "Añadir regla de juego",
+	ruleStatus: "Estado",
+	"default": "Predeterminado",
+	pause: "Pausar",
+	hidden: "Oculto",
+	ignore: "Ignorar",
+	removeRuleTitle: "¿Eliminar regla de seguimiento?",
+	removeRuleBody: "Este juego volverá al estado de seguimiento predeterminado.",
+	ruleFailure: "No se pudo actualizar la regla de seguimiento.",
+	emptyCandidates: "No hay juegos disponibles.",
+	associations: "Asociaciones de juegos",
+	createGroup: "Crear grupo",
+	noAssociations: "No hay asociaciones de juegos.",
+	parent: "Juego principal",
+	members: "Miembros",
+	detach: "Separar",
+	detachTitle: "¿Separar juego?",
+	detachBody: "Este juego dejará de compartir tiempo de juego con su juego principal.",
+	changeParent: "Cambiar juego principal",
+	dissolve: "Disolver",
+	dissolveTitle: "¿Disolver grupo de asociaciones?",
+	dissolveBody: "Esto eliminará todas las asociaciones del grupo.",
+	back: "Atrás",
+	missingGameId: "Falta el ID del juego en este enlace.",
+	adjustmentSaved: "Se ha guardado el ajuste manual del tiempo de juego.",
+	trackingLegend: "Pausar: detiene el seguimiento. Oculto: oculta el tiempo en los informes. Ignorar: excluye el juego.",
+	summary: "Resumen",
+	refreshList: "Actualizar lista",
+	refreshData: "Actualizar datos",
+	trackingRulesHeading: "Reglas de seguimiento",
+	addAction: "Añadir",
+	ruleModes: "Modos de regla",
+	groupsHeading: "Grupos",
+	createAction: "Crear",
+	groupParent: "Juego principal",
+	removeGroup: "Eliminar grupo",
+	adjustTimeHeading: "Ajuste de tiempo",
+	applyAdjustment: "Aplicar ajuste",
+	gamesHeading: "Juegos",
+	sortActionHint: "Ordenar",
+	refreshActionHint: "Actualizar",
+	gameActivityActionHint: "Actividad del juego",
+	playtimeShareHeading: "Distribución del tiempo",
+	otherGames: "Otros juegos",
+	periodShare: "{{value}} % del período",
+	avgSession: "Media {{value}}",
+	allDevicesHint: "Dispositivos sincronizados",
+	thisDeviceHint: "Solo este dispositivo",
+	filterModalTitle: "Filtrar informes",
+	filterModalDescription: "Filtra los juegos mostrados en este informe sin modificar los datos guardados.",
+	filterSearchLabel: "Buscar juego",
+	filterSearchPlaceholder: "Filtrar por título del juego...",
+	filterSourceHeading: "Origen de biblioteca",
+	filterSourceAll: "Todos los juegos",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Ajeno a Steam",
+	filterActivityHeading: "Actividad",
+	filterActivityAll: "Toda la actividad",
+	filterActivityRecent: "Reciente (14 días)",
+	filterActivityMulti: "2+ sesiones",
+	filterMinTimeHeading: "Tiempo mínimo",
+	filterMinTimeAny: "Cualquiera",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Borrar filtros",
+	noMatchingGames: "Ningún juego coincide con los filtros activos.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Sin tiempo de juego",
+	searchChip: "Búsqueda: {{query}}",
+	yearTotal: "Total {{year}}",
+	avgSessionLabel: "Media sesión",
+	playtimeByDevice: "Tiempo por dispositivo",
+	weekdayVsWeekend: "Laborables vs. fin de semana",
+	weekdays: "Entre semana",
+	weekends: "Fines de semana",
+	longestSession: "Más larga: {{value}}",
+	lastPlayedMeta: "Última partida {{date}}",
+	firstRecordedMeta: "Primer registro {{date}}",
+	multiDeviceBadge: "Sincronizado ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: Sin tiempo de juego",
+	filterMonthActionHint: "Filtrar mes",
+	clearMonthFilter: "Quitar filtro de mes",
+	sessionSortNewest: "Más recientes",
+	sessionSortOldest: "Más antiguas",
+	sessionSortLongest: "Más largas",
+	noMonthSessions: "No hay sesiones registradas en {{month}}.",
+	yearShare: "{{value}}% del año",
+	editorActivityHeading: "Actividad",
+	editorTrackingHeading: "Seguimiento",
+	editorLastPlayedLabel: "Última partida",
+	editorNoPlaytimeYet: "Aún no hay tiempo registrado",
+	editorLaunchToTrack: "Inicia el juego para comenzar a registrar",
+	editorNoSessionsRecorded: "No hay sesiones registradas",
+	editorActivityDescription: "Consulta el desglose mensual, el reparto por dispositivo y las sesiones de este juego.",
+	editorOpenActivityAction: "Abrir actividad",
+	editorAdjustDescription: "Ajusta el tiempo total registrado para este juego.",
+	editorAdjustAction: "Ajustar tiempo",
+	editorSettingsLabel: "Ajustes de PlayTime",
+	editorSettingsDescription: "Configura sincronización, informes, avisos de descanso e importación.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
 	protondbRating: "Valoración de ProtonDB: {{tier}}",
@@ -9362,6 +11463,106 @@ var panel$i = {
 var contextMenu$i = {
 	editMetadata: "Editar metadatos..."
 };
+var playtimeSetup$i = {
+	title: "PlayTime",
+	enableLabel: "Activar PlayTime",
+	enableDescription: "Registrar el tiempo de juego de la cuenta de Steam activa.",
+	activeAccount: "Cuenta de Steam activa",
+	loading: "Cargando...",
+	toolsHeading: "Informes y herramientas",
+	reports: "Informes",
+	trackingStatus: "Estado del seguimiento",
+	associations: "Asociaciones",
+	manualAdjust: "Ajuste manual",
+	preferencesHeading: "Visualización y seguimiento",
+	timeInHours: "Mostrar el tiempo en horas",
+	showSeconds: "Mostrar segundos",
+	weekStart: "La semana empieza el",
+	monday: "Lunes",
+	sunday: "Domingo",
+	breakReminder: "Intervalo del recordatorio de descanso",
+	noReminder: "Desactivado",
+	minuteOption: "{{value}} minutos",
+	coverSize: "Tamaño de portada",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Ordenar juegos por",
+	sort_name: "Nombre",
+	sort_recentlyLaunched: "Inicio reciente",
+	sort_firstPlaytime: "Jugados primero",
+	sort_mostPlayed: "Más jugados",
+	sort_leastPlayed: "Menos jugados",
+	sort_mostLaunched: "Más iniciados",
+	sort_leastLaunched: "Menos iniciados",
+	sort_mostAverageTimePlayed: "Mayor tiempo medio de juego",
+	sort_leastAverageTimePlayed: "Menor tiempo medio de juego",
+	checksumDetection: "Detectar juegos por suma de comprobación",
+	mergedPlaytime: "Mostrar el tiempo combinado en juegos principales",
+	syncHeading: "Sincronización",
+	scopeLabel: "Ámbito del tiempo de juego",
+	thisDevice: "Este dispositivo",
+	allDevices: "Todos los dispositivos",
+	syncStatus: "Estado de sincronización",
+	syncMode_none: "Sin configurar",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Aún no se ha sincronizado ningún dispositivo.",
+	deviceLabel: "Dispositivo",
+	lastSynced: "Última sincronización: {{value}}",
+	neverSynced: "Nunca",
+	freshnessCurrent: "Actualizado",
+	freshnessStale: "Desactualizado",
+	freshnessFailed: "Error de sincronización",
+	configureSyncthing: "Configurar Syncthing",
+	importR2Credentials: "Importar credenciales de R2",
+	r2Connection: "Conexión R2",
+	testConnection: "Probar conexión",
+	testingConnection: "Probando la conexión...",
+	r2ConnectionSuccess: "Conexión correcta.",
+	syncNow: "Sincronizar ahora",
+	syncing: "Sincronizando...",
+	disconnectR2: "Desconectar R2",
+	disconnectTitle: "¿Desconectar Cloudflare R2?",
+	disconnectBody: "Se eliminarán las credenciales de R2 guardadas. Para revocar el acceso, abre el panel de Cloudflare, ve a R2 > Administrar tokens de API y revoca el token.",
+	filePickerUnavailable: "El selector de archivos no está disponible.",
+	importHeading: "Importar",
+	importScanLoading: "Buscando datos de PlayTime...",
+	importScanEmpty: "No se encontraron datos de PlayTime sin importar.",
+	importFromPlayTime: "Importar desde PlayTime",
+	importAccountsHeading: "Cuentas que importar",
+	importNoAccounts: "No hay cuentas disponibles para importar.",
+	importLastPlayed: "Última partida: {{value}}",
+	legacyTarget: "Asignar los datos raíz antiguos a una cuenta de Steam",
+	legacyDoNotImport: "No importar",
+	importing: "Importando datos de PlayTime...",
+	done: "Hecho",
+	syncthingNotDetected: "Syncthing no detectado",
+	syncthingNotDetectedHint: "Inicia Syncthing y vincula los dispositivos antes de configurar una carpeta compartida.",
+	syncthingFolderPath: "Ruta de la carpeta",
+	syncthingDefaultFolderPath: "Se creará automáticamente en ~/PlayTime Sync",
+	syncthingNoDevices: "No se encontraron dispositivos vinculados.",
+	r2ReviewTitle: "Revisar la configuración de Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Punto de conexión",
+	r2AccessKey: "Prefijo de la clave de acceso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronización manual",
+	sessionCount_one: "{{value}} sesión",
+	sessionCount_many: "{{value}} sesiones",
+	sessionCount_other: "{{value}} sesiones",
+	gameCount_one: "{{value}} juego",
+	gameCount_many: "{{value}} juegos",
+	gameCount_other: "{{value}} juegos",
+	syncPublished_one: "Sincronización completada. {{value}} dispositivo actualizado.",
+	syncPublished_many: "Sincronización completada. {{value}} dispositivos actualizados.",
+	syncPublished_other: "Sincronización completada. {{value}} dispositivos actualizados.",
+	syncNoChange_one: "Sincronización completada. {{value}} dispositivo ya está al día.",
+	syncNoChange_many: "Sincronización completada. {{value}} dispositivos ya están al día.",
+	syncNoChange_other: "Sincronización completada. {{value}} dispositivos ya están al día.",
+	importResultSummary_one: "Se importó {{value}} fila.",
+	importResultSummary_many: "Se importaron {{value}} filas.",
+	importResultSummary_other: "Se importaron {{value}} filas."
+};
 var conflicts$i = {
 	pluginConflict: "{{pluginName}} está activado en Decky Loader. Desactiva ese plugin para usar {{feature}} aquí.",
 	pluginConflictSaved: "Tu ajuste está guardado; esta función se reanudará cuando se desactive el otro plugin.",
@@ -9380,7 +11581,8 @@ var editor$i = {
 		storeCategories: "Categorías de la tienda",
 		shortcutName: "Nombre del acceso directo",
 		advanced: "Avanzado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Coincidencia actual",
 	loadFromSteam: "Cargar desde Steam",
@@ -9740,7 +11942,9 @@ var esES = {
 	miniAchievements: miniAchievements$i,
 	controllerTypes: controllerTypes$i,
 	quickLinks: quickLinks$i,
+	playtimeCore: playtimeCore$i,
 	qam: qam$i,
+	playtimeScreens: playtimeScreens$i,
 	storeRow: storeRow$i,
 	trailers: trailers$i,
 	protondb: protondb$i,
@@ -9748,6 +11952,7 @@ var esES = {
 	community: community$i,
 	panel: panel$i,
 	contextMenu: contextMenu$i,
+	playtimeSetup: playtimeSetup$i,
 	conflicts: conflicts$i,
 	editor: editor$i,
 	matchPicker: matchPicker$i,
@@ -9907,6 +12112,18 @@ var controllerTypes$h = {
 var quickLinks$h = {
 	dlc: "DLC",
 	pointsShop: "Pistekauppa"
+};
+var playtimeCore$h = {
+	breakReminder: {
+		title: "On tauon aika",
+		body: "Olet pelannut {{minutes}} min. Pidä pieni tauko."
+	},
+	units: {
+		daysShort: "{{value}} pv",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$h = {
 	hltb: {
@@ -10244,6 +12461,205 @@ var qam$h = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$h = {
+	reports: "Raportit",
+	weekly: "Viikoittain",
+	monthly: "Kuukausittain",
+	allTime: "Kaikki aika",
+	scope: "Laajuus",
+	thisDevice: "Tämä laite",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Kaikki laitteet",
+	total: "Yhteensä",
+	dailyAverage: "Päivittäinen keskiarvo",
+	activeDays: "Aktiiviset päivät",
+	byDay: "Päivittäin",
+	byGame: "Peleittäin",
+	noPeriodActivity: "Tällä ajanjaksolla ei ole peliaikaa.",
+	noGameActivity: "Pelitoimintaa ei vielä ole.",
+	noTime: "—",
+	lastPlayed: "Viimeksi pelattu",
+	sessions: "Istunnot",
+	recent: "Äskettäin",
+	gameActivity: "Pelitoiminta",
+	monthlyActivity: "Kuukausittainen toiminta",
+	noSessions: "Tälle vuodelle ei ole tallennettu istuntoja.",
+	previous: "Edellinen",
+	next: "Seuraava",
+	manual: "Manuaalinen",
+	disabledNotice: "Ota PlayTime käyttöön asetuksissa nähdäksesi tämän sivun.",
+	featureName: "PlayTime",
+	manualAdjust: "Peliajan manuaalinen säätö",
+	currentTotal: "Nykyinen kokonaisaika",
+	newTotal: "Uusi kokonaisaika",
+	hours: "Tunnit",
+	minutes: "Minuutit",
+	seconds: "Sekunnit",
+	delta: "Muutos",
+	reviewApply: "Tarkista ja käytä",
+	manualReviewTitle: "Käytetäänkö manuaalista korjausta?",
+	manualReviewBody: "Tämä korvaa valitun pelin kokonaisajan uudella ajalla.",
+	selectGame: "Valitse peli",
+	invalidTime: "Anna kokonaislukuna nollaa suurempi tai yhtä suuri aika.",
+	trackingStatus: "Seurannan tila",
+	allDefault: "Kaikki pelit käyttävät oletusseurantatilaa.",
+	addGameRule: "Lisää pelisääntö",
+	ruleStatus: "Tila",
+	"default": "Oletus",
+	pause: "Tauko",
+	hidden: "Piilotettu",
+	ignore: "Ohita",
+	removeRuleTitle: "Poistetaanko seurantasääntö?",
+	removeRuleBody: "Tämän pelin seuranta palautuu oletustilaan.",
+	ruleFailure: "Seurantasäännön päivitys epäonnistui.",
+	emptyCandidates: "Sopivia pelejä ei ole saatavilla.",
+	associations: "Pelien yhteydet",
+	createGroup: "Luo ryhmä",
+	noAssociations: "Pelien yhteyksiä ei ole.",
+	parent: "Emopeli",
+	members: "Jäsenet",
+	detach: "Irrota",
+	detachTitle: "Irrotetaanko peli?",
+	detachBody: "Tämä peli ei enää jaa peliaikaa emopelinsä kanssa.",
+	changeParent: "Vaihda emopeli",
+	dissolve: "Hajoita",
+	dissolveTitle: "Hajoitetaanko yhteysryhmä?",
+	dissolveBody: "Tämä poistaa kaikki ryhmän yhteydet.",
+	back: "Takaisin",
+	missingGameId: "Tästä linkistä puuttuu pelin tunnus.",
+	adjustmentSaved: "Peliajan manuaalinen säätö tallennettiin.",
+	trackingLegend: "Keskeytä: pysäyttää seurannan. Piilotettu: piilottaa ajan raporteista. Ohita: jättää pelin pois.",
+	summary: "Yhteenveto",
+	refreshList: "Päivitä luettelo",
+	refreshData: "Päivitä tiedot",
+	trackingRulesHeading: "Seurantasäännöt",
+	addAction: "Lisää",
+	ruleModes: "Sääntötilat",
+	groupsHeading: "Ryhmät",
+	createAction: "Luo",
+	groupParent: "Ryhmän pääpeli",
+	removeGroup: "Poista ryhmä",
+	adjustTimeHeading: "Ajan mukautus",
+	applyAdjustment: "Käytä mukautus",
+	gamesHeading: "Pelit",
+	sortActionHint: "Lajittele",
+	refreshActionHint: "Päivitä",
+	gameActivityActionHint: "Peliaktiivisuus",
+	playtimeShareHeading: "Peliajan osuus",
+	otherGames: "Muut pelit",
+	periodShare: "{{value}} % jaksosta",
+	avgSession: "Keskim. {{value}}",
+	allDevicesHint: "Synkronoidut laitteet",
+	thisDeviceHint: "Vain tämä laite",
+	filterModalTitle: "Suodata raportit",
+	filterModalDescription: "Rajaa raportissa näkyviä pelejä muuttamatta tallennettuja tietoja.",
+	filterSearchLabel: "Etsi peliä",
+	filterSearchPlaceholder: "Suodata pelin nimellä...",
+	filterSourceHeading: "Kirjastolähde",
+	filterSourceAll: "Kaikki pelit",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Ei-Steam",
+	filterActivityHeading: "Aktiivisuus",
+	filterActivityAll: "Kaikki aktiivisuus",
+	filterActivityRecent: "Viimeaikaiset (14 pv)",
+	filterActivityMulti: "2+ istuntoa",
+	filterMinTimeHeading: "Vähimmäispeliaika",
+	filterMinTimeAny: "Mikä tahansa",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 t+",
+	filterMinTime3h: "3 t+",
+	clearFilters: "Tyhjennä suodattimet",
+	noMatchingGames: "Yksikään peli ei vastaa aktiivisia suodattimia.",
+	daySummary: "{{day}}: {{duration}} · Eniten: {{game}}",
+	daySummaryEmpty: "{{day}}: Ei peliaikaa",
+	searchChip: "Haku: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
 	protondbRating: "ProtonDB-arvosana: {{tier}}",
@@ -10356,6 +12772,101 @@ var panel$h = {
 var contextMenu$h = {
 	editMetadata: "Muokkaa metatietoja..."
 };
+var playtimeSetup$h = {
+	title: "PlayTime",
+	enableLabel: "Ota PlayTime käyttöön",
+	enableDescription: "Tallenna aktiivisen Steam-tilin peliaika.",
+	activeAccount: "Aktiivinen Steam-tili",
+	loading: "Ladataan...",
+	toolsHeading: "Raportit ja työkalut",
+	reports: "Raportit",
+	trackingStatus: "Seurannan tila",
+	associations: "Yhdistelmät",
+	manualAdjust: "Manuaalinen säätö",
+	preferencesHeading: "Näyttö ja seuranta",
+	timeInHours: "Näytä aika tunteina",
+	showSeconds: "Näytä sekunnit",
+	weekStart: "Viikon aloituspäivä",
+	monday: "Maanantai",
+	sunday: "Sunnuntai",
+	breakReminder: "Taukomuistutuksen väli",
+	noReminder: "Pois",
+	minuteOption: "{{value}} minuuttia",
+	coverSize: "Kansikuvan koko",
+	coverScaleOption: "{{value}} %",
+	sortBy: "Järjestä pelit",
+	sort_name: "Nimen mukaan",
+	sort_recentlyLaunched: "Viimeksi käynnistetyt",
+	sort_firstPlaytime: "Ensimmäisen peliajan mukaan",
+	sort_mostPlayed: "Eniten pelatut",
+	sort_leastPlayed: "Vähiten pelatut",
+	sort_mostLaunched: "Useimmin käynnistetyt",
+	sort_leastLaunched: "Harvimmin käynnistetyt",
+	sort_mostAverageTimePlayed: "Suurin keskimääräinen peliaika",
+	sort_leastAverageTimePlayed: "Pienin keskimääräinen peliaika",
+	checksumDetection: "Tunnista pelit tiedoston tarkistussummalla",
+	mergedPlaytime: "Näytä yhdistetty peliaika pääpeleissä",
+	syncHeading: "Synkronointi",
+	scopeLabel: "Peliajan laajuus",
+	thisDevice: "Tämä laite",
+	allDevices: "Kaikki laitteet",
+	syncStatus: "Synkronoinnin tila",
+	syncMode_none: "Ei määritetty",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Laitteita ei ole vielä synkronoitu.",
+	deviceLabel: "Laite",
+	lastSynced: "Viimeksi synkronoitu: {{value}}",
+	neverSynced: "Ei koskaan",
+	freshnessCurrent: " ajan tasalla",
+	freshnessStale: "Vanhentunut",
+	freshnessFailed: "Synkronointi epäonnistui",
+	configureSyncthing: "Määritä Syncthing",
+	importR2Credentials: "Tuo R2-tunnistetiedot",
+	r2Connection: "R2-yhteys",
+	testConnection: "Testaa yhteys",
+	testingConnection: "Testataan yhteyttä...",
+	r2ConnectionSuccess: "Yhteys onnistui.",
+	syncNow: "Synkronoi nyt",
+	syncing: "Synkronoidaan...",
+	disconnectR2: "Katkaise R2-yhteys",
+	disconnectTitle: "Katkaistaanko Cloudflare R2 -yhteys?",
+	disconnectBody: "Tallennetut R2-tunnistetiedot poistetaan. Peru käyttöoikeus Cloudflare-hallintapaneelissa kohdassa R2 > Hallitse API-tunnuksia.",
+	filePickerUnavailable: "Tiedostonvalitsin ei ole käytettävissä.",
+	importHeading: "Tuo",
+	importScanLoading: "Etsitään PlayTime-tietoja...",
+	importScanEmpty: "Tuomattomia PlayTime-tietoja ei löytynyt.",
+	importFromPlayTime: "Tuo PlayTimesta",
+	importAccountsHeading: "Tuotavat tilit",
+	importNoAccounts: "Tuotavia tilejä ei ole.",
+	importLastPlayed: "Viimeksi pelattu: {{value}}",
+	legacyTarget: "Määritä vanhat juuritiedot Steam-tilille",
+	legacyDoNotImport: "Älä tuo",
+	importing: "Tuodaan PlayTime-tietoja...",
+	done: "Valmis",
+	syncthingNotDetected: "Syncthingiä ei havaittu",
+	syncthingNotDetectedHint: "Käynnistä Syncthing ja muodosta laiteparit ennen jaetun kansion määritystä.",
+	syncthingFolderPath: "Kansion polku",
+	syncthingDefaultFolderPath: "Luodaan automaattisesti kansioon ~/PlayTime Sync",
+	syncthingNoDevices: "Laitepareja ei löytynyt.",
+	r2ReviewTitle: "Tarkista Cloudflare R2 -asetukset",
+	r2Bucket: "Säilö",
+	r2Endpoint: "Päätepiste",
+	r2AccessKey: "Käyttöavaimen etuliite",
+	importAction: "Tuo",
+	configureAction: "Määritä",
+	manualSync: "Manuaalinen synkronointi",
+	sessionCount_one: "{{value}} istunto",
+	sessionCount_other: "{{value}} istuntoa",
+	gameCount_one: "{{value}} peli",
+	gameCount_other: "{{value}} peliä",
+	syncPublished_one: "Synkronointi valmis. {{value}} laite päivitetty.",
+	syncPublished_other: "Synkronointi valmis. {{value}} laitetta päivitetty.",
+	syncNoChange_one: "Synkronointi valmis. {{value}} laite on jo ajan tasalla.",
+	syncNoChange_other: "Synkronointi valmis. {{value}} laitetta on jo ajan tasalla.",
+	importResultSummary_one: "Tuotiin {{value}} rivi.",
+	importResultSummary_other: "Tuotiin {{value}} riviä."
+};
 var conflicts$h = {
 	pluginConflict: "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",
 	pluginConflictSaved: "Asetuksesi on tallennettu; tämä ominaisuus aktivoituu jälleen, kun toinen liitännäinen poistetaan käytöstä.",
@@ -10374,7 +12885,8 @@ var editor$h = {
 		storeCategories: "Kaupan kategoriat",
 		shortcutName: "Pikakuvakkeen nimi",
 		advanced: "Lisäasetukset",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Nykyinen vastaavuus",
 	loadFromSteam: "Lataa Steamistä",
@@ -10734,7 +13246,9 @@ var fiFI = {
 	miniAchievements: miniAchievements$h,
 	controllerTypes: controllerTypes$h,
 	quickLinks: quickLinks$h,
+	playtimeCore: playtimeCore$h,
 	qam: qam$h,
+	playtimeScreens: playtimeScreens$h,
 	storeRow: storeRow$h,
 	trailers: trailers$h,
 	protondb: protondb$h,
@@ -10742,6 +13256,7 @@ var fiFI = {
 	community: community$h,
 	panel: panel$h,
 	contextMenu: contextMenu$h,
+	playtimeSetup: playtimeSetup$h,
 	conflicts: conflicts$h,
 	editor: editor$h,
 	matchPicker: matchPicker$h,
@@ -10902,6 +13417,18 @@ var controllerTypes$g = {
 var quickLinks$g = {
 	dlc: "DLC",
 	pointsShop: "Boutique de points"
+};
+var playtimeCore$g = {
+	breakReminder: {
+		title: "C’est l’heure de faire une pause",
+		body: "Vous jouez depuis {{minutes}} min. Faites une petite pause."
+	},
+	units: {
+		daysShort: "{{value}} j",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$g = {
 	hltb: {
@@ -11239,6 +13766,205 @@ var qam$g = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$g = {
+	reports: "Rapports",
+	weekly: "Hebdomadaire",
+	monthly: "Mensuel",
+	allTime: "Durée totale",
+	scope: "Portée",
+	thisDevice: "Cet appareil",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Tous les appareils",
+	total: "Total",
+	dailyAverage: "Moyenne quotidienne",
+	activeDays: "Jours actifs",
+	byDay: "Par jour",
+	byGame: "Par jeu",
+	noPeriodActivity: "Aucune durée de jeu pour cette période.",
+	noGameActivity: "Aucune activité de jeu pour le moment.",
+	noTime: "—",
+	lastPlayed: "Dernière session",
+	sessions: "Sessions",
+	recent: "Récent",
+	gameActivity: "Activité du jeu",
+	monthlyActivity: "Activité mensuelle",
+	noSessions: "Aucune session enregistrée cette année.",
+	previous: "Précédent",
+	next: "Suivant",
+	manual: "Manuel",
+	disabledNotice: "Activez PlayTime dans les paramètres pour afficher cette page.",
+	featureName: "PlayTime",
+	manualAdjust: "Ajustement manuel du temps de jeu",
+	currentTotal: "Total actuel",
+	newTotal: "Nouveau total",
+	hours: "Heures",
+	minutes: "Minutes",
+	seconds: "Secondes",
+	delta: "Modification",
+	reviewApply: "Vérifier et appliquer",
+	manualReviewTitle: "Appliquer la correction manuelle ?",
+	manualReviewBody: "Le total du jeu sélectionné sera remplacé par le nouveau total.",
+	selectGame: "Sélectionner un jeu",
+	invalidTime: "Saisissez une durée entière positive ou nulle.",
+	trackingStatus: "État du suivi",
+	allDefault: "Tous les jeux utilisent l’état de suivi par défaut.",
+	addGameRule: "Ajouter une règle de jeu",
+	ruleStatus: "État",
+	"default": "Par défaut",
+	pause: "Pause",
+	hidden: "Masqué",
+	ignore: "Ignorer",
+	removeRuleTitle: "Supprimer la règle de suivi ?",
+	removeRuleBody: "Ce jeu reviendra à l’état de suivi par défaut.",
+	ruleFailure: "Impossible de mettre à jour la règle de suivi.",
+	emptyCandidates: "Aucun jeu éligible n’est disponible.",
+	associations: "Associations de jeux",
+	createGroup: "Créer un groupe",
+	noAssociations: "Aucune association de jeu.",
+	parent: "Jeu parent",
+	members: "Membres",
+	detach: "Détacher",
+	detachTitle: "Détacher le jeu ?",
+	detachBody: "Ce jeu ne partagera plus son temps de jeu avec son parent.",
+	changeParent: "Changer de parent",
+	dissolve: "Dissoudre",
+	dissolveTitle: "Dissoudre le groupe d’associations ?",
+	dissolveBody: "Cela supprimera toutes les associations du groupe.",
+	back: "Retour",
+	missingGameId: "L’identifiant du jeu est absent de ce lien.",
+	adjustmentSaved: "L’ajustement manuel du temps de jeu a été enregistré.",
+	trackingLegend: "Pause : arrête le suivi. Masqué : masque le temps dans les rapports. Ignorer : exclut le jeu.",
+	summary: "Résumé",
+	refreshList: "Actualiser la liste",
+	refreshData: "Actualiser les données",
+	trackingRulesHeading: "Règles de suivi",
+	addAction: "Ajouter",
+	ruleModes: "Modes de règle",
+	groupsHeading: "Groupes",
+	createAction: "Créer",
+	groupParent: "Jeu principal",
+	removeGroup: "Supprimer le groupe",
+	adjustTimeHeading: "Ajustement du temps",
+	applyAdjustment: "Appliquer l'ajustement",
+	gamesHeading: "Jeux",
+	sortActionHint: "Trier",
+	refreshActionHint: "Actualiser",
+	gameActivityActionHint: "Activité du jeu",
+	playtimeShareHeading: "Répartition du temps",
+	otherGames: "Autres jeux",
+	periodShare: "{{value}} % de la période",
+	avgSession: "Moy. {{value}}",
+	allDevicesHint: "Appareils synchronisés",
+	thisDeviceHint: "Cet appareil uniquement",
+	filterModalTitle: "Filtrer les rapports",
+	filterModalDescription: "Affinez les jeux affichés dans ce rapport sans modifier les données enregistrées.",
+	filterSearchLabel: "Rechercher un jeu",
+	filterSearchPlaceholder: "Filtrer par titre de jeu...",
+	filterSourceHeading: "Source de bibliothèque",
+	filterSourceAll: "Tous les jeux",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Non-Steam",
+	filterActivityHeading: "Activité",
+	filterActivityAll: "Toute l'activité",
+	filterActivityRecent: "Récent (14 jours)",
+	filterActivityMulti: "2+ sessions",
+	filterMinTimeHeading: "Temps de jeu minimal",
+	filterMinTimeAny: "Tous",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Effacer les filtres",
+	noMatchingGames: "Aucun jeu ne correspond aux filtres actifs.",
+	daySummary: "{{day}} : {{duration}} · Top : {{game}}",
+	daySummaryEmpty: "{{day}} : Aucun temps de jeu",
+	searchChip: "Recherche : {{query}}",
+	yearTotal: "Total {{year}}",
+	avgSessionLabel: "Session moy.",
+	playtimeByDevice: "Temps par appareil",
+	weekdayVsWeekend: "Semaine vs week-end",
+	weekdays: "Semaine",
+	weekends: "Week-end",
+	longestSession: "Plus longue : {{value}}",
+	lastPlayedMeta: "Dernière partie {{date}}",
+	firstRecordedMeta: "Premier enregistrement {{date}}",
+	multiDeviceBadge: "Synchronisé ({{value}})",
+	monthSummary: "{{month}} : {{duration}}",
+	monthSummaryEmpty: "{{month}} : Aucun temps de jeu",
+	filterMonthActionHint: "Filtrer le mois",
+	clearMonthFilter: "Effacer le filtre du mois",
+	sessionSortNewest: "Plus récentes",
+	sessionSortOldest: "Plus anciennes",
+	sessionSortLongest: "Plus longues",
+	noMonthSessions: "Aucune session enregistrée en {{month}}.",
+	yearShare: "{{value}} % de l’année",
+	editorActivityHeading: "Activité",
+	editorTrackingHeading: "Suivi",
+	editorLastPlayedLabel: "Dernière partie",
+	editorNoPlaytimeYet: "Aucun temps de jeu enregistré",
+	editorLaunchToTrack: "Lancez le jeu pour démarrer le suivi",
+	editorNoSessionsRecorded: "Aucune session enregistrée",
+	editorActivityDescription: "Consultez le détail mensuel, la répartition par appareil et les sessions de ce jeu.",
+	editorOpenActivityAction: "Ouvrir l’activité",
+	editorAdjustDescription: "Ajuster le temps total enregistré pour ce jeu.",
+	editorAdjustAction: "Ajuster le temps",
+	editorSettingsLabel: "Paramètres PlayTime",
+	editorSettingsDescription: "Configurer la synchronisation, les rapports, les rappels et l’importation.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
 	protondbRating: "Note ProtonDB : {{tier}}",
@@ -11351,6 +14077,106 @@ var panel$g = {
 var contextMenu$g = {
 	editMetadata: "Modifier les métadonnées..."
 };
+var playtimeSetup$g = {
+	title: "PlayTime",
+	enableLabel: "Activer PlayTime",
+	enableDescription: "Enregistrer le temps de jeu du compte Steam actif.",
+	activeAccount: "Compte Steam actif",
+	loading: "Chargement...",
+	toolsHeading: "Rapports et outils",
+	reports: "Rapports",
+	trackingStatus: "État du suivi",
+	associations: "Associations",
+	manualAdjust: "Ajustement manuel",
+	preferencesHeading: "Affichage et suivi",
+	timeInHours: "Afficher la durée en heures",
+	showSeconds: "Afficher les secondes",
+	weekStart: "Début de la semaine",
+	monday: "Lundi",
+	sunday: "Dimanche",
+	breakReminder: "Intervalle du rappel de pause",
+	noReminder: "Désactivé",
+	minuteOption: "{{value}} minutes",
+	coverSize: "Taille de la jaquette",
+	coverScaleOption: "{{value}} %",
+	sortBy: "Trier les jeux par",
+	sort_name: "Nom",
+	sort_recentlyLaunched: "Lancement récent",
+	sort_firstPlaytime: "Première partie",
+	sort_mostPlayed: "Les plus joués",
+	sort_leastPlayed: "Les moins joués",
+	sort_mostLaunched: "Les plus lancés",
+	sort_leastLaunched: "Les moins lancés",
+	sort_mostAverageTimePlayed: "Durée moyenne la plus élevée",
+	sort_leastAverageTimePlayed: "Durée moyenne la plus faible",
+	checksumDetection: "Détecter les jeux par somme de contrôle du fichier",
+	mergedPlaytime: "Afficher le temps combiné sur les jeux principaux",
+	syncHeading: "Synchronisation",
+	scopeLabel: "Portée du temps de jeu",
+	thisDevice: "Cet appareil",
+	allDevices: "Tous les appareils",
+	syncStatus: "État de la synchronisation",
+	syncMode_none: "Non configuré",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Aucun appareil n'a encore été synchronisé.",
+	deviceLabel: "Appareil",
+	lastSynced: "Dernière synchronisation : {{value}}",
+	neverSynced: "Jamais",
+	freshnessCurrent: "À jour",
+	freshnessStale: "Obsolète",
+	freshnessFailed: "Échec de la synchronisation",
+	configureSyncthing: "Configurer Syncthing",
+	importR2Credentials: "Importer les identifiants R2",
+	r2Connection: "Connexion R2",
+	testConnection: "Tester la connexion",
+	testingConnection: "Test de la connexion...",
+	r2ConnectionSuccess: "Connexion réussie.",
+	syncNow: "Synchroniser",
+	syncing: "Synchronisation...",
+	disconnectR2: "Déconnecter R2",
+	disconnectTitle: "Déconnecter Cloudflare R2 ?",
+	disconnectBody: "Les identifiants R2 enregistrés seront supprimés. Pour révoquer l'accès, ouvrez le tableau de bord Cloudflare, puis R2 > Gérer les jetons API, et révoquez le jeton.",
+	filePickerUnavailable: "Le sélecteur de fichiers est indisponible.",
+	importHeading: "Import",
+	importScanLoading: "Recherche de données PlayTime...",
+	importScanEmpty: "Aucune donnée PlayTime non importée n'a été trouvée.",
+	importFromPlayTime: "Importer depuis PlayTime",
+	importAccountsHeading: "Comptes à importer",
+	importNoAccounts: "Aucun compte disponible à importer.",
+	importLastPlayed: "Dernière partie : {{value}}",
+	legacyTarget: "Associer les anciennes données racine à un compte Steam",
+	legacyDoNotImport: "Ne pas importer",
+	importing: "Importation des données PlayTime...",
+	done: "Terminé",
+	syncthingNotDetected: "Syncthing n'est pas détecté",
+	syncthingNotDetectedHint: "Démarrez Syncthing et associez les appareils avant de configurer un dossier partagé.",
+	syncthingFolderPath: "Chemin du dossier",
+	syncthingDefaultFolderPath: "Créé automatiquement dans ~/PlayTime Sync",
+	syncthingNoDevices: "Aucun appareil associé trouvé.",
+	r2ReviewTitle: "Vérifier les paramètres Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Point de terminaison",
+	r2AccessKey: "Préfixe de la clé d'accès",
+	importAction: "Importer",
+	configureAction: "Configurer",
+	manualSync: "Synchronisation manuelle",
+	sessionCount_one: "{{value}} session",
+	sessionCount_many: "{{value}} sessions",
+	sessionCount_other: "{{value}} sessions",
+	gameCount_one: "{{value}} jeu",
+	gameCount_many: "{{value}} jeux",
+	gameCount_other: "{{value}} jeux",
+	syncPublished_one: "Synchronisation terminée. {{value}} pair mis à jour.",
+	syncPublished_many: "Synchronisation terminée. {{value}} pairs mis à jour.",
+	syncPublished_other: "Synchronisation terminée. {{value}} pairs mis à jour.",
+	syncNoChange_one: "Synchronisation terminée. {{value}} pair est déjà à jour.",
+	syncNoChange_many: "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
+	syncNoChange_other: "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
+	importResultSummary_one: "{{value}} ligne importée.",
+	importResultSummary_many: "{{value}} lignes importées.",
+	importResultSummary_other: "{{value}} lignes importées."
+};
 var conflicts$g = {
 	pluginConflict: "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",
 	pluginConflictSaved: "Votre réglage est enregistré ; cette fonction reprendra lorsque l'autre plugin sera désactivé.",
@@ -11369,7 +14195,8 @@ var editor$g = {
 		storeCategories: "Catégories du magasin",
 		shortcutName: "Nom du raccourci",
 		advanced: "Avancé",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondance actuelle",
 	loadFromSteam: "Charger depuis Steam",
@@ -11729,7 +14556,9 @@ var frFR = {
 	miniAchievements: miniAchievements$g,
 	controllerTypes: controllerTypes$g,
 	quickLinks: quickLinks$g,
+	playtimeCore: playtimeCore$g,
 	qam: qam$g,
+	playtimeScreens: playtimeScreens$g,
 	storeRow: storeRow$g,
 	trailers: trailers$g,
 	protondb: protondb$g,
@@ -11737,6 +14566,7 @@ var frFR = {
 	community: community$g,
 	panel: panel$g,
 	contextMenu: contextMenu$g,
+	playtimeSetup: playtimeSetup$g,
 	conflicts: conflicts$g,
 	editor: editor$g,
 	matchPicker: matchPicker$g,
@@ -11897,6 +14727,18 @@ var controllerTypes$f = {
 var quickLinks$f = {
 	dlc: "DLC",
 	pointsShop: "Negozio dei punti"
+};
+var playtimeCore$f = {
+	breakReminder: {
+		title: "È ora di fare una pausa",
+		body: "Hai giocato per {{minutes}} min. Fai una breve pausa."
+	},
+	units: {
+		daysShort: "{{value}} g",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$f = {
 	hltb: {
@@ -12234,6 +15076,205 @@ var qam$f = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$f = {
+	reports: "Report",
+	weekly: "Settimanale",
+	monthly: "Mensile",
+	allTime: "Sempre",
+	scope: "Ambito",
+	thisDevice: "Questo dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Tutti i dispositivi",
+	total: "Totale",
+	dailyAverage: "Media giornaliera",
+	activeDays: "Giorni attivi",
+	byDay: "Per giorno",
+	byGame: "Per gioco",
+	noPeriodActivity: "Nessun tempo di gioco in questo periodo.",
+	noGameActivity: "Nessuna attività di gioco registrata.",
+	noTime: "—",
+	lastPlayed: "Ultima partita",
+	sessions: "Sessioni",
+	recent: "Recente",
+	gameActivity: "Attività di gioco",
+	monthlyActivity: "Attività mensile",
+	noSessions: "Nessuna sessione registrata quest’anno.",
+	previous: "Precedente",
+	next: "Successivo",
+	manual: "Manuale",
+	disabledNotice: "Attiva PlayTime nelle impostazioni per visualizzare questa pagina.",
+	featureName: "PlayTime",
+	manualAdjust: "Regolazione manuale del tempo di gioco",
+	currentTotal: "Totale attuale",
+	newTotal: "Nuovo totale",
+	hours: "Ore",
+	minutes: "Minuti",
+	seconds: "Secondi",
+	delta: "Modifica",
+	reviewApply: "Rivedi e applica",
+	manualReviewTitle: "Applicare la correzione manuale?",
+	manualReviewBody: "Il totale del gioco selezionato verrà sostituito con il nuovo totale.",
+	selectGame: "Seleziona un gioco",
+	invalidTime: "Inserisci un tempo intero non negativo.",
+	trackingStatus: "Stato di tracciamento",
+	allDefault: "Tutti i giochi usano lo stato di tracciamento predefinito.",
+	addGameRule: "Aggiungi regola gioco",
+	ruleStatus: "Stato",
+	"default": "Predefinito",
+	pause: "Pausa",
+	hidden: "Nascosto",
+	ignore: "Ignora",
+	removeRuleTitle: "Rimuovere la regola di tracciamento?",
+	removeRuleBody: "Il gioco tornerà allo stato di tracciamento predefinito.",
+	ruleFailure: "Impossibile aggiornare la regola di tracciamento.",
+	emptyCandidates: "Nessun gioco idoneo disponibile.",
+	associations: "Associazioni di giochi",
+	createGroup: "Crea gruppo",
+	noAssociations: "Nessuna associazione di giochi.",
+	parent: "Gioco principale",
+	members: "Membri",
+	detach: "Scollega",
+	detachTitle: "Scollegare il gioco?",
+	detachBody: "Questo gioco non condividerà più il tempo di gioco con il suo gioco principale.",
+	changeParent: "Cambia gioco principale",
+	dissolve: "Sciogli",
+	dissolveTitle: "Sciogliere il gruppo di associazioni?",
+	dissolveBody: "Questo rimuoverà tutte le associazioni nel gruppo.",
+	back: "Indietro",
+	missingGameId: "In questo link manca l’ID del gioco.",
+	adjustmentSaved: "Regolazione manuale del tempo di gioco salvata.",
+	trackingLegend: "Pausa: interrompe il tracciamento. Nascosto: nasconde il tempo dai report. Ignora: esclude il gioco.",
+	summary: "Riepilogo",
+	refreshList: "Aggiorna elenco",
+	refreshData: "Aggiorna dati",
+	trackingRulesHeading: "Regole di monitoraggio",
+	addAction: "Aggiungi",
+	ruleModes: "Modalità delle regole",
+	groupsHeading: "Gruppi",
+	createAction: "Crea",
+	groupParent: "Gioco principale",
+	removeGroup: "Rimuovi gruppo",
+	adjustTimeHeading: "Regolazione del tempo",
+	applyAdjustment: "Applica regolazione",
+	gamesHeading: "Giochi",
+	sortActionHint: "Ordina",
+	refreshActionHint: "Aggiorna",
+	gameActivityActionHint: "Attività di gioco",
+	playtimeShareHeading: "Quota tempo di gioco",
+	otherGames: "Altri giochi",
+	periodShare: "{{value}}% del periodo",
+	avgSession: "Media {{value}}",
+	allDevicesHint: "Dispositivi sincronizzati",
+	thisDeviceHint: "Solo questo dispositivo",
+	filterModalTitle: "Filtra report",
+	filterModalDescription: "Limita i giochi mostrati in questo report senza modificare i dati salvati.",
+	filterSearchLabel: "Cerca gioco",
+	filterSearchPlaceholder: "Filtra per titolo del gioco...",
+	filterSourceHeading: "Origine libreria",
+	filterSourceAll: "Tutti i giochi",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Non-Steam",
+	filterActivityHeading: "Attività",
+	filterActivityAll: "Tutta l'attività",
+	filterActivityRecent: "Recenti (14 giorni)",
+	filterActivityMulti: "2+ sessioni",
+	filterMinTimeHeading: "Tempo minimo",
+	filterMinTimeAny: "Qualsiasi",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Cancella filtri",
+	noMatchingGames: "Nessun gioco corrisponde ai filtri attivi.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Nessuna attività",
+	searchChip: "Ricerca: {{query}}",
+	yearTotal: "Totale {{year}}",
+	avgSessionLabel: "Sessione media",
+	playtimeByDevice: "Tempo per dispositivo",
+	weekdayVsWeekend: "Feriali vs fine settimana",
+	weekdays: "Feriali",
+	weekends: "Fine settimana",
+	longestSession: "Più lunga: {{value}}",
+	lastPlayedMeta: "Ultima partita {{date}}",
+	firstRecordedMeta: "Prima registrazione {{date}}",
+	multiDeviceBadge: "Sincronizzato ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: Nessun tempo di gioco",
+	filterMonthActionHint: "Filtra mese",
+	clearMonthFilter: "Rimuovi filtro mese",
+	sessionSortNewest: "Più recenti",
+	sessionSortOldest: "Meno recenti",
+	sessionSortLongest: "Più lunghe",
+	noMonthSessions: "Nessuna sessione registrata in {{month}}.",
+	yearShare: "{{value}}% dell’anno",
+	editorActivityHeading: "Attività",
+	editorTrackingHeading: "Monitoraggio",
+	editorLastPlayedLabel: "Ultima partita",
+	editorNoPlaytimeYet: "Nessun tempo di gioco registrato",
+	editorLaunchToTrack: "Avvia il gioco per iniziare il monitoraggio",
+	editorNoSessionsRecorded: "Nessuna sessione registrata",
+	editorActivityDescription: "Visualizza il riepilogo mensile, la quota per dispositivo e le singole sessioni.",
+	editorOpenActivityAction: "Apri attività",
+	editorAdjustDescription: "Modifica il tempo totale registrato per questo gioco.",
+	editorAdjustAction: "Modifica tempo",
+	editorSettingsLabel: "Impostazioni PlayTime",
+	editorSettingsDescription: "Configura sincronizzazione, report, promemoria e importazione.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
 	protondbRating: "Valutazione ProtonDB: {{tier}}",
@@ -12346,6 +15387,106 @@ var panel$f = {
 var contextMenu$f = {
 	editMetadata: "Modifica metadati..."
 };
+var playtimeSetup$f = {
+	title: "PlayTime",
+	enableLabel: "Attiva PlayTime",
+	enableDescription: "Registra il tempo di gioco per l'account Steam attivo.",
+	activeAccount: "Account Steam attivo",
+	loading: "Caricamento...",
+	toolsHeading: "Resoconti e strumenti",
+	reports: "Resoconti",
+	trackingStatus: "Stato del tracciamento",
+	associations: "Associazioni",
+	manualAdjust: "Modifica manuale",
+	preferencesHeading: "Visualizzazione e tracciamento",
+	timeInHours: "Mostra il tempo in ore",
+	showSeconds: "Mostra i secondi",
+	weekStart: "La settimana inizia di",
+	monday: "Lunedì",
+	sunday: "Domenica",
+	breakReminder: "Intervallo del promemoria pausa",
+	noReminder: "Disattivato",
+	minuteOption: "{{value}} minuti",
+	coverSize: "Dimensione copertina",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Ordina i giochi per",
+	sort_name: "Nome",
+	sort_recentlyLaunched: "Avviati di recente",
+	sort_firstPlaytime: "Prima partita",
+	sort_mostPlayed: "Più giocati",
+	sort_leastPlayed: "Meno giocati",
+	sort_mostLaunched: "Avviati più spesso",
+	sort_leastLaunched: "Avviati meno spesso",
+	sort_mostAverageTimePlayed: "Tempo medio più alto",
+	sort_leastAverageTimePlayed: "Tempo medio più basso",
+	checksumDetection: "Rileva i giochi tramite checksum del file",
+	mergedPlaytime: "Mostra il tempo combinato nei giochi principali",
+	syncHeading: "Sincronizzazione",
+	scopeLabel: "Ambito del tempo di gioco",
+	thisDevice: "Questo dispositivo",
+	allDevices: "Tutti i dispositivi",
+	syncStatus: "Stato della sincronizzazione",
+	syncMode_none: "Non configurata",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Nessun dispositivo è ancora stato sincronizzato.",
+	deviceLabel: "Dispositivo",
+	lastSynced: "Ultima sincronizzazione: {{value}}",
+	neverSynced: "Mai",
+	freshnessCurrent: "Aggiornato",
+	freshnessStale: "Obsoleto",
+	freshnessFailed: "Sincronizzazione non riuscita",
+	configureSyncthing: "Configura Syncthing",
+	importR2Credentials: "Importa credenziali R2",
+	r2Connection: "Connessione R2",
+	testConnection: "Verifica connessione",
+	testingConnection: "Verifica della connessione...",
+	r2ConnectionSuccess: "Connessione riuscita.",
+	syncNow: "Sincronizza ora",
+	syncing: "Sincronizzazione...",
+	disconnectR2: "Disconnetti R2",
+	disconnectTitle: "Disconnettere Cloudflare R2?",
+	disconnectBody: "Le credenziali R2 salvate verranno rimosse. Per revocare l'accesso, apri la dashboard Cloudflare, vai a R2 > Gestisci token API e revoca il token.",
+	filePickerUnavailable: "Il selettore di file non è disponibile.",
+	importHeading: "Importazione",
+	importScanLoading: "Ricerca dei dati PlayTime...",
+	importScanEmpty: "Non sono stati trovati dati PlayTime non importati.",
+	importFromPlayTime: "Importa da PlayTime",
+	importAccountsHeading: "Account da importare",
+	importNoAccounts: "Nessun account disponibile per l'importazione.",
+	importLastPlayed: "Ultima partita: {{value}}",
+	legacyTarget: "Assegna i vecchi dati principali a un account Steam",
+	legacyDoNotImport: "Non importare",
+	importing: "Importazione dei dati PlayTime...",
+	done: "Fine",
+	syncthingNotDetected: "Syncthing non rilevato",
+	syncthingNotDetectedHint: "Avvia Syncthing e associa i dispositivi prima di configurare una cartella condivisa.",
+	syncthingFolderPath: "Percorso cartella",
+	syncthingDefaultFolderPath: "Creata automaticamente in ~/PlayTime Sync",
+	syncthingNoDevices: "Nessun dispositivo associato trovato.",
+	r2ReviewTitle: "Verifica le impostazioni Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Endpoint",
+	r2AccessKey: "Prefisso della chiave di accesso",
+	importAction: "Importa",
+	configureAction: "Configura",
+	manualSync: "Sincronizzazione manuale",
+	sessionCount_one: "{{value}} sessione",
+	sessionCount_many: "{{value}} sessioni",
+	sessionCount_other: "{{value}} sessioni",
+	gameCount_one: "{{value}} gioco",
+	gameCount_many: "{{value}} giochi",
+	gameCount_other: "{{value}} giochi",
+	syncPublished_one: "Sincronizzazione completata. {{value}} dispositivo aggiornato.",
+	syncPublished_many: "Sincronizzazione completata. {{value}} dispositivi aggiornati.",
+	syncPublished_other: "Sincronizzazione completata. {{value}} dispositivi aggiornati.",
+	syncNoChange_one: "Sincronizzazione completata. {{value}} dispositivo è già aggiornato.",
+	syncNoChange_many: "Sincronizzazione completata. {{value}} dispositivi sono già aggiornati.",
+	syncNoChange_other: "Sincronizzazione completata. {{value}} dispositivi sono già aggiornati.",
+	importResultSummary_one: "Importata {{value}} riga.",
+	importResultSummary_many: "Importate {{value}} righe.",
+	importResultSummary_other: "Importate {{value}} righe."
+};
 var conflicts$f = {
 	pluginConflict: "{{pluginName}} è abilitato in Decky Loader. Disattiva quel plugin per usare {{feature}} qui.",
 	pluginConflictSaved: "L'impostazione è salvata; questa funzione riprenderà quando l'altro plugin sarà disattivato.",
@@ -12364,7 +15505,8 @@ var editor$f = {
 		storeCategories: "Categorie del Negozio",
 		shortcutName: "Nome del collegamento",
 		advanced: "Avanzate",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Corrispondenza attuale",
 	loadFromSteam: "Carica da Steam",
@@ -12724,7 +15866,9 @@ var itIT = {
 	miniAchievements: miniAchievements$f,
 	controllerTypes: controllerTypes$f,
 	quickLinks: quickLinks$f,
+	playtimeCore: playtimeCore$f,
 	qam: qam$f,
+	playtimeScreens: playtimeScreens$f,
 	storeRow: storeRow$f,
 	trailers: trailers$f,
 	protondb: protondb$f,
@@ -12732,6 +15876,7 @@ var itIT = {
 	community: community$f,
 	panel: panel$f,
 	contextMenu: contextMenu$f,
+	playtimeSetup: playtimeSetup$f,
 	conflicts: conflicts$f,
 	editor: editor$f,
 	matchPicker: matchPicker$f,
@@ -12890,6 +16035,18 @@ var controllerTypes$e = {
 var quickLinks$e = {
 	dlc: "DLC",
 	pointsShop: "ポイントショップ"
+};
+var playtimeCore$e = {
+	breakReminder: {
+		title: "休憩の時間です",
+		body: "{{minutes}} 分プレイしました。少し休憩しましょう。"
+	},
+	units: {
+		daysShort: "{{value}} 日",
+		hoursShort: "{{value}} 時間",
+		minutesShort: "{{value}} 分",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam$e = {
 	hltb: {
@@ -13227,6 +16384,205 @@ var qam$e = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$e = {
+	reports: "レポート",
+	weekly: "毎週",
+	monthly: "毎月",
+	allTime: "全期間",
+	scope: "範囲",
+	thisDevice: "このデバイス",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "すべてのデバイス",
+	total: "合計",
+	dailyAverage: "1日平均",
+	activeDays: "アクティブ日数",
+	byDay: "日別",
+	byGame: "ゲーム別",
+	noPeriodActivity: "この期間のプレイ時間はありません。",
+	noGameActivity: "ゲームのアクティビティはまだありません。",
+	noTime: "—",
+	lastPlayed: "最終プレイ",
+	sessions: "セッション",
+	recent: "最近",
+	gameActivity: "ゲームのアクティビティ",
+	monthlyActivity: "月間アクティビティ",
+	noSessions: "今年のセッション記録はありません。",
+	previous: "前へ",
+	next: "次へ",
+	manual: "手動",
+	disabledNotice: "このページを表示するには設定でPlayTimeを有効にしてください。",
+	featureName: "PlayTime",
+	manualAdjust: "プレイ時間の手動調整",
+	currentTotal: "現在の合計",
+	newTotal: "新しい合計",
+	hours: "時間",
+	minutes: "分",
+	seconds: "秒",
+	delta: "変更",
+	reviewApply: "確認して適用",
+	manualReviewTitle: "手動補正を適用しますか？",
+	manualReviewBody: "選択したゲームの合計時間を新しい時間に置き換えます。",
+	selectGame: "ゲームを選択",
+	invalidTime: "0以上の整数で時間を入力してください。",
+	trackingStatus: "トラッキング状態",
+	allDefault: "すべてのゲームは既定のトラッキング状態を使用しています。",
+	addGameRule: "ゲームルールを追加",
+	ruleStatus: "状態",
+	"default": "既定",
+	pause: "一時停止",
+	hidden: "非表示",
+	ignore: "無視",
+	removeRuleTitle: "トラッキングルールを削除しますか？",
+	removeRuleBody: "このゲームは既定のトラッキング状態に戻ります。",
+	ruleFailure: "トラッキングルールを更新できませんでした。",
+	emptyCandidates: "対象のゲームがありません。",
+	associations: "ゲームの関連付け",
+	createGroup: "グループを作成",
+	noAssociations: "ゲームの関連付けはありません。",
+	parent: "親ゲーム",
+	members: "メンバー",
+	detach: "切り離す",
+	detachTitle: "ゲームを切り離しますか？",
+	detachBody: "このゲームは親ゲームとプレイ時間を共有しなくなります。",
+	changeParent: "親を変更",
+	dissolve: "グループを解除",
+	dissolveTitle: "関連付けグループを解除しますか？",
+	dissolveBody: "グループ内のすべての関連付けが削除されます。",
+	back: "戻る",
+	missingGameId: "このリンクにはゲーム ID がありません。",
+	adjustmentSaved: "プレイ時間の手動調整を保存しました。",
+	trackingLegend: "一時停止: 記録を停止します。非表示: レポートで時間を隠します。無視: ゲームを除外します。",
+	summary: "概要",
+	refreshList: "一覧を更新",
+	refreshData: "データを更新",
+	trackingRulesHeading: "計測ルール",
+	addAction: "追加",
+	ruleModes: "ルール種別",
+	groupsHeading: "グループ",
+	createAction: "作成",
+	groupParent: "親ゲーム",
+	removeGroup: "グループを削除",
+	adjustTimeHeading: "時間調整",
+	applyAdjustment: "調整を適用",
+	gamesHeading: "ゲーム",
+	sortActionHint: "並べ替え",
+	refreshActionHint: "更新",
+	gameActivityActionHint: "ゲームアクティビティ",
+	playtimeShareHeading: "プレイ時間の割合",
+	otherGames: "その他のゲーム",
+	periodShare: "期間の {{value}}%",
+	avgSession: "平均 {{value}}",
+	allDevicesHint: "同期済みデバイス",
+	thisDeviceHint: "このデバイスのみ",
+	filterModalTitle: "レポートをフィルター",
+	filterModalDescription: "保存済みデータを変更せずに、このレポートに表示するゲームを絞り込みます。",
+	filterSearchLabel: "ゲームを検索",
+	filterSearchPlaceholder: "ゲームタイトルで絞り込み...",
+	filterSourceHeading: "ライブラリ種別",
+	filterSourceAll: "すべてのゲーム",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "非Steam",
+	filterActivityHeading: "アクティビティ",
+	filterActivityAll: "すべて",
+	filterActivityRecent: "最近 (14日間)",
+	filterActivityMulti: "2回以上",
+	filterMinTimeHeading: "最小プレイ時間",
+	filterMinTimeAny: "指定なし",
+	filterMinTime30m: "30分以上",
+	filterMinTime1h: "1時間以上",
+	filterMinTime3h: "3時間以上",
+	clearFilters: "フィルターをクリア",
+	noMatchingGames: "現在のフィルターに一致するゲームはありません。",
+	daySummary: "{{day}}: {{duration}} · トップ: {{game}}",
+	daySummaryEmpty: "{{day}}: プレイ時間なし",
+	searchChip: "検索: {{query}}",
+	yearTotal: "{{year}}年 合計",
+	avgSessionLabel: "平均セッション",
+	playtimeByDevice: "デバイス別プレイ時間",
+	weekdayVsWeekend: "平日 vs 週末",
+	weekdays: "平日",
+	weekends: "週末",
+	longestSession: "最長: {{value}}",
+	lastPlayedMeta: "最終プレイ {{date}}",
+	firstRecordedMeta: "初回記録 {{date}}",
+	multiDeviceBadge: "同期済み ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: プレイ記録なし",
+	filterMonthActionHint: "月で絞り込み",
+	clearMonthFilter: "月フィルターを解除",
+	sessionSortNewest: "新しい順",
+	sessionSortOldest: "古い順",
+	sessionSortLongest: "長い順",
+	noMonthSessions: "{{month}}のセッション記録はありません。",
+	yearShare: "年間の{{value}}%",
+	editorActivityHeading: "アクティビティ",
+	editorTrackingHeading: "計測",
+	editorLastPlayedLabel: "最終プレイ",
+	editorNoPlaytimeYet: "プレイ時間の記録はまだありません",
+	editorLaunchToTrack: "ゲームを起動すると記録が始まります",
+	editorNoSessionsRecorded: "セッションの記録はありません",
+	editorActivityDescription: "月別グラフ、デバイス別の割合、各プレイセッションを確認します。",
+	editorOpenActivityAction: "アクティビティを開く",
+	editorAdjustDescription: "このゲームの累計プレイ時間を手動で調整します。",
+	editorAdjustAction: "時間を調整",
+	editorSettingsLabel: "PlayTime 設定",
+	editorSettingsDescription: "同期、レポート、休憩リマインダー、インポートを設定します。",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
 	protondbRating: "ProtonDB 評価: {{tier}}",
@@ -13339,6 +16695,96 @@ var panel$e = {
 var contextMenu$e = {
 	editMetadata: "メタデータを編集..."
 };
+var playtimeSetup$e = {
+	title: "PlayTime",
+	enableLabel: "PlayTimeを有効にする",
+	enableDescription: "アクティブなSteamアカウントのプレイ時間を記録します。",
+	activeAccount: "アクティブなSteamアカウント",
+	loading: "読み込み中...",
+	toolsHeading: "レポートとツール",
+	reports: "レポート",
+	trackingStatus: "トラッキング状況",
+	associations: "関連付け",
+	manualAdjust: "手動調整",
+	preferencesHeading: "表示とトラッキング",
+	timeInHours: "時間を時間単位で表示",
+	showSeconds: "秒を表示",
+	weekStart: "週の開始日",
+	monday: "月曜日",
+	sunday: "日曜日",
+	breakReminder: "休憩リマインダーの間隔",
+	noReminder: "オフ",
+	minuteOption: "{{value}}分",
+	coverSize: "カバーサイズ",
+	coverScaleOption: "{{value}}%",
+	sortBy: "ゲームの並び順",
+	sort_name: "名前",
+	sort_recentlyLaunched: "最近起動した順",
+	sort_firstPlaytime: "初回プレイ順",
+	sort_mostPlayed: "プレイ時間が長い順",
+	sort_leastPlayed: "プレイ時間が短い順",
+	sort_mostLaunched: "起動回数が多い順",
+	sort_leastLaunched: "起動回数が少ない順",
+	sort_mostAverageTimePlayed: "平均プレイ時間が長い順",
+	sort_leastAverageTimePlayed: "平均プレイ時間が短い順",
+	checksumDetection: "ファイルチェックサムでゲームを検出",
+	mergedPlaytime: "親ゲームに統合したプレイ時間を表示",
+	syncHeading: "同期",
+	scopeLabel: "プレイ時間の範囲",
+	thisDevice: "このデバイス",
+	allDevices: "すべてのデバイス",
+	syncStatus: "同期状況",
+	syncMode_none: "未設定",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "まだ同期されたデバイスはありません。",
+	deviceLabel: "デバイス",
+	lastSynced: "最終同期: {{value}}",
+	neverSynced: "なし",
+	freshnessCurrent: "最新",
+	freshnessStale: "古い",
+	freshnessFailed: "同期に失敗しました",
+	configureSyncthing: "Syncthingを設定",
+	importR2Credentials: "R2認証情報をインポート",
+	r2Connection: "R2 接続",
+	testConnection: "接続をテスト",
+	testingConnection: "接続をテスト中...",
+	r2ConnectionSuccess: "接続しました。",
+	syncNow: "今すぐ同期",
+	syncing: "同期中...",
+	disconnectR2: "R2を切断",
+	disconnectTitle: "Cloudflare R2を切断しますか？",
+	disconnectBody: "保存済みのR2認証情報を削除します。アクセスを取り消すには、CloudflareダッシュボードでR2 > APIトークンを管理を開き、トークンを失効させてください。",
+	filePickerUnavailable: "ファイル選択を利用できません。",
+	importHeading: "インポート",
+	importScanLoading: "PlayTimeデータを確認中...",
+	importScanEmpty: "未インポートのPlayTimeデータは見つかりませんでした。",
+	importFromPlayTime: "PlayTimeからインポート",
+	importAccountsHeading: "インポートするアカウント",
+	importNoAccounts: "インポートできるアカウントがありません。",
+	importLastPlayed: "最終プレイ: {{value}}",
+	legacyTarget: "旧ルートデータを割り当てるSteamアカウント",
+	legacyDoNotImport: "インポートしない",
+	importing: "PlayTimeデータをインポート中...",
+	done: "完了",
+	syncthingNotDetected: "Syncthingが見つかりません",
+	syncthingNotDetectedHint: "共有フォルダーを設定する前にSyncthingを起動し、デバイスをペアリングしてください。",
+	syncthingFolderPath: "フォルダーのパス",
+	syncthingDefaultFolderPath: "~/PlayTime Syncに自動作成されます",
+	syncthingNoDevices: "ペアリングされたデバイスがありません。",
+	r2ReviewTitle: "Cloudflare R2設定を確認",
+	r2Bucket: "バケット",
+	r2Endpoint: "エンドポイント",
+	r2AccessKey: "アクセスキーのプレフィックス",
+	importAction: "インポート",
+	configureAction: "設定",
+	manualSync: "手動同期",
+	sessionCount_other: "{{value}}回のセッション",
+	gameCount_other: "{{value}}本のゲーム",
+	syncPublished_other: "同期が完了しました。{{value}}台のデバイスを更新しました。",
+	syncNoChange_other: "同期が完了しました。{{value}}台のデバイスは既に最新です。",
+	importResultSummary_other: "{{value}}行をインポートしました。"
+};
 var conflicts$e = {
 	pluginConflict: "{{pluginName}} が Decky Loader で有効です。ここで {{feature}} を使用するには、そのプラグインを無効にしてください。",
 	pluginConflictSaved: "設定は保存されています。他のプラグインが無効になると、この機能は再開します。",
@@ -13357,7 +16803,8 @@ var editor$e = {
 		storeCategories: "ストアカテゴリ",
 		shortcutName: "ショートカット名",
 		advanced: "詳細設定",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "現在の一致",
 	loadFromSteam: "Steam から読み込む",
@@ -13717,7 +17164,9 @@ var jaJP = {
 	miniAchievements: miniAchievements$e,
 	controllerTypes: controllerTypes$e,
 	quickLinks: quickLinks$e,
+	playtimeCore: playtimeCore$e,
 	qam: qam$e,
+	playtimeScreens: playtimeScreens$e,
 	storeRow: storeRow$e,
 	trailers: trailers$e,
 	protondb: protondb$e,
@@ -13725,6 +17174,7 @@ var jaJP = {
 	community: community$e,
 	panel: panel$e,
 	contextMenu: contextMenu$e,
+	playtimeSetup: playtimeSetup$e,
 	conflicts: conflicts$e,
 	editor: editor$e,
 	matchPicker: matchPicker$e,
@@ -13884,6 +17334,18 @@ var controllerTypes$d = {
 var quickLinks$d = {
 	dlc: "DLC",
 	pointsShop: "ქულების მაღაზია"
+};
+var playtimeCore$d = {
+	breakReminder: {
+		title: "შესვენების დროა",
+		body: "{{minutes}} წუთია თამაშობთ. დაისვენეთ ცოტა ხნით."
+	},
+	units: {
+		daysShort: "{{value}} დღე",
+		hoursShort: "{{value}} სთ",
+		minutesShort: "{{value}} წთ",
+		secondsShort: "{{value}} წმ"
+	}
 };
 var qam$d = {
 	hltb: {
@@ -14221,6 +17683,205 @@ var qam$d = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$d = {
+	reports: "ანგარიშები",
+	weekly: "ყოველკვირეული",
+	monthly: "ყოველთვიური",
+	allTime: "მთელი დრო",
+	scope: "არეალი",
+	thisDevice: "ეს მოწყობილობა",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "ყველა მოწყობილობა",
+	total: "ჯამი",
+	dailyAverage: "დღიური საშუალო",
+	activeDays: "აქტიური დღეები",
+	byDay: "დღეების მიხედვით",
+	byGame: "თამაშების მიხედვით",
+	noPeriodActivity: "ამ პერიოდში თამაშის დრო არ არის.",
+	noGameActivity: "თამაშის აქტივობა ჯერ არ არის.",
+	noTime: "—",
+	lastPlayed: "ბოლოს ნათამაშები",
+	sessions: "სესიები",
+	recent: "ბოლო დროს",
+	gameActivity: "თამაშის აქტივობა",
+	monthlyActivity: "ყოველთვიური აქტივობა",
+	noSessions: "ამ წელს სესიები არ ჩაწერილა.",
+	previous: "წინა",
+	next: "შემდეგი",
+	manual: "ხელით",
+	disabledNotice: "ამ გვერდის სანახავად პარამეტრებში ჩართეთ PlayTime.",
+	featureName: "PlayTime",
+	manualAdjust: "თამაშის დროის ხელით შესწორება",
+	currentTotal: "მიმდინარე ჯამი",
+	newTotal: "ახალი ჯამი",
+	hours: "საათები",
+	minutes: "წუთები",
+	seconds: "წამები",
+	delta: "ცვლილება",
+	reviewApply: "გადახედვა და გამოყენება",
+	manualReviewTitle: "ხელით შესწორების გამოყენება?",
+	manualReviewBody: "არჩეული თამაშის ჯამური დრო შეიცვლება ახალი დროით.",
+	selectGame: "აირჩიეთ თამაში",
+	invalidTime: "შეიყვანეთ მთელი, არაუარყოფითი დრო.",
+	trackingStatus: "თვალთვალის სტატუსი",
+	allDefault: "ყველა თამაში იყენებს თვალთვალის ნაგულისხმევ სტატუსს.",
+	addGameRule: "თამაშის წესის დამატება",
+	ruleStatus: "სტატუსი",
+	"default": "ნაგულისხმევი",
+	pause: "შეჩერება",
+	hidden: "დამალული",
+	ignore: "უგულებელყოფა",
+	removeRuleTitle: "თვალთვალის წესის წაშლა?",
+	removeRuleBody: "ეს თამაში დაუბრუნდება ნაგულისხმევ სტატუსს.",
+	ruleFailure: "თვალთვალის წესის განახლება ვერ მოხერხდა.",
+	emptyCandidates: "შესაბამისი თამაშები არ არის.",
+	associations: "თამაშების ასოციაციები",
+	createGroup: "ჯგუფის შექმნა",
+	noAssociations: "თამაშების ასოციაციები არ არის.",
+	parent: "მშობელი თამაში",
+	members: "წევრები",
+	detach: "გამოყოფა",
+	detachTitle: "თამაშის გამოყოფა?",
+	detachBody: "ეს თამაში აღარ გააზიარებს თამაშის დროს მშობელთან.",
+	changeParent: "მშობლის შეცვლა",
+	dissolve: "დაშლა",
+	dissolveTitle: "ასოციაციების ჯგუფის დაშლა?",
+	dissolveBody: "ეს ჯგუფში ყველა კავშირს წაშლის.",
+	back: "უკან",
+	missingGameId: "ამ ბმულში თამაშის ID არ არის.",
+	adjustmentSaved: "თამაშის დროის ხელით შესწორება შენახულია.",
+	trackingLegend: "შეჩერება: აჩერებს თვალყურის დევნებას. დამალული: მალავს დროს ანგარიშებიდან. იგნორირება: გამორიცხავს თამაშს.",
+	summary: "შეჯამება",
+	refreshList: "სიის განახლება",
+	refreshData: "მონაცემების განახლება",
+	trackingRulesHeading: "აღრიცხვის წესები",
+	addAction: "დამატება",
+	ruleModes: "წესის რეჟიმები",
+	groupsHeading: "ჯგუფები",
+	createAction: "შექმნა",
+	groupParent: "ჯგუფის მთავარი თამაში",
+	removeGroup: "ჯგუფის წაშლა",
+	adjustTimeHeading: "დროის კორექტირება",
+	applyAdjustment: "კორექტირების გამოყენება",
+	gamesHeading: "Iurar",
+	sortActionHint: "Smizwer",
+	refreshActionHint: "Smiren",
+	gameActivityActionHint: "Armud n wurar",
+	playtimeShareHeading: "Bḍu n wakud n wurar",
+	otherGames: "Iurar-nniḍen",
+	periodShare: "{{value}}% seg tallit",
+	avgSession: "Talemmast {{value}}",
+	allDevicesHint: "Ibenkan yemtawan",
+	thisDeviceHint: "Abenk-agi kan",
+	filterModalTitle: "Sizdeg ineqqisen",
+	filterModalDescription: "Fren iurar yettbanen deg uneqqis-agi war abeddel n yisefka yettwaskelsen.",
+	filterSearchLabel: "Nadi urar",
+	filterSearchPlaceholder: "Sizdeg s yisem n wurar...",
+	filterSourceHeading: "Aɣbalu n temkarḍit",
+	filterSourceAll: "Akk iurar",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "War Steam",
+	filterActivityHeading: "Armud",
+	filterActivityAll: "Akk armud",
+	filterActivityRecent: "Imaynuten (14 n wussan)",
+	filterActivityMulti: "2+ n tɣimiyin",
+	filterMinTimeHeading: "Akud adday",
+	filterMinTimeAny: "Yal yiwen",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1h+",
+	filterMinTime3h: "3h+",
+	clearFilters: "Sfeḍ imsizdigen",
+	noMatchingGames: "Ulac urar yemṣadan d yimsizdigen urmiden.",
+	daySummary: "{{day}}: {{duration}} · Amenzu: {{game}}",
+	daySummaryEmpty: "{{day}}: Ulac akud n wurar",
+	searchChip: "Anadi: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
 	protondbRating: "ProtonDB-ის შეფასება: {{tier}}",
@@ -14333,6 +17994,101 @@ var panel$d = {
 var contextMenu$d = {
 	editMetadata: "მეტამონაცემების რედაქტირება..."
 };
+var playtimeSetup$d = {
+	title: "PlayTime",
+	enableLabel: "PlayTime-ის ჩართვა",
+	enableDescription: "აქტიური Steam ანგარიშის თამაშის დროის ჩაწერა.",
+	activeAccount: "აქტიური Steam ანგარიში",
+	loading: "იტვირთება...",
+	toolsHeading: "ანგარიშები და ხელსაწყოები",
+	reports: "ანგარიშები",
+	trackingStatus: "თვალთვალის მდგომარეობა",
+	associations: "კავშირები",
+	manualAdjust: "ხელით შესწორება",
+	preferencesHeading: "ჩვენება და თვალთვალი",
+	timeInHours: "დროის საათებში ჩვენება",
+	showSeconds: "წამების ჩვენება",
+	weekStart: "კვირის დასაწყისი",
+	monday: "ორშაბათი",
+	sunday: "კვირა",
+	breakReminder: "შესვენების შეხსენების ინტერვალი",
+	noReminder: "გამორთული",
+	minuteOption: "{{value}} წუთი",
+	coverSize: "ყდის ზომა",
+	coverScaleOption: "{{value}}%",
+	sortBy: "თამაშების დალაგება",
+	sort_name: "სახელი",
+	sort_recentlyLaunched: "ახლახან გაშვებული",
+	sort_firstPlaytime: "პირველი თამაში",
+	sort_mostPlayed: "ყველაზე მეტად ნათამაშები",
+	sort_leastPlayed: "ყველაზე ნაკლებად ნათამაშები",
+	sort_mostLaunched: "ყველაზე ხშირად გაშვებული",
+	sort_leastLaunched: "ყველაზე იშვიათად გაშვებული",
+	sort_mostAverageTimePlayed: "თამაშის დროის ყველაზე მაღალი საშუალო",
+	sort_leastAverageTimePlayed: "თამაშის დროის ყველაზე დაბალი საშუალო",
+	checksumDetection: "თამაშების აღმოჩენა ფაილის საკონტროლო ჯამით",
+	mergedPlaytime: "მთავარ თამაშებზე გაერთიანებული დროის ჩვენება",
+	syncHeading: "სინქრონიზაცია",
+	scopeLabel: "თამაშის დროის ფარგლები",
+	thisDevice: "ეს მოწყობილობა",
+	allDevices: "ყველა მოწყობილობა",
+	syncStatus: "სინქრონიზაციის მდგომარეობა",
+	syncMode_none: "არ არის კონფიგურირებული",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "მოწყობილობები ჯერ არ სინქრონიზებულა.",
+	deviceLabel: "მოწყობილობა",
+	lastSynced: "ბოლო სინქრონიზაცია: {{value}}",
+	neverSynced: "არასდროს",
+	freshnessCurrent: "განახლებულია",
+	freshnessStale: "მოძველებულია",
+	freshnessFailed: "სინქრონიზაცია ვერ მოხერხდა",
+	configureSyncthing: "Syncthing-ის კონფიგურაცია",
+	importR2Credentials: "R2-ის მონაცემების იმპორტი",
+	r2Connection: "R2 კავშირი",
+	testConnection: "კავშირის შემოწმება",
+	testingConnection: "კავშირი მოწმდება...",
+	r2ConnectionSuccess: "კავშირი წარმატებულია.",
+	syncNow: "ახლავე სინქრონიზაცია",
+	syncing: "სინქრონიზაცია...",
+	disconnectR2: "R2-ის გათიშვა",
+	disconnectTitle: "გაითიშოს Cloudflare R2?",
+	disconnectBody: "შენახული R2 მონაცემები წაიშლება. წვდომის გასაუქმებლად გახსენით Cloudflare-ის პანელი, გადადით R2 > API ტოკენების მართვა და გააუქმეთ ტოკენი.",
+	filePickerUnavailable: "ფაილის არჩევა მიუწვდომელია.",
+	importHeading: "იმპორტი",
+	importScanLoading: "PlayTime მონაცემების შემოწმება...",
+	importScanEmpty: "იმპორტისთვის ახალი PlayTime მონაცემები ვერ მოიძებნა.",
+	importFromPlayTime: "PlayTime-დან იმპორტი",
+	importAccountsHeading: "იმპორტის ანგარიშები",
+	importNoAccounts: "იმპორტისთვის ანგარიშები არ არის.",
+	importLastPlayed: "ბოლო თამაში: {{value}}",
+	legacyTarget: "ძველი ძირეული მონაცემების Steam ანგარიშისთვის მინიჭება",
+	legacyDoNotImport: "არ იმპორტიო",
+	importing: "PlayTime მონაცემების იმპორტი...",
+	done: "მზადაა",
+	syncthingNotDetected: "Syncthing ვერ მოიძებნა",
+	syncthingNotDetectedHint: "გაზიარებული საქაღალდის დაყენებამდე გაუშვით Syncthing და დააწყვილეთ მოწყობილობები.",
+	syncthingFolderPath: "საქაღალდის მისამართი",
+	syncthingDefaultFolderPath: "ავტომატურად შეიქმნება ~/PlayTime Sync-ში",
+	syncthingNoDevices: "დაწყვილებული მოწყობილობები ვერ მოიძებნა.",
+	r2ReviewTitle: "Cloudflare R2 პარამეტრების შემოწმება",
+	r2Bucket: "საცავი",
+	r2Endpoint: "ბოლო წერტილი",
+	r2AccessKey: "წვდომის გასაღების პრეფიქსი",
+	importAction: "იმპორტი",
+	configureAction: "კონფიგურაცია",
+	manualSync: "ხელით სინქრონიზაცია",
+	sessionCount_one: "{{value}} სესია",
+	sessionCount_other: "{{value}} სესია",
+	gameCount_one: "{{value}} თამაში",
+	gameCount_other: "{{value}} თამაში",
+	syncPublished_one: "სინქრონიზაცია დასრულდა. განახლდა {{value}} მოწყობილობა.",
+	syncPublished_other: "სინქრონიზაცია დასრულდა. განახლდა {{value}} მოწყობილობა.",
+	syncNoChange_one: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
+	syncNoChange_other: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
+	importResultSummary_one: "იმპორტირებულია {{value}} ჩანაწერი.",
+	importResultSummary_other: "იმპორტირებულია {{value}} ჩანაწერი."
+};
 var conflicts$d = {
 	pluginConflict: "{{pluginName}} ჩართულია Decky Loader-ში. გამორთეთ ეს პლაგინი, რომ აქ {{feature}} გამოიყენოთ.",
 	pluginConflictSaved: "თქვენი პარამეტრი შენახულია; ეს ფუნქცია მუშაობას განაახლებს, როცა სხვა პლაგინი გამოირთვება.",
@@ -14351,7 +18107,8 @@ var editor$d = {
 		storeCategories: "მაღაზიის კატეგორიები",
 		shortcutName: "მალსახმობის სახელი",
 		advanced: "დამატებითი პარამეტრები",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "მიმდინარე შესატყვისი",
 	loadFromSteam: "Steam-იდან ჩატვირთვა",
@@ -14711,7 +18468,9 @@ var kaDZ = {
 	miniAchievements: miniAchievements$d,
 	controllerTypes: controllerTypes$d,
 	quickLinks: quickLinks$d,
+	playtimeCore: playtimeCore$d,
 	qam: qam$d,
+	playtimeScreens: playtimeScreens$d,
 	storeRow: storeRow$d,
 	trailers: trailers$d,
 	protondb: protondb$d,
@@ -14719,6 +18478,7 @@ var kaDZ = {
 	community: community$d,
 	panel: panel$d,
 	contextMenu: contextMenu$d,
+	playtimeSetup: playtimeSetup$d,
 	conflicts: conflicts$d,
 	editor: editor$d,
 	matchPicker: matchPicker$d,
@@ -14877,6 +18637,18 @@ var controllerTypes$c = {
 var quickLinks$c = {
 	dlc: "DLC",
 	pointsShop: "포인트 상점"
+};
+var playtimeCore$c = {
+	breakReminder: {
+		title: "휴식 시간입니다",
+		body: "{{minutes}}분 동안 플레이했습니다. 잠시 휴식을 취하세요."
+	},
+	units: {
+		daysShort: "{{value}}일",
+		hoursShort: "{{value}}시간",
+		minutesShort: "{{value}}분",
+		secondsShort: "{{value}}초"
+	}
 };
 var qam$c = {
 	hltb: {
@@ -15214,6 +18986,205 @@ var qam$c = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$c = {
+	reports: "보고서",
+	weekly: "주간",
+	monthly: "월간",
+	allTime: "전체 기간",
+	scope: "범위",
+	thisDevice: "이 기기",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "모든 기기",
+	total: "합계",
+	dailyAverage: "일일 평균",
+	activeDays: "활성 일수",
+	byDay: "날짜별",
+	byGame: "게임별",
+	noPeriodActivity: "이 기간에는 플레이 시간이 없습니다.",
+	noGameActivity: "아직 게임 활동이 없습니다.",
+	noTime: "—",
+	lastPlayed: "마지막 플레이",
+	sessions: "세션",
+	recent: "최근",
+	gameActivity: "게임 활동",
+	monthlyActivity: "월간 활동",
+	noSessions: "올해 기록된 세션이 없습니다.",
+	previous: "이전",
+	next: "다음",
+	manual: "수동",
+	disabledNotice: "이 페이지를 보려면 설정에서 PlayTime을 활성화하세요.",
+	featureName: "PlayTime",
+	manualAdjust: "플레이 시간 수동 조정",
+	currentTotal: "현재 합계",
+	newTotal: "새 합계",
+	hours: "시간",
+	minutes: "분",
+	seconds: "초",
+	delta: "변경",
+	reviewApply: "검토 후 적용",
+	manualReviewTitle: "수동 보정을 적용할까요?",
+	manualReviewBody: "선택한 게임의 전체 시간이 새 시간으로 대체됩니다.",
+	selectGame: "게임 선택",
+	invalidTime: "음수가 아닌 정수 시간을 입력하세요.",
+	trackingStatus: "추적 상태",
+	allDefault: "모든 게임이 기본 추적 상태를 사용합니다.",
+	addGameRule: "게임 규칙 추가",
+	ruleStatus: "상태",
+	"default": "기본값",
+	pause: "일시 중지",
+	hidden: "숨김",
+	ignore: "무시",
+	removeRuleTitle: "추적 규칙을 삭제할까요?",
+	removeRuleBody: "이 게임은 기본 추적 상태로 돌아갑니다.",
+	ruleFailure: "추적 규칙을 업데이트하지 못했습니다.",
+	emptyCandidates: "사용 가능한 게임이 없습니다.",
+	associations: "게임 연결",
+	createGroup: "그룹 만들기",
+	noAssociations: "게임 연결이 없습니다.",
+	parent: "상위 게임",
+	members: "구성원",
+	detach: "분리",
+	detachTitle: "게임을 분리할까요?",
+	detachBody: "이 게임은 상위 게임과 플레이 시간을 더 이상 공유하지 않습니다.",
+	changeParent: "상위 게임 변경",
+	dissolve: "해제",
+	dissolveTitle: "연결 그룹을 해제할까요?",
+	dissolveBody: "그룹의 모든 연결이 삭제됩니다.",
+	back: "뒤로",
+	missingGameId: "이 링크에 게임 ID가 없습니다.",
+	adjustmentSaved: "플레이 시간 수동 조정이 저장되었습니다.",
+	trackingLegend: "일시 중지: 추적을 중지합니다. 숨김: 보고서에서 시간을 숨깁니다. 무시: 게임을 제외합니다.",
+	summary: "요약",
+	refreshList: "목록 새로고침",
+	refreshData: "데이터 새로고침",
+	trackingRulesHeading: "추적 규칙",
+	addAction: "추가",
+	ruleModes: "규칙 모드",
+	groupsHeading: "그룹",
+	createAction: "만들기",
+	groupParent: "상위 게임",
+	removeGroup: "그룹 제거",
+	adjustTimeHeading: "시간 조정",
+	applyAdjustment: "조정 적용",
+	gamesHeading: "게임",
+	sortActionHint: "정렬",
+	refreshActionHint: "새로고침",
+	gameActivityActionHint: "게임 활동",
+	playtimeShareHeading: "플레이 시간 비율",
+	otherGames: "기타 게임",
+	periodShare: "기간의 {{value}}%",
+	avgSession: "평균 {{value}}",
+	allDevicesHint: "동기화된 기기",
+	thisDeviceHint: "이 기기만",
+	filterModalTitle: "보고서 필터",
+	filterModalDescription: "저장된 데이터를 변경하지 않고 이 보고서에 표시할 게임을 필터링합니다.",
+	filterSearchLabel: "게임 검색",
+	filterSearchPlaceholder: "게임 제목으로 필터링...",
+	filterSourceHeading: "라이브러리 출처",
+	filterSourceAll: "모든 게임",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "비-Steam",
+	filterActivityHeading: "활동",
+	filterActivityAll: "모든 활동",
+	filterActivityRecent: "최근 (14일)",
+	filterActivityMulti: "2회 이상",
+	filterMinTimeHeading: "최소 플레이 시간",
+	filterMinTimeAny: "제한 없음",
+	filterMinTime30m: "30분+",
+	filterMinTime1h: "1시간+",
+	filterMinTime3h: "3시간+",
+	clearFilters: "필터 초기화",
+	noMatchingGames: "현재 필터와 일치하는 게임이 없습니다.",
+	daySummary: "{{day}}: {{duration}} · 최다: {{game}}",
+	daySummaryEmpty: "{{day}}: 플레이 기록 없음",
+	searchChip: "검색: {{query}}",
+	yearTotal: "{{year}}년 합계",
+	avgSessionLabel: "평균 세션",
+	playtimeByDevice: "기기별 플레이 시간",
+	weekdayVsWeekend: "평일 vs 주말",
+	weekdays: "평일",
+	weekends: "주말",
+	longestSession: "최장: {{value}}",
+	lastPlayedMeta: "마지막 플레이 {{date}}",
+	firstRecordedMeta: "첫 기록 {{date}}",
+	multiDeviceBadge: "동기화됨 ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: 플레이 기록 없음",
+	filterMonthActionHint: "월 필터",
+	clearMonthFilter: "월 필터 해제",
+	sessionSortNewest: "최신순",
+	sessionSortOldest: "오래된순",
+	sessionSortLongest: "긴 시간순",
+	noMonthSessions: "{{month}}에 기록된 세션이 없습니다.",
+	yearShare: "연간 {{value}}%",
+	editorActivityHeading: "활동",
+	editorTrackingHeading: "추적",
+	editorLastPlayedLabel: "마지막 플레이",
+	editorNoPlaytimeYet: "기록된 플레이 시간이 없습니다",
+	editorLaunchToTrack: "게임을 실행하면 기록이 시작됩니다",
+	editorNoSessionsRecorded: "기록된 세션이 없습니다",
+	editorActivityDescription: "이 게임의 월별 추이, 기기별 비중 및 개별 플레이 세션을 확인합니다.",
+	editorOpenActivityAction: "활동 열기",
+	editorAdjustDescription: "이 게임의 총 기록 플레이 시간을 조정합니다.",
+	editorAdjustAction: "시간 조정",
+	editorSettingsLabel: "PlayTime 설정",
+	editorSettingsDescription: "동기화, 리포트, 휴식 알림 및 가져오기 옵션을 설정합니다.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
 	protondbRating: "ProtonDB 평가: {{tier}}",
@@ -15326,6 +19297,96 @@ var panel$c = {
 var contextMenu$c = {
 	editMetadata: "메타데이터 편집..."
 };
+var playtimeSetup$c = {
+	title: "PlayTime",
+	enableLabel: "PlayTime 사용",
+	enableDescription: "현재 Steam 계정의 플레이 시간을 기록합니다.",
+	activeAccount: "현재 Steam 계정",
+	loading: "불러오는 중...",
+	toolsHeading: "보고서 및 도구",
+	reports: "보고서",
+	trackingStatus: "추적 상태",
+	associations: "연결",
+	manualAdjust: "수동 조정",
+	preferencesHeading: "표시 및 추적",
+	timeInHours: "시간 단위로 표시",
+	showSeconds: "초 표시",
+	weekStart: "주 시작 요일",
+	monday: "월요일",
+	sunday: "일요일",
+	breakReminder: "휴식 알림 간격",
+	noReminder: "끔",
+	minuteOption: "{{value}}분",
+	coverSize: "커버 크기",
+	coverScaleOption: "{{value}}%",
+	sortBy: "게임 정렬 기준",
+	sort_name: "이름",
+	sort_recentlyLaunched: "최근 실행",
+	sort_firstPlaytime: "첫 플레이",
+	sort_mostPlayed: "플레이 시간 많은 순",
+	sort_leastPlayed: "플레이 시간 적은 순",
+	sort_mostLaunched: "실행 횟수 많은 순",
+	sort_leastLaunched: "실행 횟수 적은 순",
+	sort_mostAverageTimePlayed: "평균 플레이 시간 높은 순",
+	sort_leastAverageTimePlayed: "평균 플레이 시간 낮은 순",
+	checksumDetection: "파일 체크섬으로 게임 감지",
+	mergedPlaytime: "상위 게임에 통합 플레이 시간 표시",
+	syncHeading: "동기화",
+	scopeLabel: "플레이 시간 범위",
+	thisDevice: "이 기기",
+	allDevices: "모든 기기",
+	syncStatus: "동기화 상태",
+	syncMode_none: "설정되지 않음",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "아직 동기화된 기기가 없습니다.",
+	deviceLabel: "기기",
+	lastSynced: "마지막 동기화: {{value}}",
+	neverSynced: "없음",
+	freshnessCurrent: "최신 상태",
+	freshnessStale: "오래됨",
+	freshnessFailed: "동기화 실패",
+	configureSyncthing: "Syncthing 구성",
+	importR2Credentials: "R2 자격 증명 가져오기",
+	r2Connection: "R2 연결",
+	testConnection: "연결 테스트",
+	testingConnection: "연결 테스트 중...",
+	r2ConnectionSuccess: "연결에 성공했습니다.",
+	syncNow: "지금 동기화",
+	syncing: "동기화 중...",
+	disconnectR2: "R2 연결 해제",
+	disconnectTitle: "Cloudflare R2 연결을 해제할까요?",
+	disconnectBody: "저장된 R2 자격 증명이 삭제됩니다. 액세스 권한을 취소하려면 Cloudflare 대시보드에서 R2 > API 토큰 관리를 열고 토큰을 폐기하세요.",
+	filePickerUnavailable: "파일 선택기를 사용할 수 없습니다.",
+	importHeading: "가져오기",
+	importScanLoading: "PlayTime 데이터 확인 중...",
+	importScanEmpty: "가져오지 않은 PlayTime 데이터가 없습니다.",
+	importFromPlayTime: "PlayTime에서 가져오기",
+	importAccountsHeading: "가져올 계정",
+	importNoAccounts: "가져올 계정이 없습니다.",
+	importLastPlayed: "마지막 플레이: {{value}}",
+	legacyTarget: "기존 루트 데이터를 Steam 계정에 할당",
+	legacyDoNotImport: "가져오지 않음",
+	importing: "PlayTime 데이터 가져오는 중...",
+	done: "완료",
+	syncthingNotDetected: "Syncthing을 찾을 수 없음",
+	syncthingNotDetectedHint: "공유 폴더를 설정하기 전에 Syncthing을 시작하고 기기를 페어링하세요.",
+	syncthingFolderPath: "폴더 경로",
+	syncthingDefaultFolderPath: "~/PlayTime Sync에 자동으로 생성됩니다",
+	syncthingNoDevices: "페어링된 기기가 없습니다.",
+	r2ReviewTitle: "Cloudflare R2 설정 검토",
+	r2Bucket: "버킷",
+	r2Endpoint: "엔드포인트",
+	r2AccessKey: "액세스 키 접두사",
+	importAction: "가져오기",
+	configureAction: "설정",
+	manualSync: "수동 동기화",
+	sessionCount_other: "세션 {{value}}회",
+	gameCount_other: "게임 {{value}}개",
+	syncPublished_other: "동기화가 완료되었습니다. {{value}}개 기기가 업데이트되었습니다.",
+	syncNoChange_other: "동기화가 완료되었습니다. {{value}}개 기기가 이미 최신 상태입니다.",
+	importResultSummary_other: "{{value}}개 항목을 가져왔습니다."
+};
 var conflicts$c = {
 	pluginConflict: "{{pluginName}}이(가) Decky Loader에서 활성 상태입니다. 여기서 {{feature}}을(를) 사용하려면 해당 플러그인을 끄세요.",
 	pluginConflictSaved: "설정이 저장되었습니다. 다른 플러그인을 끄면 이 기능이 다시 시작됩니다.",
@@ -15344,7 +19405,8 @@ var editor$c = {
 		storeCategories: "상점 카테고리",
 		shortcutName: "바로가기 이름",
 		advanced: "고급",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "현재 일치 항목",
 	loadFromSteam: "Steam에서 불러오기",
@@ -15704,7 +19766,9 @@ var koKR = {
 	miniAchievements: miniAchievements$c,
 	controllerTypes: controllerTypes$c,
 	quickLinks: quickLinks$c,
+	playtimeCore: playtimeCore$c,
 	qam: qam$c,
+	playtimeScreens: playtimeScreens$c,
 	storeRow: storeRow$c,
 	trailers: trailers$c,
 	protondb: protondb$c,
@@ -15712,6 +19776,7 @@ var koKR = {
 	community: community$c,
 	panel: panel$c,
 	contextMenu: contextMenu$c,
+	playtimeSetup: playtimeSetup$c,
 	conflicts: conflicts$c,
 	editor: editor$c,
 	matchPicker: matchPicker$c,
@@ -15871,6 +19936,18 @@ var controllerTypes$b = {
 var quickLinks$b = {
 	dlc: "DLC",
 	pointsShop: "Puntenwinkel"
+};
+var playtimeCore$b = {
+	breakReminder: {
+		title: "Tijd voor een pauze",
+		body: "Je speelt al {{minutes}} min. Neem even pauze."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} u",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$b = {
 	hltb: {
@@ -16208,6 +20285,205 @@ var qam$b = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$b = {
+	reports: "Rapporten",
+	weekly: "Wekelijks",
+	monthly: "Maandelijks",
+	allTime: "Altijd",
+	scope: "Bereik",
+	thisDevice: "Dit apparaat",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Alle apparaten",
+	total: "Totaal",
+	dailyAverage: "Dagelijks gemiddelde",
+	activeDays: "Actieve dagen",
+	byDay: "Per dag",
+	byGame: "Per game",
+	noPeriodActivity: "Geen speeltijd in deze periode.",
+	noGameActivity: "Nog geen game-activiteit.",
+	noTime: "—",
+	lastPlayed: "Laatst gespeeld",
+	sessions: "Sessies",
+	recent: "Recent",
+	gameActivity: "Game-activiteit",
+	monthlyActivity: "Maandelijkse activiteit",
+	noSessions: "Dit jaar zijn er geen sessies vastgelegd.",
+	previous: "Vorige",
+	next: "Volgende",
+	manual: "Handmatig",
+	disabledNotice: "Schakel PlayTime in Instellingen in om deze pagina te bekijken.",
+	featureName: "PlayTime",
+	manualAdjust: "Handmatige aanpassing van speeltijd",
+	currentTotal: "Huidig totaal",
+	newTotal: "Nieuw totaal",
+	hours: "Uren",
+	minutes: "Minuten",
+	seconds: "Seconden",
+	delta: "Wijziging",
+	reviewApply: "Controleren en toepassen",
+	manualReviewTitle: "Handmatige correctie toepassen?",
+	manualReviewBody: "Hiermee wordt de totale speeltijd van de geselecteerde game vervangen door de nieuwe tijd.",
+	selectGame: "Selecteer een game",
+	invalidTime: "Voer een geheel, niet-negatief aantal in.",
+	trackingStatus: "Trackingstatus",
+	allDefault: "Alle games gebruiken de standaardtrackingstatus.",
+	addGameRule: "Gameregel toevoegen",
+	ruleStatus: "Status",
+	"default": "Standaard",
+	pause: "Pauze",
+	hidden: "Verborgen",
+	ignore: "Negeren",
+	removeRuleTitle: "Trackingregel verwijderen?",
+	removeRuleBody: "Deze game krijgt weer de standaardtrackingstatus.",
+	ruleFailure: "De trackingregel kan niet worden bijgewerkt.",
+	emptyCandidates: "Er zijn geen geschikte games beschikbaar.",
+	associations: "Gameassociaties",
+	createGroup: "Groep maken",
+	noAssociations: "Er zijn geen gameassociaties.",
+	parent: "Oudergame",
+	members: "Leden",
+	detach: "Loskoppelen",
+	detachTitle: "Game loskoppelen?",
+	detachBody: "Deze game deelt geen speeltijd meer met de oudergame.",
+	changeParent: "Oudergame wijzigen",
+	dissolve: "Opheffen",
+	dissolveTitle: "Associatiegroep opheffen?",
+	dissolveBody: "Hierdoor worden alle associaties in de groep verwijderd.",
+	back: "Terug",
+	missingGameId: "De game-ID ontbreekt in deze link.",
+	adjustmentSaved: "De handmatige aanpassing van de speeltijd is opgeslagen.",
+	trackingLegend: "Pauzeren: stopt het bijhouden. Verborgen: verbergt tijd in rapporten. Negeren: sluit de game uit.",
+	summary: "Overzicht",
+	refreshList: "Lijst vernieuwen",
+	refreshData: "Gegevens vernieuwen",
+	trackingRulesHeading: "Volgregels",
+	addAction: "Toevoegen",
+	ruleModes: "Regelmodi",
+	groupsHeading: "Groepen",
+	createAction: "Maken",
+	groupParent: "Hoofdspel",
+	removeGroup: "Groep verwijderen",
+	adjustTimeHeading: "Tijdaanpassing",
+	applyAdjustment: "Aanpassing toepassen",
+	gamesHeading: "Games",
+	sortActionHint: "Sorteren",
+	refreshActionHint: "Vernieuwen",
+	gameActivityActionHint: "Game-activiteit",
+	playtimeShareHeading: "Speeltijdverdeling",
+	otherGames: "Andere games",
+	periodShare: "{{value}}% van periode",
+	avgSession: "Gem. {{value}}",
+	allDevicesHint: "Gesynchroniseerde apparaten",
+	thisDeviceHint: "Alleen dit apparaat",
+	filterModalTitle: "Rapporten filteren",
+	filterModalDescription: "Beperk de getoonde games in dit rapport zonder opgeslagen gegevens te wijzigen.",
+	filterSearchLabel: "Game zoeken",
+	filterSearchPlaceholder: "Filter op gametitel...",
+	filterSourceHeading: "Bibliotheekbron",
+	filterSourceAll: "Alle games",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Niet-Steam",
+	filterActivityHeading: "Activiteit",
+	filterActivityAll: "Alle activiteit",
+	filterActivityRecent: "Recent (14 dagen)",
+	filterActivityMulti: "2+ sessies",
+	filterMinTimeHeading: "Minimale speeltijd",
+	filterMinTimeAny: "Alle",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1u+",
+	filterMinTime3h: "3u+",
+	clearFilters: "Filters wissen",
+	noMatchingGames: "Geen games komen overeen met de actieve filters.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Geen speeltijd",
+	searchChip: "Zoeken: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
 	protondbRating: "ProtonDB-beoordeling: {{tier}}",
@@ -16320,6 +20596,101 @@ var panel$b = {
 var contextMenu$b = {
 	editMetadata: "Metadata bewerken..."
 };
+var playtimeSetup$b = {
+	title: "PlayTime",
+	enableLabel: "PlayTime inschakelen",
+	enableDescription: "Registreer speeltijd voor het actieve Steam-account.",
+	activeAccount: "Actief Steam-account",
+	loading: "Laden...",
+	toolsHeading: "Rapporten en hulpmiddelen",
+	reports: "Rapporten",
+	trackingStatus: "Volgstatus",
+	associations: "Koppelingen",
+	manualAdjust: "Handmatige aanpassing",
+	preferencesHeading: "Weergave en volgen",
+	timeInHours: "Tijd in uren weergeven",
+	showSeconds: "Seconden weergeven",
+	weekStart: "Week begint op",
+	monday: "Maandag",
+	sunday: "Zondag",
+	breakReminder: "Interval voor pauzeherinnering",
+	noReminder: "Uit",
+	minuteOption: "{{value}} minuten",
+	coverSize: "Omslaggrootte",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Games sorteren op",
+	sort_name: "Naam",
+	sort_recentlyLaunched: "Recent gestart",
+	sort_firstPlaytime: "Eerst gespeeld",
+	sort_mostPlayed: "Meest gespeeld",
+	sort_leastPlayed: "Minst gespeeld",
+	sort_mostLaunched: "Meest gestart",
+	sort_leastLaunched: "Minst gestart",
+	sort_mostAverageTimePlayed: "Hoogste gemiddelde speeltijd",
+	sort_leastAverageTimePlayed: "Laagste gemiddelde speeltijd",
+	checksumDetection: "Games herkennen via bestandshash",
+	mergedPlaytime: "Gecombineerde speeltijd bij hoofdgames tonen",
+	syncHeading: "Synchronisatie",
+	scopeLabel: "Speeltijdbereik",
+	thisDevice: "Dit apparaat",
+	allDevices: "Alle apparaten",
+	syncStatus: "Synchronisatiestatus",
+	syncMode_none: "Niet ingesteld",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Er zijn nog geen apparaten gesynchroniseerd.",
+	deviceLabel: "Apparaat",
+	lastSynced: "Laatst gesynchroniseerd: {{value}}",
+	neverSynced: "Nooit",
+	freshnessCurrent: "Actueel",
+	freshnessStale: "Verouderd",
+	freshnessFailed: "Synchronisatie mislukt",
+	configureSyncthing: "Syncthing instellen",
+	importR2Credentials: "R2-inloggegevens importeren",
+	r2Connection: "R2-verbinding",
+	testConnection: "Verbinding testen",
+	testingConnection: "Verbinding testen...",
+	r2ConnectionSuccess: "Verbinding geslaagd.",
+	syncNow: "Nu synchroniseren",
+	syncing: "Synchroniseren...",
+	disconnectR2: "R2 verbreken",
+	disconnectTitle: "Cloudflare R2 verbreken?",
+	disconnectBody: "De opgeslagen R2-inloggegevens worden verwijderd. Trek toegang in via het Cloudflare-dashboard: R2 > API-tokens beheren en trek het token in.",
+	filePickerUnavailable: "De bestandskiezer is niet beschikbaar.",
+	importHeading: "Importeren",
+	importScanLoading: "Zoeken naar PlayTime-gegevens...",
+	importScanEmpty: "Geen niet-geïmporteerde PlayTime-gegevens gevonden.",
+	importFromPlayTime: "Importeren uit PlayTime",
+	importAccountsHeading: "Te importeren accounts",
+	importNoAccounts: "Er zijn geen accounts beschikbaar om te importeren.",
+	importLastPlayed: "Laatst gespeeld: {{value}}",
+	legacyTarget: "Oude hoofdgegevens toewijzen aan Steam-account",
+	legacyDoNotImport: "Niet importeren",
+	importing: "PlayTime-gegevens importeren...",
+	done: "Gereed",
+	syncthingNotDetected: "Syncthing niet gevonden",
+	syncthingNotDetectedHint: "Start Syncthing en koppel apparaten voordat je een gedeelde map instelt.",
+	syncthingFolderPath: "Mappad",
+	syncthingDefaultFolderPath: "Wordt automatisch aangemaakt in ~/PlayTime Sync",
+	syncthingNoDevices: "Geen gekoppelde apparaten gevonden.",
+	r2ReviewTitle: "Cloudflare R2-instellingen controleren",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Eindpunt",
+	r2AccessKey: "Voorvoegsel van toegangssleutel",
+	importAction: "Importeren",
+	configureAction: "Instellen",
+	manualSync: "Handmatig synchroniseren",
+	sessionCount_one: "{{value}} sessie",
+	sessionCount_other: "{{value}} sessies",
+	gameCount_one: "{{value}} spel",
+	gameCount_other: "{{value}} spellen",
+	syncPublished_one: "Synchronisatie voltooid. {{value}} apparaat bijgewerkt.",
+	syncPublished_other: "Synchronisatie voltooid. {{value}} apparaten bijgewerkt.",
+	syncNoChange_one: "Synchronisatie voltooid. {{value}} apparaat is al up-to-date.",
+	syncNoChange_other: "Synchronisatie voltooid. {{value}} apparaten zijn al up-to-date.",
+	importResultSummary_one: "{{value}} rij geïmporteerd.",
+	importResultSummary_other: "{{value}} rijen geïmporteerd."
+};
 var conflicts$b = {
 	pluginConflict: "{{pluginName}} is ingeschakeld in Decky Loader. Schakel die plug-in uit om {{feature}} hier te gebruiken.",
 	pluginConflictSaved: "Je instelling is opgeslagen; deze functie wordt hervat wanneer de andere plug-in is uitgeschakeld.",
@@ -16338,7 +20709,8 @@ var editor$b = {
 		storeCategories: "Winkelcategorieën",
 		shortcutName: "Naam van snelkoppeling",
 		advanced: "Geavanceerd",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Huidige match",
 	loadFromSteam: "Laden vanuit Steam",
@@ -16698,7 +21070,9 @@ var nlNL = {
 	miniAchievements: miniAchievements$b,
 	controllerTypes: controllerTypes$b,
 	quickLinks: quickLinks$b,
+	playtimeCore: playtimeCore$b,
 	qam: qam$b,
+	playtimeScreens: playtimeScreens$b,
 	storeRow: storeRow$b,
 	trailers: trailers$b,
 	protondb: protondb$b,
@@ -16706,6 +21080,7 @@ var nlNL = {
 	community: community$b,
 	panel: panel$b,
 	contextMenu: contextMenu$b,
+	playtimeSetup: playtimeSetup$b,
 	conflicts: conflicts$b,
 	editor: editor$b,
 	matchPicker: matchPicker$b,
@@ -16867,6 +21242,18 @@ var controllerTypes$a = {
 var quickLinks$a = {
 	dlc: "DLC",
 	pointsShop: "Sklep punktów"
+};
+var playtimeCore$a = {
+	breakReminder: {
+		title: "Czas na przerwę",
+		body: "Grasz już {{minutes}} min. Zrób krótką przerwę."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} godz.",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$a = {
 	hltb: {
@@ -17204,6 +21591,205 @@ var qam$a = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$a = {
+	reports: "Raporty",
+	weekly: "Tygodniowo",
+	monthly: "Miesięcznie",
+	allTime: "Cały czas",
+	scope: "Zakres",
+	thisDevice: "To urządzenie",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Wszystkie urządzenia",
+	total: "Łącznie",
+	dailyAverage: "Średnia dzienna",
+	activeDays: "Aktywne dni",
+	byDay: "Według dnia",
+	byGame: "Według gry",
+	noPeriodActivity: "Brak czasu gry w tym okresie.",
+	noGameActivity: "Nie ma jeszcze aktywności w grach.",
+	noTime: "—",
+	lastPlayed: "Ostatnio grano",
+	sessions: "Sesje",
+	recent: "Ostatnio",
+	gameActivity: "Aktywność w grze",
+	monthlyActivity: "Aktywność miesięczna",
+	noSessions: "Brak zapisanych sesji w tym roku.",
+	previous: "Poprzedni",
+	next: "Następny",
+	manual: "Ręcznie",
+	disabledNotice: "Włącz PlayTime w Ustawieniach, aby wyświetlić tę stronę.",
+	featureName: "PlayTime",
+	manualAdjust: "Ręczna korekta czasu gry",
+	currentTotal: "Bieżąca suma",
+	newTotal: "Nowa suma",
+	hours: "Godziny",
+	minutes: "Minuty",
+	seconds: "Sekundy",
+	delta: "Zmiana",
+	reviewApply: "Sprawdź i zastosuj",
+	manualReviewTitle: "Zastosować ręczną korektę?",
+	manualReviewBody: "Spowoduje to zastąpienie całkowitego czasu wybranej gry nowym czasem.",
+	selectGame: "Wybierz grę",
+	invalidTime: "Wprowadź nieujemny czas całkowity.",
+	trackingStatus: "Stan śledzenia",
+	allDefault: "Wszystkie gry używają domyślnego stanu śledzenia.",
+	addGameRule: "Dodaj regułę gry",
+	ruleStatus: "Stan",
+	"default": "Domyślny",
+	pause: "Wstrzymaj",
+	hidden: "Ukryta",
+	ignore: "Ignoruj",
+	removeRuleTitle: "Usunąć regułę śledzenia?",
+	removeRuleBody: "Ta gra wróci do domyślnego stanu śledzenia.",
+	ruleFailure: "Nie udało się zaktualizować reguły śledzenia.",
+	emptyCandidates: "Brak dostępnych kwalifikujących się gier.",
+	associations: "Powiązania gier",
+	createGroup: "Utwórz grupę",
+	noAssociations: "Brak powiązań gier.",
+	parent: "Gra nadrzędna",
+	members: "Członkowie",
+	detach: "Odłącz",
+	detachTitle: "Odłączyć grę?",
+	detachBody: "Ta gra nie będzie już współdzielić czasu gry z grą nadrzędną.",
+	changeParent: "Zmień grę nadrzędną",
+	dissolve: "Rozwiąż",
+	dissolveTitle: "Rozwiązać grupę powiązań?",
+	dissolveBody: "Spowoduje to usunięcie wszystkich powiązań w grupie.",
+	back: "Wstecz",
+	missingGameId: "W tym linku brakuje identyfikatora gry.",
+	adjustmentSaved: "Zapisano ręczną korektę czasu gry.",
+	trackingLegend: "Wstrzymaj: zatrzymuje śledzenie. Ukryte: ukrywa czas w raportach. Ignoruj: wyklucza grę.",
+	summary: "Podsumowanie",
+	refreshList: "Odśwież listę",
+	refreshData: "Odśwież dane",
+	trackingRulesHeading: "Reguły śledzenia",
+	addAction: "Dodaj",
+	ruleModes: "Tryby reguł",
+	groupsHeading: "Grupy",
+	createAction: "Utwórz",
+	groupParent: "Gra nadrzędna",
+	removeGroup: "Usuń grupę",
+	adjustTimeHeading: "Korekta czasu",
+	applyAdjustment: "Zastosuj korektę",
+	gamesHeading: "Gry",
+	sortActionHint: "Sortuj",
+	refreshActionHint: "Odśwież",
+	gameActivityActionHint: "Aktywność gry",
+	playtimeShareHeading: "Udział czasu gry",
+	otherGames: "Inne gry",
+	periodShare: "{{value}}% okresu",
+	avgSession: "Śr. {{value}}",
+	allDevicesHint: "Zsynchronizowane urządzenia",
+	thisDeviceHint: "Tylko to urządzenie",
+	filterModalTitle: "Filtruj raporty",
+	filterModalDescription: "Zawęź listę gier w tym raporcie bez zmiany zapisanych danych.",
+	filterSearchLabel: "Szukaj gry",
+	filterSearchPlaceholder: "Filtruj według tytułu gry...",
+	filterSourceHeading: "Źródło biblioteki",
+	filterSourceAll: "Wszystkie gry",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Spoza Steam",
+	filterActivityHeading: "Aktywność",
+	filterActivityAll: "Cała aktywność",
+	filterActivityRecent: "Ostatnie (14 dni)",
+	filterActivityMulti: "2+ sesje",
+	filterMinTimeHeading: "Minimalny czas gry",
+	filterMinTimeAny: "Dowolny",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 godz.+",
+	filterMinTime3h: "3 godz.+",
+	clearFilters: "Wyczyść filtry",
+	noMatchingGames: "Żadne gry nie pasują do aktywnych filtrów.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Brak czasu gry",
+	searchChip: "Szukaj: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
 	protondbRating: "Ocena ProtonDB: {{tier}}",
@@ -17316,6 +21902,111 @@ var panel$a = {
 var contextMenu$a = {
 	editMetadata: "Edytuj metadane..."
 };
+var playtimeSetup$a = {
+	title: "PlayTime",
+	enableLabel: "Włącz PlayTime",
+	enableDescription: "Zapisuj czas gry dla aktywnego konta Steam.",
+	activeAccount: "Aktywne konto Steam",
+	loading: "Wczytywanie...",
+	toolsHeading: "Raporty i narzędzia",
+	reports: "Raporty",
+	trackingStatus: "Stan śledzenia",
+	associations: "Powiązania",
+	manualAdjust: "Ręczna korekta",
+	preferencesHeading: "Wyświetlanie i śledzenie",
+	timeInHours: "Pokazuj czas w godzinach",
+	showSeconds: "Pokazuj sekundy",
+	weekStart: "Początek tygodnia",
+	monday: "Poniedziałek",
+	sunday: "Niedziela",
+	breakReminder: "Odstęp przypomnienia o przerwie",
+	noReminder: "Wył.",
+	minuteOption: "{{value}} min",
+	coverSize: "Rozmiar okładki",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Sortuj gry według",
+	sort_name: "Nazwy",
+	sort_recentlyLaunched: "Ostatnio uruchomione",
+	sort_firstPlaytime: "Pierwszej rozgrywki",
+	sort_mostPlayed: "Najczęściej grane",
+	sort_leastPlayed: "Najrzadziej grane",
+	sort_mostLaunched: "Najczęściej uruchamiane",
+	sort_leastLaunched: "Najrzadziej uruchamiane",
+	sort_mostAverageTimePlayed: "Najwyższego średniego czasu gry",
+	sort_leastAverageTimePlayed: "Najniższego średniego czasu gry",
+	checksumDetection: "Wykrywaj gry na podstawie sumy kontrolnej pliku",
+	mergedPlaytime: "Pokazuj łączny czas gry na grach nadrzędnych",
+	syncHeading: "Synchronizacja",
+	scopeLabel: "Zakres czasu gry",
+	thisDevice: "To urządzenie",
+	allDevices: "Wszystkie urządzenia",
+	syncStatus: "Stan synchronizacji",
+	syncMode_none: "Nie skonfigurowano",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Nie zsynchronizowano jeszcze żadnego urządzenia.",
+	deviceLabel: "Urządzenie",
+	lastSynced: "Ostatnia synchronizacja: {{value}}",
+	neverSynced: "Nigdy",
+	freshnessCurrent: "Aktualne",
+	freshnessStale: "Nieaktualne",
+	freshnessFailed: "Synchronizacja nie powiodła się",
+	configureSyncthing: "Konfiguruj Syncthing",
+	importR2Credentials: "Importuj dane logowania R2",
+	r2Connection: "Połączenie R2",
+	testConnection: "Testuj połączenie",
+	testingConnection: "Testowanie połączenia...",
+	r2ConnectionSuccess: "Połączenie działa.",
+	syncNow: "Synchronizuj teraz",
+	syncing: "Synchronizowanie...",
+	disconnectR2: "Odłącz R2",
+	disconnectTitle: "Odłączyć Cloudflare R2?",
+	disconnectBody: "Zapisane dane logowania R2 zostaną usunięte. Aby cofnąć dostęp, otwórz panel Cloudflare, przejdź do R2 > Zarządzaj tokenami API i unieważnij token.",
+	filePickerUnavailable: "Selektor plików jest niedostępny.",
+	importHeading: "Import",
+	importScanLoading: "Wyszukiwanie danych PlayTime...",
+	importScanEmpty: "Nie znaleziono niezaimportowanych danych PlayTime.",
+	importFromPlayTime: "Importuj z PlayTime",
+	importAccountsHeading: "Konta do zaimportowania",
+	importNoAccounts: "Brak kont dostępnych do importu.",
+	importLastPlayed: "Ostatnio grano: {{value}}",
+	legacyTarget: "Przypisz stare dane główne do konta Steam",
+	legacyDoNotImport: "Nie importuj",
+	importing: "Importowanie danych PlayTime...",
+	done: "Gotowe",
+	syncthingNotDetected: "Nie wykryto Syncthing",
+	syncthingNotDetectedHint: "Uruchom Syncthing i sparuj urządzenia przed skonfigurowaniem folderu współdzielonego.",
+	syncthingFolderPath: "Ścieżka folderu",
+	syncthingDefaultFolderPath: "Zostanie automatycznie utworzony w ~/PlayTime Sync",
+	syncthingNoDevices: "Nie znaleziono sparowanych urządzeń.",
+	r2ReviewTitle: "Sprawdź ustawienia Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Punkt końcowy",
+	r2AccessKey: "Prefiks klucza dostępu",
+	importAction: "Importuj",
+	configureAction: "Skonfiguruj",
+	manualSync: "Synchronizacja ręczna",
+	sessionCount_one: "{{value}} sesja",
+	sessionCount_few: "{{value}} sesje",
+	sessionCount_many: "{{value}} sesji",
+	sessionCount_other: "{{value}} sesji",
+	gameCount_one: "{{value}} gra",
+	gameCount_few: "{{value}} gry",
+	gameCount_many: "{{value}} gier",
+	gameCount_other: "{{value}} gry",
+	syncPublished_one: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenie.",
+	syncPublished_few: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenia.",
+	syncPublished_many: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzeń.",
+	syncPublished_other: "Synchronizacja zakończona. Zaktualizowano {{value}} urządzenia.",
+	syncNoChange_one: "Synchronizacja zakończona. {{value}} urządzenie jest już aktualne.",
+	syncNoChange_few: "Synchronizacja zakończona. {{value}} urządzenia są już aktualne.",
+	syncNoChange_many: "Synchronizacja zakończona. {{value}} urządzeń jest już aktualnych.",
+	syncNoChange_other: "Synchronizacja zakończona. {{value}} urządzenia jest już aktualnych.",
+	importResultSummary_one: "Zaimportowano {{value}} wiersz.",
+	importResultSummary_few: "Zaimportowano {{value}} wiersze.",
+	importResultSummary_many: "Zaimportowano {{value}} wierszy.",
+	importResultSummary_other: "Zaimportowano {{value}} wiersza."
+};
 var conflicts$a = {
 	pluginConflict: "Wtyczka {{pluginName}} jest włączona w Decky Loader. Wyłącz ją, aby używać tutaj {{feature}}.",
 	pluginConflictSaved: "Ustawienie zostało zapisane; ta funkcja wznowi działanie po wyłączeniu drugiej wtyczki.",
@@ -17334,7 +22025,8 @@ var editor$a = {
 		storeCategories: "Kategorie sklepu",
 		shortcutName: "Nazwa skrótu",
 		advanced: "Zaawansowane",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Bieżące dopasowanie",
 	loadFromSteam: "Wczytaj ze Steam",
@@ -17694,7 +22386,9 @@ var plPL = {
 	miniAchievements: miniAchievements$a,
 	controllerTypes: controllerTypes$a,
 	quickLinks: quickLinks$a,
+	playtimeCore: playtimeCore$a,
 	qam: qam$a,
+	playtimeScreens: playtimeScreens$a,
 	storeRow: storeRow$a,
 	trailers: trailers$a,
 	protondb: protondb$a,
@@ -17702,6 +22396,7 @@ var plPL = {
 	community: community$a,
 	panel: panel$a,
 	contextMenu: contextMenu$a,
+	playtimeSetup: playtimeSetup$a,
 	conflicts: conflicts$a,
 	editor: editor$a,
 	matchPicker: matchPicker$a,
@@ -17862,6 +22557,18 @@ var controllerTypes$9 = {
 var quickLinks$9 = {
 	dlc: "DLC",
 	pointsShop: "Loja de Pontos"
+};
+var playtimeCore$9 = {
+	breakReminder: {
+		title: "Hora de fazer uma pausa",
+		body: "Você está jogando há {{minutes}} min. Faça uma pausa rápida."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$9 = {
 	hltb: {
@@ -18199,6 +22906,205 @@ var qam$9 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$9 = {
+	reports: "Relatórios",
+	weekly: "Semanal",
+	monthly: "Mensal",
+	allTime: "Todo o período",
+	scope: "Escopo",
+	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Todos os dispositivos",
+	total: "Total",
+	dailyAverage: "Média diária",
+	activeDays: "Dias ativos",
+	byDay: "Por dia",
+	byGame: "Por jogo",
+	noPeriodActivity: "Não há tempo de jogo neste período.",
+	noGameActivity: "Ainda não há atividade nos jogos.",
+	noTime: "—",
+	lastPlayed: "Última vez jogado",
+	sessions: "Sessões",
+	recent: "Recentes",
+	gameActivity: "Atividade do jogo",
+	monthlyActivity: "Atividade mensal",
+	noSessions: "Nenhuma sessão registrada este ano.",
+	previous: "Anterior",
+	next: "Próximo",
+	manual: "Manual",
+	disabledNotice: "Ative o PlayTime nas configurações para ver esta página.",
+	featureName: "PlayTime",
+	manualAdjust: "Ajuste manual do tempo de jogo",
+	currentTotal: "Total atual",
+	newTotal: "Novo total",
+	hours: "Horas",
+	minutes: "Minutos",
+	seconds: "Segundos",
+	delta: "Alteração",
+	reviewApply: "Revisar e aplicar",
+	manualReviewTitle: "Aplicar correção manual?",
+	manualReviewBody: "Isso substituirá o tempo total do jogo selecionado pelo novo total.",
+	selectGame: "Selecione um jogo",
+	invalidTime: "Digite um tempo inteiro não negativo.",
+	trackingStatus: "Status de rastreamento",
+	allDefault: "Todos os jogos usam o status de rastreamento padrão.",
+	addGameRule: "Adicionar regra de jogo",
+	ruleStatus: "Status",
+	"default": "Padrão",
+	pause: "Pausar",
+	hidden: "Oculto",
+	ignore: "Ignorar",
+	removeRuleTitle: "Remover regra de rastreamento?",
+	removeRuleBody: "Este jogo voltará ao status de rastreamento padrão.",
+	ruleFailure: "Não foi possível atualizar a regra de rastreamento.",
+	emptyCandidates: "Não há jogos elegíveis disponíveis.",
+	associations: "Associações de jogos",
+	createGroup: "Criar grupo",
+	noAssociations: "Não há associações de jogos.",
+	parent: "Jogo principal",
+	members: "Membros",
+	detach: "Desvincular",
+	detachTitle: "Desvincular jogo?",
+	detachBody: "Este jogo não compartilhará mais o tempo de jogo com seu jogo principal.",
+	changeParent: "Alterar jogo principal",
+	dissolve: "Dissolver",
+	dissolveTitle: "Dissolver grupo de associações?",
+	dissolveBody: "Isso removerá todas as associações do grupo.",
+	back: "Voltar",
+	missingGameId: "Falta o ID do jogo neste link.",
+	adjustmentSaved: "Ajuste manual do tempo de jogo salvo.",
+	trackingLegend: "Pausar: interrompe o registro. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
+	summary: "Resumo",
+	refreshList: "Atualizar lista",
+	refreshData: "Atualizar dados",
+	trackingRulesHeading: "Regras de rastreamento",
+	addAction: "Adicionar",
+	ruleModes: "Modos de regra",
+	groupsHeading: "Grupos",
+	createAction: "Criar",
+	groupParent: "Jogo principal",
+	removeGroup: "Remover grupo",
+	adjustTimeHeading: "Ajuste de tempo",
+	applyAdjustment: "Aplicar ajuste",
+	gamesHeading: "Jogos",
+	sortActionHint: "Ordenar",
+	refreshActionHint: "Atualizar",
+	gameActivityActionHint: "Atividade do jogo",
+	playtimeShareHeading: "Distribuição do tempo",
+	otherGames: "Outros jogos",
+	periodShare: "{{value}}% do período",
+	avgSession: "Média {{value}}",
+	allDevicesHint: "Dispositivos sincronizados",
+	thisDeviceHint: "Apenas este dispositivo",
+	filterModalTitle: "Filtrar relatórios",
+	filterModalDescription: "Refine os jogos exibidos neste relatório sem alterar os dados salvos.",
+	filterSearchLabel: "Buscar jogo",
+	filterSearchPlaceholder: "Filtrar por título do jogo...",
+	filterSourceHeading: "Origem da biblioteca",
+	filterSourceAll: "Todos os jogos",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Não-Steam",
+	filterActivityHeading: "Atividade",
+	filterActivityAll: "Toda atividade",
+	filterActivityRecent: "Recentes (14 dias)",
+	filterActivityMulti: "2+ sessões",
+	filterMinTimeHeading: "Tempo mínimo",
+	filterMinTimeAny: "Qualquer",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Limpar filtros",
+	noMatchingGames: "Nenhum jogo corresponde aos filtros ativos.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Sem tempo de jogo",
+	searchChip: "Busca: {{query}}",
+	yearTotal: "Total de {{year}}",
+	avgSessionLabel: "Média por sessão",
+	playtimeByDevice: "Tempo por dispositivo",
+	weekdayVsWeekend: "Dias úteis vs. fim de semana",
+	weekdays: "Dias úteis",
+	weekends: "Fins de semana",
+	longestSession: "Mais longa: {{value}}",
+	lastPlayedMeta: "Última partida {{date}}",
+	firstRecordedMeta: "Primeiro registro {{date}}",
+	multiDeviceBadge: "Sincronizado ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: Sem tempo de jogo",
+	filterMonthActionHint: "Filtrar mês",
+	clearMonthFilter: "Limpar filtro de mês",
+	sessionSortNewest: "Mais recentes",
+	sessionSortOldest: "Mais antigas",
+	sessionSortLongest: "Mais longas",
+	noMonthSessions: "Nenhuma sessão registrada em {{month}}.",
+	yearShare: "{{value}}% do ano",
+	editorActivityHeading: "Atividade",
+	editorTrackingHeading: "Monitoramento",
+	editorLastPlayedLabel: "Última partida",
+	editorNoPlaytimeYet: "Nenhum tempo registrado ainda",
+	editorLaunchToTrack: "Inicie o jogo para começar a registrar",
+	editorNoSessionsRecorded: "Nenhuma sessão registrada",
+	editorActivityDescription: "Veja o resumo mensal, a divisão por dispositivo e as sessões deste jogo.",
+	editorOpenActivityAction: "Abrir atividade",
+	editorAdjustDescription: "Ajuste o tempo total registrado para este jogo.",
+	editorAdjustAction: "Ajustar tempo",
+	editorSettingsLabel: "Configurações do PlayTime",
+	editorSettingsDescription: "Configure sincronização, relatórios, lembretes de pausa e importação.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
 	protondbRating: "Avaliação do ProtonDB: {{tier}}",
@@ -18311,6 +23217,106 @@ var panel$9 = {
 var contextMenu$9 = {
 	editMetadata: "Editar metadados..."
 };
+var playtimeSetup$9 = {
+	title: "PlayTime",
+	enableLabel: "Ativar PlayTime",
+	enableDescription: "Registrar o tempo de jogo da conta Steam ativa.",
+	activeAccount: "Conta Steam ativa",
+	loading: "Carregando...",
+	toolsHeading: "Relatórios e ferramentas",
+	reports: "Relatórios",
+	trackingStatus: "Status de rastreamento",
+	associations: "Associações",
+	manualAdjust: "Ajuste manual",
+	preferencesHeading: "Exibição e rastreamento",
+	timeInHours: "Mostrar o tempo em horas",
+	showSeconds: "Mostrar segundos",
+	weekStart: "A semana começa em",
+	monday: "Segunda-feira",
+	sunday: "Domingo",
+	breakReminder: "Intervalo do lembrete de pausa",
+	noReminder: "Desativado",
+	minuteOption: "{{value}} minutos",
+	coverSize: "Tamanho da capa",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Ordenar jogos por",
+	sort_name: "Nome",
+	sort_recentlyLaunched: "Iniciados recentemente",
+	sort_firstPlaytime: "Primeira vez jogados",
+	sort_mostPlayed: "Mais jogados",
+	sort_leastPlayed: "Menos jogados",
+	sort_mostLaunched: "Mais iniciados",
+	sort_leastLaunched: "Menos iniciados",
+	sort_mostAverageTimePlayed: "Maior tempo médio de jogo",
+	sort_leastAverageTimePlayed: "Menor tempo médio de jogo",
+	checksumDetection: "Detectar jogos pela soma de verificação do arquivo",
+	mergedPlaytime: "Mostrar o tempo combinado nos jogos principais",
+	syncHeading: "Sincronização",
+	scopeLabel: "Escopo do tempo de jogo",
+	thisDevice: "Este dispositivo",
+	allDevices: "Todos os dispositivos",
+	syncStatus: "Status da sincronização",
+	syncMode_none: "Não configurado",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Nenhum dispositivo foi sincronizado ainda.",
+	deviceLabel: "Dispositivo",
+	lastSynced: "Última sincronização: {{value}}",
+	neverSynced: "Nunca",
+	freshnessCurrent: "Atualizado",
+	freshnessStale: "Desatualizado",
+	freshnessFailed: "Falha na sincronização",
+	configureSyncthing: "Configurar Syncthing",
+	importR2Credentials: "Importar credenciais do R2",
+	r2Connection: "Conexão R2",
+	testConnection: "Testar conexão",
+	testingConnection: "Testando conexão...",
+	r2ConnectionSuccess: "Conexão bem-sucedida.",
+	syncNow: "Sincronizar agora",
+	syncing: "Sincronizando...",
+	disconnectR2: "Desconectar R2",
+	disconnectTitle: "Desconectar o Cloudflare R2?",
+	disconnectBody: "As credenciais salvas do R2 serão removidas. Para revogar o acesso, abra o painel do Cloudflare, acesse R2 > Gerenciar tokens de API e revogue o token.",
+	filePickerUnavailable: "O seletor de arquivos está indisponível.",
+	importHeading: "Importação",
+	importScanLoading: "Verificando dados do PlayTime...",
+	importScanEmpty: "Nenhum dado do PlayTime pendente de importação foi encontrado.",
+	importFromPlayTime: "Importar do PlayTime",
+	importAccountsHeading: "Contas para importar",
+	importNoAccounts: "Não há contas disponíveis para importar.",
+	importLastPlayed: "Última partida: {{value}}",
+	legacyTarget: "Atribuir os dados antigos da raiz a uma conta Steam",
+	legacyDoNotImport: "Não importar",
+	importing: "Importando dados do PlayTime...",
+	done: "Concluído",
+	syncthingNotDetected: "Syncthing não detectado",
+	syncthingNotDetectedHint: "Inicie o Syncthing e pareie os dispositivos antes de configurar uma pasta compartilhada.",
+	syncthingFolderPath: "Caminho da pasta",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
+	syncthingNoDevices: "Nenhum dispositivo pareado foi encontrado.",
+	r2ReviewTitle: "Revisar as configurações do Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Endpoint",
+	r2AccessKey: "Prefixo da chave de acesso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronização manual",
+	sessionCount_one: "{{value}} sessão",
+	sessionCount_many: "{{value}} sessões",
+	sessionCount_other: "{{value}} sessões",
+	gameCount_one: "{{value}} jogo",
+	gameCount_many: "{{value}} jogos",
+	gameCount_other: "{{value}} jogos",
+	syncPublished_one: "Sincronização concluída. {{value}} dispositivo atualizado.",
+	syncPublished_many: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncPublished_other: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncNoChange_one: "Sincronização concluída. {{value}} dispositivo já está atualizado.",
+	syncNoChange_many: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	importResultSummary_one: "{{value}} linha importada.",
+	importResultSummary_many: "{{value}} linhas importadas.",
+	importResultSummary_other: "{{value}} linhas importadas."
+};
 var conflicts$9 = {
 	pluginConflict: "{{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
 	pluginConflictSaved: "Sua configuração foi salva; este recurso voltará quando o outro plugin for desativado.",
@@ -18329,7 +23335,8 @@ var editor$9 = {
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
 		advanced: "Avançado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar da Steam",
@@ -18689,7 +23696,9 @@ var ptBR = {
 	miniAchievements: miniAchievements$9,
 	controllerTypes: controllerTypes$9,
 	quickLinks: quickLinks$9,
+	playtimeCore: playtimeCore$9,
 	qam: qam$9,
+	playtimeScreens: playtimeScreens$9,
 	storeRow: storeRow$9,
 	trailers: trailers$9,
 	protondb: protondb$9,
@@ -18697,6 +23706,7 @@ var ptBR = {
 	community: community$9,
 	panel: panel$9,
 	contextMenu: contextMenu$9,
+	playtimeSetup: playtimeSetup$9,
 	conflicts: conflicts$9,
 	editor: editor$9,
 	matchPicker: matchPicker$9,
@@ -18857,6 +23867,18 @@ var controllerTypes$8 = {
 var quickLinks$8 = {
 	dlc: "DLC",
 	pointsShop: "Loja de Pontos"
+};
+var playtimeCore$8 = {
+	breakReminder: {
+		title: "Está na hora de fazer uma pausa",
+		body: "Está a jogar há {{minutes}} min. Faça uma pequena pausa."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$8 = {
 	hltb: {
@@ -19194,6 +24216,205 @@ var qam$8 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$8 = {
+	reports: "Relatórios",
+	weekly: "Semanal",
+	monthly: "Mensal",
+	allTime: "Todo o período",
+	scope: "Âmbito",
+	thisDevice: "Este dispositivo",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Todos os dispositivos",
+	total: "Total",
+	dailyAverage: "Média diária",
+	activeDays: "Dias ativos",
+	byDay: "Por dia",
+	byGame: "Por jogo",
+	noPeriodActivity: "Não há tempo de jogo neste período.",
+	noGameActivity: "Ainda não existe atividade nos jogos.",
+	noTime: "—",
+	lastPlayed: "Última vez jogado",
+	sessions: "Sessões",
+	recent: "Recentemente",
+	gameActivity: "Actividade do jogo",
+	monthlyActivity: "Actividade mensal",
+	noSessions: "Não há sessões registadas este ano.",
+	previous: "Anterior",
+	next: "Seguinte",
+	manual: "Manual",
+	disabledNotice: "Ative o PlayTime nas Definições para ver esta página.",
+	featureName: "PlayTime",
+	manualAdjust: "Ajuste manual do tempo de jogo",
+	currentTotal: "Total atual",
+	newTotal: "Novo total",
+	hours: "Horas",
+	minutes: "Minutos",
+	seconds: "Segundos",
+	delta: "Alteração",
+	reviewApply: "Rever e aplicar",
+	manualReviewTitle: "Aplicar correção manual?",
+	manualReviewBody: "Isto substitui o tempo total do jogo selecionado pelo novo total.",
+	selectGame: "Selecione um jogo",
+	invalidTime: "Introduza um tempo inteiro não negativo.",
+	trackingStatus: "Estado de rastreio",
+	allDefault: "Todos os jogos usam o estado de rastreio predefinido.",
+	addGameRule: "Adicionar regra de jogo",
+	ruleStatus: "Estado",
+	"default": "Predefinido",
+	pause: "Pausa",
+	hidden: "Oculto",
+	ignore: "Ignorar",
+	removeRuleTitle: "Remover regra de rastreio?",
+	removeRuleBody: "Este jogo voltará ao estado de rastreio predefinido.",
+	ruleFailure: "Não foi possível atualizar a regra de rastreio.",
+	emptyCandidates: "Não existem jogos elegíveis.",
+	associations: "Associações de jogos",
+	createGroup: "Criar grupo",
+	noAssociations: "Não existem associações de jogos.",
+	parent: "Jogo principal",
+	members: "Membros",
+	detach: "Desassociar",
+	detachTitle: "Desassociar jogo?",
+	detachBody: "Este jogo deixará de partilhar tempo de jogo com o jogo principal.",
+	changeParent: "Alterar jogo principal",
+	dissolve: "Dissolver",
+	dissolveTitle: "Dissolver grupo de associações?",
+	dissolveBody: "Isto removerá todas as associações do grupo.",
+	back: "Voltar",
+	missingGameId: "Falta o ID do jogo nesta ligação.",
+	adjustmentSaved: "Ajuste manual do tempo de jogo guardado.",
+	trackingLegend: "Pausa: para o registo. Oculto: oculta o tempo dos relatórios. Ignorar: exclui o jogo.",
+	summary: "Resumo",
+	refreshList: "Atualizar lista",
+	refreshData: "Atualizar dados",
+	trackingRulesHeading: "Regras de registo",
+	addAction: "Adicionar",
+	ruleModes: "Modos de regra",
+	groupsHeading: "Grupos",
+	createAction: "Criar",
+	groupParent: "Jogo principal",
+	removeGroup: "Remover grupo",
+	adjustTimeHeading: "Ajuste de tempo",
+	applyAdjustment: "Aplicar ajuste",
+	gamesHeading: "Jogos",
+	sortActionHint: "Ordenar",
+	refreshActionHint: "Atualizar",
+	gameActivityActionHint: "Atividade do jogo",
+	playtimeShareHeading: "Distribuição do tempo",
+	otherGames: "Outros jogos",
+	periodShare: "{{value}}% do período",
+	avgSession: "Média {{value}}",
+	allDevicesHint: "Dispositivos sincronizados",
+	thisDeviceHint: "Apenas este dispositivo",
+	filterModalTitle: "Filtrar relatórios",
+	filterModalDescription: "Filtre os jogos apresentados neste relatório sem alterar os dados guardados.",
+	filterSearchLabel: "Procurar jogo",
+	filterSearchPlaceholder: "Filtrar por título do jogo...",
+	filterSourceHeading: "Origem da biblioteca",
+	filterSourceAll: "Todos os jogos",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Não-Steam",
+	filterActivityHeading: "Atividade",
+	filterActivityAll: "Toda a atividade",
+	filterActivityRecent: "Recentes (14 dias)",
+	filterActivityMulti: "2+ sessões",
+	filterMinTimeHeading: "Tempo mínimo",
+	filterMinTimeAny: "Qualquer",
+	filterMinTime30m: "30 min+",
+	filterMinTime1h: "1 h+",
+	filterMinTime3h: "3 h+",
+	clearFilters: "Limpar filtros",
+	noMatchingGames: "Nenhum jogo corresponde aos filtros ativos.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Sem tempo de jogo",
+	searchChip: "Pesquisa: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
 	protondbRating: "Classificação ProtonDB: {{tier}}",
@@ -19306,6 +24527,106 @@ var panel$8 = {
 var contextMenu$8 = {
 	editMetadata: "Editar metadados..."
 };
+var playtimeSetup$8 = {
+	title: "PlayTime",
+	enableLabel: "Ativar PlayTime",
+	enableDescription: "Registar o tempo de jogo da conta Steam ativa.",
+	activeAccount: "Conta Steam ativa",
+	loading: "A carregar...",
+	toolsHeading: "Relatórios e ferramentas",
+	reports: "Relatórios",
+	trackingStatus: "Estado do acompanhamento",
+	associations: "Associações",
+	manualAdjust: "Ajuste manual",
+	preferencesHeading: "Apresentação e acompanhamento",
+	timeInHours: "Mostrar o tempo em horas",
+	showSeconds: "Mostrar segundos",
+	weekStart: "A semana começa em",
+	monday: "Segunda-feira",
+	sunday: "Domingo",
+	breakReminder: "Intervalo do lembrete de pausa",
+	noReminder: "Desativado",
+	minuteOption: "{{value}} minutos",
+	coverSize: "Tamanho da capa",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Ordenar jogos por",
+	sort_name: "Nome",
+	sort_recentlyLaunched: "Iniciados recentemente",
+	sort_firstPlaytime: "Primeira vez jogados",
+	sort_mostPlayed: "Mais jogados",
+	sort_leastPlayed: "Menos jogados",
+	sort_mostLaunched: "Mais iniciados",
+	sort_leastLaunched: "Menos iniciados",
+	sort_mostAverageTimePlayed: "Maior tempo médio de jogo",
+	sort_leastAverageTimePlayed: "Menor tempo médio de jogo",
+	checksumDetection: "Detetar jogos pela soma de verificação do ficheiro",
+	mergedPlaytime: "Mostrar o tempo combinado nos jogos principais",
+	syncHeading: "Sincronização",
+	scopeLabel: "Âmbito do tempo de jogo",
+	thisDevice: "Este dispositivo",
+	allDevices: "Todos os dispositivos",
+	syncStatus: "Estado da sincronização",
+	syncMode_none: "Não configurado",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Ainda não foi sincronizado nenhum dispositivo.",
+	deviceLabel: "Dispositivo",
+	lastSynced: "Última sincronização: {{value}}",
+	neverSynced: "Nunca",
+	freshnessCurrent: "Atualizado",
+	freshnessStale: "Desatualizado",
+	freshnessFailed: "Falha na sincronização",
+	configureSyncthing: "Configurar Syncthing",
+	importR2Credentials: "Importar credenciais de R2",
+	r2Connection: "Ligação R2",
+	testConnection: "Testar ligação",
+	testingConnection: "A testar a ligação...",
+	r2ConnectionSuccess: "Ligação efetuada com sucesso.",
+	syncNow: "Sincronizar agora",
+	syncing: "A sincronizar...",
+	disconnectR2: "Desligar R2",
+	disconnectTitle: "Desligar o Cloudflare R2?",
+	disconnectBody: "As credenciais R2 guardadas serão removidas. Para revogar o acesso, abra o painel do Cloudflare, aceda a R2 > Gerir tokens de API e revogue o token.",
+	filePickerUnavailable: "O seletor de ficheiros não está disponível.",
+	importHeading: "Importação",
+	importScanLoading: "A procurar dados do PlayTime...",
+	importScanEmpty: "Não foram encontrados dados do PlayTime por importar.",
+	importFromPlayTime: "Importar do PlayTime",
+	importAccountsHeading: "Contas a importar",
+	importNoAccounts: "Não há contas disponíveis para importar.",
+	importLastPlayed: "Último jogo: {{value}}",
+	legacyTarget: "Atribuir os dados antigos da raiz a uma conta Steam",
+	legacyDoNotImport: "Não importar",
+	importing: "A importar dados do PlayTime...",
+	done: "Concluído",
+	syncthingNotDetected: "Syncthing não detetado",
+	syncthingNotDetectedHint: "Inicie o Syncthing e emparelhe os dispositivos antes de configurar uma pasta partilhada.",
+	syncthingFolderPath: "Caminho da pasta",
+	syncthingDefaultFolderPath: "Criada automaticamente em ~/PlayTime Sync",
+	syncthingNoDevices: "Não foram encontrados dispositivos emparelhados.",
+	r2ReviewTitle: "Rever as definições do Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Ponto final",
+	r2AccessKey: "Prefixo da chave de acesso",
+	importAction: "Importar",
+	configureAction: "Configurar",
+	manualSync: "Sincronização manual",
+	sessionCount_one: "{{value}} sessão",
+	sessionCount_many: "{{value}} sessões",
+	sessionCount_other: "{{value}} sessões",
+	gameCount_one: "{{value}} jogo",
+	gameCount_many: "{{value}} jogos",
+	gameCount_other: "{{value}} jogos",
+	syncPublished_one: "Sincronização concluída. {{value}} dispositivo atualizado.",
+	syncPublished_many: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncPublished_other: "Sincronização concluída. {{value}} dispositivos atualizados.",
+	syncNoChange_one: "Sincronização concluída. {{value}} dispositivo já está atualizado.",
+	syncNoChange_many: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
+	importResultSummary_one: "{{value}} linha importada.",
+	importResultSummary_many: "{{value}} linhas importadas.",
+	importResultSummary_other: "{{value}} linhas importadas."
+};
 var conflicts$8 = {
 	pluginConflict: "O {{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
 	pluginConflictSaved: "A sua definição foi guardada; esta funcionalidade será retomada quando o outro plugin for desativado.",
@@ -19324,7 +24645,8 @@ var editor$8 = {
 		storeCategories: "Categorias da loja",
 		shortcutName: "Nome do atalho",
 		advanced: "Avançado",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
 	loadFromSteam: "Carregar a partir da Steam",
@@ -19684,7 +25006,9 @@ var ptPT = {
 	miniAchievements: miniAchievements$8,
 	controllerTypes: controllerTypes$8,
 	quickLinks: quickLinks$8,
+	playtimeCore: playtimeCore$8,
 	qam: qam$8,
+	playtimeScreens: playtimeScreens$8,
 	storeRow: storeRow$8,
 	trailers: trailers$8,
 	protondb: protondb$8,
@@ -19692,6 +25016,7 @@ var ptPT = {
 	community: community$8,
 	panel: panel$8,
 	contextMenu: contextMenu$8,
+	playtimeSetup: playtimeSetup$8,
 	conflicts: conflicts$8,
 	editor: editor$8,
 	matchPicker: matchPicker$8,
@@ -19852,6 +25177,18 @@ var controllerTypes$7 = {
 var quickLinks$7 = {
 	dlc: "DLC",
 	pointsShop: "Magazinul cu puncte"
+};
+var playtimeCore$7 = {
+	breakReminder: {
+		title: "E timpul pentru o pauză",
+		body: "Te joci de {{minutes}} min. Ia o pauză scurtă."
+	},
+	units: {
+		daysShort: "{{value}} z",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$7 = {
 	hltb: {
@@ -20189,6 +25526,205 @@ var qam$7 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$7 = {
+	reports: "Rapoarte",
+	weekly: "Săptămânal",
+	monthly: "Lunar",
+	allTime: "Tot timpul",
+	scope: "Domeniu",
+	thisDevice: "Acest dispozitiv",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Toate dispozitivele",
+	total: "Total",
+	dailyAverage: "Media zilnică",
+	activeDays: "Zile active",
+	byDay: "Pe zi",
+	byGame: "Pe joc",
+	noPeriodActivity: "Nu există timp de joc în această perioadă.",
+	noGameActivity: "Nu există încă activitate de joc.",
+	noTime: "—",
+	lastPlayed: "Jucat ultima dată",
+	sessions: "Sesiuni",
+	recent: "Recent",
+	gameActivity: "Activitate joc",
+	monthlyActivity: "Activitate lunară",
+	noSessions: "Nu există sesiuni înregistrate anul acesta.",
+	previous: "Anterior",
+	next: "Următor",
+	manual: "Manual",
+	disabledNotice: "Activează PlayTime în Setări pentru a vedea această pagină.",
+	featureName: "PlayTime",
+	manualAdjust: "Ajustare manuală a timpului de joc",
+	currentTotal: "Total curent",
+	newTotal: "Total nou",
+	hours: "Ore",
+	minutes: "Minute",
+	seconds: "Secunde",
+	delta: "Modificare",
+	reviewApply: "Verifică și aplică",
+	manualReviewTitle: "Aplici corecția manuală?",
+	manualReviewBody: "Aceasta înlocuiește timpul total al jocului selectat cu noua valoare.",
+	selectGame: "Selectează un joc",
+	invalidTime: "Introdu un timp întreg nenegativ.",
+	trackingStatus: "Stare de urmărire",
+	allDefault: "Toate jocurile folosesc starea implicită de urmărire.",
+	addGameRule: "Adaugă o regulă pentru joc",
+	ruleStatus: "Stare",
+	"default": "Implicit",
+	pause: "Pauză",
+	hidden: "Ascuns",
+	ignore: "Ignoră",
+	removeRuleTitle: "Elimini regula de urmărire?",
+	removeRuleBody: "Acest joc va reveni la starea implicită de urmărire.",
+	ruleFailure: "Regula de urmărire nu a putut fi actualizată.",
+	emptyCandidates: "Nu sunt disponibile jocuri eligibile.",
+	associations: "Asocieri de jocuri",
+	createGroup: "Creează grup",
+	noAssociations: "Nu există asocieri de jocuri.",
+	parent: "Joc părinte",
+	members: "Membri",
+	detach: "Detașează",
+	detachTitle: "Detașezi jocul?",
+	detachBody: "Acest joc nu va mai partaja timpul de joc cu părintele său.",
+	changeParent: "Schimbă părintele",
+	dissolve: "Desființează",
+	dissolveTitle: "Desființezi grupul de asocieri?",
+	dissolveBody: "Aceasta va elimina toate asocierile din grup.",
+	back: "Înapoi",
+	missingGameId: "Acest link nu conține ID-ul jocului.",
+	adjustmentSaved: "Ajustarea manuală a timpului de joc a fost salvată.",
+	trackingLegend: "Pauză: oprește urmărirea. Ascuns: ascunde timpul din rapoarte. Ignoră: exclude jocul.",
+	summary: "Rezumat",
+	refreshList: "Reîmprospătează lista",
+	refreshData: "Reîmprospătează datele",
+	trackingRulesHeading: "Reguli de urmărire",
+	addAction: "Adaugă",
+	ruleModes: "Moduri de reguli",
+	groupsHeading: "Grupuri",
+	createAction: "Creează",
+	groupParent: "Joc principal",
+	removeGroup: "Elimină grupul",
+	adjustTimeHeading: "Ajustare timp",
+	applyAdjustment: "Aplică ajustarea",
+	gamesHeading: "Jocuri",
+	sortActionHint: "Sortează",
+	refreshActionHint: "Reîmprospătează",
+	gameActivityActionHint: "Activitate joc",
+	playtimeShareHeading: "Distribuția timpului",
+	otherGames: "Alte jocuri",
+	periodShare: "{{value}}% din perioadă",
+	avgSession: "Medie {{value}}",
+	allDevicesHint: "Dispozitive sincronizate",
+	thisDeviceHint: "Doar acest dispozitiv",
+	filterModalTitle: "Filtrează rapoartele",
+	filterModalDescription: "Restrânge jocurile afișate în acest raport fără a modifica datele salvate.",
+	filterSearchLabel: "Caută joc",
+	filterSearchPlaceholder: "Filtrează după titlul jocului...",
+	filterSourceHeading: "Sursă bibliotecă",
+	filterSourceAll: "Toate jocurile",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Non-Steam",
+	filterActivityHeading: "Activitate",
+	filterActivityAll: "Toată activitatea",
+	filterActivityRecent: "Recent (14 zile)",
+	filterActivityMulti: "2+ sesiuni",
+	filterMinTimeHeading: "Timp minim de joc",
+	filterMinTimeAny: "Oricare",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1h+",
+	filterMinTime3h: "3h+",
+	clearFilters: "Șterge filtrele",
+	noMatchingGames: "Niciun joc nu corespunde filtrelor active.",
+	daySummary: "{{day}}: {{duration}} · Top: {{game}}",
+	daySummaryEmpty: "{{day}}: Fără timp de joc",
+	searchChip: "Căutare: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
 	protondbRating: "Evaluare ProtonDB: {{tier}}",
@@ -20301,6 +25837,106 @@ var panel$7 = {
 var contextMenu$7 = {
 	editMetadata: "Editează metadatele..."
 };
+var playtimeSetup$7 = {
+	title: "PlayTime",
+	enableLabel: "Activează PlayTime",
+	enableDescription: "Înregistrează timpul de joc pentru contul Steam activ.",
+	activeAccount: "Cont Steam activ",
+	loading: "Se încarcă...",
+	toolsHeading: "Rapoarte și instrumente",
+	reports: "Rapoarte",
+	trackingStatus: "Starea urmăririi",
+	associations: "Asocieri",
+	manualAdjust: "Ajustare manuală",
+	preferencesHeading: "Afișare și urmărire",
+	timeInHours: "Afișează timpul în ore",
+	showSeconds: "Afișează secundele",
+	weekStart: "Săptămâna începe luni",
+	monday: "Luni",
+	sunday: "Duminică",
+	breakReminder: "Intervalul mementoului de pauză",
+	noReminder: "Dezactivat",
+	minuteOption: "{{value}} minute",
+	coverSize: "Dimensiunea copertei",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Sortează jocurile după",
+	sort_name: "Nume",
+	sort_recentlyLaunched: "Lansate recent",
+	sort_firstPlaytime: "Prima sesiune",
+	sort_mostPlayed: "Cele mai jucate",
+	sort_leastPlayed: "Cele mai puțin jucate",
+	sort_mostLaunched: "Lansate cel mai des",
+	sort_leastLaunched: "Lansate cel mai rar",
+	sort_mostAverageTimePlayed: "Cel mai mare timp mediu de joc",
+	sort_leastAverageTimePlayed: "Cel mai mic timp mediu de joc",
+	checksumDetection: "Detectează jocurile după suma de control a fișierului",
+	mergedPlaytime: "Afișează timpul combinat pe jocurile principale",
+	syncHeading: "Sincronizare",
+	scopeLabel: "Domeniul timpului de joc",
+	thisDevice: "Acest dispozitiv",
+	allDevices: "Toate dispozitivele",
+	syncStatus: "Starea sincronizării",
+	syncMode_none: "Neconfigurat",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Niciun dispozitiv nu a fost sincronizat încă.",
+	deviceLabel: "Dispozitiv",
+	lastSynced: "Ultima sincronizare: {{value}}",
+	neverSynced: "Niciodată",
+	freshnessCurrent: "Actualizat",
+	freshnessStale: "Învechit",
+	freshnessFailed: "Sincronizarea a eșuat",
+	configureSyncthing: "Configurează Syncthing",
+	importR2Credentials: "Importă acreditările R2",
+	r2Connection: "Conexiune R2",
+	testConnection: "Testează conexiunea",
+	testingConnection: "Se testează conexiunea...",
+	r2ConnectionSuccess: "Conexiunea a reușit.",
+	syncNow: "Sincronizează acum",
+	syncing: "Se sincronizează...",
+	disconnectR2: "Deconectează R2",
+	disconnectTitle: "Deconectezi Cloudflare R2?",
+	disconnectBody: "Acreditările R2 salvate vor fi eliminate. Pentru a revoca accesul, deschide tabloul de bord Cloudflare, accesează R2 > Gestionează tokenuri API și revocă tokenul.",
+	filePickerUnavailable: "Selectorul de fișiere nu este disponibil.",
+	importHeading: "Import",
+	importScanLoading: "Se caută date PlayTime...",
+	importScanEmpty: "Nu s-au găsit date PlayTime neimportate.",
+	importFromPlayTime: "Importă din PlayTime",
+	importAccountsHeading: "Conturi de importat",
+	importNoAccounts: "Nu există conturi disponibile pentru import.",
+	importLastPlayed: "Ultima sesiune: {{value}}",
+	legacyTarget: "Atribuie datele vechi principale unui cont Steam",
+	legacyDoNotImport: "Nu importa",
+	importing: "Se importă datele PlayTime...",
+	done: "Gata",
+	syncthingNotDetected: "Syncthing nu a fost detectat",
+	syncthingNotDetectedHint: "Pornește Syncthing și asociază dispozitivele înainte de a configura un folder partajat.",
+	syncthingFolderPath: "Calea folderului",
+	syncthingDefaultFolderPath: "Creat automat în ~/PlayTime Sync",
+	syncthingNoDevices: "Nu s-au găsit dispozitive asociate.",
+	r2ReviewTitle: "Verifică setările Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Punct final",
+	r2AccessKey: "Prefixul cheii de acces",
+	importAction: "Importă",
+	configureAction: "Configurează",
+	manualSync: "Sincronizare manuală",
+	sessionCount_one: "{{value}} sesiune",
+	sessionCount_few: "{{value}} sesiuni",
+	sessionCount_other: "{{value}} de sesiuni",
+	gameCount_one: "{{value}} joc",
+	gameCount_few: "{{value}} jocuri",
+	gameCount_other: "{{value}} de jocuri",
+	syncPublished_one: "Sincronizare încheiată. {{value}} dispozitiv actualizat.",
+	syncPublished_few: "Sincronizare încheiată. {{value}} dispozitive actualizate.",
+	syncPublished_other: "Sincronizare încheiată. {{value}} de dispozitive actualizate.",
+	syncNoChange_one: "Sincronizare încheiată. {{value}} dispozitiv este deja actualizat.",
+	syncNoChange_few: "Sincronizare încheiată. {{value}} dispozitive sunt deja actualizate.",
+	syncNoChange_other: "Sincronizare încheiată. {{value}} de dispozitive sunt deja actualizate.",
+	importResultSummary_one: "A fost importat {{value}} rând.",
+	importResultSummary_few: "Au fost importate {{value}} rânduri.",
+	importResultSummary_other: "Au fost importate {{value}} de rânduri."
+};
 var conflicts$7 = {
 	pluginConflict: "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",
 	pluginConflictSaved: "Setarea ta este salvată; această funcție va reveni când celălalt plugin va fi dezactivat.",
@@ -20319,7 +25955,8 @@ var editor$7 = {
 		storeCategories: "Categorii din magazin",
 		shortcutName: "Numele scurtăturii",
 		advanced: "Avansat",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Potrivirea curentă",
 	loadFromSteam: "Încarcă din Steam",
@@ -20679,7 +26316,9 @@ var roRO = {
 	miniAchievements: miniAchievements$7,
 	controllerTypes: controllerTypes$7,
 	quickLinks: quickLinks$7,
+	playtimeCore: playtimeCore$7,
 	qam: qam$7,
+	playtimeScreens: playtimeScreens$7,
 	storeRow: storeRow$7,
 	trailers: trailers$7,
 	protondb: protondb$7,
@@ -20687,6 +26326,7 @@ var roRO = {
 	community: community$7,
 	panel: panel$7,
 	contextMenu: contextMenu$7,
+	playtimeSetup: playtimeSetup$7,
 	conflicts: conflicts$7,
 	editor: editor$7,
 	matchPicker: matchPicker$7,
@@ -20848,6 +26488,18 @@ var controllerTypes$6 = {
 var quickLinks$6 = {
 	dlc: "DLC",
 	pointsShop: "Магазин очков"
+};
+var playtimeCore$6 = {
+	breakReminder: {
+		title: "Пора сделать перерыв",
+		body: "Вы играете уже {{minutes}} мин. Сделайте небольшой перерыв."
+	},
+	units: {
+		daysShort: "{{value}} дн.",
+		hoursShort: "{{value}} ч",
+		minutesShort: "{{value}} мин",
+		secondsShort: "{{value}} с"
+	}
 };
 var qam$6 = {
 	hltb: {
@@ -21185,6 +26837,205 @@ var qam$6 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$6 = {
+	reports: "Отчёты",
+	weekly: "Еженедельно",
+	monthly: "Ежемесячно",
+	allTime: "За всё время",
+	scope: "Область",
+	thisDevice: "Это устройство",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Все устройства",
+	total: "Всего",
+	dailyAverage: "Среднее за день",
+	activeDays: "Активные дни",
+	byDay: "По дням",
+	byGame: "По играм",
+	noPeriodActivity: "За этот период нет игрового времени.",
+	noGameActivity: "Игровой активности пока нет.",
+	noTime: "—",
+	lastPlayed: "Последняя игра",
+	sessions: "Сеансы",
+	recent: "Недавно",
+	gameActivity: "Игровая активность",
+	monthlyActivity: "Активность за месяц",
+	noSessions: "В этом году сеансов нет.",
+	previous: "Назад",
+	next: "Далее",
+	manual: "Вручную",
+	disabledNotice: "Включите PlayTime в настройках, чтобы открыть эту страницу.",
+	featureName: "PlayTime",
+	manualAdjust: "Ручная корректировка игрового времени",
+	currentTotal: "Текущее общее время",
+	newTotal: "Новое общее время",
+	hours: "Часы",
+	minutes: "Минуты",
+	seconds: "Секунды",
+	delta: "Изменение",
+	reviewApply: "Проверить и применить",
+	manualReviewTitle: "Применить ручную корректировку?",
+	manualReviewBody: "Общее время выбранной игры будет заменено новым значением.",
+	selectGame: "Выберите игру",
+	invalidTime: "Введите целое неотрицательное время.",
+	trackingStatus: "Статус отслеживания",
+	allDefault: "Для всех игр используется стандартный статус отслеживания.",
+	addGameRule: "Добавить правило для игры",
+	ruleStatus: "Статус",
+	"default": "По умолчанию",
+	pause: "Пауза",
+	hidden: "Скрыто",
+	ignore: "Игнорировать",
+	removeRuleTitle: "Удалить правило отслеживания?",
+	removeRuleBody: "Для этой игры восстановится стандартный статус отслеживания.",
+	ruleFailure: "Не удалось обновить правило отслеживания.",
+	emptyCandidates: "Нет подходящих игр.",
+	associations: "Связи игр",
+	createGroup: "Создать группу",
+	noAssociations: "Связей игр нет.",
+	parent: "Родительская игра",
+	members: "Участники",
+	detach: "Отсоединить",
+	detachTitle: "Отсоединить игру?",
+	detachBody: "Эта игра больше не будет делиться временем с родительской игрой.",
+	changeParent: "Изменить родительскую игру",
+	dissolve: "Распустить",
+	dissolveTitle: "Распустить группу связей?",
+	dissolveBody: "Это удалит все связи в группе.",
+	back: "Назад",
+	missingGameId: "В этой ссылке отсутствует идентификатор игры.",
+	adjustmentSaved: "Ручная корректировка игрового времени сохранена.",
+	trackingLegend: "Пауза: остановить отслеживание. Скрыто: убрать время из отчётов. Игнорировать: исключить игру.",
+	summary: "Сводка",
+	refreshList: "Обновить список",
+	refreshData: "Обновить данные",
+	trackingRulesHeading: "Правила учёта",
+	addAction: "Добавить",
+	ruleModes: "Режимы правил",
+	groupsHeading: "Группы",
+	createAction: "Создать",
+	groupParent: "Основная игра",
+	removeGroup: "Удалить группу",
+	adjustTimeHeading: "Корректировка времени",
+	applyAdjustment: "Применить корректировку",
+	gamesHeading: "Игры",
+	sortActionHint: "Сортировка",
+	refreshActionHint: "Обновить",
+	gameActivityActionHint: "Активность игры",
+	playtimeShareHeading: "Распределение времени",
+	otherGames: "Другие игры",
+	periodShare: "{{value}}% за период",
+	avgSession: "Средн. {{value}}",
+	allDevicesHint: "Синхронизированные устройства",
+	thisDeviceHint: "Только это устройство",
+	filterModalTitle: "Фильтр отчётов",
+	filterModalDescription: "Отфильтруйте игры в этом отчёте без изменения сохранённых данных.",
+	filterSearchLabel: "Поиск игры",
+	filterSearchPlaceholder: "Фильтр по названию игры...",
+	filterSourceHeading: "Источник библиотеки",
+	filterSourceAll: "Все игры",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Сторонние",
+	filterActivityHeading: "Активность",
+	filterActivityAll: "Вся активность",
+	filterActivityRecent: "Недавние (14 дней)",
+	filterActivityMulti: "2+ сеанса",
+	filterMinTimeHeading: "Минимальное время",
+	filterMinTimeAny: "Любое",
+	filterMinTime30m: "30 мин+",
+	filterMinTime1h: "1 ч+",
+	filterMinTime3h: "3 ч+",
+	clearFilters: "Сбросить фильтры",
+	noMatchingGames: "Нет игр, соответствующих активным фильтрам.",
+	daySummary: "{{day}}: {{duration}} · Топ: {{game}}",
+	daySummaryEmpty: "{{day}}: Нет активности",
+	searchChip: "Поиск: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
 	protondbRating: "Оценка ProtonDB: {{tier}}",
@@ -21297,6 +27148,111 @@ var panel$6 = {
 var contextMenu$6 = {
 	editMetadata: "Редактировать метаданные..."
 };
+var playtimeSetup$6 = {
+	title: "PlayTime",
+	enableLabel: "Включить PlayTime",
+	enableDescription: "Записывать время игры для активного аккаунта Steam.",
+	activeAccount: "Активный аккаунт Steam",
+	loading: "Загрузка...",
+	toolsHeading: "Отчёты и инструменты",
+	reports: "Отчёты",
+	trackingStatus: "Состояние отслеживания",
+	associations: "Связи",
+	manualAdjust: "Ручная корректировка",
+	preferencesHeading: "Отображение и отслеживание",
+	timeInHours: "Показывать время в часах",
+	showSeconds: "Показывать секунды",
+	weekStart: "Начало недели",
+	monday: "Понедельник",
+	sunday: "Воскресенье",
+	breakReminder: "Интервал напоминания о перерыве",
+	noReminder: "Выкл.",
+	minuteOption: "{{value}} мин",
+	coverSize: "Размер обложки",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Сортировать игры по",
+	sort_name: "Названию",
+	sort_recentlyLaunched: "Недавно запущенные",
+	sort_firstPlaytime: "Первой игре",
+	sort_mostPlayed: "Чаще всего играли",
+	sort_leastPlayed: "Реже всего играли",
+	sort_mostLaunched: "Чаще всего запускали",
+	sort_leastLaunched: "Реже всего запускали",
+	sort_mostAverageTimePlayed: "Наибольшему среднему времени игры",
+	sort_leastAverageTimePlayed: "Наименьшему среднему времени игры",
+	checksumDetection: "Определять игры по контрольной сумме файла",
+	mergedPlaytime: "Показывать общее время для родительских игр",
+	syncHeading: "Синхронизация",
+	scopeLabel: "Область времени игры",
+	thisDevice: "Это устройство",
+	allDevices: "Все устройства",
+	syncStatus: "Состояние синхронизации",
+	syncMode_none: "Не настроено",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Устройства ещё не синхронизировались.",
+	deviceLabel: "Устройство",
+	lastSynced: "Последняя синхронизация: {{value}}",
+	neverSynced: "Никогда",
+	freshnessCurrent: "Актуально",
+	freshnessStale: "Устарело",
+	freshnessFailed: "Ошибка синхронизации",
+	configureSyncthing: "Настроить Syncthing",
+	importR2Credentials: "Импортировать данные R2",
+	r2Connection: "Подключение R2",
+	testConnection: "Проверить подключение",
+	testingConnection: "Проверка подключения...",
+	r2ConnectionSuccess: "Подключение успешно.",
+	syncNow: "Синхронизировать",
+	syncing: "Синхронизация...",
+	disconnectR2: "Отключить R2",
+	disconnectTitle: "Отключить Cloudflare R2?",
+	disconnectBody: "Сохранённые данные R2 будут удалены. Чтобы отозвать доступ, откройте панель Cloudflare, перейдите в R2 > Управление API-токенами и отзовите токен.",
+	filePickerUnavailable: "Выбор файлов недоступен.",
+	importHeading: "Импорт",
+	importScanLoading: "Поиск данных PlayTime...",
+	importScanEmpty: "Не найдены неимпортированные данные PlayTime.",
+	importFromPlayTime: "Импортировать из PlayTime",
+	importAccountsHeading: "Аккаунты для импорта",
+	importNoAccounts: "Нет аккаунтов для импорта.",
+	importLastPlayed: "Последняя игра: {{value}}",
+	legacyTarget: "Назначить старые корневые данные аккаунту Steam",
+	legacyDoNotImport: "Не импортировать",
+	importing: "Импорт данных PlayTime...",
+	done: "Готово",
+	syncthingNotDetected: "Syncthing не обнаружен",
+	syncthingNotDetectedHint: "Запустите Syncthing и объедините устройства в пару перед настройкой общей папки.",
+	syncthingFolderPath: "Путь к папке",
+	syncthingDefaultFolderPath: "Будет создана автоматически в ~/PlayTime Sync",
+	syncthingNoDevices: "Сопряжённые устройства не найдены.",
+	r2ReviewTitle: "Проверка настроек Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Конечная точка",
+	r2AccessKey: "Префикс ключа доступа",
+	importAction: "Импортировать",
+	configureAction: "Настроить",
+	manualSync: "Ручная синхронизация",
+	sessionCount_one: "{{value}} сеанс",
+	sessionCount_few: "{{value}} сеанса",
+	sessionCount_many: "{{value}} сеансов",
+	sessionCount_other: "{{value}} сеанса",
+	gameCount_one: "{{value}} игра",
+	gameCount_few: "{{value}} игры",
+	gameCount_many: "{{value}} игр",
+	gameCount_other: "{{value}} игры",
+	syncPublished_one: "Синхронизация завершена. Обновлено {{value}} устройство.",
+	syncPublished_few: "Синхронизация завершена. Обновлено {{value}} устройства.",
+	syncPublished_many: "Синхронизация завершена. Обновлено {{value}} устройств.",
+	syncPublished_other: "Синхронизация завершена. Обновлено {{value}} устройства.",
+	syncNoChange_one: "Синхронизация завершена. {{value}} устройство уже актуально.",
+	syncNoChange_few: "Синхронизация завершена. {{value}} устройства уже актуальны.",
+	syncNoChange_many: "Синхронизация завершена. {{value}} устройств уже актуальны.",
+	syncNoChange_other: "Синхронизация завершена. {{value}} устройства уже актуальны.",
+	importResultSummary_one: "Импортирована {{value}} строка.",
+	importResultSummary_few: "Импортировано {{value}} строки.",
+	importResultSummary_many: "Импортировано {{value}} строк.",
+	importResultSummary_other: "Импортировано {{value}} строки."
+};
 var conflicts$6 = {
 	pluginConflict: "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",
 	pluginConflictSaved: "Ваша настройка сохранена; функция возобновит работу, когда другой плагин будет отключён.",
@@ -21315,7 +27271,8 @@ var editor$6 = {
 		storeCategories: "Категории магазина",
 		shortcutName: "Название ярлыка",
 		advanced: "Дополнительно",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Текущее совпадение",
 	loadFromSteam: "Загрузить из Steam",
@@ -21675,7 +27632,9 @@ var ruRU = {
 	miniAchievements: miniAchievements$6,
 	controllerTypes: controllerTypes$6,
 	quickLinks: quickLinks$6,
+	playtimeCore: playtimeCore$6,
 	qam: qam$6,
+	playtimeScreens: playtimeScreens$6,
 	storeRow: storeRow$6,
 	trailers: trailers$6,
 	protondb: protondb$6,
@@ -21683,6 +27642,7 @@ var ruRU = {
 	community: community$6,
 	panel: panel$6,
 	contextMenu: contextMenu$6,
+	playtimeSetup: playtimeSetup$6,
 	conflicts: conflicts$6,
 	editor: editor$6,
 	matchPicker: matchPicker$6,
@@ -21842,6 +27802,18 @@ var controllerTypes$5 = {
 var quickLinks$5 = {
 	dlc: "DLC",
 	pointsShop: "Dyqani i pikëve"
+};
+var playtimeCore$5 = {
+	breakReminder: {
+		title: "Koha për një pushim",
+		body: "Ke luajtur për {{minutes}} min. Bëj një pushim të shkurtër."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} o",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$5 = {
 	hltb: {
@@ -22179,6 +28151,205 @@ var qam$5 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$5 = {
+	reports: "Raporte",
+	weekly: "Javore",
+	monthly: "Mujore",
+	allTime: "Gjithë kohës",
+	scope: "Fusha",
+	thisDevice: "Kjo pajisje",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Të gjitha pajisjet",
+	total: "Gjithsej",
+	dailyAverage: "Mesatarja ditore",
+	activeDays: "Ditë aktive",
+	byDay: "Sipas ditës",
+	byGame: "Sipas lojës",
+	noPeriodActivity: "Nuk ka kohë loje në këtë periudhë.",
+	noGameActivity: "Ende nuk ka aktivitet lojërash.",
+	noTime: "—",
+	lastPlayed: "Luajtur së fundi",
+	sessions: "Sesione",
+	recent: "Së fundi",
+	gameActivity: "Aktiviteti i lojës",
+	monthlyActivity: "Aktiviteti mujor",
+	noSessions: "Nuk ka sesione të regjistruara këtë vit.",
+	previous: "Paraardhëse",
+	next: "Tjetra",
+	manual: "Manuale",
+	disabledNotice: "Aktivizo PlayTime te Cilësimet për të parë këtë faqe.",
+	featureName: "PlayTime",
+	manualAdjust: "Rregullim manual i kohës së lojës",
+	currentTotal: "Gjithsej aktuale",
+	newTotal: "Gjithsej e re",
+	hours: "Orë",
+	minutes: "Minuta",
+	seconds: "Sekonda",
+	delta: "Ndryshimi",
+	reviewApply: "Shqyrto dhe zbato",
+	manualReviewTitle: "Të zbatohet korrigjimi manual?",
+	manualReviewBody: "Kjo zëvendëson kohën totale të lojës së zgjedhur me kohën e re.",
+	selectGame: "Zgjidh një lojë",
+	invalidTime: "Shkruaj një kohë të plotë jo negative.",
+	trackingStatus: "Gjendja e gjurmimit",
+	allDefault: "Të gjitha lojërat përdorin gjendjen e parazgjedhur të gjurmimit.",
+	addGameRule: "Shto rregull loje",
+	ruleStatus: "Gjendja",
+	"default": "Parazgjedhje",
+	pause: "Ndalo",
+	hidden: "E fshehur",
+	ignore: "Injoro",
+	removeRuleTitle: "Të hiqet rregulli i gjurmimit?",
+	removeRuleBody: "Kjo lojë do të kthehet te gjendja e parazgjedhur e gjurmimit.",
+	ruleFailure: "Rregulli i gjurmimit nuk u përditësua.",
+	emptyCandidates: "Nuk ka lojëra të përshtatshme.",
+	associations: "Lidhjet e lojërave",
+	createGroup: "Krijo grup",
+	noAssociations: "Nuk ka lidhje lojërash.",
+	parent: "Loja prind",
+	members: "Anëtarët",
+	detach: "Shkëput",
+	detachTitle: "Të shkëputet loja?",
+	detachBody: "Kjo lojë nuk do ta ndajë më kohën me lojën prind.",
+	changeParent: "Ndrysho lojën prind",
+	dissolve: "Shpërbëje",
+	dissolveTitle: "Të shpërbëhet grupi i lidhjeve?",
+	dissolveBody: "Kjo do të heqë çdo lidhje në grup.",
+	back: "Prapa",
+	missingGameId: "Mungon ID-ja e lojës në këtë lidhje.",
+	adjustmentSaved: "Rregullimi manual i kohës së lojës u ruajt.",
+	trackingLegend: "Pauzë: ndalon gjurmimin. E fshehur: fsheh kohën nga raportet. Injoro: përjashton lojën.",
+	summary: "Përmbledhje",
+	refreshList: "Rifresko listën",
+	refreshData: "Rifresko të dhënat",
+	trackingRulesHeading: "Rregullat e gjurmimit",
+	addAction: "Shto",
+	ruleModes: "Mënyrat e rregullave",
+	groupsHeading: "Grupet",
+	createAction: "Krijo",
+	groupParent: "Loja kryesore",
+	removeGroup: "Hiq grupin",
+	adjustTimeHeading: "Rregullimi i kohës",
+	applyAdjustment: "Zbato rregullimin",
+	gamesHeading: "Lojëra",
+	sortActionHint: "Rendit",
+	refreshActionHint: "Rifresko",
+	gameActivityActionHint: "Aktiviteti i lojës",
+	playtimeShareHeading: "Ndarja e kohës",
+	otherGames: "Lojëra të tjera",
+	periodShare: "{{value}}% e periudhës",
+	avgSession: "Mes. {{value}}",
+	allDevicesHint: "Pajisjet e sinkronizuara",
+	thisDeviceHint: "Vetëm kjo pajisje",
+	filterModalTitle: "Filtro raportet",
+	filterModalDescription: "Ngushto lojërat e shfaqura në këtë raport pa ndryshuar të dhënat e ruajtura.",
+	filterSearchLabel: "Kërko lojë",
+	filterSearchPlaceholder: "Filtro sipas titullit të lojës...",
+	filterSourceHeading: "Burimi i bibliotekës",
+	filterSourceAll: "Të gjitha lojërat",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Jo-Steam",
+	filterActivityHeading: "Aktiviteti",
+	filterActivityAll: "I gjithë aktiviteti",
+	filterActivityRecent: "Të fundit (14 ditë)",
+	filterActivityMulti: "2+ sesione",
+	filterMinTimeHeading: "Koha minimale",
+	filterMinTimeAny: "Çfarëdo",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1h+",
+	filterMinTime3h: "3h+",
+	clearFilters: "Pastro filtrat",
+	noMatchingGames: "Asnjë lojë nuk përputhet me filtrat aktivë.",
+	daySummary: "{{day}}: {{duration}} · Kryesore: {{game}}",
+	daySummaryEmpty: "{{day}}: Pa kohë loje",
+	searchChip: "Kërkim: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
 	protondbRating: "Vlerësimi ProtonDB: {{tier}}",
@@ -22291,6 +28462,101 @@ var panel$5 = {
 var contextMenu$5 = {
 	editMetadata: "Redakto metadatat..."
 };
+var playtimeSetup$5 = {
+	title: "PlayTime",
+	enableLabel: "Aktivizo PlayTime",
+	enableDescription: "Regjistro kohën e lojës për llogarinë aktive Steam.",
+	activeAccount: "Llogaria aktive Steam",
+	loading: "Po ngarkohet...",
+	toolsHeading: "Raporte dhe mjete",
+	reports: "Raporte",
+	trackingStatus: "Gjendja e gjurmimit",
+	associations: "Lidhjet",
+	manualAdjust: "Rregullim manual",
+	preferencesHeading: "Shfaqja dhe gjurmimi",
+	timeInHours: "Shfaq kohën në orë",
+	showSeconds: "Shfaq sekondat",
+	weekStart: "Java fillon të",
+	monday: "hënën",
+	sunday: "dielën",
+	breakReminder: "Intervali i kujtesës për pushim",
+	noReminder: "Joaktive",
+	minuteOption: "{{value}} minuta",
+	coverSize: "Madhësia e kopertinës",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Rendit lojërat sipas",
+	sort_name: "Emrit",
+	sort_recentlyLaunched: "Nisur së fundmi",
+	sort_firstPlaytime: "Luajtur për herë të parë",
+	sort_mostPlayed: "Luajtur më shumë",
+	sort_leastPlayed: "Luajtur më pak",
+	sort_mostLaunched: "Nisur më shpesh",
+	sort_leastLaunched: "Nisur më rrallë",
+	sort_mostAverageTimePlayed: "Kohës mesatare më të lartë",
+	sort_leastAverageTimePlayed: "Kohës mesatare më të ulët",
+	checksumDetection: "Zbulo lojërat sipas shumës së kontrollit të skedarit",
+	mergedPlaytime: "Shfaq kohën e bashkuar në lojërat prind",
+	syncHeading: "Sinkronizimi",
+	scopeLabel: "Fusha e kohës së lojës",
+	thisDevice: "Kjo pajisje",
+	allDevices: "Të gjitha pajisjet",
+	syncStatus: "Gjendja e sinkronizimit",
+	syncMode_none: "Nuk është konfiguruar",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Asnjë pajisje nuk është sinkronizuar ende.",
+	deviceLabel: "Pajisja",
+	lastSynced: "Sinkronizimi i fundit: {{value}}",
+	neverSynced: "Kurrë",
+	freshnessCurrent: "E përditësuar",
+	freshnessStale: "E vjetruar",
+	freshnessFailed: "Sinkronizimi dështoi",
+	configureSyncthing: "Konfiguro Syncthing",
+	importR2Credentials: "Importo kredencialet R2",
+	r2Connection: "Lidhja R2",
+	testConnection: "Testo lidhjen",
+	testingConnection: "Po testohet lidhja...",
+	r2ConnectionSuccess: "Lidhja u krye me sukses.",
+	syncNow: "Sinkronizo tani",
+	syncing: "Po sinkronizohet...",
+	disconnectR2: "Shkëput R2",
+	disconnectTitle: "Të shkëputet Cloudflare R2?",
+	disconnectBody: "Kredencialet e ruajtura R2 do të hiqen. Për të revokuar hyrjen, hap panelin Cloudflare, shko te R2 > Menaxho tokenët API dhe revoko tokenin.",
+	filePickerUnavailable: "Zgjedhësi i skedarëve nuk është i disponueshëm.",
+	importHeading: "Importo",
+	importScanLoading: "Po kërkohen të dhënat e PlayTime...",
+	importScanEmpty: "Nuk u gjetën të dhëna PlayTime të paimportuara.",
+	importFromPlayTime: "Importo nga PlayTime",
+	importAccountsHeading: "Llogaritë për import",
+	importNoAccounts: "Nuk ka llogari të disponueshme për import.",
+	importLastPlayed: "Luajtur së fundmi: {{value}}",
+	legacyTarget: "Cakto të dhënat e vjetra rrënjë te një llogari Steam",
+	legacyDoNotImport: "Mos importo",
+	importing: "Po importohen të dhënat e PlayTime...",
+	done: "U krye",
+	syncthingNotDetected: "Syncthing nuk u zbulua",
+	syncthingNotDetectedHint: "Nis Syncthing dhe çifto pajisjet para se të konfigurosh një dosje të përbashkët.",
+	syncthingFolderPath: "Shtegu i dosjes",
+	syncthingDefaultFolderPath: "Do të krijohet automatikisht te ~/PlayTime Sync",
+	syncthingNoDevices: "Nuk u gjetën pajisje të çiftuara.",
+	r2ReviewTitle: "Shqyrto cilësimet e Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Pika fundore",
+	r2AccessKey: "Parashtesa e çelësit të hyrjes",
+	importAction: "Importo",
+	configureAction: "Konfiguro",
+	manualSync: "Sinkronizim manual",
+	sessionCount_one: "{{value}} sesion",
+	sessionCount_other: "{{value}} sesione",
+	gameCount_one: "{{value}} lojë",
+	gameCount_other: "{{value}} lojëra",
+	syncPublished_one: "Sinkronizimi përfundoi. U përditësua {{value}} pajisje.",
+	syncPublished_other: "Sinkronizimi përfundoi. U përditësuan {{value}} pajisje.",
+	syncNoChange_one: "Sinkronizimi përfundoi. {{value}} pajisje është tashmë e përditësuar.",
+	syncNoChange_other: "Sinkronizimi përfundoi. {{value}} pajisje janë tashmë të përditësuara.",
+	importResultSummary_one: "U importua {{value}} rresht.",
+	importResultSummary_other: "U importuan {{value}} rreshta."
+};
 var conflicts$5 = {
 	pluginConflict: "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",
 	pluginConflictSaved: "Cilësimi u ruajt; kjo veçori do të rifillojë kur shtojca tjetër të çaktivizohet.",
@@ -22309,7 +28575,8 @@ var editor$5 = {
 		storeCategories: "Kategoritë e dyqanit",
 		shortcutName: "Emri i shkurtores",
 		advanced: "Të avancuara",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Përputhja aktuale",
 	loadFromSteam: "Ngarko nga Steam",
@@ -22669,7 +28936,9 @@ var sqAL = {
 	miniAchievements: miniAchievements$5,
 	controllerTypes: controllerTypes$5,
 	quickLinks: quickLinks$5,
+	playtimeCore: playtimeCore$5,
 	qam: qam$5,
+	playtimeScreens: playtimeScreens$5,
 	storeRow: storeRow$5,
 	trailers: trailers$5,
 	protondb: protondb$5,
@@ -22677,6 +28946,7 @@ var sqAL = {
 	community: community$5,
 	panel: panel$5,
 	contextMenu: contextMenu$5,
+	playtimeSetup: playtimeSetup$5,
 	conflicts: conflicts$5,
 	editor: editor$5,
 	matchPicker: matchPicker$5,
@@ -22836,6 +29106,18 @@ var controllerTypes$4 = {
 var quickLinks$4 = {
 	dlc: "DLC",
 	pointsShop: "Poängbutiken"
+};
+var playtimeCore$4 = {
+	breakReminder: {
+		title: "Dags för en paus",
+		body: "Du har spelat i {{minutes}} min. Ta en kort paus."
+	},
+	units: {
+		daysShort: "{{value}} d",
+		hoursShort: "{{value}} h",
+		minutesShort: "{{value}} min",
+		secondsShort: "{{value}} s"
+	}
 };
 var qam$4 = {
 	hltb: {
@@ -23173,6 +29455,205 @@ var qam$4 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$4 = {
+	reports: "Rapporter",
+	weekly: "Veckovis",
+	monthly: "Månadsvis",
+	allTime: "All tid",
+	scope: "Omfattning",
+	thisDevice: "Den här enheten",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Alla enheter",
+	total: "Totalt",
+	dailyAverage: "Dagligt genomsnitt",
+	activeDays: "Aktiva dagar",
+	byDay: "Per dag",
+	byGame: "Per spel",
+	noPeriodActivity: "Ingen speltid under den här perioden.",
+	noGameActivity: "Ingen spelaktivitet ännu.",
+	noTime: "—",
+	lastPlayed: "Senast spelat",
+	sessions: "Spelomgångar",
+	recent: "Nyligen",
+	gameActivity: "Spelaktivitet",
+	monthlyActivity: "Månadsaktivitet",
+	noSessions: "Inga spelomgångar har registrerats i år.",
+	previous: "Föregående",
+	next: "Nästa",
+	manual: "Manuellt",
+	disabledNotice: "Aktivera PlayTime i Inställningar för att visa den här sidan.",
+	featureName: "PlayTime",
+	manualAdjust: "Manuell justering av speltid",
+	currentTotal: "Aktuell total",
+	newTotal: "Ny total",
+	hours: "Timmar",
+	minutes: "Minuter",
+	seconds: "Sekunder",
+	delta: "Ändring",
+	reviewApply: "Granska och tillämpa",
+	manualReviewTitle: "Tillämpa manuell korrigering?",
+	manualReviewBody: "Detta ersätter det valda spelets totala tid med den nya tiden.",
+	selectGame: "Välj ett spel",
+	invalidTime: "Ange en heltalslängd som inte är negativ.",
+	trackingStatus: "Spårningsstatus",
+	allDefault: "Alla spel använder standardstatus för spårning.",
+	addGameRule: "Lägg till spelregel",
+	ruleStatus: "Status",
+	"default": "Standard",
+	pause: "Paus",
+	hidden: "Dolt",
+	ignore: "Ignorera",
+	removeRuleTitle: "Ta bort spårningsregel?",
+	removeRuleBody: "Spelet återgår till standardstatus för spårning.",
+	ruleFailure: "Det gick inte att uppdatera spårningsregeln.",
+	emptyCandidates: "Inga spel är tillgängliga.",
+	associations: "Spelassociationer",
+	createGroup: "Skapa grupp",
+	noAssociations: "Inga spelassociationer.",
+	parent: "Föräldraspel",
+	members: "Medlemmar",
+	detach: "Koppla loss",
+	detachTitle: "Koppla loss spelet?",
+	detachBody: "Spelet delar inte längre speltid med sitt föräldraspel.",
+	changeParent: "Byt föräldraspel",
+	dissolve: "Lös upp",
+	dissolveTitle: "Lösa upp associationsgruppen?",
+	dissolveBody: "Detta tar bort alla kopplingar i gruppen.",
+	back: "Tillbaka",
+	missingGameId: "Spel-ID saknas i den här länken.",
+	adjustmentSaved: "Manuell justering av speltid har sparats.",
+	trackingLegend: "Pausa: stoppar spårning. Dold: döljer tid i rapporter. Ignorera: utesluter spelet.",
+	summary: "Sammanfattning",
+	refreshList: "Uppdatera lista",
+	refreshData: "Uppdatera data",
+	trackingRulesHeading: "Spårningsregler",
+	addAction: "Lägg till",
+	ruleModes: "Regellägen",
+	groupsHeading: "Grupper",
+	createAction: "Skapa",
+	groupParent: "Huvudspel",
+	removeGroup: "Ta bort grupp",
+	adjustTimeHeading: "Tidsjustering",
+	applyAdjustment: "Tillämpa justering",
+	gamesHeading: "Spel",
+	sortActionHint: "Sortera",
+	refreshActionHint: "Uppdatera",
+	gameActivityActionHint: "Spelaktivitet",
+	playtimeShareHeading: "Speltidsfördelning",
+	otherGames: "Övriga spel",
+	periodShare: "{{value}}% av perioden",
+	avgSession: "Snitt {{value}}",
+	allDevicesHint: "Synkroniserade enheter",
+	thisDeviceHint: "Endast den här enheten",
+	filterModalTitle: "Filtrera rapporter",
+	filterModalDescription: "Begränsa spelen som visas i rapporten utan att ändra sparad data.",
+	filterSearchLabel: "Sök spel",
+	filterSearchPlaceholder: "Filtrera efter speltitel...",
+	filterSourceHeading: "Bibliotekskälla",
+	filterSourceAll: "Alla spel",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Icke-Steam",
+	filterActivityHeading: "Aktivitet",
+	filterActivityAll: "All aktivitet",
+	filterActivityRecent: "Senaste (14 dagar)",
+	filterActivityMulti: "2+ sessioner",
+	filterMinTimeHeading: "Minsta speltid",
+	filterMinTimeAny: "Valfri",
+	filterMinTime30m: "30m+",
+	filterMinTime1h: "1t+",
+	filterMinTime3h: "3t+",
+	clearFilters: "Rensa filter",
+	noMatchingGames: "Inga spel matchar aktiva filter.",
+	daySummary: "{{day}}: {{duration}} · Topp: {{game}}",
+	daySummaryEmpty: "{{day}}: Ingen speltid",
+	searchChip: "Sök: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
 	protondbRating: "ProtonDB-betyg: {{tier}}",
@@ -23285,6 +29766,101 @@ var panel$4 = {
 var contextMenu$4 = {
 	editMetadata: "Redigera metadata..."
 };
+var playtimeSetup$4 = {
+	title: "PlayTime",
+	enableLabel: "Aktivera PlayTime",
+	enableDescription: "Spela in speltid för det aktiva Steam-kontot.",
+	activeAccount: "Aktivt Steam-konto",
+	loading: "Läser in...",
+	toolsHeading: "Rapporter och verktyg",
+	reports: "Rapporter",
+	trackingStatus: "Spårningsstatus",
+	associations: "Kopplingar",
+	manualAdjust: "Manuell justering",
+	preferencesHeading: "Visning och spårning",
+	timeInHours: "Visa tid i timmar",
+	showSeconds: "Visa sekunder",
+	weekStart: "Veckan börjar",
+	monday: "Måndag",
+	sunday: "Söndag",
+	breakReminder: "Intervall för pauspåminnelse",
+	noReminder: "Av",
+	minuteOption: "{{value}} minuter",
+	coverSize: "Omslagsstorlek",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Sortera spel efter",
+	sort_name: "Namn",
+	sort_recentlyLaunched: "Nyligen startade",
+	sort_firstPlaytime: "Först spelade",
+	sort_mostPlayed: "Mest spelade",
+	sort_leastPlayed: "Minst spelade",
+	sort_mostLaunched: "Oftast startade",
+	sort_leastLaunched: "Mest sällan startade",
+	sort_mostAverageTimePlayed: "Högst genomsnittlig speltid",
+	sort_leastAverageTimePlayed: "Lägst genomsnittlig speltid",
+	checksumDetection: "Identifiera spel med filens kontrollsumma",
+	mergedPlaytime: "Visa sammanlagd speltid på huvudspel",
+	syncHeading: "Synkronisering",
+	scopeLabel: "Speltidsomfång",
+	thisDevice: "Den här enheten",
+	allDevices: "Alla enheter",
+	syncStatus: "Synkroniseringsstatus",
+	syncMode_none: "Inte konfigurerat",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Inga enheter har synkroniserats ännu.",
+	deviceLabel: "Enhet",
+	lastSynced: "Senast synkroniserad: {{value}}",
+	neverSynced: "Aldrig",
+	freshnessCurrent: "Uppdaterad",
+	freshnessStale: "Inaktuell",
+	freshnessFailed: "Synkroniseringen misslyckades",
+	configureSyncthing: "Konfigurera Syncthing",
+	importR2Credentials: "Importera R2-uppgifter",
+	r2Connection: "R2-anslutning",
+	testConnection: "Testa anslutningen",
+	testingConnection: "Testar anslutningen...",
+	r2ConnectionSuccess: "Anslutningen lyckades.",
+	syncNow: "Synkronisera nu",
+	syncing: "Synkroniserar...",
+	disconnectR2: "Koppla från R2",
+	disconnectTitle: "Koppla från Cloudflare R2?",
+	disconnectBody: "Sparade R2-uppgifter tas bort. Återkalla åtkomst i Cloudflare-instrumentpanelen under R2 > Hantera API-token och återkalla tokenen.",
+	filePickerUnavailable: "Filväljaren är inte tillgänglig.",
+	importHeading: "Import",
+	importScanLoading: "Söker efter PlayTime-data...",
+	importScanEmpty: "Ingen oimporterad PlayTime-data hittades.",
+	importFromPlayTime: "Importera från PlayTime",
+	importAccountsHeading: "Konton att importera",
+	importNoAccounts: "Det finns inga konton att importera.",
+	importLastPlayed: "Senast spelat: {{value}}",
+	legacyTarget: "Tilldela äldre rotdata till ett Steam-konto",
+	legacyDoNotImport: "Importera inte",
+	importing: "Importerar PlayTime-data...",
+	done: "Klart",
+	syncthingNotDetected: "Syncthing hittades inte",
+	syncthingNotDetectedHint: "Starta Syncthing och parkoppla enheter innan du konfigurerar en delad mapp.",
+	syncthingFolderPath: "Sökväg till mapp",
+	syncthingDefaultFolderPath: "Skapas automatiskt under ~/PlayTime Sync",
+	syncthingNoDevices: "Inga parkopplade enheter hittades.",
+	r2ReviewTitle: "Granska Cloudflare R2-inställningar",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Slutpunkt",
+	r2AccessKey: "Åtkomstnyckelns prefix",
+	importAction: "Importera",
+	configureAction: "Konfigurera",
+	manualSync: "Manuell synkronisering",
+	sessionCount_one: "{{value}} session",
+	sessionCount_other: "{{value}} sessioner",
+	gameCount_one: "{{value}} spel",
+	gameCount_other: "{{value}} spel",
+	syncPublished_one: "Synkroniseringen är klar. {{value}} enhet uppdaterad.",
+	syncPublished_other: "Synkroniseringen är klar. {{value}} enheter uppdaterade.",
+	syncNoChange_one: "Synkroniseringen är klar. {{value}} enhet är redan uppdaterad.",
+	syncNoChange_other: "Synkroniseringen är klar. {{value}} enheter är redan uppdaterade.",
+	importResultSummary_one: "Importerade {{value}} rad.",
+	importResultSummary_other: "Importerade {{value}} rader."
+};
 var conflicts$4 = {
 	pluginConflict: "{{pluginName}} är aktiverat i Decky Loader. Inaktivera det plugin-programmet för att använda {{feature}} här.",
 	pluginConflictSaved: "Din inställning är sparad; funktionen återupptas när det andra plugin-programmet inaktiveras.",
@@ -23303,7 +29879,8 @@ var editor$4 = {
 		storeCategories: "Butikskategorier",
 		shortcutName: "Genvägens namn",
 		advanced: "Avancerat",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuell matchning",
 	loadFromSteam: "Läs in från Steam",
@@ -23663,7 +30240,9 @@ var svSE = {
 	miniAchievements: miniAchievements$4,
 	controllerTypes: controllerTypes$4,
 	quickLinks: quickLinks$4,
+	playtimeCore: playtimeCore$4,
 	qam: qam$4,
+	playtimeScreens: playtimeScreens$4,
 	storeRow: storeRow$4,
 	trailers: trailers$4,
 	protondb: protondb$4,
@@ -23671,6 +30250,7 @@ var svSE = {
 	community: community$4,
 	panel: panel$4,
 	contextMenu: contextMenu$4,
+	playtimeSetup: playtimeSetup$4,
 	conflicts: conflicts$4,
 	editor: editor$4,
 	matchPicker: matchPicker$4,
@@ -23830,6 +30410,18 @@ var controllerTypes$3 = {
 var quickLinks$3 = {
 	dlc: "DLC",
 	pointsShop: "Puan Dükkânı"
+};
+var playtimeCore$3 = {
+	breakReminder: {
+		title: "Mola zamanı",
+		body: "{{minutes}} dakikadır oynuyorsun. Kısa bir mola ver."
+	},
+	units: {
+		daysShort: "{{value}} g",
+		hoursShort: "{{value}} sa",
+		minutesShort: "{{value}} dk",
+		secondsShort: "{{value}} sn"
+	}
 };
 var qam$3 = {
 	hltb: {
@@ -24167,6 +30759,205 @@ var qam$3 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$3 = {
+	reports: "Raporlar",
+	weekly: "Haftalık",
+	monthly: "Aylık",
+	allTime: "Tüm zamanlar",
+	scope: "Kapsam",
+	thisDevice: "Bu cihaz",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Tüm cihazlar",
+	total: "Toplam",
+	dailyAverage: "Günlük ortalama",
+	activeDays: "Etkin günler",
+	byDay: "Güne göre",
+	byGame: "Oyuna göre",
+	noPeriodActivity: "Bu dönemde oyun süresi yok.",
+	noGameActivity: "Henüz oyun etkinliği yok.",
+	noTime: "—",
+	lastPlayed: "Son oynanma",
+	sessions: "Oturumlar",
+	recent: "Son zamanlarda",
+	gameActivity: "Oyun etkinliği",
+	monthlyActivity: "Aylık etkinlik",
+	noSessions: "Bu yıl kaydedilmiş oturum yok.",
+	previous: "Önceki",
+	next: "Sonraki",
+	manual: "Manuel",
+	disabledNotice: "Bu sayfayı görmek için Ayarlar'da PlayTime'ı etkinleştirin.",
+	featureName: "PlayTime",
+	manualAdjust: "Oyun süresini manuel olarak ayarlama",
+	currentTotal: "Mevcut toplam",
+	newTotal: "Yeni toplam",
+	hours: "Saat",
+	minutes: "Dakika",
+	seconds: "Saniye",
+	delta: "Değişiklik",
+	reviewApply: "İncele ve uygula",
+	manualReviewTitle: "Manuel düzeltme uygulansın mı?",
+	manualReviewBody: "Seçilen oyunun toplam süresi yeni süreyle değiştirilir.",
+	selectGame: "Bir oyun seçin",
+	invalidTime: "Negatif olmayan bir tam süre girin.",
+	trackingStatus: "İzleme durumu",
+	allDefault: "Tüm oyunlar varsayılan izleme durumunu kullanır.",
+	addGameRule: "Oyun kuralı ekle",
+	ruleStatus: "Durum",
+	"default": "Varsayılan",
+	pause: "Duraklat",
+	hidden: "Gizli",
+	ignore: "Yoksay",
+	removeRuleTitle: "İzleme kuralı kaldırılsın mı?",
+	removeRuleBody: "Bu oyun varsayılan izleme durumuna döner.",
+	ruleFailure: "İzleme kuralı güncellenemedi.",
+	emptyCandidates: "Uygun oyun yok.",
+	associations: "Oyun ilişkileri",
+	createGroup: "Grup oluştur",
+	noAssociations: "Oyun ilişkisi yok.",
+	parent: "Üst oyun",
+	members: "Üyeler",
+	detach: "Ayır",
+	detachTitle: "Oyun ayrılsın mı?",
+	detachBody: "Bu oyun artık üst oyunuyla oyun süresini paylaşmaz.",
+	changeParent: "Üst oyunu değiştir",
+	dissolve: "Dağıt",
+	dissolveTitle: "İlişki grubu dağıtılsın mı?",
+	dissolveBody: "Bu, gruptaki tüm ilişkileri kaldırır.",
+	back: "Geri",
+	missingGameId: "Bu bağlantıda oyun kimliği eksik.",
+	adjustmentSaved: "Oyun süresi için manuel ayarlama kaydedildi.",
+	trackingLegend: "Duraklat: takibi durdurur. Gizli: süreyi raporlardan gizler. Yoksay: oyunu hariç tutar.",
+	summary: "Özet",
+	refreshList: "Listeyi yenile",
+	refreshData: "Verileri yenile",
+	trackingRulesHeading: "İzleme kuralları",
+	addAction: "Ekle",
+	ruleModes: "Kural modları",
+	groupsHeading: "Gruplar",
+	createAction: "Oluştur",
+	groupParent: "Ana oyun",
+	removeGroup: "Grubu kaldır",
+	adjustTimeHeading: "Süre ayarı",
+	applyAdjustment: "Ayarı uygula",
+	gamesHeading: "Oyunlar",
+	sortActionHint: "Sırala",
+	refreshActionHint: "Yenile",
+	gameActivityActionHint: "Oyun etkinliği",
+	playtimeShareHeading: "Oynama süresi dağılımı",
+	otherGames: "Diğer oyunlar",
+	periodShare: "Dönemin %{{value}}'i",
+	avgSession: "Ort. {{value}}",
+	allDevicesHint: "Eşitlenen cihazlar",
+	thisDeviceHint: "Yalnızca bu cihaz",
+	filterModalTitle: "Raporları filtrele",
+	filterModalDescription: "Kayıtlı verileri değiştirmeden bu raporda gösterilen oyunları daraltın.",
+	filterSearchLabel: "Oyun ara",
+	filterSearchPlaceholder: "Oyun adına göre filtrele...",
+	filterSourceHeading: "Kütüphane kaynağı",
+	filterSourceAll: "Tüm oyunlar",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Steam dışı",
+	filterActivityHeading: "Etkinlik",
+	filterActivityAll: "Tüm etkinlik",
+	filterActivityRecent: "Son (14 gün)",
+	filterActivityMulti: "2+ oturum",
+	filterMinTimeHeading: "En az oynama süresi",
+	filterMinTimeAny: "Herhangi",
+	filterMinTime30m: "30 dk+",
+	filterMinTime1h: "1 sa+",
+	filterMinTime3h: "3 sa+",
+	clearFilters: "Filtreleri temizle",
+	noMatchingGames: "Etkin filtrelerle eşleşen oyun yok.",
+	daySummary: "{{day}}: {{duration}} · En çok: {{game}}",
+	daySummaryEmpty: "{{day}}: Oynama süresi yok",
+	searchChip: "Arama: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
 	protondbRating: "ProtonDB derecelendirmesi: {{tier}}",
@@ -24279,6 +31070,101 @@ var panel$3 = {
 var contextMenu$3 = {
 	editMetadata: "Meta Verileri Düzenle..."
 };
+var playtimeSetup$3 = {
+	title: "PlayTime",
+	enableLabel: "PlayTime'ı etkinleştir",
+	enableDescription: "Etkin Steam hesabının oyun süresini kaydet.",
+	activeAccount: "Etkin Steam hesabı",
+	loading: "Yükleniyor...",
+	toolsHeading: "Raporlar ve araçlar",
+	reports: "Raporlar",
+	trackingStatus: "Takip durumu",
+	associations: "İlişkilendirmeler",
+	manualAdjust: "Elle düzeltme",
+	preferencesHeading: "Görüntüleme ve takip",
+	timeInHours: "Süreyi saat olarak göster",
+	showSeconds: "Saniyeleri göster",
+	weekStart: "Haftanın başlangıcı",
+	monday: "Pazartesi",
+	sunday: "Pazar",
+	breakReminder: "Mola hatırlatma aralığı",
+	noReminder: "Kapalı",
+	minuteOption: "{{value}} dakika",
+	coverSize: "Kapak boyutu",
+	coverScaleOption: "%{{value}}",
+	sortBy: "Oyunları sıralama ölçütü",
+	sort_name: "Ad",
+	sort_recentlyLaunched: "Yakın zamanda başlatılan",
+	sort_firstPlaytime: "İlk oynanan",
+	sort_mostPlayed: "En çok oynanan",
+	sort_leastPlayed: "En az oynanan",
+	sort_mostLaunched: "En çok başlatılan",
+	sort_leastLaunched: "En az başlatılan",
+	sort_mostAverageTimePlayed: "En yüksek ortalama oyun süresi",
+	sort_leastAverageTimePlayed: "En düşük ortalama oyun süresi",
+	checksumDetection: "Oyunları dosya sağlama toplamıyla algıla",
+	mergedPlaytime: "Birleştirilmiş oyun süresini ana oyunlarda göster",
+	syncHeading: "Senkronizasyon",
+	scopeLabel: "Oyun süresi kapsamı",
+	thisDevice: "Bu cihaz",
+	allDevices: "Tüm cihazlar",
+	syncStatus: "Senkronizasyon durumu",
+	syncMode_none: "Yapılandırılmadı",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Henüz hiçbir cihaz senkronize edilmedi.",
+	deviceLabel: "Cihaz",
+	lastSynced: "Son senkronizasyon: {{value}}",
+	neverSynced: "Hiçbir zaman",
+	freshnessCurrent: "Güncel",
+	freshnessStale: "Eski",
+	freshnessFailed: "Senkronizasyon başarısız",
+	configureSyncthing: "Syncthing'i yapılandır",
+	importR2Credentials: "R2 kimlik bilgilerini içe aktar",
+	r2Connection: "R2 bağlantısı",
+	testConnection: "Bağlantıyı test et",
+	testingConnection: "Bağlantı test ediliyor...",
+	r2ConnectionSuccess: "Bağlantı başarılı.",
+	syncNow: "Şimdi senkronize et",
+	syncing: "Senkronize ediliyor...",
+	disconnectR2: "R2 bağlantısını kes",
+	disconnectTitle: "Cloudflare R2 bağlantısı kesilsin mi?",
+	disconnectBody: "Kaydedilen R2 kimlik bilgileri kaldırılır. Erişimi iptal etmek için Cloudflare panosunda R2 > API belirteçlerini yönet bölümüne gidip belirteci iptal et.",
+	filePickerUnavailable: "Dosya seçici kullanılamıyor.",
+	importHeading: "İçe aktar",
+	importScanLoading: "PlayTime verileri aranıyor...",
+	importScanEmpty: "İçe aktarılmamış PlayTime verisi bulunamadı.",
+	importFromPlayTime: "PlayTime'dan içe aktar",
+	importAccountsHeading: "İçe aktarılacak hesaplar",
+	importNoAccounts: "İçe aktarılacak hesap yok.",
+	importLastPlayed: "Son oynama: {{value}}",
+	legacyTarget: "Eski kök verilerini Steam hesabına ata",
+	legacyDoNotImport: "İçe aktarma",
+	importing: "PlayTime verileri içe aktarılıyor...",
+	done: "Bitti",
+	syncthingNotDetected: "Syncthing algılanmadı",
+	syncthingNotDetectedHint: "Paylaşılan klasör kurmadan önce Syncthing'i başlatıp cihazları eşleştir.",
+	syncthingFolderPath: "Klasör yolu",
+	syncthingDefaultFolderPath: "~/PlayTime Sync altında otomatik oluşturulur",
+	syncthingNoDevices: "Eşleştirilmiş cihaz bulunamadı.",
+	r2ReviewTitle: "Cloudflare R2 ayarlarını gözden geçir",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Uç nokta",
+	r2AccessKey: "Erişim anahtarı öneki",
+	importAction: "İçe aktar",
+	configureAction: "Yapılandır",
+	manualSync: "Manuel senkronizasyon",
+	sessionCount_one: "{{value}} oturum",
+	sessionCount_other: "{{value}} oturum",
+	gameCount_one: "{{value}} oyun",
+	gameCount_other: "{{value}} oyun",
+	syncPublished_one: "Senkronizasyon tamamlandı. {{value}} cihaz güncellendi.",
+	syncPublished_other: "Senkronizasyon tamamlandı. {{value}} cihaz güncellendi.",
+	syncNoChange_one: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
+	syncNoChange_other: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
+	importResultSummary_one: "{{value}} satır içe aktarıldı.",
+	importResultSummary_other: "{{value}} satır içe aktarıldı."
+};
 var conflicts$3 = {
 	pluginConflict: "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
 	pluginConflictSaved: "Ayarınız kaydedildi; diğer eklenti devre dışı bırakıldığında bu özellik yeniden çalışacak.",
@@ -24297,7 +31183,8 @@ var editor$3 = {
 		storeCategories: "Mağaza Kategorileri",
 		shortcutName: "Kısayol Adı",
 		advanced: "Gelişmiş",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Geçerli eşleşme",
 	loadFromSteam: "Steam'den yükle",
@@ -24657,7 +31544,9 @@ var trTR = {
 	miniAchievements: miniAchievements$3,
 	controllerTypes: controllerTypes$3,
 	quickLinks: quickLinks$3,
+	playtimeCore: playtimeCore$3,
 	qam: qam$3,
+	playtimeScreens: playtimeScreens$3,
 	storeRow: storeRow$3,
 	trailers: trailers$3,
 	protondb: protondb$3,
@@ -24665,6 +31554,7 @@ var trTR = {
 	community: community$3,
 	panel: panel$3,
 	contextMenu: contextMenu$3,
+	playtimeSetup: playtimeSetup$3,
 	conflicts: conflicts$3,
 	editor: editor$3,
 	matchPicker: matchPicker$3,
@@ -24826,6 +31716,18 @@ var controllerTypes$2 = {
 var quickLinks$2 = {
 	dlc: "DLC",
 	pointsShop: "Крамниця жетонів"
+};
+var playtimeCore$2 = {
+	breakReminder: {
+		title: "Час зробити перерву",
+		body: "Ви граєте вже {{minutes}} хв. Зробіть коротку перерву."
+	},
+	units: {
+		daysShort: "{{value}} дн.",
+		hoursShort: "{{value}} год",
+		minutesShort: "{{value}} хв",
+		secondsShort: "{{value}} с"
+	}
 };
 var qam$2 = {
 	hltb: {
@@ -25163,6 +32065,205 @@ var qam$2 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$2 = {
+	reports: "Звіти",
+	weekly: "Щотижня",
+	monthly: "Щомісяця",
+	allTime: "За весь час",
+	scope: "Область",
+	thisDevice: "Цей пристрій",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "Усі пристрої",
+	total: "Усього",
+	dailyAverage: "Середньодобове",
+	activeDays: "Активні дні",
+	byDay: "За днями",
+	byGame: "За іграми",
+	noPeriodActivity: "У цей період немає ігрового часу.",
+	noGameActivity: "Ігрової активності ще немає.",
+	noTime: "—",
+	lastPlayed: "Востаннє зіграно",
+	sessions: "Сеанси",
+	recent: "Нещодавно",
+	gameActivity: "Ігрова активність",
+	monthlyActivity: "Активність за місяць",
+	noSessions: "Цього року не записано жодного сеансу.",
+	previous: "Попередній",
+	next: "Наступний",
+	manual: "Вручну",
+	disabledNotice: "Увімкніть PlayTime у налаштуваннях, щоб переглянути цю сторінку.",
+	featureName: "PlayTime",
+	manualAdjust: "Ручне коригування часу гри",
+	currentTotal: "Поточний підсумок",
+	newTotal: "Новий підсумок",
+	hours: "Години",
+	minutes: "Хвилини",
+	seconds: "Секунди",
+	delta: "Зміна",
+	reviewApply: "Переглянути й застосувати",
+	manualReviewTitle: "Застосувати ручне коригування?",
+	manualReviewBody: "Це замінить загальний час вибраної гри новим значенням.",
+	selectGame: "Виберіть гру",
+	invalidTime: "Введіть цілий невід’ємний час.",
+	trackingStatus: "Статус відстеження",
+	allDefault: "Для всіх ігор використовується стандартний статус відстеження.",
+	addGameRule: "Додати правило гри",
+	ruleStatus: "Статус",
+	"default": "Типово",
+	pause: "Пауза",
+	hidden: "Приховано",
+	ignore: "Ігнорувати",
+	removeRuleTitle: "Видалити правило відстеження?",
+	removeRuleBody: "Для цієї гри відновиться стандартний статус відстеження.",
+	ruleFailure: "Не вдалося оновити правило відстеження.",
+	emptyCandidates: "Немає доступних ігор.",
+	associations: "Асоціації ігор",
+	createGroup: "Створити групу",
+	noAssociations: "Асоціацій ігор немає.",
+	parent: "Батьківська гра",
+	members: "Учасники",
+	detach: "Від’єднати",
+	detachTitle: "Від’єднати гру?",
+	detachBody: "Ця гра більше не ділитиметься ігровим часом із батьківською грою.",
+	changeParent: "Змінити батьківську гру",
+	dissolve: "Розпустити",
+	dissolveTitle: "Розпустити групу асоціацій?",
+	dissolveBody: "Це видалить усі зв’язки в групі.",
+	back: "Назад",
+	missingGameId: "У цьому посиланні немає ідентифікатора гри.",
+	adjustmentSaved: "Ручне коригування часу гри збережено.",
+	trackingLegend: "Пауза: зупиняє відстеження. Приховано: приховує час у звітах. Ігнорувати: виключає гру.",
+	summary: "Підсумок",
+	refreshList: "Оновити список",
+	refreshData: "Оновити дані",
+	trackingRulesHeading: "Правила обліку",
+	addAction: "Додати",
+	ruleModes: "Режими правил",
+	groupsHeading: "Групи",
+	createAction: "Створити",
+	groupParent: "Основна гра",
+	removeGroup: "Видалити групу",
+	adjustTimeHeading: "Коригування часу",
+	applyAdjustment: "Застосувати коригування",
+	gamesHeading: "Ігри",
+	sortActionHint: "Сортувати",
+	refreshActionHint: "Оновити",
+	gameActivityActionHint: "Активність гри",
+	playtimeShareHeading: "Розподіл часу",
+	otherGames: "Інші ігри",
+	periodShare: "{{value}}% періоду",
+	avgSession: "Серед. {{value}}",
+	allDevicesHint: "Синхронізовані пристрої",
+	thisDeviceHint: "Лише цей пристрій",
+	filterModalTitle: "Фільтр звітів",
+	filterModalDescription: "Відфільтруйте ігри в цьому звіті без зміни збережених даних.",
+	filterSearchLabel: "Пошук гри",
+	filterSearchPlaceholder: "Фільтр за назвою гри...",
+	filterSourceHeading: "Джерело бібліотеки",
+	filterSourceAll: "Усі ігри",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "Не Steam",
+	filterActivityHeading: "Активність",
+	filterActivityAll: "Уся активність",
+	filterActivityRecent: "Нещодавні (14 днів)",
+	filterActivityMulti: "2+ сеанси",
+	filterMinTimeHeading: "Мінімальний час",
+	filterMinTimeAny: "Будь-який",
+	filterMinTime30m: "30 хв+",
+	filterMinTime1h: "1 год+",
+	filterMinTime3h: "3 год+",
+	clearFilters: "Очистити фільтри",
+	noMatchingGames: "Немає ігор, що відповідають активним фільтрам.",
+	daySummary: "{{day}}: {{duration}} · Топ: {{game}}",
+	daySummaryEmpty: "{{day}}: Немає часу гри",
+	searchChip: "Пошук: {{query}}",
+	yearTotal: "{{year}} total",
+	avgSessionLabel: "Avg session",
+	playtimeByDevice: "Playtime by device",
+	weekdayVsWeekend: "Weekday vs. weekend",
+	weekdays: "Weekdays",
+	weekends: "Weekends",
+	longestSession: "Longest: {{value}}",
+	lastPlayedMeta: "Last played {{date}}",
+	firstRecordedMeta: "First recorded {{date}}",
+	multiDeviceBadge: "Synced ({{value}})",
+	monthSummary: "{{month}}: {{duration}}",
+	monthSummaryEmpty: "{{month}}: No playtime",
+	filterMonthActionHint: "Filter month",
+	clearMonthFilter: "Clear month filter",
+	sessionSortNewest: "Newest first",
+	sessionSortOldest: "Oldest first",
+	sessionSortLongest: "Longest first",
+	noMonthSessions: "No sessions recorded in {{month}}.",
+	yearShare: "{{value}}% of year",
+	editorActivityHeading: "Activity",
+	editorTrackingHeading: "Tracking",
+	editorLastPlayedLabel: "Last played",
+	editorNoPlaytimeYet: "No playtime recorded yet",
+	editorLaunchToTrack: "Launch the game to start tracking",
+	editorNoSessionsRecorded: "No sessions recorded",
+	editorActivityDescription: "View monthly breakdown, device share, and individual play sessions for this game.",
+	editorOpenActivityAction: "Open activity",
+	editorAdjustDescription: "Adjust total recorded playtime for this game.",
+	editorAdjustAction: "Adjust time",
+	editorSettingsLabel: "PlayTime settings",
+	editorSettingsDescription: "Configure sync, reports, break reminders, and import options.",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
 	protondbRating: "Оцінка ProtonDB: {{tier}}",
@@ -25275,6 +32376,111 @@ var panel$2 = {
 var contextMenu$2 = {
 	editMetadata: "Редагувати метадані..."
 };
+var playtimeSetup$2 = {
+	title: "PlayTime",
+	enableLabel: "Увімкнути PlayTime",
+	enableDescription: "Записувати час гри для активного облікового запису Steam.",
+	activeAccount: "Активний обліковий запис Steam",
+	loading: "Завантаження...",
+	toolsHeading: "Звіти й інструменти",
+	reports: "Звіти",
+	trackingStatus: "Стан відстеження",
+	associations: "Зв’язки",
+	manualAdjust: "Ручне коригування",
+	preferencesHeading: "Відображення та відстеження",
+	timeInHours: "Показувати час у годинах",
+	showSeconds: "Показувати секунди",
+	weekStart: "Початок тижня",
+	monday: "Понеділок",
+	sunday: "Неділя",
+	breakReminder: "Інтервал нагадування про перерву",
+	noReminder: "Вимкнено",
+	minuteOption: "{{value}} хв",
+	coverSize: "Розмір обкладинки",
+	coverScaleOption: "{{value}}%",
+	sortBy: "Сортувати ігри за",
+	sort_name: "Назвою",
+	sort_recentlyLaunched: "Нещодавно запущеними",
+	sort_firstPlaytime: "Першою грою",
+	sort_mostPlayed: "Найчастіше зіграними",
+	sort_leastPlayed: "Найрідше зіграними",
+	sort_mostLaunched: "Найчастіше запусканими",
+	sort_leastLaunched: "Найрідше запусканими",
+	sort_mostAverageTimePlayed: "Найбільшим середнім часом гри",
+	sort_leastAverageTimePlayed: "Найменшим середнім часом гри",
+	checksumDetection: "Виявляти ігри за контрольною сумою файлу",
+	mergedPlaytime: "Показувати об’єднаний час для батьківських ігор",
+	syncHeading: "Синхронізація",
+	scopeLabel: "Обсяг ігрового часу",
+	thisDevice: "Цей пристрій",
+	allDevices: "Усі пристрої",
+	syncStatus: "Стан синхронізації",
+	syncMode_none: "Не налаштовано",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "Ще не синхронізовано жодного пристрою.",
+	deviceLabel: "Пристрій",
+	lastSynced: "Остання синхронізація: {{value}}",
+	neverSynced: "Ніколи",
+	freshnessCurrent: "Актуально",
+	freshnessStale: "Застаріло",
+	freshnessFailed: "Не вдалося синхронізувати",
+	configureSyncthing: "Налаштувати Syncthing",
+	importR2Credentials: "Імпортувати облікові дані R2",
+	r2Connection: "З’єднання R2",
+	testConnection: "Перевірити з’єднання",
+	testingConnection: "Перевірка з’єднання...",
+	r2ConnectionSuccess: "З’єднання успішне.",
+	syncNow: "Синхронізувати зараз",
+	syncing: "Синхронізація...",
+	disconnectR2: "Від’єднати R2",
+	disconnectTitle: "Від’єднати Cloudflare R2?",
+	disconnectBody: "Збережені облікові дані R2 буде видалено. Щоб відкликати доступ, відкрийте панель Cloudflare, перейдіть до R2 > Керування токенами API та відкличте токен.",
+	filePickerUnavailable: "Вибір файлів недоступний.",
+	importHeading: "Імпорт",
+	importScanLoading: "Пошук даних PlayTime...",
+	importScanEmpty: "Не знайдено неімпортованих даних PlayTime.",
+	importFromPlayTime: "Імпортувати з PlayTime",
+	importAccountsHeading: "Облікові записи для імпорту",
+	importNoAccounts: "Немає облікових записів для імпорту.",
+	importLastPlayed: "Востаннє грали: {{value}}",
+	legacyTarget: "Призначити старі кореневі дані обліковому запису Steam",
+	legacyDoNotImport: "Не імпортувати",
+	importing: "Імпорт даних PlayTime...",
+	done: "Готово",
+	syncthingNotDetected: "Syncthing не виявлено",
+	syncthingNotDetectedHint: "Запустіть Syncthing і з’єднайте пристрої перед налаштуванням спільної папки.",
+	syncthingFolderPath: "Шлях до папки",
+	syncthingDefaultFolderPath: "Буде створено автоматично в ~/PlayTime Sync",
+	syncthingNoDevices: "Не знайдено з’єднаних пристроїв.",
+	r2ReviewTitle: "Перевірити налаштування Cloudflare R2",
+	r2Bucket: "Bucket",
+	r2Endpoint: "Кінцева точка",
+	r2AccessKey: "Префікс ключа доступу",
+	importAction: "Імпортувати",
+	configureAction: "Налаштувати",
+	manualSync: "Ручна синхронізація",
+	sessionCount_one: "{{value}} сеанс",
+	sessionCount_few: "{{value}} сеанси",
+	sessionCount_many: "{{value}} сеансів",
+	sessionCount_other: "{{value}} сеансу",
+	gameCount_one: "{{value}} гра",
+	gameCount_few: "{{value}} гри",
+	gameCount_many: "{{value}} ігор",
+	gameCount_other: "{{value}} гри",
+	syncPublished_one: "Синхронізацію завершено. Оновлено {{value}} пристрій.",
+	syncPublished_few: "Синхронізацію завершено. Оновлено {{value}} пристрої.",
+	syncPublished_many: "Синхронізацію завершено. Оновлено {{value}} пристроїв.",
+	syncPublished_other: "Синхронізацію завершено. Оновлено {{value}} пристрою.",
+	syncNoChange_one: "Синхронізацію завершено. {{value}} пристрій уже актуальний.",
+	syncNoChange_few: "Синхронізацію завершено. {{value}} пристрої вже актуальні.",
+	syncNoChange_many: "Синхронізацію завершено. {{value}} пристроїв уже актуальні.",
+	syncNoChange_other: "Синхронізацію завершено. {{value}} пристрою вже актуальні.",
+	importResultSummary_one: "Імпортовано {{value}} рядок.",
+	importResultSummary_few: "Імпортовано {{value}} рядки.",
+	importResultSummary_many: "Імпортовано {{value}} рядків.",
+	importResultSummary_other: "Імпортовано {{value}} рядка."
+};
 var conflicts$2 = {
 	pluginConflict: "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
 	pluginConflictSaved: "Ваше налаштування збережено; ця функція відновиться, коли інший плагін буде вимкнено.",
@@ -25293,7 +32499,8 @@ var editor$2 = {
 		storeCategories: "Категорії крамниці",
 		shortcutName: "Назва ярлика",
 		advanced: "Додатково",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "Поточний збіг",
 	loadFromSteam: "Завантажити зі Steam",
@@ -25653,7 +32860,9 @@ var ukUA = {
 	miniAchievements: miniAchievements$2,
 	controllerTypes: controllerTypes$2,
 	quickLinks: quickLinks$2,
+	playtimeCore: playtimeCore$2,
 	qam: qam$2,
+	playtimeScreens: playtimeScreens$2,
 	storeRow: storeRow$2,
 	trailers: trailers$2,
 	protondb: protondb$2,
@@ -25661,6 +32870,7 @@ var ukUA = {
 	community: community$2,
 	panel: panel$2,
 	contextMenu: contextMenu$2,
+	playtimeSetup: playtimeSetup$2,
 	conflicts: conflicts$2,
 	editor: editor$2,
 	matchPicker: matchPicker$2,
@@ -25819,6 +33029,18 @@ var controllerTypes$1 = {
 var quickLinks$1 = {
 	dlc: "DLC",
 	pointsShop: "点数商店"
+};
+var playtimeCore$1 = {
+	breakReminder: {
+		title: "该休息一下了",
+		body: "你已经玩了 {{minutes}} 分钟，休息一会儿吧。"
+	},
+	units: {
+		daysShort: "{{value}} 天",
+		hoursShort: "{{value}} 小时",
+		minutesShort: "{{value}} 分钟",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam$1 = {
 	hltb: {
@@ -26156,6 +33378,205 @@ var qam$1 = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens$1 = {
+	reports: "报告",
+	weekly: "每周",
+	monthly: "每月",
+	allTime: "总时长",
+	scope: "范围",
+	thisDevice: "此设备",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "所有设备",
+	total: "总计",
+	dailyAverage: "日均",
+	activeDays: "活跃天数",
+	byDay: "按天",
+	byGame: "按游戏",
+	noPeriodActivity: "此期间没有游戏时间。",
+	noGameActivity: "暂无游戏活动。",
+	noTime: "—",
+	lastPlayed: "上次游玩",
+	sessions: "场次",
+	recent: "最近",
+	gameActivity: "游戏活动",
+	monthlyActivity: "月度活动",
+	noSessions: "今年没有记录的场次。",
+	previous: "上一页",
+	next: "下一页",
+	manual: "手动",
+	disabledNotice: "在设置中启用 PlayTime 以查看此页面。",
+	featureName: "PlayTime",
+	manualAdjust: "手动调整游戏时间",
+	currentTotal: "当前总计",
+	newTotal: "新总计",
+	hours: "小时",
+	minutes: "分钟",
+	seconds: "秒",
+	delta: "变更",
+	reviewApply: "检查并应用",
+	manualReviewTitle: "应用手动修正？",
+	manualReviewBody: "这会用新总时长替换所选游戏的总时长。",
+	selectGame: "选择游戏",
+	invalidTime: "输入非负整数时间。",
+	trackingStatus: "跟踪状态",
+	allDefault: "所有游戏均使用默认跟踪状态。",
+	addGameRule: "添加游戏规则",
+	ruleStatus: "状态",
+	"default": "默认",
+	pause: "暂停",
+	hidden: "隐藏",
+	ignore: "忽略",
+	removeRuleTitle: "移除跟踪规则？",
+	removeRuleBody: "此游戏将恢复为默认跟踪状态。",
+	ruleFailure: "无法更新跟踪规则。",
+	emptyCandidates: "没有符合条件的游戏。",
+	associations: "游戏关联",
+	createGroup: "创建分组",
+	noAssociations: "没有游戏关联。",
+	parent: "父游戏",
+	members: "成员",
+	detach: "分离",
+	detachTitle: "分离游戏？",
+	detachBody: "此游戏将不再与父游戏共享游戏时间。",
+	changeParent: "更改父游戏",
+	dissolve: "解散",
+	dissolveTitle: "解散关联分组？",
+	dissolveBody: "这将移除组中的所有关联。",
+	back: "返回",
+	missingGameId: "此链接缺少游戏 ID。",
+	adjustmentSaved: "手动游戏时间调整已保存。",
+	trackingLegend: "暂停：停止追踪。隐藏：不在报告中显示时间。忽略：排除该游戏。",
+	summary: "摘要",
+	refreshList: "刷新列表",
+	refreshData: "刷新数据",
+	trackingRulesHeading: "统计规则",
+	addAction: "添加",
+	ruleModes: "规则说明",
+	groupsHeading: "分组",
+	createAction: "创建",
+	groupParent: "主游戏",
+	removeGroup: "移除分组",
+	adjustTimeHeading: "时间调整",
+	applyAdjustment: "应用调整",
+	gamesHeading: "游戏",
+	sortActionHint: "排序",
+	refreshActionHint: "刷新",
+	gameActivityActionHint: "游戏活动",
+	playtimeShareHeading: "游玩时长占比",
+	otherGames: "其他游戏",
+	periodShare: "占本期 {{value}}%",
+	avgSession: "平均 {{value}}",
+	allDevicesHint: "已同步设备",
+	thisDeviceHint: "仅此设备",
+	filterModalTitle: "筛选报告",
+	filterModalDescription: "在不修改已保存数据的前提下筛选此报告中显示的游戏。",
+	filterSearchLabel: "搜索游戏",
+	filterSearchPlaceholder: "按游戏名称筛选...",
+	filterSourceHeading: "库来源",
+	filterSourceAll: "全部游戏",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "非 Steam",
+	filterActivityHeading: "活动",
+	filterActivityAll: "全部活动",
+	filterActivityRecent: "近期（14天）",
+	filterActivityMulti: "2次及以上",
+	filterMinTimeHeading: "最短游玩时长",
+	filterMinTimeAny: "不限",
+	filterMinTime30m: "30分钟+",
+	filterMinTime1h: "1小时+",
+	filterMinTime3h: "3小时+",
+	clearFilters: "清除筛选",
+	noMatchingGames: "没有符合当前筛选条件的游戏。",
+	daySummary: "{{day}}：{{duration}} · 最多：{{game}}",
+	daySummaryEmpty: "{{day}}：无游玩记录",
+	searchChip: "搜索：{{query}}",
+	yearTotal: "{{year}}年总计",
+	avgSessionLabel: "平均单次",
+	playtimeByDevice: "按设备分布",
+	weekdayVsWeekend: "工作日与周末",
+	weekdays: "工作日",
+	weekends: "周末",
+	longestSession: "最长：{{value}}",
+	lastPlayedMeta: "上次游玩 {{date}}",
+	firstRecordedMeta: "首次记录 {{date}}",
+	multiDeviceBadge: "已同步 ({{value}})",
+	monthSummary: "{{month}}：{{duration}}",
+	monthSummaryEmpty: "{{month}}：无游玩记录",
+	filterMonthActionHint: "按月筛选",
+	clearMonthFilter: "清除月份筛选",
+	sessionSortNewest: "最新优先",
+	sessionSortOldest: "最早优先",
+	sessionSortLongest: "时长最长",
+	noMonthSessions: "{{month}}没有游玩会话记录。",
+	yearShare: "占全年 {{value}}%",
+	editorActivityHeading: "活动",
+	editorTrackingHeading: "统计",
+	editorLastPlayedLabel: "上次游玩",
+	editorNoPlaytimeYet: "尚无游玩时间记录",
+	editorLaunchToTrack: "启动游戏即可开始记录",
+	editorNoSessionsRecorded: "无会话记录",
+	editorActivityDescription: "查看该游戏的月度统计、设备分布及单次游玩会话。",
+	editorOpenActivityAction: "打开活动",
+	editorAdjustDescription: "手动调整该游戏的总记录游玩时间。",
+	editorAdjustAction: "调整时间",
+	editorSettingsLabel: "PlayTime 设置",
+	editorSettingsDescription: "配置同步、报告、休息提醒和导入选项。",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
 	protondbRating: "ProtonDB 评级：{{tier}}",
@@ -26268,6 +33689,96 @@ var panel$1 = {
 var contextMenu$1 = {
 	editMetadata: "编辑元数据..."
 };
+var playtimeSetup$1 = {
+	title: "PlayTime",
+	enableLabel: "启用 PlayTime",
+	enableDescription: "记录当前 Steam 账户的游戏时间。",
+	activeAccount: "当前 Steam 账户",
+	loading: "正在加载...",
+	toolsHeading: "报告和工具",
+	reports: "报告",
+	trackingStatus: "跟踪状态",
+	associations: "关联",
+	manualAdjust: "手动调整",
+	preferencesHeading: "显示与跟踪",
+	timeInHours: "以小时显示时间",
+	showSeconds: "显示秒数",
+	weekStart: "每周起始日",
+	monday: "星期一",
+	sunday: "星期日",
+	breakReminder: "休息提醒间隔",
+	noReminder: "关闭",
+	minuteOption: "{{value}} 分钟",
+	coverSize: "封面大小",
+	coverScaleOption: "{{value}}%",
+	sortBy: "游戏排序方式",
+	sort_name: "名称",
+	sort_recentlyLaunched: "最近启动",
+	sort_firstPlaytime: "首次游玩",
+	sort_mostPlayed: "游玩时间最长",
+	sort_leastPlayed: "游玩时间最短",
+	sort_mostLaunched: "启动次数最多",
+	sort_leastLaunched: "启动次数最少",
+	sort_mostAverageTimePlayed: "平均游戏时间最长",
+	sort_leastAverageTimePlayed: "平均游戏时间最短",
+	checksumDetection: "通过文件校验和检测游戏",
+	mergedPlaytime: "在父游戏上显示合并后的游戏时间",
+	syncHeading: "同步",
+	scopeLabel: "游戏时间范围",
+	thisDevice: "此设备",
+	allDevices: "所有设备",
+	syncStatus: "同步状态",
+	syncMode_none: "未配置",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "尚未同步任何设备。",
+	deviceLabel: "设备",
+	lastSynced: "上次同步：{{value}}",
+	neverSynced: "从未",
+	freshnessCurrent: "最新",
+	freshnessStale: "已过期",
+	freshnessFailed: "同步失败",
+	configureSyncthing: "配置 Syncthing",
+	importR2Credentials: "导入 R2 凭据",
+	r2Connection: "R2 连接",
+	testConnection: "测试连接",
+	testingConnection: "正在测试连接...",
+	r2ConnectionSuccess: "连接成功。",
+	syncNow: "立即同步",
+	syncing: "正在同步...",
+	disconnectR2: "断开 R2",
+	disconnectTitle: "断开 Cloudflare R2？",
+	disconnectBody: "这会移除已保存的 R2 凭据。如需撤销访问权限，请打开 Cloudflare 控制面板，进入 R2 > 管理 API 令牌并撤销该令牌。",
+	filePickerUnavailable: "文件选择器不可用。",
+	importHeading: "导入",
+	importScanLoading: "正在检查 PlayTime 数据...",
+	importScanEmpty: "未找到尚未导入的 PlayTime 数据。",
+	importFromPlayTime: "从 PlayTime 导入",
+	importAccountsHeading: "要导入的账户",
+	importNoAccounts: "没有可导入的账户。",
+	importLastPlayed: "上次游玩：{{value}}",
+	legacyTarget: "将旧根目录数据分配给 Steam 账户",
+	legacyDoNotImport: "不导入",
+	importing: "正在导入 PlayTime 数据...",
+	done: "完成",
+	syncthingNotDetected: "未检测到 Syncthing",
+	syncthingNotDetectedHint: "请先启动 Syncthing 并配对设备，再设置共享文件夹。",
+	syncthingFolderPath: "文件夹路径",
+	syncthingDefaultFolderPath: "将在 ~/PlayTime Sync 下自动创建",
+	syncthingNoDevices: "未找到已配对的设备。",
+	r2ReviewTitle: "检查 Cloudflare R2 设置",
+	r2Bucket: "存储桶",
+	r2Endpoint: "端点",
+	r2AccessKey: "访问密钥前缀",
+	importAction: "导入",
+	configureAction: "配置",
+	manualSync: "手动同步",
+	sessionCount_other: "{{value}} 个会话",
+	gameCount_other: "{{value}} 个游戏",
+	syncPublished_other: "同步完成。已更新 {{value}} 个设备。",
+	syncNoChange_other: "同步完成。{{value}} 个设备已是最新。",
+	importResultSummary_other: "已导入 {{value}} 行。"
+};
 var conflicts$1 = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中启用。请禁用该插件以在此处使用{{feature}}。",
 	pluginConflictSaved: "你的设置已保存；禁用另一个插件后此功能将恢复。",
@@ -26286,7 +33797,8 @@ var editor$1 = {
 		storeCategories: "商店分类",
 		shortcutName: "快捷方式名称",
 		advanced: "高级",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "当前匹配",
 	loadFromSteam: "从 Steam 加载",
@@ -26646,7 +34158,9 @@ var zhCN = {
 	miniAchievements: miniAchievements$1,
 	controllerTypes: controllerTypes$1,
 	quickLinks: quickLinks$1,
+	playtimeCore: playtimeCore$1,
 	qam: qam$1,
+	playtimeScreens: playtimeScreens$1,
 	storeRow: storeRow$1,
 	trailers: trailers$1,
 	protondb: protondb$1,
@@ -26654,6 +34168,7 @@ var zhCN = {
 	community: community$1,
 	panel: panel$1,
 	contextMenu: contextMenu$1,
+	playtimeSetup: playtimeSetup$1,
 	conflicts: conflicts$1,
 	editor: editor$1,
 	matchPicker: matchPicker$1,
@@ -26812,6 +34327,18 @@ var controllerTypes = {
 var quickLinks = {
 	dlc: "DLC",
 	pointsShop: "點數商店"
+};
+var playtimeCore = {
+	breakReminder: {
+		title: "該休息一下了",
+		body: "你已經玩了 {{minutes}} 分鐘，休息一下吧。"
+	},
+	units: {
+		daysShort: "{{value}} 天",
+		hoursShort: "{{value}} 小時",
+		minutesShort: "{{value}} 分鐘",
+		secondsShort: "{{value}} 秒"
+	}
 };
 var qam = {
 	hltb: {
@@ -27149,6 +34676,205 @@ var qam = {
 		recentsCapsuleConflictFeature: "matching recents capsule"
 	}
 };
+var playtimeScreens = {
+	reports: "報告",
+	weekly: "每週",
+	monthly: "每月",
+	allTime: "全部時間",
+	scope: "範圍",
+	thisDevice: "這部裝置",
+	otherDevice: "Other device",
+	otherDeviceNumbered: "Other device {{number}}",
+	allDevices: "所有裝置",
+	total: "總計",
+	dailyAverage: "每日平均",
+	activeDays: "活躍天數",
+	byDay: "依日期",
+	byGame: "依遊戲",
+	noPeriodActivity: "此期間沒有遊戲時間。",
+	noGameActivity: "尚無遊戲活動。",
+	noTime: "—",
+	lastPlayed: "上次遊玩",
+	sessions: "場次",
+	recent: "最近",
+	gameActivity: "遊戲活動",
+	monthlyActivity: "每月活動",
+	noSessions: "今年沒有記錄的場次。",
+	previous: "上一頁",
+	next: "下一頁",
+	manual: "手動",
+	disabledNotice: "請在設定中啟用 PlayTime 以檢視此頁面。",
+	featureName: "PlayTime",
+	manualAdjust: "手動調整遊戲時間",
+	currentTotal: "目前總計",
+	newTotal: "新總計",
+	hours: "小時",
+	minutes: "分鐘",
+	seconds: "秒",
+	delta: "變更",
+	reviewApply: "檢視並套用",
+	manualReviewTitle: "套用手動修正？",
+	manualReviewBody: "這會以新的總時數取代所選遊戲的總時數。",
+	selectGame: "選擇遊戲",
+	invalidTime: "請輸入非負整數時間。",
+	trackingStatus: "追蹤狀態",
+	allDefault: "所有遊戲皆使用預設追蹤狀態。",
+	addGameRule: "新增遊戲規則",
+	ruleStatus: "狀態",
+	"default": "預設",
+	pause: "暫停",
+	hidden: "隱藏",
+	ignore: "忽略",
+	removeRuleTitle: "移除追蹤規則？",
+	removeRuleBody: "此遊戲將還原為預設追蹤狀態。",
+	ruleFailure: "無法更新追蹤規則。",
+	emptyCandidates: "沒有符合條件的遊戲。",
+	associations: "遊戲關聯",
+	createGroup: "建立群組",
+	noAssociations: "沒有遊戲關聯。",
+	parent: "父遊戲",
+	members: "成員",
+	detach: "分離",
+	detachTitle: "分離遊戲？",
+	detachBody: "此遊戲將不再與父遊戲共用遊戲時間。",
+	changeParent: "變更父遊戲",
+	dissolve: "解散",
+	dissolveTitle: "解散關聯群組？",
+	dissolveBody: "這將移除群組中的所有關聯。",
+	back: "返回",
+	missingGameId: "此連結缺少遊戲 ID。",
+	adjustmentSaved: "手動遊戲時間調整已儲存。",
+	trackingLegend: "暫停：停止追蹤。隱藏：不在報告中顯示時間。忽略：排除此遊戲。",
+	summary: "摘要",
+	refreshList: "重新整理清單",
+	refreshData: "重新整理資料",
+	trackingRulesHeading: "統計規則",
+	addAction: "新增",
+	ruleModes: "規則模式",
+	groupsHeading: "群組",
+	createAction: "建立",
+	groupParent: "主遊戲",
+	removeGroup: "移除群組",
+	adjustTimeHeading: "時間調整",
+	applyAdjustment: "套用調整",
+	gamesHeading: "遊戲",
+	sortActionHint: "排序",
+	refreshActionHint: "重新整理",
+	gameActivityActionHint: "遊戲活動",
+	playtimeShareHeading: "遊玩時間佔比",
+	otherGames: "其他遊戲",
+	periodShare: "佔本期 {{value}}%",
+	avgSession: "平均 {{value}}",
+	allDevicesHint: "已同步裝置",
+	thisDeviceHint: "僅限此裝置",
+	filterModalTitle: "篩選報告",
+	filterModalDescription: "在不變更已儲存資料的情況下，篩選此報告中顯示的遊戲。",
+	filterSearchLabel: "搜尋遊戲",
+	filterSearchPlaceholder: "依遊戲名稱篩選...",
+	filterSourceHeading: "收藏庫來源",
+	filterSourceAll: "全部遊戲",
+	filterSourceSteam: "Steam",
+	filterSourceNonSteam: "非 Steam",
+	filterActivityHeading: "活動",
+	filterActivityAll: "全部活動",
+	filterActivityRecent: "近期（14天）",
+	filterActivityMulti: "2次以上",
+	filterMinTimeHeading: "最短遊玩時間",
+	filterMinTimeAny: "不限",
+	filterMinTime30m: "30分鐘+",
+	filterMinTime1h: "1小時+",
+	filterMinTime3h: "3小時+",
+	clearFilters: "清除篩選",
+	noMatchingGames: "沒有符合目前篩選條件的遊戲。",
+	daySummary: "{{day}}：{{duration}} · 最多：{{game}}",
+	daySummaryEmpty: "{{day}}：無遊玩紀錄",
+	searchChip: "搜尋：{{query}}",
+	yearTotal: "{{year}}年總計",
+	avgSessionLabel: "平均單次",
+	playtimeByDevice: "依裝置分布",
+	weekdayVsWeekend: "平日與週末",
+	weekdays: "平日",
+	weekends: "週末",
+	longestSession: "最長：{{value}}",
+	lastPlayedMeta: "上次遊玩 {{date}}",
+	firstRecordedMeta: "首次記錄 {{date}}",
+	multiDeviceBadge: "已同步 ({{value}})",
+	monthSummary: "{{month}}：{{duration}}",
+	monthSummaryEmpty: "{{month}}：無遊玩記錄",
+	filterMonthActionHint: "依月份篩選",
+	clearMonthFilter: "清除月份篩選",
+	sessionSortNewest: "最新優先",
+	sessionSortOldest: "最舊優先",
+	sessionSortLongest: "時長最長",
+	noMonthSessions: "{{month}}沒有遊玩工作階段記錄。",
+	yearShare: "佔全年 {{value}}%",
+	editorActivityHeading: "活動",
+	editorTrackingHeading: "統計",
+	editorLastPlayedLabel: "上次遊玩",
+	editorNoPlaytimeYet: "尚無遊玩時間記錄",
+	editorLaunchToTrack: "啟動遊戲即可開始記錄",
+	editorNoSessionsRecorded: "無工作階段記錄",
+	editorActivityDescription: "檢視此遊戲的每月統計、裝置分布與單次遊玩工作階段。",
+	editorOpenActivityAction: "開啟活動",
+	editorAdjustDescription: "手動調整此遊戲的總記錄遊玩時間。",
+	editorAdjustAction: "調整時間",
+	editorSettingsLabel: "PlayTime 設定",
+	editorSettingsDescription: "設定同步、報告、休息提醒與匯入選項。",
+	managePlaytime: "Manage playtime",
+	managePlaytimeSubtitle: "Adjust game totals, edit or remove individual sessions, or clear a game's playtime history.",
+	trackedGames: "Tracked games",
+	searchGamesPlaceholder: "Search games...",
+	addUnplayedGame: "Add library game",
+	addUnplayedGameTitle: "Add playtime for a game",
+	addUnplayedGameEmpty: "Every known game already has recorded playtime.",
+	adjustTotalTab: "Adjust total",
+	sessionsTab: "Sessions",
+	quickAdjust: "Quick adjust",
+	noChange: "No change",
+	typeExactTime: "Type exact time",
+	useSteppers: "Use steppers",
+	resetAction: "Reset",
+	applyAction: "Apply",
+	closeAction: "Close",
+	editAction: "Edit",
+	deleteAction: "Delete",
+	manageAction: "Manage",
+	saveSessionAction: "Save session",
+	sessionsSyncNotice: "Changes or deletions here will also apply to your other synced devices.",
+	editSessionTitle: "Edit session",
+	editSessionRemoteNotice: "Recorded on another device. Saving this change will also update it on your other synced devices.",
+	loadMoreSessions: "Load older sessions",
+	sessionDateLabel: "Session date",
+	sessionStartTimeLabel: "Start time",
+	sessionWindowPreview: "Window: {{window}}",
+	originalDuration: "Original",
+	newDuration: "New duration",
+	timeMoved: "Time moved",
+	deleteSessionTitle: "Delete play session?",
+	deleteSessionBody: "Remove {{window}} ({{duration}}) from {{game}}?",
+	deleteSessionRemoteBody: "Remove {{window}} ({{duration}}) from {{game}}? This session was recorded on another device and will also be removed from your other synced devices.",
+	deleteGameHistory: "Delete game history",
+	deleteGameTitle: "Delete all playtime for {{game}}?",
+	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	sessionUpdated: "Session updated.",
+	sessionUpdatedSynced: "Session updated across synced devices.",
+	sessionDeleted: "Session deleted.",
+	sessionDeletedSynced: "Session removed across synced devices.",
+	gameHistoryDeleted: "Deleted all playtime for {{game}}.",
+	invalidDateTime: "Enter a valid date (YYYY-MM-DD) and time (HH:MM).",
+	openDailyReportHint: "Open daily report",
+	dailyReportTitle: "Daily report",
+	dayBreakdownHeading: "Day breakdown",
+	dayTimelineHeading: "Day timeline (24h)",
+	dayTimelineHint: "Select a block to jump to its session",
+	dayShare: "{{value}}% of day",
+	gamesPlayedHeading: "Games played",
+	showSessionsAction: "Sessions",
+	hideSessionsAction: "Hide",
+	noDayActivity: "No playtime recorded on this day.",
+	daySummaryMulti: "{{day}}: {{duration}} · {{count}} games",
+	longestLabel: "Longest"
+};
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
 	protondbRating: "ProtonDB 評分：{{tier}}",
@@ -27261,6 +34987,96 @@ var panel = {
 var contextMenu = {
 	editMetadata: "編輯中繼資料..."
 };
+var playtimeSetup = {
+	title: "PlayTime",
+	enableLabel: "啟用 PlayTime",
+	enableDescription: "記錄目前 Steam 帳戶的遊戲時間。",
+	activeAccount: "目前 Steam 帳戶",
+	loading: "正在載入...",
+	toolsHeading: "報告與工具",
+	reports: "報告",
+	trackingStatus: "追蹤狀態",
+	associations: "關聯",
+	manualAdjust: "手動調整",
+	preferencesHeading: "顯示與追蹤",
+	timeInHours: "以小時顯示時間",
+	showSeconds: "顯示秒數",
+	weekStart: "每週起始日",
+	monday: "星期一",
+	sunday: "星期日",
+	breakReminder: "休息提醒間隔",
+	noReminder: "關閉",
+	minuteOption: "{{value}} 分鐘",
+	coverSize: "封面大小",
+	coverScaleOption: "{{value}}%",
+	sortBy: "遊戲排序方式",
+	sort_name: "名稱",
+	sort_recentlyLaunched: "最近啟動",
+	sort_firstPlaytime: "首次遊玩",
+	sort_mostPlayed: "遊玩時間最長",
+	sort_leastPlayed: "遊玩時間最短",
+	sort_mostLaunched: "啟動次數最多",
+	sort_leastLaunched: "啟動次數最少",
+	sort_mostAverageTimePlayed: "平均遊戲時間最長",
+	sort_leastAverageTimePlayed: "平均遊戲時間最短",
+	checksumDetection: "透過檔案檢查碼偵測遊戲",
+	mergedPlaytime: "在主要遊戲上顯示合併後的遊戲時間",
+	syncHeading: "同步",
+	scopeLabel: "遊戲時間範圍",
+	thisDevice: "此裝置",
+	allDevices: "所有裝置",
+	syncStatus: "同步狀態",
+	syncMode_none: "未設定",
+	syncMode_syncthing: "Syncthing",
+	syncMode_r2: "Cloudflare R2",
+	noDeviceData: "尚未同步任何裝置。",
+	deviceLabel: "裝置",
+	lastSynced: "上次同步：{{value}}",
+	neverSynced: "從未",
+	freshnessCurrent: "最新",
+	freshnessStale: "已過期",
+	freshnessFailed: "同步失敗",
+	configureSyncthing: "設定 Syncthing",
+	importR2Credentials: "匯入 R2 認證資料",
+	r2Connection: "R2 連線",
+	testConnection: "測試連線",
+	testingConnection: "正在測試連線...",
+	r2ConnectionSuccess: "連線成功。",
+	syncNow: "立即同步",
+	syncing: "正在同步...",
+	disconnectR2: "中斷 R2 連線",
+	disconnectTitle: "中斷 Cloudflare R2 連線？",
+	disconnectBody: "這會移除已儲存的 R2 認證資料。若要撤銷存取權，請開啟 Cloudflare 控制台，前往 R2 > 管理 API 權杖並撤銷權杖。",
+	filePickerUnavailable: "無法使用檔案選擇器。",
+	importHeading: "匯入",
+	importScanLoading: "正在檢查 PlayTime 資料...",
+	importScanEmpty: "找不到尚未匯入的 PlayTime 資料。",
+	importFromPlayTime: "從 PlayTime 匯入",
+	importAccountsHeading: "要匯入的帳戶",
+	importNoAccounts: "沒有可匯入的帳戶。",
+	importLastPlayed: "上次遊玩：{{value}}",
+	legacyTarget: "將舊根目錄資料指派給 Steam 帳戶",
+	legacyDoNotImport: "不要匯入",
+	importing: "正在匯入 PlayTime 資料...",
+	done: "完成",
+	syncthingNotDetected: "找不到 Syncthing",
+	syncthingNotDetectedHint: "請先啟動 Syncthing 並配對裝置，再設定共用資料夾。",
+	syncthingFolderPath: "資料夾路徑",
+	syncthingDefaultFolderPath: "將在 ~/PlayTime Sync 中自動建立",
+	syncthingNoDevices: "找不到已配對的裝置。",
+	r2ReviewTitle: "檢查 Cloudflare R2 設定",
+	r2Bucket: "儲存貯體",
+	r2Endpoint: "端點",
+	r2AccessKey: "存取金鑰前綴",
+	importAction: "匯入",
+	configureAction: "設定",
+	manualSync: "手動同步",
+	sessionCount_other: "{{value}} 個工作階段",
+	gameCount_other: "{{value}} 個遊戲",
+	syncPublished_other: "同步完成。已更新 {{value}} 個裝置。",
+	syncNoChange_other: "同步完成。{{value}} 個裝置已是最新。",
+	importResultSummary_other: "已匯入 {{value}} 列。"
+};
 var conflicts = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中啟用。請停用該外掛，才能在此使用{{feature}}。",
 	pluginConflictSaved: "你的設定已儲存；停用另一個外掛後，此功能就會恢復。",
@@ -27279,7 +35095,8 @@ var editor = {
 		storeCategories: "商店分類",
 		shortcutName: "捷徑名稱",
 		advanced: "進階",
-		artwork: "Artwork"
+		artwork: "Artwork",
+		playtime: "PlayTime"
 	},
 	currentMatch: "目前比對",
 	loadFromSteam: "從 Steam 載入",
@@ -27639,7 +35456,9 @@ var zhTW = {
 	miniAchievements: miniAchievements,
 	controllerTypes: controllerTypes,
 	quickLinks: quickLinks,
+	playtimeCore: playtimeCore,
 	qam: qam,
+	playtimeScreens: playtimeScreens,
 	storeRow: storeRow,
 	trailers: trailers,
 	protondb: protondb,
@@ -27647,6 +35466,7 @@ var zhTW = {
 	community: community,
 	panel: panel,
 	contextMenu: contextMenu,
+	playtimeSetup: playtimeSetup,
 	conflicts: conflicts,
 	editor: editor,
 	matchPicker: matchPicker,
@@ -27913,8 +35733,10 @@ const formatNumber = (value, options) => new Intl.NumberFormat(currentLocale(), 
 // dateStyle/timeStyle exist at runtime but not in this project's ES2020 Intl typings.
 const DEFAULT_DATE_TIME = { dateStyle: "short", timeStyle: "short" };
 const DEFAULT_DATE = { dateStyle: "medium" };
+const DEFAULT_TIME = { timeStyle: "short" };
 const formatDateTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_DATE_TIME).format(value);
-const formatDate = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_DATE).format(value);
+const formatDate = (value, options) => new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE).format(value);
+const formatTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_TIME).format(value);
 const formatHours = (hours) => t("common.hours", {
     count: hours,
     value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
@@ -27927,12 +35749,54 @@ const formatHoursShort = (hours) => t("common.hoursShort", {
 const SETTINGS_ROUTE = "/decky-metadata-settings";
 const RELOAD_TAB_GLOBAL_KEY = "__DECKY_METADATA_SETTINGS_RELOAD_TAB__";
 const RELOAD_TAB_MAX_AGE_MS = 15000;
+const MAX_HISTORY_TAB_ENTRIES = 16;
 const RETURN_TO_QAM_DELAY_MS = 50;
 let activeSettingsTab = null;
 let activeSettingsReturnToQam = false;
+const historyTabStates = new Map();
+let pendingSubpageReturn = null;
+const saveHistoryTabState = (historyKey, state) => {
+    if (historyTabStates.has(historyKey))
+        historyTabStates.delete(historyKey);
+    historyTabStates.set(historyKey, state);
+    while (historyTabStates.size > MAX_HISTORY_TAB_ENTRIES) {
+        const oldest = historyTabStates.keys().next().value;
+        if (oldest !== undefined)
+            historyTabStates.delete(oldest);
+    }
+};
 const setActiveSettingsState = (tab, returnToQam = false) => {
     activeSettingsTab = tab;
     activeSettingsReturnToQam = returnToQam;
+    if (!tab)
+        return;
+    const historyKey = currentRouteHistoryKey(SETTINGS_ROUTE);
+    if (!historyKey)
+        return;
+    const existing = historyTabStates.get(historyKey);
+    saveHistoryTabState(historyKey, {
+        tab,
+        returnToQam,
+        focusKey: existing && existing.tab === tab ? existing.focusKey : null,
+        historyKey,
+    });
+};
+const openSettingsSubpage = (route, focusKey, fallbackTab) => {
+    const historyKey = currentRouteHistoryKey(SETTINGS_ROUTE);
+    const existing = historyKey ? historyTabStates.get(historyKey) : undefined;
+    const tab = activeSettingsTab ?? existing?.tab ?? fallbackTab ?? null;
+    if (tab) {
+        const saved = {
+            tab,
+            returnToQam: activeSettingsTab ? activeSettingsReturnToQam : (existing?.returnToQam ?? false),
+            focusKey: focusKey ?? null,
+            historyKey,
+        };
+        pendingSubpageReturn = saved;
+        if (historyKey)
+            saveHistoryTabState(historyKey, saved);
+    }
+    DFL.Navigation.Navigate(route);
 };
 const rememberSettingsTabForReload = () => {
     if (!isSettingsRouteOpen())
@@ -27950,25 +35814,73 @@ const consumeSettingsLaunchState = () => {
     const host = globalThis;
     const saved = host[RELOAD_TAB_GLOBAL_KEY];
     delete host[RELOAD_TAB_GLOBAL_KEY];
-    if (!saved || typeof saved.savedAt !== "number") {
+    if (saved && typeof saved.savedAt === "number" && Date.now() - saved.savedAt <= RELOAD_TAB_MAX_AGE_MS) {
+        pendingSubpageReturn = null;
+        return {
+            tab: typeof saved.tab === "string" ? saved.tab : null,
+            returnToQam: saved.returnToQam === true,
+        };
+    }
+    const historyKey = currentRouteHistoryKey(SETTINGS_ROUTE);
+    if (historyKey) {
+        const fromHistory = historyTabStates.get(historyKey);
+        const matchingPending = pendingSubpageReturn
+            && (pendingSubpageReturn.historyKey === null || pendingSubpageReturn.historyKey === historyKey)
+            ? pendingSubpageReturn
+            : null;
+        if (matchingPending)
+            pendingSubpageReturn = null;
+        const restored = matchingPending ?? fromHistory;
+        if (restored) {
+            const focusKey = matchingPending?.focusKey ?? fromHistory?.focusKey ?? null;
+            saveHistoryTabState(historyKey, {
+                tab: restored.tab,
+                returnToQam: restored.returnToQam,
+                focusKey: null,
+                historyKey,
+            });
+            return focusKey
+                ? { tab: restored.tab, returnToQam: restored.returnToQam, focusKey }
+                : { tab: restored.tab, returnToQam: restored.returnToQam };
+        }
+        pendingSubpageReturn = null;
         return { tab: null, returnToQam: false };
     }
-    if (Date.now() - saved.savedAt > RELOAD_TAB_MAX_AGE_MS) {
-        return { tab: null, returnToQam: false };
+    if (pendingSubpageReturn) {
+        const restored = pendingSubpageReturn;
+        pendingSubpageReturn = null;
+        return restored.focusKey
+            ? { tab: restored.tab, returnToQam: restored.returnToQam, focusKey: restored.focusKey }
+            : { tab: restored.tab, returnToQam: restored.returnToQam };
     }
-    return {
-        tab: typeof saved.tab === "string" ? saved.tab : null,
-        returnToQam: saved.returnToQam === true,
-    };
+    return { tab: null, returnToQam: false };
 };
 const getSteamHistory = () => {
     // Current Steam has SteamUIStore and no Router global; older builds have Router.
     const host = globalThis;
-    const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
-    return windowStore?.GamepadUIMainWindowInstance?.m_history;
+    try {
+        const windowStore = host.SteamUIStore?.WindowStore ?? host.SteamUIStore?.m_WindowStore ?? host.Router?.WindowStore;
+        return windowStore?.GamepadUIMainWindowInstance?.m_history;
+    }
+    catch {
+        // A throwing Steam getter must not block B navigation; callers treat this as no history.
+        return undefined;
+    }
 };
 // Some route contexts report Steam's "/routes" prefix; both forms are the open Settings page.
 const normalizeRoutePath = (pathname) => pathname?.replace(/^\/routes(?=\/)/, "");
+const currentRouteHistoryKey = (route) => {
+    const loc = getSteamHistory()?.location;
+    if (normalizeRoutePath(loc?.pathname) !== route)
+        return null;
+    if (typeof loc?.key === "string" && loc.key)
+        return loc.key;
+    const state = loc?.state;
+    if (typeof state?.FocusNavHistoryID === "string" && state.FocusNavHistoryID) {
+        return state.FocusNavHistoryID;
+    }
+    return null;
+};
 const isSettingsRouteOpen = () => normalizeRoutePath(getSteamHistory()?.location?.pathname) === SETTINGS_ROUTE;
 /**
  * Clears Decky Loader's active QAM plugin so reopening the Decky QAM tab lands on the plugin
@@ -28040,6 +35952,7 @@ const refreshOpenSettingsRoute = (routes) => {
 const openSettings = (tab, options) => {
     const alreadyOpen = isSettingsRouteOpen();
     if (!alreadyOpen || tab !== undefined) {
+        pendingSubpageReturn = null;
         const host = globalThis;
         host[RELOAD_TAB_GLOBAL_KEY] = {
             tab: tab ?? null,
@@ -28053,6 +35966,10 @@ const openSettings = (tab, options) => {
         DFL.Navigation.Navigate(SETTINGS_ROUTE);
 };
 const exitSettings = (returnToQam) => {
+    const historyKey = currentRouteHistoryKey(SETTINGS_ROUTE);
+    if (historyKey)
+        historyTabStates.delete(historyKey);
+    pendingSubpageReturn = null;
     DFL.Navigation.NavigateBack();
     if (returnToQam) {
         // Let Steam finish leaving the Settings route before opening the Decky QAM plugin list.
@@ -28103,6 +36020,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"},"child":[]}]})(props);
 }function FaImage (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
+}function FaHistory (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z"},"child":[]}]})(props);
 }function FaFlask (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
 }function FaFileAlt (props) {
@@ -28117,6 +36036,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"},"child":[]}]})(props);
 }function FaCheckCircle (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"},"child":[]}]})(props);
+}function FaChartBar (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M332.8 320h38.4c6.4 0 12.8-6.4 12.8-12.8V172.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v134.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V76.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v230.4c0 6.4 6.4 12.8 12.8 12.8zm-288 0h38.4c6.4 0 12.8-6.4 12.8-12.8v-70.4c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v70.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V108.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v198.4c0 6.4 6.4 12.8 12.8 12.8zM496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"},"child":[]}]})(props);
 }function FaCaretDown (props) {
   return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"},"child":[]}]})(props);
 }function FaBars (props) {
@@ -28214,6 +36135,8 @@ const getAllSteamOverrides = callable("get_all_steam_overrides");
 const getSteamOverride = callable("get_steam_override");
 const saveSteamOverride = callable("save_steam_override");
 const getHltbSettings = callable("get_hltb_settings");
+const getPlaytimeSettings = callable("get_playtime_settings");
+const setPlaytimeSettings = callable("set_playtime_settings");
 const setHltbSettings = callable("set_hltb_settings");
 const getHltbStats = callable("get_hltb_stats");
 const checkHltbGameId = callable("check_hltb_game_id");
@@ -28262,6 +36185,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getMiniAchievementsEnabled: getMiniAchievementsEnabled,
     getMissingMetadataCount: getMissingMetadataCount,
     getNativeCssClasses: getNativeCssClasses,
+    getPlaytimeSettings: getPlaytimeSettings,
     getPluginLogs: getPluginLogs,
     getPluginVersion: getPluginVersion,
     getProtonDbBadgeSettings: getProtonDbBadgeSettings,
@@ -28305,6 +36229,7 @@ var backend = /*#__PURE__*/Object.freeze({
     setEditorHeaderSettings: setEditorHeaderSettings,
     setHltbSettings: setHltbSettings,
     setMiniAchievementsEnabled: setMiniAchievementsEnabled,
+    setPlaytimeSettings: setPlaytimeSettings,
     setProtonDbBadgeSettings: setProtonDbBadgeSettings,
     setSgdbGameOverride: setSgdbGameOverride,
     setTestingTabEnabled: setTestingTabEnabled,
@@ -28345,9 +36270,10 @@ const KNOWN_CONFLICTS = {
     trailers: Object.freeze({ pluginName: "TrailerHero", detectionAvailable: true }),
     miniAchievements: Object.freeze({ pluginName: "Decky UI Restored", detectionAvailable: true }),
     hltb: Object.freeze({ pluginName: "HLTB for Deck", detectionAvailable: true }),
+    playtime: Object.freeze({ pluginName: "PlayTime", detectionAvailable: true }),
     recentsCapsule: Object.freeze({ pluginName: "SteamGridDB", detectionAvailable: true }),
 };
-const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb", "recentsCapsule"];
+const FEATURES = ["protondb", "trailers", "miniAchievements", "hltb", "playtime", "recentsCapsule"];
 const FALLBACK_POLL_MS = 1000;
 const isPluginList = (value) => Array.isArray(value) && value.every((entry) => entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string");
 const isStateEvents = (value) => value !== null && typeof value === "object" && "addEventListener" in value &&
@@ -28402,6 +36328,7 @@ class PluginConflictMonitor {
                 trailers: UNAVAILABLE,
                 miniAchievements: UNAVAILABLE,
                 hltb: UNAVAILABLE,
+                playtime: UNAVAILABLE,
                 recentsCapsule: UNAVAILABLE,
             }
         });
@@ -28861,7 +36788,11 @@ const getNativeOverview = (appId) => {
     if (!Number.isFinite(nativeAppId) || nativeAppId <= 0)
         return null;
     try {
-        const allApps = appStore?.allApps;
+        const store = appStore;
+        if (typeof store?.m_mapApps?.get === "function") {
+            return store.m_mapApps.get(nativeAppId) ?? null;
+        }
+        const allApps = store?.allApps;
         const entries = Array.isArray(allApps)
             ? allApps
             : allApps && typeof allApps === "object"
@@ -30570,7 +38501,12 @@ const colors = {
 };
 // Spacing scale - px (4-based), aligned with SDH-Ludusavi's px spacing.
 const space = {
-    sm: 8};
+    xs: 4,
+    sm: 8,
+    md: 12,
+    xl: 24,
+    xxl: 32,
+};
 // Type scale - px, matching the reference (12 / 13 / 14 / 16 / 20).
 const fontSize = {
     xs: 12,
@@ -31342,11 +39278,332 @@ const artworkController = new ArtworkController({
     toastError,
 });
 
-const SteamActionButton = { LeftBumper: 12, RightBumper: 13 };
+const STEAM_DECK_CONTROLLER_TYPE = 4;
+const LEGION_GO_S_CONTROLLER_TYPE$1 = 102;
+const AFFLICTED_CONTROLLER_TYPES = new Set([
+    LEGION_GO_S_CONTROLLER_TYPE$1,
+]);
+const validControllerIndex$1 = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const validControllerType = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const readControllerStore = (internals) => {
+    try {
+        const boundary = internals ?? globalThis;
+        const upper = boundary.ControllerStore;
+        if (upper && typeof upper.GetControllers === "function")
+            return upper;
+        const lower = boundary.controllerStore;
+        if (lower && typeof lower.GetControllers === "function")
+            return lower;
+        return null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllers = (store) => {
+    try {
+        if (!store)
+            return null;
+        const getControllers = store.GetControllers;
+        if (typeof getControllers !== "function")
+            return null;
+        const value = getControllers.call(store);
+        return Array.isArray(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerType = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return null;
+        const value = record.eControllerType;
+        return validControllerType(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerIndex = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return null;
+        const value = record.nControllerIndex;
+        return validControllerIndex$1(value) ? value : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const extractControllerStyle = (record) => {
+    try {
+        if (record === null || typeof record !== "object")
+            return undefined;
+        const value = record.eControllerStyle;
+        return validControllerType(value) ? value : undefined;
+    }
+    catch (_error) {
+        return undefined;
+    }
+};
+const extractControllerInfo = (record) => {
+    const nControllerType = extractControllerType(record);
+    if (nControllerType === null)
+        return null;
+    const nControllerStyle = extractControllerStyle(record);
+    return nControllerStyle === undefined ? { nControllerType } : { nControllerType, nControllerStyle };
+};
+const readSteamUIStore = (internals) => {
+    try {
+        const boundary = internals ?? globalThis;
+        const store = boundary.SteamUIStore;
+        return store && typeof store === "object" ? store : null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const readActiveControllerIndex = (store) => {
+    if (!store)
+        return null;
+    try {
+        if (validControllerIndex$1(store.ActiveControllerIndex))
+            return store.ActiveControllerIndex;
+    }
+    catch (_error) {
+        // Ignore restricted ActiveControllerIndex getter.
+    }
+    try {
+        if (validControllerIndex$1(store.MostRecentlyActiveControllerIndex))
+            return store.MostRecentlyActiveControllerIndex;
+    }
+    catch (_error) {
+        // Ignore restricted MostRecentlyActiveControllerIndex getter.
+    }
+    return null;
+};
+const getActiveControllerInfo = (internals) => {
+    try {
+        const uiStore = readSteamUIStore(internals);
+        if (uiStore) {
+            try {
+                const recent = extractControllerInfo(uiStore.MostRecentlyActiveController);
+                if (recent)
+                    return recent;
+            }
+            catch (_error) {
+                // Fall through to ControllerStore lookup.
+            }
+        }
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers || controllers.length === 0)
+            return null;
+        const activeIndex = readActiveControllerIndex(uiStore);
+        if (activeIndex !== null) {
+            for (const record of controllers) {
+                if (extractControllerIndex(record) !== activeIndex)
+                    continue;
+                const info = extractControllerInfo(record);
+                if (info)
+                    return info;
+            }
+        }
+        for (const record of controllers) {
+            const info = extractControllerInfo(record);
+            if (info)
+                return info;
+        }
+        return null;
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const readControllerTypeAtIndex = (controllerIndex, rawControllers) => {
+    for (const record of rawControllers) {
+        const index = extractControllerIndex(record);
+        if (index === null || index !== controllerIndex)
+            continue;
+        return extractControllerType(record);
+    }
+    return null;
+};
+const controllerTypeForIndex = (controllerIndex, internals) => {
+    try {
+        if (!validControllerIndex$1(controllerIndex))
+            return null;
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers)
+            return null;
+        return readControllerTypeAtIndex(controllerIndex, controllers);
+    }
+    catch (_error) {
+        return null;
+    }
+};
+const getConnectedControllerTypes = (internals) => {
+    try {
+        const controllers = extractControllers(readControllerStore(internals));
+        if (!controllers)
+            return [];
+        const values = new Set();
+        for (const record of controllers) {
+            const type = extractControllerType(record);
+            if (type === null)
+                continue;
+            values.add(type);
+        }
+        return Array.from(values).sort((left, right) => left - right);
+    }
+    catch (_error) {
+        return [];
+    }
+};
+const sourceFilterForControllerType = (controllerType, requestedFilter) => {
+    if (!requestedFilter)
+        return false;
+    if (controllerType === null)
+        return requestedFilter;
+    return !AFFLICTED_CONTROLLER_TYPES.has(controllerType) && requestedFilter;
+};
+const KNOWN_CONTROLLER_TYPES = new Map([
+    [STEAM_DECK_CONTROLLER_TYPE, "Steam Deck"],
+    [LEGION_GO_S_CONTROLLER_TYPE$1, "Legion Go S"],
+]);
+const formatConnectedControllerTypes = (types) => {
+    if (!Array.isArray(types))
+        return t("common.unknown");
+    const sorted = Array.from(new Set(types.filter(validControllerType)))
+        .sort((left, right) => left - right);
+    if (sorted.length === 0)
+        return t("common.unknown");
+    const labels = [];
+    for (const type of sorted) {
+        const label = KNOWN_CONTROLLER_TYPES.get(type);
+        labels.push(label === undefined ? t("controllerTypes.type", { type }) : `${label} (${type})`);
+    }
+    return labels.join(", ");
+};
+
+const SteamActionButton = { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 };
+const FALLBACK_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/sd_l1.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/sd_r1.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/sd_l2.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/sd_r2.svg",
+};
+const XBOX_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/xbox_lb.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/xbox_rb.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/xbox_lt.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/xbox_rt.svg",
+};
+const PS4_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/ps4_l1.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/ps4_r1.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/ps4_l2.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/ps4_r2.svg",
+};
+const PS5_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/ps5_l1.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/ps5_r1.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/ps5_l2.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/ps5_r2.svg",
+};
+const SWITCH_GLYPHS = {
+    [SteamActionButton.LeftBumper]: "/steaminputglyphs/switch_l.svg",
+    [SteamActionButton.RightBumper]: "/steaminputglyphs/switch_r.svg",
+    [SteamActionButton.LeftTrigger]: "/steaminputglyphs/switch_zl.svg",
+    [SteamActionButton.RightTrigger]: "/steaminputglyphs/switch_zr.svg",
+};
+const CONTROLLER_TYPE_GLYPHS = {
+    30: XBOX_GLYPHS,
+    31: XBOX_GLYPHS,
+    32: XBOX_GLYPHS,
+    33: PS4_GLYPHS,
+    34: PS4_GLYPHS,
+    38: SWITCH_GLYPHS,
+    39: SWITCH_GLYPHS,
+    40: SWITCH_GLYPHS,
+    41: SWITCH_GLYPHS,
+    42: SWITCH_GLYPHS,
+    43: XBOX_GLYPHS,
+    45: PS5_GLYPHS,
+    46: XBOX_GLYPHS,
+};
+const readGlyphInfoFromContext = (context) => {
+    if (!context)
+        return undefined;
+    try {
+        const direct = context.FocusNavController?.NavigationSourceGlyphInfo;
+        if (direct)
+            return direct;
+    }
+    catch {
+        // Ignore restricted FocusNavController access.
+    }
+    try {
+        const windowStore = context.SteamUIStore?.m_WindowStore;
+        const gamepadInfo = windowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.FocusNavController?.NavigationSourceGlyphInfo;
+        if (gamepadInfo)
+            return gamepadInfo;
+        const mainInfo = windowStore?.MainWindowInstance?.m_BrowserWindow?.FocusNavController?.NavigationSourceGlyphInfo;
+        if (mainInfo)
+            return mainInfo;
+    }
+    catch {
+        // Ignore missing or restricted SteamUIStore internals.
+    }
+    return undefined;
+};
+const findNavigationSourceGlyphInfo = () => {
+    let host;
+    try {
+        host = steamUiWindow();
+    }
+    catch {
+        host = undefined;
+    }
+    return readGlyphInfoFromContext(host) ?? readGlyphInfoFromContext(globalThis);
+};
+const findActiveControllerGlyphInfo = () => {
+    let host;
+    try {
+        host = steamUiWindow();
+    }
+    catch {
+        host = undefined;
+    }
+    const fromHost = host ? getActiveControllerInfo(host) : null;
+    if (fromHost)
+        return fromHost;
+    if (host === globalThis)
+        return undefined;
+    return getActiveControllerInfo(globalThis) ?? undefined;
+};
+const readGlyphInfoValue = (glyphInfo) => {
+    if (!glyphInfo)
+        return undefined;
+    try {
+        const value = typeof glyphInfo.GetValue === "function" ? glyphInfo.GetValue() : glyphInfo;
+        return value && typeof value === "object" ? value : undefined;
+    }
+    catch {
+        return undefined;
+    }
+};
+const controllerTypeGlyph = (controllerType, button) => {
+    if (typeof controllerType !== "number")
+        return undefined;
+    return CONTROLLER_TYPE_GLYPHS[controllerType]?.[button];
+};
 let mapper;
 let glyphLookup;
 let helpersMissedAt;
+let helperDiscoveryAttempts = 0;
 const GLYPH_RETRY_INTERVAL = 2000;
+const GLYPH_MAX_DISCOVERY_ATTEMPTS = 10;
 const sourceOf = (value) => typeof value === "function" ? Function.prototype.toString.call(value) : "";
 const isMapper = (value) => {
     const source = sourceOf(value);
@@ -31359,9 +39616,12 @@ const isGlyphLookup = (value) => {
 const findGlyphHelpers = () => {
     if (mapper && glyphLookup)
         return true;
+    if (helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
+        return false;
     // A little under the timer interval, so each 2 s retry tick runs one shared lookup.
     if (helpersMissedAt !== undefined && Date.now() - helpersMissedAt < GLYPH_RETRY_INTERVAL - 100)
         return false;
+    helperDiscoveryAttempts += 1;
     let foundMapper;
     let foundLookup;
     try {
@@ -31400,13 +39660,11 @@ const findGlyphHelpers = () => {
     helpersMissedAt = Date.now();
     return false;
 };
-function SteamActionGlyph({ button, className }) {
+function SteamActionGlyph({ button, className, style, }) {
     const [, rerender] = SP_REACT.useState(0);
     SP_REACT.useEffect(() => {
-        let info;
         try {
-            const host = steamUiWindow();
-            info = host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo;
+            const info = findNavigationSourceGlyphInfo();
             const subscription = info?.Subscribe?.(() => rerender((revision) => revision + 1));
             return () => {
                 try {
@@ -31420,34 +39678,30 @@ function SteamActionGlyph({ button, className }) {
         }
     }, []);
     SP_REACT.useEffect(() => {
-        if (findGlyphHelpers())
+        if (findGlyphHelpers() || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
             return undefined;
-        let attempts = 0;
         const timer = setInterval(() => {
-            attempts += 1;
             if (findGlyphHelpers())
                 rerender((revision) => revision + 1);
-            if ((mapper && glyphLookup) || attempts >= 10)
+            if ((mapper && glyphLookup) || helperDiscoveryAttempts >= GLYPH_MAX_DISCOVERY_ATTEMPTS)
                 clearInterval(timer);
         }, GLYPH_RETRY_INTERVAL);
         return () => clearInterval(timer);
     }, []);
-    const fallback = button === SteamActionButton.LeftBumper ? "/steaminputglyphs/sd_l1.svg" : "/steaminputglyphs/sd_r1.svg";
+    const fallback = FALLBACK_GLYPHS[button];
+    const info = findActiveControllerGlyphInfo() ?? readGlyphInfoValue(findNavigationSourceGlyphInfo());
     let strPath;
     try {
-        if (findGlyphHelpers()) {
-            const host = steamUiWindow();
-            const info = (host.FocusNavController?.NavigationSourceGlyphInfo ?? globalThis.FocusNavController?.NavigationSourceGlyphInfo)?.GetValue?.();
-            if (info) {
-                const m = mapper(button);
-                strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle, false)?.strPath;
-            }
+        if (findGlyphHelpers() && info && typeof info.nControllerType === "number") {
+            const m = mapper(button);
+            strPath = glyphLookup(m.eControllerSource, m.eControllerModeInput, info.nControllerType, info.nControllerStyle ?? 0, false)?.strPath;
         }
     }
     catch {
         strPath = undefined;
     }
-    return SP_JSX.jsx("img", { src: strPath || fallback, className: className, alt: "", "aria-hidden": true });
+    const resolved = strPath || controllerTypeGlyph(info?.nControllerType, button) || fallback;
+    return SP_JSX.jsx("img", { src: resolved, className: className, style: style, alt: "", "aria-hidden": true });
 }
 
 const takeNativeFocus = (element) => {
@@ -31503,7 +39757,7 @@ const nativeFocusedElement = () => {
 const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
 const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
 let translatedClasses = {};
-const listeners$1 = new Set();
+const listeners$2 = new Set();
 function isValidCssIdentifier(value) {
     return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
 }
@@ -31535,7 +39789,7 @@ function setNativeCssClasses(raw) {
     }
     translatedClasses = next;
     mirrorToSteamWindow(next);
-    for (const listener of Array.from(listeners$1)) {
+    for (const listener of Array.from(listeners$2)) {
         try {
             listener();
         }
@@ -31554,9 +39808,9 @@ function resolveSteamCssClass(primary, key) {
     return getNativeCssClass(key);
 }
 function subscribeNativeCssClasses(listener) {
-    listeners$1.add(listener);
+    listeners$2.add(listener);
     return () => {
-        listeners$1.delete(listener);
+        listeners$2.delete(listener);
     };
 }
 
@@ -31616,9 +39870,9 @@ const validPositiveId = (value) => {
     return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
 };
 const overrides = new Map();
-const listeners = new Set();
+const listeners$1 = new Set();
 const notify = () => {
-    for (const listener of listeners) {
+    for (const listener of listeners$1) {
         try {
             listener();
         }
@@ -31669,9 +39923,9 @@ const clearSteamOverrideCache = () => {
     notify();
 };
 const subscribeSteamOverrides = (listener) => {
-    listeners.add(listener);
+    listeners$1.add(listener);
     return () => {
-        listeners.delete(listener);
+        listeners$1.delete(listener);
     };
 };
 
@@ -34221,6 +42475,16 @@ function ArtworkDetailsModal({ slot, asset, applying, onApply, closeModal, }) {
                             }, children: t("editor.artwork.applyAction") })] })] }) }));
 }
 
+/**
+ * Native SteamOS Settings section subheading (`SettingsDialogSubHeader`).
+ * Unlike `@decky/ui`'s `DialogControlsSectionHeader` (which draws a bottom divider line),
+ * SteamOS Settings renders section subheadings with `SettingsDialogSubHeader` and no divider.
+ */
+function SettingsSectionHeader({ children, className, style, }) {
+    const classes = className ? `SettingsDialogSubHeader ${className}` : "SettingsDialogSubHeader";
+    return (SP_JSX.jsx("div", { className: classes, role: "heading", "aria-level": 3, style: style, children: children }));
+}
+
 const toggleArrayItem = (items, value) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
 function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOfficialOnly, onApply, closeModal, }) {
     const t = useT();
@@ -34299,7 +42563,7 @@ function ArtworkFilterModal({ slot, initialFilter, officialAvailable, initialOff
         };
         return (SP_JSX.jsx(DFL.Field, { label: label, description: description, focusable: true, highlightOnFocus: true, onClick: activateOnce, onActivate: activateOnce, children: SP_JSX.jsx("div", { style: rowStyle, "aria-hidden": "true", children: radio ? (checked ? "●" : "○") : checked ? "✓" : "" }) }, value));
     };
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12, maxHeight: "75vh", overflowY: "auto" }, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 24, fontWeight: 700, color: "#ffffff" }, children: t("editor.artwork.filterModalTitle", { slot: t(`qam.artwork.slot.${slot}.label`) }) }), SP_JSX.jsx("div", { children: t("editor.artwork.filterDescription") })] }), officialAvailable ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.sourceHeading") }), row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true), row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)] })) : null, sections.map(({ label, options, selected, format, toggle }) => options.length ? (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: label }), options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))] }, label)) : null), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.contentHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterHumor"), checked: draftFilter.humor, onChange: (humor) => setDraftFilter((prev) => ({ ...prev, humor })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterNsfw"), checked: draftFilter.nsfw, onChange: (nsfw) => setDraftFilter((prev) => ({ ...prev, nsfw })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.filterEpilepsy"), checked: draftFilter.epilepsy, onChange: (epilepsy) => setDraftFilter((prev) => ({ ...prev, epilepsy })) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", justifyContent: "space-between", gap: 8, paddingTop: 4 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: reset, children: t("editor.artwork.resetFilters") }), SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: closeModal, children: t("editor.artwork.cancelAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void apply(), children: t("editor.artwork.applyFilters") })] })] })] }) }));
 }
 
 function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChanged, closeModal, }) {
@@ -34375,7 +42639,7 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
                                     game: currentGame.name,
                                     source: isOverride ? t("editor.artwork.sourceOverride") : t("editor.artwork.sourceAuto"),
                                 })
-                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
+                                : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
 const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
@@ -34469,9 +42733,9 @@ function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsav
         await clearCustomLogoPosition(appId);
         await onRefreshState();
     }, t("artwork.toast.clearedTitle"), t("editor.artwork.logoPositionReset"));
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.pendingMatchLabel"), description: t("editor.artwork.pendingMatchDescription"), disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.manageControlsHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.lockLabel"), description: t("editor.artwork.lockDescription"), checked: state?.locked ?? false, disabled: busy || !state, onChange: handleToggleLock }), savedSteamAppId !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.fillMissingLabel"), description: t("editor.artwork.fillMissingDescription", {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [hasUnsavedSteamMatch ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.pendingMatchLabel"), description: t("editor.artwork.pendingMatchDescription"), disabled: busy, onClick: onSaveMatch, children: t("editor.artwork.saveMatchAction") }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.manageControlsHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("editor.artwork.lockLabel"), description: t("editor.artwork.lockDescription"), checked: state?.locked ?? false, disabled: busy || !state, onChange: handleToggleLock }), savedSteamAppId !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.fillMissingLabel"), description: t("editor.artwork.fillMissingDescription", {
                                     missing: ARTWORK_SLOT_ORDER.filter((slot) => state?.slots[slot]?.available && !state?.slots[slot]?.present).length,
-                                }), disabled: busy, onClick: () => handleOfficialBulk("fill-missing"), children: t("editor.artwork.fillMissingAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.replaceAllLabel"), description: t("editor.artwork.replaceAllDescription"), disabled: busy, onClick: () => handleOfficialBulk("replace-all"), children: t("editor.artwork.replaceAllAction") })] })) : !isSteamGame ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.noMatchLabel"), description: t("editor.artwork.noMatchManageDescription"), disabled: busy, onClick: onGoToSteamMatch, children: t("editor.artwork.goToSteamMatchAction") })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.slotsHeading") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-grid`, children: ARTWORK_SLOT_ORDER.map((slot) => {
+                                }), disabled: busy, onClick: () => handleOfficialBulk("fill-missing"), children: t("editor.artwork.fillMissingAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.replaceAllLabel"), description: t("editor.artwork.replaceAllDescription"), disabled: busy, onClick: () => handleOfficialBulk("replace-all"), children: t("editor.artwork.replaceAllAction") })] })) : !isSteamGame ? (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.noMatchLabel"), description: t("editor.artwork.noMatchManageDescription"), disabled: busy, onClick: onGoToSteamMatch, children: t("editor.artwork.goToSteamMatchAction") })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.slotsHeading") }), SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-grid`, children: ARTWORK_SLOT_ORDER.map((slot) => {
                             const slotState = state?.slots[slot];
                             // A Steam game with no custom file shows Steam's official art, so preview that.
                             // A custom file without a preview (too large or unknown format) must not fall back to official art.
@@ -34482,7 +42746,7 @@ function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsav
                                     ? t("editor.artwork.statusAvailable")
                                     : t("editor.artwork.statusUnavailable");
                             return (SP_JSX.jsxs("div", { className: `${artworkBrowserClass}__manage-row`, children: [SP_JSX.jsx("div", { className: `${artworkBrowserClass}__manage-thumb`, children: previewUrl ? (SP_JSX.jsx("img", { src: previewUrl, alt: "" })) : (SP_JSX.jsx("span", { style: { fontSize: 11, color: colors.textSecondary }, children: t("editor.artwork.noCustomArt") })) }), SP_JSX.jsxs("div", { style: { flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx("span", { style: { fontSize: 14, fontWeight: 600, color: colors.text }, children: t(slotLabelKey$2(slot)) }), SP_JSX.jsx("span", { style: { fontSize: 12, color: colors.textSecondary }, children: statusText })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", className: `${artworkBrowserClass}__manage-actions`, children: [SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => onSelectSlotTab(slot), children: t("editor.artwork.browseAction") }), savedSteamAppId !== null && slotState?.available ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleApplyOfficialSlot(slot), children: t("editor.artwork.applyOfficialAction") })) : null, SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => void handleLocalFile(slot), children: t("editor.artwork.localFileAction") }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleTransparentSlot(slot), children: t("editor.artwork.transparentAction") }), slotState?.present ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: busy, onClick: () => handleClearSlot(slot), children: t("editor.artwork.clearAction") })) : null] })] })] }, slot));
-                        }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("editor.artwork.logoPositionHeading") }), hasLogoPositionApi() ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.adjustLogoPositionLabel"), description: t("editor.artwork.adjustLogoPositionDescription"), disabled: busy, onClick: openLogoPositioner, children: t("editor.artwork.adjustLogoPositionAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.resetLogoPosition"), description: t("editor.artwork.resetLogoPositionDescription"), disabled: busy, onClick: handleResetLogoPosition, children: t("editor.artwork.resetLogoPositionAction") })] })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.logoPositionUnavailable"), bottomSeparator: "none" }))] })] }));
+                        }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.logoPositionHeading") }), hasLogoPositionApi() ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.adjustLogoPositionLabel"), description: t("editor.artwork.adjustLogoPositionDescription"), disabled: busy, onClick: openLogoPositioner, children: t("editor.artwork.adjustLogoPositionAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("editor.artwork.resetLogoPosition"), description: t("editor.artwork.resetLogoPositionDescription"), disabled: busy, onClick: handleResetLogoPosition, children: t("editor.artwork.resetLogoPositionAction") })] })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.logoPositionUnavailable"), bottomSeparator: "none" }))] })] }));
 }
 
 function computeVisibleArtworkTabs(settings) {
@@ -35174,6 +43438,1724 @@ function ArtworkEditorPage({ appId, gameName, isSteamGame = false, savedSteamApp
                                         : "editor.artwork.changeGameButton") }) })] })) : null, loadingAssets ? (appendingAssets ? (SP_JSX.jsx("div", { className: `${artworkBrowserClass}__loading-more`, children: t("editor.artwork.loadingMore") })) : (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.loading"), bottomSeparator: "none" }))) : null] })) : (
             // A container target, so entry and tab switches can land focus inside the Manage panel.
             SP_JSX.jsx(DFL.Focusable, { "data-artwork-initial-focus": "", children: SP_JSX.jsx(ArtworkManageTab, { appId: appId, gameName: gameName, isSteamGame: isSteamGame, savedSteamAppId: savedSteamAppId, unsavedSteamAppId: unsavedSteamAppId, state: artworkState, busy: busy, onBusyChange: setActionBusy, onRefreshState: loadArtworkState, onSelectSlotTab: selectTab, onGoToSteamMatch: onGoToSteamMatch, onSaveMatch: onSaveMatch }) }))] }));
+}
+
+const setCurrentUser = callable("playtime_set_current_user");
+const clearCurrentUser = callable("playtime_clear_current_user");
+const getCurrentUser = callable("playtime_get_current_user");
+const addTime = callable("playtime_add_time");
+const applyManualTimeCorrection = callable("playtime_apply_manual_time_correction");
+const deleteSession = callable("playtime_delete_session");
+const updateSession = callable("playtime_update_session");
+const deleteGame = callable("playtime_delete_game");
+const getGamesDictionary = callable("playtime_get_games_dictionary");
+const getAllTrackingConfigs = callable("playtime_get_all_tracking_configs");
+const setGameTrackingStatus = callable("playtime_set_game_tracking_status");
+const removeGameTrackingStatus = callable("playtime_remove_game_tracking_status");
+const getGameTrackingStatus = callable("playtime_get_game_tracking_status");
+const dailyStatisticsForPeriod = callable("playtime_daily_statistics_for_period");
+const statisticsForLastTwoWeeks = callable("playtime_statistics_for_last_two_weeks");
+const fetchPlaytimeInformation = callable("playtime_fetch_playtime_information");
+const perGameOverallStatistics = callable("playtime_per_game_overall_statistics");
+const gameSessions = callable("playtime_game_sessions");
+const allTimeSummary = callable("playtime_all_time_summary");
+const getAssociationCandidates = callable("playtime_get_association_candidates");
+callable("playtime_create_game_association");
+const getGameAssociationComponent = callable("playtime_get_game_association_component");
+const confirmGameAssociationComponent = callable("playtime_confirm_game_association_component");
+const detachGameAssociationMember = callable("playtime_detach_game_association_member");
+const dissolveGameAssociationComponent = callable("playtime_dissolve_game_association_component");
+const getAllGameAssociations = callable("playtime_get_all_game_associations");
+const resolveCovers = callable("playtime_resolve_covers");
+const importScan = callable("playtime_import_scan");
+const importRun = callable("playtime_import_run");
+const syncStatus = callable("playtime_sync_status");
+const syncSyncthingDetect = callable("playtime_sync_syncthing_detect");
+const syncSyncthingSetup = callable("playtime_sync_syncthing_setup");
+const syncR2ImportConfig = callable("playtime_sync_r2_import_config");
+const syncR2Test = callable("playtime_sync_r2_test");
+const syncDisconnect = callable("playtime_sync_disconnect");
+const syncNow = callable("playtime_sync_now");
+
+let provider = null;
+const listeners = new Set();
+/** The tracker registers its data here; `null` (feature off, conflict, logout) restores Steam's values. */
+function setPlaytimeOverviewProvider(next) {
+    provider = next;
+    notifyPlaytimeOverviewChanged();
+}
+function getPlaytimeOverviewProvider() {
+    return provider;
+}
+/** Call after the provider's data changed so the bridge re-applies overview fields. */
+function notifyPlaytimeOverviewChanged() {
+    for (const listener of [...listeners])
+        listener();
+}
+function subscribePlaytimeOverview(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Reminds once per configured play interval while a game is running. */
+class BreakReminder {
+    constructor(getIntervalMinutes, notify = (_kind, heading, body) => toastWarn(heading, body)) {
+        Object.defineProperty(this, "getIntervalMinutes", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: getIntervalMinutes
+        });
+        Object.defineProperty(this, "notify", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: notify
+        });
+        Object.defineProperty(this, "active", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "timer", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+    }
+    setActive(active) {
+        if (this.active === active)
+            return;
+        this.active = active;
+        this.refresh();
+    }
+    refresh() {
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.timer = setTimeout(() => this.onTime(), minutes * 60 * 1000);
+    }
+    stop() {
+        this.active = false;
+        if (this.timer !== undefined)
+            clearTimeout(this.timer);
+        this.timer = undefined;
+    }
+    onTime() {
+        this.timer = undefined;
+        const minutes = this.getIntervalMinutes();
+        if (!this.active || minutes <= 0)
+            return;
+        this.notify("warning", t("playtimeCore.breakReminder.title"), t("playtimeCore.breakReminder.body", { minutes: formatNumber(minutes) }));
+        this.refresh();
+    }
+}
+
+const defaultApi$1 = { setCurrentUser, clearCurrentUser, getCurrentUser };
+/** Keeps the active PlayTime account aligned with Steam while serializing account switches. */
+class UserStateManager {
+    constructor(api = defaultApi$1) {
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: api
+        });
+        Object.defineProperty(this, "currentUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "loaded", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "loading", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "pending", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "applying", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+    }
+    getAccountId(steamUserId) {
+        if (!/^\d+$/.test(steamUserId))
+            throw new Error("Invalid Steam user ID");
+        return BigInt.asUintN(32, BigInt(steamUserId));
+    }
+    setCurrentUser(steamUserId) {
+        if (this.getAccountId(steamUserId) === 0n)
+            return Promise.reject(new Error("Invalid Steam user ID"));
+        if (this.loaded && this.currentUserId === steamUserId && !this.applying && !this.pending) {
+            return Promise.resolve();
+        }
+        return this.enqueue(steamUserId);
+    }
+    clear() {
+        return this.enqueue(null);
+    }
+    reset() {
+        this.generation += 1;
+        this.currentUserId = null;
+        this.loaded = false;
+        this.loading = undefined;
+        this.pending?.waiters.forEach(({ resolve }) => resolve());
+        this.pending = undefined;
+    }
+    async getCurrentUser() {
+        if (this.loaded)
+            return this.currentUserId;
+        if (!this.loading) {
+            const generation = this.generation;
+            this.loading = this.api.getCurrentUser().then((steamId) => {
+                if (generation !== this.generation)
+                    return null;
+                this.currentUserId = steamId;
+                this.loaded = true;
+                return steamId;
+            }).finally(() => {
+                if (generation === this.generation)
+                    this.loading = undefined;
+            });
+        }
+        return this.loading;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+    }
+    enqueue(steamId) {
+        const promise = new Promise((resolve, reject) => {
+            if (this.pending) {
+                this.pending.steamId = steamId;
+                this.pending.waiters.push({ resolve, reject });
+            }
+            else {
+                this.pending = { steamId, waiters: [{ resolve, reject }] };
+            }
+        });
+        void this.drain();
+        return promise;
+    }
+    async drain() {
+        if (this.applying)
+            return;
+        this.applying = true;
+        try {
+            while (this.pending) {
+                const pending = this.pending;
+                this.pending = undefined;
+                const generation = this.generation;
+                try {
+                    if (pending.steamId === null)
+                        await this.api.clearCurrentUser();
+                    else
+                        await this.api.setCurrentUser(pending.steamId);
+                    if (generation !== this.generation) {
+                        pending.waiters.forEach(({ resolve }) => resolve());
+                        continue;
+                    }
+                    this.currentUserId = pending.steamId;
+                    this.loaded = true;
+                    const event = pending.steamId === null
+                        ? { type: "UserCleared", createdAt: Date.now() }
+                        : { type: "UserInitialized", createdAt: Date.now(), steamId: pending.steamId };
+                    for (const listener of this.listeners) {
+                        try {
+                            listener(event);
+                        }
+                        catch { /* State listeners cannot block account changes. */ }
+                    }
+                    pending.waiters.forEach(({ resolve }) => resolve());
+                }
+                catch (error) {
+                    pending.waiters.forEach((waiter) => {
+                        if (generation === this.generation)
+                            waiter.reject(error);
+                        else
+                            waiter.resolve();
+                    });
+                }
+            }
+        }
+        finally {
+            this.applying = false;
+            if (this.pending)
+                void this.drain();
+        }
+    }
+}
+
+const defaultApi = { addTime, setCurrentUser, clearCurrentUser, getCurrentUser };
+const globals = () => globalThis;
+const toGames = (apps) => Array.isArray(apps)
+    ? apps.flatMap((app) => {
+        if (!app || typeof app !== "object")
+            return [];
+        const { appid, display_name } = app;
+        return typeof appid === "number" && appid > 0 && typeof display_name === "string"
+            ? [{ id: String(appid), name: display_name }]
+            : [];
+    })
+    : [];
+function validSteamUserId(steamId) {
+    if (!steamId || !/^\d+$/.test(steamId))
+        return null;
+    return BigInt.asUintN(32, BigInt(steamId)) === 0n ? null : steamId;
+}
+/** Steam throws "Unknown method" from Register* calls until its native services are ready after a CEF reload. */
+function registerWhenReady(register, onRetry) {
+    let hook;
+    let timer;
+    let attempts = 0;
+    let disposed = false;
+    const attempt = () => {
+        if (disposed)
+            return;
+        attempts += 1;
+        try {
+            hook = register();
+        }
+        catch {
+            if (attempts < 30)
+                timer = setTimeout(attempt, 1000);
+            return;
+        }
+        if (attempts > 1)
+            onRetry?.();
+    };
+    attempt();
+    return () => {
+        disposed = true;
+        clearTimeout(timer);
+        hook?.unregister();
+    };
+}
+function registerPair(first, second) {
+    const a = first();
+    try {
+        const b = second();
+        return { unregister: () => { a.unregister(); b.unregister(); } };
+    }
+    catch (error) {
+        a.unregister();
+        throw error;
+    }
+}
+function steamRuntime() {
+    return {
+        getRunningApps: () => toGames(globals().SteamUIStore?.RunningApps),
+        getCurrentSteamUserId: () => validSteamUserId(globals().App?.m_CurrentUser?.strSteamID),
+        subscribeRunningApps(listener) {
+            const register = () => {
+                const store = globals().SteamUIStore;
+                if (!store)
+                    throw new Error("Steam running-apps store is not ready");
+                const symbol = Object.getOwnPropertySymbols(store).find((item) => item.description?.includes("mobx administration"));
+                if (!symbol)
+                    throw new Error("Steam running-apps store is not observable yet");
+                const admin = store[symbol];
+                const observable = admin.values_?.get("RunningApps");
+                if (typeof observable?.observe_ !== "function")
+                    throw new Error("Steam running-apps observer is not ready");
+                const unobserve = observable.observe_((change) => listener(toGames(change.newValue ?? store.RunningApps)));
+                return { unregister: () => unobserve?.() };
+            };
+            return registerWhenReady(register, () => listener(toGames(globals().SteamUIStore?.RunningApps)));
+        },
+        subscribeLoginState(listener) {
+            const register = () => {
+                const user = globals().SteamClient?.User;
+                const method = user?.RegisterForLoginStateChange;
+                if (typeof method !== "function")
+                    throw new Error("Steam login hook is not ready");
+                return method.call(user, (username) => listener(username ? validSteamUserId(globals().App?.m_CurrentUser?.strSteamID) : null));
+            };
+            return registerWhenReady(register, () => listener(validSteamUserId(globals().App?.m_CurrentUser?.strSteamID)));
+        },
+        subscribeSuspendResume(listener) {
+            const register = () => {
+                const client = globals().SteamClient;
+                const system = client?.System;
+                const user = client?.User;
+                if (typeof system?.RegisterForOnSuspendRequest === "function" && typeof system.RegisterForOnResumeFromSuspend === "function") {
+                    try {
+                        return registerPair(() => system.RegisterForOnSuspendRequest(listener.onSuspend), () => system.RegisterForOnResumeFromSuspend(listener.onResume));
+                    }
+                    catch (error) {
+                        if (typeof user?.RegisterForPrepareForSystemSuspendProgress !== "function" || typeof user.RegisterForResumeSuspendedGamesProgress !== "function") {
+                            throw error;
+                        }
+                    }
+                }
+                if (typeof user?.RegisterForPrepareForSystemSuspendProgress === "function" && typeof user.RegisterForResumeSuspendedGamesProgress === "function") {
+                    return registerPair(() => user.RegisterForPrepareForSystemSuspendProgress(listener.onSuspend), () => user.RegisterForResumeSuspendedGamesProgress(listener.onResume));
+                }
+                throw new Error("Steam suspend hooks are not ready");
+            };
+            return registerWhenReady(register);
+        },
+    };
+}
+/** Records running-game intervals with the Steam account captured when each interval starts. */
+class PlaytimeSessionTracker {
+    constructor(options = {}) {
+        Object.defineProperty(this, "runtime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "userState", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getEnabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getConflict", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "getReminderInterval", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onCommitted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "onError", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "now", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "breakReminder", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "activeIntervals", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "inFlightCommits", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "knownRunning", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "hooks", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: []
+        });
+        Object.defineProperty(this, "userListeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "enabled", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "conflicted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "started", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "suspended", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "switching", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "failedSwitch", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "activeUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: null
+        });
+        Object.defineProperty(this, "requestedUserId", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "switchPromise", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "stoppedCommit", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: Promise.resolve()
+        });
+        Object.defineProperty(this, "lifecycle", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        this.runtime = options.runtime ?? steamRuntime();
+        this.api = options.api ?? defaultApi;
+        this.userState = new UserStateManager(this.api);
+        this.getEnabled = options.getEnabled ?? (() => false);
+        this.getConflict = options.hasConflict ?? (() => false);
+        this.getReminderInterval = options.getReminderInterval ?? (() => -1);
+        this.onCommitted = options.onCommitted ?? (() => undefined);
+        this.onError = options.onError ?? (() => undefined);
+        this.now = options.now ?? Date.now;
+        this.breakReminder = new BreakReminder(this.getReminderInterval, options.notify);
+    }
+    async start() {
+        if (this.started)
+            return;
+        await this.stoppedCommit;
+        if (this.started)
+            return;
+        const lifecycle = ++this.lifecycle;
+        this.started = true;
+        this.enabled = this.getEnabled();
+        this.conflicted = this.getConflict();
+        this.hooks.push(this.runtime.subscribeRunningApps((games) => this.onRunningApps(games)));
+        this.hooks.push(this.runtime.subscribeLoginState((steamId) => {
+            void this.handleUserChange(steamId).then(() => this.onRunningApps(this.runtime.getRunningApps()));
+        }));
+        this.hooks.push(this.runtime.subscribeSuspendResume({
+            onSuspend: () => { void this.suspend(); },
+            onResume: () => this.resume(),
+        }));
+        this.onRunningApps(this.runtime.getRunningApps());
+        await this.initializeUser();
+        if (this.started && this.lifecycle === lifecycle)
+            this.beginIntervalsForRunningGames();
+    }
+    stop() {
+        if (!this.started)
+            return;
+        const canCommit = this.enabled && !this.conflicted;
+        const endedAt = this.now();
+        this.started = false;
+        ++this.lifecycle;
+        for (const unregister of this.hooks.splice(0)) {
+            try {
+                unregister();
+            }
+            catch (error) {
+                this.onError(error);
+            }
+        }
+        this.breakReminder.stop();
+        this.userState.reset();
+        this.stoppedCommit = this.commitAll(endedAt, canCommit).catch(this.onError);
+    }
+    setEligibility(enabled, conflicted) {
+        const becameConflicted = conflicted && !this.conflicted;
+        const wasAllowed = this.enabled && !this.conflicted;
+        this.enabled = enabled;
+        this.conflicted = conflicted;
+        const allowed = this.enabled && !this.conflicted;
+        if (!allowed) {
+            this.userState.reset();
+            this.requestedUserId = undefined;
+            this.activeIntervals.clear();
+            this.breakReminder.setActive(false);
+            if (becameConflicted)
+                return this.userState.clear();
+            return;
+        }
+        if (!wasAllowed && this.started) {
+            return this.initializeUser().then(() => this.beginIntervalsForRunningGames());
+        }
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    getCurrentUser() {
+        return this.activeUserId;
+    }
+    subscribeUser(listener) {
+        this.userListeners.add(listener);
+        return () => { this.userListeners.delete(listener); };
+    }
+    async handleUserChange(steamId) {
+        if (!this.enabled || this.conflicted) {
+            this.activeUserId = steamId;
+            this.publishUser();
+            return;
+        }
+        this.requestedUserId = steamId;
+        this.failedSwitch = false;
+        if (!this.switchPromise) {
+            this.switchPromise = this.drainUserChanges().finally(() => { this.switchPromise = undefined; });
+        }
+        return this.switchPromise;
+    }
+    async initializeUser() {
+        const lifecycle = this.lifecycle;
+        if (!this.enabled || this.conflicted) {
+            this.activeUserId = this.runtime.getCurrentSteamUserId();
+            this.publishUser();
+            return;
+        }
+        const canInitialize = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
+        const steamId = this.runtime.getCurrentSteamUserId();
+        let storedUser = null;
+        try {
+            storedUser = await this.userState.getCurrentUser();
+        }
+        catch (error) {
+            this.onError(error);
+        }
+        if (!canInitialize())
+            return;
+        const target = steamId ?? storedUser;
+        if (target !== null && target !== storedUser)
+            await this.userState.setCurrentUser(target);
+        if (!canInitialize())
+            return;
+        this.activeUserId = target;
+        this.publishUser();
+    }
+    async drainUserChanges() {
+        const lifecycle = this.lifecycle;
+        const canSwitch = () => this.started && this.lifecycle === lifecycle && this.enabled && !this.conflicted;
+        this.switching = true;
+        this.syncBreakReminder();
+        let failed = false;
+        try {
+            while (this.requestedUserId !== undefined) {
+                if (!canSwitch()) {
+                    this.requestedUserId = undefined;
+                    break;
+                }
+                const nextUser = this.requestedUserId;
+                this.requestedUserId = undefined;
+                try {
+                    await this.commitAll(this.now(), this.enabled && !this.conflicted);
+                }
+                catch (error) {
+                    this.onError(error);
+                }
+                if (!canSwitch()) {
+                    this.requestedUserId = undefined;
+                    break;
+                }
+                try {
+                    if (nextUser === null)
+                        await this.userState.clear();
+                    else if (nextUser !== this.activeUserId)
+                        await this.userState.setCurrentUser(nextUser);
+                    if (!canSwitch()) {
+                        this.requestedUserId = undefined;
+                        break;
+                    }
+                    this.activeUserId = nextUser;
+                    failed = false;
+                }
+                catch (error) {
+                    if (!canSwitch()) {
+                        this.requestedUserId = undefined;
+                        break;
+                    }
+                    this.onError(error);
+                    failed = true;
+                    if (this.requestedUserId !== undefined)
+                        continue;
+                    if (nextUser === null)
+                        this.activeUserId = null;
+                    else {
+                        try {
+                            const storedUser = await this.userState.getCurrentUser();
+                            if (!canSwitch()) {
+                                this.requestedUserId = undefined;
+                                break;
+                            }
+                            this.activeUserId = storedUser;
+                        }
+                        catch { /* Preserve the last known user. */ }
+                    }
+                }
+            }
+        }
+        finally {
+            if (lifecycle !== this.lifecycle)
+                return;
+            this.switching = false;
+            this.failedSwitch = failed;
+            this.publishUser();
+            if (!failed)
+                this.beginIntervalsForRunningGames();
+            this.syncBreakReminder();
+        }
+    }
+    onRunningApps(games) {
+        const next = new Map(games.map((game) => [game.id, game]));
+        const endedAt = this.now();
+        for (const [id] of this.knownRunning) {
+            if (!next.has(id)) {
+                const commit = this.commitInterval(id, endedAt, this.enabled && !this.conflicted);
+                this.inFlightCommits.add(commit);
+                void commit.catch(this.onError).finally(() => this.inFlightCommits.delete(commit));
+            }
+        }
+        this.knownRunning.clear();
+        for (const [id, game] of next)
+            this.knownRunning.set(id, game);
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    beginIntervalsForRunningGames() {
+        if (!this.canRecord())
+            return;
+        const startedAt = this.now();
+        for (const [id, game] of this.knownRunning) {
+            if (!this.activeIntervals.has(id)) {
+                this.activeIntervals.set(id, { startedAt, game, steamUserId: this.activeUserId });
+            }
+        }
+    }
+    canRecord() {
+        return this.started && this.enabled && !this.conflicted && !this.suspended && !this.switching && !this.failedSwitch && this.activeUserId !== null;
+    }
+    async commitInterval(gameId, endedAt, allowed, interval = this.activeIntervals.get(gameId)) {
+        if (!interval)
+            return;
+        if (this.activeIntervals.get(gameId) === interval)
+            this.activeIntervals.delete(gameId);
+        if (!allowed || endedAt - interval.startedAt < 5000)
+            return;
+        await this.api.addTime({
+            steam_user_id: interval.steamUserId,
+            started_at: Math.floor(interval.startedAt / 1000),
+            ended_at: Math.floor(endedAt / 1000),
+            game_id: interval.game.id,
+            game_name: interval.game.name,
+            tz_offset_min: -new Date().getTimezoneOffset(),
+        });
+        this.onCommitted();
+    }
+    async commitAll(endedAt, allowed) {
+        const intervals = [...this.activeIntervals];
+        this.activeIntervals.clear();
+        const pending = [...this.inFlightCommits];
+        const commits = intervals.map(([id, interval]) => this.commitInterval(id, endedAt, allowed, interval));
+        for (const commit of commits) {
+            this.inFlightCommits.add(commit);
+            void commit.then(() => this.inFlightCommits.delete(commit), () => this.inFlightCommits.delete(commit));
+        }
+        const results = await Promise.allSettled([...pending, ...commits]);
+        const failed = results.slice(pending.length).find((result) => result.status === "rejected");
+        if (failed?.status === "rejected")
+            throw failed.reason;
+    }
+    async suspend() {
+        if (this.suspended)
+            return;
+        this.suspended = true;
+        this.breakReminder.setActive(false);
+        try {
+            await this.commitAll(this.now(), this.enabled && !this.conflicted);
+        }
+        catch (error) {
+            this.onError(error);
+        }
+    }
+    resume() {
+        this.suspended = false;
+        this.beginIntervalsForRunningGames();
+        this.syncBreakReminder();
+    }
+    syncBreakReminder() {
+        this.breakReminder.setActive(this.canRecord() && this.knownRunning.size > 0 && this.getReminderInterval() > 0);
+    }
+    publishUser() {
+        for (const listener of this.userListeners) {
+            try {
+                listener(this.activeUserId);
+            }
+            catch { /* Store subscribers cannot block tracking. */ }
+        }
+    }
+}
+
+const DEFAULT_PLAYTIME_SETTINGS = {
+    enabled: false,
+    reminderToTakeBreaksInterval: -1,
+    displayTime: { showTimeInHours: true, showSeconds: false },
+    coverScale: 1,
+    selectedSortByOption: "mostPlayed",
+    isMergedPlaytimeEnabled: false,
+    weekStartsOn: 1,
+    scope: "all",
+    import_settings_done: false,
+};
+const settingsStore = {
+    get: getPlaytimeSettings,
+    set: setPlaytimeSettings,
+};
+const overviewApi = { fetchPlaytimeInformation, statisticsForLastTwoWeeks };
+const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
+const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
+function initialSnapshot$1(conflict) {
+    return Object.freeze({
+        settings: DEFAULT_PLAYTIME_SETTINGS,
+        settingsLoaded: false,
+        busy: false,
+        conflict,
+        currentUser: null,
+        scope: DEFAULT_PLAYTIME_SETTINGS.scope,
+        lastError: "",
+    });
+}
+function defaultLegacySettings() {
+    const storage = globalThis.SteamClient?.Storage;
+    return typeof storage?.GetJSON === "function" ? storage.GetJSON(LEGACY_SETTINGS_KEY) : Promise.resolve(undefined);
+}
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function legacyBoolean(value) {
+    if (typeof value === "boolean")
+        return value;
+    if (value === 1 || value === "1" || value === "true")
+        return true;
+    if (value === 0 || value === "0" || value === "false")
+        return false;
+    return undefined;
+}
+function legacyNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value))
+        return value;
+    if (typeof value !== "string" || value.trim() === "")
+        return undefined;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : undefined;
+}
+function importLegacySettings(current, raw) {
+    if (!isObject(raw))
+        return current;
+    const next = { ...current, displayTime: { ...current.displayTime } };
+    const enabled = legacyBoolean(raw.enabled);
+    if (enabled !== undefined)
+        next.enabled = enabled;
+    if (BREAK_INTERVALS.includes(raw.reminderToTakeBreaksInterval)) {
+        next.reminderToTakeBreaksInterval = raw.reminderToTakeBreaksInterval;
+    }
+    if (isObject(raw.displayTime)) {
+        const showTimeInHours = legacyBoolean(raw.displayTime.showTimeInHours);
+        const showSeconds = legacyBoolean(raw.displayTime.showSeconds);
+        if (showTimeInHours !== undefined)
+            next.displayTime.showTimeInHours = showTimeInHours;
+        if (showSeconds !== undefined)
+            next.displayTime.showSeconds = showSeconds;
+    }
+    const coverScale = legacyNumber(raw.coverScale);
+    if (coverScale !== undefined && coverScale >= 0.5 && coverScale <= 2)
+        next.coverScale = coverScale;
+    if (typeof raw.selectedSortByOption === "string" && SORT_OPTIONS.includes(raw.selectedSortByOption)) {
+        next.selectedSortByOption = raw.selectedSortByOption;
+    }
+    const mergedEnabled = legacyBoolean(raw.isMergedPlaytimeEnabled);
+    if (mergedEnabled !== undefined)
+        next.isMergedPlaytimeEnabled = mergedEnabled;
+    if (raw.weekStartsOn === 0 || raw.weekStartsOn === 1)
+        next.weekStartsOn = raw.weekStartsOn;
+    if (raw.scope === "device" || raw.scope === "all")
+        next.scope = raw.scope;
+    return next;
+}
+function normalizeSettings$1(settings) {
+    return {
+        ...DEFAULT_PLAYTIME_SETTINGS,
+        ...settings,
+        displayTime: { ...DEFAULT_PLAYTIME_SETTINGS.displayTime, ...settings.displayTime },
+    };
+}
+function nativeAppId(gameId) {
+    if (!/^\d+$/.test(gameId))
+        return null;
+    const appId = Number(gameId);
+    return Number.isSafeInteger(appId) && appId > 0 ? appId : null;
+}
+function unixSeconds(date) {
+    if (!date)
+        return 0;
+    const timestamp = new Date(date).getTime();
+    return Number.isFinite(timestamp) ? Math.floor(timestamp / 1000) : 0;
+}
+/** Owns PlayTime settings, account state, conflicts, and Steam's overview provider. */
+class PlaytimeController {
+    constructor(options = {}) {
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "generation", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "overviewGeneration", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "runtimeGeneration", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "runtimeReady", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "settingsBackend", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "conflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "tracker", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "readLegacySettings", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "api", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeConflicts", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeUser", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "providerRegistered", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "overview", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Map()
+        });
+        Object.defineProperty(this, "provider", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: {
+                get: (appId) => this.overview.get(appId),
+                appIds: () => this.overview.keys(),
+                isMergedPlaytimeEnabled: () => this.snapshot.settings.isMergedPlaytimeEnabled,
+            }
+        });
+        Object.defineProperty(this, "getSnapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: () => this.snapshot
+        });
+        Object.defineProperty(this, "subscribe", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (listener) => {
+                this.listeners.add(listener);
+                return () => { this.listeners.delete(listener); };
+            }
+        });
+        this.conflicts = options.conflicts ?? pluginConflicts;
+        this.snapshot = initialSnapshot$1(this.conflicts.getConflict("playtime"));
+        this.settingsBackend = options.settingsStore ?? settingsStore;
+        this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
+        this.api = options.api ?? overviewApi;
+        this.tracker = options.tracker ?? new PlaytimeSessionTracker({
+            getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
+            hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
+            getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
+            onCommitted: () => { void this.refreshOverview(); },
+            onError: (error) => this.publish({ lastError: translateBackendError(error) }),
+        });
+    }
+    start() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const generation = ++this.generation;
+        this.unsubscribeConflicts = this.conflicts.subscribe(() => {
+            const conflict = this.conflicts.getConflict("playtime");
+            const clearingConflict = this.snapshot.settings.enabled
+                && Boolean(this.snapshot.conflict.pluginName)
+                && !conflict.pluginName;
+            if (clearingConflict)
+                this.runtimeReady = false;
+            this.publish({ conflict, ...(clearingConflict ? { currentUser: null } : {}) });
+            this.applyRuntime();
+        });
+        this.publish({ conflict: this.conflicts.getConflict("playtime") });
+        this.unsubscribeUser = this.tracker.subscribeUser((currentUser) => {
+            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName && !this.runtimeReady)
+                return;
+            this.publish({ currentUser });
+            void this.refreshOverview();
+        });
+        void this.loadSettings(generation);
+    }
+    stop() {
+        if (!this.mounted)
+            return;
+        this.mounted = false;
+        this.generation += 1;
+        this.runtimeGeneration += 1;
+        this.runtimeReady = false;
+        this.overviewGeneration += 1;
+        this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeConflicts?.();
+        this.unsubscribeConflicts = undefined;
+        this.unsubscribeUser?.();
+        this.unsubscribeUser = undefined;
+        this.tracker.stop();
+        this.clearProvider();
+        this.publish({ settingsLoaded: false, busy: false });
+        this.listeners.clear();
+    }
+    async setSettings(next) {
+        if (!this.mounted || !this.snapshot.settingsLoaded)
+            return false;
+        const settings = normalizeSettings$1(next);
+        if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName)
+            return false;
+        const enabling = settings.enabled && !this.snapshot.settings.enabled;
+        if (enabling)
+            this.runtimeReady = false;
+        this.publish({
+            settings,
+            scope: settings.scope,
+            busy: true,
+            lastError: "",
+            ...(enabling ? { currentUser: null } : {}),
+        });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                this.queued.settings = settings;
+                this.queued.waiters.push({ resolve });
+            }
+            else {
+                this.queued = { settings, waiters: [{ resolve }] };
+            }
+            if (!this.saving) {
+                this.saving = true;
+                void this.drainSaves();
+            }
+        });
+    }
+    setScope(scope) {
+        return this.setSettings({ ...this.snapshot.settings, scope });
+    }
+    async refreshOverview() {
+        if (!this.shouldProvideOverview()) {
+            this.clearProvider();
+            return;
+        }
+        const generation = ++this.overviewGeneration;
+        const scope = this.snapshot.scope;
+        try {
+            const [allTime, lastTwoWeeks] = await Promise.all([
+                this.api.fetchPlaytimeInformation(scope),
+                this.api.statisticsForLastTwoWeeks(scope),
+            ]);
+            if (!this.mounted || generation !== this.overviewGeneration || !this.shouldProvideOverview())
+                return;
+            const recent = new Map();
+            for (const game of lastTwoWeeks) {
+                const appId = nativeAppId(game.game.id);
+                if (appId !== null)
+                    recent.set(appId, game.totalTime);
+            }
+            const entries = new Map();
+            for (const game of allTime) {
+                const appId = nativeAppId(game.game.id);
+                if (appId === null)
+                    continue;
+                entries.set(appId, {
+                    secondsForever: game.totalTime,
+                    secondsLastTwoWeeks: recent.get(appId) ?? 0,
+                    lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+                    isMerged: Boolean(game.aliasesId),
+                });
+            }
+            this.overview = entries;
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
+            else {
+                setPlaytimeOverviewProvider(this.provider);
+                this.providerRegistered = true;
+            }
+            this.publish({ lastError: "" });
+        }
+        catch (error) {
+            if (this.mounted && generation === this.overviewGeneration) {
+                this.publish({ lastError: translateBackendError(error) });
+            }
+        }
+    }
+    async loadSettings(generation) {
+        let settings;
+        try {
+            settings = normalizeSettings$1(await this.settingsBackend.get());
+            if (!settings.import_settings_done) {
+                const legacy = await this.readLegacySettingsSafely();
+                if (legacy.read) {
+                    settings = { ...importLegacySettings(settings, legacy.value), import_settings_done: true };
+                    settings = normalizeSettings$1(await this.settingsBackend.set(settings));
+                }
+            }
+        }
+        catch (error) {
+            if (!this.isCurrent(generation))
+                return;
+            this.publish({ busy: false, lastError: translateBackendError(error) });
+            this.tracker.setEligibility(false, Boolean(this.snapshot.conflict.pluginName));
+            try {
+                await this.tracker.start();
+            }
+            catch (trackerError) {
+                this.publish({ lastError: translateBackendError(trackerError) });
+            }
+            return;
+        }
+        if (!this.isCurrent(generation))
+            return;
+        this.confirmed = settings;
+        this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
+        this.applyRuntime();
+        try {
+            await this.tracker.start();
+        }
+        catch (error) {
+            if (this.isCurrent(generation))
+                this.publish({ lastError: translateBackendError(error) });
+            return;
+        }
+        if (this.isCurrent(generation))
+            await this.refreshOverview();
+    }
+    /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */
+    async readLegacySettingsSafely() {
+        try {
+            return { read: true, value: await this.readLegacySettings() };
+        }
+        catch (error) {
+            // Steam rejects with a plain object like {result: 2, message: "Not found"}, not an Error.
+            const message = error !== null && typeof error === "object" && "message" in error ? String(error.message) : String(error);
+            if (/not found/i.test(message))
+                return { read: true };
+            return { read: false };
+        }
+    }
+    async drainSaves() {
+        const generation = this.generation;
+        while (this.queued && this.isCurrent(generation)) {
+            const { settings, waiters } = this.queued;
+            this.queued = undefined;
+            let saved = false;
+            try {
+                const confirmed = normalizeSettings$1(await this.settingsBackend.set(settings));
+                if (this.isCurrent(generation)) {
+                    this.confirmed = confirmed;
+                    saved = true;
+                    if (!this.queued) {
+                        this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
+                        this.applyRuntime();
+                    }
+                }
+            }
+            catch (error) {
+                if (this.isCurrent(generation)) {
+                    this.queued?.waiters.forEach(({ resolve }) => resolve(false));
+                    this.queued = undefined;
+                    this.publish({
+                        settings: this.confirmed ?? this.snapshot.settings,
+                        scope: (this.confirmed ?? this.snapshot.settings).scope,
+                        busy: false,
+                        lastError: translateBackendError(error),
+                    });
+                    this.applyRuntime();
+                }
+            }
+            waiters.forEach(({ resolve }) => resolve(saved));
+        }
+        if (this.isCurrent(generation))
+            this.saving = false;
+    }
+    applyRuntime() {
+        if (!this.snapshot.settingsLoaded)
+            return;
+        const generation = ++this.runtimeGeneration;
+        this.runtimeReady = false;
+        const ready = this.tracker.setEligibility(this.snapshot.settings.enabled, Boolean(this.snapshot.conflict.pluginName));
+        if (this.shouldProvideOverview()) {
+            if (this.providerRegistered)
+                notifyPlaytimeOverviewChanged();
+        }
+        else
+            this.clearProvider();
+        const overviewGeneration = this.overviewGeneration;
+        void Promise.resolve(ready).then(() => {
+            if (!this.mounted || generation !== this.runtimeGeneration)
+                return;
+            this.runtimeReady = true;
+            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
+                this.publish({ currentUser: this.tracker.getCurrentUser() });
+            }
+            if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview())
+                return this.refreshOverview();
+        }).catch((error) => {
+            if (this.mounted && generation === this.runtimeGeneration)
+                this.publish({ lastError: translateBackendError(error) });
+        });
+    }
+    isOverviewEnabled() {
+        return this.snapshot.settingsLoaded && this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName;
+    }
+    shouldProvideOverview() {
+        return this.mounted && this.isOverviewEnabled() && this.snapshot.currentUser !== null;
+    }
+    clearProvider() {
+        this.overviewGeneration += 1;
+        this.overview.clear();
+        if (this.providerRegistered) {
+            setPlaytimeOverviewProvider(null);
+            this.providerRegistered = false;
+        }
+    }
+    isCurrent(generation) {
+        return this.mounted && generation === this.generation;
+    }
+    publish(update) {
+        this.snapshot = Object.freeze({ ...this.snapshot, ...update });
+        for (const listener of this.listeners) {
+            try {
+                listener();
+            }
+            catch { /* A closing settings view cannot block the controller. */ }
+        }
+    }
+}
+const playtimeController = new PlaytimeController();
+
+function formatPlaytimeDuration(seconds, display) {
+    const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    const days = display.showTimeInHours ? 0 : Math.floor(total / 86400);
+    const hours = display.showTimeInHours ? Math.floor(total / 3600) : Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const remainderSeconds = total % 60;
+    const parts = [];
+    const add = (unit, value) => {
+        if (value > 0)
+            parts.push(t(`playtimeCore.units.${unit}`, { value: formatNumber(value) }));
+    };
+    add("daysShort", days);
+    add("hoursShort", hours);
+    add("minutesShort", minutes);
+    if (display.showSeconds)
+        add("secondsShort", remainderSeconds);
+    if (parts.length === 0)
+        parts.push(t(`playtimeCore.units.${display.showSeconds ? "secondsShort" : "minutesShort"}`, { value: formatNumber(0) }));
+    return parts.join(" ");
+}
+function formatPlaytimeDate(value) {
+    if (value == null || value === 0)
+        return "";
+    const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : formatDate(date);
+}
+
+/** Full-screen PlayTime routes. Kept apart from `/decky-metadata/:appid` so they cannot collide. */
+const PLAYTIME_ROUTES = {
+    reports: "/decky-metadata-playtime/reports",
+    day: "/decky-metadata-playtime/day/:date",
+    game: "/decky-metadata-playtime/game/:gameId",
+    tracking: "/decky-metadata-playtime/tracking",
+    associations: "/decky-metadata-playtime/associations",
+    adjust: "/decky-metadata-playtime/adjust",
+    adjustGame: "/decky-metadata-playtime/adjust/:gameId",
+};
+function playtimeDayRoute(date) {
+    return PLAYTIME_ROUTES.day.replace(":date", encodeURIComponent(date));
+}
+function playtimeGameRoute(gameId) {
+    return PLAYTIME_ROUTES.game.replace(":gameId", encodeURIComponent(gameId));
+}
+function playtimeAdjustRoute(gameId) {
+    if (!gameId)
+        return PLAYTIME_ROUTES.adjust;
+    return PLAYTIME_ROUTES.adjustGame.replace(":gameId", encodeURIComponent(gameId));
+}
+
+const editorRootClassName = "decky-metadata-editor";
+const editorFocusTargetClassName = "decky-metadata-editor__focus-target";
+const editorSearchRowStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+};
+const editorSearchInputStyle = {
+    flex: "1 1 auto",
+    minWidth: 0,
+};
+const editorSearchButtonStyle = {
+    flex: "0 0 auto",
+    // DialogButton is width:100% natively, which squeezed the input to nothing.
+    width: "auto",
+    minWidth: 112,
+    whiteSpace: "nowrap",
+};
+const editorSteamMatchImageStyle = {
+    width: 138,
+    height: 52,
+    flexShrink: 0,
+    objectFit: "cover",
+    borderRadius: 4,
+};
+const editorIgnResultImageStyle = {
+    width: 64,
+    height: 64,
+    flexShrink: 0,
+    objectFit: "cover",
+    borderRadius: 4,
+};
+const editorFieldEditedLabelStyle = {
+    color: colors.accent,
+};
+const editorFieldPreviewLabelStyle = {
+    color: colors.warning,
+};
+const editorFieldMarkerTagStyle = {
+    marginLeft: 8,
+    fontSize: 12,
+    fontWeight: 600,
+};
+// Mirrors Steam's Properties > Shortcut > Launch Options block (AppProperties SectionTopLine/TopGap, Title, input row).
+const editorNativeInputSectionStyle = {
+    marginTop: 20,
+    paddingTop: 20,
+    borderTop: "1px solid rgba(59, 63, 72, 0.5)",
+};
+// The first stacked field on a page has no separator line above it.
+const editorNativeInputFirstStyle = {
+    marginBottom: 20,
+};
+const editorNativeInputGapStyle = {
+    marginTop: 10,
+    marginBottom: 20,
+};
+const editorNativeInputTitleStyle = {
+    color: "#8b929a",
+    fontSize: 15,
+    fontWeight: 500,
+    letterSpacing: "0.5px",
+    textTransform: "uppercase",
+};
+// Block-level row lets Steam's flex input wrapper take the full width.
+const editorNativeInputRowStyle = {
+    marginTop: 6,
+};
+// Steam's Custom Sort Name input keeps this width beside its inline label.
+const editorInlineInputStyle = {
+    minWidth: "20vw",
+};
+const editorScopedCss = `
+/* Steam's own settings wrapper fills the route host; without this the page stops short of the footer. */
+.decky-metadata-editor {
+  height: 100%;
+}
+
+.decky-metadata-editor .decky-metadata-editor__focus-target {
+  scroll-margin-block: 12px;
+}
+
+/* Steam drops its white focus look when the on-screen keyboard takes focus; keep it while the box holds the cursor. */
+.decky-metadata-editor input.DialogInput[data-decky-metadata-active-input]:not(:disabled) {
+  background-color: #fff;
+  color: #000;
+}
+`;
+
+const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
+const fieldStyle = {
+    width: "100%",
+    maxWidth: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+};
+const compactTextStyle = {
+    color: colors.textSecondary,
+    fontSize: fontSize.sm,
+    lineHeight: 1.35,
+};
+const inlineStatusBaseStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    ...compactTextStyle,
+};
+const inlineStatusStyle = (kind) => ({
+    ...inlineStatusBaseStyle,
+    color: statusColor(kind),
+});
+const busySpinnerStyle = {
+    width: "18px",
+    height: "18px",
+    color: colors.accent,
+};
+const buttonLabelStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    minWidth: 136,
+};
+const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
+const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
+
+// Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
+function OwnedModal({ modal, onGone, ...injected }) {
+    SP_REACT.useEffect(() => onGone, []);
+    return SP_REACT.cloneElement(modal, injected);
+}
+/** `showModal` for dialogs a component owns: any still open close when that component unmounts. */
+function useOwnedModals() {
+    const open = SP_REACT.useRef(new Set());
+    const alive = SP_REACT.useRef(true);
+    SP_REACT.useEffect(() => {
+        alive.current = true;
+        return () => {
+            alive.current = false;
+            const handles = [...open.current];
+            open.current.clear();
+            for (const handle of handles)
+                handle.Close();
+        };
+    }, []);
+    return (modal, props) => {
+        // An async handler can land after the owner left; its dialog must not appear over another page.
+        if (!alive.current)
+            return undefined;
+        let handle;
+        handle = DFL.showModal(SP_JSX.jsx(OwnedModal, { modal: modal, onGone: () => { if (handle)
+                open.current.delete(handle); } }), undefined, props);
+        open.current.add(handle);
+        return handle;
+    };
+}
+
+const TRACKING_STATUSES = ["default", "pause", "hidden", "ignore"];
+const summaryGridStyle = {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    gap: 12,
+    marginBottom: 16,
+};
+const statCardStyle = {
+    background: "rgba(255, 255, 255, 0.04)",
+    border: "1px solid rgba(255, 255, 255, 0.07)",
+    borderRadius: 5,
+    padding: "12px 14px",
+    display: "flex",
+    flexDirection: "column",
+    gap: 3,
+    minWidth: 0,
+};
+const statLabelStyle = {
+    fontSize: 10.5,
+    fontWeight: fontWeight.bold,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: colors.textSecondary,
+};
+const statValueStyle = {
+    fontSize: 20,
+    fontWeight: fontWeight.bold,
+    color: colors.text,
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+};
+const statSubStyle = {
+    fontSize: fontSize.xs,
+    color: colors.textSecondary,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+};
+function usePlaytimeEditorAvailability() {
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    return Boolean(snapshot.settingsLoaded
+        && snapshot.settings.enabled
+        && !snapshot.conflict.pluginName
+        && snapshot.currentUser);
+}
+function PlayTimeEditorTab({ appId, steamAppId, onOpenPlaytimeSettings, }) {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const rawGameId = String(appId);
+    const matchedSteamId = steamAppId && steamAppId > 0 ? String(steamAppId) : null;
+    const [overall, setOverall] = SP_REACT.useState([]);
+    const [firstSessions, setFirstSessions] = SP_REACT.useState({});
+    const [trackingStatus, setTrackingStatus] = SP_REACT.useState("default");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        let cancelled = false;
+        setError("");
+        const summaryPromise = typeof allTimeSummary === "function"
+            ? allTimeSummary(snapshot.scope).catch(() => null)
+            : Promise.resolve(null);
+        const trackingPromise = typeof getGameTrackingStatus === "function"
+            ? getGameTrackingStatus(rawGameId).catch(() => "default")
+            : Promise.resolve("default");
+        void Promise.all([
+            perGameOverallStatistics(snapshot.scope),
+            summaryPromise,
+            trackingPromise,
+        ]).then(([items, summary, status]) => {
+            if (cancelled)
+                return;
+            setOverall(items);
+            setFirstSessions(summary?.first_sessions ?? {});
+            setTrackingStatus(status);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+        });
+        return () => { cancelled = true; };
+    }, [rawGameId, snapshot.currentUser, snapshot.scope]);
+    const matchedEntry = overall.find((item) => item.game.id === rawGameId)
+        ?? (matchedSteamId ? overall.find((item) => item.game.id === matchedSteamId) : undefined);
+    const effectiveGameId = matchedEntry?.game.id ?? rawGameId;
+    SP_REACT.useEffect(() => {
+        if (effectiveGameId === rawGameId || trackingStatus !== "default")
+            return;
+        if (typeof getGameTrackingStatus !== "function")
+            return;
+        let cancelled = false;
+        void getGameTrackingStatus(effectiveGameId).then((status) => {
+            if (!cancelled && status !== "default")
+                setTrackingStatus(status);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [effectiveGameId, rawGameId, trackingStatus]);
+    const totalTime = matchedEntry?.totalTime ?? 0;
+    const totalSessions = matchedEntry?.totalSessions ?? 0;
+    const hasData = totalTime > 0 || totalSessions > 0;
+    const avgSeconds = totalSessions > 0 && totalTime > 0 ? Math.round(totalTime / totalSessions) : 0;
+    const lastPlayedDate = matchedEntry?.lastSession?.date ?? null;
+    const firstRecordedDate = firstSessions[effectiveGameId] ?? firstSessions[rawGameId] ?? null;
+    const displayTime = snapshot.settings.displayTime;
+    const updateTrackingRule = async (next) => {
+        if (busy || next === trackingStatus)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            const ok = next === "default"
+                ? await removeGameTrackingStatus(effectiveGameId)
+                : await setGameTrackingStatus({ game_id: effectiveGameId, status: next });
+            if (!ok) {
+                setError(t("playtimeScreens.ruleFailure"));
+            }
+            else {
+                setTrackingStatus(next);
+                await playtimeController.refreshOverview();
+            }
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const handleTrackingChange = (next) => {
+        if (next === trackingStatus)
+            return;
+        if (next === "default") {
+            showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), onOK: () => { void updateTrackingRule("default"); } }));
+            return;
+        }
+        void updateTrackingRule(next);
+    };
+    const scopeLabel = snapshot.scope === "all"
+        ? t("playtimeScreens.allDevices")
+        : t("playtimeScreens.thisDevice");
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { style: summaryGridStyle, "data-playtime-editor-summary": "", children: [SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.allTime") }), SP_JSX.jsx("span", { style: statValueStyle, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { style: statSubStyle, children: hasData ? scopeLabel : t("playtimeScreens.editorNoPlaytimeYet") })] }), SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.sessions") }), SP_JSX.jsx("span", { style: statValueStyle, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { style: statSubStyle, children: hasData && avgSeconds > 0
+                                    ? t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })
+                                    : t("playtimeScreens.editorLaunchToTrack") })] }), SP_JSX.jsxs("div", { style: statCardStyle, children: [SP_JSX.jsx("span", { style: statLabelStyle, children: t("playtimeScreens.editorLastPlayedLabel") }), SP_JSX.jsx("span", { style: statValueStyle, children: lastPlayedDate ? formatPlaytimeDate(lastPlayedDate) : "—" }), SP_JSX.jsx("span", { style: statSubStyle, children: firstRecordedDate
+                                    ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstRecordedDate) })
+                                    : t("playtimeScreens.editorNoSessionsRecorded") })] })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorActivityHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.gameActivity"), description: t("playtimeScreens.editorActivityDescription"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(playtimeGameRoute(effectiveGameId)), children: t("playtimeScreens.editorOpenActivityAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.manualAdjust"), description: t("playtimeScreens.editorAdjustDescription"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(playtimeAdjustRoute(effectiveGameId)), children: t("playtimeScreens.editorAdjustAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.trackingStatus"), description: t("playtimeScreens.trackingLegend"), selectedOption: trackingStatus, disabled: busy, bottomSeparator: "standard", rgOptions: TRACKING_STATUSES.map((status) => ({
+                            data: status,
+                            label: t(`playtimeScreens.${status}`),
+                        })), onChange: (option) => handleTrackingChange(option.data) }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.editorSettingsLabel"), description: t("playtimeScreens.editorSettingsDescription"), layout: "inline", bottomSeparator: "none", onClick: onOpenPlaytimeSettings, children: t("editor.artwork.openSettingsAction") }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { className: editorFocusTargetClassName, style: inlineStatusStyle("error"), children: error }) })) : null] })] }));
 }
 
 const PLAYHUB_COMMUNITY_IGN_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAErpJREFUeJztnfl/E2Uex/dvkbK70nKI5T4FQQ6XSwQWBQERRVkRd1FxEUHkUBZc0UU8UEFEURABRVwvDkGuFSFN0jPpkaZpmzZtrjZn90mnhtJkZp65mpLv5/t6/8CrTOY5Zt4zzzPzzPP8wXRbHwDI8oeM5wCADAIBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASNNDBbDmj4i3traJh23ugoxnEmQBPVSA2p27JM5+Fp4vjmU8kyAL6KECtFis0gLEQyFz3/yM5xPc6vREAQpHjGuLxaUFYFG+5LGMZxXc6vREAZwvbZE9+1m4P9iX8axmN5b+g+2Lljk3bHZtf71m86sVj6+0DhmT8VzpS08RoGz2/LL7HxD+7f3+Rx4BwtVOYfvie6ZV/u1pU06eERmr3/Nh1OORwH/xkvZUCkeOdzy3tuHAQd/ps0FTQWuZPVTlCDmqdafyqdXy+emV61izLnj1WjwSSa321pJS146d5jzd2p/OjVsjtXVdYKk0HjxUOPwuo0+8zAtgf3BJ4NffWM3a5i8W/hJ2VPMIwKJw2Fi2vaXfoLZYLFReUf38i7pr0PDJZ9J5YN0V1TsvmTKTnfQs55zl1R6JKpLMku2vD7Xa7LL7ibjdVf9Yo0sN1+7YKZZKLBAoX/yooadfJgVgfnt/Ot0W72juW4eMZn+05I9I/kU27IseEXYVqqgU/tJiLSqb9VcdM2mQAJVPPBX87Tp/SfUKaQFqNr0SD6e56otF42eHC3r31VjDEgKwiLe2Fo2bbNxJmDEBHM+9EPX6kuWMNjYKfy9fupz/ANRs3ib8ynvqzI2/xmLuPXsL/thPl3zqLgBr6QWvF/CXUd+QEKBm63YVQjYd+5o1mbTUsLQALNhN0rjzMBMC5OQ1HjrSpZC+Mz8L/1v3xlsKav/rk8Kv3O/v7fJfgavXrINGas+tjgIU/Kl/w8cH49EofwF1DzEB7IuXxSMqM5a8DKlDVoDkxdEIulsAc+5A/8XLqYWsf3uPsAE7p/mrnrV8hF85Vj+f+r+sL6H97qmXAEV3TWIdO/6iGRRpBWBmhqudqvfJ+srFd09VXcOyArAw7oTsVgHY2R+8bkpbQseza4Vt2JVbSd3HC26/g/2qdNrstP8fcTdoOTZ6CWCbtzDq8Sgol2GRVgDXqzs07pb15SCAHL37Bi5dESuhfdEyYTOll6KiMRPb1bpTbINIbV3h8HEZFMC+8OGYP6CoUMZFWgFay2za92xf8DAEkMJz+Eux4oXKKzresPTKjYfDiuq9bM6Dwv5ZL0JsmxZrEbv5ZESAsplzY36/ohIZGqkCFI29R5c9h2zlrCkFAdLD6l2sbE3Hvjb3GyRslhgEoTAqn/x7Ryq9cl3bXhN7jtF48FD3C2AdPCpSV6+0RIZGqgASh0bxzv+5HgKkoXDk+JjPl7Zg9bvfNXV6kGy5Y1i4poa/xln3q3TG3M5pVa5Ylfb9JYvypcu7WYDAlV/5y9I9kSpA/bsfyP4q7OQ6KFGv15o/AgJ0xXf6bNpS1e9+L/URcuGwsS1FxXzV7SubNS81uYrHV7bFYqnbs4uxud/gbhPAte3fPKXoWiiPx3vqjPvDj+re3F375lu6Uzp9jtIChmtc7CLV8PGnPPmv37MXAtwE692mbZY0HT9hEnmJaOk/2P/LJZmjUu2UeMRZs+mVtL9ybX+9ewRgGscCCjq+rJdcu3NXyZSZBo1o0lLAVpudbcauHZGGRo6SxIon/kVRBrJcgOC166nlCVVUSV+MC/48gPUNxKqjxWwRxk1I0PzfH9IcnWCLReE9Wp0AEpnvGvF43a53LAOGGH0gVBdQEMDEPUo3+U6Tk2wWwDZ3QVt7Sz1YYGYV7dywqXzp46XT77cMGCr/81659e+8n6Z+T59ltwjZn5v7DCyZMsO+6BHHmhfce/b6L16OBYPs5zWbXtX3/EgVoGj0BM5nWeyaWnbffEMPgfYCJgVgd6fW4hKectkfeoQ/A9ksQMnkGSWTpqt7OibAnOncgmo8dKTg9gEq95aTVzR2Ytl9yobKqRCg4YDMT4RgbeuiUXcbWv+6FPCGAO3vNHiKFqqoZPdwzgxkswBisCaybf6iksnTeTZmndp4KMRqoW7X22Ldhpt2PnIcuwIVjb2HZ2NZFAuQkxdtlH/py25Hhg5y1LGAnQUwJcYdpn+k0SWq123kzECWC1DQu2/pjLnOjVs8h79k7ZBQlUM4m9vaR7pyDl22zVngeO4Fni2t+SNYEh37j0YjrtrA1WtNX33j2rHTvuBhFa/DlArA2ng850flilVG17xeBewiALuyJI+gRMR8fs7BiNkoQK9cdoF3f7g/eM0Ua5Ga3STa1KxxrE5nCvoMbLEWSiTHlGgtKWUqsvOP8x6tVACJF97J8J3+WeMQYh1RKgDDve9j2TKycO/dz5OBrBKgdNr9niPHIm43TwUJEXbWCB92aSUnz//LRf50Y4GA99SZikdXSJ+LSgXg6SaK9UPYxZUlZwT17+wpX/Jo2mesKgQw9x3EdYhjMZ5WblYJoO4Tp9biUu3PAZuOn1CRNAv7wqV6CcC6+2LvoW8UtrRMTLmy2fPVFYEz2Klc+pfZ2gVgVL/4Mk+K/nMXiAmgNgKXrqh/vJP4IGaf6qSln9kpEqBk6kzZ5FzbXhNLy2gB2hJv3PxdXlSpE4DdTFoKi3hSlJ29BgJ0RPPJ79S9B615ZbuWdHUUoPKJp+STe3BJBgVg4b9wUQcBbutje2AxT3LhKof0pQ0C3Aj3RweUpli1+vk2bR8Z6ihA9Xr5hoHE08/uEYBFYaf3D6oFYHh/PMWTnPOlzRCAN1zb/s2fHLu9xlvlH8lJh44CuLbK34usg0dlXADbvIW6CFA4egJP/ccCAYmhKxDgpuB83i9QOn1OLBDUmKKOAtRs2SabnMSp0H0CzF+kiwAm7t5Xw/5PIYB8uLbvVJqifdEy2Qcv0qFnE+iFDbLJFU+8N5sEMOflc330E4+XTJ0JAaSiYd8Bda+Hqv7+nJYZpnQUoOLRFbLJSUx1disKYOLTvi3R+b4MAUSj+cRJLVNZaZnXQEcBiifcK5tc3Zu7s0wAdtmSnc5eiIplT2S5AOpaI/6Ll1V/tJ7EvXe/iqTbbj4bNApgysmTXtiGRdjlEnvae6sK0D7vC0+64WqnMI1N1gpgHTrG+eLLwQIL13Foj5biEssdw3RIvVdus5JJtcLOmrqduyRa5GoEuK0PT9nF3j2b+w1mp6ZGHGvWyWZAdwEYzd9xzemd+j1GVgmQpGj0hMqV//AcPirdQ4rU1hYO020K7II/9fdfkBoOFPP7vT/8VL12A//Hh0oF4Pl2lkmiy1DttJRMnSWbASMEKBw5Pi458FGIWDBoHXrT0K/sFOCmqhl+l/3BJdXrNjZ+8nng6rWo19tRFz4/51DQyhVP1+7cxdNFNvcblBwQylojLYVFnqNf1Wz5V/nS5UXjpqg47ZQKYJv3kOzhZMHukwbVdqYEYNS/9wFP2Rs//bzzr7JfgFQsA4YUT5rGrhk8Gzs3bhG6Fp4vjvJ0lC13DmcngXXQKF2GHCv+IKZXLs8kIvFwmLX4jajbDApgzr0z4qqVTb0tHu88Ji+bBSh/eDnr+Fvu4PgCWIT6t/d0fsTpO3tO9dokBbcPYH21qtXKlnVQ8Ulk2k+ZUyPa7E2dpEQ7GRSAwdMDYRG48mvy8pTNApTee59QgLCr1n/xMruEu7a9VrH8ycKhHB8A5OQ1Hf0qtS4SU0JwfGqUWN9q8TLnS1vYAWbahMorhHnJq9cqm71MhQCWO0fEgi0850EsEKxa9Yy+dZ5ZAdhpHSww85S94rEnhZ9kswAM/4U0M/xE6t3WfKmT2NxnoP+8aHc2VFlVdNckFelGvb7kNIycqJsWpWE/1zRSQnh/OFU0eoJeFZ5hAdpXAOF5LxmucQnPvrNcgNKZc9NWh//8BbEGPbvAy441jzY2sj2LJVr/9ntpf+Vcv0lp/tUJYOk/JMozjdTvwTo53p9OV65YxZrRGis84wIwmr/9nqfUNVu3m7JeAJP4mheeI8dS+6nFd0/lnCGdNTPSTvfpXP9y2mWGQ/YKdmNRmnnVUyM6nl3LU4ouwUxgrbXA5f/5zp73nTmnAmHFQeno3P82QoDExHgcjcBYS0vRmIk8Xxjf2gKwNnGkoSFtwTxfHu98H7AOG6NsIYlotMv3JYlJEUU+Dyibu0BF5rVMjuvlezfU/SEsqmCcACbh6QVHJGYQk2svRZu9t7YAjIrH/iZWTv+lK8kpha1Dx/DUWue4Mb9ITl7DgYNiqdS99a66nGsRgPU3eJYc7eaIer2dl3Y0SAB2s2WtfF0yzO6Ht7wAJsm3JKxPnJjH6rb2BTLkxtJ0ieTdPGgSffiQ6G9wT1SmowAMdq2NuNPf/TIVjZ8dVlRAdQIwHM/8U5cM1+54IxsEYFdoib5R8tPp5LRWnCF83WfuP1hsg5DNbhk4XHW2tS+RVDJpulgLMCORXFPHaAESj0T1WBC2dFrXmSxuTQHa53wWWyvAsWadsI2yRSXicWHi0dJZ89L+P9NJ46RDuiySVzx+SshRraBchoX/wqUuDx4MFEA4LtoWAw/876qhk4h191CIxLznJ75NLaf794UVFEwszo5NmU34VXW6F5At1kLZWdS7RwCGJX+E7+fz/EUzItKuZ2qoAAxFQ3RTQ+lkxkrJxFigXrm1r/+ny4WBNdOF/6197Q3+2mk6erzjKKY8Sms++Z1F+Xowqch+aqNgpficPOeGTUo7OTpG5crVaQr4L5mVbDQKwNqfkdo6dRmu2/2e0WdjZgbDmRITbS/tPL1e1OcT7nT2hx7hryDnho75NnxnzyX/GI9EnetfNvXWZ6kV1seQXttdgQDtsG5x01ffqDgbNIZDZI14VsC0K0olQ6MAJmHuAuVLZTZ9862WifU5yZgApvZrQ8NHB5K3gsLhiQ8D2GWbv9WYfAkQ/r2FzUzQfdrxhv2fSORBqQACJVNner44Kq2WXhGpq7M9sFiqgJLfMGgXgFE6Y46iGWMbDhxU/eBOEZkUoONUmDy96cRJdtInv5MKlVdwVlNizHP7+Gf28+C164k9GNBhKujdt/Gzw2J5UCeAgHXwaMczz/vOnjfIhKinybV1u+zSgAV/7Nd46IjYTnQRoL2wozxHj8vmOVJXX7F8ZbedfpkXQKB4/JTiCR1fJzZ/81+eo5s8MIWjJyTeBhg84ThLwv3+Pt/5C4Fff+sMu5Br37k5L7901ryqp5+t3bnLc/hL7/c/+s/9og7vD6fY2Vyz+VXb3IWKLqJlsx9wf/CRP6WArMGmYzWWTJ7h3rM3zXPheNx/4VLVqmdUDFfRQk8RoDPVa9fzCNANPSRgFL1yWd+DXVPYTTuxVtCUmea+Kj/z0EhPFMCSP0K6WyaETXyWWQA46YkCMIK/pVlctXPEgsHUCTYAUEoPFUB2xvOGj0XnmgSAnx4qgLnf4JhfaqV1I76mBQTpoQIA0D1AAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAEAaCABIAwEAaSAAIA0EAKSBAIA0EACQBgIA0kAAQBoIAEgDAQBpIAAgDQQApIEAgDQQAJAGAgDSQABAGggASAMBAGkgACANBACkgQCANBAAkAYCANJAAECa/wNL4ZWiPylAFAAAAABJRU5ErkJggg==";
@@ -37142,6 +47124,187 @@ const refreshNativeReleaseDateView = (appId) => {
     }) ?? false;
 };
 
+const OVERVIEW_FIELDS = [
+    "minutes_playtime_forever",
+    "minutes_playtime_last_two_weeks",
+    "rt_last_time_locally_played",
+    "rt_last_time_played",
+    "rt_last_time_played_or_installed",
+];
+const DETAILS_FIELDS = [
+    "nPlaytimeForever",
+    "rtLastTimePlayed",
+];
+const overviewSnapshots = new Map();
+const detailsSnapshots = new Map();
+const getPlaytimeOverviewAppIds = () => {
+    const appIds = new Set(getPlaytimeOverviewProvider()?.appIds() ?? []);
+    for (const appId of overviewSnapshots.keys())
+        appIds.add(appId);
+    return appIds;
+};
+const readField = (target, field) => {
+    try {
+        const value = target?.[field];
+        return typeof value === "function" ? value.call(target) : value;
+    }
+    catch {
+        return undefined;
+    }
+};
+const writeField = (target, field, value) => {
+    try {
+        const setter = target[`set_${field}`];
+        if (typeof setter === "function")
+            setter.call(target, value);
+        else
+            target[field] = value;
+        return Object.is(readField(target, field), value);
+    }
+    catch {
+        return false;
+    }
+};
+const eligibleOverview = (appId, overview, entry, mergedPlaytimeEnabled) => {
+    const rawType = overview.app_type;
+    const identity = typeof rawType === "function"
+        ? {
+            appid: appId,
+            app_type: readField(overview, "app_type"),
+            BIsShortcut: typeof overview.BIsShortcut === "function"
+                ? overview.BIsShortcut.bind(overview)
+                : undefined,
+        }
+        : overview;
+    return isNativeNonSteamShortcut(identity) ||
+        (mergedPlaytimeEnabled && entry.isMerged && isNativeSteamGame(identity));
+};
+const valuesFor = (entry) => {
+    if (!entry || !Number.isFinite(entry.secondsForever) || entry.secondsForever <= 0 ||
+        !Number.isFinite(entry.secondsLastTwoWeeks) || entry.secondsLastTwoWeeks < 0 ||
+        !Number.isFinite(entry.lastPlayedUnix))
+        return null;
+    const values = {
+        minutes_playtime_forever: Math.max(1, Math.round(entry.secondsForever / 60)),
+        minutes_playtime_last_two_weeks: Math.round(entry.secondsLastTwoWeeks / 60),
+    };
+    if (entry.lastPlayedUnix > 0) {
+        values.rt_last_time_locally_played = entry.lastPlayedUnix;
+        values.rt_last_time_played = entry.lastPlayedUnix;
+        values.rt_last_time_played_or_installed = entry.lastPlayedUnix;
+    }
+    return values;
+};
+const restoreFields = (fields, target, snapshot) => {
+    let changed = false;
+    for (const field of fields) {
+        const current = readField(target, field);
+        if (Object.prototype.hasOwnProperty.call(snapshot.applied, field) &&
+            Object.is(current, snapshot.applied[field]) &&
+            !Object.is(current, snapshot.original[field]))
+            changed = writeField(target, field, snapshot.original[field]) || changed;
+    }
+    return changed;
+};
+const applyFields = (fields, target, values, snapshot) => {
+    let changed = false;
+    for (const field of fields) {
+        if (Object.prototype.hasOwnProperty.call(values, field)) {
+            const value = values[field];
+            if (!Object.is(readField(target, field), value) && writeField(target, field, value))
+                changed = true;
+            if (Object.is(readField(target, field), value))
+                snapshot.applied[field] = value;
+        }
+        else if (Object.prototype.hasOwnProperty.call(snapshot.applied, field)) {
+            const current = readField(target, field);
+            if (Object.is(current, snapshot.applied[field]) && !Object.is(current, snapshot.original[field])) {
+                changed = writeField(target, field, snapshot.original[field]) || changed;
+            }
+            delete snapshot.applied[field];
+        }
+    }
+    return changed;
+};
+const prepareSnapshot = (map, appId, fields, target) => {
+    let snapshot = map.get(appId);
+    if (!snapshot) {
+        const original = {};
+        for (const field of fields)
+            original[field] = readField(target, field);
+        snapshot = { target, original, applied: {} };
+        map.set(appId, snapshot);
+        return snapshot;
+    }
+    for (const field of fields) {
+        const current = readField(target, field);
+        if (!Object.prototype.hasOwnProperty.call(snapshot.applied, field) ||
+            !Object.is(current, snapshot.applied[field]))
+            snapshot.original[field] = current;
+    }
+    snapshot.target = target;
+    return snapshot;
+};
+const restoreOverview = (appId, overview, snapshot) => {
+    const changed = restoreFields(OVERVIEW_FIELDS, overview, snapshot);
+    overviewSnapshots.delete(appId);
+    return changed;
+};
+/** Apply provider fields to native Steam overview objects, retaining Steam's values for restoration. */
+const applyPlaytimeToOverview = (appId, overview) => {
+    if (!Number.isFinite(appId) || appId <= 0 || !overview)
+        return false;
+    const provider = getPlaytimeOverviewProvider();
+    const entry = provider?.get(appId);
+    const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
+    const existing = overviewSnapshots.get(appId);
+    if (!values)
+        return existing ? restoreOverview(appId, overview, existing) : false;
+    const snapshot = prepareSnapshot(overviewSnapshots, appId, OVERVIEW_FIELDS, overview);
+    return applyFields(OVERVIEW_FIELDS, overview, values, snapshot);
+};
+/** Apply merged/shortcut time to a details object when its native overview is eligible. */
+const applyPlaytimeToDetails = (appId, details, overview) => {
+    if (!Number.isFinite(appId) || appId <= 0)
+        return false;
+    const provider = getPlaytimeOverviewProvider();
+    const entry = details && overview ? provider?.get(appId) : undefined;
+    const values = entry && provider && eligibleOverview(appId, overview, entry, provider.isMergedPlaytimeEnabled()) ? valuesFor(entry) : null;
+    const existing = detailsSnapshots.get(appId);
+    if (!values || typeof values.minutes_playtime_forever !== "number") {
+        if (!existing)
+            return false;
+        const restored = restoreFields(DETAILS_FIELDS, details ?? existing.target, existing);
+        detailsSnapshots.delete(appId);
+        return restored;
+    }
+    const detailValues = { nPlaytimeForever: values.minutes_playtime_forever };
+    if (typeof values.rt_last_time_played === "number" && values.rt_last_time_played > 0) {
+        detailValues.rtLastTimePlayed = values.rt_last_time_played;
+    }
+    const snapshot = prepareSnapshot(detailsSnapshots, appId, DETAILS_FIELDS, details);
+    return applyFields(DETAILS_FIELDS, details, detailValues, snapshot);
+};
+/** Restore and forget one overview snapshot, including when its app left Steam's map. */
+const restorePlaytimeOverview = (appId, overview) => {
+    const snapshot = overviewSnapshots.get(appId);
+    return snapshot ? restoreOverview(appId, overview ?? snapshot.target, snapshot) : false;
+};
+/** Restore and forget one details snapshot, including after Steam drops its details object. */
+const restorePlaytimeDetails = (appId, details) => {
+    const snapshot = detailsSnapshots.get(appId);
+    if (!snapshot)
+        return false;
+    const changed = restoreFields(DETAILS_FIELDS, details ?? snapshot.target, snapshot);
+    detailsSnapshots.delete(appId);
+    return changed;
+};
+/** Drop snapshots for stale native objects after metadata patches are removed. */
+const clearPlaytimeSnapshots = () => {
+    overviewSnapshots.clear();
+    detailsSnapshots.clear();
+};
+
 let bypassTraceEnabled = false;
 const bypassArmTraceAt = {};
 const bIsModTraceAt = {};
@@ -37577,9 +47740,10 @@ const publishCompatibilityReplacements = (updates) => {
         const overviews = appStore?.m_mapApps;
         if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function")
             return false;
-        for (const { appId, overview } of updates) {
-            // Never publish a stale entry, an alias, or an official Steam overview.
-            if (overviews.get(appId) !== overview || !isNativeNonSteamShortcut(overview))
+        for (const { appId, overview, allowNativeSteamGame } of updates) {
+            // Never publish a stale entry, an alias, or an ineligible Steam overview.
+            if (overviews.get(appId) !== overview ||
+                (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview))))
                 continue;
             const replacement = createCompatibilityReplacement(overview);
             if (!replacement)
@@ -38003,8 +48167,9 @@ const syncStoreCategories = (overview, categories) => {
     pluginStoreCategories.set(native, added);
 };
 const applyMetadataToOverview = (appId, overview) => {
+    const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
     if (!isNativeNonSteamShortcut(overview))
-        return false;
+        return playtimeChanged;
     const metadata = metadataCache[String(appId)];
     // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
     if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -38019,7 +48184,7 @@ const applyMetadataToOverview = (appId, overview) => {
             // Steam objects are not always writable during early bootstrap.
         }
         const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-        return compatibilityChanged;
+        return playtimeChanged || compatibilityChanged;
     }
     let compatibilityChanged = false;
     try {
@@ -38035,7 +48200,7 @@ const applyMetadataToOverview = (appId, overview) => {
     applyReleaseDateToOverview(appId, overview);
     const appData = appDetailsStore?.GetAppData?.(appId);
     if (!appData) {
-        return compatibilityChanged;
+        return playtimeChanged || compatibilityChanged;
     }
     ensureDetailsOverviewSafeFields(appId);
     const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
@@ -38054,7 +48219,7 @@ const applyMetadataToOverview = (appId, overview) => {
             // Cache writes can fail if the page has not finished creating app data.
         }
     }
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
 };
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
 const applyMetadataBatch = (appIds) => {
@@ -38268,6 +48433,7 @@ const installMetadataPatches = (unpatchers) => {
     const infoStore = globalThis.appInfoStore;
     if (!overviewProto || !detailsProto)
         return;
+    const knownPlaytimeDetails = new Map();
     const settings = typeof SteamClient === "undefined" ? undefined : SteamClient.Settings;
     if (settings?.RegisterForTimeZoneChange) {
         const registration = settings.RegisterForTimeZoneChange(() => {
@@ -38284,7 +48450,7 @@ const installMetadataPatches = (unpatchers) => {
         });
         unpatchers.push(() => registration.unregister());
     }
-    let incomingCompatibilityChanged = false;
+    let incomingOverviewChanged = false;
     let updateOverviewPatched = false;
     let fallbackRevisionQueued = false;
     const publishFallbackCompatibilityRevision = () => {
@@ -38293,21 +48459,25 @@ const installMetadataPatches = (unpatchers) => {
         fallbackRevisionQueued = true;
         queueMicrotask(() => {
             fallbackRevisionQueued = false;
-            if (!incomingCompatibilityChanged)
+            if (!incomingOverviewChanged)
                 return;
-            incomingCompatibilityChanged = false;
+            incomingOverviewChanged = false;
             notifyCompatibilityRevision();
         });
     };
     if (infoStore?.OnAppOverviewChange) {
         unpatchers.push(patchMethod(infoStore, "OnAppOverviewChange", (_thisValue, original, args) => {
             const incoming = Array.isArray(args[0]) ? args[0] : [];
-            incomingCompatibilityChanged = incoming.reduce((changed, overview) => applyCompatibilityToIncomingOverview(overview) || changed, incomingCompatibilityChanged);
+            incomingOverviewChanged = incoming.reduce((changed, overview) => {
+                const compatibilityChanged = applyCompatibilityToIncomingOverview(overview);
+                const playtimeChanged = applyPlaytimeToOverview(Number(overview?.appid?.()), overview);
+                return compatibilityChanged || playtimeChanged || changed;
+            }, incomingOverviewChanged);
             const result = original(...args);
             // Some Steam builds expose UpdateAppOverview as a read-only native
             // method. Publish once in a microtask after this input batch instead
             // of allowing that optional lifecycle hook to abort every Steam patch.
-            if (!updateOverviewPatched && incomingCompatibilityChanged) {
+            if (!updateOverviewPatched && incomingOverviewChanged) {
                 publishFallbackCompatibilityRevision();
             }
             return result;
@@ -38316,9 +48486,9 @@ const installMetadataPatches = (unpatchers) => {
     if (appStore?.UpdateAppOverview) {
         try {
             unpatchers.push(patchMethod(appStore, "UpdateAppOverview", (_thisValue, original, args) => {
-                incomingCompatibilityChanged = false;
+                incomingOverviewChanged = false;
                 const result = original(...args);
-                if (incomingCompatibilityChanged)
+                if (incomingOverviewChanged)
                     notifyCompatibilityRevision();
                 return result;
             }));
@@ -38333,19 +48503,25 @@ const installMetadataPatches = (unpatchers) => {
     // SteamUI caller can observe the transient shortcut-only version. The
     // identity guard keeps ordinary reads and renders allocation-free.
     if (detailsProto?.GetAppData) {
-        const observedDetails = new Map();
         unpatchers.push(patchMethod(detailsProto, "GetAppData", (_thisValue, original, args) => {
             const appId = Number(args[0]);
             const appData = original(...args);
             const details = appData?.details;
-            if (!Number.isFinite(appId) || appId <= 0 || !details) {
-                if (Number.isFinite(appId))
-                    observedDetails.delete(appId);
+            if (!Number.isFinite(appId) || appId <= 0)
+                return appData;
+            const playtimeEnabled = !!getPlaytimeOverviewProvider();
+            if (!details) {
+                knownPlaytimeDetails.delete(appId);
+                restorePlaytimeDetails(appId);
                 return appData;
             }
-            if (observedDetails.get(appId) === details)
+            const detailsWereObserved = knownPlaytimeDetails.get(appId) === details;
+            if (detailsWereObserved)
                 return appData;
-            observedDetails.set(appId, details);
+            const hasPlaytimeEntry = !!getPlaytimeOverviewProvider()?.get(appId);
+            const nativeOverview = playtimeEnabled && hasPlaytimeEntry ? getNativeOverview(appId) : null;
+            knownPlaytimeDetails.set(appId, details);
+            applyPlaytimeToDetails(appId, details, nativeOverview);
             const metadata = metadataCache[String(appId)];
             const overview = getOverview(appId);
             if (hasMatchedSteamAppId(metadata) && isNonSteamAppWithoutPatchedMethod(overview)) {
@@ -38559,6 +48735,55 @@ const installMetadataPatches = (unpatchers) => {
     catch (error) {
         warn("patch", "app details sections patch skipped", error);
     }
+    const playtimeOverviewForId = (appId) => {
+        const overviews = appStore?.m_mapApps;
+        return typeof overviews?.get === "function"
+            ? overviews.get(appId) ?? null
+            : getNativeOverview(appId);
+    };
+    const refreshPlaytimeOverviews = () => {
+        const publications = [];
+        for (const appId of getPlaytimeOverviewAppIds()) {
+            const overview = playtimeOverviewForId(appId);
+            if (!overview) {
+                restorePlaytimeOverview(appId);
+                continue;
+            }
+            if (applyPlaytimeToOverview(appId, overview)) {
+                publications.push({ appId, overview, allowNativeSteamGame: true });
+            }
+        }
+        publishCompatibilityReplacements(publications);
+        for (const [appId, details] of knownPlaytimeDetails) {
+            const overview = getPlaytimeOverviewProvider()?.get(appId)
+                ? playtimeOverviewForId(appId)
+                : null;
+            applyPlaytimeToDetails(appId, details, overview ?? undefined);
+        }
+    };
+    const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
+    refreshPlaytimeOverviews();
+    unpatchers.push(() => {
+        unsubscribePlaytimeOverview();
+        const publications = [];
+        for (const appId of getPlaytimeOverviewAppIds()) {
+            if (getPlaytimeOverviewProvider()?.get(appId)) {
+                const overview = playtimeOverviewForId(appId);
+                if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
+                    publications.push({ appId, overview, allowNativeSteamGame: true });
+                }
+            }
+            else {
+                restorePlaytimeOverview(appId);
+            }
+        }
+        publishCompatibilityReplacements(publications);
+        for (const [appId, details] of knownPlaytimeDetails) {
+            restorePlaytimeDetails(appId, details);
+        }
+        knownPlaytimeDetails.clear();
+        clearPlaytimeSnapshots();
+    });
 };
 const allNonSteamGames = async () => {
     const byId = new Map();
@@ -38601,130 +48826,6 @@ const allNonSteamGames = async () => {
         // Optional fallback.
     }
     return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-};
-
-const STEAM_DECK_CONTROLLER_TYPE = 4;
-const LEGION_GO_S_CONTROLLER_TYPE$1 = 102;
-const AFFLICTED_CONTROLLER_TYPES = new Set([
-    LEGION_GO_S_CONTROLLER_TYPE$1,
-]);
-const validControllerIndex$1 = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
-const validControllerType = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
-const readControllerStore = (internals) => {
-    try {
-        const boundary = internals ?? globalThis;
-        const upper = boundary.ControllerStore;
-        if (upper && typeof upper.GetControllers === "function")
-            return upper;
-        const lower = boundary.controllerStore;
-        if (lower && typeof lower.GetControllers === "function")
-            return lower;
-        return null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllers = (store) => {
-    try {
-        if (!store)
-            return null;
-        const getControllers = store.GetControllers;
-        if (typeof getControllers !== "function")
-            return null;
-        const value = getControllers.call(store);
-        return Array.isArray(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllerType = (record) => {
-    try {
-        if (record === null || typeof record !== "object")
-            return null;
-        const value = record.eControllerType;
-        return validControllerType(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const extractControllerIndex = (record) => {
-    try {
-        if (record === null || typeof record !== "object")
-            return null;
-        const value = record.nControllerIndex;
-        return validControllerIndex$1(value) ? value : null;
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const readControllerTypeAtIndex = (controllerIndex, rawControllers) => {
-    for (const record of rawControllers) {
-        const index = extractControllerIndex(record);
-        if (index === null || index !== controllerIndex)
-            continue;
-        return extractControllerType(record);
-    }
-    return null;
-};
-const controllerTypeForIndex = (controllerIndex, internals) => {
-    try {
-        if (!validControllerIndex$1(controllerIndex))
-            return null;
-        const controllers = extractControllers(readControllerStore(internals));
-        if (!controllers)
-            return null;
-        return readControllerTypeAtIndex(controllerIndex, controllers);
-    }
-    catch (_error) {
-        return null;
-    }
-};
-const getConnectedControllerTypes = (internals) => {
-    try {
-        const controllers = extractControllers(readControllerStore(internals));
-        if (!controllers)
-            return [];
-        const values = new Set();
-        for (const record of controllers) {
-            const type = extractControllerType(record);
-            if (type === null)
-                continue;
-            values.add(type);
-        }
-        return Array.from(values).sort((left, right) => left - right);
-    }
-    catch (_error) {
-        return [];
-    }
-};
-const sourceFilterForControllerType = (controllerType, requestedFilter) => {
-    if (!requestedFilter)
-        return false;
-    if (controllerType === null)
-        return requestedFilter;
-    return !AFFLICTED_CONTROLLER_TYPES.has(controllerType) && requestedFilter;
-};
-const KNOWN_CONTROLLER_TYPES = new Map([
-    [STEAM_DECK_CONTROLLER_TYPE, "Steam Deck"],
-    [LEGION_GO_S_CONTROLLER_TYPE$1, "Legion Go S"],
-]);
-const formatConnectedControllerTypes = (types) => {
-    if (!Array.isArray(types))
-        return t("common.unknown");
-    const sorted = Array.from(new Set(types.filter(validControllerType)))
-        .sort((left, right) => left - right);
-    if (sorted.length === 0)
-        return t("common.unknown");
-    const labels = [];
-    for (const type of sorted) {
-        const label = KNOWN_CONTROLLER_TYPES.get(type);
-        labels.push(label === undefined ? t("controllerTypes.type", { type }) : `${label} (${type})`);
-    }
-    return labels.join(", ");
 };
 
 const POLL_INTERVAL_MS$1 = 100;
@@ -43418,133 +53519,6 @@ const categoryLabel = (category, t) => {
     }
 };
 
-const editorRootClassName = "decky-metadata-editor";
-const editorFocusTargetClassName = "decky-metadata-editor__focus-target";
-const editorSearchRowStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-};
-const editorSearchInputStyle = {
-    flex: "1 1 auto",
-    minWidth: 0,
-};
-const editorSearchButtonStyle = {
-    flex: "0 0 auto",
-    // DialogButton is width:100% natively, which squeezed the input to nothing.
-    width: "auto",
-    minWidth: 112,
-    whiteSpace: "nowrap",
-};
-const editorSteamMatchImageStyle = {
-    width: 138,
-    height: 52,
-    flexShrink: 0,
-    objectFit: "cover",
-    borderRadius: 4,
-};
-const editorIgnResultImageStyle = {
-    width: 64,
-    height: 64,
-    flexShrink: 0,
-    objectFit: "cover",
-    borderRadius: 4,
-};
-const editorFieldEditedLabelStyle = {
-    color: colors.accent,
-};
-const editorFieldPreviewLabelStyle = {
-    color: colors.warning,
-};
-const editorFieldMarkerTagStyle = {
-    marginLeft: 8,
-    fontSize: 12,
-    fontWeight: 600,
-};
-// Mirrors Steam's Properties > Shortcut > Launch Options block (AppProperties SectionTopLine/TopGap, Title, input row).
-const editorNativeInputSectionStyle = {
-    marginTop: 20,
-    paddingTop: 20,
-    borderTop: "1px solid rgba(59, 63, 72, 0.5)",
-};
-// The first stacked field on a page has no separator line above it.
-const editorNativeInputFirstStyle = {
-    marginBottom: 20,
-};
-const editorNativeInputGapStyle = {
-    marginTop: 10,
-    marginBottom: 20,
-};
-const editorNativeInputTitleStyle = {
-    color: "#8b929a",
-    fontSize: 15,
-    fontWeight: 500,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-};
-// Block-level row lets Steam's flex input wrapper take the full width.
-const editorNativeInputRowStyle = {
-    marginTop: 6,
-};
-// Steam's Custom Sort Name input keeps this width beside its inline label.
-const editorInlineInputStyle = {
-    minWidth: "20vw",
-};
-const editorScopedCss = `
-/* Steam's own settings wrapper fills the route host; without this the page stops short of the footer. */
-.decky-metadata-editor {
-  height: 100%;
-}
-
-.decky-metadata-editor .decky-metadata-editor__focus-target {
-  scroll-margin-block: 12px;
-}
-
-/* Steam drops its white focus look when the on-screen keyboard takes focus; keep it while the box holds the cursor. */
-.decky-metadata-editor input.DialogInput[data-decky-metadata-active-input]:not(:disabled) {
-  background-color: #fff;
-  color: #000;
-}
-`;
-
-const FocusableButton = (props) => (SP_JSX.jsx(DFL.DialogButton, { focusable: !props.disabled, ...props }));
-const fieldStyle = {
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-};
-const compactTextStyle = {
-    color: colors.textSecondary,
-    fontSize: fontSize.sm,
-    lineHeight: 1.35,
-};
-const inlineStatusBaseStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    ...compactTextStyle,
-};
-const inlineStatusStyle = (kind) => ({
-    ...inlineStatusBaseStyle,
-    color: statusColor(kind),
-});
-const busySpinnerStyle = {
-    width: "18px",
-    height: "18px",
-    color: colors.accent,
-};
-const buttonLabelStyle = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "10px",
-    minWidth: 136,
-};
-const BusySpinner = () => (SP_JSX.jsx(DFL.Spinner, { style: busySpinnerStyle }));
-const ButtonLabel = ({ children, busy = false }) => (SP_JSX.jsxs("span", { style: buttonLabelStyle, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, children] }));
-
 const EMPTY_MATCHES = [];
 const SteamMatchPicker = ({ initialQuery, matchedSteamAppId, disabled, savedSearch, onSearchChange, onApply, }) => {
     const t = useT();
@@ -44303,6 +54277,7 @@ const EDITOR_PAGE_ORDER = [
     "hltb",
     "compatibility",
     "shortcut-name",
+    "playtime",
     "advanced",
 ];
 // Exhaustive: a new draft field fails typecheck until it has a page.
@@ -44466,6 +54441,7 @@ const PAGE_LABEL_KEYS = {
     hltb: "editor.page.hltb",
     compatibility: "editor.page.compatibility",
     "shortcut-name": "editor.page.shortcutName",
+    playtime: "editor.page.playtime",
     advanced: "editor.page.advanced",
 };
 const PAGE_ICONS = {
@@ -44475,6 +54451,7 @@ const PAGE_ICONS = {
     hltb: SP_JSX.jsx(FaClock, { size: 20 }),
     compatibility: SP_JSX.jsx(SiSteamdeck, { size: 20 }),
     "shortcut-name": SP_JSX.jsx(FaPencilAlt, { size: 20 }),
+    playtime: SP_JSX.jsx(FaChartBar, { size: 20 }),
     advanced: SP_JSX.jsx(FaCog, { size: 20 }),
 };
 /** Steam's raw language values to BCP-47 tags, for `Intl.DisplayNames`. */
@@ -45108,6 +55085,7 @@ const MetadataPage = () => {
     // The HLTB game the game page shows, chosen or found automatically.
     const hltbSnapshot = useHltbSnapshot();
     const hltbMatch = useHltbMatch(appId, hltbSnapshot.effectiveEnabled).entry;
+    const playtimeAvailable = usePlaytimeEditorAvailability();
     // Declared after the other hooks so their slots stay unchanged.
     const mountedRef = SP_REACT.useRef(true);
     // The form revision this entry began with: an edit typed before the record
@@ -45997,6 +55975,10 @@ const MetadataPage = () => {
         const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
         return (SP_JSX.jsx(ArtworkEditorPage, { appId: appId, gameName: appName(appId), isSteamGame: !nonSteam, savedSteamAppId: effectiveSteamAppId, unsavedSteamAppId: nonSteam ? formSteamAppId : effectiveSteamAppId, entryBusy: entryBusy, onGoToSteamMatch: () => setPage("steam-match"), onSaveMatch: () => void saveCurrent(), onOpenArtworkSettings: () => openSettings("artwork") }));
     }
+    function renderPlaytimePage() {
+        const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
+        return (SP_JSX.jsx(PlayTimeEditorTab, { appId: appId, steamAppId: effectiveSteamAppId, onOpenPlaytimeSettings: () => openSettings("playtime") }));
+    }
     const renderPageContent = {
         details: renderDetailsPage,
         "steam-match": renderSteamMatchPage,
@@ -46004,12 +55986,15 @@ const MetadataPage = () => {
         hltb: renderHltbPage,
         compatibility: renderCompatibilityPage,
         "shortcut-name": renderShortcutNamePage,
+        playtime: renderPlaytimePage,
         advanced: renderAdvancedPage,
     };
     const pages = EDITOR_PAGE_ORDER.map((id) => {
         const visible = nonSteam
-            ? true
-            : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
+            ? (id === "playtime" ? playtimeAvailable : true)
+            : id === "artwork"
+                || (hltbSnapshot.effectiveEnabled && id === "hltb")
+                || (playtimeAvailable && id === "playtime");
         return {
             id,
             label: t(PAGE_LABEL_KEYS[id]),
@@ -46022,10 +56007,12 @@ const MetadataPage = () => {
         };
     });
     const activePage = nonSteam
-        ? page
+        ? (page === "playtime" && !playtimeAvailable ? "details" : page)
         : page === "hltb" && hltbSnapshot.effectiveEnabled
             ? "hltb"
-            : "artwork";
+            : page === "playtime" && playtimeAvailable
+                ? "playtime"
+                : "artwork";
     return (SP_JSX.jsxs(DFL.Focusable, { ref: editorRootRef, className: editorRootClassName, onSecondaryButton: () => {
             if (!saveDisabled)
                 void saveCurrent();
@@ -46109,13 +56096,13 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
     // ReorderableList resets its working order whenever `entries` changes identity, so the entries
     // depend on the saved order (plus language and enabled state), never on visibility.
     const tabEntries = SP_REACT.useMemo(() => tabOrder.map((tab, position) => ({ label: t(tabLabelKey(tab)), position, data: tab })), [tabOrder.join(","), currentLocale(), controlsDisabled]);
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.matchedGames"), focusable: true, highlightOnFocus: true, children: String(summary.matched) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.completeArtwork"), focusable: true, highlightOnFocus: true, children: String(summary.complete) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.missingGames"), focusable: true, highlightOnFocus: true, children: String(summary.missing_games) }), sgdbInstalled ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.artwork.sgdbNotice") }) })) : null, settingsError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.homeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.matchRecentsCapsuleLabel"), description: t("qam.artwork.matchRecentsCapsuleDescription"), checked: settings.matchRecentsCapsule, disabled: recentsCapsuleDisabled, onChange: (matchRecentsCapsule) => onSettingsChange((current) => ({ ...current, matchRecentsCapsule })) }), recentsCapsuleConflictNotice ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: recentsCapsuleConflictNotice }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.browserHeading") }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.sgdbApiKeyLabel"), description: t("qam.artwork.sgdbApiKeyDescription"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 8, width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: apiKeyDraft, disabled: controlsDisabled, onChange: (e) => setApiKeyDraft(e.target.value), onBlur: saveApiKey }) }), settings.sgdbApiKey ? (SP_JSX.jsx(DFL.DialogButton, { style: { minWidth: 0, width: "auto", padding: "6px 12px" }, disabled: controlsDisabled, onClick: () => {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.matchedGames"), focusable: true, highlightOnFocus: true, children: String(summary.matched) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.completeArtwork"), focusable: true, highlightOnFocus: true, children: String(summary.complete) }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.missingGames"), focusable: true, highlightOnFocus: true, children: String(summary.missing_games) }), sgdbInstalled ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.artwork.sgdbNotice") }) })) : null, settingsError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.homeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.matchRecentsCapsuleLabel"), description: t("qam.artwork.matchRecentsCapsuleDescription"), checked: settings.matchRecentsCapsule, disabled: recentsCapsuleDisabled, onChange: (matchRecentsCapsule) => onSettingsChange((current) => ({ ...current, matchRecentsCapsule })) }), recentsCapsuleConflictNotice ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: recentsCapsuleConflictNotice }) })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.browserHeading") }), SP_JSX.jsx(DFL.Field, { label: t("qam.artwork.sgdbApiKeyLabel"), description: t("qam.artwork.sgdbApiKeyDescription"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 8, width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: apiKeyDraft, disabled: controlsDisabled, onChange: (e) => setApiKeyDraft(e.target.value), onBlur: saveApiKey }) }), settings.sgdbApiKey ? (SP_JSX.jsx(DFL.DialogButton, { style: { minWidth: 0, width: "auto", padding: "6px 12px" }, disabled: controlsDisabled, onClick: () => {
                                         setApiKeyDraft("");
                                         onSettingsChange((current) => ({ ...current, sgdbApiKey: "" }));
                                     }, children: t("qam.artwork.clearApiKeyAction") })) : null] }) }), SP_JSX.jsx(DFL.Field, { focusable: false, description: keyStatusMessage, bottomSeparator: "standard" }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.artwork.resetFiltersLabel"), description: t("qam.artwork.resetFiltersDescription"), disabled: controlsDisabled, onClick: () => onSettingsChange((current) => ({
                             ...current,
                             filters: defaultArtworkFilters(),
-                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.translucentHeaderLabel"), description: t("qam.artwork.translucentHeaderDescription"), checked: settings.translucentHeader, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, translucentHeader: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
+                        })), children: t("qam.artwork.resetFiltersAction") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetAuthorLabel"), description: t("qam.artwork.showAssetAuthorDescription"), checked: settings.showAssetAuthor, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetAuthor: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.showAssetSizeLabel"), description: t("qam.artwork.showAssetSizeDescription"), checked: settings.showAssetSize, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, showAssetSize: value })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.translucentHeaderLabel"), description: t("qam.artwork.translucentHeaderDescription"), checked: settings.translucentHeader, disabled: controlsDisabled, onChange: (value) => onSettingsChange((current) => ({ ...current, translucentHeader: value })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.tabOrderLabel") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.artwork.defaultTabLabel"), description: t("qam.artwork.defaultTabDescription"), disabled: controlsDisabled, selectedOption: visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0], rgOptions: visibleTabs.map((tab) => ({ data: tab, label: t(tabLabelKey(tab)) })), onChange: (option) => onSettingsChange((current) => ({
                             ...current,
                             defaultTab: option.data,
                         })) }), SP_JSX.jsx(DFL.Field, { description: t("qam.artwork.tabOrderDescription"), focusable: false, bottomSeparator: "none" }), SP_JSX.jsx(TabVisibilityContext.Provider, { value: { hidden: hiddenTabs, disabled: controlsDisabled, toggle: toggleTabHidden }, children: SP_JSX.jsx(DFL.ReorderableList, { entries: tabEntries, interactables: TabVisibilityToggle, onSave: (entries) => {
@@ -46127,12 +56114,12 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
                                 if (controlsDisabled || ordered.length === 0 || ordered.join(",") === tabOrder.join(","))
                                     return;
                                 onSettingsChange((current) => ({ ...current, tabOrder: ordered }));
-                            } }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.automaticHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.autoApplyLabel"), description: t("qam.artwork.autoApplyDescription"), checked: settings.autoApply, disabled: controlsDisabled, onChange: (autoApply) => onSettingsChange((current) => ({ ...current, autoApply })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.preserveExistingLabel"), description: settings.preserveExisting
+                            } }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.automaticHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.autoApplyLabel"), description: t("qam.artwork.autoApplyDescription"), checked: settings.autoApply, disabled: controlsDisabled, onChange: (autoApply) => onSettingsChange((current) => ({ ...current, autoApply })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.artwork.preserveExistingLabel"), description: settings.preserveExisting
                             ? t("qam.artwork.preserveExistingOnDescription")
-                            : t("qam.artwork.preserveExistingOffDescription"), checked: settings.preserveExisting, disabled: controlsDisabled || !settings.autoApply, onChange: (preserveExisting) => onSettingsChange((current) => ({ ...current, preserveExisting })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.slotsHeading") }), ARTWORK_SLOT_ORDER.map((slot) => (SP_JSX.jsx(DFL.ToggleField, { label: t(slotLabelKey(slot)), description: t(slotDescKey(slot)), checked: settings.slots[slot], disabled: controlsDisabled, onChange: (enabled) => onSettingsChange((current) => ({
+                            : t("qam.artwork.preserveExistingOffDescription"), checked: settings.preserveExisting, disabled: controlsDisabled || !settings.autoApply, onChange: (preserveExisting) => onSettingsChange((current) => ({ ...current, preserveExisting })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.slotsHeading") }), ARTWORK_SLOT_ORDER.map((slot) => (SP_JSX.jsx(DFL.ToggleField, { label: t(slotLabelKey(slot)), description: t(slotDescKey(slot)), checked: settings.slots[slot], disabled: controlsDisabled, onChange: (enabled) => onSettingsChange((current) => ({
                             ...current,
                             slots: { ...current.slots, [slot]: enabled },
-                        })) }, slot))), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.artwork.slotsScopeNote"), bottomSeparator: "none" })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.artwork.bulkHeading") }), busy && progress ? (SP_JSX.jsx(ProgressBarField$1, { nProgress: progress.total > 0 ? (progress.completed / progress.total) * 100 : 0, sOperationText: t("qam.artwork.progressStatus", {
+                        })) }, slot))), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.artwork.slotsScopeNote"), bottomSeparator: "none" })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.artwork.bulkHeading") }), busy && progress ? (SP_JSX.jsx(ProgressBarField$1, { nProgress: progress.total > 0 ? (progress.completed / progress.total) * 100 : 0, sOperationText: t("qam.artwork.progressStatus", {
                             completed: progress.completed,
                             total: progress.total,
                             game: progress.current,
@@ -46233,7 +56220,7 @@ function GameTrailersBody({ state, onEnabledChange, onDetailEnabledChange, onHom
         t("trailers.matchesUnavailable"),
     ]);
     const displayStatus = actionableStatuses.has(state.status) ? state.status : undefined;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.enableLabel"), description: `${t("qam.trailers.enableDescription")} ${t("qam.trailers.footnote")}`, checked: state.settings.enabled, disabled: enableDisabled, onChange: onEnabledChange }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.trailers.qualityLabel"), rgOptions: qualityOptions, selectedOption: state.settings.quality, disabled: dependentDisabled, onChange: (option) => { void onQualityChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: { whiteSpace: "normal" }, children: qualityOptions.find((option) => option.data === state.settings.quality)?.label })) }), SP_JSX.jsx(DFL.Field, { label: t("qam.trailers.displayLabel"), childrenLayout: "below", description: displayStatus, padding: "standard", focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("div", { style: { color: colors.textSecondary }, children: t("qam.trailers.displayTarget", { display, height: state.targetHeight }) }) }), conflictNotice || state.settingsError ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [conflictNotice ? SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice }) : null, state.settingsError ? SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: state.settingsError }) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.trailers.detailHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.detailLabel"), description: t("qam.trailers.detailDescription"), checked: state.settings.detailEnabled, disabled: dependentDisabled, onChange: onDetailEnabledChange }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.trailers.detailDelayLabel"), description: t("qam.trailers.detailDelayDescription"), value: state.settings.detailFadeInDelaySeconds, min: 0, max: 10, step: 1, showValue: true, valueSuffix: "s", disabled: detailDependentDisabled, onChange: onDetailFadeInDelayChange }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.audioLabel"), description: t("qam.trailers.audioDescription"), checked: state.settings.audioEnabled, disabled: detailDependentDisabled, onChange: onAudioChange }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.hideLogoLabel"), description: t("qam.trailers.hideLogoDescription"), checked: state.settings.hideLogoDuringTrailer, disabled: detailDependentDisabled, onChange: onHideLogoChange })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.trailers.homeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.homeLabel"), description: t("qam.trailers.homeDescription"), checked: state.settings.homeEnabled, disabled: dependentDisabled, onChange: onHomeEnabledChange }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.trailers.homeDelayLabel"), description: t("qam.trailers.homeDelayDescription"), value: state.settings.homeFadeInDelaySeconds, min: 0, max: 10, step: 1, showValue: true, valueSuffix: "s", disabled: homeDependentDisabled, onChange: onHomeFadeInDelayChange })] })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.enableLabel"), description: `${t("qam.trailers.enableDescription")} ${t("qam.trailers.footnote")}`, checked: state.settings.enabled, disabled: enableDisabled, onChange: onEnabledChange }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.trailers.qualityLabel"), rgOptions: qualityOptions, selectedOption: state.settings.quality, disabled: dependentDisabled, onChange: (option) => { void onQualityChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: { whiteSpace: "normal" }, children: qualityOptions.find((option) => option.data === state.settings.quality)?.label })) }), SP_JSX.jsx(DFL.Field, { label: t("qam.trailers.displayLabel"), childrenLayout: "below", description: displayStatus, padding: "standard", focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("div", { style: { color: colors.textSecondary }, children: t("qam.trailers.displayTarget", { display, height: state.targetHeight }) }) }), conflictNotice || state.settingsError ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [conflictNotice ? SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice }) : null, state.settingsError ? SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: state.settingsError }) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.trailers.detailHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.detailLabel"), description: t("qam.trailers.detailDescription"), checked: state.settings.detailEnabled, disabled: dependentDisabled, onChange: onDetailEnabledChange }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.trailers.detailDelayLabel"), description: t("qam.trailers.detailDelayDescription"), value: state.settings.detailFadeInDelaySeconds, min: 0, max: 10, step: 1, showValue: true, valueSuffix: "s", disabled: detailDependentDisabled, onChange: onDetailFadeInDelayChange }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.audioLabel"), description: t("qam.trailers.audioDescription"), checked: state.settings.audioEnabled, disabled: detailDependentDisabled, onChange: onAudioChange }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.hideLogoLabel"), description: t("qam.trailers.hideLogoDescription"), checked: state.settings.hideLogoDuringTrailer, disabled: detailDependentDisabled, onChange: onHideLogoChange })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.trailers.homeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.trailers.homeLabel"), description: t("qam.trailers.homeDescription"), checked: state.settings.homeEnabled, disabled: dependentDisabled, onChange: onHomeEnabledChange }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.trailers.homeDelayLabel"), description: t("qam.trailers.homeDelayDescription"), value: state.settings.homeFadeInDelaySeconds, min: 0, max: 10, step: 1, showValue: true, valueSuffix: "s", disabled: homeDependentDisabled, onChange: onHomeFadeInDelayChange })] })] }));
 }
 
 function HltbBody({ settings, settingsLoaded, conflict, settingsError, cacheStatus = "idle", onSettingsChange, onClearCache, onStyleChange, onBlurChange, }) {
@@ -46264,7 +56251,7 @@ function HltbBody({ settings, settingsLoaded, conflict, settingsError, cacheStat
     const updateAppearance = (key, value) => {
         void onSettingsChange(current => ({ ...current, appearance: { ...current.appearance, [key]: value } }));
     };
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.showTimesLabel"), description: t("qam.hltb.showTimesDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(conflict.pluginName) && !settings.enabled), onChange: value => update("enabled", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.storeLabel"), description: t("qam.hltb.storeDescription"), checked: settings.store, disabled: disabled, onChange: value => update("store", value) }), !settingsLoaded || notice || settingsError ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [!settingsLoaded ? SP_JSX.jsx("div", { children: t("qam.hltb.loadingPreferences") }) : null, notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) : null, settingsError ? SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) : null] }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.hltb.statsHeading") }), statControls.map(([key, label, description]) => SP_JSX.jsx(DFL.ToggleField, { label: label, description: description, checked: settings[key], disabled: disabled, onChange: value => update(key, value) }, key)), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.hideDetailsLabel"), description: t("qam.hltb.hideDetailsDescription"), checked: settings.hideViewDetails, disabled: disabled, onChange: value => update("hideViewDetails", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.nativeCornersLabel"), description: t("qam.hltb.nativeCornersDescription"), checked: settings.nativeDetailsCorners, disabled: disabled, onChange: value => update("nativeDetailsCorners", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.hltb.styleHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.hltb.styleLabel"), description: t("qam.hltb.styleDescription"), rgOptions: styles, selectedOption: settings.style, disabled: disabled, onChange: option => { void (onStyleChange ? onStyleChange(option.data) : update("style", option.data)); } }), settings.style === "default" || settings.style === "clean-default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.pushPlayLabel"), description: t("qam.hltb.pushPlayDescription"), checked: settings.pushPlayDown, disabled: disabled, onChange: value => update("pushPlayDown", value) }) : null, settings.style === "default" || settings.style === "clean-default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.respectMenuBarLabel"), description: t("qam.hltb.respectMenuBarDescription"), checked: settings.respectMenuBar, disabled: disabled || !settings.pushPlayDown, onChange: value => update("respectMenuBar", value) }) : null, settings.style === "default" ? null : SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.hltb.blurLabel"), description: t("qam.hltb.blurDescription"), rgOptions: blurOptions, selectedOption: appearance.blur, disabled: disabled, onChange: option => { void (onBlurChange ? onBlurChange(option.data) : updateAppearance("blur", option.data)); } })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.hltb.customizeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.customizeLabel"), description: t("qam.hltb.customizeDescription"), checked: appearance.custom, disabled: disabled, onChange: value => updateAppearance("custom", value) }), appearance.custom ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [settings.style === "default" ? SP_JSX.jsx(DFL.SliderField, { label: t("qam.hltb.opacityLabel"), description: t("qam.hltb.opacityDescription"), value: appearance.barAlpha, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 25, disabled: disabled, onChange: value => updateAppearance("barAlpha", value) }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.textShadowLabel"), description: t("qam.hltb.textShadowDescription"), checked: appearance.textShadow, disabled: disabled, onChange: value => updateAppearance("textShadow", value) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.hltb.textSizeLabel"), description: t("qam.hltb.textSizeDescription"), value: appearance.textScale, min: 75, max: 150, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: disabled, onChange: value => updateAppearance("textScale", value) }), settings.style === "default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.bottomBorderLabel"), description: t("qam.hltb.bottomBorderDescription"), checked: appearance.border, disabled: disabled, onChange: value => updateAppearance("border", value) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.hltb.customizeLabel"), description: t("qam.hltb.customizeDescription"), disabled: disabled, onClick: () => update("appearance", { ...DEFAULT_HLTB_SETTINGS.appearance, custom: true }), children: t("qam.hltb.resetAppearance") })] }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.hltb.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.hltb.clearCacheButton"), disabled: controlsDisabled || cacheStatus === "clearing", onClick: () => { void onClearCache(); }, children: t("settings.action.clear") }), cacheStatus !== "idle" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(cacheStatusText[cacheStatus][0]), children: cacheStatusText[cacheStatus][1] }) }) : null] })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.showTimesLabel"), description: t("qam.hltb.showTimesDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(conflict.pluginName) && !settings.enabled), onChange: value => update("enabled", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.storeLabel"), description: t("qam.hltb.storeDescription"), checked: settings.store, disabled: disabled, onChange: value => update("store", value) }), !settingsLoaded || notice || settingsError ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [!settingsLoaded ? SP_JSX.jsx("div", { children: t("qam.hltb.loadingPreferences") }) : null, notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) : null, settingsError ? SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: settingsError }) : null] }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.hltb.statsHeading") }), statControls.map(([key, label, description]) => SP_JSX.jsx(DFL.ToggleField, { label: label, description: description, checked: settings[key], disabled: disabled, onChange: value => update(key, value) }, key)), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.hideDetailsLabel"), description: t("qam.hltb.hideDetailsDescription"), checked: settings.hideViewDetails, disabled: disabled, onChange: value => update("hideViewDetails", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.nativeCornersLabel"), description: t("qam.hltb.nativeCornersDescription"), checked: settings.nativeDetailsCorners, disabled: disabled, onChange: value => update("nativeDetailsCorners", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.hltb.styleHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.hltb.styleLabel"), description: t("qam.hltb.styleDescription"), rgOptions: styles, selectedOption: settings.style, disabled: disabled, onChange: option => { void (onStyleChange ? onStyleChange(option.data) : update("style", option.data)); } }), settings.style === "default" || settings.style === "clean-default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.pushPlayLabel"), description: t("qam.hltb.pushPlayDescription"), checked: settings.pushPlayDown, disabled: disabled, onChange: value => update("pushPlayDown", value) }) : null, settings.style === "default" || settings.style === "clean-default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.respectMenuBarLabel"), description: t("qam.hltb.respectMenuBarDescription"), checked: settings.respectMenuBar, disabled: disabled || !settings.pushPlayDown, onChange: value => update("respectMenuBar", value) }) : null, settings.style === "default" ? null : SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.hltb.blurLabel"), description: t("qam.hltb.blurDescription"), rgOptions: blurOptions, selectedOption: appearance.blur, disabled: disabled, onChange: option => { void (onBlurChange ? onBlurChange(option.data) : updateAppearance("blur", option.data)); } })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.hltb.customizeHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.customizeLabel"), description: t("qam.hltb.customizeDescription"), checked: appearance.custom, disabled: disabled, onChange: value => updateAppearance("custom", value) }), appearance.custom ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [settings.style === "default" ? SP_JSX.jsx(DFL.SliderField, { label: t("qam.hltb.opacityLabel"), description: t("qam.hltb.opacityDescription"), value: appearance.barAlpha, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 25, disabled: disabled, onChange: value => updateAppearance("barAlpha", value) }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.textShadowLabel"), description: t("qam.hltb.textShadowDescription"), checked: appearance.textShadow, disabled: disabled, onChange: value => updateAppearance("textShadow", value) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.hltb.textSizeLabel"), description: t("qam.hltb.textSizeDescription"), value: appearance.textScale, min: 75, max: 150, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: disabled, onChange: value => updateAppearance("textScale", value) }), settings.style === "default" ? SP_JSX.jsx(DFL.ToggleField, { label: t("qam.hltb.bottomBorderLabel"), description: t("qam.hltb.bottomBorderDescription"), checked: appearance.border, disabled: disabled, onChange: value => updateAppearance("border", value) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.hltb.customizeLabel"), description: t("qam.hltb.customizeDescription"), disabled: disabled, onClick: () => update("appearance", { ...DEFAULT_HLTB_SETTINGS.appearance, custom: true }), children: t("qam.hltb.resetAppearance") })] }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.hltb.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.hltb.clearCacheButton"), disabled: controlsDisabled || cacheStatus === "clearing", onClick: () => { void onClearCache(); }, children: t("settings.action.clear") }), cacheStatus !== "idle" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(cacheStatusText[cacheStatus][0]), children: cacheStatusText[cacheStatus][1] }) }) : null] })] });
 }
 
 function LogsBody({ logsBusy, debugLogging, debugLoggingLoaded, debugLoggingBusy, onViewLogs, onToggleDebugLogging, }) {
@@ -46301,7 +56288,7 @@ function MetadataScanBody({ detectedCount, savedCount, missingCount, scanBusy, s
 function MetadataMaintenanceBody({ scanBusy, cacheBusy, delistedCountText, delistedDateText, delistedBusy, onClearCache, onRefreshDelisted, listReady = true, }) {
     const t = useT();
     const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
 }
 
 function MiniAchievementsBody({ state, onEnabledChange }) {
@@ -47325,7 +57312,7 @@ function PluginUpdateBody() {
     ];
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.update.softwareUpdates"), description: getSoftwareUpdatesDescription(), icon: candidate ? SP_JSX.jsx(FaExclamationTriangle, { style: { color: statusColor("warning") } }) : undefined, childrenContainerWidth: "fixed", children: SP_JSX.jsx(DFL.DialogButton, { onClick: onPrimaryAction, disabled: primaryDisabled, children: SP_JSX.jsx(ButtonLabel, { busy: primaryBusy, children: getPrimaryButtonText() }) }) }), errorMessage && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("error"), children: [SP_JSX.jsx("span", { style: { flexShrink: 0, marginTop: "2px", display: "inline-flex" }, children: SP_JSX.jsx(FaExclamationTriangle, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { children: errorHeading }), SP_JSX.jsx("div", { children: translateBackendError(errorMessage) }), checkResult?.status === "failed" && checkResult.retry_after && (SP_JSX.jsx("div", { children: t("qam.update.tryAgainAfter", { date: formatDateTime(new Date(checkResult.retry_after)) }) }))] })] }) })), candidate && (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.update.viewReleaseNotes"), onClick: () => DFL.Navigation.NavigateToExternalWeb(candidate.release_url), children: t("settings.action.view") })), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.update.channelLabel"), description: updateChannel === "development"
                             ? t("qam.update.receiveDevelopmentDescription")
-                            : t("qam.update.channelStableDescription"), rgOptions: channelOptions, selectedOption: updateChannel, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (option) => handleChannelChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: channelOptions.find((option) => option.data === updateChannel)?.label })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.autoCheck"), description: t("qam.update.autoCheckDescription"), checked: automaticUpdateChecks, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setAutomaticUpdateChecks(enabled) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.update.developerHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.enableTestingTab"), description: t("qam.update.enableTestingTabDescription"), checked: testingTabEnabled, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setTestingTabEnabled(enabled) })] })] }));
+                            : t("qam.update.channelStableDescription"), rgOptions: channelOptions, selectedOption: updateChannel, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (option) => handleChannelChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: channelOptions.find((option) => option.data === updateChannel)?.label })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.autoCheck"), description: t("qam.update.autoCheckDescription"), checked: automaticUpdateChecks, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setAutomaticUpdateChecks(enabled) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.update.developerHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.enableTestingTab"), description: t("qam.update.enableTestingTabDescription"), checked: testingTabEnabled, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setTestingTabEnabled(enabled) })] })] }));
 }
 
 const dropdownValueStyle = { whiteSpace: "normal" };
@@ -47345,7 +57332,7 @@ function ProtonDbBadgesBody({ snapshot, onSettingsChange, onCoverPositionChange,
     const updateSetting = (key, value) => {
         void onSettingsChange(current => ({ ...current, [key]: value }));
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
 }
 
 const iconButtonStyle = {
@@ -47547,7 +57534,7 @@ function TestingBody() {
     const openInstallModal = (pr) => {
         DFL.showModal(SP_JSX.jsx(TestingInstallModal, { pr: pr }));
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: testingCss }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.testing.header") }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.testing.eligibilityNote") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.testing.refreshLabel"), onClick: () => void loadPullRequests(), disabled: loading, children: t("settings.action.refresh") }), loading && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("active"), children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx("span", { children: t("qam.testing.loading") })] }) })), !loading && errorMessage && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("error"), children: [SP_JSX.jsx("span", { style: { flexShrink: 0, marginTop: "2px", display: "inline-flex" }, children: SP_JSX.jsx(FaExclamationTriangle, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { children: errorMessage }), retryAfter && (SP_JSX.jsx("div", { children: t("qam.update.tryAgainAfter", { date: formatDateTime(new Date(retryAfter)) }) }))] })] }) })), !loading && !errorMessage && sortedItems.length === 0 && (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.testing.noPrs") })), !loading && !errorMessage && sortedItems.length > 0 && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.Focusable, { style: { display: "flex", alignItems: "center", padding: "8px 8px 0" }, children: [SP_JSX.jsx("span", { style: {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: testingCss }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.testing.header") }), SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.testing.eligibilityNote") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.testing.refreshLabel"), onClick: () => void loadPullRequests(), disabled: loading, children: t("settings.action.refresh") }), loading && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("active"), children: [SP_JSX.jsx(BusySpinner, {}), SP_JSX.jsx("span", { children: t("qam.testing.loading") })] }) })), !loading && errorMessage && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("error"), children: [SP_JSX.jsx("span", { style: { flexShrink: 0, marginTop: "2px", display: "inline-flex" }, children: SP_JSX.jsx(FaExclamationTriangle, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { children: errorMessage }), retryAfter && (SP_JSX.jsx("div", { children: t("qam.update.tryAgainAfter", { date: formatDateTime(new Date(retryAfter)) }) }))] })] }) })), !loading && !errorMessage && sortedItems.length === 0 && (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("qam.testing.noPrs") })), !loading && !errorMessage && sortedItems.length > 0 && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.Focusable, { style: { display: "flex", alignItems: "center", padding: "8px 8px 0" }, children: [SP_JSX.jsx("span", { style: {
                                             color: colors.text,
                                             fontSize: `${fontSize.lg}px`,
                                             fontWeight: fontWeight.medium,
@@ -47612,6 +57599,552 @@ function TestingBody() {
                                                     margin: "0 8px",
                                                     flexShrink: 0,
                                                 }, children: sortValue(pr) }), SP_JSX.jsxs(DFL.Focusable, { style: { display: "flex", gap: "8px", height: "40px", flexShrink: 0 }, navEntryPreferPosition: DFL.NavEntryPositionPreferences.MAINTAIN_X, children: [SP_JSX.jsx(DFL.DialogButton, { style: iconButtonStyle, "aria-label": t("qam.testing.install"), onClick: () => openInstallModal(pr), children: SP_JSX.jsx(FaDownload, { "aria-hidden": "true", style: { display: "block" } }) }), SP_JSX.jsx(DFL.DialogButton, { style: iconButtonStyle, "aria-label": t("qam.testing.info"), onClick: () => DFL.Navigation.NavigateToExternalWeb(pr.link), children: SP_JSX.jsx(FaInfo, { "aria-hidden": "true", style: { display: "block" } }) })] })] }) }, `${pr.id}_${pr.head_sha}`))) })] }))] })] }));
+}
+
+/** Resolve the active Steam account's persona name when available, falling back to SteamID64. */
+function steamUserDisplayName(steamId) {
+    try {
+        const globals = globalThis;
+        const current = globals.App?.m_CurrentUser;
+        const self = globals.friendStore?.self;
+        const currentId = current?.strSteamID || self?.persona?.m_steamid?.ConvertTo64BitString?.();
+        if (currentId && currentId === steamId) {
+            const name = current?.strPersonaName?.trim()
+                || self?.persona?.m_strPlayerName?.trim()
+                || self?.display_name?.trim()
+                || current?.strAccountName?.trim();
+            if (name)
+                return name;
+        }
+    }
+    catch {
+        // Steam globals may be absent outside Gaming Mode.
+    }
+    return steamId;
+}
+
+const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }) {
+    const t = useT();
+    const options = [
+        { data: "device", label: t("playtimeSetup.thisDevice") },
+        { data: "all", label: t("playtimeSetup.allDevices") },
+    ];
+    const failedPeers = new Set(peerStatuses
+        .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
+        .map((peer) => peer.device_id));
+    const syncConfigured = Boolean(status && status.mode !== "none");
+    const devices = syncConfigured && status
+        ? [
+            { device_id: status.device_id, last_seen: status.last_sync_at, failed: false, isLocal: true },
+            ...status.peers.map((peer) => ({
+                device_id: peer.device_id,
+                last_seen: peer.imported_at,
+                failed: failedPeers.has(peer.device_id),
+                isLocal: peer.device_id === status.device_id,
+            })),
+            ...[...failedPeers].map((device_id) => ({
+                device_id,
+                last_seen: null,
+                failed: true,
+                isLocal: device_id === status.device_id,
+            })),
+        ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
+        : [];
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
+                const timestamp = Number(device.last_seen);
+                const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
+                const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+                const freshnessText = device.failed
+                    ? t("playtimeSetup.freshnessFailed")
+                    : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+                const lastSynced = Number.isFinite(timestamp) && timestamp > 0
+                    ? formatDateTime(new Date(timestamp * 1000))
+                    : t("playtimeSetup.neverSynced");
+                return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: t("playtimeSetup.lastSynced", { value: lastSynced }), focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+            })] });
+}
+
+const PLAYTIME_MODAL_SCROLL_STYLE = {
+    maxHeight: "60vh",
+    overflowY: "auto",
+};
+// Matches both webpack's `{case"x":` and SteamOS 3.9.7 Vite ESM's ``{case`x`:``.
+const SCROLL_PANEL_CASE_X = /\{\s*case\s*["'`]x["'`]\s*:/;
+const isScrollPanelExport = (candidate) => {
+    try {
+        if (!candidate || typeof candidate !== "object" || !("render" in candidate))
+            return false;
+        const render = candidate.render;
+        return typeof render === "function" && SCROLL_PANEL_CASE_X.test(Function.prototype.toString.call(render));
+    }
+    catch {
+        return false;
+    }
+};
+let resolvedScrollPanel;
+function resolvePlayTimeScrollPanel() {
+    if (typeof DFL.ScrollPanel === "function"
+        || typeof DFL.ScrollPanel === "string"
+        || (DFL.ScrollPanel && typeof DFL.ScrollPanel === "object")) {
+        return DFL.ScrollPanel;
+    }
+    if (resolvedScrollPanel !== undefined)
+        return resolvedScrollPanel ?? "div";
+    let found = null;
+    try {
+        if (typeof DFL.findModuleExport === "function") {
+            const matched = DFL.findModuleExport(isScrollPanelExport);
+            if (isScrollPanelExport(matched))
+                found = matched;
+        }
+    }
+    catch {
+        found = null;
+    }
+    if (!found) {
+        try {
+            const matched = findSteamVar(isScrollPanelExport);
+            if (isScrollPanelExport(matched))
+                found = matched;
+        }
+        catch {
+            found = null;
+        }
+    }
+    resolvedScrollPanel = found;
+    return found ?? "div";
+}
+function PlayTimeScrollPanel(props) {
+    const Panel = resolvePlayTimeScrollPanel();
+    return SP_JSX.jsx(Panel, { ...props });
+}
+
+const ProgressField = DFL.ProgressBarWithInfo;
+function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
+    const t = useT();
+    const accounts = scan.accounts.filter((account) => !account.already_imported);
+    const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
+    const [selectedAccounts, setSelectedAccounts] = SP_REACT.useState(accounts.map((account) => account.steam_id));
+    const [legacyTarget, setLegacyTarget] = SP_REACT.useState(scan.legacy?.claimed_by ?? currentUser ?? "");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [progress, setProgress] = SP_REACT.useState(null);
+    const [result, setResult] = SP_REACT.useState(null);
+    const [error, setError] = SP_REACT.useState("");
+    const canImport = selectedAccounts.length > 0 || (legacyPending && Boolean(legacyTarget));
+    const runImport = async () => {
+        if (busy || result || !canImport)
+            return;
+        setBusy(true);
+        setError("");
+        setProgress(0);
+        try {
+            const report = await importRun({
+                accounts: selectedAccounts,
+                legacy_target: legacyPending ? scan.legacy?.claimed_by ?? (legacyTarget || null) : null,
+            });
+            setProgress(100);
+            setResult(report);
+            await onComplete(report);
+        }
+        catch (reason) {
+            setError(translateBackendError(reason));
+            setProgress(null);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const rows = result?.sources.reduce((total, source) => total + source.rows, 0) ?? 0;
+    const legacyAccountIds = [...new Set([
+            ...scan.accounts.map((account) => account.steam_id),
+            ...(currentUser ? [currentUser] : []),
+        ])];
+    const legacyOptions = [
+        { data: "", label: t("playtimeSetup.legacyDoNotImport") },
+        ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamUserDisplayName(steamId) })),
+    ];
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), bCancelDisabled: busy, onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : accounts.map((account) => {
+                        const summary = [
+                            t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
+                            t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
+                            t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
+                        ].join(" · ");
+                        return SP_JSX.jsx(DFL.ToggleField, { label: steamUserDisplayName(account.steam_id), description: summary, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
+                                ? [...new Set([...current, account.steam_id])]
+                                : current.filter((id) => id !== account.steam_id)) }, account.steam_id);
+                    }), legacyPending ? scan.legacy?.claimed_by
+                        ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.legacyTarget"), focusable: false, children: steamUserDisplayName(scan.legacy.claimed_by) })
+                        : SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) })
+                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !legacyPending ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : null] }) }) });
+}
+
+function R2SetupModal({ summary, closeModal }) {
+    const t = useT();
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [result, setResult] = SP_REACT.useState("");
+    const [failed, setFailed] = SP_REACT.useState(false);
+    const testConnection = async () => {
+        if (busy)
+            return;
+        setBusy(true);
+        setFailed(false);
+        setResult("");
+        try {
+            const tested = await syncR2Test();
+            if ("error" in tested) {
+                setFailed(true);
+                setResult(translateBackendError(tested.error));
+            }
+            else {
+                setResult(t("playtimeSetup.r2ConnectionSuccess"));
+            }
+        }
+        catch (error) {
+            setFailed(true);
+            setResult(translateBackendError(error));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, bCancelDisabled: busy, onOK: () => { if (!busy)
+            closeModal?.(); }, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
+}
+
+function SyncthingSetupModal({ status, onSaved, closeModal }) {
+    const t = useT();
+    const [detection, setDetection] = SP_REACT.useState(null);
+    const [selected, setSelected] = SP_REACT.useState([]);
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        let active = true;
+        void syncSyncthingDetect().then((result) => {
+            if (!active)
+                return;
+            setDetection(result);
+            if (result.detected) {
+                const devices = result.devices.filter((device) => device.device_id !== result.my_id);
+                const configured = new Set(status?.syncthing.device_ids ?? []);
+                setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
+            }
+        }).catch((reason) => {
+            if (active)
+                setError(translateBackendError(reason));
+        });
+        return () => { active = false; };
+    }, [status]);
+    const save = async () => {
+        if (!detection?.detected || busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await syncSyncthingSetup({
+                device_ids: selected,
+                ...(status?.syncthing.path ? { path: status.syncthing.path } : {}),
+            });
+            await onSaved();
+            closeModal?.();
+        }
+        catch (reason) {
+            setError(translateBackendError(reason));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const devices = detection?.detected
+        ? detection.devices.filter((device) => device.device_id !== detection.my_id)
+        : [];
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsx(DFL.Field, { label: SP_JSX.jsx("span", { style: { color: statusColor("warning") }, children: t("playtimeSetup.syncthingNotDetected") }), description: t("playtimeSetup.syncthingNotDetectedHint"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
+                            ? [...new Set([...current, device.device_id])]
+                            : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
+}
+
+function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
+    let snapshot = {
+        syncStatus: null,
+        syncLoading: false,
+        syncError: "",
+        scan: null,
+        scanLoading: false,
+        scanError: "",
+        peerStatuses: [],
+    };
+    const listeners = new Set();
+    let syncStarted = false;
+    let scanStarted = false;
+    let syncGeneration = 0;
+    let scanGeneration = 0;
+    const update = (changes) => {
+        snapshot = { ...snapshot, ...changes };
+        listeners.forEach((listener) => listener());
+    };
+    const refreshSyncStatus = async () => {
+        syncStarted = true;
+        const generation = ++syncGeneration;
+        update({ syncLoading: true, syncError: "" });
+        try {
+            const syncStatus = await api.syncStatus();
+            if (generation === syncGeneration)
+                update({ syncStatus });
+        }
+        catch (error) {
+            if (generation === syncGeneration)
+                update({ syncError: translateBackendError(error) });
+        }
+        finally {
+            if (generation === syncGeneration)
+                update({ syncLoading: false });
+        }
+    };
+    const refreshImportScan = async () => {
+        scanStarted = true;
+        const generation = ++scanGeneration;
+        update({ scanLoading: true, scanError: "" });
+        try {
+            const scan = await api.importScan();
+            if (generation === scanGeneration)
+                update({ scan });
+        }
+        catch (error) {
+            if (generation === scanGeneration)
+                update({ scanError: translateBackendError(error) });
+        }
+        finally {
+            if (generation === scanGeneration)
+                update({ scanLoading: false });
+        }
+    };
+    const reset = () => {
+        syncGeneration += 1;
+        scanGeneration += 1;
+        syncStarted = false;
+        scanStarted = false;
+        update({
+            syncStatus: null,
+            syncLoading: false,
+            syncError: "",
+            scan: null,
+            scanLoading: false,
+            scanError: "",
+            peerStatuses: [],
+        });
+    };
+    return {
+        getSnapshot: () => snapshot,
+        subscribe(listener) {
+            listeners.add(listener);
+            return () => { listeners.delete(listener); };
+        },
+        ensureLoaded() {
+            const loads = [];
+            if (!syncStarted)
+                loads.push(refreshSyncStatus());
+            if (!scanStarted)
+                loads.push(refreshImportScan());
+            return Promise.all(loads).then(() => undefined);
+        },
+        reset,
+        refreshSyncStatus,
+        refreshImportScan,
+        setSyncError(syncError) {
+            update({ syncError });
+        },
+        setPeerStatuses(peerStatuses) {
+            update({ peerStatuses });
+        },
+    };
+}
+const playtimeSetupStore = createPlaytimeSetupStore();
+
+const NavButtonItem = DFL.ButtonItem;
+const PLAYTIME_TOOL_FOCUS_KEYS = {
+    reports: "playtime-tool-reports",
+    tracking: "playtime-tool-tracking",
+    associations: "playtime-tool-associations",
+    adjust: "playtime-tool-adjust",
+};
+function usePlaytimeSnapshot() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(playtimeController.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const unsubscribe = playtimeController.subscribe(() => setSnapshot(playtimeController.getSnapshot()));
+        setSnapshot(playtimeController.getSnapshot());
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+function usePlaytimeSetupSnapshot() {
+    const [snapshot, setSnapshot] = SP_REACT.useState(playtimeSetupStore.getSnapshot());
+    SP_REACT.useEffect(() => {
+        const unsubscribe = playtimeSetupStore.subscribe(() => setSnapshot(playtimeSetupStore.getSnapshot()));
+        setSnapshot(playtimeSetupStore.getSnapshot());
+        return unsubscribe;
+    }, []);
+    return snapshot;
+}
+const sortOptions$1 = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
+const coverScales = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const breakIntervals = [-1, 15, 30, 60, 120];
+function PlayTimeSection() {
+    const t = useT();
+    const snapshot = usePlaytimeSnapshot();
+    const setup = usePlaytimeSetupSnapshot();
+    const showOwned = useOwnedModals();
+    const pickerAbort = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => () => pickerAbort.current?.abort(), []);
+    SP_REACT.useEffect(() => {
+        if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
+            void playtimeSetupStore.refreshSyncStatus();
+            void playtimeSetupStore.refreshImportScan();
+        }
+        else {
+            playtimeSetupStore.reset();
+        }
+    }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
+    const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
+    const [syncResult, setSyncResult] = SP_REACT.useState("");
+    const [r2Busy, setR2Busy] = SP_REACT.useState(false);
+    const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
+    const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
+    const preferenceDisabled = controlsDisabled || !snapshot.settings.enabled;
+    const settings = snapshot.settings;
+    const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
+    const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
+    const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
+    const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
+    const refreshImportScan = playtimeSetupStore.refreshImportScan;
+    const updateSettings = (update) => {
+        const current = playtimeController.getSnapshot();
+        if (!current.settingsLoaded)
+            return;
+        const next = update(current.settings);
+        if (next.enabled && !current.settings.enabled && current.conflict.pluginName)
+            return;
+        void playtimeController.setSettings(next);
+    };
+    const updateSetting = (key, value) => updateSettings((current) => ({ ...current, [key]: value }));
+    const updateDisplayTime = (key, value) => updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
+    const openSyncthingSetup = () => {
+        let modal;
+        modal = showOwned(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
+    };
+    const openImportWizard = () => {
+        if (!scan || snapshot.conflict.pluginName)
+            return;
+        let modal;
+        modal = showOwned(SP_JSX.jsx(ImportWizardModal, { scan: scan, currentUser: snapshot.currentUser, onComplete: async () => { await refreshImportScan(); }, closeModal: () => modal?.Close() }));
+    };
+    const openR2Test = () => {
+        if (!syncStatus?.r2.configured)
+            return;
+        let modal;
+        modal = showOwned(SP_JSX.jsx(R2SetupModal, { summary: { bucket: syncStatus.r2.bucket || t("common.unknown"), endpoint_host: syncStatus.r2.endpoint_host }, closeModal: () => { modal?.Close(); void refreshSyncStatus(); } }));
+    };
+    const importR2Credentials = async () => {
+        if (r2Busy)
+            return;
+        setR2Busy(true);
+        playtimeSetupStore.setSyncError("");
+        const controller = new AbortController();
+        pickerAbort.current = controller;
+        try {
+            const picker = typeof openFilePicker === "function"
+                ? openFilePicker
+                : globalThis.DeckyPluginLoader?.openFilePicker;
+            if (!picker) {
+                playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+                return;
+            }
+            const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"], undefined, undefined, undefined, controller.signal);
+            if (controller.signal.aborted)
+                return;
+            const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
+            if (!path)
+                return;
+            const imported = await syncR2ImportConfig(path);
+            await refreshSyncStatus();
+            const summary = {
+                bucket: imported.bucket,
+                endpoint_host: imported.endpoint_host,
+                access_key_prefix: imported.access_key_prefix,
+            };
+            let modal;
+            modal = showOwned(SP_JSX.jsx(R2SetupModal, { summary: summary, closeModal: () => modal?.Close() }), { fnOnClose: () => { void refreshSyncStatus(); } });
+        }
+        catch (error) {
+            const message = error instanceof Error ? error.message : String(error ?? "");
+            if (!controller.signal.aborted && message && !/cancel/i.test(message))
+                playtimeSetupStore.setSyncError(translateBackendError(error));
+        }
+        finally {
+            pickerAbort.current = null;
+            setR2Busy(false);
+        }
+    };
+    const runSyncNow = async () => {
+        if (syncBusy)
+            return;
+        setSyncBusy(true);
+        playtimeSetupStore.setSyncError("");
+        playtimeSetupStore.setPeerStatuses([]);
+        setSyncResult("");
+        try {
+            const result = await syncNow();
+            playtimeSetupStore.setPeerStatuses(result.peers.peers);
+            const peers = result.peers.peers.length;
+            setSyncResult(result.published
+                ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+                : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
+            await refreshSyncStatus();
+        }
+        catch (error) {
+            playtimeSetupStore.setSyncError(translateBackendError(error));
+        }
+        finally {
+            setSyncBusy(false);
+        }
+    };
+    const disconnectR2 = () => {
+        let modal;
+        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+                try {
+                    await syncDisconnect();
+                    await refreshSyncStatus();
+                    modal?.Close();
+                }
+                catch (error) {
+                    playtimeSetupStore.setSyncError(translateBackendError(error));
+                }
+            }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
+    };
+    const canImport = Boolean(scan?.available && (scan.accounts.some((account) => !account.already_imported)
+        || Boolean(scan.legacy?.present && !scan.legacy.already_imported)));
+    const sortOptionsTranslated = sortOptions$1.map((value) => ({
+        data: value,
+        label: t(`playtimeSetup.sort_${value}`),
+    }));
+    const coverOptions = coverScales.map((value) => ({
+        data: value,
+        label: t("playtimeSetup.coverScaleOption", { value: formatNumber(value * 100) }),
+    }));
+    const breakOptions = breakIntervals.map((value) => ({
+        data: value,
+        label: value < 0 ? t("playtimeSetup.noReminder") : t("playtimeSetup.minuteOption", { value: formatNumber(value) }),
+    }));
+    const weekOptions = [
+        { data: 1, label: t("playtimeSetup.monday") },
+        { data: 0, label: t("playtimeSetup.sunday") },
+    ];
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("settings.action.view") }), snapshot.conflict.pluginName && notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -53737,8 +64270,9 @@ const icons = {
     hltb: SP_JSX.jsx(FaClock, {}),
     trailers: SP_JSX.jsx(FaPlayCircle, {}),
     miniAchievements: SP_JSX.jsx(FaTrophy, {}),
-    contextMenu: SP_JSX.jsx(FaBars, {}),
+    playtime: SP_JSX.jsx(FaHistory, {}),
     logs: SP_JSX.jsx(FaFileAlt, {}),
+    contextMenu: SP_JSX.jsx(FaBars, {}),
     updates: SP_JSX.jsx(FaSyncAlt, {}),
     testing: SP_JSX.jsx(FaFlask, {}),
     versions: SP_JSX.jsx(FaInfoCircle, {}),
@@ -53797,6 +64331,8 @@ function SettingsPage() {
     const [initialLaunch] = SP_REACT.useState(() => consumeSettingsLaunchState());
     const [page, setPage] = SP_REACT.useState(() => initialLaunch.tab ?? "metadata");
     const returnToQam = initialLaunch.returnToQam;
+    const rootRef = SP_REACT.useRef(null);
+    const returnFocusRef = SP_REACT.useRef(initialLaunch.focusKey ?? null);
     // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
     // so state kept in a page body would reset on a tab switch.
     const { games, loaded, scan } = useScanGames();
@@ -53814,6 +64350,36 @@ function SettingsPage() {
         return () => setActiveSettingsState(null, false);
     }, [page, returnToQam]);
     const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
+    SP_REACT.useEffect(() => {
+        const focusKey = returnFocusRef.current;
+        if (!focusKey)
+            return;
+        if (initialLaunch.tab && activePage !== initialLaunch.tab) {
+            returnFocusRef.current = null;
+            return;
+        }
+        const restore = () => {
+            const root = rootRef.current;
+            if (!root || returnFocusRef.current !== focusKey)
+                return;
+            const candidates = root.querySelectorAll("[data-settings-focus-key]");
+            const target = Array.from(candidates).find((candidate) => candidate.getAttribute("data-settings-focus-key") === focusKey) ?? null;
+            if (!target)
+                return;
+            returnFocusRef.current = null;
+            if (!target.isConnected)
+                return;
+            const focused = nativeFocusedElement();
+            if (focused && !root.contains(focused))
+                return;
+            if (focused === target || target.contains(focused))
+                return;
+            takeNativeFocus(target);
+        };
+        // Run after Steam's FocusHistory restore window (~2ms) if native restore missed the opener control.
+        const timer = setTimeout(restore, 25);
+        return () => clearTimeout(timer);
+    }, [activePage, initialLaunch.tab]);
     // Each body renders its own Steam settings sections.
     const pages = [
         {
@@ -53838,6 +64404,7 @@ function SettingsPage() {
             icon: icons.miniAchievements,
             content: SP_JSX.jsx(MiniAchievementsTab, {}),
         },
+        { id: "playtime", label: t("playtimeSetup.title"), icon: icons.playtime, content: SP_JSX.jsx(PlayTimeSection, {}) },
         { id: "contextMenu", label: t("qam.contextMenu.title"), icon: icons.contextMenu, content: SP_JSX.jsx(ContextMenuBody, { ...contextMenu }) },
         { id: "logs", label: t("qam.logs.title"), icon: icons.logs, separatorBefore: true, content: SP_JSX.jsx(LogsBody, { ...logs }) },
         { id: "updates", label: t("qam.update.title"), icon: icons.updates, content: SP_JSX.jsx(PluginUpdateBody, {}) },
@@ -53846,7 +64413,7 @@ function SettingsPage() {
             : []),
         { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: SP_JSX.jsx(VersionsTab, { ...versions }) },
     ];
-    return (SP_JSX.jsxs(DFL.Focusable, { className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { ref: rootRef, className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
 }
 
 const protonDbCoverSurface = (path) => {
@@ -55330,6 +65897,4576 @@ const installStoreInfoRow = () => {
     };
 };
 
+const ShellFocusable = DFL.Focusable;
+const PLAYTIME_SHELL_STYLE = {
+    position: "absolute",
+    top: "var(--basicui-header-height, 40px)",
+    bottom: "var(--gamepadui-current-footer-height, 40px)",
+    left: 0,
+    right: 0,
+    display: "flex",
+    flexDirection: "column",
+    boxSizing: "border-box",
+    overflow: "hidden",
+    padding: 0,
+};
+const PLAYTIME_CONTENT_STYLE = {
+    maxWidth: 960,
+    width: "100%",
+    margin: "0 auto",
+    padding: `${space.md}px 2.8vw ${space.xl}px`,
+    boxSizing: "border-box",
+};
+const tabbedHeaderStyle = {
+    maxWidth: 960,
+    width: "100%",
+    margin: "0 auto",
+    padding: `${space.sm}px 2.8vw 0`,
+    boxSizing: "border-box",
+    flexShrink: 0,
+};
+const tabbedBodyHostStyle = {
+    flex: 1,
+    minHeight: 0,
+    position: "relative",
+};
+const scrollPanelStyle = {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto",
+};
+const scrollPanelWithTopBarStyle = {
+    ...scrollPanelStyle,
+    scrollPaddingTop: "16px",
+    scrollPaddingBottom: "24px",
+};
+const topBarHostStyle = {
+    flexShrink: 0,
+};
+const bodyStackStyle = {
+    display: "flex",
+    flexDirection: "column",
+    gap: space.md,
+};
+const loadingContainerStyle = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: `${space.xxl}px 0`,
+    minHeight: 160,
+};
+const spinnerStyle = {
+    width: 48,
+    height: 48,
+};
+function PlayTimePageShell({ title, scrollable = true, hideHeader = false, topBar, shellRef, onButtonDown, onCancel, onSecondaryButton, onSecondaryActionDescription, onOptionsButton, onOptionsActionDescription, onMenuButton, onMenuActionDescription, children, }) {
+    const shellClassName = [DFL.gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
+    return (SP_JSX.jsx(ShellFocusable, { ref: shellRef, className: shellClassName, "flow-children": "column", style: PLAYTIME_SHELL_STYLE, autoFocus: scrollable, focusableIfEmpty: true, noFocusRing: true, onCancelButton: onCancel ?? (() => DFL.Navigation.NavigateBack()), onButtonDown: onButtonDown, onSecondaryButton: onSecondaryButton, onSecondaryActionDescription: onSecondaryActionDescription, onOptionsButton: onOptionsButton, onOptionsActionDescription: onOptionsActionDescription, onMenuButton: onMenuButton, onMenuActionDescription: onMenuActionDescription, children: scrollable ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [topBar ? SP_JSX.jsx("div", { style: topBarHostStyle, children: topBar }) : null, SP_JSX.jsx(PlayTimeScrollPanel, { className: "decky-metadata-playtime-scroll", "flow-children": "column", style: topBar ? scrollPanelWithTopBarStyle : scrollPanelStyle, children: hideHeader ? children : (SP_JSX.jsxs("div", { style: PLAYTIME_CONTENT_STYLE, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), SP_JSX.jsx(DFL.DialogBody, { style: bodyStackStyle, children: children })] })) })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { style: tabbedHeaderStyle, children: SP_JSX.jsx(DFL.DialogHeader, { children: title }) }), SP_JSX.jsx("div", { style: tabbedBodyHostStyle, children: children })] })) }));
+}
+function PlayTimeLoadingState() {
+    return (SP_JSX.jsx("div", { style: loadingContainerStyle, children: SP_JSX.jsx(DFL.SteamSpinner, { style: spinnerStyle }) }));
+}
+function PlayTimeEmptyFocus({ children }) {
+    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, onActivate: () => undefined, style: bodyStackStyle, children: children }));
+}
+
+function groupsFromRecords(records) {
+    const groups = new Map();
+    for (const record of records) {
+        const group = groups.get(record.parentGameId) ?? {
+            parentGameId: record.parentGameId,
+            parentGameName: record.parentGameName,
+            children: [],
+        };
+        group.children.push(record);
+        groups.set(record.parentGameId, group);
+    }
+    return [...groups.values()].sort((left, right) => left.parentGameName.localeCompare(right.parentGameName));
+}
+function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame, onSaved, closeModal, }) {
+    const t = useT();
+    const [anchorId, setAnchorId] = SP_REACT.useState(initialAnchorId);
+    const [component, setComponent] = SP_REACT.useState(null);
+    const [members, setMembers] = SP_REACT.useState(initialGame ? [{ gameId: initialGame.id, gameName: initialGame.name }] : []);
+    const [selectedIds, setSelectedIds] = SP_REACT.useState(new Set());
+    const [parentId, setParentId] = SP_REACT.useState(initialAnchorId);
+    const [loading, setLoading] = SP_REACT.useState(false);
+    const [saving, setSaving] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        if (!anchorId) {
+            setComponent(null);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        void getGameAssociationComponent(anchorId).then((result) => {
+            if (cancelled)
+                return;
+            if (result.success === false) {
+                setError(translateBackendError(result.error.message));
+                setComponent(null);
+                setLoading(false);
+                return;
+            }
+            const gameNames = new Map(candidates.map(({ game }) => [game.id, game.name]));
+            if (initialGame)
+                gameNames.set(initialGame.id, initialGame.name);
+            const existing = result.data.existingMembers.map((member) => ({
+                gameId: member.gameId,
+                gameName: member.gameName || gameNames.get(member.gameId) || member.gameId,
+            }));
+            for (const candidate of candidates)
+                gameNames.set(candidate.game.id, candidate.game.name);
+            setComponent(result.data);
+            setMembers([...existing, ...candidates
+                    .filter(({ game }) => !existing.some((member) => member.gameId === game.id))
+                    .map(({ game }) => ({ gameId: game.id, gameName: game.name }))]);
+            setSelectedIds(new Set(existing.map((member) => member.gameId)));
+            setParentId(result.data.expectedParentGameId ?? anchorId);
+            setLoading(false);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setComponent(null);
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [anchorId, candidates, initialGame]);
+    const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
+    const memberById = new Map(members.map((member) => [member.gameId, member]));
+    const selected = members.filter((member) => selectedIds.has(member.gameId));
+    const toggleMember = (gameId, checked) => {
+        setSelectedIds((previous) => {
+            const next = new Set(previous);
+            if (checked)
+                next.add(gameId);
+            else
+                next.delete(gameId);
+            return next;
+        });
+    };
+    const confirm = async () => {
+        if (!component || !parentId || selected.length < 2 || saving)
+            return;
+        const parent = memberById.get(parentId);
+        if (!parent)
+            return;
+        setSaving(true);
+        setError("");
+        try {
+            const result = await confirmGameAssociationComponent({
+                anchor_game_id: component.anchorGameId,
+                proposed_parent_game_id: parent.gameId,
+                proposed_parent_game_name: parent.gameName,
+                expected_parent_game_id: component.expectedParentGameId,
+                expected_fingerprint: component.fingerprint,
+                selected_members: selected.map((member) => ({ game_id: member.gameId, game_name: member.gameName })),
+            });
+            if (result.success === false) {
+                setError(translateBackendError(result.error.message));
+                return;
+            }
+            onSaved();
+            closeModal?.();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setSaving(false);
+        }
+    };
+    const editorGames = candidates.map(({ game }) => game);
+    if (initialGame && !editorGames.some((game) => game.id === initialGame.id))
+        editorGames.unshift(initialGame);
+    const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: initialAnchorId ? t("playtimeScreens.changeParent") : t("playtimeScreens.createGroup"), onOK: confirm, onCancel: () => { if (!saving)
+            closeModal?.(); }, onEscKeypress: () => { if (!saving)
+            closeModal?.(); }, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
+                        setAnchorId(String(option.data));
+                        setComponent(null);
+                        setSelectedIds(new Set());
+                        setParentId(String(option.data));
+                    } }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: parentOptions, onChange: (option) => {
+                                const nextId = String(option.data);
+                                setSelectedIds((previous) => new Set(previous).add(nextId));
+                                setParentId(nextId);
+                            } }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, focusable: false }, member.gameId))), members.filter((member) => !existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId)))] })] }) : null] }) });
+}
+function AssociationsPage() {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const [records, setRecords] = SP_REACT.useState([]);
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [error, setError] = SP_REACT.useState("");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const groups = groupsFromRecords(records);
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        void getAllGameAssociations().then((result) => {
+            if (cancelled)
+                return;
+            setRecords(result);
+            setLoading(false);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, refreshCount, snapshot.currentUser]);
+    const refresh = () => setRefreshCount((count) => count + 1);
+    const performAction = async (action) => {
+        if (busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await action();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const openEditor = (initialGame) => {
+        if (busy)
+            return;
+        void performAction(async () => {
+            const candidates = await getAssociationCandidates();
+            if (!candidates.length && !initialGame) {
+                setError(t("playtimeScreens.emptyCandidates"));
+                return;
+            }
+            showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, initialAnchorId: initialGame?.id, initialGame: initialGame, onSaved: refresh }));
+        });
+    };
+    const detach = (record) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const result = await detachGameAssociationMember(record.childGameId);
+                if (result.success === false)
+                    throw new Error(result.error.message);
+                refresh();
+            });
+        } }));
+    const dissolve = (group) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const result = await dissolveGameAssociationComponent(group.parentGameId);
+                if (result.success === false)
+                    throw new Error(result.error.message);
+                refresh();
+            });
+        } }));
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else if (loading) {
+        content = SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else {
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.groupsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", disabled: busy, onClick: () => openEditor(), children: t("playtimeScreens.createAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }), groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), focusable: false, children: group.parentGameName }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.groupParent"), layout: "inline", disabled: busy, onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.removeGroup"), layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId))) : !error && !loading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.noAssociations"), focusable: false }) : null, error && !groups.length ? SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) : null] });
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.associations"), children: content }));
+}
+
+const playtimeReportsClass = "decky-metadata-playtime-reports";
+const PLAYTIME_USAGE_PALETTE = [
+    "#1a9fff",
+    "#a45cff",
+    "#ffc53d",
+    "#5ba32b",
+    "#67707b",
+];
+const PLAYTIME_EXTENDED_PALETTE = [
+    "#1a9fff",
+    "#a45cff",
+    "#ffc53d",
+    "#5ba32b",
+    "#ff6b8b",
+    "#2dd4bf",
+    "#fb923c",
+    "#60a5fa",
+    "#c084fc",
+    "#facc15",
+    "#4ade80",
+    "#f472b6",
+];
+const playtimeReportsCss = `
+.${playtimeReportsClass} {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ======================== ARTWORK-STYLE PINNED BUMPER NAVIGATION ======================== */
+.${playtimeReportsClass}__header {
+  flex: 0 0 auto;
+  z-index: 10;
+  padding: 10px 2.8vw;
+  background: var(--gpSystemDarkestGrey, #15181e);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__header-inner {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.${playtimeReportsClass}__tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tabs-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.${playtimeReportsClass}__bumper img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.${playtimeReportsClass}__tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.${playtimeReportsClass}__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #dcdedf;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.${playtimeReportsClass}__tab.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__tab.gpfocus,
+.${playtimeReportsClass}__tab:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  outline: none;
+}
+
+.${playtimeReportsClass}[data-reports-tab-handoff] .${playtimeReportsClass}__tab.gpfocus,
+.${playtimeReportsClass}[data-reports-tab-handoff] .${playtimeReportsClass}__tab:focus {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Compact inline L2 / R2 period navigator */
+.${playtimeReportsClass}__period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 3px 6px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__period-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdedf;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.${playtimeReportsClass}__period-btn.is-disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.${playtimeReportsClass}__period-btn.gpfocus:not(.is-disabled),
+.${playtimeReportsClass}__period-btn:focus:not(.is-disabled) {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__period-glyph {
+  height: 18px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+}
+
+.${playtimeReportsClass}__period-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  padding: 0 6px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Active-filter pill strip (shown below the Games list header only when filters are active) */
+.${playtimeReportsClass}__active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 8px 8px;
+}
+
+.${playtimeReportsClass}__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__pill--accent {
+  background: rgba(26, 159, 255, 0.22);
+  color: #c2e6ff;
+}
+
+.${playtimeReportsClass}__pill--clear {
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+}
+
+.${playtimeReportsClass}__pill--clear.gpfocus,
+.${playtimeReportsClass}__pill--clear:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+/* ======================== BODY CONTENT ======================== */
+.${playtimeReportsClass}__body {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 2.8vw 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* ======================== STEAMOS STORAGE SCOPE PILLS & KPI STRIP ======================== */
+.${playtimeReportsClass}__scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.${playtimeReportsClass}__scope-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 22px 10px 16px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8b929a;
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.${playtimeReportsClass}__scope-pill.is-selected {
+  background: #2f353f;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__scope-pill.gpfocus,
+.${playtimeReportsClass}__scope-pill:focus {
+  background: #ffffff;
+  color: #0e141b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.${playtimeReportsClass}__scope-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.${playtimeReportsClass}__scope-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+}
+
+.${playtimeReportsClass}__scope-title {
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__scope-star {
+  color: #ffc53d;
+  font-size: 12px;
+}
+
+.${playtimeReportsClass}__scope-pill.gpfocus .${playtimeReportsClass}__scope-star,
+.${playtimeReportsClass}__scope-pill:focus .${playtimeReportsClass}__scope-star {
+  color: #b57b00;
+}
+
+.${playtimeReportsClass}__scope-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.${playtimeReportsClass}__kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.${playtimeReportsClass}__kpi-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__kpi-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* ======================== STEAMOS STORAGE USAGE BAR & DOT LEGEND ======================== */
+.${playtimeReportsClass}__usage-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__usage-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #67707b;
+}
+
+.${playtimeReportsClass}__usage-track {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  width: 100%;
+  height: 9px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    315deg,
+    #363d48,
+    #363d48 10px,
+    #3d4450 10px,
+    #3d4450 20px
+  );
+}
+
+.${playtimeReportsClass}__usage-seg {
+  height: 100%;
+  transition: width 220ms ease;
+}
+
+.${playtimeReportsClass}__usage-seg + .${playtimeReportsClass}__usage-seg {
+  box-shadow: inset 1px 0 0 rgba(14, 20, 27, 0.45);
+}
+
+.${playtimeReportsClass}__usage-legend {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__usage-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__usage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+  flex: 0 0 8px;
+}
+
+.${playtimeReportsClass}__usage-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-right: 5px;
+}
+
+.${playtimeReportsClass}__usage-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #b8bcbf;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ======================== COMPACT DAILY ACTIVITY STRIP ======================== */
+.${playtimeReportsClass}__daily-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__daily-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__daily-detail {
+  color: #dcdedf;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__daily-bars {
+  display: grid;
+  gap: 6px;
+  align-items: end;
+  height: 74px;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly {
+  gap: 3px;
+  height: 70px;
+}
+
+.${playtimeReportsClass}__daily-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 3px;
+  box-sizing: border-box;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-col {
+  padding: 2px 1px;
+}
+
+.${playtimeReportsClass}__daily-col.is-selected {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.${playtimeReportsClass}__daily-col.gpfocus,
+.${playtimeReportsClass}__daily-col:focus {
+  background: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__daily-track {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-track {
+  background: rgba(164, 92, 255, 0.11);
+}
+
+.${playtimeReportsClass}__daily-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #43b4ff 0%, #1a9fff 100%);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill {
+  background: linear-gradient(180deg, #bc8cff 0%, #9b5cff 100%);
+}
+
+.${playtimeReportsClass}__daily-fill.is-zero {
+  background: rgba(255, 255, 255, 0.08);
+  height: 2px;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-fill.is-zero {
+  background: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__daily-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b929a;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-label {
+  font-size: 9px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-label {
+  color: #c2a2ff;
+}
+
+.${playtimeReportsClass}__daily-col.is-selected .${playtimeReportsClass}__daily-label,
+.${playtimeReportsClass}__daily-col.gpfocus .${playtimeReportsClass}__daily-label {
+  color: #ffffff;
+}
+
+/* ======================== STEAMOS STORAGE LIST HEADER ======================== */
+.${playtimeReportsClass}__list-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px 6px;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__list-title {
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__list-count {
+  color: #8b929a;
+  margin-left: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__list-rule {
+  flex: 1 1 auto;
+  height: 2px;
+  margin: 0 14px;
+  background-color: rgba(103, 112, 123, 0.3);
+}
+
+.${playtimeReportsClass}__list-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #dcdedf;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__header-btn.gpfocus,
+.${playtimeReportsClass}__header-btn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #1a9fff;
+  color: #06131f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.${playtimeReportsClass}__header-btn.gpfocus .${playtimeReportsClass}__header-badge,
+.${playtimeReportsClass}__header-btn:focus .${playtimeReportsClass}__header-badge {
+  background: #0e141b;
+  color: #ffffff;
+}
+
+/* ======================== STEAMOS STORAGE GAME ROWS ======================== */
+.${playtimeReportsClass}__game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__game-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 24px;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus,
+.${playtimeReportsClass}__game-row:focus {
+  background-color: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__cover-wrap {
+  flex: 0 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0e141b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  transition: transform 180ms ease;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__cover-wrap,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-wrap {
+  transform: scale(1.04);
+}
+
+.${playtimeReportsClass}__cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #21344a 0%, #111924 100%);
+  color: rgba(235, 240, 245, 0.85);
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.${playtimeReportsClass}__cover-placeholder-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.${playtimeReportsClass}__cover-placeholder-title {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  padding-right: 12px;
+}
+
+.${playtimeReportsClass}__row-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 16px;
+  gap: 16px;
+}
+
+.${playtimeReportsClass}__row-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+
+.${playtimeReportsClass}__row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__row-name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__row-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(26, 159, 255, 0.2);
+  color: #66c0f4;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__row-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.${playtimeReportsClass}__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #8b929a;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__meta-item {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__meta-item svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+  flex: 0 0 13px;
+}
+
+.${playtimeReportsClass}__row-bar-track {
+  width: 100%;
+  max-width: 340px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.${playtimeReportsClass}__row-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.${playtimeReportsClass}__row-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__row-time-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.${playtimeReportsClass}__row-duration {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__row-share {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__row-share,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__row-share {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__row-chevron {
+  color: #67707b;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 120ms ease, transform 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__row-chevron,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__row-chevron {
+  opacity: 1;
+  transform: translateX(0);
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__empty-card {
+  padding: 24px 18px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: #8b929a;
+  font-size: 13px;
+}
+
+.${playtimeReportsClass}__action-btn.DialogButton {
+  padding: 6px 14px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+/* ======================== GAME ACTIVITY HEADER & HERO WASH ======================== */
+.${playtimeReportsClass}__activity-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.${playtimeReportsClass}__activity-mini-cover {
+  width: 82px;
+  height: 38px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: 0 0 82px;
+  position: relative;
+  background: #0e141b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.${playtimeReportsClass}__activity-mini-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: rgba(235, 240, 245, 0.88);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-title-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__activity-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__activity-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.09);
+  color: #dcdedf;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__activity-badge--accent {
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd3ff;
+}
+
+.${playtimeReportsClass}__activity-badge--merged {
+  background: rgba(164, 92, 255, 0.2);
+  color: #d6beff;
+}
+
+.${playtimeReportsClass}__activity-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__activity-scroll-host {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+.${playtimeReportsClass}__hero-wash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.32) 52%, rgba(0, 0, 0, 0) 100%);
+}
+
+.${playtimeReportsClass}__hero-wash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1) brightness(0.42);
+  transform: scale(1.12);
+  opacity: 0.52;
+  display: block;
+}
+
+.${playtimeReportsClass}__hero-wash-tint {
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+}
+
+.${playtimeReportsClass}__activity-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ======================== 12-MONTH ACTIVITY CHART ======================== */
+.${playtimeReportsClass}__month-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 66px;
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter {
+  background: rgba(26, 159, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(26, 159, 255, 0.5);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-fill:not(.is-zero) {
+  background: linear-gradient(180deg, #7cd0ff 0%, #2aa8ff 100%);
+}
+
+.${playtimeReportsClass}__daily-col.is-month-filter .${playtimeReportsClass}__daily-label {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(26, 159, 255, 0.22);
+  color: #c2e6ff;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 20px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__filter-chip.gpfocus,
+.${playtimeReportsClass}__filter-chip:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+/* ======================== STEAMOS STORAGE SESSION ROWS ======================== */
+.${playtimeReportsClass}__session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__session-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  scroll-margin-top: 20px;
+  scroll-margin-bottom: 24px;
+  transition: background-color 140ms ease;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus,
+.${playtimeReportsClass}__session-row:focus {
+  background-color: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__date-tile {
+  width: 52px;
+  height: 44px;
+  flex: 0 0 52px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend {
+  background: rgba(164, 92, 255, 0.14);
+  border-color: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__date-tile-month {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__date-tile.is-weekend .${playtimeReportsClass}__date-tile-month {
+  color: #c2a2ff;
+}
+
+.${playtimeReportsClass}__date-tile-day {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.${playtimeReportsClass}__session-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__session-range {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__session-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b929a;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.${playtimeReportsClass}__session-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 7px;
+}
+
+.${playtimeReportsClass}__tag-manual {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(255, 197, 61, 0.18);
+  color: #ffd675;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__session-bar-track {
+  width: 100%;
+  max-width: 300px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 1px;
+}
+
+.${playtimeReportsClass}__session-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: #1a9fff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-weekend {
+  background: #9b5cff;
+}
+
+.${playtimeReportsClass}__session-bar-fill.is-negative {
+  background: #e67e22;
+}
+
+.${playtimeReportsClass}__session-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__session-duration {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-duration.is-negative {
+  color: #ffad66;
+}
+
+.${playtimeReportsClass}__session-share {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__meta-item,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-share,
+.${playtimeReportsClass}__session-row.gpfocus .${playtimeReportsClass}__session-weekday,
+.${playtimeReportsClass}__session-row:focus .${playtimeReportsClass}__session-weekday {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__pager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.${playtimeReportsClass}__pager-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ======================== STACKED DAILY BARS ======================== */
+.${playtimeReportsClass}__daily-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-stack.is-zero {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.${playtimeReportsClass}__daily-col.is-weekend .${playtimeReportsClass}__daily-stack.is-zero {
+  background: rgba(164, 92, 255, 0.28);
+}
+
+.${playtimeReportsClass}__daily-seg {
+  width: 100%;
+  min-height: 2px;
+}
+
+.${playtimeReportsClass}__daily-seg + .${playtimeReportsClass}__daily-seg {
+  border-bottom: 1px solid rgba(14, 20, 27, 0.6);
+}
+
+.${playtimeReportsClass}__daily-breakdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.${playtimeReportsClass}__daily-breakdown-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.${playtimeReportsClass}__daily-open-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(26, 159, 255, 0.2);
+  color: #8fd2ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ======================== 24H DAY TIMELINE & EXPANDABLE DRAWERS (DAILY REPORT) ======================== */
+.${playtimeReportsClass}__timeline-track {
+  position: relative;
+  height: 30px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__timeline-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.${playtimeReportsClass}__timeline-block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  min-width: 6px;
+  cursor: pointer;
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+
+.${playtimeReportsClass}__timeline-block.is-selected,
+.${playtimeReportsClass}__timeline-block.gpfocus,
+.${playtimeReportsClass}__timeline-block:focus {
+  box-shadow: 0 0 0 2px #ffffff;
+  filter: brightness(1.18);
+  outline: none;
+  z-index: 2;
+}
+
+.${playtimeReportsClass}__timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__game-group {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__game-group.is-highlighted {
+  border-color: rgba(26, 159, 255, 0.48);
+}
+
+.${playtimeReportsClass}__drawer {
+  padding: 8px 12px 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+}
+
+.${playtimeReportsClass}__drawer-row.is-selected {
+  background: rgba(26, 159, 255, 0.16);
+  border-color: rgba(26, 159, 255, 0.45);
+}
+
+.${playtimeReportsClass}__drawer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
+.${playtimeReportsClass}__modal-bumper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+
+.${playtimeReportsClass}__adj-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${playtimeReportsClass}__adj-nudges {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__adj-steppers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__stepper-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__notice-banner {
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: rgba(164, 92, 255, 0.14);
+  border: 1px solid rgba(164, 92, 255, 0.3);
+  color: #d7beff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.${playtimeReportsClass}__inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__inline-btn.gpfocus,
+.${playtimeReportsClass}__inline-btn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__inline-btn--danger {
+  background: rgba(224, 82, 82, 0.22);
+  color: #ff9c9c;
+}
+
+.${playtimeReportsClass}__inline-btn--danger.gpfocus,
+.${playtimeReportsClass}__inline-btn--danger:focus {
+  background: #e05252;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__inline-btn--primary {
+  background: #1a9fff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn--primary.gpfocus,
+.${playtimeReportsClass}__inline-btn--primary:focus {
+  background: #6cc5ff;
+  color: #06131f;
+}
+
+.${playtimeReportsClass}__inline-btn.is-disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+`;
+
+const NavFocusable = DFL.Focusable;
+const BASE_WIDE_WIDTH = 118;
+const BASE_WIDE_HEIGHT = 55;
+function classifyGameSource(gameId) {
+    if (!/^\d+$/.test(gameId))
+        return "nonSteam";
+    const numericId = Number(gameId);
+    if (!Number.isSafeInteger(numericId) || numericId <= 0)
+        return "nonSteam";
+    try {
+        const appStore = globalThis.appStore;
+        const overview = appStore?.GetAppOverviewByAppID?.(numericId);
+        if (overview) {
+            if (isNativeNonSteamShortcut(overview))
+                return "nonSteam";
+            if (isNativeSteamGame(overview))
+                return "steam";
+        }
+    }
+    catch {
+        // Fall back to numeric ID bounds when appStore is unavailable.
+    }
+    return numericId < 0x80000000 ? "steam" : "nonSteam";
+}
+function resolveLandscapeCoverUrls(gameId, extraUrls) {
+    const urls = [];
+    const add = (url) => {
+        if (typeof url === "string" && url.length > 0 && !urls.includes(url))
+            urls.push(url);
+    };
+    const addAll = (list) => {
+        if (!Array.isArray(list))
+            return;
+        for (const url of list)
+            add(url);
+    };
+    if (gameId && /^\d+$/.test(gameId)) {
+        const numericId = Number(gameId);
+        if (Number.isSafeInteger(numericId) && numericId > 0) {
+            try {
+                const globals = globalThis;
+                const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
+                if (overview) {
+                    addAll(globals.appStore?.GetCustomLandcapeImageURLs?.(overview));
+                    addAll(globals.appStore?.GetCustomLandscapeImageURLs?.(overview));
+                    addAll(globals.appDetailsStore?.GetHeaderImages?.(overview, false));
+                    addAll(globals.appStore?.GetCustomHeroImageURLs?.(overview));
+                    // Shortcuts without a custom wide capsule may still have custom vertical art.
+                    if (numericId >= 0x80000000) {
+                        addAll(globals.appStore?.GetCustomVerticalCapsuleURLs?.(overview));
+                        add(globals.appStore?.GetVerticalCapsuleURLForApp?.(overview));
+                    }
+                }
+            }
+            catch {
+                // Fall back to Steam CDN when Steam stores are unavailable.
+            }
+            if (numericId < 0x80000000) {
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/header.jpg`);
+                add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`);
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/capsule_616x353.jpg`);
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/library_hero.jpg`);
+            }
+        }
+    }
+    if (extraUrls) {
+        for (const url of extraUrls)
+            add(url);
+    }
+    return urls;
+}
+function resolveHeroCoverUrls(gameId, extraUrls) {
+    const urls = [];
+    const add = (url) => {
+        if (typeof url === "string" && url.length > 0 && !urls.includes(url))
+            urls.push(url);
+    };
+    const addAll = (list) => {
+        if (!Array.isArray(list))
+            return;
+        for (const url of list)
+            add(url);
+    };
+    if (gameId && /^\d+$/.test(gameId)) {
+        const numericId = Number(gameId);
+        if (Number.isSafeInteger(numericId) && numericId > 0) {
+            try {
+                const globals = globalThis;
+                const overview = globals.appStore?.GetAppOverviewByAppID?.(numericId);
+                if (overview) {
+                    addAll(globals.appStore?.GetCustomHeroImageURLs?.(overview));
+                }
+            }
+            catch {
+                // Fall back to Steam CDN / landscape URLs when Steam stores are unavailable.
+            }
+            if (numericId < 0x80000000) {
+                add(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${gameId}/library_hero.jpg`);
+                add(`https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/library_hero.jpg`);
+            }
+        }
+    }
+    for (const url of resolveLandscapeCoverUrls(gameId, extraUrls))
+        add(url);
+    return urls;
+}
+const FALLBACK_GRADIENTS = [
+    "linear-gradient(135deg, #21344a 0%, #111924 100%)",
+    "linear-gradient(135deg, #2a2847 0%, #151424 100%)",
+    "linear-gradient(135deg, #1d383d 0%, #101e22 100%)",
+    "linear-gradient(135deg, #38253b 0%, #1c131e 100%)",
+    "linear-gradient(135deg, #3a3123 0%, #1c1812 100%)",
+    "linear-gradient(135deg, #22382c 0%, #121e18 100%)",
+];
+function fallbackTileGradient(seed) {
+    let hash = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) {
+        hash ^= seed.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length];
+}
+const steamBadgeIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M12 2a10 10 0 0 0-9.9 8.6l5.3 2.2a2.9 2.9 0 0 1 1.6-.5h.2l2.4-3.4v-.1a3.8 3.8 0 1 1 3.8 3.8h-.1l-3.3 2.4v.2a2.9 2.9 0 0 1-5.7.6l-3.8-1.6A10 10 0 1 0 12 2Zm-3.1 14.3-1.2-.5a2.1 2.1 0 0 0 4-.7 2.1 2.1 0 0 0-1.2-2.7l1.2.5a1.5 1.5 0 0 1-1.1 2.8 1.5 1.5 0 0 1-.8-.8l-.9-.4a2.1 2.1 0 0 0 0 1.8Zm6.5-5.6a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" }) }));
+const nonSteamBadgeIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "3", y: "6", width: "18", height: "12", rx: "3" }), SP_JSX.jsx("path", { d: "M8 10v4M6 12h4" }), SP_JSX.jsx("circle", { cx: "15.5", cy: "11", r: "1", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "18", cy: "13", r: "1", fill: "currentColor" })] }));
+const sessionsIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }));
+const clockIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9" }), SP_JSX.jsx("path", { d: "M12 7v5l3 2" })] }));
+const avgIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M4 18h16M7 14v-4M12 14V6M17 14v-6" }) }));
+const chevronIcon = (SP_JSX.jsx("svg", { className: `${playtimeReportsClass}__row-chevron`, width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "m9 6 6 6-6 6" }) }));
+/** Tries each cover URL in turn on load errors; reports the game once every URL failed. */
+function useCoverFallback(gameId, title, coverUrls, onCoverMissing) {
+    const coverKey = `${gameId}\0${coverUrls.join("\0")}`;
+    const [failedCover, setFailedCover] = SP_REACT.useState({ key: coverKey, index: 0 });
+    const urlIndex = failedCover.key === coverKey ? failedCover.index : 0;
+    const handleCoverError = () => {
+        const nextIndex = urlIndex + 1;
+        setFailedCover({ key: coverKey, index: nextIndex });
+        if (nextIndex >= coverUrls.length)
+            onCoverMissing?.(gameId, title);
+    };
+    return { coverUrl: coverUrls[urlIndex], urlIndex, handleCoverError };
+}
+/** Cover `<img>` with the shared fallback chain; renders nothing once every URL failed. */
+function PlayTimeCoverImage({ gameId, title, coverUrls, onCoverMissing }) {
+    const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
+    if (!coverUrl)
+        return null;
+    return (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`));
+}
+function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, onActivate, }) {
+    const t = useT();
+    const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
+    const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
+    const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
+    const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
+    const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
+    const positive = Number.isFinite(seconds) && seconds > 0;
+    const barWidth = positive && maxSeconds > 0
+        ? `${Math.min(100, Math.max(4, Math.round((seconds / maxSeconds) * 100)))}%`
+        : "0%";
+    const periodSharePercent = positive && totalPeriodSeconds > 0
+        ? Math.max(1, Math.round((seconds / totalPeriodSeconds) * 100))
+        : 0;
+    const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
+    const source = classifyGameSource(gameId);
+    const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
+    const fallbackTitle = title.trim() || gameId;
+    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: onActivate, onClick: onActivate, onOKActionDescription: t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackBg }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: fallbackTitle })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: "lazy", decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
+}
+
+const MODAL_SCROLL_STYLE$1 = {
+    maxHeight: "48vh",
+    overflowY: "auto",
+    marginTop: 10,
+    padding: "10px 8px",
+    borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+    borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+    boxSizing: "border-box",
+};
+const QUICK_NUDGES_MIN$1 = [-60, -15, -5, 5, 15, 60];
+function parseSessionDateTime(iso) {
+    const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(iso.trim());
+    if (match) {
+        return {
+            datePart: match[1],
+            timePart: `${match[2]}:${match[3]}`,
+            secondsPart: match[4] ? Number(match[4]) : 0,
+        };
+    }
+    const parsed = new Date(iso);
+    if (Number.isFinite(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const mo = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        const h = String(parsed.getHours()).padStart(2, "0");
+        const mi = String(parsed.getMinutes()).padStart(2, "0");
+        return { datePart: `${y}-${mo}-${d}`, timePart: `${h}:${mi}`, secondsPart: parsed.getSeconds() };
+    }
+    return { datePart: "", timePart: "00:00", secondsPart: 0 };
+}
+function buildSessionIso(datePart, timePart, secondsPart = 0) {
+    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart.trim());
+    const timeMatch = /^(\d{1,2}):(\d{2})$/.exec(timePart.trim());
+    if (!dateMatch || !timeMatch)
+        return null;
+    const year = Number(dateMatch[1]);
+    const month = Number(dateMatch[2]);
+    const day = Number(dateMatch[3]);
+    const hour = Number(timeMatch[1]);
+    const minute = Number(timeMatch[2]);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        return null;
+    }
+    const probe = new Date(year, month - 1, day, hour, minute, secondsPart);
+    if (!Number.isFinite(probe.getTime())
+        || probe.getFullYear() !== year
+        || probe.getMonth() !== month - 1
+        || probe.getDate() !== day) {
+        return null;
+    }
+    const sec = String(Math.max(0, Math.min(59, Math.floor(secondsPart)))).padStart(2, "0");
+    return `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}T${String(hour).padStart(2, "0")}:${timeMatch[2]}:${sec}`;
+}
+function formatSessionWindowLabel(iso, durationSeconds) {
+    const start = new Date(iso);
+    if (!Number.isFinite(start.getTime()))
+        return iso;
+    if (durationSeconds < 0)
+        return formatDateTime(start);
+    const end = new Date(start.getTime() + durationSeconds * 1000);
+    const sameDay = start.getFullYear() === end.getFullYear()
+        && start.getMonth() === end.getMonth()
+        && start.getDate() === end.getDate();
+    return `${formatDate(start, { month: "short", day: "numeric" })} · ${formatTime(start)} – ${sameDay ? formatTime(end) : formatDateTime(end)}`;
+}
+function confirmDeletePlaytimeSession({ session, gameName, isRemote, displayTime, t, onDeleted, onError, show = DFL.showModal, }) {
+    const sessionId = session.sessionId;
+    if (!sessionId)
+        return;
+    const windowLabel = formatSessionWindowLabel(session.date, session.duration);
+    const durationLabel = formatPlaytimeDuration(Math.abs(session.duration), displayTime);
+    const description = isRemote
+        ? t("playtimeScreens.deleteSessionRemoteBody", {
+            window: windowLabel,
+            duration: durationLabel,
+            game: gameName,
+        })
+        : t("playtimeScreens.deleteSessionBody", {
+            window: windowLabel,
+            duration: durationLabel,
+            game: gameName,
+        });
+    let modal;
+    modal = show(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.deleteSessionTitle"), strDescription: description, strOKButtonText: t("playtimeScreens.deleteAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+            try {
+                await deleteSession(sessionId);
+                await playtimeController.refreshOverview();
+                modal?.Close();
+                await onDeleted();
+            }
+            catch (cause) {
+                onError?.(translateBackendError(cause));
+            }
+        }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
+}
+function SessionEditModal({ gameName, session, isRemote, displayTime, onSaved, onDeleted, closeModal, }) {
+    const t = useT();
+    const showOwned = useOwnedModals();
+    const initialParsed = parseSessionDateTime(session.date);
+    const origSeconds = Math.max(1, Math.round(session.duration));
+    const [datePart, setDatePart] = SP_REACT.useState(initialParsed.datePart);
+    const [timePart, setTimePart] = SP_REACT.useState(initialParsed.timePart);
+    const [draftMinutes, setDraftMinutes] = SP_REACT.useState(Math.max(1, Math.round(origSeconds / 60)));
+    const [exactMode, setExactMode] = SP_REACT.useState(false);
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    const builtIso = buildSessionIso(datePart, timePart, initialParsed.secondsPart);
+    const origMinutes = Math.max(1, Math.round(origSeconds / 60));
+    // Keep the exact recorded seconds until the user actually changes the duration.
+    const draftSeconds = draftMinutes === origMinutes ? origSeconds : draftMinutes * 60;
+    const deltaSeconds = (draftMinutes - origMinutes) * 60;
+    const origIso = buildSessionIso(initialParsed.datePart, initialParsed.timePart, initialParsed.secondsPart);
+    const changed = deltaSeconds !== 0 || (builtIso !== null && builtIso !== origIso);
+    const canSave = Boolean(session.sessionId && builtIso && draftSeconds > 0 && changed && !busy);
+    const nudge = (deltaMin) => {
+        setDraftMinutes((current) => Math.max(1, current + deltaMin));
+        setError("");
+    };
+    const handleSave = async () => {
+        if (!session.sessionId || !builtIso || !canSave) {
+            if (!builtIso)
+                setError(t("playtimeScreens.invalidDateTime"));
+            return;
+        }
+        setBusy(true);
+        setError("");
+        try {
+            const result = await updateSession({
+                session_id: session.sessionId,
+                date_time: builtIso,
+                duration: draftSeconds,
+            });
+            await playtimeController.refreshOverview();
+            closeModal?.();
+            await onSaved(Boolean(result?.replacedRemote));
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+            setBusy(false);
+        }
+    };
+    const handleDelete = () => {
+        confirmDeletePlaytimeSession({
+            session,
+            gameName,
+            isRemote,
+            displayTime,
+            t,
+            onDeleted: async () => {
+                closeModal?.();
+                await onDeleted();
+            },
+            onError: (msg) => setError(msg),
+            show: showOwned,
+        });
+    };
+    const hours = Math.floor(draftMinutes / 60);
+    const minutes = draftMinutes % 60;
+    const deltaText = deltaSeconds === 0
+        ? (changed ? t("playtimeScreens.timeMoved") : t("playtimeScreens.noChange"))
+        : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
+    return (SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: `${t("playtimeScreens.editSessionTitle")} · ${gameName}`, strOKButtonText: t("playtimeScreens.saveSessionAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !canSave, bCancelDisabled: busy, onOK: () => { void handleSave(); }, onCancel: () => closeModal?.(), onEscKeypress: () => closeModal?.(), children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", style: MODAL_SCROLL_STYLE$1, children: SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [isRemote ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.editSessionRemoteNotice") })) : null, SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__adj-summary`, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.originalDuration") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(origSeconds, displayTime) })] }), SP_JSX.jsx("div", { style: {
+                                        padding: "3px 9px",
+                                        borderRadius: 999,
+                                        fontSize: 11,
+                                        fontWeight: 800,
+                                        background: deltaSeconds > 0
+                                            ? "rgba(91, 163, 43, 0.25)"
+                                            : deltaSeconds < 0
+                                                ? "rgba(224, 82, 82, 0.25)"
+                                                : "rgba(255, 255, 255, 0.08)",
+                                        color: deltaSeconds > 0 ? "#9de06b" : deltaSeconds < 0 ? "#ff9c9c" : "#dcdedf",
+                                    }, children: deltaText }), SP_JSX.jsxs("div", { style: { textAlign: "right" }, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.newDuration") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(draftSeconds, displayTime) })] })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-nudges`, children: QUICK_NUDGES_MIN$1.map((deltaMin) => {
+                                const label = deltaMin < 0
+                                    ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
+                                    : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
+                                return (SP_JSX.jsx(DFL.Focusable, { "data-session-nudge": deltaMin, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(deltaMin), onClick: () => nudge(deltaMin), children: label }, deltaMin));
+                            }) }), !exactMode ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__stepper-box`, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }, children: t("playtimeScreens.hours") }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__stepper-row`, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(-60), onClick: () => nudge(-60), children: "\u2212" }), SP_JSX.jsx("span", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: hours }), SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(60), onClick: () => nudge(60), children: "+" })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__stepper-box`, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }, children: t("playtimeScreens.minutes") }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__stepper-row`, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(-1), onClick: () => nudge(-1), children: "\u2212" }), SP_JSX.jsx("span", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: minutes }), SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(1), onClick: () => nudge(1), children: "+" })] })] })] })) : (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, disabled: busy, value: String(hours), onChange: (event) => {
+                                        const nextHours = Math.max(0, Number(event.currentTarget.value || "0") || 0);
+                                        setDraftMinutes(Math.max(1, nextHours * 60 + minutes));
+                                    } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, disabled: busy, value: String(minutes), onChange: (event) => {
+                                        const nextMins = Math.max(0, Math.min(59, Number(event.currentTarget.value || "0") || 0));
+                                        setDraftMinutes(Math.max(1, hours * 60 + nextMins));
+                                    } })] })), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.sessionDateLabel"), disabled: busy, value: datePart, onChange: (event) => { setDatePart(event.currentTarget.value); setError(""); } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.sessionStartTimeLabel"), disabled: busy, value: timePart, onChange: (event) => { setTimePart(event.currentTarget.value); setError(""); } })] }), SP_JSX.jsx(DFL.Field, { focusable: false, bottomSeparator: "none", children: SP_JSX.jsx("div", { style: { fontSize: 12, color: builtIso ? "#dcdedf" : "#ff9c9c" }, children: builtIso
+                                    ? t("playtimeScreens.sessionWindowPreview", { window: formatSessionWindowLabel(builtIso, draftSeconds) })
+                                    : t("playtimeScreens.invalidDateTime") }) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", gap: 8 }, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setExactMode((value) => !value), onClick: () => setExactMode((value) => !value), children: exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime") }), session.sessionId ? (SP_JSX.jsx(DFL.Focusable, { "data-session-action": "delete", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: handleDelete, onClick: handleDelete, children: t("playtimeScreens.deleteAction") })) : null] }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : null] }) })] }));
+}
+
+/** Ranks games by all-time play time so each game keeps one color in every report view. */
+function rankedGameColors(allTime) {
+    const sorted = allTime
+        .slice()
+        .sort((left, right) => (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name));
+    return new Map(sorted.map((item, index) => [
+        item.game.id,
+        PLAYTIME_EXTENDED_PALETTE[index % PLAYTIME_EXTENDED_PALETTE.length],
+    ]));
+}
+/**
+ * Colors for the games in one view, most-played first. A game keeps its ranked color unless a
+ * game earlier in the list already uses it; then it takes the first color still free.
+ */
+function assignGameColors(gameIds, ranked) {
+    const used = new Set();
+    const colors = new Map();
+    for (const id of gameIds) {
+        let color = ranked.get(id);
+        if (!color || used.has(color)) {
+            color = PLAYTIME_EXTENDED_PALETTE.find((candidate) => !used.has(candidate))
+                ?? PLAYTIME_EXTENDED_PALETTE[colors.size % PLAYTIME_EXTENDED_PALETTE.length];
+        }
+        used.add(color);
+        colors.set(id, color);
+    }
+    return colors;
+}
+/** All-device ranked colors, refetched whenever `refreshKey` changes. */
+function useRankedGameColors(active, refreshKey) {
+    const [ranked, setRanked] = SP_REACT.useState(() => new Map());
+    SP_REACT.useEffect(() => {
+        if (!active)
+            return;
+        let cancelled = false;
+        void perGameOverallStatistics("all").then((stats) => {
+            if (!cancelled && Array.isArray(stats))
+                setRanked(rankedGameColors(stats));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [active, refreshKey]);
+    return ranked;
+}
+
+const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const formatIsoDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const parseIsoDay = (iso) => {
+    if (ISO_DAY_PATTERN.test(iso)) {
+        const [year, month, day] = iso.split("-").map(Number);
+        return new Date(year, month - 1, day);
+    }
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+};
+const shiftIsoDay = (iso, deltaDays) => {
+    const base = parseIsoDay(iso);
+    base.setDate(base.getDate() + deltaDays);
+    return formatIsoDate(base);
+};
+const allDevicesIcon$2 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
+const thisDeviceIcon$2 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
+function formatClockWindow(session) {
+    const start = new Date(session.date);
+    if (!Number.isFinite(start.getTime())) {
+        return { startMin: 0, durMin: Math.max(0, session.duration / 60), windowLabel: session.date };
+    }
+    const end = new Date(start.getTime() + Math.max(0, session.duration) * 1000);
+    const startMin = start.getHours() * 60 + start.getMinutes() + start.getSeconds() / 60;
+    const durMin = Math.max(0, session.duration / 60);
+    return {
+        startMin,
+        durMin,
+        windowLabel: `${formatTime(start)} – ${formatTime(end)}`,
+    };
+}
+function DailyReportPage({ date }) {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+    const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
+    const [currentDate, setCurrentDate] = SP_REACT.useState(() => (ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())));
+    const [daily, setDaily] = SP_REACT.useState(null);
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [error, setError] = SP_REACT.useState("");
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [expandedGameIds, setExpandedGameIds] = SP_REACT.useState([]);
+    const [selectedSessionKey, setSelectedSessionKey] = SP_REACT.useState(null);
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
+    const requestedCoversRef = SP_REACT.useRef(new Set());
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+    const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
+    SP_REACT.useEffect(() => {
+        if (ISO_DAY_PATTERN.test(date))
+            setCurrentDate(date);
+    }, [date]);
+    SP_REACT.useEffect(() => {
+        if (!available || resolvedLocalDeviceId || typeof syncStatus !== "function")
+            return;
+        let cancelled = false;
+        void syncStatus().then((status) => {
+            if (!cancelled && status?.device_id)
+                setLocalDeviceId(status.device_id);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        void dailyStatisticsForPeriod({ start_date: currentDate, end_date: currentDate }, snapshot.scope).then((result) => {
+            if (cancelled)
+                return;
+            setDaily(result);
+            setLoading(false);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, currentDate, refreshCount, snapshot.currentUser, snapshot.scope]);
+    const { dayTotal, gameGroups, timelineSessions, longestSeconds } = SP_REACT.useMemo(() => {
+        const bucket = daily?.data.find((entry) => entry.date === currentDate) ?? daily?.data[0];
+        if (!bucket) {
+            return { dayTotal: 0, gameGroups: [], timelineSessions: [], longestSeconds: 0 };
+        }
+        const sortedEntries = bucket.games
+            .filter((entry) => entry.totalTime > 0 || entry.sessions.length > 0)
+            .slice()
+            .sort((left, right) => right.totalTime - left.totalTime || left.game.name.localeCompare(right.game.name));
+        const groups = [];
+        const timeline = [];
+        let longest = 0;
+        const colors = assignGameColors(sortedEntries.map((entry) => entry.game.id), rankedColors);
+        sortedEntries.forEach((entry) => {
+            const color = colors.get(entry.game.id);
+            const items = entry.sessions.map((session, sIdx) => {
+                if (session.duration > longest)
+                    longest = session.duration;
+                const { startMin, durMin, windowLabel } = formatClockWindow(session);
+                return {
+                    key: session.sessionId ?? `${entry.game.id}-${session.date}-${session.duration}-${sIdx}`,
+                    game: entry.game,
+                    color,
+                    session,
+                    startMin,
+                    durMin,
+                    windowLabel,
+                };
+            }).sort((left, right) => right.startMin - left.startMin);
+            groups.push({
+                game: entry.game,
+                color,
+                totalTime: entry.totalTime,
+                sessions: items,
+            });
+            for (const item of items) {
+                if (item.session.duration > 0)
+                    timeline.push(item);
+            }
+        });
+        timeline.sort((left, right) => left.startMin - right.startMin);
+        return {
+            dayTotal: bucket.total,
+            gameGroups: groups,
+            timelineSessions: timeline,
+            longestSeconds: longest,
+        };
+    }, [daily, currentDate, rankedColors]);
+    SP_REACT.useEffect(() => {
+        if (gameGroups.length > 0) {
+            setExpandedGameIds((current) => {
+                const valid = current.filter((id) => gameGroups.some((group) => group.game.id === id));
+                return valid.length > 0 ? valid : [gameGroups[0].game.id];
+            });
+        }
+        else {
+            setExpandedGameIds([]);
+        }
+    }, [currentDate, gameGroups.map((group) => group.game.id).join(",")]);
+    const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const missing = gameGroups
+            .filter((group) => !requestedCoversRef.current.has(group.game.id) && resolveLandscapeCoverUrls(group.game.id).length === 0)
+            .map((group) => ({ game_id: group.game.id, name: group.game.name, allow_online: true }));
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, coverKey]);
+    const handleCoverMissing = (gameId, name) => {
+        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+            return;
+        requestedCoversRef.current.add(gameId);
+        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0) {
+                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+            }
+        }).catch(() => undefined);
+    };
+    const displayTime = snapshot.settings.displayTime;
+    const parsedDate = parseIsoDay(currentDate);
+    const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+    const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
+    const hasPrevDay = !loading && Boolean(daily?.hasPrev);
+    const hasNextDay = !loading && Boolean(daily?.hasNext);
+    const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
+    const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
+    const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
+    const changeScope = (scope) => {
+        if (scope === snapshot.scope)
+            return;
+        void playtimeController.setScope(scope);
+    };
+    const stepDay = (deltaDays) => {
+        setSelectedSessionKey(null);
+        setCurrentDate((value) => shiftIsoDay(value, deltaDays));
+    };
+    const toggleGameExpanded = (gameId) => {
+        setExpandedGameIds((current) => (current.includes(gameId)
+            ? current.filter((id) => id !== gameId)
+            : [...current, gameId]));
+    };
+    const selectTimelineSession = (item) => {
+        setSelectedSessionKey(item.key);
+        setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
+    };
+    const openSessionEditor = (item) => {
+        if (!item.session.sessionId)
+            return;
+        const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
+        let modal;
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+    };
+    const handleDeleteSession = (item) => {
+        if (!item.session.sessionId)
+            return;
+        const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
+        confirmDeletePlaytimeSession({
+            session: item.session,
+            gameName: item.game.name,
+            isRemote,
+            displayTime,
+            t,
+            onDeleted: () => setRefreshCount((count) => count + 1),
+            onError: (msg) => setError(msg),
+            show: showOwned,
+        });
+    };
+    const showChrome = snapshot.settingsLoaded && available;
+    const handleButtonDown = showChrome
+        ? (event) => {
+            if (loading)
+                return;
+            if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && hasPrevDay) {
+                event.preventDefault();
+                stepDay(-1);
+            }
+            else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && hasNextDay) {
+                event.preventDefault();
+                stepDay(1);
+            }
+        }
+        : undefined;
+    const activeScopeSummary = `${formatPlaytimeDuration(dayTotal, displayTime)} · ${t("playtimeSetup.gameCount", {
+        count: gameGroups.length,
+        value: formatNumber(gameGroups.length),
+    })}`;
+    let topBar;
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else {
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.dailyReportTitle") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: fullDateTitle })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPrevDay ? (SP_JSX.jsxs(DFL.Focusable, { "data-daily-nav": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepDay(-1), onClick: () => stepDay(-1), children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-daily-nav": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: shortDateLabel }), hasNextDay ? (SP_JSX.jsxs(DFL.Focusable, { "data-daily-nav": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepDay(1), onClick: () => stepDay(1), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-daily-nav": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })] }) }) })] }));
+        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("all"), onClick: () => changeScope("all"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("device"), onClick: () => changeScope("device"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), !loading && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dayTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.gamesHeading") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(longestSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.longestLabel") })] })] })) : null] }), loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] })) : gameGroups.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noDayActivity") }) })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: gameGroups.map((group) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+                                                width: `${Math.max(2, (group.totalTime / Math.max(1, dayTotal)) * 100)}%`,
+                                                background: group.color,
+                                            } }, group.game.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: gameGroups.map((group) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: group.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: group.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(group.totalTime, displayTime) })] }, group.game.id))) })] }), timelineSessions.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.dayTimelineHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: activeTimelineItem
+                                                    ? `${activeTimelineItem.game.name} · ${activeTimelineItem.windowLabel} (${formatPlaytimeDuration(activeTimelineItem.session.duration, displayTime)})`
+                                                    : t("playtimeScreens.dayTimelineHint") })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__timeline-track`, children: [[4, 8, 12, 16, 20].map((hour) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__timeline-gridline`, style: { left: `${(hour / 24) * 100}%` }, "aria-hidden": "true" }, hour))), timelineSessions.map((item) => {
+                                                const leftPct = Math.max(0, Math.min(99.2, (item.startMin / 1440) * 100));
+                                                const widthPct = Math.min(100 - leftPct, Math.max(0.8, (item.durMin / 1440) * 100));
+                                                const isSelected = activeTimelineItem?.key === item.key;
+                                                return (SP_JSX.jsx(DFL.Focusable, { "data-timeline-session": item.key, className: `${playtimeReportsClass}__timeline-block${isSelected ? " is-selected" : ""}`, style: {
+                                                        left: `${leftPct}%`,
+                                                        width: `${widthPct}%`,
+                                                        background: item.color,
+                                                    }, noFocusRing: true, onGamepadFocus: () => selectTimelineSession(item), onMouseEnter: () => selectTimelineSession(item), onActivate: () => selectTimelineSession(item), onClick: () => selectTimelineSession(item), children: SP_JSX.jsx("span", { "aria-hidden": "true" }) }, item.key));
+                                            })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__timeline-axis`, "aria-hidden": "true", children: [0, 4, 8, 12, 16, 20, 0].map((hour, index) => (SP_JSX.jsx("span", { children: formatTime(new Date(2026, 0, 1, hour, 0, 0)) }, index))) })] })) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesPlayedHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, style: { gap: 8 }, children: gameGroups.map((group) => {
+                                            const isOpen = expandedGameIds.includes(group.game.id);
+                                            const isHighlighted = activeTimelineItem?.game.id === group.game.id;
+                                            const sharePct = dayTotal > 0 ? Math.max(1, Math.round((group.totalTime / dayTotal) * 100)) : 0;
+                                            const coverUrls = resolveLandscapeCoverUrls(group.game.id, resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]] : undefined);
+                                            const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
+                                            return (SP_JSX.jsxs("div", { "data-daily-game-group": group.game.id, className: `${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-game-toggle": group.game.id, className: `${playtimeReportsClass}__game-row`, noFocusRing: true, onActivate: () => toggleGameExpanded(group.game.id), onClick: () => toggleGameExpanded(group.game.id), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: 96, height: 45 }, "aria-hidden": "true", children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${group.game.id}:${group.game.name}`) }, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: group.game.name }) }), SP_JSX.jsx(PlayTimeCoverImage, { gameId: group.game.id, title: group.game.name, coverUrls: coverUrls, onCoverMissing: handleCoverMissing })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-title-line`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: group.game.name }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: t("playtimeSetup.sessionCount", {
+                                                                                            count: group.sessions.length,
+                                                                                            value: formatNumber(group.sessions.length),
+                                                                                        }) }), windowsSummary ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: windowsSummary })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: {
+                                                                                        width: `${Math.max(4, Math.round((group.totalTime / maxGameTime) * 100))}%`,
+                                                                                        background: group.color,
+                                                                                    } }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-right`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(group.totalTime, displayTime) }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__row-share`, children: [t("playtimeScreens.dayShare", { value: formatNumber(sharePct) }), " \u00B7", " ", isOpen ? `${t("playtimeScreens.hideSessionsAction")} ▴` : `${t("playtimeScreens.showSessionsAction")} ▾`] })] }) })] })] }), isOpen ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__drawer`, children: [group.sessions.map((item) => {
+                                                                const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
+                                                                const deviceLabel = !item.session.deviceId
+                                                                    ? ""
+                                                                    : isRemote
+                                                                        ? t("playtimeScreens.otherDevice")
+                                                                        : t("playtimeScreens.thisDevice");
+                                                                const rowSelected = activeTimelineItem?.key === item.key;
+                                                                return (SP_JSX.jsxs("div", { "data-daily-session-row": item.key, className: `${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: group.color, marginRight: 0 } }), SP_JSX.jsx("span", { style: { fontSize: 13, fontWeight: 600, color: "#ffffff" }, children: item.windowLabel }), deviceLabel ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`, children: deviceLabel })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__drawer-actions`, children: [SP_JSX.jsx("span", { style: { fontSize: 13, fontWeight: 700, color: "#ffffff", marginRight: 4 }, children: formatPlaytimeDuration(item.session.duration, displayTime) }), item.session.sessionId ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Focusable, { "data-daily-session-edit": item.session.sessionId, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => openSessionEditor(item), onClick: () => openSessionEditor(item), children: t("playtimeScreens.editAction") }), SP_JSX.jsx(DFL.Focusable, { "data-daily-session-delete": item.session.sessionId, className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: () => handleDeleteSession(item), onClick: () => handleDeleteSession(item), children: t("playtimeScreens.deleteAction") })] })) : null] })] }, item.key));
+                                                            }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "flex-end", paddingTop: 2 }, children: SP_JSX.jsx(DFL.Focusable, { "data-daily-open-game": group.game.id, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(playtimeGameRoute(group.game.id)), onClick: () => DFL.Navigation.Navigate(playtimeGameRoute(group.game.id)), children: t("playtimeScreens.editorOpenActivityAction") }) })] })) : null] }, group.game.id));
+                                        }) })] })] }))] }) }));
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.dailyReportTitle"), scrollable: true, hideHeader: showChrome, topBar: topBar, onButtonDown: handleButtonDown, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
+}
+
+const pagerRowStyle = {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.md,
+};
+const pagerButtonStyle = {
+    flex: "0 0 auto",
+    width: "auto",
+    minWidth: 120,
+};
+const pagerButtonContentStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.xs,
+};
+const pagerLabelStyle = {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
+    color: colors.text,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.medium,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+};
+const triggerGlyphStyle = {
+    height: 18,
+    width: "auto",
+    flexShrink: 0,
+};
+function PeriodPager({ label, hasPrevious, hasNext, onPrevious, onNext, bindTriggers = true, showTriggerGlyphs = true, }) {
+    const t = useT();
+    const handleButtonDown = (event) => {
+        if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && hasPrevious) {
+            event.preventDefault();
+            onPrevious();
+        }
+        else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && hasNext) {
+            event.preventDefault();
+            onNext();
+        }
+    };
+    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: pagerRowStyle, onButtonDown: bindTriggers ? handleButtonDown : undefined, children: [SP_JSX.jsx(FocusableButton, { style: pagerButtonStyle, disabled: !hasPrevious, onClick: onPrevious, children: showTriggerGlyphs ? (SP_JSX.jsxs("span", { style: pagerButtonContentStyle, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, style: triggerGlyphStyle }), t("playtimeScreens.previous")] })) : t("playtimeScreens.previous") }), SP_JSX.jsx("div", { style: pagerLabelStyle, children: label }), SP_JSX.jsx(FocusableButton, { style: pagerButtonStyle, disabled: !hasNext, onClick: onNext, children: showTriggerGlyphs ? (SP_JSX.jsxs("span", { style: pagerButtonContentStyle, children: [t("playtimeScreens.next"), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, style: triggerGlyphStyle })] })) : t("playtimeScreens.next") })] }));
+}
+
+const SESSION_LIMIT = 50;
+const SESSION_SORT_OPTIONS = ["newest", "oldest", "longest"];
+const WEEKDAY_COLOR = "#1a9fff";
+const WEEKEND_COLOR = "#9b5cff";
+const dateKey$1 = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const isSameLocalDay = (left, right) => left.getFullYear() === right.getFullYear()
+    && left.getMonth() === right.getMonth()
+    && left.getDate() === right.getDate();
+const parseCalendarDate = (isoDay) => {
+    const [year, month, day] = isoDay.split("-").map(Number);
+    return new Date(year, month - 1, day);
+};
+const sortSessionRows = (rows, sort) => {
+    if (sort === "newest")
+        return rows.slice();
+    return rows.slice().sort((left, right) => {
+        if (sort === "oldest") {
+            return left.date.localeCompare(right.date);
+        }
+        return (right.duration - left.duration) || right.date.localeCompare(left.date);
+    });
+};
+const allDevicesIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
+const thisDeviceIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
+const sortArrowIcon$2 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const sessionSortLabelKey = (sort) => {
+    if (sort === "oldest")
+        return "playtimeScreens.sessionSortOldest";
+    if (sort === "longest")
+        return "playtimeScreens.sessionSortLongest";
+    return "playtimeScreens.sessionSortNewest";
+};
+function GameActivityPage({ gameId }) {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+    const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
+    const [year, setYear] = SP_REACT.useState(new Date().getFullYear());
+    const [selectedMonth, setSelectedMonth] = SP_REACT.useState(null);
+    const [focusedMonth, setFocusedMonth] = SP_REACT.useState(null);
+    const [sessionSort, setSessionSort] = SP_REACT.useState("newest");
+    const [offset, setOffset] = SP_REACT.useState(0);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [daily, setDaily] = SP_REACT.useState(null);
+    const [sessions, setSessions] = SP_REACT.useState(null);
+    const [overall, setOverall] = SP_REACT.useState([]);
+    const [firstSessionDate, setFirstSessionDate] = SP_REACT.useState(null);
+    const [resolvedCoverUrl, setResolvedCoverUrl] = SP_REACT.useState(undefined);
+    const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [dailyLoading, setDailyLoading] = SP_REACT.useState(true);
+    const [totalLoading, setTotalLoading] = SP_REACT.useState(true);
+    const [overallError, setOverallError] = SP_REACT.useState("");
+    const [dailyError, setDailyError] = SP_REACT.useState("");
+    const [sessionsError, setSessionsError] = SP_REACT.useState("");
+    const shellRef = SP_REACT.useRef(null);
+    const pendingPageScrollResetRef = SP_REACT.useRef(false);
+    const dailyCacheRef = SP_REACT.useRef(new Map());
+    const requestedCoverRef = SP_REACT.useRef("");
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const yearRange = SP_REACT.useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+    const sessionRange = SP_REACT.useMemo(() => (selectedMonth !== null
+        ? { start: new Date(year, selectedMonth, 1), end: new Date(year, selectedMonth + 1, 0) }
+        : yearRange), [selectedMonth, year, yearRange]);
+    const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+    SP_REACT.useEffect(() => {
+        if (!available || resolvedLocalDeviceId || typeof syncStatus !== "function")
+            return;
+        let cancelled = false;
+        void syncStatus().then((status) => {
+            if (!cancelled && status?.device_id)
+                setLocalDeviceId(status.device_id);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
+    SP_REACT.useEffect(() => {
+        setOffset(0);
+        setSelectedMonth(null);
+        setFocusedMonth(null);
+    }, [gameId, snapshot.currentUser, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        setYear(new Date().getFullYear());
+        setResolvedCoverUrl(undefined);
+        requestedCoverRef.current = "";
+    }, [gameId]);
+    SP_REACT.useEffect(() => {
+        if (!available || !gameId) {
+            setTotalLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setTotalLoading(true);
+        setOverallError("");
+        const summaryPromise = typeof allTimeSummary === "function"
+            ? allTimeSummary(snapshot.scope).catch(() => null)
+            : Promise.resolve(null);
+        void Promise.all([perGameOverallStatistics(snapshot.scope), summaryPromise]).then(([items, summary]) => {
+            if (cancelled)
+                return;
+            setOverall(items);
+            setFirstSessionDate(summary?.first_sessions?.[gameId] ?? null);
+            setTotalLoading(false);
+            setHasLoaded(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setOverallError(translateBackendError(cause));
+            setTotalLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, gameId, refreshCount, snapshot.currentUser, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        if (!available || !gameId) {
+            setDailyLoading(false);
+            return;
+        }
+        const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${gameId}|${year}|${refreshCount}`;
+        const cached = dailyCacheRef.current.get(cacheKey);
+        if (cached) {
+            setDaily(cached);
+            setDailyError("");
+            setDailyLoading(false);
+            setHasLoaded(true);
+            return;
+        }
+        let cancelled = false;
+        setDailyLoading(true);
+        setDailyError("");
+        void dailyStatisticsForPeriod({ start_date: dateKey$1(yearRange.start), end_date: dateKey$1(yearRange.end), game_id: gameId }, snapshot.scope).then((period) => {
+            if (cancelled)
+                return;
+            dailyCacheRef.current.set(cacheKey, period);
+            setDaily(period);
+            setDailyLoading(false);
+            setHasLoaded(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setDailyError(translateBackendError(cause));
+            setDailyLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, gameId, year, yearRange, refreshCount, snapshot.currentUser, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        if (!available || !gameId) {
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setSessionsError("");
+        const startText = dateKey$1(sessionRange.start);
+        const endText = dateKey$1(sessionRange.end);
+        const request = sessionSort === "newest"
+            ? gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT)
+            : gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT, sessionSort);
+        void request.then((page) => {
+            if (cancelled)
+                return;
+            setSessions(page);
+            setLoading(false);
+            setHasLoaded(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setSessionsError(translateBackendError(cause));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, snapshot.currentUser, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        if (!pendingPageScrollResetRef.current || loading)
+            return;
+        pendingPageScrollResetRef.current = false;
+        const root = shellRef.current;
+        if (!root || typeof root.querySelector !== "function")
+            return;
+        const resetScrollAndFocus = () => {
+            const scrollEl = root.querySelector(".decky-metadata-playtime-scroll");
+            if (scrollEl)
+                scrollEl.scrollTop = 0;
+            if (typeof root.querySelectorAll === "function") {
+                for (const candidate of Array.from(root.querySelectorAll("*"))) {
+                    if (candidate.scrollTop > 0)
+                        candidate.scrollTop = 0;
+                }
+            }
+            const firstRow = root.querySelector('[data-activity-session-row="first"]');
+            if (firstRow && firstRow.isConnected)
+                takeNativeFocus(firstRow);
+            if (scrollEl)
+                scrollEl.scrollTop = 0;
+        };
+        resetScrollAndFocus();
+        const timer = setTimeout(resetScrollAndFocus, 25);
+        return () => clearTimeout(timer);
+    }, [loading, offset]);
+    const game = overall.find((item) => item.game.id === gameId);
+    const gameName = game?.game.name ?? gameId;
+    const source = classifyGameSource(gameId);
+    const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
+    const miniCoverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
+    const miniCoverKey = `${gameId}\0${miniCoverUrls.join("\0")}`;
+    const [failedMiniCover, setFailedMiniCover] = SP_REACT.useState({ key: miniCoverKey, index: 0 });
+    const miniUrlIndex = failedMiniCover.key === miniCoverKey ? failedMiniCover.index : 0;
+    const miniCoverUrl = miniCoverUrls[miniUrlIndex];
+    const heroCoverUrls = resolveHeroCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
+    const heroCoverKey = `${gameId}\0${heroCoverUrls.join("\0")}`;
+    const [failedHeroCover, setFailedHeroCover] = SP_REACT.useState({ key: heroCoverKey, index: 0 });
+    const heroUrlIndex = failedHeroCover.key === heroCoverKey ? failedHeroCover.index : 0;
+    const heroCoverUrl = heroCoverUrls[heroUrlIndex];
+    SP_REACT.useEffect(() => {
+        if (!available || !gameId || typeof resolveCovers !== "function")
+            return;
+        if (resolveLandscapeCoverUrls(gameId).length > 0)
+            return;
+        if (requestedCoverRef.current === gameId)
+            return;
+        requestedCoverRef.current = gameId;
+        let cancelled = false;
+        void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
+            if (cancelled)
+                return;
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0)
+                setResolvedCoverUrl(url);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, gameId, gameName]);
+    const requestMissingCover = () => {
+        if (!available || !gameId || typeof resolveCovers !== "function" || requestedCoverRef.current === gameId)
+            return;
+        requestedCoverRef.current = gameId;
+        void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0)
+                setResolvedCoverUrl(url);
+        }).catch(() => undefined);
+    };
+    const { monthTotals, monthSessionCounts, yearTotal, yearSessionCount, weekdaySeconds, weekendSeconds, longestSessionSeconds, dailyDeviceTotals, } = SP_REACT.useMemo(() => {
+        const totals = Array.from({ length: 12 }, () => 0);
+        const counts = Array.from({ length: 12 }, () => 0);
+        let weekday = 0;
+        let weekend = 0;
+        let longest = 0;
+        const byDevice = new Map();
+        for (const day of daily?.data ?? []) {
+            const month = Number(day.date.slice(5, 7)) - 1;
+            if (month >= 0 && month < 12) {
+                totals[month] += day.total;
+            }
+            const dow = parseCalendarDate(day.date).getDay();
+            if (dow === 0 || dow === 6) {
+                weekend += day.total;
+            }
+            else {
+                weekday += day.total;
+            }
+            for (const entry of day.games) {
+                if (month >= 0 && month < 12) {
+                    counts[month] += entry.sessions.length;
+                }
+                for (const item of entry.sessions) {
+                    if (item.duration > longest)
+                        longest = item.duration;
+                    if (item.deviceId && item.duration > 0) {
+                        byDevice.set(item.deviceId, (byDevice.get(item.deviceId) ?? 0) + item.duration);
+                    }
+                }
+            }
+        }
+        const totalSum = totals.reduce((sum, value) => sum + value, 0);
+        const sessionSum = counts.reduce((sum, value) => sum + value, 0);
+        return {
+            monthTotals: totals,
+            monthSessionCounts: counts,
+            yearTotal: totalSum,
+            yearSessionCount: sessionSum,
+            weekdaySeconds: weekday,
+            weekendSeconds: weekend,
+            longestSessionSeconds: longest,
+            dailyDeviceTotals: byDevice,
+        };
+    }, [daily]);
+    const rawSessionRows = sessions?.sessions ?? [];
+    const displayedSessions = SP_REACT.useMemo(() => sortSessionRows(rawSessionRows, sessionSort), [rawSessionRows, sessionSort]);
+    const effectiveDeviceTotals = SP_REACT.useMemo(() => {
+        if (dailyDeviceTotals.size > 0)
+            return dailyDeviceTotals;
+        const fallback = new Map();
+        for (const item of rawSessionRows) {
+            if (item.deviceId && item.duration > 0) {
+                fallback.set(item.deviceId, (fallback.get(item.deviceId) ?? 0) + item.duration);
+            }
+        }
+        return fallback;
+    }, [dailyDeviceTotals, rawSessionRows]);
+    const deviceSegments = SP_REACT.useMemo(() => {
+        const entries = [...effectiveDeviceTotals.entries()].sort((left, right) => {
+            const leftLocal = Boolean(resolvedLocalDeviceId && left[0] === resolvedLocalDeviceId);
+            const rightLocal = Boolean(resolvedLocalDeviceId && right[0] === resolvedLocalDeviceId);
+            if (leftLocal !== rightLocal)
+                return leftLocal ? -1 : 1;
+            return (right[1] - left[1]) || left[0].localeCompare(right[0]);
+        });
+        const remoteCount = entries.filter(([deviceId]) => deviceId !== resolvedLocalDeviceId).length;
+        let remoteNumber = 0;
+        return entries.map(([deviceId, seconds], index) => {
+            const isLocal = Boolean(resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId);
+            if (!isLocal)
+                remoteNumber += 1;
+            return {
+                id: deviceId,
+                name: isLocal
+                    ? t("playtimeScreens.thisDevice")
+                    : remoteCount > 1
+                        ? t("playtimeScreens.otherDeviceNumbered", { number: remoteNumber })
+                        : t("playtimeScreens.otherDevice"),
+                seconds,
+                color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length],
+            };
+        });
+    }, [effectiveDeviceTotals, resolvedLocalDeviceId, t]);
+    const deviceColorById = SP_REACT.useMemo(() => new Map(deviceSegments.map((segment) => [segment.id, segment.color])), [deviceSegments]);
+    const deviceNameById = SP_REACT.useMemo(() => new Map(deviceSegments.map((segment) => [segment.id, segment.name])), [deviceSegments]);
+    const maxMonthSeconds = Math.max(0, ...monthTotals);
+    const peakMonth = SP_REACT.useMemo(() => {
+        let best = -1;
+        let bestSeconds = 0;
+        for (let month = 0; month < 12; month += 1) {
+            if (monthTotals[month] > bestSeconds) {
+                bestSeconds = monthTotals[month];
+                best = month;
+            }
+        }
+        return best >= 0 ? best : null;
+    }, [monthTotals]);
+    const effectiveLongestSeconds = SP_REACT.useMemo(() => {
+        if (longestSessionSeconds > 0)
+            return longestSessionSeconds;
+        return rawSessionRows.reduce((best, item) => (item.duration > best ? item.duration : best), 0);
+    }, [longestSessionSeconds, rawSessionRows]);
+    const maxRowDuration = SP_REACT.useMemo(() => Math.max(1, ...displayedSessions.map((item) => Math.abs(item.duration))), [displayedSessions]);
+    const displayTime = snapshot.settings.displayTime;
+    const avgSessionSeconds = yearSessionCount > 0 ? Math.round(yearTotal / yearSessionCount) : 0;
+    const showDeviceShare = snapshot.scope === "all" && deviceSegments.length > 1;
+    const shareSegments = SP_REACT.useMemo(() => {
+        if (yearTotal <= 0)
+            return [];
+        if (showDeviceShare)
+            return deviceSegments;
+        const segments = [];
+        if (weekdaySeconds > 0) {
+            segments.push({ id: "weekdays", name: t("playtimeScreens.weekdays"), seconds: weekdaySeconds, color: WEEKDAY_COLOR });
+        }
+        if (weekendSeconds > 0) {
+            segments.push({ id: "weekends", name: t("playtimeScreens.weekends"), seconds: weekendSeconds, color: WEEKEND_COLOR });
+        }
+        return segments;
+    }, [yearTotal, showDeviceShare, deviceSegments, weekdaySeconds, weekendSeconds, t]);
+    const shareTotal = shareSegments.reduce((sum, segment) => sum + segment.seconds, 0);
+    const changeYear = (delta) => {
+        setYear((value) => value + delta);
+        setSelectedMonth(null);
+        setFocusedMonth(null);
+        setOffset(0);
+    };
+    const changeScope = (nextScope) => {
+        if (nextScope === snapshot.scope)
+            return;
+        setOffset(0);
+        setSelectedMonth(null);
+        setFocusedMonth(null);
+        void playtimeController.setScope(nextScope);
+    };
+    const toggleMonthFilter = (month) => {
+        setSelectedMonth((current) => (current === month ? null : month));
+        setOffset(0);
+    };
+    const openSessionActions = (item) => {
+        if (!item.sessionId)
+            return;
+        const isRemote = Boolean(resolvedLocalDeviceId && item.deviceId && item.deviceId !== resolvedLocalDeviceId);
+        if (item.migrated === "manually-changed") {
+            confirmDeletePlaytimeSession({
+                session: item,
+                gameName,
+                isRemote,
+                displayTime,
+                t,
+                onDeleted: () => setRefreshCount((count) => count + 1),
+                show: showOwned,
+            });
+            return;
+        }
+        let modal;
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+    };
+    const openSessionSortMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.sortActionHint"), children: SESSION_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sessionSort, tone: option === sessionSort ? "emphasis" : undefined, onSelected: () => {
+                    if (option !== sessionSort) {
+                        setSessionSort(option);
+                        setOffset(0);
+                    }
+                }, children: option === sessionSort ? `✓ ${t(sessionSortLabelKey(option))}` : t(sessionSortLabelKey(option)) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const showChrome = available && Boolean(gameId);
+    const handleTriggerNavigation = showChrome
+        ? (event) => {
+            if (dailyLoading)
+                return;
+            if (event.detail.button === DFL.GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+                event.preventDefault();
+                changeYear(-1);
+            }
+            else if (event.detail.button === DFL.GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+                event.preventDefault();
+                changeYear(1);
+            }
+        }
+        : undefined;
+    const shortMonthLabel = (month) => formatDate(new Date(year, month, 1), { month: "short" });
+    const fullMonthLabel = (month) => formatDate(new Date(year, month, 1), { month: "long" });
+    const monthYearLabel = (month) => formatDate(new Date(year, month, 1), { month: "short", year: "numeric" });
+    const detailMonth = focusedMonth ?? selectedMonth ?? peakMonth;
+    const detailMonthSummary = detailMonth !== null
+        ? monthTotals[detailMonth] > 0
+            ? `${t("playtimeScreens.monthSummary", {
+                month: monthYearLabel(detailMonth),
+                duration: formatPlaytimeDuration(monthTotals[detailMonth], displayTime),
+            })} · ${t("playtimeSetup.sessionCount", {
+                count: monthSessionCounts[detailMonth],
+                value: formatNumber(monthSessionCounts[detailMonth]),
+            })}`
+            : t("playtimeScreens.monthSummaryEmpty", { month: monthYearLabel(detailMonth) })
+        : "";
+    const subtitleParts = [
+        game?.lastSession?.date
+            ? t("playtimeScreens.lastPlayedMeta", { date: formatPlaytimeDate(game.lastSession.date) })
+            : "",
+        firstSessionDate
+            ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstSessionDate) })
+            : "",
+    ].filter(Boolean);
+    const hasPreviousYear = !dailyLoading && Boolean(daily?.hasPrev);
+    const hasNextYear = !dailyLoading && Boolean(daily?.hasNext);
+    const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
+    const hasError = Boolean(overallError || dailyError || sessionsError);
+    const totalSessionBadge = sessions?.total ?? displayedSessions.length;
+    const activeScopeSub = `${formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)} · ${t("playtimeSetup.sessionCount", {
+        count: game?.totalSessions ?? yearSessionCount,
+        value: formatNumber(game?.totalSessions ?? yearSessionCount),
+    })}`;
+    let topBar;
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else if (!gameId) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: t("playtimeScreens.missingGameId") }) }) }));
+    }
+    else {
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-identity`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-mini-cover`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-mini-cover-fallback`, style: { background: fallbackBg }, "aria-hidden": "true", children: gameName }), miniCoverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: miniCoverUrl, alt: "", decoding: "async", onError: () => {
+                                                        const next = miniUrlIndex + 1;
+                                                        setFailedMiniCover({ key: miniCoverKey, index: next });
+                                                        if (next >= miniCoverUrls.length)
+                                                            requestMissingCover();
+                                                    } }, `${gameId}-mini-${miniUrlIndex}`)) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${source === "steam" ? `${playtimeReportsClass}__activity-badge--accent` : ""}`, children: source === "steam" ? t("playtimeScreens.filterSourceSteam") : t("playtimeScreens.filterSourceNonSteam") }), showDeviceShare ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${playtimeReportsClass}__activity-badge--merged`, children: t("playtimeScreens.multiDeviceBadge", { value: formatNumber(deviceSegments.length) }) })) : null] }), subtitleParts.length > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: subtitleParts.join(" · ") })) : null] })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPreviousYear ? (SP_JSX.jsxs(DFL.Focusable, { "data-activity-year": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => changeYear(-1), onClick: () => changeYear(-1), children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-activity-year": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: String(year) }), hasNextYear ? (SP_JSX.jsxs(DFL.Focusable, { "data-activity-year": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => changeYear(1), onClick: () => changeYear(1), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-activity-year": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })] }) }) })] }));
+        content = (SP_JSX.jsxs("div", { className: `${playtimeReportsClass} ${playtimeReportsClass}__activity-scroll-host`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash`, "aria-hidden": "true", children: heroCoverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__hero-wash-img`, src: heroCoverUrl, alt: "", decoding: "async", onError: () => {
+                            const next = heroUrlIndex + 1;
+                            setFailedHeroCover({ key: heroCoverKey, index: next });
+                            if (next >= heroCoverUrls.length)
+                                requestMissingCover();
+                        } }, `${gameId}-hero-${heroUrlIndex}`)) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash-tint`, style: { background: fallbackBg } })) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body ${playtimeReportsClass}__activity-body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("all"), onClick: () => changeScope("all"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" ? activeScopeSub : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("device"), onClick: () => changeScope("device"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" ? activeScopeSub : t("playtimeScreens.thisDeviceHint") })] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(yearTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.yearTotal", { year: String(year) }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(game?.totalTime ?? 0, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.allTime") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(yearSessionCount) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(avgSessionSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.avgSessionLabel") })] })] })] }), initialPending ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : hasError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: overallError }) })) : null, dailyError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: dailyError }) })) : null, sessionsError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: sessionsError }) })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [shareSegments.length > 0 && shareTotal > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsxs("span", { children: [showDeviceShare ? t("playtimeScreens.playtimeByDevice") : t("playtimeScreens.weekdayVsWeekend"), " \u00B7 ", year] }), effectiveLongestSeconds > 0 ? (SP_JSX.jsx("span", { children: t("playtimeScreens.longestSession", {
+                                                        value: formatPlaytimeDuration(effectiveLongestSeconds, displayTime),
+                                                    }) })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, "aria-hidden": "true", children: shareSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+                                                    width: `${Math.max(1.5, (segment.seconds / shareTotal) * 100)}%`,
+                                                    background: segment.color,
+                                                } }, segment.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: shareSegments.map((segment) => {
+                                                const pct = Math.max(1, Math.round((segment.seconds / shareTotal) * 100));
+                                                return (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: segment.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: segment.name }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-num`, children: [formatPlaytimeDuration(segment.seconds, displayTime), " (", formatNumber(pct), "%)"] })] }, segment.id));
+                                            }) })] })) : null, SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsxs("span", { children: [t("playtimeScreens.monthlyActivity"), " \u00B7 ", year] }), detailMonthSummary ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: detailMonthSummary })) : null] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__month-bars`, children: monthTotals.map((seconds, month) => {
+                                                const heightPercent = seconds > 0 && maxMonthSeconds > 0
+                                                    ? Math.max(12, Math.round((seconds / maxMonthSeconds) * 100))
+                                                    : 0;
+                                                const isFiltered = selectedMonth === month;
+                                                const isPreview = detailMonth === month && !isFiltered;
+                                                return (SP_JSX.jsxs(DFL.Focusable, { "data-activity-month": month, className: `${playtimeReportsClass}__daily-col${isFiltered ? " is-month-filter" : ""}${isPreview ? " is-selected" : ""}`, noFocusRing: true, onGamepadFocus: () => setFocusedMonth(month), onMouseEnter: () => setFocusedMonth(month), onActivate: () => toggleMonthFilter(month), onClick: () => toggleMonthFilter(month), onOKActionDescription: isFiltered
+                                                        ? t("playtimeScreens.clearMonthFilter")
+                                                        : t("playtimeScreens.filterMonthActionHint"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-fill${seconds <= 0 ? " is-zero" : ""}`, style: { height: seconds > 0 ? `${heightPercent}%` : "2px" } }) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-label`, children: shortMonthLabel(month) })] }, month));
+                                            }) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.sessions") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(totalSessionBadge) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule`, "aria-hidden": "true" }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [selectedMonth !== null ? (SP_JSX.jsxs(DFL.Focusable, { "data-activity-action": "clear-month", className: `${playtimeReportsClass}__filter-chip`, noFocusRing: true, onActivate: () => {
+                                                                setSelectedMonth(null);
+                                                                setOffset(0);
+                                                            }, onClick: () => {
+                                                                setSelectedMonth(null);
+                                                                setOffset(0);
+                                                            }, onOKActionDescription: t("playtimeScreens.clearMonthFilter"), children: [SP_JSX.jsx("span", { children: fullMonthLabel(selectedMonth) }), SP_JSX.jsx("span", { "aria-hidden": "true", children: "\u2715" })] })) : null, SP_JSX.jsxs(DFL.Focusable, { "data-activity-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSessionSortMenu(event?.currentTarget ?? null), onClick: (event) => openSessionSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$2, SP_JSX.jsx("span", { children: t(sessionSortLabelKey(sessionSort)) })] })] })] }), displayedSessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__session-list`, children: displayedSessions.map((session, index) => {
+                                                const start = new Date(session.date);
+                                                const end = new Date(start.getTime() + session.duration * 1000);
+                                                const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+                                                const dow = validDates ? start.getDay() : -1;
+                                                const isWeekend = dow === 0 || dow === 6;
+                                                const isNegative = session.duration < 0;
+                                                const absDuration = Math.abs(session.duration);
+                                                const barWidth = `${Math.min(100, Math.max(4, Math.round((absDuration / maxRowDuration) * 100)))}%`;
+                                                const sharePct = !isNegative && yearTotal > 0 && session.duration > 0
+                                                    ? Math.max(1, Math.round((session.duration / yearTotal) * 100))
+                                                    : 0;
+                                                const deviceLabel = !session.deviceId
+                                                    ? ""
+                                                    : deviceNameById.get(session.deviceId)
+                                                        ?? (resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                                                            ? t("playtimeScreens.thisDevice")
+                                                            : t("playtimeScreens.otherDevice"));
+                                                const dotColor = isNegative
+                                                    ? "#e67e22"
+                                                    : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;
+                                                const durationText = isNegative
+                                                    ? `−${formatPlaytimeDuration(absDuration, displayTime)}`
+                                                    : formatPlaytimeDuration(session.duration, displayTime);
+                                                const sessionLabel = validDates
+                                                    ? isNegative
+                                                        ? formatDateTime(start)
+                                                        : `${formatDateTime(start)} – ${isSameLocalDay(start, end) ? formatTime(end) : formatDateTime(end)}`
+                                                    : session.date;
+                                                const tileMonth = validDates ? formatDate(start, { month: "short" }) : "—";
+                                                const tileDay = validDates ? String(start.getDate()) : "—";
+                                                const weekdayText = validDates ? formatDate(start, { weekday: "short" }) : "";
+                                                return (SP_JSX.jsxs(DFL.Focusable, { "data-activity-session-row": index === 0 ? "first" : "item", className: `${playtimeReportsClass}__session-row`, noFocusRing: true, onActivate: () => openSessionActions(session), onClick: () => openSessionActions(session), onOKActionDescription: session.sessionId
+                                                        ? (session.migrated === "manually-changed" ? t("playtimeScreens.deleteAction") : t("playtimeScreens.editAction"))
+                                                        : undefined, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__date-tile${isWeekend ? " is-weekend" : ""}`, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__date-tile-month`, children: tileMonth }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__date-tile-day`, children: tileDay })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-main`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-top`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-range`, children: sessionLabel }), weekdayText ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-weekday`, children: weekdayText })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-meta`, children: [deviceLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-dot`, style: { background: dotColor } }), deviceLabel] })) : null, session.migrated === "manually-changed" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tag-manual`, children: t("playtimeScreens.manual") })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-bar-fill${isNegative ? " is-negative" : isWeekend ? " is-weekend" : ""}`, style: { width: barWidth } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-right`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-duration${isNegative ? " is-negative" : ""}`, children: durationText }), sharePct > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-share`, children: t("playtimeScreens.yearShare", { value: formatNumber(sharePct) }) })) : null] })] }, session.sessionId ?? `${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`));
+                                            }) })) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("span", { children: selectedMonth !== null
+                                                        ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
+                                                        : t("playtimeScreens.noSessions") }), selectedMonth !== null ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => {
+                                                        setSelectedMonth(null);
+                                                        setOffset(0);
+                                                    }, children: t("playtimeScreens.clearMonthFilter") })) : null] })), sessions && (displayedSessions.length > 0 || sessions.hasPrev || sessions.hasNext) ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: displayedSessions.length
+                                                    ? sessions.total !== undefined
+                                                        ? `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)} / ${formatNumber(sessions.total)}`
+                                                        : `${formatNumber(sessions.offset + 1)}–${formatNumber(sessions.offset + displayedSessions.length)}`
+                                                    : formatNumber(0), hasPrevious: !loading && Boolean(sessions.hasPrev), hasNext: !loading && Boolean(sessions.hasNext), onPrevious: () => {
+                                                    pendingPageScrollResetRef.current = true;
+                                                    setOffset((value) => Math.max(0, value - SESSION_LIMIT));
+                                                }, onNext: () => {
+                                                    pendingPageScrollResetRef.current = true;
+                                                    setOffset((value) => value + SESSION_LIMIT);
+                                                }, bindTriggers: false, showTriggerGlyphs: false }) })) : null] })] }))] })] }));
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.gameActivity"), hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onButtonDown: handleTriggerNavigation, onSecondaryButton: showChrome ? () => openSessionSortMenu() : undefined, onSecondaryActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
+}
+
+const MANAGE_SORT_OPTIONS = ["mostPlayed", "recentlyLaunched", "name"];
+const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60];
+// Largest page `playtime_game_sessions` returns (backend `stats.rs`).
+const MAX_SESSIONS_PAGE = 5000;
+/** Adds older sessions that are not already shown (offset paging can repeat rows after sync). */
+function appendUnseenSessions(current, older) {
+    const shown = new Set(current.map((item) => item.sessionId));
+    return [...current, ...older.filter((item) => !item.sessionId || !shown.has(item.sessionId))];
+}
+/** Next Load older request: re-read the whole prefix while it fits in one backend page, else page by offset. */
+function olderSessionsRequest(shown, readOffset) {
+    const wanted = shown + 50;
+    return wanted <= MAX_SESSIONS_PAGE
+        ? { offset: 0, limit: wanted, replace: true }
+        : { offset: readOffset, limit: 50, replace: false };
+}
+const MODAL_SCROLL_STYLE = {
+    maxHeight: "48vh",
+    overflowY: "auto",
+    marginTop: 8,
+    padding: "10px 8px",
+    borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+    borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+    boxSizing: "border-box",
+};
+// Steam history entries whose route-opened Manage window was already shown. Returning to one does
+// not reopen it unless the page unmounted while the window was still open (then it is restored once).
+const routeModalEntries = new Set();
+const MAX_ROUTE_MODAL_ENTRIES = 50;
+const sortArrowIcon$1 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, displayTime, localDeviceId, onChanged, closeModal, onClosed, }) {
+    const t = useT();
+    SP_REACT.useEffect(() => () => onClosed?.(), []);
+    const showOwned = useOwnedModals();
+    const [activeTab, setActiveTab] = SP_REACT.useState("adjust");
+    const initialMinutes = Math.max(0, Math.round(currentTotalSeconds / 60));
+    const [baseSeconds, setBaseSeconds] = SP_REACT.useState(Math.max(0, Math.round(currentTotalSeconds)));
+    const [draftMinutes, setDraftMinutes] = SP_REACT.useState(initialMinutes);
+    const [exactMode, setExactMode] = SP_REACT.useState(false);
+    const [sessions, setSessions] = SP_REACT.useState([]);
+    const [sessionsTotal, setSessionsTotal] = SP_REACT.useState(totalSessions);
+    const [sessionsLoading, setSessionsLoading] = SP_REACT.useState(false);
+    const [sessionsRefresh, setSessionsRefresh] = SP_REACT.useState(0);
+    const [sessionsHasMore, setSessionsHasMore] = SP_REACT.useState(false);
+    const [loadingMoreSessions, setLoadingMoreSessions] = SP_REACT.useState(false);
+    // Rows already read from the backend; differs from `sessions.length` once duplicates are dropped.
+    const sessionsOffsetRef = SP_REACT.useRef(0);
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        if (activeTab !== "sessions")
+            return;
+        let cancelled = false;
+        setSessionsLoading(true);
+        setError("");
+        void gameSessions(game.id, null, null, "all", 0, 50, "newest")
+            .then((page) => {
+            if (cancelled)
+                return;
+            setSessions(page.sessions ?? []);
+            sessionsOffsetRef.current = page.sessions?.length ?? 0;
+            setSessionsHasMore(Boolean(page.hasNext));
+            setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
+            setSessionsLoading(false);
+        })
+            .catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setSessionsLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [activeTab, game.id, sessionsRefresh]);
+    // Keep the exact recorded total until the user actually changes it.
+    const draftSeconds = draftMinutes === Math.round(baseSeconds / 60) ? baseSeconds : draftMinutes * 60;
+    const deltaSeconds = draftSeconds - baseSeconds;
+    const hours = Math.floor(draftMinutes / 60);
+    const minutes = draftMinutes % 60;
+    const modalRootRef = SP_REACT.useRef(null);
+    // Handlers can outlive a render (fast double press), so track the tab outside the closure.
+    const activeTabRef = SP_REACT.useRef(activeTab);
+    activeTabRef.current = activeTab;
+    const cycleTab = () => {
+        const next = activeTabRef.current === "adjust" ? "sessions" : "adjust";
+        activeTabRef.current = next;
+        // Park focus on the surviving tab pill first; otherwise Steam moves it from the unmounted
+        // control to the nearest one, which was "Delete game history".
+        const root = modalRootRef.current;
+        const focused = nativeFocusedElement();
+        if (root && focused && root.contains(focused)) {
+            takeNativeFocus(root.querySelector(`[data-manage-tab="${next}"]`));
+        }
+        setActiveTab(next);
+        setError("");
+    };
+    const loadMoreSessions = async () => {
+        if (loadingMoreSessions)
+            return;
+        // Park focus on a safe control that survives the reload; the button disappears on the last page.
+        const root = modalRootRef.current;
+        const editButtons = root?.querySelectorAll("[data-manage-session-edit]");
+        takeNativeFocus(editButtons?.[editButtons.length - 1] ?? root?.querySelector('[data-manage-tab="sessions"]') ?? null);
+        setLoadingMoreSessions(true);
+        try {
+            const request = olderSessionsRequest(sessions.length, sessionsOffsetRef.current);
+            const page = await gameSessions(game.id, null, null, "all", request.offset, request.limit, "newest");
+            const received = page.sessions ?? [];
+            if (request.replace) {
+                // Re-read from the newest session so sync changes cannot skip or repeat rows between pages.
+                setSessions(received);
+                sessionsOffsetRef.current = received.length;
+                setSessionsTotal(page.total ?? received.length);
+            }
+            else {
+                // Past the backend's one-page limit, page by offset, drop rows already shown, and always
+                // advance past what was read so newer synced rows cannot stall paging.
+                // shortcut: a sync delete during this paging can skip one older row; add a backend cursor if that matters.
+                setSessions((current) => appendUnseenSessions(current, received));
+                sessionsOffsetRef.current = request.offset + received.length;
+            }
+            setSessionsHasMore(Boolean(page.hasNext) && received.length > 0);
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setLoadingMoreSessions(false);
+        }
+    };
+    const handleModalButtonDown = (event) => {
+        const button = event.detail.button;
+        if (button === DFL.GamepadButton.BUMPER_LEFT || button === DFL.GamepadButton.BUMPER_RIGHT) {
+            event.preventDefault();
+            event.stopPropagation?.();
+            cycleTab();
+        }
+    };
+    const nudge = (deltaMin) => {
+        setDraftMinutes((current) => Math.max(0, current + deltaMin));
+        setError("");
+    };
+    const applyTime = async () => {
+        if (deltaSeconds === 0 || busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await applyManualTimeCorrection([{ game, time: draftSeconds }]);
+            await playtimeController.refreshOverview();
+            closeModal?.();
+            await onChanged(t("playtimeScreens.adjustmentSaved"));
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+            setBusy(false);
+        }
+    };
+    const confirmDeleteEntireGame = () => {
+        const sessionsLabel = t("playtimeSetup.sessionCount", {
+            count: sessionsTotal,
+            value: formatNumber(sessionsTotal),
+        });
+        let confirmHandle;
+        confirmHandle = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.deleteGameTitle", { game: game.name }), strDescription: t("playtimeScreens.deleteGameBody", {
+                duration: formatPlaytimeDuration(baseSeconds, displayTime),
+                sessions: sessionsLabel,
+            }), strOKButtonText: t("playtimeScreens.deleteAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+                try {
+                    await deleteGame(game.id);
+                    await playtimeController.refreshOverview();
+                    confirmHandle?.Close();
+                    closeModal?.();
+                    await onChanged(t("playtimeScreens.gameHistoryDeleted", { game: game.name }));
+                }
+                catch (cause) {
+                    setError(translateBackendError(cause));
+                }
+            }, onCancel: () => confirmHandle?.Close(), onEscKeypress: () => confirmHandle?.Close() }));
+    };
+    const openSessionEditor = (item) => {
+        const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+        let sessionModal;
+        sessionModal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote) => {
+                setSessionsRefresh((count) => count + 1);
+                const refreshed = await perGameOverallStatistics("all").catch(() => null);
+                const updated = refreshed?.find((entry) => entry.game.id === game.id);
+                if (updated) {
+                    const nextSec = Math.max(0, Math.round(updated.totalTime));
+                    setBaseSeconds(nextSec);
+                    setDraftMinutes(Math.round(nextSec / 60));
+                }
+                await onChanged(replacedRemote ? t("playtimeScreens.sessionUpdatedSynced") : t("playtimeScreens.sessionUpdated"));
+            }, onDeleted: async () => {
+                setSessionsRefresh((count) => count + 1);
+                const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
+                setBaseSeconds(nextSec);
+                setDraftMinutes(Math.round(nextSec / 60));
+                await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
+            }, closeModal: () => sessionModal?.Close() }));
+    };
+    const deleteSingleSession = (item) => {
+        const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+        confirmDeletePlaytimeSession({
+            session: item,
+            gameName: game.name,
+            isRemote,
+            displayTime,
+            t,
+            onDeleted: async () => {
+                setSessionsRefresh((count) => count + 1);
+                const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
+                setBaseSeconds(nextSec);
+                setDraftMinutes(Math.round(nextSec / 60));
+                await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
+            },
+            onError: (msg) => setError(msg),
+            show: showOwned,
+        });
+    };
+    const deltaLabel = deltaSeconds === 0
+        ? t("playtimeScreens.noChange")
+        : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
+    return (SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: game.name, strOKButtonText: activeTab === "adjust" ? t("playtimeScreens.applyAction") : t("playtimeScreens.closeAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: activeTab === "adjust" ? (deltaSeconds === 0 || busy) : busy, bCancelDisabled: busy, onOK: () => {
+            if (activeTab === "adjust")
+                void applyTime();
+            else
+                closeModal?.();
+        }, onCancel: () => closeModal?.(), onEscKeypress: () => closeModal?.(), children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs(DFL.Focusable, { ref: modalRootRef, "flow-children": "column", onButtonDown: handleModalButtonDown, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-bumper-bar`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: cycleTab, children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "data-manage-tab": "adjust", className: `${playtimeReportsClass}__tab${activeTab === "adjust" ? " is-active" : ""}`, noFocusRing: true, onActivate: () => setActiveTab("adjust"), onClick: () => setActiveTab("adjust"), children: t("playtimeScreens.adjustTotalTab") }), SP_JSX.jsx(DFL.Focusable, { "data-manage-tab": "sessions", className: `${playtimeReportsClass}__tab${activeTab === "sessions" ? " is-active" : ""}`, noFocusRing: true, onActivate: () => setActiveTab("sessions"), onClick: () => setActiveTab("sessions"), children: `${t("playtimeScreens.sessionsTab")} (${formatNumber(sessionsTotal)})` }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: cycleTab, children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), SP_JSX.jsxs(PlayTimeScrollPanel, { "flow-children": "column", style: MODAL_SCROLL_STYLE, children: [activeTab === "adjust" ? (SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__adj-summary`, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.currentTotal") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(baseSeconds, displayTime) })] }), SP_JSX.jsx("div", { style: {
+                                                    padding: "3px 9px",
+                                                    borderRadius: 999,
+                                                    fontSize: 11,
+                                                    fontWeight: 800,
+                                                    background: deltaSeconds > 0
+                                                        ? "rgba(91, 163, 43, 0.25)"
+                                                        : deltaSeconds < 0
+                                                            ? "rgba(224, 82, 82, 0.25)"
+                                                            : "rgba(255, 255, 255, 0.08)",
+                                                    color: deltaSeconds > 0 ? "#9de06b" : deltaSeconds < 0 ? "#ff9c9c" : "#dcdedf",
+                                                }, children: deltaLabel }), SP_JSX.jsxs("div", { style: { textAlign: "right" }, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.newTotal") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(draftSeconds, displayTime) })] })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-nudges`, children: QUICK_NUDGES_MIN.map((deltaMin) => {
+                                            const label = deltaMin < 0
+                                                ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
+                                                : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
+                                            return (SP_JSX.jsx(DFL.Focusable, { "data-adjust-nudge": deltaMin, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(deltaMin), onClick: () => nudge(deltaMin), children: label }, deltaMin));
+                                        }) }), !exactMode ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__stepper-box`, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }, children: t("playtimeScreens.hours") }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__stepper-row`, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(-60), onClick: () => nudge(-60), children: "\u2212" }), SP_JSX.jsx("span", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: hours }), SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(60), onClick: () => nudge(60), children: "+" })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__stepper-box`, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }, children: t("playtimeScreens.minutes") }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__stepper-row`, children: [SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(-1), onClick: () => nudge(-1), children: "\u2212" }), SP_JSX.jsx("span", { style: { fontSize: 18, fontWeight: 700, color: "#ffffff" }, children: minutes }), SP_JSX.jsx(DFL.Focusable, { className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => nudge(1), onClick: () => nudge(1), children: "+" })] })] })] })) : (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__adj-steppers`, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.hours"), mustBeNumeric: true, disabled: busy, value: String(hours), onChange: (event) => {
+                                                    const nextHours = Math.max(0, Number(event.currentTarget.value || "0") || 0);
+                                                    setDraftMinutes(nextHours * 60 + minutes);
+                                                } }), SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.minutes"), mustBeNumeric: true, disabled: busy, value: String(minutes), onChange: (event) => {
+                                                    const nextMins = Math.max(0, Math.min(59, Number(event.currentTarget.value || "0") || 0));
+                                                    setDraftMinutes(hours * 60 + nextMins);
+                                                } })] })), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "toggle-exact", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setExactMode((value) => !value), onClick: () => setExactMode((value) => !value), children: exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime") }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "reset", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setDraftMinutes(Math.round(baseSeconds / 60)), onClick: () => setDraftMinutes(Math.round(baseSeconds / 60)), children: t("playtimeScreens.resetAction") })] }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") })] })] })) : (SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.sessionsSyncNotice") }), sessionsLoading ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : sessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: sessions.map((item, index) => {
+                                            const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+                                            const deviceLabel = !item.deviceId
+                                                ? ""
+                                                : isRemote
+                                                    ? t("playtimeScreens.otherDevice")
+                                                    : t("playtimeScreens.thisDevice");
+                                            const isManual = item.migrated === "manually-changed";
+                                            const isNegative = item.duration < 0;
+                                            const durationText = isNegative
+                                                ? `−${formatPlaytimeDuration(Math.abs(item.duration), displayTime)}`
+                                                : formatPlaytimeDuration(item.duration, displayTime);
+                                            return (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__drawer-row`, children: [SP_JSX.jsxs("div", { style: { flex: "1 1 180px", minWidth: 0 }, children: [SP_JSX.jsx("div", { style: { fontSize: 13, fontWeight: 600, color: "#ffffff" }, children: formatSessionWindowLabel(item.date, item.duration) }), SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 6, marginTop: 3, flexWrap: "wrap" }, children: [deviceLabel ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge${isRemote ? ` ${playtimeReportsClass}__activity-badge--merged` : ""}`, children: deviceLabel })) : null, isManual ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tag-manual`, children: t("playtimeScreens.manual") })) : null] })] }), SP_JSX.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: isNegative ? "#ffad66" : "#ffffff" }, children: durationText }), item.sessionId ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__drawer-actions`, children: [!isManual ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-session-edit": item.sessionId, className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => openSessionEditor(item), onClick: () => openSessionEditor(item), children: t("playtimeScreens.editAction") })) : null, SP_JSX.jsx(DFL.Focusable, { "data-manage-session-delete": item.sessionId, className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: () => deleteSingleSession(item), onClick: () => deleteSingleSession(item), children: t("playtimeScreens.deleteAction") })] })) : null] }, item.sessionId ?? `${item.date}-${item.duration}-${index}`));
+                                        }) })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.editorNoSessionsRecorded") }) })), sessionsHasMore && !sessionsLoading ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "center" }, children: SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "load-more-sessions", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => { void loadMoreSessions(); }, onClick: () => { void loadMoreSessions(); }, children: t("playtimeScreens.loadMoreSessions") }) })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "flex-start" }, children: SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") }) })] })), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) })) : null] })] })] }));
+}
+function ManualAdjustPage({ initialGameId = "" } = {}) {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+    const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
+    const [games, setGames] = SP_REACT.useState([]);
+    const [overall, setOverall] = SP_REACT.useState([]);
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
+    const [search, setSearch] = SP_REACT.useState("");
+    const [sortBy, setSortBy] = SP_REACT.useState("mostPlayed");
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [error, setError] = SP_REACT.useState("");
+    const [statusMessage, setStatusMessage] = SP_REACT.useState("");
+    const openedInitialRef = SP_REACT.useRef("");
+    const requestedCoversRef = SP_REACT.useRef(new Set());
+    // The Manage window this page opened, if it is still showing.
+    const openModalRef = SP_REACT.useRef(null);
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+    SP_REACT.useEffect(() => {
+        if (!available || resolvedLocalDeviceId || typeof syncStatus !== "function")
+            return;
+        let cancelled = false;
+        void syncStatus().then((status) => {
+            if (!cancelled && status?.device_id)
+                setLocalDeviceId(status.device_id);
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        void Promise.all([getGamesDictionary(), perGameOverallStatistics("all")]).then(([dictionary, items]) => {
+            if (cancelled)
+                return;
+            const unique = new Map();
+            for (const entry of dictionary)
+                unique.set(entry.game.id, entry.game);
+            for (const item of items)
+                unique.set(item.game.id, item.game);
+            const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
+            setGames(sortedGames);
+            setOverall(items);
+            setLoading(false);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, refreshCount, snapshot.currentUser]);
+    const openManageModal = (targetGame, historyEntry = null) => {
+        const entry = overall.find((item) => item.game.id === targetGame.id);
+        let modal;
+        modal = DFL.showModal(SP_JSX.jsx(ManageGamePlaytimeModal, { game: targetGame, currentTotalSeconds: entry?.totalTime ?? 0, totalSessions: entry?.totalSessions ?? 0, displayTime: snapshot.settings.displayTime, localDeviceId: resolvedLocalDeviceId, onChanged: (message) => {
+                setStatusMessage(message);
+                setRefreshCount((count) => count + 1);
+            }, closeModal: () => modal?.Close(), onClosed: () => {
+                if (openModalRef.current?.handle === modal)
+                    openModalRef.current = null;
+            } }));
+        openModalRef.current = { handle: modal, historyEntry };
+    };
+    SP_REACT.useEffect(() => {
+        if (!initialGameId || loading || !available || openedInitialRef.current === initialGameId)
+            return;
+        const matched = games.find((game) => game.id === initialGameId);
+        if (!matched)
+            return;
+        openedInitialRef.current = initialGameId;
+        const historyEntry = currentRouteHistoryKey(playtimeAdjustRoute(initialGameId));
+        if (historyEntry) {
+            if (routeModalEntries.has(historyEntry))
+                return;
+            routeModalEntries.add(historyEntry);
+            for (const oldest of routeModalEntries) {
+                if (routeModalEntries.size <= MAX_ROUTE_MODAL_ENTRIES)
+                    break;
+                routeModalEntries.delete(oldest);
+            }
+        }
+        openManageModal(matched, historyEntry);
+    }, [available, games, initialGameId, loading]);
+    // Close the window with the page so it never floats over another page; a window still open here
+    // is restored once if the user comes back to the same history entry.
+    SP_REACT.useEffect(() => () => {
+        const open = openModalRef.current;
+        if (!open)
+            return;
+        openModalRef.current = null;
+        if (open.historyEntry)
+            routeModalEntries.delete(open.historyEntry);
+        open.handle.Close();
+    }, []);
+    const trackedIds = SP_REACT.useMemo(() => new Set(overall.map((item) => item.game.id)), [overall]);
+    const rankedColors = SP_REACT.useMemo(() => rankedGameColors(overall), [overall]);
+    const unplayedGames = SP_REACT.useMemo(() => games.filter((game) => !trackedIds.has(game.id)), [games, trackedIds]);
+    const filteredOverall = SP_REACT.useMemo(() => {
+        const query = search.trim().toLowerCase();
+        const list = overall.filter((item) => !query || item.game.name.toLowerCase().includes(query));
+        return list.slice().sort((left, right) => {
+            if (sortBy === "name")
+                return left.game.name.localeCompare(right.game.name);
+            if (sortBy === "recentlyLaunched") {
+                return (right.lastSession?.date ?? "").localeCompare(left.lastSession?.date ?? "")
+                    || left.game.name.localeCompare(right.game.name);
+            }
+            return (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name);
+        });
+    }, [overall, search, sortBy]);
+    // Most-played visible games keep their ranked color; colliding ones take a free color.
+    const manageColors = SP_REACT.useMemo(() => assignGameColors(filteredOverall.slice().sort((left, right) => right.totalTime - left.totalTime).map((item) => item.game.id), rankedColors), [filteredOverall, rankedColors]);
+    const totalAllTime = SP_REACT.useMemo(() => overall.reduce((sum, item) => sum + Math.max(0, item.totalTime), 0), [overall]);
+    const maxGameTime = Math.max(0, ...filteredOverall.map((item) => item.totalTime));
+    const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const missing = filteredOverall
+            .slice(0, 50)
+            .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+            .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, shownCoverKey]);
+    const openSortMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: MANAGE_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sortBy, tone: option === sortBy ? "emphasis" : undefined, onSelected: () => setSortBy(option), children: option === sortBy ? `✓ ${t(`playtimeSetup.sort_${option}`)}` : t(`playtimeSetup.sort_${option}`) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const openAddUnplayedMenu = (target) => {
+        if (unplayedGames.length === 0)
+            return;
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.addUnplayedGameTitle"), children: unplayedGames.map((game) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openManageModal(game), children: game.name }, game.id))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const showChrome = snapshot.settingsLoaded && available;
+    let topBar;
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else {
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.managePlaytimeSubtitle") })] }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openAddUnplayedMenu(event?.currentTarget ?? null), onClick: (event) => openAddUnplayedMenu(event.currentTarget), children: SP_JSX.jsx("span", { children: `+ ${t("playtimeScreens.addUnplayedGame")}` }) })) : null] }) }) })] }));
+        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error })) : null, SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, onActivate: () => openManageModal(item.game) }, item.game.id))) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeScreens.clearFilters") })) : null] })) })] })] }) }));
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, hideHeader: showChrome, topBar: topBar, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
+}
+
+const FILTER_MODAL_SCROLL_CLASS = "decky-metadata-filter-modal-scroll";
+const FILTER_MODAL_SCROLL_STYLE = {
+    maxHeight: "38vh",
+    overflowY: "auto",
+    marginTop: 12,
+    padding: "12px 14px 12px 8px",
+    borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+    borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+    scrollPaddingTop: "56px",
+    scrollPaddingBottom: "20px",
+    boxSizing: "border-box",
+};
+const DEFAULT_REPORTS_FILTER = {
+    search: "",
+    source: "all",
+    activity: "any",
+    minSeconds: 0,
+};
+function countActiveReportFilters(filter) {
+    let count = 0;
+    if (filter.search.trim().length > 0)
+        count += 1;
+    if (filter.source !== "all")
+        count += 1;
+    if (filter.activity !== "any")
+        count += 1;
+    if (filter.minSeconds > 0)
+        count += 1;
+    return count;
+}
+function applyReportFilters(games, filter, recentIds) {
+    const query = filter.search.trim().toLowerCase();
+    return games.filter((item) => {
+        if (query && !item.game.name.toLowerCase().includes(query))
+            return false;
+        if (filter.source !== "all" && classifyGameSource(item.game.id) !== filter.source)
+            return false;
+        if (filter.activity === "recent" && !recentIds.has(item.game.id))
+            return false;
+        if (filter.activity === "multi" && item.sessions < 2)
+            return false;
+        if (filter.minSeconds > 0 && item.totalTime < filter.minSeconds)
+            return false;
+        return true;
+    });
+}
+function ReportsFilterModal({ initialFilter, initialScope, onApply, closeModal, }) {
+    const t = useT();
+    const [draft, setDraft] = SP_REACT.useState(() => ({ ...initialFilter }));
+    const [draftScope, setDraftScope] = SP_REACT.useState(initialScope);
+    const apply = () => {
+        onApply({ ...draft, search: draft.search.trim() }, draftScope);
+        closeModal?.();
+    };
+    const reset = () => {
+        setDraft({ ...DEFAULT_REPORTS_FILTER });
+        setDraftScope(initialScope);
+    };
+    const canReset = countActiveReportFilters(draft) > 0 || draftScope !== initialScope;
+    const scopeOptions = [
+        { data: "all", label: t("playtimeScreens.allDevices") },
+        { data: "device", label: t("playtimeScreens.thisDevice") },
+    ];
+    const sourceOptions = [
+        { data: "all", label: t("playtimeScreens.filterSourceAll") },
+        { data: "steam", label: t("playtimeScreens.filterSourceSteam") },
+        { data: "nonSteam", label: t("playtimeScreens.filterSourceNonSteam") },
+    ];
+    const activityOptions = [
+        { data: "any", label: t("playtimeScreens.filterActivityAll") },
+        { data: "recent", label: t("playtimeScreens.filterActivityRecent") },
+        { data: "multi", label: t("playtimeScreens.filterActivityMulti") },
+    ];
+    const minTimeOptions = [
+        { data: 0, label: t("playtimeScreens.filterMinTimeAny") },
+        { data: 1800, label: t("playtimeScreens.filterMinTime30m") },
+        { data: 3600, label: t("playtimeScreens.filterMinTime1h") },
+        { data: 10800, label: t("playtimeScreens.filterMinTime3h") },
+    ];
+    return (SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.filterModalTitle"), strDescription: t("playtimeScreens.filterModalDescription"), strOKButtonText: t("editor.artwork.applyFilters"), strCancelButtonText: t("editor.artwork.cancelAction"), onOK: apply, onCancel: closeModal, onEscKeypress: closeModal, children: SP_JSX.jsx(PlayTimeScrollPanel, { className: FILTER_MODAL_SCROLL_CLASS, "flow-children": "column", style: FILTER_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx("div", { onFocusCapture: (event) => {
+                            let node = event.currentTarget.parentElement;
+                            while (node) {
+                                if (node.classList?.contains(FILTER_MODAL_SCROLL_CLASS) || node.scrollTop > 0) {
+                                    node.scrollTop = 0;
+                                    if (node.classList?.contains(FILTER_MODAL_SCROLL_CLASS))
+                                        break;
+                                }
+                                node = node.parentElement;
+                            }
+                        }, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), description: t("playtimeScreens.filterSearchPlaceholder"), bShowClearAction: true, value: draft.search, onChange: (event) => {
+                                const value = event.currentTarget?.value ?? event.target?.value ?? "";
+                                setDraft((previous) => ({ ...previous, search: value }));
+                            } }) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: draftScope, rgOptions: scopeOptions, onChange: (option) => setDraftScope(option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterSourceHeading"), selectedOption: draft.source, rgOptions: sourceOptions, onChange: (option) => setDraft((prev) => ({ ...prev, source: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterActivityHeading"), selectedOption: draft.activity, rgOptions: activityOptions, onChange: (option) => setDraft((prev) => ({ ...prev, activity: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterMinTimeHeading"), selectedOption: draft.minSeconds, rgOptions: minTimeOptions, onChange: (option) => setDraft((prev) => ({ ...prev, minSeconds: option.data })) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", disabled: !canReset, onClick: reset, children: t("editor.artwork.resetFilters") })] }) }) }));
+}
+
+const REPORT_TABS = ["weekly", "monthly", "allTime"];
+const dateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
+function reportRange(tab, offset, weekStartsOn) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (tab === "allTime")
+        return { start: new Date(1970, 0, 1), end: today };
+    if (tab === "monthly") {
+        const start = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+        return { start, end: new Date(start.getFullYear(), start.getMonth() + 1, 0) };
+    }
+    const start = new Date(today);
+    start.setDate(start.getDate() - ((start.getDay() - weekStartsOn + 7) % 7) + offset * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    return { start, end };
+}
+function aggregatePeriodGames(days) {
+    const games = new Map();
+    for (const day of days) {
+        for (const entry of day.games) {
+            const current = games.get(entry.game.id) ?? {
+                game: entry.game,
+                totalTime: 0,
+                sessions: 0,
+                lastSession: null,
+                firstSession: null,
+            };
+            current.totalTime += entry.totalTime;
+            current.sessions += entry.sessions.length;
+            if (entry.lastSession && (!current.lastSession || entry.lastSession.date > current.lastSession)) {
+                current.lastSession = entry.lastSession.date;
+            }
+            for (const session of entry.sessions) {
+                if (!current.firstSession || session.date < current.firstSession)
+                    current.firstSession = session.date;
+            }
+            games.set(entry.game.id, current);
+        }
+    }
+    return [...games.values()];
+}
+const sortOptions = [
+    "mostPlayed",
+    "leastPlayed",
+    "recentlyLaunched",
+    "firstPlaytime",
+    "name",
+    "mostLaunched",
+    "leastLaunched",
+    "mostAverageTimePlayed",
+    "leastAverageTimePlayed",
+];
+function sortPeriodGames(games, selected) {
+    return games.slice().sort((left, right) => {
+        const byName = left.game.name.localeCompare(right.game.name);
+        let comparison;
+        switch (selected) {
+            case "name":
+                comparison = byName;
+                break;
+            case "recentlyLaunched":
+                comparison = (right.lastSession ?? "").localeCompare(left.lastSession ?? "");
+                break;
+            case "firstPlaytime":
+                comparison = (left.firstSession ?? "\uffff").localeCompare(right.firstSession ?? "\uffff");
+                break;
+            case "leastPlayed":
+                comparison = left.totalTime - right.totalTime;
+                break;
+            case "mostLaunched":
+                comparison = right.sessions - left.sessions;
+                break;
+            case "leastLaunched":
+                comparison = left.sessions - right.sessions;
+                break;
+            case "mostAverageTimePlayed":
+                comparison = right.totalTime / Math.max(1, right.sessions) - left.totalTime / Math.max(1, left.sessions);
+                break;
+            case "leastAverageTimePlayed":
+                comparison = left.totalTime / Math.max(1, left.sessions) - right.totalTime / Math.max(1, right.sessions);
+                break;
+            case "mostPlayed":
+            default:
+                comparison = right.totalTime - left.totalTime;
+                break;
+        }
+        return comparison || byName;
+    });
+}
+function displayDate(date) {
+    const [year, month, day] = date.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+function reportLabel(tab, range) {
+    if (tab === "monthly") {
+        return formatDate(range.start, { month: "long", year: "numeric" });
+    }
+    return `${formatDate(range.start)} – ${formatDate(range.end)}`;
+}
+// Mounting every game row at once stalls Gaming Mode on large libraries.
+const GAME_PAGE_SIZE = 50;
+const MAX_REPORTS_RETURN_ENTRIES = 8;
+const reportsReturnStates = new Map();
+let pendingReportsReturn = null;
+const gameFocusKey = (gameId) => `playtime-game-${gameId}`;
+const dayFocusKey = (date) => `playtime-day-${date}`;
+const rememberReportsReturnState = (state) => {
+    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+    const entry = { ...state, historyKey };
+    pendingReportsReturn = entry;
+    if (!historyKey)
+        return;
+    if (reportsReturnStates.has(historyKey))
+        reportsReturnStates.delete(historyKey);
+    reportsReturnStates.set(historyKey, entry);
+    while (reportsReturnStates.size > MAX_REPORTS_RETURN_ENTRIES) {
+        const oldest = reportsReturnStates.keys().next().value;
+        if (oldest !== undefined)
+            reportsReturnStates.delete(oldest);
+    }
+};
+const consumeReportsReturnState = () => {
+    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+    if (historyKey) {
+        const fromHistory = reportsReturnStates.get(historyKey) ?? null;
+        reportsReturnStates.delete(historyKey);
+        const matchingPending = pendingReportsReturn
+            && (pendingReportsReturn.historyKey === null || pendingReportsReturn.historyKey === historyKey)
+            ? pendingReportsReturn
+            : null;
+        pendingReportsReturn = null;
+        return matchingPending ?? fromHistory;
+    }
+    const pending = pendingReportsReturn;
+    pendingReportsReturn = null;
+    return pending;
+};
+const clearReportsReturnState = () => {
+    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
+    if (historyKey)
+        reportsReturnStates.delete(historyKey);
+    pendingReportsReturn = null;
+};
+const allDevicesIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
+const thisDeviceIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
+const filterIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
+const sortArrowIcon = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const sortLinesIcon = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
+const minSecondsLabelKey = (minSeconds) => {
+    if (minSeconds === 1800)
+        return "playtimeScreens.filterMinTime30m";
+    if (minSeconds === 3600)
+        return "playtimeScreens.filterMinTime1h";
+    if (minSeconds === 10800)
+        return "playtimeScreens.filterMinTime3h";
+    return "playtimeScreens.filterMinTimeAny";
+};
+function ReportsPage() {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const [initialReturn] = SP_REACT.useState(() => consumeReportsReturnState());
+    const [tab, setTab] = SP_REACT.useState(() => initialReturn?.tab ?? "weekly");
+    const [offset, setOffset] = SP_REACT.useState(() => initialReturn?.offset ?? 0);
+    const [filters, setFilters] = SP_REACT.useState(() => initialReturn?.filters ?? { ...DEFAULT_REPORTS_FILTER });
+    const [selectedDayDate, setSelectedDayDate] = SP_REACT.useState(() => initialReturn?.dayDate ?? null);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [daily, setDaily] = SP_REACT.useState(null);
+    const [overall, setOverall] = SP_REACT.useState([]);
+    const [allTimeSummaryData, setAllTimeSummaryData] = SP_REACT.useState(null);
+    const [recentIds, setRecentIds] = SP_REACT.useState(new Set());
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
+    const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
+    const [periodLoading, setPeriodLoading] = SP_REACT.useState(true);
+    const [scopeLoading, setScopeLoading] = SP_REACT.useState(true);
+    const [error, setError] = SP_REACT.useState("");
+    const loading = periodLoading || scopeLoading;
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
+    const range = SP_REACT.useMemo(() => reportRange(tab, offset, snapshot.settings.weekStartsOn), [tab, offset, snapshot.settings.weekStartsOn]);
+    const [gamePage, setGamePage] = SP_REACT.useState(() => initialReturn?.gamePage ?? 0);
+    const shellRef = SP_REACT.useRef(null);
+    const requestedCoversRef = SP_REACT.useRef(new Set());
+    const dailyCacheRef = SP_REACT.useRef(new Map());
+    const returnFocusKeyRef = SP_REACT.useRef(initialReturn?.dayDate
+        ? dayFocusKey(initialReturn.dayDate)
+        : initialReturn?.gameId
+            ? gameFocusKey(initialReturn.gameId)
+            : null);
+    const pendingPageScrollResetRef = SP_REACT.useRef(false);
+    const didMountGamePageResetRef = SP_REACT.useRef(false);
+    // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
+    const activeTabRef = SP_REACT.useRef(tab);
+    activeTabRef.current = tab;
+    SP_REACT.useEffect(() => {
+        if (!didMountGamePageResetRef.current) {
+            didMountGamePageResetRef.current = true;
+            return;
+        }
+        setGamePage(0);
+    }, [range, refreshCount, snapshot.currentUser, snapshot.scope, snapshot.settings.selectedSortByOption, filters]);
+    const resetShellScroll = (root) => {
+        if (!root || typeof root.querySelector !== "function")
+            return;
+        const scrollEl = root.querySelector(".decky-metadata-playtime-scroll");
+        if (scrollEl)
+            scrollEl.scrollTop = 0;
+        if (typeof root.querySelectorAll === "function") {
+            for (const candidate of Array.from(root.querySelectorAll("*"))) {
+                if (candidate.scrollTop > 0)
+                    candidate.scrollTop = 0;
+            }
+        }
+    };
+    const didMountDayResetRef = SP_REACT.useRef(false);
+    SP_REACT.useEffect(() => {
+        if (!didMountDayResetRef.current) {
+            didMountDayResetRef.current = true;
+            return;
+        }
+        setSelectedDayDate(null);
+        resetShellScroll(shellRef.current);
+    }, [range, tab, snapshot.scope]);
+    SP_REACT.useEffect(() => {
+        if (!pendingPageScrollResetRef.current)
+            return;
+        pendingPageScrollResetRef.current = false;
+        const root = shellRef.current;
+        if (!root || typeof root.querySelector !== "function")
+            return;
+        const resetScrollAndFocus = () => {
+            resetShellScroll(root);
+            const firstRow = root.querySelector("[data-reports-initial-focus]");
+            if (firstRow && firstRow.isConnected)
+                takeNativeFocus(firstRow);
+            resetShellScroll(root);
+        };
+        resetScrollAndFocus();
+        const timer = setTimeout(resetScrollAndFocus, 25);
+        return () => clearTimeout(timer);
+    }, [gamePage]);
+    SP_REACT.useEffect(() => {
+        const focusKey = returnFocusKeyRef.current;
+        if (!focusKey || loading || !available)
+            return;
+        const restore = () => {
+            const root = shellRef.current;
+            if (!root || returnFocusKeyRef.current !== focusKey)
+                return;
+            returnFocusKeyRef.current = null;
+            const candidates = root.querySelectorAll("[data-playtime-focus-key]");
+            const target = Array.from(candidates).find((candidate) => candidate.getAttribute("data-playtime-focus-key") === focusKey) ?? null;
+            if (!target || !target.isConnected)
+                return;
+            const focused = nativeFocusedElement();
+            if (focused && !root.contains(focused))
+                return;
+            if (focused === target || target.contains(focused))
+                return;
+            takeNativeFocus(target);
+        };
+        const timer = setTimeout(restore, 25);
+        return () => clearTimeout(timer);
+    }, [available, loading]);
+    // Load scope-wide data (All Time totals, last-2-weeks recents, All Time summary) once per account/scope/refresh.
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setScopeLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setScopeLoading(true);
+        setError("");
+        void Promise.all([
+            perGameOverallStatistics(snapshot.scope),
+            statisticsForLastTwoWeeks(snapshot.scope),
+            allTimeSummary(snapshot.scope),
+        ]).then(([allTime, recent, summary]) => {
+            if (cancelled)
+                return;
+            setOverall(allTime);
+            setRecentIds(new Set(recent.map((item) => item.game.id)));
+            setAllTimeSummaryData(summary);
+            setScopeLoading(false);
+            setHasLoaded(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setScopeLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, refreshCount, snapshot.currentUser, snapshot.scope]);
+    // Load period daily buckets for Weekly/Monthly with an in-memory cache so tab transitions never flash a spinner.
+    SP_REACT.useEffect(() => {
+        if (!available || tab === "allTime") {
+            setPeriodLoading(false);
+            return;
+        }
+        const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
+        const cached = dailyCacheRef.current.get(cacheKey);
+        if (cached) {
+            setDaily(cached);
+            setPeriodLoading(false);
+            setHasLoaded(true);
+            return;
+        }
+        let cancelled = false;
+        setPeriodLoading(true);
+        setError("");
+        void dailyStatisticsForPeriod({ start_date: dateKey(range.start), end_date: dateKey(range.end) }, snapshot.scope).then((period) => {
+            if (cancelled)
+                return;
+            dailyCacheRef.current.set(cacheKey, period);
+            setDaily(period);
+            setPeriodLoading(false);
+            setHasLoaded(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setPeriodLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, range, refreshCount, snapshot.currentUser, snapshot.scope, tab]);
+    const changeTab = (next) => {
+        if (next === activeTabRef.current)
+            return;
+        activeTabRef.current = next;
+        returnFocusKeyRef.current = null;
+        setTab(next);
+        setOffset(0);
+    };
+    const cycleTab = (delta) => {
+        const index = REPORT_TABS.indexOf(activeTabRef.current);
+        const next = REPORT_TABS[(index + delta + REPORT_TABS.length) % REPORT_TABS.length];
+        activeTabRef.current = next;
+        returnFocusKeyRef.current = null;
+        const root = shellRef.current;
+        if (root && typeof root.querySelector === "function") {
+            const focused = nativeFocusedElement();
+            const shouldMoveFocusToTab = Boolean(focused
+                && root.contains(focused)
+                && (focused.closest?.("[data-reports-tab]")
+                    || focused.closest?.("[data-reports-period]")
+                    || focused.closest?.(`.${playtimeReportsClass}__daily-col`)
+                    || focused.closest?.(`.${playtimeReportsClass}__game-row`)));
+            if (shouldMoveFocusToTab) {
+                const nextTabEl = root.querySelector(`[data-reports-tab="${next}"]`);
+                if (nextTabEl)
+                    takeNativeFocus(nextTabEl);
+            }
+        }
+        setTab(next);
+        setOffset(0);
+    };
+    const changeScope = (scope) => {
+        if (scope === snapshot.scope)
+            return;
+        returnFocusKeyRef.current = null;
+        void playtimeController.setScope(scope);
+    };
+    const changeSort = (selectedSortByOption) => {
+        returnFocusKeyRef.current = null;
+        void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
+    };
+    const openGame = (gameId) => {
+        rememberReportsReturnState({ tab, offset, gamePage, filters, gameId });
+        DFL.Navigation.Navigate(playtimeGameRoute(gameId));
+    };
+    const openDay = (date) => {
+        rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date });
+        DFL.Navigation.Navigate(playtimeDayRoute(date));
+    };
+    const leaveReports = () => {
+        clearReportsReturnState();
+        DFL.Navigation.NavigateBack();
+    };
+    const refreshReports = () => {
+        returnFocusKeyRef.current = null;
+        setRefreshCount((value) => value + 1);
+    };
+    const openFilterModal = () => {
+        returnFocusKeyRef.current = null;
+        let modal;
+        modal = showOwned(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: snapshot.scope, onApply: (nextFilter, nextScope) => {
+                setFilters(nextFilter);
+                if (nextScope !== snapshot.scope) {
+                    void playtimeController.setScope(nextScope);
+                }
+            }, closeModal: () => modal?.Close() }));
+    };
+    const openSortMenu = (target) => {
+        returnFocusKeyRef.current = null;
+        const currentSort = snapshot.settings.selectedSortByOption;
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: sortOptions.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === currentSort, tone: option === currentSort ? "emphasis" : undefined, onSelected: () => changeSort(option), children: option === currentSort ? `✓ ${t(`playtimeSetup.sort_${option}`)}` : t(`playtimeSetup.sort_${option}`) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const showChrome = snapshot.settingsLoaded && available;
+    const handleButtonDown = showChrome
+        ? (event) => {
+            const button = event.detail.button;
+            if (button === DFL.GamepadButton.BUMPER_LEFT) {
+                event.preventDefault();
+                event.stopPropagation?.();
+                cycleTab(-1);
+                return;
+            }
+            if (button === DFL.GamepadButton.BUMPER_RIGHT) {
+                event.preventDefault();
+                event.stopPropagation?.();
+                cycleTab(1);
+                return;
+            }
+            if (tab === "allTime" || periodLoading)
+                return;
+            if (button === DFL.GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+                event.preventDefault();
+                returnFocusKeyRef.current = null;
+                setOffset((value) => value - 1);
+            }
+            else if (button === DFL.GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+                event.preventDefault();
+                returnFocusKeyRef.current = null;
+                setOffset((value) => value + 1);
+            }
+        }
+        : undefined;
+    const activeDays = tab === "allTime"
+        ? allTimeSummaryData?.active_days ?? 0
+        : daily?.data.filter((day) => day.total > 0).length ?? 0;
+    const aggregatedGames = SP_REACT.useMemo(() => aggregatePeriodGames(daily?.data ?? []), [daily]);
+    const allPeriodGames = SP_REACT.useMemo(() => {
+        const raw = tab === "allTime"
+            ? overall.map((item) => ({
+                game: item.game,
+                totalTime: item.totalTime,
+                sessions: item.totalSessions,
+                lastSession: item.lastSession?.date ?? null,
+                firstSession: allTimeSummaryData?.first_sessions?.[item.game.id] ?? null,
+            }))
+            : aggregatedGames;
+        return sortPeriodGames(raw, snapshot.settings.selectedSortByOption);
+    }, [tab, overall, allTimeSummaryData, aggregatedGames, snapshot.settings.selectedSortByOption]);
+    const filteredGames = SP_REACT.useMemo(() => applyReportFilters(allPeriodGames, filters, recentIds), [allPeriodGames, filters, recentIds]);
+    const totalTime = tab === "allTime"
+        ? overall.reduce((total, item) => total + item.totalTime, 0)
+        : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
+    const totalSessions = allPeriodGames.reduce((total, item) => total + item.sessions, 0);
+    const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
+    const maxGameTime = Math.max(0, ...filteredGames.map((item) => item.totalTime));
+    const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
+    const gameStart = safeGamePage * GAME_PAGE_SIZE;
+    const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
+    const shownGamesCoverKey = shownGames.map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const missing = shownGames
+            .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+            .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => {
+                const next = { ...previous };
+                let changed = false;
+                for (const [id, url] of entries) {
+                    if (next[id] !== url) {
+                        next[id] = url;
+                        changed = true;
+                    }
+                }
+                return changed ? next : previous;
+            });
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, shownGamesCoverKey]);
+    const handleCoverMissing = (gameId, name) => {
+        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+            return;
+        requestedCoversRef.current.add(gameId);
+        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0) {
+                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+            }
+        }).catch(() => undefined);
+    };
+    // Segmented Storage-style share bar: top 4 games by duration + "Other games".
+    const gamesByTime = SP_REACT.useMemo(() => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime), [allPeriodGames]);
+    // One color per game across Weekly, Monthly and Daily (ranked by all-time play time).
+    const barColorByGameId = SP_REACT.useMemo(() => assignGameColors(gamesByTime.map((item) => item.game.id), rankedColors), [gamesByTime, rankedColors]);
+    const usageSegments = SP_REACT.useMemo(() => {
+        if (totalTime <= 0 || gamesByTime.length === 0)
+            return [];
+        const top4 = gamesByTime.slice(0, 4);
+        const rest = gamesByTime.slice(4).reduce((sum, item) => sum + item.totalTime, 0);
+        const segments = top4.map((item) => ({
+            id: item.game.id,
+            name: item.game.name,
+            seconds: item.totalTime,
+            color: barColorByGameId.get(item.game.id),
+        }));
+        if (rest > 0) {
+            segments.push({
+                id: "__other__",
+                name: t("playtimeScreens.otherGames"),
+                seconds: rest,
+                color: PLAYTIME_USAGE_PALETTE[4],
+            });
+        }
+        return segments;
+    }, [gamesByTime, totalTime, barColorByGameId, t]);
+    const dailyRows = SP_REACT.useMemo(() => {
+        if (!daily || tab === "allTime" || daily.data.every((day) => day.total <= 0))
+            return [];
+        const byDate = new Map(daily.data.map((day) => [day.date, day]));
+        if (tab === "monthly") {
+            const daysInMonth = range.end.getDate();
+            return Array.from({ length: daysInMonth }, (_, index) => {
+                const date = new Date(range.start.getFullYear(), range.start.getMonth(), index + 1);
+                const key = dateKey(date);
+                return byDate.get(key) ?? { date: key, games: [], total: 0 };
+            });
+        }
+        return Array.from({ length: 7 }, (_, index) => {
+            const date = new Date(range.start);
+            date.setDate(date.getDate() + index);
+            const key = dateKey(date);
+            return byDate.get(key) ?? { date: key, games: [], total: 0 };
+        });
+    }, [daily, tab, range]);
+    const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
+    const peakDay = SP_REACT.useMemo(() => {
+        if (!dailyRows.length)
+            return null;
+        return dailyRows.reduce((best, day) => (day.total > best.total ? day : best), dailyRows[0]);
+    }, [dailyRows]);
+    const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
+    const activeFilterCount = countActiveReportFilters(filters);
+    const hasPreviousPeriod = !periodLoading && Boolean(daily?.hasPrev);
+    const hasNextPeriod = !periodLoading && Boolean(daily?.hasNext);
+    const displayTime = snapshot.settings.displayTime;
+    const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
+        count: allPeriodGames.length,
+        value: formatNumber(allPeriodGames.length),
+    })}`;
+    const activeSortLabel = t(`playtimeSetup.sort_${snapshot.settings.selectedSortByOption}`);
+    let topBar;
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else {
+        const activeDayGames = (activeDay?.games ?? [])
+            .filter((entry) => entry.totalTime > 0)
+            .slice()
+            .sort((left, right) => right.totalTime - left.totalTime);
+        const activeDayTopGame = activeDayGames[0]?.game.name;
+        const activeDayLabel = activeDay
+            ? formatDate(displayDate(activeDay.date), { weekday: "short", month: "short", day: "numeric" })
+            : "";
+        const activeDaySummary = activeDay
+            ? activeDay.total > 0 && activeDayGames.length > 1
+                ? t("playtimeScreens.daySummaryMulti", {
+                    count: activeDayGames.length,
+                    day: activeDayLabel,
+                    duration: formatPlaytimeDuration(activeDay.total, displayTime),
+                    game: activeDayTopGame ?? "",
+                })
+                : activeDay.total > 0 && activeDayTopGame
+                    ? t("playtimeScreens.daySummary", {
+                        day: activeDayLabel,
+                        duration: formatPlaytimeDuration(activeDay.total, displayTime),
+                        game: activeDayTopGame,
+                    })
+                    : activeDay.total > 0
+                        ? `${activeDayLabel}: ${formatPlaytimeDuration(activeDay.total, displayTime)}`
+                        : t("playtimeScreens.daySummaryEmpty", { day: activeDayLabel })
+            : "";
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tabs-bar`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tabs-cluster`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleTab(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: REPORT_TABS.map((itemTab) => {
+                                                const labelKey = itemTab === "weekly"
+                                                    ? "playtimeScreens.weekly"
+                                                    : itemTab === "monthly"
+                                                        ? "playtimeScreens.monthly"
+                                                        : "playtimeScreens.allTime";
+                                                return (SP_JSX.jsx(DFL.Focusable, { "data-reports-tab": itemTab, className: `${playtimeReportsClass}__tab${itemTab === tab ? " is-active" : ""}`, preferredFocus: itemTab === tab, noFocusRing: true, onGamepadFocus: () => changeTab(itemTab), onActivate: () => changeTab(itemTab), onClick: () => changeTab(itemTab), children: t(labelKey) }, itemTab));
+                                            }) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPreviousPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
+                                                returnFocusKeyRef.current = null;
+                                                setOffset((value) => value - 1);
+                                            }, onClick: () => {
+                                                returnFocusKeyRef.current = null;
+                                                setOffset((value) => value - 1);
+                                            }, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: reportLabel(tab, range) }), hasNextPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
+                                                returnFocusKeyRef.current = null;
+                                                setOffset((value) => value + 1);
+                                            }, onClick: () => {
+                                                returnFocusKeyRef.current = null;
+                                                setOffset((value) => value + 1);
+                                            }, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })) : null] }) }) })] }));
+        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("all"), onClick: () => changeScope("all"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("device"), onClick: () => changeScope("device"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dailyAverage, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.dailyAverage") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(activeDays) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.activeDays") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] })] })) : null] }), !hasLoaded && loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refreshReports, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.playtimeShareHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: allPeriodGames.length, value: formatNumber(allPeriodGames.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: usageSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+                                                width: `${Math.max(2, (segment.seconds / Math.max(1, totalTime)) * 100)}%`,
+                                                background: segment.color,
+                                            } }, segment.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: usageSegments.length > 0 ? usageSegments.map((segment) => (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: segment.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: segment.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(segment.seconds, displayTime) })] }, segment.id))) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-item`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: t("playtimeScreens.noPeriodActivity") }) })) })] }), tab !== "allTime" ? (dailyRows.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.byDay") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: activeDaySummary })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__daily-bars${tab === "monthly" ? " is-monthly" : ""}`, style: { gridTemplateColumns: `repeat(${dailyRows.length}, minmax(0, 1fr))` }, children: dailyRows.map((day) => {
+                                            const isSelected = activeDay?.date === day.date;
+                                            const dayDate = displayDate(day.date);
+                                            const dayOfWeek = dayDate.getDay();
+                                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                                            const pct = day.total > 0 && maxDayTime > 0
+                                                ? Math.max(12, Math.round((day.total / maxDayTime) * 100))
+                                                : 0;
+                                            const label = tab === "weekly"
+                                                ? formatDate(dayDate, { weekday: "short" })
+                                                : formatNumber(dayDate.getDate());
+                                            const stackedGames = day.games
+                                                .filter((entry) => entry.totalTime > 0)
+                                                .slice()
+                                                .sort((left, right) => right.totalTime - left.totalTime);
+                                            const hasPlaytime = day.total > 0;
+                                            const handleDayActivate = () => {
+                                                setSelectedDayDate(day.date);
+                                                if (hasPlaytime)
+                                                    openDay(day.date);
+                                            };
+                                            return (SP_JSX.jsxs(DFL.Focusable, { "data-reports-day": day.date, "data-playtime-focus-key": dayFocusKey(day.date), className: `${playtimeReportsClass}__daily-col${isSelected ? " is-selected" : ""}${isWeekend ? " is-weekend" : ""}`, noFocusRing: true, onGamepadFocus: () => setSelectedDayDate(day.date), onMouseEnter: () => setSelectedDayDate(day.date), onActivate: handleDayActivate, onClick: handleDayActivate, onOKActionDescription: hasPlaytime ? t("playtimeScreens.openDailyReportHint") : undefined, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-track`, children: hasPlaytime ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-stack`, style: { height: `${pct}%` }, children: stackedGames.map((entry, segIndex) => (SP_JSX.jsx("div", { "data-day-game-id": entry.game.id, className: `${playtimeReportsClass}__daily-seg`, style: {
+                                                                    height: `${(entry.totalTime / Math.max(1, day.total)) * 100}%`,
+                                                                    background: barColorByGameId.get(entry.game.id)
+                                                                        ?? PLAYTIME_EXTENDED_PALETTE[segIndex % PLAYTIME_EXTENDED_PALETTE.length],
+                                                                } }, entry.game.id))) })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-stack is-zero` })) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-label`, children: label })] }, day.date));
+                                        }) }), activeDay && activeDayGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-breakdown`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-breakdown-items`, children: activeDayGames.slice(0, 5).map((entry, idx) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: {
+                                                                background: barColorByGameId.get(entry.game.id)
+                                                                    ?? PLAYTIME_EXTENDED_PALETTE[idx % PLAYTIME_EXTENDED_PALETTE.length],
+                                                            } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: entry.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(entry.totalTime, displayTime) })] }, entry.game.id))) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-open-hint`, children: t("playtimeScreens.openDailyReportHint") })] })) : null] })) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noPeriodActivity") }), snapshot.scope === "device" ? (SP_JSX.jsx("div", { children: `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` })) : null] }))) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredGames.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-reports-action": "filter", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: openFilterModal, onClick: openFilterModal, children: [filterIcon, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "data-reports-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event.currentTarget), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon, SP_JSX.jsx("span", { children: activeSortLabel }), sortLinesIcon] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
+                                                    ? t("playtimeScreens.filterSourceSteam")
+                                                    : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
+                                                    ? t("playtimeScreens.filterActivityRecent")
+                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(DFL.Focusable, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, noFocusRing: true, onActivate: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__empty-card`, children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__empty-card`, children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
+                                                returnFocusKeyRef.current = null;
+                                                pendingPageScrollResetRef.current = true;
+                                                setGamePage(safeGamePage - 1);
+                                            }, onNext: () => {
+                                                returnFocusKeyRef.current = null;
+                                                pendingPageScrollResetRef.current = true;
+                                                setGamePage(safeGamePage + 1);
+                                            }, bindTriggers: false, showTriggerGlyphs: false }) })) : null] })] }))] }) }));
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.reports"), scrollable: true, hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onButtonDown: handleButtonDown, onCancel: leaveReports, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event.currentTarget) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? refreshReports : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
+}
+
+const statusKeys = {
+    default: "playtimeScreens.default",
+    pause: "playtimeScreens.pause",
+    hidden: "playtimeScreens.hidden",
+    ignore: "playtimeScreens.ignore",
+};
+const statusOptions = ["default", "pause", "hidden", "ignore"];
+const newRuleOptions = ["pause", "hidden", "ignore"];
+function AddRuleModal({ games, onSave, closeModal, }) {
+    const t = useT();
+    const [gameId, setGameId] = SP_REACT.useState("");
+    const [status, setStatus] = SP_REACT.useState("pause");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    const save = async () => {
+        if (!gameId || busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await onSave(gameId, status);
+            closeModal?.();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: save, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, bOKDisabled: !gameId || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, disabled: busy, rgOptions: newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] });
+}
+function TrackingStatusPage() {
+    const t = useT();
+    const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const showOwned = useOwnedModals();
+    const [configs, setConfigs] = SP_REACT.useState([]);
+    const [games, setGames] = SP_REACT.useState([]);
+    const [loading, setLoading] = SP_REACT.useState(true);
+    const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [error, setError] = SP_REACT.useState("");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        void Promise.all([getAllTrackingConfigs(), getGamesDictionary()]).then(([rules, dictionary]) => {
+            if (cancelled)
+                return;
+            setConfigs(rules);
+            const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
+            setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
+            setLoading(false);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setError(translateBackendError(cause));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [available, refreshCount, snapshot.currentUser]);
+    const refresh = () => setRefreshCount((count) => count + 1);
+    const performAction = async (action) => {
+        if (busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await action();
+        }
+        catch (cause) {
+            setError(translateBackendError(cause));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const remove = (config) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+            void performAction(async () => {
+                const removed = await removeGameTrackingStatus(config.gameId);
+                if (!removed)
+                    throw new Error(t("playtimeScreens.ruleFailure"));
+                refresh();
+            });
+        } }));
+    const update = (gameId, status) => {
+        if (status === "default") {
+            const config = configs.find((item) => item.gameId === gameId);
+            if (config)
+                remove(config);
+            return;
+        }
+        void performAction(async () => {
+            const saved = await setGameTrackingStatus({ game_id: gameId, status });
+            if (!saved)
+                throw new Error(t("playtimeScreens.ruleFailure"));
+            refresh();
+        });
+    };
+    const add = async (gameId, status) => {
+        const saved = await setGameTrackingStatus({ game_id: gameId, status });
+        if (!saved)
+            throw new Error(t("playtimeScreens.ruleFailure"));
+        refresh();
+    };
+    const openAddRule = () => {
+        if (busy)
+            return;
+        const configured = new Set(configs.map((config) => config.gameId));
+        const candidates = games.filter((game) => !configured.has(game.id));
+        if (!candidates.length) {
+            setError(t("playtimeScreens.emptyCandidates"));
+            return;
+        }
+        showOwned(SP_JSX.jsx(AddRuleModal, { games: candidates, onSave: add }));
+    };
+    let content;
+    if (!snapshot.settingsLoaded) {
+        content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (!available) {
+        content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.featureName"), description: snapshot.conflict.pluginName
+                    ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
+                    : t("playtimeScreens.disabledNotice"), focusable: false }) }));
+    }
+    else if (loading) {
+        content = SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else {
+        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingRulesHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.addGameRule"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.allDefault"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.ruleModes"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
+    }
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingStatus"), children: content }));
+}
+
+const decodeGameIdParam = (gameId) => {
+    try {
+        return decodeURIComponent(gameId);
+    }
+    catch {
+        return "";
+    }
+};
+const GameRoute = () => {
+    const { gameId = "" } = DFL.useParams();
+    return SP_JSX.jsx(GameActivityPage, { gameId: decodeGameIdParam(gameId) });
+};
+const DayRoute = () => {
+    const { date = "" } = DFL.useParams();
+    return SP_JSX.jsx(DailyReportPage, { date: decodeGameIdParam(date) });
+};
+const AdjustGameRoute = () => {
+    const { gameId = "" } = DFL.useParams();
+    return SP_JSX.jsx(ManualAdjustPage, { initialGameId: decodeGameIdParam(gameId) });
+};
+const routes = [
+    [PLAYTIME_ROUTES.reports, ReportsPage],
+    [PLAYTIME_ROUTES.day, DayRoute],
+    [PLAYTIME_ROUTES.game, GameRoute],
+    [PLAYTIME_ROUTES.adjust, ManualAdjustPage],
+    [PLAYTIME_ROUTES.adjustGame, AdjustGameRoute],
+    [PLAYTIME_ROUTES.tracking, TrackingStatusPage],
+    [PLAYTIME_ROUTES.associations, AssociationsPage],
+];
+function registerPlaytimeRoutes() {
+    for (const [path, component] of routes)
+        routerHook.addRoute(path, component, { exact: true });
+    return () => {
+        for (const [path] of routes)
+            routerHook.removeRoute(path);
+    };
+}
+
 const METADATA_ROUTE = "/decky-metadata/:appid";
 const noCleanup = () => undefined;
 const setupOptional = (name, setup, fallback) => {
@@ -55409,6 +70546,7 @@ var index = DFL.definePlugin(() => {
     protonDbBadgeController.mount();
     artworkController.mount();
     hltbController.mount();
+    playtimeController.start();
     // Both features started their one shared read of the saved cache.
     releaseProviderCache();
     let unpatchSteam;
@@ -55430,6 +70568,7 @@ var index = DFL.definePlugin(() => {
     const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
     setupOptional("metadata route registration", () => routerHook.addRoute(METADATA_ROUTE, () => SP_JSX.jsx(MetadataPage, {}), { exact: true }), undefined);
     setupOptional("settings route registration", () => routerHook.addRoute(SETTINGS_ROUTE, () => SP_JSX.jsx(SettingsPage, {}), { exact: true }), undefined);
+    const removePlaytimeRoutes = setupOptional("playtime route registration", registerPlaytimeRoutes, noCleanup);
     const cancelSettingsRefresh = setupOptional("settings route refresh", () => refreshOpenSettingsRoute(routerHook), noCleanup);
     return {
         // Plugin identity used by Decky Loader (must match plugin.json "name" so
@@ -55449,6 +70588,7 @@ var index = DFL.definePlugin(() => {
             protonDbBadgeController.stop();
             artworkController.stop();
             hltbController.stop();
+            playtimeController.stop();
             stopPluginConflicts();
             resetProtonDbAppIdResolution();
             try {
@@ -55520,6 +70660,7 @@ var index = DFL.definePlugin(() => {
             catch (error$1) {
                 error("patch", "settings route remove failed", error$1);
             }
+            removePlaytimeRoutes();
         },
     };
 });

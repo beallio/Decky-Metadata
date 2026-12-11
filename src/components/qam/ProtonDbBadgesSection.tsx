@@ -1,4 +1,5 @@
-import { DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, ToggleField } from "@decky/ui";
+import { DialogControlsSection, DropdownItem, Field, ToggleField } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 
 import { useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
@@ -76,7 +77,7 @@ export function ProtonDbBadgesBody({
         ) : null}
       </DialogControlsSection>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.protondb.gameCoversHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.protondb.gameCoversHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.protondb.homeLabel")}
           description={t("qam.protondb.homeDescription")}

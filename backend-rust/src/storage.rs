@@ -425,6 +425,7 @@ pub fn default_settings() -> Value {
         "protondb_badges": default_protondb_badge_settings(),
         "editor_header": default_editor_header_settings(),
         "steam_artwork": default_artwork_settings(),
+        "playtime": default_playtime_settings(),
     })
 }
 
@@ -564,6 +565,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let editor_header = saved.remove("editor_header");
     let steam_artwork = saved.remove("steam_artwork");
     let hltb = saved.remove("hltb");
+    let playtime = saved.remove("playtime");
     let has_scope = saved.contains_key("deck_compat_default_scope");
     let scope = saved.remove("deck_compat_default_scope");
     let legacy_scope = saved.remove("deck_compat_default_matched_only");
@@ -622,6 +624,9 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     }
     if let Some(value) = hltb {
         normalized.insert("hltb".to_owned(), normalize_hltb_settings(&value));
+    }
+    if let Some(value) = playtime {
+        normalized.insert("playtime".to_owned(), normalize_playtime_settings(&value));
     }
 
     if has_scope || has_legacy_scope {
@@ -946,6 +951,143 @@ pub fn validate_hltb_settings(value: &Value) -> Result<Value, String> {
     }
     Ok(normalize_hltb_settings(value))
 }
+const PLAYTIME_BREAK_INTERVALS: [i64; 5] = [-1, 15, 30, 60, 120];
+const PLAYTIME_WEEK_STARTS: [i64; 2] = [0, 1];
+const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
+    "name",
+    "recentlyLaunched",
+    "firstPlaytime",
+    "mostPlayed",
+    "leastPlayed",
+    "mostLaunched",
+    "leastLaunched",
+    "mostAverageTimePlayed",
+    "leastAverageTimePlayed",
+];
+
+pub fn default_playtime_settings() -> Value {
+    json!({
+        "enabled": false,
+        "reminderToTakeBreaksInterval": -1,
+        "displayTime": {"showTimeInHours": true, "showSeconds": false},
+        "coverScale": 1,
+        "selectedSortByOption": "mostPlayed",
+        "isMergedPlaytimeEnabled": false,
+        "weekStartsOn": 1,
+        "scope": "all",
+        "import_settings_done": false
+    })
+}
+
+fn playtime_choice(value: Option<&Value>, choices: &[i64]) -> Option<i64> {
+    let value = value?.as_f64()?;
+    choices
+        .iter()
+        .copied()
+        .find(|choice| value == *choice as f64)
+}
+
+pub fn normalize_playtime_settings(value: &Value) -> Value {
+    let mut normalized = default_playtime_settings();
+    let Some(source) = value.as_object() else {
+        return normalized;
+    };
+    for key in [
+        "enabled",
+        "isMergedPlaytimeEnabled",
+        "import_settings_done",
+    ] {
+        if let Some(flag) = source.get(key).and_then(Value::as_bool) {
+            normalized[key] = Value::Bool(flag);
+        }
+    }
+    if let Some(interval) =
+        playtime_choice(source.get("reminderToTakeBreaksInterval"), &PLAYTIME_BREAK_INTERVALS)
+    {
+        normalized["reminderToTakeBreaksInterval"] = json!(interval);
+    }
+    if source
+        .get("coverScale")
+        .and_then(Value::as_f64)
+        .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+    {
+        normalized["coverScale"] = source["coverScale"].clone();
+    }
+    if let Some(option) = source
+        .get("selectedSortByOption")
+        .and_then(Value::as_str)
+        .filter(|option| PLAYTIME_SORT_OPTIONS.contains(option))
+    {
+        normalized["selectedSortByOption"] = json!(option);
+    }
+    if let Some(day) = playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS) {
+        normalized["weekStartsOn"] = json!(day);
+    }
+    if let Some(scope) = source
+        .get("scope")
+        .and_then(Value::as_str)
+        .filter(|scope| matches!(*scope, "device" | "all"))
+    {
+        normalized["scope"] = json!(scope);
+    }
+    if let Some(display_time) = source.get("displayTime").and_then(Value::as_object) {
+        for key in ["showTimeInHours", "showSeconds"] {
+            if let Some(flag) = display_time.get(key).and_then(Value::as_bool) {
+                normalized["displayTime"][key] = Value::Bool(flag);
+            }
+        }
+    }
+    normalized
+}
+
+pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
+    let invalid = || "invalid PlayTime settings".to_owned();
+    let source = value.as_object().ok_or_else(invalid)?;
+    let defaults = default_playtime_settings();
+    let same_keys = |actual: &Map<String, Value>, expected: &Value| {
+        let expected = expected.as_object().expect("fixed PlayTime defaults");
+        actual.len() == expected.len() && expected.keys().all(|key| actual.contains_key(key))
+    };
+    let display_time = source
+        .get("displayTime")
+        .and_then(Value::as_object)
+        .ok_or_else(invalid)?;
+    if !same_keys(source, &defaults)
+        || !same_keys(display_time, &defaults["displayTime"])
+        || ![
+            "enabled",
+            "isMergedPlaytimeEnabled",
+            "import_settings_done",
+        ]
+        .iter()
+        .all(|key| source.get(*key).is_some_and(Value::is_boolean))
+        || !["showTimeInHours", "showSeconds"]
+            .iter()
+            .all(|key| display_time.get(*key).is_some_and(Value::is_boolean))
+        || playtime_choice(
+            source.get("reminderToTakeBreaksInterval"),
+            &PLAYTIME_BREAK_INTERVALS,
+        )
+        .is_none()
+        || !source
+            .get("coverScale")
+            .and_then(Value::as_f64)
+            .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+        || !source
+            .get("selectedSortByOption")
+            .and_then(Value::as_str)
+            .is_some_and(|option| PLAYTIME_SORT_OPTIONS.contains(&option))
+        || playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS).is_none()
+        || !source
+            .get("scope")
+            .and_then(Value::as_str)
+            .is_some_and(|scope| matches!(scope, "device" | "all"))
+    {
+        return Err(invalid());
+    }
+    Ok(normalize_playtime_settings(value))
+}
+
 
 pub fn compatibility_default(value: &Value) -> Option<i64> {
     if value.is_boolean() {
@@ -2091,6 +2233,86 @@ mod tests {
         assert_eq!(repaired["appearance"]["blur"], "match");
         assert!(repaired.get("hiddenAppIds").is_none() && repaired["appearance"].get("linkColor").is_none());
         assert_eq!(normalize_hltb_settings(&Value::Null), defaults);
+    }
+
+    #[test]
+    fn playtime_settings_default_disabled_and_validate_exactly() {
+        let defaults = default_playtime_settings();
+        assert_eq!(
+            defaults,
+            json!({
+                "enabled": false,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isMergedPlaytimeEnabled": false,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
+        );
+        assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
+        let mut old = defaults.clone();
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        assert!(
+            normalize_playtime_settings(&old)
+                .get("isEnabledDetectionOfGamesByFileChecksum")
+                .is_none()
+        );
+        let mut changed = defaults.clone();
+        changed["enabled"] = json!(true);
+        changed["displayTime"]["showSeconds"] = json!(true);
+        changed["scope"] = json!("device");
+        changed["import_settings_done"] = json!(true);
+        changed["coverScale"] = json!(1.25);
+        assert_eq!(validate_playtime_settings(&changed).unwrap(), changed);
+        assert_eq!(
+            normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
+            json!({
+                "enabled": true,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isMergedPlaytimeEnabled": false,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
+        );
+        for invalid in [
+            Value::Null,
+            json!({}),
+            json!({"enabled": "false"}),
+            json!({"enabled": false, "extra": true}),
+            json!({"enabled": false, "scope": "unknown"}),
+            {
+                let mut value = defaults.clone();
+                value["coverScale"] = json!(2.01);
+                value
+            },
+        ] {
+            assert!(validate_playtime_settings(&invalid).is_err());
+        }
+    }
+    #[tokio::test]
+    async fn old_playtime_settings_load_without_checksum_setting() {
+        let dir = TempDir::new();
+        let mut old = default_playtime_settings();
+        old["enabled"] = json!(true);
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        std::fs::write(
+            dir.0.join(SETTINGS_FILE_NAME),
+            serde_json::to_vec(&json!({"settings": {"playtime": old}})).unwrap(),
+        )
+        .unwrap();
+
+        let store = Storage::open(dir.0.clone()).await.unwrap();
+        let playtime = &store.data()["settings"]["playtime"];
+
+        assert_eq!(playtime["enabled"], true);
+        assert!(playtime.get("isEnabledDetectionOfGamesByFileChecksum").is_none());
     }
 
     static NEXT_DIR: AtomicU64 = AtomicU64::new(0);

@@ -4,12 +4,12 @@ import {
   ConfirmModal,
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   Field,
   Focusable,
   showModal,
   ToggleField,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../SettingsSectionHeader";
 import { artworkController } from "../../../artwork/controller";
 import { translateBackendError, useT } from "../../../i18n";
 import {
@@ -214,7 +214,7 @@ export function ArtworkManageTab({
       ) : null}
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.manageControlsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.manageControlsHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("editor.artwork.lockLabel")}
           description={t("editor.artwork.lockDescription")}
@@ -261,7 +261,7 @@ export function ArtworkManageTab({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.slotsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.slotsHeading")}</SettingsSectionHeader>
         <div className={`${artworkBrowserClass}__manage-grid`}>
           {ARTWORK_SLOT_ORDER.map((slot) => {
             const slotState = state?.slots[slot];
@@ -341,7 +341,7 @@ export function ArtworkManageTab({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.logoPositionHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.logoPositionHeading")}</SettingsSectionHeader>
         {hasLogoPositionApi() ? (
           <>
             <ButtonItem
