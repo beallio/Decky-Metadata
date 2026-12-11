@@ -59,11 +59,66 @@ explicitly supplied; an automatically selected fixture is render-only.
 | `BIsModOrShortcut` afterPatch, bypassCounter, route shield (`metadataPatch.ts`, `core.ts` shield fns) | `smoke_launch.sh` (Play inside the shield window must launch with a 64-bit gameid) AND `smoke_quicklinks.sh` (the spoof must keep rendering the rich page) |
 | Route render patches, `applyMetadata`, activity refresh (`routerPatches.ts`) | `smoke_rerender.sh` (0 plugin cache writes on same-app subsection round-trips; Steam's own background writes for other apps are listed, not failed) + a manual subsection→B focus check with a controller |
 | Quick-links suppression / section hooks | `smoke_quicklinks.sh` both directions |
+| Store controller input workaround (`src/storeInput.ts`, backend Store hook, `backend-rust/src/store_input.js`) | the Store controller input checks below |
 | Anything else in `src/steam/` | `run_all.sh` — the suite is cheap; run all of it |
 
 A manual physical-controller Play press remains the final say for launch
 behavior — the smoke test dispatches synthetic pointer events, which has
 matched real behavior so far but is not identical input.
+
+### Steam Store controller input
+
+Steam's own Store page can stop responding to controller buttons even without
+Decky Metadata. The workaround is always on while the plugin is active,
+independent of the Store info row, HLTB, ProtonDB and every other setting.
+Its dispatcher runs only in `https://store.steampowered.com` top-level
+documents. Other Steam pages must resume promptly and must never be reloaded.
+An installed dispatcher belongs to its Store document: stopping the plugin
+removes future hooks but leaves current input and other native messages working.
+
+No game launch is needed. Never save, submit, purchase, or post anything; review
+and search edits below are throwaway drafts and must be cleared before finishing.
+
+1. **Cold new target.** After a plugin load, open a Store page that did not
+   exist before. Confirm the hook is installed before the page's own scripts
+   (`window.__deckyMetadataStoreInput`, `version: 1`) and that D-pad, left
+   stick, A, B, and L1/R1 all work with no reload.
+2. **Existing target, no edits.** Open an unpatched Store page with no focused
+   or nonempty editable control, then enable the plugin. Confirm at most one
+   refresh and working input. Reload the plugin again: the repaired document
+   must keep working without another refresh or duplicate dispatcher.
+3. **Dirty page preserved.** Before enabling the plugin, enter throwaway review
+   or search text, blur the field, and change another control. Confirm enabling
+   does not clear text or reload the page. A controlled field whose current and
+   default values match must still be protected. The unpatched document gets
+   the repair only after a full reload when editing is finished. Also reload
+   the plugin on an already-repaired page with a draft: both text and input must
+   survive. Repeat with a contenteditable field.
+4. **Same and new targets, no duplicates.** Run 1–3 in a page target that
+   existed before the plugin load and in one opened afterwards. After a
+   same-target reload and after navigating away and back, confirm one hook per
+   target and single-step D-pad movement (no double input).
+5. **A/D-pad before, on, after.** Record failure on a fresh document with the
+   plugin stopped, then working input with the plugin active. Stop the plugin:
+   input must continue on the current repaired document. Fully reload the Store
+   document and confirm the native failure returns with no namespace.
+6. **Both clients.** Repeat the above on Steam Beta and Stable. The workaround
+   must restore input on both.
+7. **Unload and hot reload.** Stop and re-enable the plugin while a repaired
+   Store page has a draft. Keep both native subscribers functional, including
+   controller, checkout and pinned-view messages; do not replay or replace live
+   callbacks. No page may stay paused. A full document reload with the plugin
+   stopped must clear the namespace; re-enabling must install only one dispatcher.
+8. **Non-Store unaffected.** Check Home, Library, a game page, the QAM and
+   Settings. No visible delay, reload or input change is allowed.
+9. **Debug disconnect.** Detach the CDP/debugger session while a Store page is
+   loading and while it is idle. Confirm the page never stays paused, input
+   works, and a failed or cancelled start leaves no waiting target; reconnect
+   and confirm the next Store page is patched again.
+
+Evidence: the page URL, client channel, and focused-control dumps or screenshots
+before and after, under `$TMPDIR/Decky-Metadata`. Never record real review or
+search content; use task-owned throwaway text and report preservation as a boolean.
 
 ### Per-game metadata files
 
