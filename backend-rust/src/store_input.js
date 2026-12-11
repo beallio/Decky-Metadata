@@ -49,7 +49,6 @@
 
   const originalRegister = browserView.RegisterForMessageFromParent;
   let subscribers = [];
-  let nativeMaster = false;
   let dispatchDepth = 0;
   let needsCompaction = false;
 
@@ -74,14 +73,13 @@
   };
 
   const release = (entry) => {
-    if (entry.released) return;
-    entry.released = true;
+    if (!entry.active) return;
     entry.active = false;
     removeSubscriber(entry);
   };
 
   const subscribe = (callback) => {
-    const entry = { callback: callback, active: true, released: false };
+    const entry = { callback: callback, active: true };
     entry.unsubscribe = function () {
       release(entry);
     };
@@ -135,7 +133,7 @@
     }
     return {
       version: VERSION,
-      nativeMaster: nativeMaster,
+      nativeMaster: true,
       subscribers: active,
     };
   };
@@ -145,7 +143,6 @@
   let masterHandle = null;
   try {
     masterHandle = originalRegister.call(browserView, masterCallback);
-    nativeMaster = true;
     browserView.RegisterForMessageFromParent = wrapper;
     scope[NAMESPACE] = namespace;
   } catch (error) {
@@ -159,6 +156,5 @@
         // Best-effort rollback; the document is otherwise left as found.
       }
     }
-    nativeMaster = false;
   }
 })();

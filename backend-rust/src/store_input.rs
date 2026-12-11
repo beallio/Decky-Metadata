@@ -5,8 +5,8 @@
 //! document-start hook (`store_input.js`) that fans native callbacks back out. Target discovery
 //! plus `Target.setAutoAttach` with flattened, paused-on-start targets keep the session across
 //! future Store pages; it is torn down with the plugin so asynchronous Steam documents are never
-//! left paused. The installed dispatcher is page-owned: teardown removes the future
-//! document-start hook and resumes paused targets but never dismantles a running Store page.
+//! left paused. The installed dispatcher is page-owned: cleanup resumes paused targets and drops
+//! the session-scoped future hook without dismantling a running Store page.
 
 use crate::{
     cef_bridge::{BridgeError, HandshakeBudgetIo, connect_websocket, discover_json},
@@ -261,12 +261,16 @@ struct Browser {
     pending: HashMap<u64, Pending>,
     targets: HashMap<String, TargetJob>,
     primed: HashSet<String>,
+    opener_attach_targets: HashSet<String>,
+    cleanup_openers: HashSet<String>,
     auto_attach_requested: bool,
 }
 
 enum PendingKind {
     Discover,
     Setup,
+    OpenerAttach(String),
+    OpenerDetach(String),
     Stage(String, Stage),
 }
 
@@ -282,8 +286,6 @@ enum Stage {
     Resume,
     PrimeCheck,
     Detach,
-    Done,
-    Detached,
 }
 
 struct TargetJob {
@@ -292,10 +294,9 @@ struct TargetJob {
     url: String,
     page: bool,
     paused_at_attach: bool,
-    pipelined: bool,
-    stage: Stage,
     hook: Option<String>,
-    waiting: bool,
+    hook_acknowledged: bool,
+    resume_acknowledged: bool,
 }
 
 impl Browser {
@@ -306,6 +307,8 @@ impl Browser {
             pending: HashMap::new(),
             targets: HashMap::new(),
             primed: HashSet::new(),
+            opener_attach_targets: HashSet::new(),
+            cleanup_openers: HashSet::new(),
             auto_attach_requested: false,
         };
         // Steam only auto-attaches future Store targets after target discovery is on.
@@ -331,52 +334,29 @@ impl Browser {
         );
     }
 
-    /// Captures a successful document-start hook acknowledgement that was still queued when
-    /// the worker stopped. The stage is not advanced and no follow-up command is issued.
-    fn capture_late_hook(&mut self, id: u64, response: &Value) {
-        let session = match self.pending.get(&id) {
-            Some(Pending {
-                kind: PendingKind::Stage(session, Stage::AddScript),
-                ..
-            }) => session.clone(),
-            _ => return,
-        };
-        if cdp_error(response).is_some() {
-            return;
-        }
-        let Some(identifier) = response
-            .pointer("/result/identifier")
-            .and_then(Value::as_str)
-        else {
-            return;
-        };
-        if let Some(job) = self.targets.get_mut(&session) {
-            if job.hook.is_none() {
-                job.hook = Some(identifier.to_owned());
-            }
-        }
-        self.pending.remove(&id);
-    }
 
     async fn run(mut self, cancel: CancellationToken) -> Result<(), BridgeError> {
         let result = self.read_loop(cancel).await;
-        // Keep pending commands across cleanup: a pipelined hook ACK may still be queued and
-        // carries the script identifier the removal loop needs. Cleanup only captures it; it
-        // never advances a stage or schedules an ordinary command.
         self.cleanup().await;
-        self.pending.clear();
         result
     }
-
     async fn read_loop(&mut self, cancel: CancellationToken) -> Result<(), BridgeError> {
         loop {
             let deadline = self.pending.values().map(|pending| pending.deadline).min();
             let message = match deadline {
-                Some(deadline) if deadline <= Instant::now() => return Err(response_timeout()),
+                Some(deadline) if deadline <= Instant::now() => {
+                    if self.expire_session().await? {
+                        continue;
+                    }
+                    return Err(response_timeout());
+                }
                 Some(deadline) => tokio::select! {
                     biased;
                     _ = cancel.cancelled() => return Ok(()),
                     _ = tokio::time::sleep_until(tokio::time::Instant::from_std(deadline)) => {
+                        if self.expire_session().await? {
+                            continue;
+                        }
                         return Err(response_timeout());
                     }
                     message = self.websocket.next() => message,
@@ -403,6 +383,58 @@ impl Browser {
                     .await?;
             }
         }
+    }
+    async fn expire_session(&mut self) -> Result<bool, BridgeError> {
+        let now = Instant::now();
+        let expired_id = self
+            .pending
+            .iter()
+            .filter(|(_, pending)| pending.deadline <= now)
+            .min_by_key(|(_, pending)| pending.deadline)
+            .map(|(id, _)| *id);
+        let Some(id) = expired_id else {
+            return Ok(false);
+        };
+        let Some(pending) = self.pending.get(&id) else {
+            return Ok(false);
+        };
+        let (session, stage) = match &pending.kind {
+            PendingKind::Stage(session, stage) => (session.clone(), *stage),
+            PendingKind::Discover
+            | PendingKind::Setup
+            | PendingKind::OpenerAttach(_)
+            | PendingKind::OpenerDetach(_) => return Ok(false),
+        };
+        if stage == Stage::PrimeCheck {
+            // The page is already resumed and hooked; this check has no retry path.
+            self.pending.remove(&id);
+            return Ok(true);
+        }
+
+        let target_id = self
+            .targets
+            .get(&session)
+            .map(|job| job.target_id.clone())
+            .unwrap_or_else(|| session.clone());
+        let _ = self
+            .send(
+                "Runtime.runIfWaitingForDebugger",
+                json!({}),
+                Some(&session),
+                COMMAND_TIMEOUT,
+            )
+            .await?;
+        logging::event(
+            "store_input",
+            "Store input target timed out; resumed and released",
+            json!({"target_id":target_id}),
+            log::Level::Warn,
+        );
+        self.targets.remove(&session);
+        self.pending.retain(|_, pending| {
+            !matches!(&pending.kind, PendingKind::Stage(owner, _) if owner == &session)
+        });
+        Ok(true)
     }
 
     async fn send(
@@ -459,16 +491,48 @@ impl Browser {
                     )));
                 }
             }
+            PendingKind::OpenerAttach(target_id) => {
+                let Some(session) = response
+                    .pointer("/result/sessionId")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                else {
+                    self.opener_attach_targets.remove(&target_id);
+                    return Ok(());
+                };
+                let _ = self
+                    .send(
+                        "Runtime.runIfWaitingForDebugger",
+                        json!({}),
+                        Some(&session),
+                        COMMAND_TIMEOUT,
+                    )
+                    .await?;
+                let detach = self
+                    .send(
+                        "Target.detachFromTarget",
+                        json!({"sessionId":session}),
+                        None,
+                        COMMAND_TIMEOUT,
+                    )
+                    .await?;
+                self.track(detach, PendingKind::OpenerDetach(target_id));
+            }
+            PendingKind::OpenerDetach(target_id) => {
+                self.opener_attach_targets.remove(&target_id);
+            }
             PendingKind::Stage(session, stage) => {
                 let Some(mut job) = self.targets.remove(&session) else {
                     return Ok(());
                 };
-                let outcome = if let Some(error) = cdp_error(response) {
+                let error = cdp_error(response);
+                let detached = stage == Stage::Detach && error.is_none();
+                let outcome = if let Some(error) = error {
                     self.fail(&mut job, stage, &error).await
                 } else {
                     self.advance(&mut job, stage, response).await
                 };
-                if job.stage != Stage::Detached {
+                if !detached {
                     self.targets.insert(session, job);
                 }
                 outcome?;
@@ -508,6 +572,37 @@ impl Browser {
             .and_then(Value::as_str)
             .unwrap_or(session)
             .to_owned();
+        if self.opener_attach_targets.contains(&target_id) {
+            return Ok(());
+        }
+        if let Some(opener_id) = info.get("openerId").and_then(Value::as_str) {
+            let opener_session = self
+                .targets
+                .values()
+                .find(|job| job.target_id == opener_id)
+                .map(|job| job.session.clone());
+            if let Some(opener_session) = opener_session {
+                let _ = self
+                    .send(
+                        "Runtime.runIfWaitingForDebugger",
+                        json!({}),
+                        Some(&opener_session),
+                        COMMAND_TIMEOUT,
+                    )
+                    .await?;
+            } else {
+                self.opener_attach_targets.insert(opener_id.to_owned());
+                let attach = self
+                    .send(
+                        "Target.attachToTarget",
+                        json!({"targetId":opener_id,"flatten":true}),
+                        None,
+                        COMMAND_TIMEOUT,
+                    )
+                    .await?;
+                self.track(attach, PendingKind::OpenerAttach(opener_id.to_owned()));
+            }
+        }
         let kind = info.get("type").and_then(Value::as_str).unwrap_or("");
         let url = info
             .get("url")
@@ -518,37 +613,32 @@ impl Browser {
             .get("waitingForDebugger")
             .and_then(Value::as_bool)
             .unwrap_or(false);
+        let page = kind == "page" || kind == "other";
         let mut job = TargetJob {
             session: session.to_owned(),
             target_id,
             url,
             // Future Store targets attach as an empty "other" and become a page after resume.
-            page: kind == "page" || kind == "other",
+            page,
             paused_at_attach: paused,
-            pipelined: false,
-            stage: Stage::Done,
             hook: None,
-            waiting: true,
+            hook_acknowledged: !page,
+            resume_acknowledged: false,
         };
         let result = if !job.page {
             self.resume(&mut job).await
-        } else if job.paused_at_attach {
-            // A paused candidate withholds command acknowledgements until it is resumed, so
-            // write the whole install sequence before waiting for any reply.
-            self.pipeline(&mut job).await
         } else {
-            self.issue(&mut job, Stage::Enable, "Page.enable", json!({}))
-                .await
+            // Popup targets can be paused even when waitingForDebugger is false.
+            self.pipeline(&mut job).await
         };
         // Tracked even when a write failed so cleanup can still resume it.
         self.targets.insert(job.session.clone(), job);
         result
     }
 
-    /// Bounded writes for a paused page candidate: enable, install the document-start shim,
-    /// then resume. The ACKs may arrive only after the resume, so none are awaited here.
+    /// Pipeline enable, document-start hook, and resume for every page candidate. The
+    /// acknowledgements can arrive only after resume for paused targets, so none are awaited here.
     async fn pipeline(&mut self, job: &mut TargetJob) -> Result<(), BridgeError> {
-        job.pipelined = true;
         let enable = self
             .send(
                 "Page.enable",
@@ -581,7 +671,6 @@ impl Browser {
                 COMMAND_TIMEOUT,
             )
             .await?;
-        job.waiting = false;
         self.track(
             resume,
             PendingKind::Stage(job.session.clone(), Stage::Resume),
@@ -612,7 +701,6 @@ impl Browser {
                 COMMAND_TIMEOUT,
             )
             .await?;
-        job.waiting = false;
         self.track(id, PendingKind::Stage(job.session.clone(), Stage::Resume));
         Ok(())
     }
@@ -638,32 +726,27 @@ impl Browser {
         response: &Value,
     ) -> Result<(), BridgeError> {
         match stage {
-            Stage::Enable => {
-                if job.pipelined {
-                    // The hook and resume writes are already queued behind this ACK.
-                    return Ok(());
-                }
-                self.issue(
-                    job,
-                    Stage::AddScript,
-                    "Page.addScriptToEvaluateOnNewDocument",
-                    json!({"source":include_str!("store_input.js")}),
-                )
-                .await
-            }
+            Stage::Enable => Ok(()),
             Stage::AddScript => {
-                // Record the identifier even when the resume ACK overtook this one, so
-                // cleanup can still remove the document-start script.
                 job.hook = response
                     .pointer("/result/identifier")
                     .and_then(Value::as_str)
                     .map(str::to_owned);
-                if job.pipelined {
-                    return Ok(());
+                job.hook_acknowledged = true;
+                if job.resume_acknowledged {
+                    self.after_resume(job).await
+                } else {
+                    Ok(())
                 }
-                self.resume(job).await
             }
-            Stage::Resume => self.after_resume(job).await,
+            Stage::Resume => {
+                job.resume_acknowledged = true;
+                if job.hook_acknowledged {
+                    self.after_resume(job).await
+                } else {
+                    Ok(())
+                }
+            }
             Stage::PrimeCheck => {
                 let value = response.pointer("/result/result/value");
                 let reload = value
@@ -691,14 +774,9 @@ impl Browser {
                         log::Level::Info,
                     );
                 }
-                job.stage = Stage::Done;
                 Ok(())
             }
-            Stage::Detach => {
-                job.stage = Stage::Detached;
-                Ok(())
-            }
-            Stage::Done | Stage::Detached => Ok(()),
+            Stage::Detach => Ok(()),
         }
     }
 
@@ -715,7 +793,6 @@ impl Browser {
             || !is_store_url(&job.url)
             || self.primed.contains(&job.target_id)
         {
-            job.stage = Stage::Done;
             return Ok(());
         }
         self.issue(
@@ -734,62 +811,120 @@ impl Browser {
         error: &str,
     ) -> Result<(), BridgeError> {
         match stage {
-            Stage::Enable | Stage::AddScript => {
+            Stage::Enable => {
                 logging::event(
                     "store_input",
-                    if job.pipelined {
-                        "Store input hook command failed; the queued resume still runs"
-                    } else {
-                        "Store input hook could not be installed; the target was resumed without it"
-                    },
+                    "Store input hook command failed; the queued resume still runs",
                     json!({"target_id":job.target_id,"error":error}),
                     log::Level::Warn,
                 );
-                if job.pipelined {
-                    // Runtime.runIfWaitingForDebugger was already written for the pipeline.
-                    return Ok(());
-                }
-                self.resume(job).await
-            }
-            Stage::Resume => self.after_resume(job).await,
-            Stage::Detach | Stage::PrimeCheck => {
-                job.stage = Stage::Done;
                 Ok(())
             }
-            Stage::Done | Stage::Detached => Ok(()),
+            Stage::AddScript => {
+                logging::event(
+                    "store_input",
+                    "Store input hook command failed; the queued resume still runs",
+                    json!({"target_id":job.target_id,"error":error}),
+                    log::Level::Warn,
+                );
+                job.hook_acknowledged = true;
+                if job.resume_acknowledged {
+                    self.after_resume(job).await
+                } else {
+                    Ok(())
+                }
+            }
+            Stage::Resume => {
+                job.resume_acknowledged = true;
+                if job.hook_acknowledged {
+                    self.after_resume(job).await
+                } else {
+                    Ok(())
+                }
+            }
+            Stage::Detach | Stage::PrimeCheck => Ok(()),
         }
     }
-
-    /// Stops new target pauses, resumes waiting targets, and removes the document-start script
-    /// so future documents start unpatched. Running pages keep their page-owned dispatcher and
-    /// unsaved input. Every request is bounded so unloading cannot wait on a disconnected
-    /// browser, and targets announced during the drain are resumed too.
+    /// Resumes known targets, disables auto-attach and discovery, then retries page/opener
+    /// resumes. The page-owned dispatcher stays installed in running documents; its future
+    /// document-start hook dies with the session. Requests are bounded during unload.
     async fn cleanup(&mut self) {
+        let pending_openers = self
+            .pending
+            .values()
+            .filter_map(|pending| match &pending.kind {
+                PendingKind::OpenerAttach(target_id) => Some(target_id.clone()),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        self.cleanup_openers.extend(pending_openers);
         let deadline = Instant::now() + CLEANUP_BUDGET;
-        // Stop pausing new targets first, keeping the sessions we already track. While this
-        // acknowledgement is pending, cleanup_request can still capture a queued successful
-        // document-start hook ACK into its target. Targets that attached before the
-        // acknowledgement are resumed by cleanup_request as their events drain. Only then
-        // resume and remove the future hook; finally disable auto-attach and discovery, then
-        // detach. A silent browser must not consume the whole cleanup budget before known
-        // resumes. Auto-attach is touched only after we successfully requested it, so a
-        // discovery failure cannot accidentally enable it here.
-        if self.auto_attach_requested {
-            let settle = deadline.min(Instant::now() + CLEANUP_AUTOATTACH_TIMEOUT);
+        let final_resume_deadline = deadline - CLEANUP_AUTOATTACH_TIMEOUT;
+        let resume_deadline = if self.auto_attach_requested {
+            final_resume_deadline - CLEANUP_AUTOATTACH_TIMEOUT
+        } else {
+            deadline
+        };
+        let jobs: Vec<TargetJob> = self.targets.drain().map(|(_, job)| job).collect();
+        for job in &jobs {
+            let remaining = resume_deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                break;
+            }
             let _ = self
-                .cleanup_request(
-                    "Target.setAutoAttach",
-                    json!({"autoAttach":true,"waitForDebuggerOnStart":false,"flatten":true}),
-                    None,
-                    settle,
+                .send(
+                    "Runtime.runIfWaitingForDebugger",
+                    json!({}),
+                    Some(&job.session),
+                    remaining.min(CLEANUP_COMMAND_TIMEOUT),
                 )
                 .await;
         }
-        let jobs: Vec<TargetJob> = self.targets.drain().map(|(_, job)| job).collect();
-        // Resume frames are written next and not awaited per target: every paused document must
-        // get its frame even when a later cleanup request stalls.
-        for job in &jobs {
-            if job.page || job.waiting || job.paused_at_attach {
+        let auto_attach_disabled = if self.auto_attach_requested {
+            let auto_attach_deadline =
+                final_resume_deadline.min(Instant::now() + CLEANUP_AUTOATTACH_TIMEOUT);
+            self.cleanup_request(
+                "Target.setAutoAttach",
+                json!({"autoAttach":false,"waitForDebuggerOnStart":false,"flatten":true}),
+                None,
+                auto_attach_deadline,
+            )
+            .await
+            .is_some_and(|response| cdp_error(&response).is_none())
+        } else {
+            false
+        };
+        let discover_deadline = if self.auto_attach_requested {
+            final_resume_deadline
+        } else {
+            deadline
+        };
+        let _ = self
+            .cleanup_request(
+                "Target.setDiscoverTargets",
+                json!({"discover":false}),
+                None,
+                discover_deadline,
+            )
+            .await;
+        if auto_attach_disabled {
+            let mut resume_sessions = jobs
+                .iter()
+                .filter(|job| job.page)
+                .map(|job| job.session.clone())
+                .collect::<HashSet<_>>();
+            let mut opener_targets = self.cleanup_openers.drain().collect::<Vec<_>>();
+            for target_id in &opener_targets {
+                if let Some(job) = jobs
+                    .iter()
+                    .find(|job| job.target_id.as_str() == target_id.as_str())
+                {
+                    resume_sessions.insert(job.session.clone());
+                }
+            }
+            let mut resume_sessions = resume_sessions.into_iter().collect::<Vec<_>>();
+            resume_sessions.sort();
+            for session in resume_sessions {
                 let remaining = deadline.saturating_duration_since(Instant::now());
                 if remaining.is_zero() {
                     break;
@@ -798,54 +933,62 @@ impl Browser {
                     .send(
                         "Runtime.runIfWaitingForDebugger",
                         json!({}),
-                        Some(&job.session),
+                        Some(&session),
                         remaining.min(CLEANUP_COMMAND_TIMEOUT),
                     )
                     .await;
             }
-        }
-        for job in &jobs {
-            if let Some(hook) = &job.hook {
-                let _ = self
-                    .cleanup_request(
-                        "Page.removeScriptToEvaluateOnNewDocument",
-                        json!({"identifier":hook}),
-                        Some(&job.session),
-                        deadline,
-                    )
-                    .await;
+            opener_targets.sort();
+            for target_id in opener_targets {
+                self.cleanup_resume_opener(&target_id, deadline).await;
             }
-        }
-        if self.auto_attach_requested {
-            let _ = self
-                .cleanup_request(
-                    "Target.setAutoAttach",
-                    json!({"autoAttach":false,"waitForDebuggerOnStart":false,"flatten":false}),
-                    None,
-                    deadline,
-                )
-                .await;
-        }
-        let _ = self
-            .cleanup_request(
-                "Target.setDiscoverTargets",
-                json!({"discover":false}),
-                None,
-                deadline,
-            )
-            .await;
-        for job in &jobs {
-            let _ = self
-                .cleanup_request(
-                    "Target.detachFromTarget",
-                    json!({"sessionId":job.session}),
-                    None,
-                    deadline,
-                )
-                .await;
         }
         let _ = tokio::time::timeout(Duration::from_millis(200), self.websocket.close(None)).await;
     }
+
+    async fn cleanup_resume_opener(&mut self, target_id: &str, deadline: Instant) {
+        let Some(response) = self
+            .cleanup_request(
+                "Target.attachToTarget",
+                json!({"targetId":target_id,"flatten":true}),
+                None,
+                deadline,
+            )
+            .await
+        else {
+            return;
+        };
+        let Some(session) = response
+            .pointer("/result/sessionId")
+            .and_then(Value::as_str)
+        else {
+            return;
+        };
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return;
+        }
+        let _ = self
+            .send(
+                "Runtime.runIfWaitingForDebugger",
+                json!({}),
+                Some(session),
+                remaining.min(CLEANUP_COMMAND_TIMEOUT),
+            )
+            .await;
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if !remaining.is_zero() {
+            let _ = self
+                .send(
+                    "Target.detachFromTarget",
+                    json!({"sessionId":session}),
+                    None,
+                    remaining.min(CLEANUP_COMMAND_TIMEOUT),
+                )
+                .await;
+        }
+    }
+
 
     async fn cleanup_request(
         &mut self,
@@ -881,6 +1024,12 @@ impl Browser {
                 continue;
             };
             if response.get("method").and_then(Value::as_str) == Some("Target.attachedToTarget") {
+                if let Some(opener_id) = response
+                    .pointer("/params/targetInfo/openerId")
+                    .and_then(Value::as_str)
+                {
+                    self.cleanup_openers.insert(opener_id.to_owned());
+                }
                 if let Some(session) = response
                     .pointer("/params/sessionId")
                     .and_then(Value::as_str)
@@ -903,9 +1052,6 @@ impl Browser {
             let response_id = response.get("id").and_then(Value::as_u64);
             if response_id == Some(id) {
                 return Some(response);
-            }
-            if let Some(response_id) = response_id {
-                self.capture_late_hook(response_id, &response);
             }
         }
     }
@@ -1172,10 +1318,34 @@ mod tests {
             }
         })
     }
+    fn attached_with_opener(
+        session: &str,
+        target: &str,
+        kind: &str,
+        url: &str,
+        waiting: bool,
+        opener: &str,
+    ) -> Value {
+        let mut event = attached(session, target, kind, url, waiting);
+        event["params"]["targetInfo"]["openerId"] = json!(opener);
+        event
+    }
 
     /// A target that was already queued when unload began; bypasses discovery gating.
     fn raw_attached(session: &str, target: &str, kind: &str, url: &str, waiting: bool) -> Value {
         let mut event = attached(session, target, kind, url, waiting);
+        event["__raw"] = json!(true);
+        event
+    }
+    fn raw_attached_with_opener(
+        session: &str,
+        target: &str,
+        kind: &str,
+        url: &str,
+        waiting: bool,
+        opener: &str,
+    ) -> Value {
+        let mut event = attached_with_opener(session, target, kind, url, waiting, opener);
         event["__raw"] = json!(true);
         event
     }
@@ -1206,8 +1376,7 @@ mod tests {
         (enable, add, resume)
     }
 
-    /// Runs the mandated order for one page target and returns nothing farther than a resumed
-    /// Store document (priming commands stay with the caller).
+    /// Installs and resumes one page target; priming commands stay with the caller.
     async fn install_page(
         browser: &mut FakeCdp,
         connection: u64,
@@ -1217,33 +1386,9 @@ mod tests {
         waiting: bool,
     ) {
         browser.send(attached(session, target, "page", url, waiting));
-        if waiting {
-            // The paused target withholds all acknowledgements until the resume command
-            // arrives, so the three writes must be observed before any reply.
-            let (enable, add, resume) = paused_pipeline(browser, connection, session).await;
-            browser.reply(&enable, json!({}));
-            browser.reply(&add, json!({"identifier":format!("hook-{session}")}));
-            browser.reply(&resume, json!({}));
-            return;
-        }
-        let enable = browser.expect_on(connection).await;
-        assert_eq!(enable["method"], "Page.enable");
-        assert_eq!(enable["sessionId"], session);
+        let (enable, add, resume) = paused_pipeline(browser, connection, session).await;
         browser.reply(&enable, json!({}));
-        let add = browser.expect_on(connection).await;
-        assert_eq!(add["method"], "Page.addScriptToEvaluateOnNewDocument");
-        assert_eq!(add["sessionId"], session);
-        assert!(
-            add["params"]["source"]
-                .as_str()
-                .unwrap()
-                .contains("__deckyMetadataStoreInput"),
-            "payload is installed as the document-start hook"
-        );
         browser.reply(&add, json!({"identifier":format!("hook-{session}")}));
-        let resume = browser.expect_on(connection).await;
-        assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
-        assert_eq!(resume["sessionId"], session);
         browser.reply(&resume, json!({}));
     }
 
@@ -1270,31 +1415,67 @@ mod tests {
         );
     }
 
+    async fn finish_cleanup(browser: &mut FakeCdp, connection: u64) -> Vec<String> {
+        let mut resumed = Vec::new();
+        let mut auto_attach_disabled = false;
+        loop {
+            let command = browser.expect_on(connection).await;
+            match command["method"].as_str().unwrap() {
+                "Runtime.runIfWaitingForDebugger" => {
+                    assert!(!auto_attach_disabled, "known targets resume before auto-attach stops");
+                    resumed.push(command["sessionId"].as_str().unwrap().to_owned());
+                    browser.reply(&command, json!({}));
+                }
+                "Target.setAutoAttach" => {
+                    assert!(!auto_attach_disabled);
+                    assert_eq!(command["params"]["autoAttach"], false);
+                    assert_eq!(command["params"]["flatten"], true);
+                    auto_attach_disabled = true;
+                    browser.reply(&command, json!({}));
+                }
+                "Target.setDiscoverTargets" => {
+                    assert!(auto_attach_disabled, "discovery stops after auto-attach");
+                    assert_eq!(command["params"]["discover"], false);
+                    browser.reply(&command, json!({}));
+                    resumed.sort();
+                    for session in &resumed {
+                        let final_resume = browser.expect_on(connection).await;
+                        assert_eq!(final_resume["method"], "Runtime.runIfWaitingForDebugger");
+                        assert_eq!(
+                            final_resume["sessionId"].as_str(),
+                            Some(session.as_str())
+                        );
+                    }
+                    break;
+                }
+                method => panic!("unexpected cleanup command: {method}"),
+            }
+        }
+        resumed
+    }
+
     async fn drive_disable(
         service: &Arc<StoreInputWorkaround>,
         owner: &str,
         browser: &mut FakeCdp,
         connection: u64,
-        detaches: usize,
+        expected_resumes: &[&str],
     ) -> bool {
         let stopping = tokio::spawn({
             let service = Arc::clone(service);
             let owner = owner.to_owned();
             async move { service.disable(&owner).await }
         });
-        let mut seen = 0;
-        while seen < detaches {
-            let command = browser.expect_on(connection).await;
-            if command["method"] == "Target.detachFromTarget" {
-                seen += 1;
-            }
-            browser.reply(&command, json!({}));
-        }
+        let expected = expected_resumes
+            .iter()
+            .map(|session| (*session).to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(finish_cleanup(browser, connection).await, expected);
         stopping.await.unwrap()
     }
 
     #[tokio::test]
-    async fn installs_hook_before_resume_and_removes_future_hooks_on_stop() {
+    async fn installs_hook_before_resume_and_cleanup_closes_its_session() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
@@ -1307,42 +1488,19 @@ mod tests {
             "https://store.steampowered.com/",
             true,
         ));
-        // The paused target withholds ACKs, so the worker writes enable, hook, and resume
-        // back-to-back before anything is acknowledged.
         let (enable, add, resume) = paused_pipeline(&mut browser, 1, "s1").await;
         browser.reply(&enable, json!({}));
         browser.reply(&add, json!({"identifier":"hook-1"}));
         browser.reply(&resume, json!({}));
-        // The hook ACK may still be queued; cleanup keeps pending commands long enough to
-        // capture its identifier before the script-removal loop.
+
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let cleanup_resume = browser.expect_on(1).await;
-        assert_eq!(cleanup_resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&cleanup_resume, json!({}));
-        // The running page keeps its dispatcher; only the future document hook is removed.
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-1");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
@@ -1416,31 +1574,15 @@ mod tests {
         browser.fail(&enable, "Page domain unavailable");
         browser.reply(&add, json!({"identifier":"hook-1"}));
         browser.reply(&resume, json!({}));
-        // The hook ACK may still be queued; cleanup captures it before script removal, and a
-        // duplicate normal resume from the failed enable would appear before cleanup starts.
+
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        browser.reply(&retain, json!({}));
-        let cleanup_resume = browser.expect_on(1).await;
-        assert_eq!(cleanup_resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&cleanup_resume, json!({}));
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-1");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
@@ -1451,29 +1593,15 @@ mod tests {
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
         browser.send(attached("s1", "t1", "page", "about:blank", true));
-        // Consume the full pipeline without acknowledging it, then unload the plugin.
         let _ = paused_pipeline(&mut browser, 1, "s1").await;
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let resume = browser.expect_on(1).await;
-        assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&resume, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
@@ -1483,77 +1611,44 @@ mod tests {
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
-        // A genuinely new Store target attaches with an empty URL and type "other".
         browser.send(attached("s1", "t1", "other", "", true));
         let (enable, add, resume) = paused_pipeline(&mut browser, 1, "s1").await;
         assert_eq!(add["method"], "Page.addScriptToEvaluateOnNewDocument");
-        // No acknowledgement was delivered before the resume write. Deliver them now.
         browser.reply(&enable, json!({}));
         browser.reply(&add, json!({"identifier":"hook-other"}));
         browser.reply(&resume, json!({}));
-        // The hook ACK may still be queued; cleanup captures it before script removal.
+
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        browser.reply(&retain, json!({}));
-        let cleanup_resume = browser.expect_on(1).await;
-        assert_eq!(cleanup_resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&cleanup_resume, json!({}));
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-other");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
     #[tokio::test]
-    async fn resume_ack_before_hook_ack_still_removes_the_identifier() {
+    async fn resume_ack_before_hook_ack_is_handled() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
         browser.send(attached("s1", "t1", "other", "", true));
         let (enable, add, resume) = paused_pipeline(&mut browser, 1, "s1").await;
-        // The resume acknowledgement overtakes enable and hook.
         browser.reply(&resume, json!({}));
         browser.reply(&enable, json!({}));
         browser.reply(&add, json!({"identifier":"hook-other"}));
-        // The hook ACK may still be queued; cleanup captures it before script removal.
+
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        browser.reply(&retain, json!({}));
-        let cleanup_resume = browser.expect_on(1).await;
-        assert_eq!(cleanup_resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&cleanup_resume, json!({}));
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-other");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
@@ -1566,24 +1661,15 @@ mod tests {
         browser.send(attached("s1", "t1", "other", "", true));
         let (_enable, _add, resume) = paused_pipeline(&mut browser, 1, "s1").await;
         browser.reply(&resume, json!({}));
-        // The enable and hook commands are still unanswered; their deadlines must survive
-        // the resume acknowledgement and clean the connection up.
-        let retain = browser
+        let recovery_resume = browser
             .next_on_for(1, COMMAND_TIMEOUT + Duration::from_secs(2))
             .await
-            .expect("each pipelined command keeps its own deadline");
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let mut detaches = 0;
-        while detaches < 1 {
-            let command = browser.expect_on(1).await;
-            if command["method"] == "Target.detachFromTarget" {
-                detaches += 1;
-            }
-            browser.reply(&command, json!({}));
-        }
-        service.close().await;
+            .expect("unanswered pipeline commands retain their deadlines");
+        assert_eq!(recovery_resume["method"], "Runtime.runIfWaitingForDebugger");
+        assert_eq!(recovery_resume["sessionId"], "s1");
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
+        assert_quiet(&mut browser).await;
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &[]).await);
     }
 
     #[tokio::test]
@@ -1597,42 +1683,95 @@ mod tests {
         browser.fail(&enable, "Page domain unavailable");
         browser.reply(&add, json!({"identifier":"hook-other"}));
         browser.reply(&resume, json!({}));
-        // A duplicate normal resume would appear before the first cleanup command below.
-        // The hook ACK may also still be queued; cleanup captures it before script removal.
 
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        browser.reply(&retain, json!({}));
-        let cleanup_resume = browser.expect_on(1).await;
-        assert_eq!(cleanup_resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&cleanup_resume, json!({}));
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-other");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         assert!(stopping.await.unwrap());
     }
 
     #[tokio::test]
-    async fn target_arriving_during_cleanup_is_resumed() {
+    async fn popup_attachment_resumes_its_tracked_opener() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
-        // A known page target is still paused with its pipeline unanswered.
+        install_page(&mut browser, 1, "s1", "t1", "about:blank", true).await;
+
+        browser.send(attached_with_opener(
+            "s2",
+            "t2",
+            "page",
+            "about:blank",
+            false,
+            "t1",
+        ));
+        let opener_resume = browser.expect_on(1).await;
+        assert_eq!(opener_resume["method"], "Runtime.runIfWaitingForDebugger");
+        assert_eq!(opener_resume["sessionId"], "s1");
+        browser.reply(&opener_resume, json!({}));
+        let (enable, add, resume) = paused_pipeline(&mut browser, 1, "s2").await;
+        browser.reply(&enable, json!({}));
+        browser.reply(&add, json!({"identifier":"hook-s2"}));
+        browser.reply(&resume, json!({}));
+
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s1", "s2"]).await);
+    }
+
+    #[tokio::test]
+    async fn popup_attachment_resumes_and_detaches_an_explicit_opener_session() {
+        let mut browser = fake_cdp().await;
+        let service = test_service(&browser);
+        assert!(service.enable("owner-a").await);
+        setup(&mut browser, 1).await;
+
+        browser.send(attached_with_opener(
+            "s-popup",
+            "t-popup",
+            "page",
+            "about:blank",
+            false,
+            "t-opener",
+        ));
+        let attach = browser.expect_on(1).await;
+        assert_eq!(attach["method"], "Target.attachToTarget");
+        assert_eq!(attach["params"]["targetId"], "t-opener");
+        assert_eq!(attach["params"]["flatten"], true);
+        browser.send(raw_attached(
+            "s-opener",
+            "t-opener",
+            "page",
+            "about:blank",
+            false,
+        ));
+        browser.reply(&attach, json!({"sessionId":"s-opener"}));
+
+        let (enable, add, resume) = paused_pipeline(&mut browser, 1, "s-popup").await;
+        browser.reply(&enable, json!({}));
+        browser.reply(&add, json!({"identifier":"hook-popup"}));
+        browser.reply(&resume, json!({}));
+        let opener_resume = browser.expect_on(1).await;
+        assert_eq!(opener_resume["method"], "Runtime.runIfWaitingForDebugger");
+        assert_eq!(opener_resume["sessionId"], "s-opener");
+        let detach = browser.expect_on(1).await;
+        assert_eq!(detach["method"], "Target.detachFromTarget");
+        assert_eq!(detach["params"]["sessionId"], "s-opener");
+        browser.reply(&detach, json!({}));
+
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s-popup"]).await);
+    }
+
+    #[tokio::test]
+    async fn popup_and_opener_arriving_during_cleanup_are_resumed() {
+        let mut browser = fake_cdp().await;
+        let service = test_service(&browser);
+        assert!(service.enable("owner-a").await);
+        setup(&mut browser, 1).await;
         browser.send(attached("s1", "t1", "page", "about:blank", true));
         let _ = paused_pipeline(&mut browser, 1, "s1").await;
 
@@ -1640,33 +1779,47 @@ mod tests {
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        // This target was queued just as the unload began; the drain must resume it too.
-        browser.send(raw_attached("s2", "t2", "page", "about:blank", true));
-        browser.reply(&retain, json!({}));
+        let known_resume = browser.expect_on(1).await;
+        assert_eq!(known_resume["method"], "Runtime.runIfWaitingForDebugger");
+        assert_eq!(known_resume["sessionId"], "s1");
+        let autoattach = browser.expect_on(1).await;
+        assert_eq!(autoattach["method"], "Target.setAutoAttach");
+        assert_eq!(autoattach["params"]["autoAttach"], false);
+        assert_eq!(autoattach["params"]["flatten"], true);
+        browser.send(raw_attached_with_opener(
+            "s2",
+            "t2",
+            "page",
+            "about:blank",
+            true,
+            "t1",
+        ));
+        browser.reply(&autoattach, json!({}));
         let new_resume = browser.expect_on(1).await;
         assert_eq!(new_resume["method"], "Runtime.runIfWaitingForDebugger");
         assert_eq!(new_resume["sessionId"], "s2");
         browser.reply(&new_resume, json!({}));
-        let known_resume = browser.expect_on(1).await;
-        assert_eq!(known_resume["method"], "Runtime.runIfWaitingForDebugger");
-        assert_eq!(known_resume["sessionId"], "s1");
-        browser.reply(&known_resume, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
         let discover = browser.expect_on(1).await;
         assert_eq!(discover["method"], "Target.setDiscoverTargets");
         assert_eq!(discover["params"]["discover"], false);
         browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        assert_eq!(detach["params"]["sessionId"], "s1");
-        browser.reply(&detach, json!({}));
+        let final_page_resume = browser.expect_on(1).await;
+        assert_eq!(final_page_resume["method"], "Runtime.runIfWaitingForDebugger");
+        assert_eq!(final_page_resume["sessionId"], "s1");
+        let final_attach = browser.expect_on(1).await;
+        assert_eq!(final_attach["method"], "Target.attachToTarget");
+        assert_eq!(final_attach["params"]["targetId"], "t1");
+        assert_eq!(final_attach["params"]["flatten"], true);
+        browser.reply(&final_attach, json!({"sessionId":"s1-final"}));
+        let final_opener_resume = browser.expect_on(1).await;
+        assert_eq!(
+            final_opener_resume["method"],
+            "Runtime.runIfWaitingForDebugger"
+        );
+        assert_eq!(final_opener_resume["sessionId"], "s1-final");
+        let final_detach = browser.expect_on(1).await;
+        assert_eq!(final_detach["method"], "Target.detachFromTarget");
+        assert_eq!(final_detach["params"]["sessionId"], "s1-final");
         assert!(stopping.await.unwrap());
     }
 
@@ -1705,7 +1858,7 @@ mod tests {
         )
         .await;
         assert_quiet(&mut browser).await;
-        assert!(drive_disable(&service, "owner-a", &mut browser, 1, 2).await);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s1", "s2"]).await);
     }
 
     #[tokio::test]
@@ -1732,7 +1885,7 @@ mod tests {
             json!({"result":{"type":"object","value":{"applied":false,"dirty":false,"store":true,"reload":false}}}),
         );
         assert_quiet(&mut browser).await;
-        assert!(drive_disable(&service, "owner-a", &mut browser, 1, 1).await);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s1"]).await);
         assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
     }
 
@@ -1775,7 +1928,7 @@ mod tests {
             json!({"result":{"type":"object","value":{"applied":true,"dirty":false,"store":true,"reload":false}}}),
         );
         assert_quiet(&mut browser).await;
-        assert!(drive_disable(&service, "owner-a", &mut browser, 1, 2).await);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s1", "s2"]).await);
     }
 
     #[tokio::test]
@@ -1804,19 +1957,10 @@ mod tests {
             let service = Arc::clone(&service);
             async move { service.disable("owner-a").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            Vec::<String>::new()
+        );
         assert!(stopping.await.unwrap());
     }
 
@@ -1826,7 +1970,6 @@ mod tests {
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
-        // Repeated enable for the same owner is a no-op on the live connection.
         assert!(service.enable("owner-a").await);
         assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
         assert_quiet(&mut browser).await;
@@ -1835,57 +1978,38 @@ mod tests {
             let service = Arc::clone(&service);
             async move { service.enable("owner-b").await }
         });
-        let old_retain = browser.expect_on(1).await;
-        assert_eq!(old_retain["method"], "Target.setAutoAttach");
-        assert_eq!(old_retain["params"]["autoAttach"], true);
-        assert_eq!(old_retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&old_retain, json!({}));
-        let old_autoattach = browser.expect_on(1).await;
-        assert_eq!(old_autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(old_autoattach["params"]["autoAttach"], false);
-        browser.reply(&old_autoattach, json!({}));
-        let old_discover = browser.expect_on(1).await;
-        assert_eq!(old_discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(old_discover["params"]["discover"], false);
-        browser.reply(&old_discover, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            Vec::<String>::new()
+        );
         setup(&mut browser, 2).await;
         assert!(switching.await.unwrap());
         assert_eq!(browser.connections.load(Ordering::SeqCst), 2);
 
-        // A stop from the replaced owner must not touch the current worker.
         assert!(!service.disable("owner-a").await);
         assert_quiet(&mut browser).await;
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-b").await }
         });
-        let retain = browser.expect_on(2).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let autoattach = browser.expect_on(2).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(2).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 2).await,
+            Vec::<String>::new()
+        );
         assert!(stopping.await.unwrap());
         assert!(!service.disable("owner-b").await);
     }
 
     #[tokio::test]
-    async fn unanswered_command_expires_resumes_and_reconnects() {
+    async fn stalled_page_session_timeout_is_local_to_that_target() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
         browser.send(attached("s1", "t1", "page", "about:blank", true));
-        // Consume all three writes without acknowledging any of them.
         let _ = paused_pipeline(&mut browser, 1, "s1").await;
-        // Keep unrelated traffic flowing; the unanswered command must still hit its deadline.
+        install_page(&mut browser, 1, "s2", "t2", "about:blank", false).await;
+
         let noise = tokio::spawn({
             let server = browser.server.clone();
             async move {
@@ -1897,39 +2021,45 @@ mod tests {
             }
         });
         let started = Instant::now();
-        let retain = browser
+        let resume = browser
             .next_on_for(1, Duration::from_secs(5))
             .await
-            .expect("cleanup must run after the response deadline");
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let resume = browser
-            .next_on_for(1, Duration::from_secs(2))
-            .await
-            .expect("a paused page must be resumed before cleanup gives up");
+            .expect("the stalled session must be recovered at its deadline");
         assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
         assert_eq!(resume["sessionId"], "s1");
-        browser.reply(&resume, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
         assert!(started.elapsed() < Duration::from_secs(6));
         noise.abort();
+        assert_quiet(&mut browser).await;
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
 
-        // The worker reconnects and can install the hook again.
-        setup(&mut browser, 2).await;
-        install_page(&mut browser, 2, "s2", "t2", "about:blank", true).await;
-        assert!(drive_disable(&service, "owner-a", &mut browser, 2, 1).await);
-        assert_eq!(browser.connections.load(Ordering::SeqCst), 2);
+        install_page(&mut browser, 1, "s3", "t3", "about:blank", true).await;
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s2", "s3"]).await);
+    }
+
+    #[tokio::test]
+    async fn guard_check_timeout_keeps_the_hooked_store_page_attached() {
+        let mut browser = fake_cdp().await;
+        let service = test_service(&browser);
+        assert!(service.enable("owner-a").await);
+        setup(&mut browser, 1).await;
+        install_page(
+            &mut browser,
+            1,
+            "s1",
+            "t1",
+            "https://store.steampowered.com/app/570",
+            false,
+        )
+        .await;
+        let guard = browser.expect_on(1).await;
+        assert_eq!(guard["method"], "Runtime.evaluate");
+
+        assert_quiet_for(&mut browser, COMMAND_TIMEOUT + Duration::from_millis(300)).await;
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
+        install_page(&mut browser, 1, "s2", "t2", "about:blank", true).await;
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s1", "s2"]).await);
     }
 
     #[tokio::test]
@@ -1938,7 +2068,6 @@ mod tests {
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
-        // A running Store page starts a priming evaluation.
         install_page(
             &mut browser,
             1,
@@ -1950,7 +2079,6 @@ mod tests {
         .await;
         let check = browser.expect_on(1).await;
         assert_eq!(check["method"], "Runtime.evaluate");
-        // Another Store page is already hooked and must survive the first target's loss.
         install_page(
             &mut browser,
             1,
@@ -1960,40 +2088,20 @@ mod tests {
             true,
         )
         .await;
-        // The priming target goes away before its evaluation answers.
         browser.send(json!({"method":"Target.detachedFromTarget","params":{"sessionId":"s1"}}));
-        // Past the detached command's deadline the browser stays connected with s2 hooked.
         assert_quiet_for(&mut browser, COMMAND_TIMEOUT + Duration::from_millis(300)).await;
         assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
 
-        // A stalled command on another session still expires and cleans up the browser.
-        browser.send(attached("s3", "t3", "page", "about:blank", true));
-        let _ = paused_pipeline(&mut browser, 1, "s3").await;
-        let retain = browser
-            .next_on_for(1, Duration::from_secs(5))
-            .await
-            .expect("an unrelated session's deadline must still expire");
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let mut detaches = 0;
-        while detaches < 2 {
-            let command = browser.expect_on(1).await;
-            if command["method"] == "Target.detachFromTarget" {
-                detaches += 1;
-            }
-            browser.reply(&command, json!({}));
-        }
-        service.close().await;
+        install_page(&mut browser, 1, "s3", "t3", "about:blank", false).await;
+        assert_eq!(browser.connections.load(Ordering::SeqCst), 1);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 1, &["s2", "s3"]).await);
     }
-
     #[tokio::test]
     async fn owner_switch_waits_for_a_stalled_worker_to_resume_its_target() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
         setup(&mut browser, 1).await;
-        // The old worker's page pipeline never gets an acknowledgement.
         browser.send(attached("s1", "t1", "page", "about:blank", true));
         let _ = paused_pipeline(&mut browser, 1, "s1").await;
 
@@ -2001,54 +2109,28 @@ mod tests {
             let service = Arc::clone(&service);
             async move { service.enable("owner-b").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let resume = browser.expect_on(1).await;
-        assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
-        assert_eq!(resume["sessionId"], "s1");
-        browser.reply(&resume, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
-
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         setup(&mut browser, 2).await;
         assert!(switching.await.unwrap());
         assert!(!service.disable("owner-a").await);
         assert_quiet(&mut browser).await;
-        // The new owner has no targets yet, so its cleanup retains auto-attach without any
-        // resume, hook removal, or detach, then switches auto-attach and discovery off.
+
         let stopping = tokio::spawn({
             let service = Arc::clone(&service);
             async move { service.disable("owner-b").await }
         });
-        let retain = browser.expect_on(2).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let autoattach = browser.expect_on(2).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(2).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 2).await,
+            Vec::<String>::new()
+        );
         assert!(stopping.await.unwrap());
     }
 
     #[tokio::test]
-    async fn owner_switch_keeps_a_live_dispatcher_and_only_removes_future_hooks() {
+    async fn owner_switch_keeps_a_live_dispatcher_across_session_cleanup() {
         let mut browser = fake_cdp().await;
         let service = test_service(&browser);
         assert!(service.enable("owner-a").await);
@@ -2064,7 +2146,6 @@ mod tests {
         .await;
         let check = browser.expect_on(1).await;
         assert_eq!(check["method"], "Runtime.evaluate");
-        // The page already owns a dispatcher (possibly from a previous plugin instance).
         browser.reply(
             &check,
             json!({"result":{"type":"object","value":{"applied":true,"dirty":false,"store":true,"reload":false}}}),
@@ -2075,32 +2156,10 @@ mod tests {
             let service = Arc::clone(&service);
             async move { service.enable("owner-b").await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let resume = browser.expect_on(1).await;
-        assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&resume, json!({}));
-        // The command after resume is hook removal, never a Runtime.evaluate teardown
-        // against the live page.
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        assert_eq!(remove["params"]["identifier"], "hook-s1");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        assert_eq!(autoattach["params"]["autoAttach"], false);
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
-
-        // The new owner installs the hook for new documents while the old page keeps its shim.
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         setup(&mut browser, 2).await;
         assert!(switching.await.unwrap());
         install_page(
@@ -2112,7 +2171,7 @@ mod tests {
             true,
         )
         .await;
-        assert!(drive_disable(&service, "owner-b", &mut browser, 2, 1).await);
+        assert!(drive_disable(&service, "owner-b", &mut browser, 2, &["s2"]).await);
         assert_eq!(browser.connections.load(Ordering::SeqCst), 2);
     }
 
@@ -2177,7 +2236,7 @@ mod tests {
             true,
         )
         .await;
-        assert!(drive_disable(&service, "owner-a", &mut browser, 2, 1).await);
+        assert!(drive_disable(&service, "owner-a", &mut browser, 2, &["s2"]).await);
         assert_eq!(browser.connections.load(Ordering::SeqCst), 2);
     }
 
@@ -2257,27 +2316,10 @@ mod tests {
             let state = Arc::clone(&state);
             async move { state.shutdown().await }
         });
-        let retain = browser.expect_on(1).await;
-        assert_eq!(retain["method"], "Target.setAutoAttach");
-        assert_eq!(retain["params"]["autoAttach"], true);
-        assert_eq!(retain["params"]["waitForDebuggerOnStart"], false);
-        browser.reply(&retain, json!({}));
-        let resume = browser.expect_on(1).await;
-        assert_eq!(resume["method"], "Runtime.runIfWaitingForDebugger");
-        browser.reply(&resume, json!({}));
-        let remove = browser.expect_on(1).await;
-        assert_eq!(remove["method"], "Page.removeScriptToEvaluateOnNewDocument");
-        browser.reply(&remove, json!({}));
-        let autoattach = browser.expect_on(1).await;
-        assert_eq!(autoattach["method"], "Target.setAutoAttach");
-        browser.reply(&autoattach, json!({}));
-        let discover = browser.expect_on(1).await;
-        assert_eq!(discover["method"], "Target.setDiscoverTargets");
-        assert_eq!(discover["params"]["discover"], false);
-        browser.reply(&discover, json!({}));
-        let detach = browser.expect_on(1).await;
-        assert_eq!(detach["method"], "Target.detachFromTarget");
-        browser.reply(&detach, json!({}));
+        assert_eq!(
+            finish_cleanup(&mut browser, 1).await,
+            vec!["s1".to_owned()]
+        );
         shutdown.await.unwrap().unwrap();
         assert!(!state.store_input.disable("front-a").await);
         let _ = std::fs::remove_dir_all(&root);
