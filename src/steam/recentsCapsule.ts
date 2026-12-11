@@ -380,7 +380,7 @@ export const installRecentsCapsulePatch = (
       carousel.componentWillUnmount = wrapped;
       unmountHooks.set(carousel, { orig, hadOwn, wrapped });
     } catch {
-      // Non-extensible/read-only instances still untrack via ref(null) when ref-tracked.
+      // Non-extensible/read-only instances keep no unmount hook; dispose still untracks them.
     }
   };
 
@@ -424,28 +424,14 @@ export const installRecentsCapsulePatch = (
     if (originalRef && (typeof originalRef === "function" || typeof originalRef === "object")) {
       const cached = refWrapperCache.get(originalRef);
       if (cached) return cached;
-      let attached: any = null;
       const wrapped = (instance: any) => {
         try {
           assignRef(originalRef, instance);
         } catch {
           // Never block Steam's own carousel ref wiring.
         }
-        if (!instance) {
-          if (attached) {
-            untrackCarousel(attached);
-            attached = null;
-          }
-          return;
-        }
-        if (attached && attached !== instance) {
-          untrackCarousel(attached);
-        }
-        if (active) {
-          attached = instance;
+        if (instance && active) {
           trackCarousel(instance);
-        } else {
-          attached = null;
         }
       };
       refWrapperCache.set(originalRef, wrapped);
@@ -653,23 +639,10 @@ export const installRecentsCapsulePatch = (
     } catch (error) {
       log.warn("patch", "recents capsule unpatch failed", error);
     }
-    const refreshed = new Set<any>();
-    for (const carousel of Array.from(patchedInstances.keys())) {
-      restoreMountedProps(carousel);
-      restoreUnmountHook(carousel);
-      recomputeCarousel(carousel);
-      refreshed.add(carousel);
-    }
-    patchedInstances.clear();
     for (const carousel of Array.from(trackedCarousels)) {
-      restoreUnmountHook(carousel);
-      if (refreshed.has(carousel)) continue;
+      untrackCarousel(carousel);
       recomputeCarousel(carousel);
     }
-    for (const carousel of Array.from(markedContainers.keys())) {
-      unmarkCarouselContainer(carousel);
-    }
-    markedContainers.clear();
     for (const style of Array.from(injectedStyles)) {
       try {
         style.remove?.();
@@ -678,9 +651,5 @@ export const installRecentsCapsulePatch = (
       }
     }
     injectedStyles.clear();
-    for (const carousel of Array.from(unmountHooks.keys())) {
-      restoreUnmountHook(carousel);
-    }
-    trackedCarousels.clear();
   };
 };

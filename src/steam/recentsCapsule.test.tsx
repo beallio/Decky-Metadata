@@ -254,11 +254,11 @@ describe("installRecentsCapsulePatch", () => {
   });
 
   it("retries lazy VBC_ module resolution and cancels timers on dispose", () => {
-    let target: any = undefined;
+    let target: { render(props: unknown, ref?: unknown): unknown } | undefined;
     const callbacks: Array<() => void> = [];
     const cancelRetry = vi.fn();
-    const { deps } = makeDeps(undefined, {
-      findModuleChild: () => (target ? { Xd: target } : undefined),
+    const { deps, runHandler } = makeDeps(undefined, {
+      findModuleChild: (predicate) => (target ? predicate({ Xd: target }) : undefined),
       scheduleRetry: (cb) => {
         callbacks.push(cb);
         return callbacks.length;
@@ -266,11 +266,72 @@ describe("installRecentsCapsulePatch", () => {
       cancelRetry,
     });
     const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
     expect(callbacks).toHaveLength(1);
 
-    // Disposing while waiting cancels the pending timer.
+    target = makeHomeTarget();
+    callbacks[0]?.();
+    expect(
+      runHandler(target.render(makeRecentGamesProps([570], { itemWidth: 175 }))).props.fnGetColumnWidth(0),
+    ).toBe(175);
+
     dispose();
-    expect(cancelRetry).toHaveBeenCalledWith(1);
+    expect(cancelRetry).toHaveBeenCalledWith(2);
+  });
+
+  it("patches the Home renderer found in a mounted carousel's fiber ancestors", () => {
+    const homeTarget = makeHomeTarget();
+    const carousel = {
+      props: makeRecentGamesProps([570, 730], { itemWidth: 175 }),
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    const cardEl = {
+      __reactFiber$test: {
+        return: {
+          stateNode: carousel,
+          return: { type: homeTarget },
+        },
+      },
+    };
+    const { deps, runHandler } = makeDeps(undefined, {
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findSteamVar: () => undefined,
+      getCardDocument: () => ({ querySelectorAll: () => [cardEl] }),
+    });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    expect(
+      runHandler(homeTarget.render(makeRecentGamesProps([570], { itemWidth: 175 }))).props.fnGetColumnWidth(0),
+    ).toBe(175);
+  });
+
+  it("retries mounted-carousel discovery after the card document populates", () => {
+    const homeTarget = makeHomeTarget();
+    const callbacks: Array<() => void> = [];
+    let cards: unknown[] = [];
+    const recomputeGridSize = vi.fn();
+    const carousel = {
+      props: makeRecentGamesProps([570, 730], { itemWidth: 175 }),
+      m_refGrid: { recomputeGridSize },
+    };
+    const cardEl = { __reactFiber$test: { return: { stateNode: carousel } } };
+    const { deps } = makeDeps(homeTarget, {
+      getCardDocument: () => ({ querySelectorAll: () => cards }),
+      scheduleRetry: (callback) => {
+        callbacks.push(callback);
+        return callbacks.length;
+      },
+    });
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+    expect(callbacks).toHaveLength(1);
+
+    cards = [cardEl];
+    callbacks[0]?.();
+    expect(carousel.props.fnGetColumnWidth(0)).toBe(175);
+    expect(recomputeGridSize).toHaveBeenCalledWith({ columnIndex: 0, rowIndex: 0 });
   });
 
   it("composes cleanly with a grid.props.cellRenderer wrapper (like libraryCompatibilityIndicators) without recursion", () => {
@@ -394,12 +455,13 @@ describe("installRecentsCapsulePatch", () => {
     const dispose = installRecentsCapsulePatch(deps);
     cleanups.push(dispose);
 
-    // 2. Ref-tracked carousel that later unmounts via ref(null).
+    // 2. Ref-tracked carousel that later unmounts through its hook and ref(null).
     const refRecompute = vi.fn();
     const refUpdateArrows = vi.fn();
     const hostRef = vi.fn();
     const patchedOutput = runHandler(homeTarget.render(rawProps, hostRef));
     const refCarousel = {
+      componentWillUnmount: vi.fn(),
       m_refGrid: { recomputeGridSize: refRecompute },
       UpdateScrollArrows: refUpdateArrows,
     };
@@ -413,6 +475,7 @@ describe("installRecentsCapsulePatch", () => {
     expect(discoveredCarousel.props.fnItemRenderer).toBe(origFnRenderer);
     expect(discoveredCarousel.componentWillUnmount).toBe(origUnmount);
 
+    refCarousel.componentWillUnmount();
     patchedOutput.props.ref(null);
     expect(hostRef).toHaveBeenLastCalledWith(null);
 
@@ -450,6 +513,58 @@ describe("installRecentsCapsulePatch", () => {
     const patchedOutput = runHandler(viteTarget.render(rawProps));
     expect(patchedOutput.props.fnGetColumnWidth(0)).toBe(134);
     expect(patchedOutput.props.fnItemRenderer(0, 134, 314.5, 0).props.bFeatured).toBe(false);
+  });
+
+  it("keeps Recent Games tracked when Play Next shares its function ref", () => {
+    const homeTarget = makeHomeTarget();
+    const sharedRef = vi.fn();
+    const recentAttrs = new Map<string, string>();
+    const recentContainer = {
+      setAttribute: (name: string, value: string) => recentAttrs.set(name, value),
+      getAttribute: (name: string) => recentAttrs.get(name) ?? null,
+      removeAttribute: (name: string) => recentAttrs.delete(name),
+    };
+    const playNextAttrs = new Map<string, string>();
+    const playNextContainer = {
+      setAttribute: (name: string, value: string) => playNextAttrs.set(name, value),
+      getAttribute: (name: string) => playNextAttrs.get(name) ?? null,
+      removeAttribute: (name: string) => playNextAttrs.delete(name),
+    };
+    const { deps, runHandler } = makeDeps(homeTarget);
+    const dispose = installRecentsCapsulePatch(deps);
+    cleanups.push(dispose);
+
+    const recentOut = runHandler(homeTarget.render(makeRecentGamesProps([570, 730]), sharedRef));
+    const recentRecompute = vi.fn();
+    const originalUnmount = vi.fn();
+    const recentCarousel = {
+      props: recentOut.props,
+      m_refContainer: { current: recentContainer },
+      m_refGrid: { recomputeGridSize: recentRecompute },
+      componentWillUnmount: originalUnmount,
+    };
+    recentOut.props.ref(recentCarousel);
+    const recentUnmountHook = recentCarousel.componentWillUnmount;
+
+    const playNextOut = runHandler(
+      homeTarget.render(makeRecentGamesProps([10, 20], { showFeaturedItem: false }), sharedRef),
+    );
+    const playNextCarousel = {
+      props: playNextOut.props,
+      m_refContainer: { current: playNextContainer },
+      m_refGrid: { recomputeGridSize: vi.fn() },
+    };
+    playNextOut.props.ref(playNextCarousel);
+
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    expect(recentCarousel.componentWillUnmount).toBe(recentUnmountHook);
+    expect(sharedRef).toHaveBeenNthCalledWith(1, recentCarousel);
+    expect(sharedRef).toHaveBeenNthCalledWith(2, playNextCarousel);
+
+    dispose();
+    expect(recentRecompute).toHaveBeenCalledWith({ columnIndex: 0, rowIndex: 0 });
+    expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
+    expect(recentCarousel.componentWillUnmount).toBe(originalUnmount);
   });
 
   it("marks only featured Recent Games carousel containers, preserves markers across sibling carousels, matches only card 0 media, and cleans up on unmount/dispose", () => {
@@ -595,7 +710,7 @@ describe("installRecentsCapsulePatch", () => {
     recentCarousel.componentWillUnmount();
     expect(recentContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
 
-    // 5. Unmounting a ref-tracked carousel via ref(null) also removes the marker BEFORE dispose().
+    // 5. Unmounting a ref-tracked carousel through its hook removes the marker before ref(null).
     const hostRef = vi.fn();
     const refOut = runHandler(homeTarget.render(recentProps, hostRef));
     const refContainer = makeEl("div");
@@ -606,6 +721,7 @@ describe("installRecentsCapsulePatch", () => {
     };
     refOut.props.ref(refCarousel);
     expect(refContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBe("1");
+    refCarousel.componentWillUnmount();
     refOut.props.ref(null);
     expect(refContainer.getAttribute(RECENTS_CAPSULE_ATTR)).toBeNull();
 
