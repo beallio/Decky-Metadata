@@ -4,6 +4,13 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- **Steam Store controller input.** Work around a Steam bug that can stop the
+  D-pad and buttons on Store game pages, even without Metadata installed. The
+  repair is automatic, independent of Store info cards, and keeps review and
+  search text intact during plugin reloads.
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix
