@@ -49,27 +49,30 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
       disabled={disabled}
       onChange={(option) => onScopeChange(option.data)}
     />
-    {!syncConfigured ? null : devices.length === 0 ? (
-      <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.noDeviceData")}</div></Field>
-    ) : devices.map((device) => {
-      const timestamp = Number(device.last_seen);
-      const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86_400;
-      const freshness = device.failed ? "error" : fresh ? "success" : "warning";
-      const freshnessText = device.failed
-        ? t("playtimeSetup.freshnessFailed")
-        : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-      const lastSynced = Number.isFinite(timestamp) && timestamp > 0
-        ? formatDateTime(new Date(timestamp * 1000))
-        : t("playtimeSetup.neverSynced");
-      return <Field
-        key={device.device_id}
-        label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
-        description={t("playtimeSetup.lastSynced", { value: lastSynced })}
-        focusable={false}
-      >
-        <div style={inlineStatusStyle(freshness)}>{freshnessText}</div>
-      </Field>;
-    })}
+    {!syncConfigured ? null : <>
+      <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.deviceHint")}</div></Field>
+      {devices.length === 0 ? (
+        <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.noDeviceData")}</div></Field>
+      ) : devices.map((device) => {
+        const timestamp = Number(device.last_seen);
+        const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86_400;
+        const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+        const freshnessText = device.failed
+          ? t("playtimeSetup.freshnessFailed")
+          : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+        const lastActivity = Number.isFinite(timestamp) && timestamp > 0
+          ? formatDateTime(new Date(timestamp * 1000))
+          : t("playtimeSetup.neverSynced");
+        return <Field
+          key={device.device_id}
+          label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
+          description={`${t("playtimeSetup.lastActivity")}: ${lastActivity}`}
+          focusable={false}
+        >
+          <div style={inlineStatusStyle(freshness)}>{freshnessText}</div>
+        </Field>;
+      })}
+    </>}
   </>;
 }
 

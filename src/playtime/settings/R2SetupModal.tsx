@@ -20,14 +20,13 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
   const testConnection = async () => {
     if (busy) return;
     setBusy(true);
-    setFailed(false);
-    setResult("");
     try {
       const tested = await syncR2Test();
       if ("error" in tested) {
         setFailed(true);
         setResult(translateBackendError(tested.error));
       } else {
+        setFailed(false);
         setResult(t("playtimeSetup.r2ConnectionSuccess"));
       }
     } catch (error) {
@@ -53,9 +52,9 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
     <DialogControlsSection>
       <Field label={t("playtimeSetup.r2Bucket")} focusable={false}>{summary.bucket}</Field>
       <Field label={t("playtimeSetup.r2Endpoint")} focusable={false}>{summary.endpoint_host || t("common.unknown")}</Field>
-      {summary.access_key_prefix !== undefined ? <Field label={t("playtimeSetup.r2AccessKey")} focusable={false}>{summary.access_key_prefix}••••</Field> : null}
+      {summary.access_key_prefix ? <Field label={t("playtimeSetup.r2AccessKey")} focusable={false}>{summary.access_key_prefix.slice(0, 4)}••••</Field> : null}
       <DialogButton disabled={busy} onClick={() => void testConnection()}>
-        <ButtonLabel busy={busy}>{busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection")}</ButtonLabel>
+        <ButtonLabel busy={busy}>{busy ? t("playtimeSetup.testingConnection") : failed ? t("playtimeSetup.retry") : t("playtimeSetup.testConnection")}</ButtonLabel>
       </DialogButton>
       {result ? <Field focusable={false} childrenLayout="below">
         <div style={inlineStatusStyle(failed ? "error" : "success")}>{result}</div>

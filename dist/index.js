@@ -58078,18 +58078,18 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
             })),
         ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
         : [];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
-                const timestamp = Number(device.last_seen);
-                const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
-                const freshness = device.failed ? "error" : fresh ? "success" : "warning";
-                const freshnessText = device.failed
-                    ? t("playtimeSetup.freshnessFailed")
-                    : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-                const lastSynced = Number.isFinite(timestamp) && timestamp > 0
-                    ? formatDateTime(new Date(timestamp * 1000))
-                    : t("playtimeSetup.neverSynced");
-                return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: t("playtimeSetup.lastSynced", { value: lastSynced }), focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
-            })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.deviceHint") }) }), devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
+                        const timestamp = Number(device.last_seen);
+                        const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
+                        const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+                        const freshnessText = device.failed
+                            ? t("playtimeSetup.freshnessFailed")
+                            : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+                        const lastActivity = Number.isFinite(timestamp) && timestamp > 0
+                            ? formatDateTime(new Date(timestamp * 1000))
+                            : t("playtimeSetup.neverSynced");
+                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: `${t("playtimeSetup.lastActivity")}: ${lastActivity}`, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+                    })] })] });
 }
 
 const PLAYTIME_MODAL_SCROLL_STYLE = {
@@ -58159,7 +58159,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const accounts = scan.accounts.filter((account) => !account.already_imported);
     const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
     const [selectedAccounts, setSelectedAccounts] = SP_REACT.useState(accounts.map((account) => account.steam_id));
-    const [legacyTarget, setLegacyTarget] = SP_REACT.useState(scan.legacy?.claimed_by ?? currentUser ?? "");
+    const [legacyTarget, setLegacyTarget] = SP_REACT.useState("");
     const [busy, setBusy] = SP_REACT.useState(false);
     const [progress, setProgress] = SP_REACT.useState(null);
     const [result, setResult] = SP_REACT.useState(null);
@@ -58197,13 +58197,13 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
         { data: "", label: t("playtimeSetup.legacyDoNotImport") },
         ...legacyAccountIds.map((steamId) => ({ data: steamId, label: steamUserDisplayName(steamId) })),
     ];
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : t("playtimeSetup.importAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), bCancelDisabled: busy, onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.importFromPlayTime"), strOKButtonText: result ? t("playtimeSetup.done") : error ? t("playtimeSetup.retry") : t("playtimeSetup.importAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDisableBackgroundDismiss: busy, bOKDisabled: busy || (!result && !canImport), bCancelDisabled: busy, onOK: result ? () => closeModal?.() : runImport, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
             closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importAccountsHeading") }), accounts.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : accounts.map((account) => {
                         const summary = [
                             t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
                             t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
-                            t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
+                            `${t("playtimeSetup.lastActivity")}: ${formatPlaytimeDate(account.last_played) || t("common.unknown")}`,
                         ].join(" · ");
                         return SP_JSX.jsx(DFL.ToggleField, { label: steamUserDisplayName(account.steam_id), description: summary, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
                                 ? [...new Set([...current, account.steam_id])]
@@ -58211,7 +58211,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
                     }), legacyPending ? scan.legacy?.claimed_by
                         ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.legacyTarget"), focusable: false, children: steamUserDisplayName(scan.legacy.claimed_by) })
                         : SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.legacyTarget"), rgOptions: legacyOptions, selectedOption: legacyTarget, disabled: busy || Boolean(result), onChange: (option) => setLegacyTarget(option.data) })
-                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) }) }) }) : null, !result && selectedAccounts.length === 0 && !legacyPending ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : null] }) }) });
+                        : null, progress !== null ? SP_JSX.jsx(ProgressField, { nProgress: progress, sOperationText: result ? t("playtimeSetup.done") : t("playtimeSetup.importing"), childrenLayout: "below", childrenContainerWidth: "max", focusable: false }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null, result ? SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", children: [SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) }) }), result.sources.map((source) => SP_JSX.jsx("div", { children: `${steamUserDisplayName(source.target)} · ${t("playtimeSetup.sessionCount", { count: source.rows, value: formatNumber(source.rows) })}` }, `${source.source}:${source.target}`))] }) : null, !result && selectedAccounts.length === 0 && !legacyPending ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importNoAccounts") }) })) : null] }) }) });
 }
 
 function R2SetupModal({ summary, closeModal }) {
@@ -58223,8 +58223,6 @@ function R2SetupModal({ summary, closeModal }) {
         if (busy)
             return;
         setBusy(true);
-        setFailed(false);
-        setResult("");
         try {
             const tested = await syncR2Test();
             if ("error" in tested) {
@@ -58232,6 +58230,7 @@ function R2SetupModal({ summary, closeModal }) {
                 setResult(translateBackendError(tested.error));
             }
             else {
+                setFailed(false);
                 setResult(t("playtimeSetup.r2ConnectionSuccess"));
             }
         }
@@ -58246,7 +58245,7 @@ function R2SetupModal({ summary, closeModal }) {
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.r2ReviewTitle"), strOKButtonText: t("playtimeSetup.done"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy, bCancelDisabled: busy, onOK: () => { if (!busy)
             closeModal?.(); }, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix !== undefined ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix, "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
+            closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix.slice(0, 4), "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : failed ? t("playtimeSetup.retry") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
 }
 
 function SyncthingSetupModal({ status, onSaved, closeModal }) {
@@ -58254,24 +58253,42 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const [detection, setDetection] = SP_REACT.useState(null);
     const [selected, setSelected] = SP_REACT.useState([]);
     const [busy, setBusy] = SP_REACT.useState(false);
+    const [detecting, setDetecting] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
+    const applyDetection = (result) => {
+        setDetection(result);
+        if (!result.detected)
+            return;
+        const devices = result.devices.filter((device) => device.device_id !== result.my_id);
+        const configured = new Set(status?.syncthing.device_ids ?? []);
+        setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
+    };
     SP_REACT.useEffect(() => {
         let active = true;
         void syncSyncthingDetect().then((result) => {
-            if (!active)
-                return;
-            setDetection(result);
-            if (result.detected) {
-                const devices = result.devices.filter((device) => device.device_id !== result.my_id);
-                const configured = new Set(status?.syncthing.device_ids ?? []);
-                setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
-            }
+            if (active)
+                applyDetection(result);
         }).catch((reason) => {
             if (active)
                 setError(translateBackendError(reason));
         });
         return () => { active = false; };
     }, [status]);
+    const retryDetection = async () => {
+        if (detecting)
+            return;
+        setDetecting(true);
+        setError("");
+        try {
+            applyDetection(await syncSyncthingDetect());
+        }
+        catch (reason) {
+            setError(translateBackendError(reason));
+        }
+        finally {
+            setDetecting(false);
+        }
+    };
     const save = async () => {
         if (!detection?.detected || busy)
             return;
@@ -58295,11 +58312,12 @@ function SyncthingSetupModal({ status, onSaved, closeModal }) {
     const devices = detection?.detected
         ? detection.devices.filter((device) => device.device_id !== detection.my_id)
         : [];
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
+    const retryable = detection === null ? Boolean(error) : !detection.detected || devices.length === 0;
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy || detecting, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
             closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsx(DFL.Field, { label: SP_JSX.jsx("span", { style: { color: statusColor("warning") }, children: t("playtimeSetup.syncthingNotDetected") }), description: t("playtimeSetup.syncthingNotDetectedHint"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
                             ? [...new Set([...current, device.device_id])]
-                            : current.filter((id) => id !== device.device_id)) }, device.device_id)), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
+                            : current.filter((id) => id !== device.device_id)) }, device.device_id)), retryable ? SP_JSX.jsx(DFL.DialogButton, { disabled: busy || detecting, onClick: () => void retryDetection(), children: SP_JSX.jsx(ButtonLabel, { busy: detecting, children: t("playtimeSetup.retry") }) }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
 function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
@@ -58433,8 +58451,20 @@ function PlayTimeSection() {
     const setup = usePlaytimeSetupSnapshot();
     const showOwned = useOwnedModals();
     const pickerAbort = SP_REACT.useRef(null);
+    const activeUser = SP_REACT.useRef(snapshot.currentUser);
+    const feedbackUser = SP_REACT.useRef(snapshot.currentUser);
+    const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
+    const [syncResult, setSyncResult] = SP_REACT.useState("");
+    const [r2Busy, setR2Busy] = SP_REACT.useState(false);
+    activeUser.current = snapshot.currentUser;
     SP_REACT.useEffect(() => () => pickerAbort.current?.abort(), []);
     SP_REACT.useEffect(() => {
+        if (feedbackUser.current !== snapshot.currentUser) {
+            feedbackUser.current = snapshot.currentUser;
+            pickerAbort.current?.abort();
+            setSyncResult("");
+            playtimeSetupStore.setPeerStatuses([]);
+        }
         if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
             void playtimeSetupStore.refreshSyncStatus();
             void playtimeSetupStore.refreshImportScan();
@@ -58443,9 +58473,6 @@ function PlayTimeSection() {
             playtimeSetupStore.reset();
         }
     }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
-    const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
-    const [syncResult, setSyncResult] = SP_REACT.useState("");
-    const [r2Busy, setR2Busy] = SP_REACT.useState(false);
     const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
     const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
     const settings = snapshot.settings;
@@ -58485,25 +58512,33 @@ function PlayTimeSection() {
         if (r2Busy)
             return;
         setR2Busy(true);
-        playtimeSetupStore.setSyncError("");
         const controller = new AbortController();
         pickerAbort.current = controller;
+        const user = snapshot.currentUser;
+        const stale = () => controller.signal.aborted || activeUser.current !== user;
         try {
             const picker = typeof openFilePicker === "function"
                 ? openFilePicker
                 : globalThis.DeckyPluginLoader?.openFilePicker;
             if (!picker) {
-                playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+                if (!stale())
+                    playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
                 return;
             }
             const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"], undefined, undefined, undefined, controller.signal);
-            if (controller.signal.aborted)
+            if (stale())
                 return;
             const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
+            // Canceling the picker keeps earlier feedback untouched.
             if (!path)
                 return;
+            playtimeSetupStore.setSyncError("");
             const imported = await syncR2ImportConfig(path);
+            if (stale())
+                return;
             await refreshSyncStatus();
+            if (stale())
+                return;
             const summary = {
                 bucket: imported.bucket,
                 endpoint_host: imported.endpoint_host,
@@ -58514,7 +58549,7 @@ function PlayTimeSection() {
         }
         catch (error) {
             const message = error instanceof Error ? error.message : String(error ?? "");
-            if (!controller.signal.aborted && message && !/cancel/i.test(message))
+            if (!stale() && message && !/cancel/i.test(message))
                 playtimeSetupStore.setSyncError(translateBackendError(error));
         }
         finally {
@@ -58529,8 +58564,11 @@ function PlayTimeSection() {
         playtimeSetupStore.setSyncError("");
         playtimeSetupStore.setPeerStatuses([]);
         setSyncResult("");
+        const user = snapshot.currentUser;
         try {
             const result = await syncNow();
+            if (activeUser.current !== user)
+                return;
             playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
             setSyncResult(result.published
@@ -58539,22 +58577,34 @@ function PlayTimeSection() {
             await refreshSyncStatus();
         }
         catch (error) {
-            playtimeSetupStore.setSyncError(translateBackendError(error));
+            if (activeUser.current === user)
+                playtimeSetupStore.setSyncError(translateBackendError(error));
         }
         finally {
             setSyncBusy(false);
         }
     };
     const disconnectR2 = () => {
+        const user = snapshot.currentUser;
         let modal;
-        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", onOK: async () => {
+                if (activeUser.current !== user) {
+                    modal?.Close();
+                    return;
+                }
                 try {
                     await syncDisconnect();
+                    if (activeUser.current !== user) {
+                        modal?.Close();
+                        return;
+                    }
                     await refreshSyncStatus();
                     modal?.Close();
                 }
                 catch (error) {
-                    playtimeSetupStore.setSyncError(translateBackendError(error));
+                    if (activeUser.current === user)
+                        playtimeSetupStore.setSyncError(translateBackendError(error));
+                    modal?.Close();
                 }
             }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
     };

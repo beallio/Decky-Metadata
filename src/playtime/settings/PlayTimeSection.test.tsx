@@ -439,6 +439,127 @@ describe("PlayTime settings setup", () => {
     expect(harness.modal).toBeNull();
   });
 
+  it("treats canceling the credentials picker as a no-op", async () => {
+    harness.openFilePicker.mockResolvedValueOnce(undefined as never);
+    const tree = await mountedSection();
+    playtimeSetupStore.setSyncError("previous failure");
+    await control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(harness.modal).toBeNull();
+    expect(playtimeSetupStore.getSnapshot().syncError).toBe("previous failure");
+    expect(control(await mountedSection(), "ButtonItem", "playtimeSetup.importR2Credentials")?.props?.disabled).toBe(false);
+  });
+
+  it("ignores a credentials picker that resolves after the account changed", async () => {
+    const pending = Promise.withResolvers<{ realpath: string }>();
+    harness.openFilePicker.mockImplementationOnce(() => pending.promise);
+    const tree = await mountedSection();
+    control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    harness.snapshot.currentUser = "76561198000000009";
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    pending.resolve({ realpath: "/home/deck/Downloads/r2.json" });
+    await settle();
+
+    const signal = harness.openFilePicker.mock.calls[0]![9] as AbortSignal;
+    expect(signal.aborted).toBe(true);
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(harness.modal).toBeNull();
+  });
+
+  it("keeps the active provider until an R2 import commits and never tests R2 implicitly", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: [] },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    harness.openFilePicker.mockResolvedValueOnce(undefined as never);
+    const tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+
+    expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
+    expect(playtimeSetupStore.getSnapshot().syncStatus?.mode).toBe("syncthing");
+    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")).toBeUndefined();
+
+    harness.api.syncR2ImportConfig.mockImplementationOnce(async () => {
+      harness.syncStatusValue = {
+        ...harness.syncStatusValue,
+        mode: "r2",
+        r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+      };
+      return { bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" };
+    });
+    await control(await mountedSection(), "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();
+    await settle();
+    await settle();
+
+    expect(harness.api.syncR2Test).not.toHaveBeenCalled();
+    const modal = harness.modal as { props: Record<string, any> };
+    expect(modal.props.summary).toEqual({
+      bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD",
+    });
+    expect(playtimeSetupStore.getSnapshot().syncStatus?.mode).toBe("r2");
+    expect(control(await mountedSection(), "ButtonItem", "playtimeSetup.testConnection")).toBeDefined();
+  });
+
+  it("reports published and unchanged results from manual sync, which needs a configured provider", async () => {
+    const unconfigured = await mountedSection();
+    expect(control(unconfigured, "ButtonItem", "playtimeSetup.manualSync")?.props?.disabled).toBe(true);
+
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    let tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    tree = await mountedSection();
+    expect(nodes(tree).find((node) => node.type === "div" && node.props?.style?.status === "success")?.props?.children)
+      .toContain("playtimeSetup.syncPublished");
+
+    harness.api.syncNow.mockResolvedValueOnce({
+      published: false,
+      peers: { peers: [{ device_id: "device-a", rows: 0, status: "imported", error: null }] },
+    });
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    tree = await mountedSection();
+    expect(nodes(tree).find((node) => node.type === "div" && node.props?.style?.status === "success")?.props?.children)
+      .toContain("playtimeSetup.syncNoChange");
+  });
+
+  it("clears sync feedback and ignores a late sync result when the account changes", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    expect(nodes(await mountedSection()).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(true);
+
+    const pending = Promise.withResolvers<{ published: boolean; peers: { peers: [] } }>();
+    harness.api.syncNow.mockImplementationOnce(() => pending.promise);
+    await control(await mountedSection(), "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    harness.snapshot.currentUser = "76561198000000009";
+    renderSection();
+    harness.effects.forEach((effect) => effect());
+    pending.resolve({ published: true, peers: { peers: [] } });
+    await settle();
+
+    const next = renderSection();
+    expect(nodes(next).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(false);
+    expect(playtimeSetupStore.getSnapshot().syncError).toBe("");
+  });
+
   it("forwards fnOnClose to the imported R2 setup dialog", async () => {
     const tree = await mountedSection();
     control(tree, "ButtonItem", "playtimeSetup.importR2Credentials")!.props?.onClick();

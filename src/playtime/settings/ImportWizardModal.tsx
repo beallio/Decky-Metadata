@@ -25,7 +25,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   const accounts = scan.accounts.filter((account) => !account.already_imported);
   const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
   const [selectedAccounts, setSelectedAccounts] = useState(accounts.map((account) => account.steam_id));
-  const [legacyTarget, setLegacyTarget] = useState(scan.legacy?.claimed_by ?? currentUser ?? "");
+  const [legacyTarget, setLegacyTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlaytimeImportReport | null>(null);
@@ -64,7 +64,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
 
   return <ConfirmModal
     strTitle={t("playtimeSetup.importFromPlayTime")}
-    strOKButtonText={result ? t("playtimeSetup.done") : t("playtimeSetup.importAction")}
+    strOKButtonText={result ? t("playtimeSetup.done") : error ? t("playtimeSetup.retry") : t("playtimeSetup.importAction")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bDisableBackgroundDismiss={busy}
     bOKDisabled={busy || (!result && !canImport)}
@@ -82,7 +82,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
         const summary = [
           t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
           t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
-          t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
+          `${t("playtimeSetup.lastActivity")}: ${formatPlaytimeDate(account.last_played) || t("common.unknown")}`,
         ].join(" · ");
         return <ToggleField
           key={account.steam_id}
@@ -117,6 +117,9 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
       {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       {result ? <Field focusable={false} childrenLayout="below">
         <div style={inlineStatusStyle("success")}>{t("playtimeSetup.importResultSummary", { count: rows, value: formatNumber(rows) })}</div>
+        {result.sources.map((source) => <div key={`${source.source}:${source.target}`}>
+          {`${steamUserDisplayName(source.target)} · ${t("playtimeSetup.sessionCount", { count: source.rows, value: formatNumber(source.rows) })}`}
+        </div>)}
       </Field> : null}
       {!result && selectedAccounts.length === 0 && !legacyPending ? (
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.importNoAccounts")}</div></Field>

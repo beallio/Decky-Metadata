@@ -1,7 +1,7 @@
-import { ConfirmModal, DialogControlsSection, Field, ToggleField } from "@decky/ui";
+import { ConfirmModal, DialogButton, DialogControlsSection, Field, ToggleField } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
-import { inlineStatusStyle } from "../../styles";
+import { ButtonLabel, inlineStatusStyle } from "../../styles";
 import { statusColor } from "../../tokens";
 import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import { syncSyncthingDetect, syncSyncthingSetup } from "../api";
@@ -18,23 +18,39 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
   const [detection, setDetection] = useState<SyncthingDetection | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [detecting, setDetecting] = useState(false);
   const [error, setError] = useState("");
+
+  const applyDetection = (result: SyncthingDetection) => {
+    setDetection(result);
+    if (!result.detected) return;
+    const devices = result.devices.filter((device) => device.device_id !== result.my_id);
+    const configured = new Set(status?.syncthing.device_ids ?? []);
+    setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
+  };
 
   useEffect(() => {
     let active = true;
     void syncSyncthingDetect().then((result) => {
-      if (!active) return;
-      setDetection(result);
-      if (result.detected) {
-        const devices = result.devices.filter((device) => device.device_id !== result.my_id);
-        const configured = new Set(status?.syncthing.device_ids ?? []);
-        setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
-      }
+      if (active) applyDetection(result);
     }).catch((reason: unknown) => {
       if (active) setError(translateBackendError(reason));
     });
     return () => { active = false; };
   }, [status]);
+
+  const retryDetection = async () => {
+    if (detecting) return;
+    setDetecting(true);
+    setError("");
+    try {
+      applyDetection(await syncSyncthingDetect());
+    } catch (reason) {
+      setError(translateBackendError(reason));
+    } finally {
+      setDetecting(false);
+    }
+  };
 
   const save = async () => {
     if (!detection?.detected || busy) return;
@@ -57,11 +73,12 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
   const devices = detection?.detected
     ? detection.devices.filter((device) => device.device_id !== detection.my_id)
     : [];
+  const retryable = detection === null ? Boolean(error) : !detection.detected || devices.length === 0;
   return <ConfirmModal
     strTitle={t("playtimeSetup.configureSyncthing")}
     strOKButtonText={t("playtimeSetup.configureAction")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
-    bOKDisabled={!detection?.detected || busy}
+    bOKDisabled={!detection?.detected || busy || detecting}
     bCancelDisabled={busy}
     bDisableBackgroundDismiss={busy}
     onOK={save}
@@ -88,6 +105,9 @@ export function SyncthingSetupModal({ status, onSaved, closeModal }: SyncthingSe
           ? [...new Set([...current, device.device_id])]
           : current.filter((id) => id !== device.device_id))}
       />)}
+      {retryable ? <DialogButton disabled={busy || detecting} onClick={() => void retryDetection()}>
+        <ButtonLabel busy={detecting}>{t("playtimeSetup.retry")}</ButtonLabel>
+      </DialogButton> : null}
       {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
     </DialogControlsSection>
     </PlayTimeScrollPanel>

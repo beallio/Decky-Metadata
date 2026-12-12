@@ -76,8 +76,20 @@ export function PlayTimeSection() {
   const setup = usePlaytimeSetupSnapshot();
   const showOwned = useOwnedModals();
   const pickerAbort = useRef<AbortController | null>(null);
+  const activeUser = useRef(snapshot.currentUser);
+  const feedbackUser = useRef(snapshot.currentUser);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncResult, setSyncResult] = useState("");
+  const [r2Busy, setR2Busy] = useState(false);
+  activeUser.current = snapshot.currentUser;
   useEffect(() => () => pickerAbort.current?.abort(), []);
   useEffect(() => {
+    if (feedbackUser.current !== snapshot.currentUser) {
+      feedbackUser.current = snapshot.currentUser;
+      pickerAbort.current?.abort();
+      setSyncResult("");
+      playtimeSetupStore.setPeerStatuses([]);
+    }
     if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
       void playtimeSetupStore.refreshSyncStatus();
       void playtimeSetupStore.refreshImportScan();
@@ -85,9 +97,6 @@ export function PlayTimeSection() {
       playtimeSetupStore.reset();
     }
   }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
-  const [syncBusy, setSyncBusy] = useState(false);
-  const [syncResult, setSyncResult] = useState("");
-  const [r2Busy, setR2Busy] = useState(false);
   const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
   const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
   const settings = snapshot.settings;
@@ -134,26 +143,31 @@ export function PlayTimeSection() {
   const importR2Credentials = async () => {
     if (r2Busy) return;
     setR2Busy(true);
-    playtimeSetupStore.setSyncError("");
     const controller = new AbortController();
     pickerAbort.current = controller;
+    const user = snapshot.currentUser;
+    const stale = () => controller.signal.aborted || activeUser.current !== user;
     try {
       const picker: CancellableFilePicker | undefined = typeof openFilePicker === "function"
         ? openFilePicker
         : (globalThis as DeckyLoaderWithPicker).DeckyPluginLoader?.openFilePicker;
       if (!picker) {
-        playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+        if (!stale()) playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
         return;
       }
       const selected = await picker(
         0 as never, "/home/deck/Downloads", true, false, undefined, ["json"],
         undefined, undefined, undefined, controller.signal,
       );
-      if (controller.signal.aborted) return;
+      if (stale()) return;
       const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
+      // Canceling the picker keeps earlier feedback untouched.
       if (!path) return;
+      playtimeSetupStore.setSyncError("");
       const imported = await syncR2ImportConfig(path);
+      if (stale()) return;
       await refreshSyncStatus();
+      if (stale()) return;
       const summary = {
         bucket: imported.bucket,
         endpoint_host: imported.endpoint_host,
@@ -166,7 +180,7 @@ export function PlayTimeSection() {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error ?? "");
-      if (!controller.signal.aborted && message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
+      if (!stale() && message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
     } finally {
       pickerAbort.current = null;
       setR2Busy(false);
@@ -178,8 +192,10 @@ export function PlayTimeSection() {
     playtimeSetupStore.setSyncError("");
     playtimeSetupStore.setPeerStatuses([]);
     setSyncResult("");
+    const user = snapshot.currentUser;
     try {
       const result = await syncNow();
+      if (activeUser.current !== user) return;
       playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
       setSyncResult(result.published
@@ -187,12 +203,13 @@ export function PlayTimeSection() {
         : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
       await refreshSyncStatus();
     } catch (error) {
-      playtimeSetupStore.setSyncError(translateBackendError(error));
+      if (activeUser.current === user) playtimeSetupStore.setSyncError(translateBackendError(error));
     } finally {
       setSyncBusy(false);
     }
   };
   const disconnectR2 = () => {
+    const user = snapshot.currentUser;
     let modal: ModalHandle | undefined;
     modal = showOwned(<ConfirmModal
       strTitle={t("playtimeSetup.disconnectTitle")}
@@ -200,13 +217,17 @@ export function PlayTimeSection() {
       strOKButtonText={t("playtimeSetup.disconnectR2")}
       strCancelButtonText={t("editor.artwork.cancelAction")}
       bDestructiveWarning
+      {...{ focusButton: "secondary" }}
       onOK={async () => {
+        if (activeUser.current !== user) { modal?.Close(); return; }
         try {
           await syncDisconnect();
+          if (activeUser.current !== user) { modal?.Close(); return; }
           await refreshSyncStatus();
           modal?.Close();
         } catch (error) {
-          playtimeSetupStore.setSyncError(translateBackendError(error));
+          if (activeUser.current === user) playtimeSetupStore.setSyncError(translateBackendError(error));
+          modal?.Close();
         }
       }}
       onCancel={() => modal?.Close()}
