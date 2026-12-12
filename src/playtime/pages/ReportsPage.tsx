@@ -557,6 +557,17 @@ export function ReportsPage(): JSX.Element {
     );
   };
 
+  // Steam's Menu button is a menu, not a shortcut: Refresh lives here, not on a row.
+  const openMoreMenu = (target?: EventTarget | null) => {
+    returnFocusKeyRef.current = null;
+    showContextMenu(
+      <Menu label={t("playtimeSetup.otherActions")}>
+        <MenuItem onSelected={refreshReports}>{t("settings.action.refresh")}</MenuItem>
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
   const showChrome = snapshot.settingsLoaded && available;
 
   const handleButtonDown = showChrome
@@ -616,7 +627,7 @@ export function ReportsPage(): JSX.Element {
     : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
   const totalSessions = allPeriodGames.reduce((total, item) => total + item.sessions, 0);
   const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
-  const maxGameTime = Math.max(0, ...filteredGames.map((item) => item.totalTime));
+  const maxGameTime = allPeriodGames.reduce((max, item) => (item.totalTime > max ? item.totalTime : max), 0);
   const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
   const gameStart = safeGamePage * GAME_PAGE_SIZE;
   const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
@@ -1266,8 +1277,8 @@ export function ReportsPage(): JSX.Element {
       onSecondaryActionDescription={showChrome ? t("editor.artwork.filterActionHint") : undefined}
       onOptionsButton={showChrome ? (event) => openSortMenu(event.currentTarget) : undefined}
       onOptionsActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
-      onMenuButton={showChrome ? refreshReports : undefined}
-      onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}
+      onMenuButton={showChrome ? (event) => openMoreMenu(event.currentTarget) : undefined}
+      onMenuActionDescription={showChrome ? t("playtimeSetup.otherActions") : undefined}
     >
       {content}
     </PlayTimePageShell>

@@ -70630,6 +70630,11 @@ function ReportsPage() {
         const currentSort = snapshot.settings.selectedSortByOption;
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: sortOptions.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === currentSort, tone: option === currentSort ? "emphasis" : undefined, onSelected: () => changeSort(option), children: option === currentSort ? `✓ ${t(`playtimeSetup.sort_${option}`)}` : t(`playtimeSetup.sort_${option}`) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
     };
+    // Steam's Menu button is a menu, not a shortcut: Refresh lives here, not on a row.
+    const openMoreMenu = (target) => {
+        returnFocusKeyRef.current = null;
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: SP_JSX.jsx(DFL.MenuItem, { onSelected: refreshReports, children: t("settings.action.refresh") }) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
     const showChrome = snapshot.settingsLoaded && available;
     const handleButtonDown = showChrome
         ? (event) => {
@@ -70682,7 +70687,7 @@ function ReportsPage() {
         : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
     const totalSessions = allPeriodGames.reduce((total, item) => total + item.sessions, 0);
     const dailyAverage = activeDays > 0 ? totalTime / activeDays : 0;
-    const maxGameTime = Math.max(0, ...filteredGames.map((item) => item.totalTime));
+    const maxGameTime = allPeriodGames.reduce((max, item) => (item.totalTime > max ? item.totalTime : max), 0);
     const safeGamePage = Math.min(gamePage, Math.max(0, Math.ceil(filteredGames.length / GAME_PAGE_SIZE) - 1));
     const gameStart = safeGamePage * GAME_PAGE_SIZE;
     const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
@@ -70892,7 +70897,7 @@ function ReportsPage() {
                                                 setGamePage(safeGamePage + 1);
                                             }, bindTriggers: false, showTriggerGlyphs: false }) })) : null] })] }))] }) }));
     }
-    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.reports"), scrollable: true, hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onButtonDown: handleButtonDown, onCancel: leaveReports, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event.currentTarget) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? refreshReports : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.reports"), scrollable: true, hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onButtonDown: handleButtonDown, onCancel: leaveReports, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event.currentTarget) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? (event) => openMoreMenu(event.currentTarget) : undefined, onMenuActionDescription: showChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
 const statusKeys = {
