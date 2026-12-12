@@ -174,7 +174,8 @@ export type PlayTimeGameRowProps = {
   focusKey?: string;
   initialFocus?: boolean;
   actionDescription?: string;
-  onActivate: () => void;
+  /** Receives the pressed row so callers can hand gamepad focus back after a dialog closes. */
+  onActivate: (opener: Element | null) => void;
 };
 
 const steamBadgeIcon = (
@@ -314,8 +315,8 @@ export function PlayTimeGameRow({
       navKey={focusKey}
       data-playtime-focus-key={focusKey}
       data-reports-initial-focus={initialFocus ? "" : undefined}
-      onActivate={onActivate}
-      onClick={onActivate}
+      onActivate={(event) => onActivate((event?.currentTarget as Element | null) ?? null)}
+      onClick={(event) => onActivate(event?.currentTarget ?? null)}
       onOKActionDescription={actionDescription ?? t("playtimeScreens.gameActivityActionHint")}
     >
       <div

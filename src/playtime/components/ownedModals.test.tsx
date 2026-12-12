@@ -14,6 +14,31 @@ const state = vi.hoisted(() => ({
   takeNativeFocus: vi.fn(() => true),
 }));
 
+// Frames and timers the fake elements' windows queue; flushed by hand so the restore timing is deterministic.
+const frames: FrameRequestCallback[] = [];
+const timers: Array<{ callback: () => void; delay: number }> = [];
+
+const element = (isConnected = true) => ({
+  isConnected,
+  ownerDocument: {
+    defaultView: {
+      requestAnimationFrame: (callback: FrameRequestCallback) => frames.push(callback),
+      setTimeout: (callback: () => void, delay: number) => {
+        timers.push({ callback, delay });
+        return timers.length;
+      },
+    },
+  },
+}) as unknown as Element;
+
+const flushFrames = () => {
+  while (frames.length > 0) frames.shift()!(0);
+};
+
+const flushTimers = () => {
+  while (timers.length > 0) timers.shift()!.callback();
+};
+
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof ReactModule>();
   return {
@@ -46,9 +71,7 @@ vi.mock("../../steam/nativeFocus", () => ({
   takeNativeFocus: state.takeNativeFocus,
 }));
 
-import { useOwnedModals, type ShowOwnedModal } from "./ownedModals";
-
-const element = (isConnected = true) => ({ isConnected }) as unknown as Element;
+import { restoreFocusAfterModal, useOwnedModals, type ShowOwnedModal } from "./ownedModals";
 
 type Wrapper = ReactElement<{ modal: unknown; onGone: () => void }>;
 
@@ -72,6 +95,8 @@ beforeEach(() => {
   state.slots = [];
   state.deps = [];
   state.effects = [];
+  frames.length = 0;
+  timers.length = 0;
   state.showModal.mockReset();
   state.nativeFocusedElement.mockReset();
   state.nativeFocusedElement.mockReturnValue(null);
@@ -79,15 +104,96 @@ beforeEach(() => {
   state.takeNativeFocus.mockReturnValue(true);
 });
 
+describe("restoreFocusAfterModal", () => {
+  it("moves gamepad focus one frame after the dialog closes, once Steam has torn it down", () => {
+    const initiator = element();
+    restoreFocusAfterModal(initiator);
+
+    expect(frames).toHaveLength(1);
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+
+    flushFrames();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+    expect(state.takeNativeFocus).toHaveBeenCalledWith(initiator);
+  });
+
+  it("does not override focus Steam or a newer dialog already placed", () => {
+    state.nativeFocusedElement.mockReturnValue(element());
+    restoreFocusAfterModal(element());
+
+    flushFrames();
+
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+  });
+
+  it("drops the restore when the opener left the page before the frame", () => {
+    const initiator = element();
+    restoreFocusAfterModal(initiator);
+    Object.defineProperty(initiator, "isConnected", { value: false });
+
+    flushFrames();
+
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the dialog had no known opener", () => {
+    restoreFocusAfterModal(null);
+
+    expect(frames).toHaveLength(0);
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+  });
+
+  it("repairs focus lost after the frame passes, on the delayed recheck", () => {
+    const initiator = element();
+    restoreFocusAfterModal(initiator);
+
+    flushFrames();
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+    expect(timers.map((timer) => timer.delay)).toEqual([250]);
+
+    // Steam's active context is gone by the recheck: the page is still there, nothing is focused.
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledTimes(2);
+    expect(state.takeNativeFocus).toHaveBeenLastCalledWith(initiator);
+  });
+
+  it("does not take focus from a control that owns it by the recheck", () => {
+    const initiator = element();
+    restoreFocusAfterModal(initiator);
+    flushFrames();
+    expect(timers).toHaveLength(1);
+
+    state.nativeFocusedElement.mockReturnValue(element());
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+  });
+
+  it("drops the delayed recheck when the opener left the page", () => {
+    const initiator = element();
+    restoreFocusAfterModal(initiator);
+    flushFrames();
+
+    Object.defineProperty(initiator, "isConnected", { value: false });
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+  });
+});
+
 describe("useOwnedModals", () => {
   it("restores the control that opened the dialog when Steam leaves nothing focused", () => {
     const initiator = element();
     state.nativeFocusedElement.mockReturnValueOnce(initiator).mockReturnValueOnce(null);
     const { show } = renderHook();
-    const handle = { Close: vi.fn() };
-    const { wrapper } = openDialog(show, handle);
+    const { wrapper } = openDialog(show, { Close: vi.fn() });
 
     wrapper.props.onGone();
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+
+    flushFrames();
 
     expect(state.takeNativeFocus).toHaveBeenCalledWith(initiator);
   });
@@ -99,6 +205,7 @@ describe("useOwnedModals", () => {
     const { wrapper } = openDialog(show, { Close: vi.fn() });
 
     wrapper.props.onGone();
+    flushFrames();
 
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
   });
@@ -112,11 +219,11 @@ describe("useOwnedModals", () => {
     const second = openDialog(show, { Close: vi.fn() });
 
     first.wrapper.props.onGone();
-
-    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+    expect(frames).toHaveLength(0);
 
     state.nativeFocusedElement.mockReturnValueOnce(null);
     second.wrapper.props.onGone();
+    flushFrames();
 
     expect(state.takeNativeFocus).toHaveBeenCalledWith(secondOpener);
   });
@@ -133,9 +240,10 @@ describe("useOwnedModals", () => {
     expect(handle.Close).toHaveBeenCalledOnce();
     expect(show({ type: "Dialog", props: {} } as unknown as ReactElement)).toBeUndefined();
 
-    state.nativeFocusedElement.mockReturnValueOnce(null);
     wrapper.props.onGone();
+    flushFrames();
 
+    expect(frames).toHaveLength(0);
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
   });
 
@@ -146,7 +254,9 @@ describe("useOwnedModals", () => {
     const { wrapper } = openDialog(show, { Close: vi.fn() });
 
     wrapper.props.onGone();
+    flushFrames();
 
+    expect(frames).toHaveLength(0);
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
   });
 

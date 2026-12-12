@@ -32,7 +32,7 @@ import { inlineStatusStyle } from "../../styles";
 import { currentRouteHistoryKey } from "../../settingsRoute";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
-import { useOwnedModals } from "../components/ownedModals";
+import { restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
 import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import {
   confirmDeletePlaytimeSession,
@@ -707,7 +707,12 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     return () => { cancelled = true; };
   }, [available, refreshCount, snapshot.currentUser]);
 
-  const openManageModal = (targetGame: PlaytimeGame, historyEntry: string | null = null) => {
+  // `opener` is the row the user pressed; the route-opened window has none, so closing it leaves focus alone.
+  const openManageModal = (
+    targetGame: PlaytimeGame,
+    historyEntry: string | null = null,
+    opener: Element | null = null,
+  ) => {
     const entry = overall.find((item) => item.game.id === targetGame.id);
     let modal: { Close: () => void } | undefined;
     modal = showModal(
@@ -724,6 +729,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         closeModal={() => modal?.Close()}
         onClosed={() => {
           if (openModalRef.current?.handle === modal) openModalRef.current = null;
+          // Steam lost gamepad focus when the dialog closed over a page that is still showing.
+          restoreFocusAfterModal(opener);
         }}
       />,
     );
@@ -953,7 +960,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   focusKey={`playtime-manage-${item.game.id}`}
                   initialFocus={index === 0}
                   actionDescription={t("playtimeScreens.adjustTimeHeading")}
-                  onActivate={() => openManageModal(item.game)}
+                  onActivate={(opener) => openManageModal(item.game, null, opener)}
                 />
               )) : (
                 <PlayTimeMessage>

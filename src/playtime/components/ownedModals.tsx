@@ -7,6 +7,25 @@ export type ShowOwnedModal = (modal: ReactElement, props?: ShowModalProps) => Mo
 type ShowModalProps = Parameters<typeof showModal>[2];
 type OpenedModal = { handle: ModalHandle; initiator: Element | null };
 
+/**
+ * Hands gamepad focus back to the control that opened a dialog. Steam tears the dialog's focus
+ * context down after React unmounts it, so the move waits one frame; by then a newer dialog, a
+ * navigation off the page, or Steam's own restore may own focus instead. Steam can also drop the
+ * context it just restored ~100ms later, so one bounded retry follows.
+ */
+export function restoreFocusAfterModal(initiator: Element | null): void {
+  if (!initiator?.isConnected) return;
+  const target = initiator;
+  const view = target.ownerDocument.defaultView;
+  if (!view) return;
+  const restore = () => {
+    if (!target.isConnected || nativeFocusedElement()?.isConnected) return;
+    takeNativeFocus(target);
+  };
+  view.requestAnimationFrame(restore);
+  view.setTimeout(restore, 250);
+}
+
 // Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
 function OwnedModal({ modal, onGone, ...injected }: { modal: ReactElement; onGone: () => void } & Record<string, unknown>) {
   useEffect(() => onGone, []);
@@ -48,9 +67,8 @@ export function useOwnedModals(): ShowOwnedModal {
           open.current.splice(index, 1);
           // Steam restores focus itself. Only the dialog that closed last may hand it back, and only
           // when the opener is still on screen and nothing else (a newer dialog, another page) holds it.
-          if (leaving.current || !newest || !initiator?.isConnected) return;
-          if (nativeFocusedElement()?.isConnected) return;
-          takeNativeFocus(initiator);
+          if (leaving.current || !newest) return;
+          restoreFocusAfterModal(initiator);
         }}
       />,
       undefined,

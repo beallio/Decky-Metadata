@@ -1852,6 +1852,192 @@ describe("PlayTime screens", () => {
     expect(state.api.deleteSession).toHaveBeenCalledWith("s2");
   });
 
+  it("restores the expanded Daily game, its activity opener focus, and scroll when returning from Game activity", async () => {
+    vi.useFakeTimers();
+    try {
+      const activityDate = "2026-01-02";
+      const otherGame = { id: "99", name: "Balatro" };
+      const otherSession = { ...session, sessionId: "sess-2", date: "2026-01-02T18:30:00" };
+      state.api.dailyStatisticsForPeriod.mockResolvedValue({
+        data: [{
+          date: activityDate,
+          games: [
+            { game, totalTime: 3600, sessions: [session], lastSession: session },
+            { game: otherGame, totalTime: 1800, sessions: [otherSession], lastSession: otherSession },
+          ],
+          total: 5400,
+        }],
+        hasPrev: false,
+        hasNext: false,
+      });
+      const resetHooks = () => {
+        state.hookCursor = 0;
+        state.states = [];
+        state.memoValues = [];
+        state.memoDeps = [];
+        state.effectDeps = [];
+        state.effectCleanup = [];
+        state.pendingEffects = [];
+      };
+
+      state.historyKey = "day-activity-return";
+      state.snapshot.currentUser = "user";
+      let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: activityDate })));
+      // The default expansion is the first game; expanding the second proves the return state is what restores it.
+      (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
+        .props.onActivate as () => void)();
+      tree = nodes(renderOnce(() => DailyReportPage({ date: activityDate })));
+      const opener = tree.find((node) => node.type === "DialogButton" && node.props["data-daily-open-game"] === otherGame.id)!;
+      expect(opener).toBeDefined();
+      const scrollEl = { scrollTop: 640 } as HTMLElement;
+      const shell = tree.find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      // The fake harness stores refs as { current } objects; drive the shell DOM handle directly.
+      const shellRef = shell.props.ref as { current: unknown };
+      shellRef.current = {
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? scrollEl : null,
+      };
+      (opener.props.onClick as () => void)();
+      expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/game/${otherGame.id}`);
+
+      // Game activity leaves on one B press.
+      resetHooks();
+      const activityRoot = nodes(await renderWithEffects(() => GameActivityPage({ gameId: otherGame.id })))
+        .find((node) => node.type === "Focusable")!;
+      state.ui.navigateBack.mockClear();
+      (activityRoot.props.onCancelButton as () => void)();
+      expect(state.ui.navigateBack).toHaveBeenCalledOnce();
+
+      // Returning on the same history entry restores the drawer, the opener that launched activity, and scroll.
+      resetHooks();
+      state.nativeFocus.nativeFocusedElement.mockReturnValue(null);
+      state.nativeFocus.takeNativeFocus.mockClear();
+      const target = {
+        isConnected: true,
+        getAttribute: (name: string) => name === "data-daily-focus-key" ? `playtime-day-game-${otherGame.id}` : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      const restoredScrollEl = { scrollTop: 0 } as HTMLElement;
+      let returnedView = renderOnce(() => DailyReportPage({ date: activityDate }));
+      const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      const returnedRef = returnedRoot.props.ref as { current: unknown };
+      returnedRef.current = {
+        contains: () => true,
+        querySelectorAll: (selector: string) => selector === "[data-daily-focus-key]" ? [target] : [],
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? restoredScrollEl : null,
+      };
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        returnedView = renderOnce(() => DailyReportPage({ date: activityDate }));
+      }
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(target);
+      expect(restoredScrollEl.scrollTop).toBe(640);
+      const restoredOpeners = nodes(returnedView)
+        .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
+        .map((node) => node.props["data-daily-open-game"]);
+      expect(restoredOpeners).toEqual([game.id, otherGame.id]);
+    } finally {
+      state.historyKey = null;
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(["account", "day"] as const)("does not restore Daily expansion, opener focus, or scroll after a %s mismatch", async (mismatch) => {
+    vi.useFakeTimers();
+    try {
+      const activityDate = "2026-01-02";
+      const otherGame = { id: "99", name: "Balatro" };
+      const otherSession = { ...session, sessionId: "sess-2", date: "2026-01-02T18:30:00" };
+      state.api.dailyStatisticsForPeriod.mockResolvedValue({
+        data: [{
+          date: activityDate,
+          games: [
+            { game, totalTime: 3600, sessions: [session], lastSession: session },
+            { game: otherGame, totalTime: 1800, sessions: [otherSession], lastSession: otherSession },
+          ],
+          total: 5400,
+        }],
+        hasPrev: false,
+        hasNext: false,
+      });
+      const resetHooks = () => {
+        state.hookCursor = 0;
+        state.states = [];
+        state.memoValues = [];
+        state.memoDeps = [];
+        state.effectDeps = [];
+        state.effectCleanup = [];
+        state.pendingEffects = [];
+      };
+
+      state.historyKey = `day-mismatch-${mismatch}`;
+      state.snapshot.currentUser = "user";
+      let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: activityDate })));
+      (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
+        .props.onActivate as () => void)();
+      tree = nodes(renderOnce(() => DailyReportPage({ date: activityDate })));
+      const scrollEl = { scrollTop: 640 } as HTMLElement;
+      const shell = tree.find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      // The fake harness stores refs as { current } objects; drive the shell DOM handle directly.
+      const shellRef = shell.props.ref as { current: unknown };
+      shellRef.current = {
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? scrollEl : null,
+      };
+      (tree.find((node) => node.type === "DialogButton" && node.props["data-daily-open-game"] === otherGame.id)!
+        .props.onClick as () => void)();
+      expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/game/${otherGame.id}`);
+
+      // Another account (or another day) must never inherit this entry's expansion, focus, or scroll.
+      resetHooks();
+      state.snapshot.currentUser = mismatch === "account" ? "someone-else" : "user";
+      const returnDate = mismatch === "day" ? "2026-01-03" : activityDate;
+      state.nativeFocus.nativeFocusedElement.mockReturnValue(null);
+      state.nativeFocus.takeNativeFocus.mockClear();
+      const target = {
+        isConnected: true,
+        getAttribute: (name: string) => name === "data-daily-focus-key" ? `playtime-day-game-${otherGame.id}` : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      const restoredScrollEl = { scrollTop: 0 } as HTMLElement;
+      let returnedView = renderOnce(() => DailyReportPage({ date: returnDate }));
+      const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      const returnedRef = returnedRoot.props.ref as { current: unknown };
+      returnedRef.current = {
+        contains: () => true,
+        querySelectorAll: (selector: string) => selector === "[data-daily-focus-key]" ? [target] : [],
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? restoredScrollEl : null,
+      };
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        returnedView = renderOnce(() => DailyReportPage({ date: returnDate }));
+      }
+      vi.advanceTimersByTime(30);
+      expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+      expect(restoredScrollEl.scrollTop).toBe(0);
+      const restoredOpeners = nodes(returnedView)
+        .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
+        .map((node) => node.props["data-daily-open-game"]);
+      expect(restoredOpeners).toEqual([game.id]);
+    } finally {
+      state.historyKey = null;
+      vi.useRealTimers();
+    }
+  });
+
   it("parses and builds valid ISO local session datetimes in SessionEditModal helpers", () => {
     expect(parseSessionDateTime("2026-12-09T20:20:15")).toEqual({
       datePart: "2026-12-09",
