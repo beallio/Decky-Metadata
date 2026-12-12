@@ -61,8 +61,9 @@ function selectDialogCancel(doc: Document | undefined, dialogsBefore: number): v
     const cancel = dialog?.querySelector("button.DialogButton.Secondary");
     if (dialog && cancel) {
       const focused = nativeFocusedElement();
-      if (!focused || !dialog.contains(focused)) takeNativeFocus(cancel);
-      return;
+      if (focused && dialog.contains(focused)) return;
+      // The button can render before Steam registers its navigation node; retry until focus lands.
+      if (takeNativeFocus(cancel)) return;
     }
     if (--attempts > 0) view.setTimeout(attempt, 50);
   };

@@ -266,6 +266,20 @@ describe("useOwnedModals", () => {
     expect(state.takeNativeFocus).toHaveBeenCalledWith(confirm.cancel);
   });
 
+  it("retries Cancel until Steam has registered the dialog's navigation", () => {
+    state.nativeFocusedElement.mockReturnValue(element());
+    const { show } = renderHook();
+    openCancelFirst(show);
+    const confirm = dialogWithCancel();
+    dialogs.push(confirm.dialog);
+    state.takeNativeFocus.mockReturnValueOnce(false).mockReturnValue(true);
+
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledTimes(2);
+    expect(state.takeNativeFocus).toHaveBeenLastCalledWith(confirm.cancel);
+  });
+
   it("leaves focus Steam already placed inside the confirmation", () => {
     const confirm = dialogWithCancel();
     state.nativeFocusedElement.mockReturnValueOnce(element()).mockReturnValue(confirm.cancel);
