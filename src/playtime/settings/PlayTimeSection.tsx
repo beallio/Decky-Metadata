@@ -79,7 +79,7 @@ export function PlayTimeSection() {
   const activeUser = useRef(snapshot.currentUser);
   const feedbackUser = useRef(snapshot.currentUser);
   const [syncBusy, setSyncBusy] = useState(false);
-  const [syncResult, setSyncResult] = useState("");
+  const [syncResult, setSyncResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
   const [r2Busy, setR2Busy] = useState(false);
   activeUser.current = snapshot.currentUser;
   useEffect(() => () => pickerAbort.current?.abort(), []);
@@ -87,7 +87,7 @@ export function PlayTimeSection() {
     if (feedbackUser.current !== snapshot.currentUser) {
       feedbackUser.current = snapshot.currentUser;
       pickerAbort.current?.abort();
-      setSyncResult("");
+      setSyncResult(null);
       playtimeSetupStore.setPeerStatuses([]);
     }
     if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
@@ -105,6 +105,9 @@ export function PlayTimeSection() {
   const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
   const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
   const refreshImportScan = playtimeSetupStore.refreshImportScan;
+  const missingCredentials = Boolean(syncStatus && syncStatus.mode === "r2" && !syncStatus.r2.configured);
+  // Backend R2 failures surface as OS errors when no credentials file exists; point at the fix instead.
+  const credentialFailure = `${t("playtimeSetup.freshnessFailed")}. ${t("playtimeSetup.importR2Credentials")}`;
 
   const updateSettings = (update: (current: PlaytimeSettings) => PlaytimeSettings) => {
     const current = playtimeController.getSnapshot();
@@ -188,22 +191,38 @@ export function PlayTimeSection() {
   };
   const runSyncNow = async () => {
     if (syncBusy) return;
-    setSyncBusy(true);
-    playtimeSetupStore.setSyncError("");
-    playtimeSetupStore.setPeerStatuses([]);
-    setSyncResult("");
     const user = snapshot.currentUser;
+    setSyncResult(null);
+    playtimeSetupStore.setSyncError("");
+    if (missingCredentials) {
+      setSyncResult({ text: credentialFailure, tone: "error" });
+      return;
+    }
+    setSyncBusy(true);
+    playtimeSetupStore.setPeerStatuses([]);
     try {
       const result = await syncNow();
       if (activeUser.current !== user) return;
       playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
-      setSyncResult(result.published
-        ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
-        : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
+      const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));
+      setSyncResult(failed
+        ? { text: t("playtimeSetup.freshnessFailed"), tone: "error" }
+        : {
+          text: result.published
+            ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+            : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }),
+          tone: "success",
+        });
       await refreshSyncStatus();
     } catch (error) {
-      if (activeUser.current === user) playtimeSetupStore.setSyncError(translateBackendError(error));
+      if (activeUser.current !== user) return;
+      // Keep the local failure visible; refreshing still picks up the persisted last_error.
+      setSyncResult({
+        text: missingCredentials ? credentialFailure : translateBackendError(error),
+        tone: "error",
+      });
+      await refreshSyncStatus();
     } finally {
       setSyncBusy(false);
     }
@@ -235,6 +254,11 @@ export function PlayTimeSection() {
     />);
   };
 
+  const persistedFailure = syncStatus?.last_error
+    ? missingCredentials ? credentialFailure : translateBackendError(syncStatus.last_error)
+    : "";
+  const manualFailure = syncResult?.tone === "error" ? syncResult.text : "";
+  const syncFailure = syncError || manualFailure || (syncResult ? "" : persistedFailure);
   const canImport = Boolean(scan?.available && (
     scan.accounts.some((account) => !account.already_imported)
     || Boolean(scan.legacy?.present && !scan.legacy.already_imported)
@@ -342,8 +366,7 @@ export function PlayTimeSection() {
           disabled={toolsDisabled || !snapshot.currentUser}
           onScopeChange={(scope) => updateSetting("scope", scope)}
         /> : null}
-        {syncStatus?.last_error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{translateBackendError(syncStatus.last_error)}</div></Field> : null}
-        {syncError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncError}</div></Field> : null}
+        {syncFailure ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncFailure}</div></Field> : null}
         <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureAction")}</ButtonItem>
         <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
         {syncStatus?.r2.configured ? <>
@@ -351,9 +374,11 @@ export function PlayTimeSection() {
           <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
         </> : null}
         <ButtonItem layout="inline" label={t("playtimeSetup.manualSync")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
-          <ButtonLabel busy={syncBusy}>{syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow")}</ButtonLabel>
+          <ButtonLabel busy={syncBusy}>
+            {syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow")}
+          </ButtonLabel>
         </ButtonItem>
-        {syncResult ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult}</div></Field> : null}
+        {syncResult?.tone === "success" ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult.text}</div></Field> : null}
       </DialogControlsSection>
 
       <DialogControlsSection>

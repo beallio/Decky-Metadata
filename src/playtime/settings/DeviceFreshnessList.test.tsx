@@ -91,4 +91,27 @@ describe("DeviceFreshnessList", () => {
     expect(nodes(tree).filter((node) => node.type === "Field" && node.props?.label === "device-remote")).toHaveLength(1);
     expect(remote).toMatchObject({ status: "error", text: "playtimeSetup.freshnessFailed" });
   });
+
+  it("marks a local device with a sync error as failed and a never synced device as never, not out of date", () => {
+    const failed = DeviceFreshnessList({
+      status: syncStatus({ last_sync_at: null, last_error: "publish failed" }),
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+    const failedLocal = statusOf(failed, "playtimeSetup.thisDevice");
+
+    expect(failedLocal).toMatchObject({ status: "error", text: "playtimeSetup.freshnessFailed" });
+    expect(failedLocal.field?.props?.description).toBeUndefined();
+
+    const never = DeviceFreshnessList({
+      status: syncStatus({ last_sync_at: null, last_error: null }),
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+    const neverLocal = statusOf(never, "playtimeSetup.thisDevice");
+
+    expect(neverLocal).toMatchObject({ status: "idle", text: "playtimeSetup.neverSynced" });
+    expect(neverLocal.field?.props?.description).toBeUndefined();
+    expect(nodes(never).some((node) => node.props?.children === "playtimeSetup.freshnessStale")).toBe(false);
+  });
 });

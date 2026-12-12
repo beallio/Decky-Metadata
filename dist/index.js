@@ -3725,11 +3725,8 @@ var playtimeSetup$o = {
 	mergeHint: "عرض الوقت المجمّع على اللعبة الرئيسية في مكتبة Steam. تجمع التقارير الألعاب المرتبطة دائمًا.",
 	deviceHint: "تُظهر آخر مزامنة وقت وصول البيانات، وليس ما إذا كان الجهاز متصلًا.",
 	addMembers: "إضافة ألعاب",
-	longestSession: "أطول جلسة",
 	importExisting: "استيراد البيانات الحالية",
 	clearSearch: "مسح البحث",
-	syncMethod: "طريقة المزامنة",
-	off: "إيقاف",
 	retry: "إعادة المحاولة",
 	lastActivity: "آخر نشاط",
 	combinedTime: "الوقت المجمّع",
@@ -5044,11 +5041,8 @@ var playtimeSetup$n = {
 	mergeHint: "Показвай общото време за основната игра в библиотеката ти в Steam. Справките винаги обединяват свързаните игри.",
 	deviceHint: "Последната синхронизация показва кога са пристигнали данните, а не дали устройството е онлайн.",
 	addMembers: "Добави игри",
-	longestSession: "Най-дълга сесия",
 	importExisting: "Импортирай съществуващи данни",
 	clearSearch: "Изчисти търсенето",
-	syncMethod: "Метод на синхронизация",
-	off: "Изключено",
 	retry: "Опитай отново",
 	lastActivity: "Последна активност",
 	combinedTime: "Общо време",
@@ -6375,11 +6369,8 @@ var playtimeSetup$m = {
 	mergeHint: "Zobrazuje celkový čas u hlavní hry v knihovně Steam. Přehledy vždy slučují propojené hry.",
 	deviceHint: "Poslední synchronizace ukazuje, kdy data dorazila, ne zda je zařízení online.",
 	addMembers: "Přidat hry",
-	longestSession: "Nejdelší relace",
 	importExisting: "Importovat stávající data",
 	clearSearch: "Vymazat hledání",
-	syncMethod: "Způsob synchronizace",
-	off: "Vypnuto",
 	retry: "Zkusit znovu",
 	lastActivity: "Poslední aktivita",
 	combinedTime: "Celkový čas",
@@ -7694,11 +7685,8 @@ var playtimeSetup$l = {
 	mergeHint: "Zeigt die kombinierte Spielzeit beim Hauptspiel in deiner Steam-Bibliothek an. Berichte fassen verknüpfte Spiele immer zusammen.",
 	deviceHint: "Die letzte Synchronisierung zeigt, wann Daten eingegangen sind, nicht ob ein Gerät online ist.",
 	addMembers: "Spiele hinzufügen",
-	longestSession: "Längste Sitzung",
 	importExisting: "Vorhandene Daten importieren",
 	clearSearch: "Suche löschen",
-	syncMethod: "Synchronisierungsmethode",
-	off: "Aus",
 	retry: "Erneut versuchen",
 	lastActivity: "Letzte Aktivität",
 	combinedTime: "Kombinierte Zeit",
@@ -9013,11 +9001,8 @@ var playtimeSetup$k = {
 	mergeHint: "Εμφάνιση του συνδυασμένου χρόνου στο κύριο παιχνίδι της βιβλιοθήκης σου στο Steam. Οι αναφορές συνδυάζουν πάντα τα συνδεδεμένα παιχνίδια.",
 	deviceHint: "Ο τελευταίος συγχρονισμός δείχνει πότε έφτασαν τα δεδομένα, όχι αν η συσκευή είναι σε σύνδεση.",
 	addMembers: "Προσθήκη παιχνιδιών",
-	longestSession: "Μεγαλύτερη συνεδρία",
 	importExisting: "Εισαγωγή υφιστάμενων δεδομένων",
 	clearSearch: "Εκκαθάριση αναζήτησης",
-	syncMethod: "Μέθοδος συγχρονισμού",
-	off: "Ανενεργό",
 	retry: "Δοκιμή ξανά",
 	lastActivity: "Τελευταία δραστηριότητα",
 	combinedTime: "Συνδυασμένος χρόνος",
@@ -10332,11 +10317,8 @@ var playtimeSetup$j = {
 	mergeHint: "Show combined time on the main game in your Steam Library. Reports always combine linked games.",
 	deviceHint: "Last sync shows when data arrived, not whether a device is online.",
 	addMembers: "Add games",
-	longestSession: "Longest session",
 	importExisting: "Import existing data",
 	clearSearch: "Clear search",
-	syncMethod: "Sync method",
-	off: "Off",
 	retry: "Retry",
 	lastActivity: "Last activity",
 	combinedTime: "Combined time",
@@ -11657,11 +11639,8 @@ var playtimeSetup$i = {
 	mergeHint: "Muestra el tiempo combinado en el juego principal de tu biblioteca de Steam. Los informes siempre combinan los juegos vinculados.",
 	deviceHint: "La última sincronización indica cuándo llegaron los datos, no si un dispositivo está en línea.",
 	addMembers: "Añadir juegos",
-	longestSession: "Sesión más larga",
 	importExisting: "Importar datos existentes",
 	clearSearch: "Borrar búsqueda",
-	syncMethod: "Método de sincronización",
-	off: "Desactivado",
 	retry: "Reintentar",
 	lastActivity: "Última actividad",
 	combinedTime: "Tiempo combinado",
@@ -12976,11 +12955,8 @@ var playtimeSetup$h = {
 	mergeHint: "Näytä yhdistetty aika pääpelissä Steam-kirjastossasi. Raportit yhdistävät linkitetyt pelit aina.",
 	deviceHint: "Viimeisin synkronointi näyttää, milloin tiedot saapuivat, ei sitä, onko laite verkossa.",
 	addMembers: "Lisää pelejä",
-	longestSession: "Pisin istunto",
 	importExisting: "Tuo olemassa olevat tiedot",
 	clearSearch: "Tyhjennä haku",
-	syncMethod: "Synkronointitapa",
-	off: "Pois",
 	retry: "Yritä uudelleen",
 	lastActivity: "Viimeisin toiminta",
 	combinedTime: "Yhdistetty aika",
@@ -14301,11 +14277,8 @@ var playtimeSetup$g = {
 	mergeHint: "Affichez le temps combiné sur le jeu principal de votre bibliothèque Steam. Les rapports combinent toujours les jeux liés.",
 	deviceHint: "La dernière synchronisation indique quand les données sont arrivées, pas si un appareil est en ligne.",
 	addMembers: "Ajouter des jeux",
-	longestSession: "Session la plus longue",
 	importExisting: "Importer les données existantes",
 	clearSearch: "Effacer la recherche",
-	syncMethod: "Méthode de synchronisation",
-	off: "Désactivé",
 	retry: "Réessayer",
 	lastActivity: "Dernière activité",
 	combinedTime: "Temps combiné",
@@ -15626,11 +15599,8 @@ var playtimeSetup$f = {
 	mergeHint: "Mostra il tempo combinato sul gioco principale nella tua libreria Steam. I report combinano sempre i giochi collegati.",
 	deviceHint: "L'ultima sincronizzazione indica quando sono arrivati i dati, non se un dispositivo è online.",
 	addMembers: "Aggiungi giochi",
-	longestSession: "Sessione più lunga",
 	importExisting: "Importa dati esistenti",
 	clearSearch: "Cancella ricerca",
-	syncMethod: "Metodo di sincronizzazione",
-	off: "Disattivato",
 	retry: "Riprova",
 	lastActivity: "Ultima attività",
 	combinedTime: "Tempo combinato",
@@ -16851,11 +16821,8 @@ var playtimeSetup$e = {
 	mergeHint: "Steam ライブラリのメインゲームに合計時間を表示します。レポートには常にリンクされたゲームの時間が合算されます。",
 	deviceHint: "最終同期はデータが届いた日時を示すもので、デバイスがオンラインかどうかは示しません。",
 	addMembers: "ゲームを追加",
-	longestSession: "最長セッション",
 	importExisting: "既存データをインポート",
 	clearSearch: "検索をクリア",
-	syncMethod: "同期方法",
-	off: "オフ",
 	retry: "再試行",
 	lastActivity: "最終アクティビティ",
 	combinedTime: "合計時間",
@@ -18165,11 +18132,8 @@ var playtimeSetup$d = {
 	mergeHint: "Steam-ის ბიბლიოთეკაში მთავარ თამაშზე აჩვენე გაერთიანებული დრო. ანგარიშები ყოველთვის აერთიანებს დაკავშირებულ თამაშებს.",
 	deviceHint: "ბოლო სინქრონიზაცია აჩვენებს, როდის ჩამოვიდა მონაცემები და არა იმას, არის თუ არა მოწყობილობა ონლაინ.",
 	addMembers: "თამაშების დამატება",
-	longestSession: "უგრძესი სესია",
 	importExisting: "არსებული მონაცემების იმპორტი",
 	clearSearch: "ძიების გასუფთავება",
-	syncMethod: "სინქრონიზაციის მეთოდი",
-	off: "გამორთული",
 	retry: "ხელახლა ცდა",
 	lastActivity: "ბოლო აქტივობა",
 	combinedTime: "გაერთიანებული დრო",
@@ -19483,11 +19447,8 @@ var playtimeSetup$c = {
 	mergeHint: "Steam 라이브러리의 기본 게임에 합산 시간을 표시합니다. 보고서에는 항상 연결된 게임의 시간이 합산됩니다.",
 	deviceHint: "마지막 동기화는 데이터가 도착한 시점을 표시하며, 기기가 온라인인지 여부는 나타내지 않습니다.",
 	addMembers: "게임 추가",
-	longestSession: "최장 세션",
 	importExisting: "기존 데이터 가져오기",
 	clearSearch: "검색 지우기",
-	syncMethod: "동기화 방식",
-	off: "꺼짐",
 	retry: "다시 시도",
 	lastActivity: "최근 활동",
 	combinedTime: "합산 시간",
@@ -20797,11 +20758,8 @@ var playtimeSetup$b = {
 	mergeHint: "Toon gecombineerde tijd op het hoofdspel in je Steam-bibliotheek. Rapporten combineren altijd gekoppelde games.",
 	deviceHint: "Laatste synchronisatie toont wanneer gegevens binnenkwamen, niet of een apparaat online is.",
 	addMembers: "Games toevoegen",
-	longestSession: "Langste sessie",
 	importExisting: "Bestaande gegevens importeren",
 	clearSearch: "Zoekopdracht wissen",
-	syncMethod: "Synchronisatiemethode",
-	off: "Uit",
 	retry: "Opnieuw proberen",
 	lastActivity: "Laatste activiteit",
 	combinedTime: "Gecombineerde tijd",
@@ -22118,11 +22076,8 @@ var playtimeSetup$a = {
 	mergeHint: "Pokazuj łączny czas na głównej grze w bibliotece Steam. Raporty zawsze łączą połączone gry.",
 	deviceHint: "Ostatnia synchronizacja pokazuje, kiedy dotarły dane, a nie czy urządzenie jest online.",
 	addMembers: "Dodaj gry",
-	longestSession: "Najdłuższa sesja",
 	importExisting: "Importuj istniejące dane",
 	clearSearch: "Wyczyść wyszukiwanie",
-	syncMethod: "Metoda synchronizacji",
-	off: "Wyłączone",
 	retry: "Ponów",
 	lastActivity: "Ostatnia aktywność",
 	combinedTime: "Łączny czas",
@@ -23546,11 +23501,8 @@ var playtimeSetup$9 = {
 	mergeHint: "Mostra o tempo combinado no jogo principal na sua Biblioteca Steam. Os relatórios sempre combinam os jogos associados.",
 	deviceHint: "A última sincronização mostra quando os dados chegaram, não se um dispositivo está online.",
 	addMembers: "Adicionar jogos",
-	longestSession: "Sessão mais longa",
 	importExisting: "Importar dados existentes",
 	clearSearch: "Limpar pesquisa",
-	syncMethod: "Método de sincronização",
-	off: "Desativado",
 	retry: "Tentar novamente",
 	lastActivity: "Última atividade",
 	combinedTime: "Tempo combinado",
@@ -24871,11 +24823,8 @@ var playtimeSetup$8 = {
 	mergeHint: "Mostra o tempo combinado no jogo principal na sua Biblioteca Steam. Os relatórios combinam sempre os jogos associados.",
 	deviceHint: "A última sincronização mostra quando os dados chegaram, não se um dispositivo está online.",
 	addMembers: "Adicionar jogos",
-	longestSession: "Sessão mais longa",
 	importExisting: "Importar dados existentes",
 	clearSearch: "Limpar pesquisa",
-	syncMethod: "Método de sincronização",
-	off: "Desativado",
 	retry: "Tentar novamente",
 	lastActivity: "Última atividade",
 	combinedTime: "Tempo combinado",
@@ -26196,11 +26145,8 @@ var playtimeSetup$7 = {
 	mergeHint: "Afișează timpul combinat pe jocul principal din Biblioteca Steam. Rapoartele combină întotdeauna jocurile asociate.",
 	deviceHint: "Ultima sincronizare arată când au sosit datele, nu dacă un dispozitiv este online.",
 	addMembers: "Adaugă jocuri",
-	longestSession: "Cea mai lungă sesiune",
 	importExisting: "Importă datele existente",
 	clearSearch: "Golește căutarea",
-	syncMethod: "Metoda de sincronizare",
-	off: "Dezactivat",
 	retry: "Încearcă din nou",
 	lastActivity: "Ultima activitate",
 	combinedTime: "Timp combinat",
@@ -27527,11 +27473,8 @@ var playtimeSetup$6 = {
 	mergeHint: "Показывать общее время для основной игры в библиотеке Steam. Отчёты всегда объединяют связанные игры.",
 	deviceHint: "Последняя синхронизация показывает, когда поступили данные, а не в сети ли устройство.",
 	addMembers: "Добавить игры",
-	longestSession: "Самая длинная сессия",
 	importExisting: "Импортировать существующие данные",
 	clearSearch: "Очистить поиск",
-	syncMethod: "Способ синхронизации",
-	off: "Выкл.",
 	retry: "Повторить",
 	lastActivity: "Последняя активность",
 	combinedTime: "Общее время",
@@ -28846,11 +28789,8 @@ var playtimeSetup$5 = {
 	mergeHint: "Shfaq kohën e bashkuar te loja kryesore në Bibliotekën Steam. Raportet i bashkojnë gjithmonë lojërat e lidhura.",
 	deviceHint: "Sinkronizimi i fundit tregon kur mbërritën të dhënat, jo nëse një pajisje është online.",
 	addMembers: "Shto lojëra",
-	longestSession: "Sesioni më i gjatë",
 	importExisting: "Importo të dhënat ekzistuese",
 	clearSearch: "Pastro kërkimin",
-	syncMethod: "Metoda e sinkronizimit",
-	off: "Joaktive",
 	retry: "Provo përsëri",
 	lastActivity: "Aktiviteti i fundit",
 	combinedTime: "Koha e bashkuar",
@@ -30165,11 +30105,8 @@ var playtimeSetup$4 = {
 	mergeHint: "Visa sammanlagd speltid på huvudspelet i ditt Steam-bibliotek. Rapporter kombinerar alltid länkade spel.",
 	deviceHint: "Senast synkroniserad visar när data kom fram, inte om en enhet är online.",
 	addMembers: "Lägg till spel",
-	longestSession: "Längsta sessionen",
 	importExisting: "Importera befintlig data",
 	clearSearch: "Rensa sökningen",
-	syncMethod: "Synkroniseringsmetod",
-	off: "Av",
 	retry: "Försök igen",
 	lastActivity: "Senaste aktivitet",
 	combinedTime: "Sammanlagd tid",
@@ -31484,11 +31421,8 @@ var playtimeSetup$3 = {
 	mergeHint: "Birleşik süreyi Steam Kütüphanenizdeki ana oyunda göster. Raporlar bağlı oyunları her zaman birleştirir.",
 	deviceHint: "Son senkronizasyon, verilerin ne zaman ulaştığını gösterir; cihazın çevrimiçi olup olmadığını değil.",
 	addMembers: "Oyun ekle",
-	longestSession: "En uzun oturum",
 	importExisting: "Mevcut verileri içe aktar",
 	clearSearch: "Aramayı temizle",
-	syncMethod: "Senkronizasyon yöntemi",
-	off: "Kapalı",
 	retry: "Yeniden dene",
 	lastActivity: "Son etkinlik",
 	combinedTime: "Birleşik süre",
@@ -32815,11 +32749,8 @@ var playtimeSetup$2 = {
 	mergeHint: "Показувати об’єднаний час на головній грі у вашій бібліотеці Steam. Звіти завжди об’єднують пов’язані ігри.",
 	deviceHint: "Остання синхронізація показує, коли надійшли дані, а не чи пристрій онлайн.",
 	addMembers: "Додати ігри",
-	longestSession: "Найдовший сеанс",
 	importExisting: "Імпортувати наявні дані",
 	clearSearch: "Очистити пошук",
-	syncMethod: "Метод синхронізації",
-	off: "Вимкнено",
 	retry: "Повторити",
 	lastActivity: "Остання активність",
 	combinedTime: "Об’єднаний час",
@@ -34128,11 +34059,8 @@ var playtimeSetup$1 = {
 	mergeHint: "在 Steam 库中的主游戏上显示合并时间。报告始终会合并关联游戏。",
 	deviceHint: "上次同步显示的是数据到达的时间，而不是设备是否在线。",
 	addMembers: "添加游戏",
-	longestSession: "最长会话",
 	importExisting: "导入现有数据",
 	clearSearch: "清除搜索",
-	syncMethod: "同步方式",
-	off: "关闭",
 	retry: "重试",
 	lastActivity: "上次活动",
 	combinedTime: "合并时间",
@@ -35441,11 +35369,8 @@ var playtimeSetup = {
 	mergeHint: "在 Steam 媒體庫中的主要遊戲上顯示合併時間。報告一律會合併關聯遊戲。",
 	deviceHint: "上次同步顯示的是資料送達的時間，而不是裝置是否在線。",
 	addMembers: "新增遊戲",
-	longestSession: "最長工作階段",
 	importExisting: "匯入現有資料",
 	clearSearch: "清除搜尋",
-	syncMethod: "同步方式",
-	off: "關閉",
 	retry: "重試",
 	lastActivity: "上次活動",
 	combinedTime: "合併時間",
@@ -58069,7 +57994,7 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
     const syncConfigured = Boolean(status && status.mode !== "none");
     const devices = syncConfigured && status
         ? [
-            { device_id: status.device_id, last_seen: status.last_sync_at, failed: false, isLocal: true },
+            { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error), isLocal: true },
             ...status.peers.map((peer) => ({
                 device_id: peer.device_id,
                 last_seen: peer.imported_at,
@@ -58086,15 +58011,14 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
         : [];
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.deviceHint") }) }), devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
                         const timestamp = Number(device.last_seen);
-                        const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86400;
-                        const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+                        const synced = Number.isFinite(timestamp) && timestamp > 0;
+                        const fresh = synced && Date.now() / 1000 - timestamp < 86400;
+                        const freshness = device.failed ? "error" : !synced ? "idle" : fresh ? "success" : "warning";
                         const freshnessText = device.failed
                             ? t("playtimeSetup.freshnessFailed")
-                            : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-                        const lastActivity = Number.isFinite(timestamp) && timestamp > 0
-                            ? formatDateTime(new Date(timestamp * 1000))
-                            : t("playtimeSetup.neverSynced");
-                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: `${t("playtimeSetup.lastActivity")}: ${lastActivity}`, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+                            : !synced ? t("playtimeSetup.neverSynced")
+                                : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: synced ? `${t("playtimeSetup.lastActivity")}: ${formatDateTime(new Date(timestamp * 1000))}` : undefined, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
                     })] })] });
 }
 
@@ -58460,7 +58384,7 @@ function PlayTimeSection() {
     const activeUser = SP_REACT.useRef(snapshot.currentUser);
     const feedbackUser = SP_REACT.useRef(snapshot.currentUser);
     const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
-    const [syncResult, setSyncResult] = SP_REACT.useState("");
+    const [syncResult, setSyncResult] = SP_REACT.useState(null);
     const [r2Busy, setR2Busy] = SP_REACT.useState(false);
     activeUser.current = snapshot.currentUser;
     SP_REACT.useEffect(() => () => pickerAbort.current?.abort(), []);
@@ -58468,7 +58392,7 @@ function PlayTimeSection() {
         if (feedbackUser.current !== snapshot.currentUser) {
             feedbackUser.current = snapshot.currentUser;
             pickerAbort.current?.abort();
-            setSyncResult("");
+            setSyncResult(null);
             playtimeSetupStore.setPeerStatuses([]);
         }
         if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
@@ -58487,6 +58411,9 @@ function PlayTimeSection() {
     const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
     const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
     const refreshImportScan = playtimeSetupStore.refreshImportScan;
+    const missingCredentials = Boolean(syncStatus && syncStatus.mode === "r2" && !syncStatus.r2.configured);
+    // Backend R2 failures surface as OS errors when no credentials file exists; point at the fix instead.
+    const credentialFailure = `${t("playtimeSetup.freshnessFailed")}. ${t("playtimeSetup.importR2Credentials")}`;
     const updateSettings = (update) => {
         const current = playtimeController.getSnapshot();
         if (!current.settingsLoaded)
@@ -58566,25 +58493,41 @@ function PlayTimeSection() {
     const runSyncNow = async () => {
         if (syncBusy)
             return;
-        setSyncBusy(true);
-        playtimeSetupStore.setSyncError("");
-        playtimeSetupStore.setPeerStatuses([]);
-        setSyncResult("");
         const user = snapshot.currentUser;
+        setSyncResult(null);
+        playtimeSetupStore.setSyncError("");
+        if (missingCredentials) {
+            setSyncResult({ text: credentialFailure, tone: "error" });
+            return;
+        }
+        setSyncBusy(true);
+        playtimeSetupStore.setPeerStatuses([]);
         try {
             const result = await syncNow();
             if (activeUser.current !== user)
                 return;
             playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
-            setSyncResult(result.published
-                ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
-                : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }));
+            const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));
+            setSyncResult(failed
+                ? { text: t("playtimeSetup.freshnessFailed"), tone: "error" }
+                : {
+                    text: result.published
+                        ? t("playtimeSetup.syncPublished", { count: peers, value: formatNumber(peers) })
+                        : t("playtimeSetup.syncNoChange", { count: peers, value: formatNumber(peers) }),
+                    tone: "success",
+                });
             await refreshSyncStatus();
         }
         catch (error) {
-            if (activeUser.current === user)
-                playtimeSetupStore.setSyncError(translateBackendError(error));
+            if (activeUser.current !== user)
+                return;
+            // Keep the local failure visible; refreshing still picks up the persisted last_error.
+            setSyncResult({
+                text: missingCredentials ? credentialFailure : translateBackendError(error),
+                tone: "error",
+            });
+            await refreshSyncStatus();
         }
         finally {
             setSyncBusy(false);
@@ -58614,6 +58557,11 @@ function PlayTimeSection() {
                 }
             }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
     };
+    const persistedFailure = syncStatus?.last_error
+        ? missingCredentials ? credentialFailure : translateBackendError(syncStatus.last_error)
+        : "";
+    const manualFailure = syncResult?.tone === "error" ? syncResult.text : "";
+    const syncFailure = syncError || manualFailure || (syncResult ? "" : persistedFailure);
     const canImport = Boolean(scan?.available && (scan.accounts.some((account) => !account.already_imported)
         || Boolean(scan.legacy?.present && !scan.legacy.already_imported)));
     const sortOptionsTranslated = sortOptions$1.map((value) => ({
@@ -58632,7 +58580,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -68301,9 +68249,11 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
                         setSelectedIds(new Set([nextId]));
                     } })) : (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.selectGame"), focusable: false, children: group?.parentGameName ?? anchorId })), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [mode === "changeParent" ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: members
                                 .filter((member) => existingIds.has(member.gameId))
-                                .map((member) => ({ data: member.gameId, label: member.gameName })), onChange: (option) => setParentId(String(option.data)) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), focusable: false }, member.gameId))), mode !== "changeParent" ? linkable.map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))) : null, mode !== "changeParent" && linkable.length === 0
+                                .map((member) => ({ data: member.gameId, label: member.gameName })), onChange: (option) => setParentId(String(option.data)) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), focusable: false }, member.gameId))), mode !== "changeParent" ? linkable.map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, description: selectedIds.has(member.gameId)
+                                        ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
+                                        : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime), checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))) : null, mode !== "changeParent" && linkable.length === 0
                                     ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.emptyCandidates") })
-                                    : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) })] })] }) : null] }) });
+                                    : null] })] }) : null] }) });
 }
 function AssociationsPage() {
     const t = useT();
@@ -70353,7 +70303,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.managePlaytimeSubtitle") })] }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openAddUnplayedMenu(event?.currentTarget ?? null), onClick: (event) => openAddUnplayedMenu(event.currentTarget), children: SP_JSX.jsx("span", { children: `+ ${t("playtimeScreens.addUnplayedGame")}` }) })) : null] }) }) })] }));
-        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", alignItems: "flex-end", gap: 8 }, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }), search ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setSearch(""), onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onActivate: (opener) => openManageModal(item.game, null, opener) }, item.game.id))) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] })) })] })] }) }));
+        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", alignItems: "flex-end", gap: 8 }, children: [SP_JSX.jsx("div", { style: { flex: 1, minWidth: 0 }, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }) }), search ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setSearch(""), onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onActivate: (opener) => openManageModal(item.game, null, opener) }, item.game.id))) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] })) })] })] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, hideHeader: showChrome, topBar: topBar, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
 }

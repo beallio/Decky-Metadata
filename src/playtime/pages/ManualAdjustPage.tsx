@@ -834,11 +834,13 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
 
           <Focusable flow-children="row" style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
-            <TextField
-              label={t("playtimeScreens.filterSearchLabel")}
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
-            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <TextField
+                label={t("playtimeScreens.filterSearchLabel")}
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+              />
+            </div>
             {search ? (
               <Focusable
                 data-manage-action="clear-search"

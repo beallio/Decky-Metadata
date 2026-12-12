@@ -25,7 +25,7 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
   const syncConfigured = Boolean(status && status.mode !== "none");
   const devices = syncConfigured && status
     ? [
-        { device_id: status.device_id, last_seen: status.last_sync_at, failed: false, isLocal: true },
+        { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error), isLocal: true },
         ...status.peers.map((peer) => ({
           device_id: peer.device_id,
           last_seen: peer.imported_at,
@@ -55,18 +55,17 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.noDeviceData")}</div></Field>
       ) : devices.map((device) => {
         const timestamp = Number(device.last_seen);
-        const fresh = Number.isFinite(timestamp) && timestamp > 0 && Date.now() / 1000 - timestamp < 86_400;
-        const freshness = device.failed ? "error" : fresh ? "success" : "warning";
+        const synced = Number.isFinite(timestamp) && timestamp > 0;
+        const fresh = synced && Date.now() / 1000 - timestamp < 86_400;
+        const freshness = device.failed ? "error" : !synced ? "idle" : fresh ? "success" : "warning";
         const freshnessText = device.failed
           ? t("playtimeSetup.freshnessFailed")
+          : !synced ? t("playtimeSetup.neverSynced")
           : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-        const lastActivity = Number.isFinite(timestamp) && timestamp > 0
-          ? formatDateTime(new Date(timestamp * 1000))
-          : t("playtimeSetup.neverSynced");
         return <Field
           key={device.device_id}
           label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
-          description={`${t("playtimeSetup.lastActivity")}: ${lastActivity}`}
+          description={synced ? `${t("playtimeSetup.lastActivity")}: ${formatDateTime(new Date(timestamp * 1000))}` : undefined}
           focusable={false}
         >
           <div style={inlineStatusStyle(freshness)}>{freshnessText}</div>

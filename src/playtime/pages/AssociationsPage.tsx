@@ -217,6 +217,9 @@ function AssociationEditorModal({
         ) : null}
         <DialogControlsSection>
           <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
+          <Field label={t("playtimeSetup.combinedTime")} focusable={false}>
+            {formatPlaytimeDuration(combined, displayTime)}
+          </Field>
           {members.filter((member) => existingIds.has(member.gameId)).map((member) => (
             <Field
               key={member.gameId}
@@ -229,7 +232,9 @@ function AssociationEditorModal({
             <ToggleField
               key={member.gameId}
               label={member.gameName}
-              description={contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
+              description={selectedIds.has(member.gameId)
+                ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
+                : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime)}
               checked={selectedIds.has(member.gameId)}
               disabled={saving}
               onChange={(checked) => toggleMember(member.gameId, checked)}
@@ -238,9 +243,6 @@ function AssociationEditorModal({
           {mode !== "changeParent" && linkable.length === 0
             ? <PlayTimeMessage>{t("playtimeScreens.emptyCandidates")}</PlayTimeMessage>
             : null}
-          <Field label={t("playtimeSetup.combinedTime")} focusable={false}>
-            {formatPlaytimeDuration(combined, displayTime)}
-          </Field>
         </DialogControlsSection>
       </> : null}
     </PlayTimeScrollPanel>

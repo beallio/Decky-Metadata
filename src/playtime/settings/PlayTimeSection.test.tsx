@@ -864,8 +864,97 @@ describe("PlayTime settings setup", () => {
     const list = nodes(tree);
     const errors = list.filter((node) => node.type === "div" && node.props?.style?.status === "error");
 
-    expect(errors).toHaveLength(1);
+    expect(errors.map((node) => node.props?.children)).toEqual(["playtimeSetup.freshnessFailed", "playtimeSetup.freshnessFailed"]);
     expect(list.some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.thisDevice" && node.props?.childrenLayout === undefined)).toBe(true);
     expect(list.some((node) => node.type === "Field" && node.props?.label === "device-b" && String(node.props?.description).includes("2023-11-14T22:13:20.000Z"))).toBe(true);
+  });
+
+  const syncErrorBanners = (tree: Parameters<typeof nodes>[0]) => nodes(tree).filter((node) =>
+    node.type === "div" && node.props?.style?.status === "error" && node.props.children !== "playtimeSetup.freshnessFailed");
+
+  it("explains missing R2 credentials instead of surfacing a raw OS error", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "r2",
+      r2: { configured: false, bucket: null, endpoint_host: null },
+      last_error: "OS error 2",
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    const shown = syncErrorBanners(tree);
+
+    expect(shown).toHaveLength(1);
+    expect(String(shown[0]?.props?.children)).toContain("playtimeSetup.freshnessFailed");
+    expect(String(shown[0]?.props?.children)).toContain("playtimeSetup.importR2Credentials");
+    expect(String(shown[0]?.props?.children)).not.toContain("OS error 2");
+    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")).toBeUndefined();
+    expect(nodes(tree).find((node) => node.type === "ButtonLabel")?.props?.children).toBe("playtimeSetup.syncNow");
+
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    const next = await mountedSection();
+    const failures = syncErrorBanners(next);
+
+    expect(harness.api.syncNow).not.toHaveBeenCalled();
+    expect(failures).toHaveLength(1);
+    expect(String(failures[0]?.props?.children)).toContain("playtimeSetup.freshnessFailed");
+    expect(String(failures[0]?.props?.children)).toContain("playtimeSetup.importR2Credentials");
+    expect(String(failures[0]?.props?.children)).not.toContain("OS error 2");
+    expect(nodes(next).find((node) => node.type === "ButtonLabel")?.props?.children).toBe("playtimeSetup.retry");
+    expect(nodes(next).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(false);
+  });
+
+  it("keeps a rejected manual sync visible after refreshing status without duplicating it", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    const statusCalls = harness.api.syncStatus.mock.calls.length;
+    harness.api.syncNow.mockImplementationOnce(async () => {
+      harness.syncStatusValue = { ...harness.syncStatusValue, last_error: "disk full" };
+      throw new Error("disk full");
+    });
+
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    await settle();
+    const next = await mountedSection();
+    const failures = syncErrorBanners(next);
+
+    expect(harness.api.syncStatus.mock.calls.length).toBeGreaterThan(statusCalls);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]?.props?.children).toBe("disk full");
+    expect(nodes(next).find((node) => node.type === "ButtonLabel")?.props?.children).toBe("playtimeSetup.retry");
+  });
+
+  it("does not show a green result when a peer failed during manual sync", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    harness.api.syncNow.mockResolvedValueOnce({
+      published: true,
+      peers: { peers: [{ device_id: "device-a", rows: 0, status: "invalid", error: "bad snapshot" }] },
+    });
+    const tree = await mountedSection();
+
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    await settle();
+    const next = await mountedSection();
+    const banner = nodes(next).find((node) => node.type === "Field"
+      && node.props?.childrenLayout === "below"
+      && nodes(node.props?.children).some((child) => child.type === "div"
+        && child.props?.style?.status === "error"
+        && child.props?.children === "playtimeSetup.freshnessFailed"));
+
+    expect(nodes(next).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(false);
+    expect(banner).toBeDefined();
+    expect(nodes(next).find((node) => node.type === "ButtonLabel")?.props?.children).toBe("playtimeSetup.retry");
   });
 });

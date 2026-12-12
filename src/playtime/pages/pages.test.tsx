@@ -2582,6 +2582,8 @@ describe("PlayTime screens", () => {
     expect(toggles).toEqual(["Newcomer"]);
     expect(modalTree.some((node) => node.type === "Field" && node.props.label === "Parent One")).toBe(true);
     expect(modalTree.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("2 h");
+    // Unselected newcomers show only their duration; a share of the selected total would mislead.
+    expect(modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h");
 
     (modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.onChange as (checked: boolean) => void)(true);
     const updated = nodes(renderOnce(renderEditor));
