@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlayTime · Decky Metadata preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#1a9fff;--muted:#b8bcbf;--row:#23262e;font:clamp(16px,1.88vw,25px)/1.25 'Motiva Sans','Segoe UI',Arial,sans-serif;color:#dcdedf;background:#1b1e23}
+body{margin:0;height:100dvh;display:grid;grid-template:2.5rem minmax(0,1fr) 1.7rem / 28.1% 1fr}
+header,footer,aside div,.row,.actions{display:flex;align-items:center;gap:1rem}
+header,footer{grid-column:1/-1;background:#0d0e10;padding:0 1.5rem;color:white}
+header{justify-content:flex-end;font-weight:600}
+header button{margin-right:auto;width:auto;background:none;color:var(--muted);font-size:.76rem;padding:.25rem 0}
+svg{width:1.22rem;height:1.22rem;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header svg{width:1rem}
+.avatar{display:grid;place-items:center;background:linear-gradient(135deg,#23698b,#243047);border:2px solid #66c0f4;width:1.85rem;height:1.85rem;font-size:.85rem}
+aside{background:#2a2d33;color:var(--muted);overflow:auto;scrollbar-width:none}
+aside div{height:2.62rem;padding-left:2.2vw;gap:1.55vw;font-size:.98rem}
+aside [aria-current]{color:white;background:linear-gradient(90deg,#25455e,transparent);border-left:3px solid #66c0f4}
+hr{border:0;border-top:2px solid #414348;margin:.55rem 10%}
+main{padding:1.5rem 2.8vw 3rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#59616c transparent;scroll-padding:1rem}
+h1{font-size:1.38rem;color:white;margin:0 0 .65rem}h2{font-size:.97rem;letter-spacing:.035em;text-transform:uppercase;color:#a3a6aa;margin:1.95rem 0 .66rem}
+.row{justify-content:space-between;background:var(--row);border-radius:3px;min-height:2.95rem;padding:.72rem .75rem;margin-bottom:.37rem}
+small{display:block;font-size:.78rem;color:var(--muted);margin-top:.24rem;line-height:1.3}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--blue)}
+button,select,input[type=number]{width:10rem;max-width:50%;flex:none;background:#43464e;border:none;border-radius:3px;padding:.62rem .45rem;text-align:center}
+button:hover,select:hover{background:#535966}button:disabled{opacity:.45;cursor:default}
+label{cursor:pointer}input[type=checkbox]{appearance:none;background:#565c66;width:2.65rem;height:1.42rem;border-radius:1rem;margin:0;padding:.13rem;flex:none}
+input[type=checkbox]:before{content:'';display:block;background:white;width:1.16rem;height:1.16rem;border-radius:50%;box-shadow:0 1px 4px #0006}
+input:checked{background:var(--blue)}input:checked:before{margin-left:auto}
+.stepper output{min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.row:focus-within{background:#363e49}button:focus-visible,select:focus-visible,.row:focus-visible{outline:0;background:white;color:#10151a;box-shadow:0 5px 14px #0005}
+.row:focus-visible small,.row:focus-visible .good{color:#304554}input:focus-visible{outline:3px solid white;outline-offset:4px}
+.good{color:#a3d879}.warning{color:#ffd38c}.row:focus-visible.warning{color:#854400}
+footer{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.055em;gap:.45rem}footer span{margin-right:auto}kbd{font:inherit;color:#14161a;background:white;min-width:1.18em;border-radius:1rem;padding:.03em .32em;text-align:center}
+dialog{background:linear-gradient(150deg,#303b49,#20252d 60%);color:inherit;width:min(29rem,94vw);border:none;border-top:3px solid #67bce9;box-shadow:0 1rem 4rem #0009;padding:1.45rem;max-height:90dvh}dialog::backdrop{background:#070a10bf}dialog p{font-size:.9rem;color:#c5cbd2}.actions{margin-top:1.3rem;gap:.5rem}.actions button{flex:1}.primary{background:linear-gradient(105deg,#137cc0,#185cba);color:white}.actions .primary:hover{background:#168cd9}
+[hidden]{display:none!important}
+@media(max-width:680px){body{grid-template-columns:1fr}aside,header svg{display:none}main{padding:1rem}header,footer{padding:0 .75rem}.row{gap:.5rem}button,select{max-width:46%}header button{max-width:none}footer span{font-size:.56rem}dialog{padding:1rem}}
+h2{font-size:1rem;font-weight:500;text-transform:none;letter-spacing:normal;color:#c4c9cf;margin:1.45rem 0 .55rem}
+body.full main{grid-column:1/-1;padding:1rem 5vw 3rem}
+body.full aside{display:none}
+body.full header{gap:.7rem}
+header #back{margin:0;color:white}
+#page{max-width:58rem;margin:auto}
+#page h1{margin:0}
+.line,.tools,.tabs,.legend,.stats,.strip,.game,.hero,.period,.bar,.chart{display:flex;align-items:center;gap:.65rem}
+.line,.period{justify-content:space-between;margin-bottom:.6rem}
+.tools,.legend,.line,.stats{flex-wrap:wrap}
+.line h2{margin:0}.line h2+hr{flex:1;margin:0;border-width:1px}
+.tools button,.tools select,.period button,.tabs button,.line>select,.compact{width:auto;max-width:100%;padding:.4rem .75rem;font-size:.84rem}
+.tabs{justify-content:center;background:#111419;padding:.45rem;margin:0 0 .8rem;gap:.2rem}
+.tabs button{font-size:.68rem;text-transform:uppercase;font-weight:bold;background:none;border-radius:2rem;letter-spacing:.035em;padding:.42rem .8rem}
+.tabs button[aria-pressed=true]{background:#ffffff23}
+.tabs button:hover{background:#424750}
+.tabs button:focus-visible,.game:focus-visible,.chart button:focus-visible{background:white;color:#151a20}
+.tabs button:first-child,.tabs button:last-child{font-size:.58rem;background:#dcdedf;color:#10151a;padding:.16rem .48rem}
+.tabs button:first-child{margin-right:auto}.tabs button:last-child{margin-left:auto}
+.tabs button:focus-visible{outline:2px solid #66c0f4;outline-offset:2px}
+.period{justify-content:flex-start;font-weight:600}.period strong{margin-left:auto}
+.bar{height:.52rem;gap:2px;overflow:hidden;border-radius:.5rem;background:#363e49}
+.bar i{height:100%;background:var(--color)}
+.legend{margin:.45rem 0 1rem;gap:.38rem .92rem;font-weight:bold;font-size:.64rem;text-transform:uppercase;letter-spacing:.035em}
+.legend span:before{content:'';display:inline-block;width:.5rem;height:.5rem;margin-right:.3rem;background:var(--color);border-radius:100%}
+.legend b{color:#a9b2be;margin-left:.18rem}
+.chart{align-items:stretch;gap:.2rem;margin:.4rem 0}
+.chart button{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.24rem;font-size:.68rem;background:none;padding:.2rem 0;color:#c0cad4}
+.chart button:hover,.chart button[aria-pressed=true]{background:#394350}
+.chart{height:7rem;margin-bottom:.3rem;background:repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px),#ffffff15 calc(25% - 1px) 25%)}
+.chart .stack{width:68%;max-width:3rem;display:flex;flex-direction:column-reverse;border-radius:2px;overflow:hidden}
+.chart i{background:var(--color)}
+.chart .stack:empty{height:1px!important;background:#748494}
+.chart button:focus-visible{outline:2px solid white;background-color:#354352;color:white}
+.hero,.hero>div,.tools{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#page .game:not(.report-row)>span:first-child:not(.art){flex:1;min-width:0}
+#page .game strong{max-width:38%;white-space:normal}
+#page .legend{overflow-wrap:anywhere}
+#page .legend span{max-width:100%}
+#page .readout{overflow-wrap:anywhere}
+#page .timeline{overflow:clip;overflow-clip-margin:4px}
+.readout{font-size:.8rem;color:#c9d9e7;min-height:1.5rem;padding:.25rem 0}
+.game.report-row{border-left:4px solid var(--color)}
+.report-row>span:nth-child(2){min-width:0}
+.report-row .name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.report-row:focus .name{white-space:normal}
+.game strong{text-align:right}
+.game strong small{font-weight:400}
+.art.fallback{display:grid;place-items:center;color:white;font-size:.65rem;text-align:center;line-height:1.2}
+.metrics{border-block:1px solid #ffffff20;padding:.6rem 0;margin:.45rem 0 .75rem}
+.metrics small{margin:.12rem 0 0}
+.scope,.pager,.chips{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.scope button,.chips button,.pager button{font-size:.77rem;padding:.38rem .6rem;max-width:none}
+.scope button:not([aria-pressed=true],:focus-visible){background:transparent;color:#bbc6d1}
+.chips{margin:.4rem 0;font-size:.76rem}
+.chips span{padding:.35rem .55rem;background:#2e455a;overflow-wrap:anywhere;max-width:100%}
+.pager{justify-content:center;font-size:.8rem;margin:1rem 0}
+.timeline div+div{margin-top:.18rem}
+#page .date{font-size:.78rem;margin:.6rem 0 .2rem;color:#a6bdd0}
+#notice.reminder{white-space:pre-line;left:auto;right:1rem;transform:none;line-height:1.55;background:#192634}
+#notice.reminder::before{content:'DECKY METADATA';display:block;font-size:.65rem;color:#adbfcc}
+footer{justify-content:flex-end}
+dialog::backdrop{bottom:2rem}
+@media(max-width:680px){.metrics>div{flex-basis:43%}.report-row .art{width:19vw}.report-row strong small{white-space:normal}.report-row strong{max-width:30%}footer span{display:none}.game strong{white-space:normal}.chart:not(.dense) button{overflow:hidden}}
+.game{width:100%;max-width:none;background:transparent;text-align:left;padding:.48rem .5rem;gap:.9rem}
+.game:hover{background:#ffffff12}
+.game>span:nth-child(2){flex:1}
+.game small,.hero small,.stats small{font-size:.73rem}
+.game:focus-visible small,.row:focus-visible span{color:#3d4955}
+.game strong{font-size:.91rem;white-space:nowrap}
+.art{position:relative;flex:none;width:min(calc(var(--scale,1)*6.6rem),26vw);aspect-ratio:2.12;overflow:hidden;border-radius:3px;background:#172534}
+.art svg{display:block;width:100%;height:100%;stroke:none}
+.art b{position:absolute;inset:auto 0 8%;font-size:.53rem;letter-spacing:.07em;text-align:center;text-transform:uppercase;text-shadow:0 1px 4px #000;color:white}
+.hero{gap:1rem;margin:0 0 1rem}.hero .art{width:min(10rem,29vw)}
+.stats{margin:.9rem 0 1.2rem;gap:.8rem}.stats>div{flex:1;min-width:7rem}.stats small{margin:0 0 .18rem}
+.stats strong{font-size:1.12rem}
+input:not([type=range],[type=checkbox]){min-width:0;background:#10151c;border:1px solid #48505c;padding:.54rem;color:white;max-width:100%;border-radius:2px}
+input[type=search]{width:100%;margin:.2rem 0 .65rem}
+.row input:not([type=checkbox],[type=range]){max-width:54%}
+.timestamps{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.timestamps input{width:100%;margin-top:.3rem;cursor:text;font-variant-numeric:tabular-nums}
+.timestamps label{font-size:.82rem;color:#c8d2df}
+.timestamps input{font-size:.93rem}
+.danger{color:#ffbab3}.actions .danger{background:#9a392d;color:white}
+#content{overflow:auto;max-height:61dvh;padding:.28rem;scroll-padding:.3rem}
+#content h2:first-child{margin-top:0}
+progress{width:100%;accent-color:var(--blue)}
+.empty{padding:1.4rem 0;color:var(--muted)}
+#preview{white-space:nowrap}
+@media(max-width:680px){
+  body.full main{padding:1rem .7rem 2rem}
+  .tabs button{padding:.44rem .5rem;font-size:.64rem}
+  .game{gap:.55rem;padding:.5rem .1rem;font-size:.88rem}.game strong{font-size:.78rem}
+  .game small{font-size:.68rem}.art b{font-size:.39rem}.hero{flex-wrap:wrap}
+  .chart{gap:1px}.chart button{font-size:.56rem}.chart.dense button:nth-child(even) span{visibility:hidden}
+  .period{flex-wrap:wrap;font-size:.88rem}.period strong{font-size:.84rem}
+  .line h2+hr{display:none}header time{font-size:.83rem}
+  .row select{min-width:0}.legend{font-size:.6rem}
+  .actions button{max-width:none}.avatar{display:none}
+}
+#notice{position:fixed;bottom:2.25rem;left:50%;transform:translateX(-50%);padding:.6rem 1rem;background:#33485a;box-shadow:0 .4rem 1.2rem #0008;border-left:4px solid var(--blue);font-size:.8rem;z-index:2;pointer-events:none}
+#notice:empty{display:none}
+#more{margin-left:0;margin-right:auto;color:white}
+.full #preview{margin-right:0}
+#content .actions{margin-top:.6rem}
+#content .tabs{position:sticky;top:0;z-index:1}
+#content .art{width:4.8rem}
+#content .art b{font-size:.39rem}
+#content .game{font-size:.86rem}
+#content h2{margin-top:1rem}
+#content .row{padding:.55rem;gap:.55rem}
+#content .row input[type=text]{width:12rem}
+.row>span,.row>small,.game span{overflow-wrap:anywhere}
+.row .right{text-align:right;flex:none;max-width:48%}
+button.row{width:100%;max-width:100%;text-align:left}
+button.row:hover{background:#363e49}
+button.row:focus-visible{background:white;color:#10151a}
+.timeline{background:repeating-linear-gradient(90deg,#ffffff20 0 1px,transparent 1px 25%),#10151a;padding:.25rem 0}
+.timeline div{position:relative;height:1.1rem}
+.timeline button{position:absolute;top:0;min-width:5px;max-width:100%;height:100%;padding:0;background:var(--color)}
+.timeline button:is(:focus-visible,:hover){outline:3px solid white}
+.ticks{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin:.28rem 0 1rem}
+.game .art+span{flex:1}
+.game:focus-visible .art b{color:white}
+.game:focus-visible small{color:#304554}
+.chart button:disabled{opacity:.55}
+.dot{border-radius:50%;background:var(--blue);width:.68rem;height:.68rem;display:inline-block;margin-right:.3rem}
+#actions:empty{display:none}
+#content button.compact{max-width:100%}
+#content .tools{gap:.4rem}
+#content .tools button{flex:1}
+#content .tools button:focus-visible{color:#151a20}
+#content progress{height:.7rem}
+#content .stats strong{font-size:1rem}
+#content .tabs button{white-space:nowrap}
+#content .tabs button:first-child,#content .tabs button:last-child{padding:.16rem .38rem}
+#actions button:focus-visible{outline:2px solid white;outline-offset:2px}
+#actions .primary:focus-visible{background:white;color:#10151a}
+#actions button:disabled{cursor:not-allowed}
+#page h1:focus{outline:none}
+#content input[type=text]{width:100%}
+#content p{overflow-wrap:anywhere}
+#content .row .art{width:4rem}
+#adjustBody{padding-top:.55rem}
+#adjustBody h2{margin:.7rem 0 .35rem}
+#timeFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-bottom:.7rem}
+#timeFields label{font-size:.8rem;color:var(--muted)}
+#timeFields input{margin-top:.25rem;width:100%;max-width:100%;font-size:1rem;padding:.4rem}
+#manageHeader{position:sticky;top:0;background:#242e3a;z-index:2;padding:.25rem}
+#manageHeader .tabs{margin:.35rem 0 0}
+#manageHeader small{font-size:.72rem}
+#content:has(#manageHeader){scroll-padding-top:7.6rem}
+#content:has(#manageHeader) .game small{font-size:.7rem}
+@media(max-height:580px){#manageHeader{position:static}#content:has(#manageHeader){scroll-padding-top:.4rem}}
+#deviceList .row small{font-size:.74rem}
+#content .menu-item{padding:.65rem .55rem}
+#content .menu-item[aria-pressed=true]::after{content:'✓';margin-left:auto}
+@media(max-width:680px){
+  .full header time{display:none}
+  #content .tabs button{padding:.36rem;font-size:.62rem}
+  #content .row{font-size:.86rem}
+  #content .row input[type=number]{width:5rem}
+  #content .game{gap:.42rem}
+  #content .game strong{font-size:.7rem}
+  #content .art{width:3.8rem}
+  #notice{width:90%}
+  .row .right{font-size:.82rem}
+  .row>button{padding:.55rem .25rem}
+  #actions button{font-size:.87rem}
+  footer{gap:.25rem;font-size:.55rem}
+}
+.stepper{display:flex;align-items:center;gap:.25rem;justify-content:space-between}
+#timeFields .stepper button{width:1.85rem;min-width:0;max-width:32%;padding:.3rem 0}
+#timeFields>div{min-width:0}
+#adjustBody .tools{margin-bottom:.45rem}
+#timeFields.exact .stepper,#timeFields:not(.exact) input{display:none}
+#content input:is([type=date],[type=time]){display:block;width:100%;background:#101720;color:white;color-scheme:dark;border:0;padding:.45rem;font:inherit}
+#content .timestamps{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+#deviceList .row{cursor:default}
+#settingsError,#scan{padding:.6rem;line-height:1.4}
+#content .row select{max-width:48%}
+#content .line button{max-width:none}
+@media(max-width:510px){#timeFields:not(.exact){grid-template-columns:1fr}#timeFields:not(.exact)>div{display:flex;align-items:center;justify-content:space-between}.stepper{width:65%}.timestamps label{min-width:0}}
+#timeFields small{font-size:.73rem}
+#page .tools button{max-width:100%}
+#page .hero h1{overflow-wrap:anywhere}
+#page .results .game span{min-width:0}
+#page .results .game{overflow-wrap:anywhere}
+#page .tools{flex-wrap:wrap}
+@media(max-width:680px){
+  footer>span{display:none}
+  footer{white-space:nowrap;letter-spacing:0}
+  #content .tools button[data-step]{padding:.45rem .15rem;white-space:nowrap;font-size:.77rem}
+  #content .timestamps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #content input:is([type=date],[type=time]){min-width:0;padding:.3rem .1rem;font-size:.79rem}
+}
+</style>
+<header><button id="back" hidden>‹ Back</button><button id="preview">Preview options</button><button id="more" hidden>••• More</button>
+<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM11 21h2"/></svg>
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+<time>12:17 AM</time><span class="avatar">R</span></header>
+<aside aria-label="Settings categories, for context"></aside>
+<main>
+<section id="home">
+<h1>PlayTime</h1>
+<div class="row" tabindex="0">Active account<span id="user">River</span></div>
+<div id="settingsError" role="status" hidden></div>
+<label class="row"><span>Enable PlayTime<small>Track time in Steam and non-Steam games. Each Steam account has its own history.</small></span><input type="checkbox" id="enabled"></label>
+<div class="row warning" id="warning" tabindex="0" hidden>Disable the standalone PlayTime plugin to use tracking here.</div>
+<p id="welcome">Turn on PlayTime to explore reports, manage games and set up sync. This preview uses sample data only.</p>
+<div id="settings">
+<h2>Reports and tools</h2>
+<div class="row">Reports<button id="reports">View</button></div>
+<div class="row"><span>Manage playtime<small>Adjust totals, edit sessions or clear a game’s history.</small></span><button id="adjust">Manage</button></div>
+<div class="row">Tracking rules<button id="rules">Manage</button></div>
+<div class="row">Linked games<button id="groups">Manage</button></div>
+<h2>Display</h2>
+<label class="row"><span>Playtime scope<small>Choose which devices contribute to reports. This does not change sync.</small></span><select id="scope"><option>All devices</option><option>This device</option></select></label>
+<label class="row"><span>Show time in hours<small id="example">Example: 26 h 15 min</small></span><input id="hours" type="checkbox" checked></label>
+<label class="row">Show seconds<input id="seconds" type="checkbox"></label>
+<label class="row">Cover size<select id="size"><option value="50">50%</option><option value="75">75%</option><option selected value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="175">175%</option><option value="200">200%</option></select></label>
+<label class="row">Default sort order<select id="order"><option>Most played</option><option>Least played</option><option>Name</option><option>Recently launched</option><option>First played</option><option>Most launches</option><option>Fewest launches</option><option>Longest average session</option><option>Shortest average session</option></select></label>
+<label class="row">Start of week<select id="week"><option>Monday</option><option>Sunday</option></select></label>
+<h2>Tracking</h2>
+<label class="row">Break reminder<select id="interval"><option>Off</option><option>15 minutes</option><option>30 minutes</option><option>60 minutes</option><option>120 minutes</option></select></label>
+<label class="row"><span>Show merged playtime on parent games<small>Show combined playtime in your Steam Library for linked parent games. Reports always combine linked games.</small></span><input type="checkbox" id="combine"></label>
+<h2>Sync</h2>
+<label class="row"><span>Sync method<small>Use the same Steam account on each device. Switching methods keeps your playtime.</small></span><select id="method"><option>Off</option><option>Syncthing</option><option>Cloudflare R2</option></select></label>
+<div id="syncPanel"></div>
+<h2>Import existing PlayTime data</h2>
+<div id="scan" role="status" hidden></div>
+<div class="row" id="source"><span>Standalone PlayTime plugin<small>Copy recorded sessions without changing the original data.</small></span><button id="importer">Import</button></div>
+<div class="row" id="complete" tabindex="0" hidden>All available accounts have been imported.</div>
+</div>
+</section>
+<section id="page" hidden></section>
+</main>
+<footer><span>Decky Metadata · Preview</span><kbd>↑ ↓</kbd> Move <kbd>Enter</kbd> Select <kbd>Esc</kbd> Back</footer>
+<div id="notice" role="status"></div>
+<dialog aria-labelledby="title"><h1 id="title"></h1><div id="content"></div><div class="actions" id="actions"></div></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const categories = [
+  ['Metadata','M3 3h10l9 9-10 10-9-9z M8 8h.1'],
+  ['Artwork','M2 4h20v16H2z M3 17l5-5 4 4 5-7 5 6 M7 8h1'],
+  ['Compatibility status','M12 2a10 10 0 0 1 0 20 M9 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12'],
+  ['ProtonDB badges','M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0 M7 3a4 10 -30 1 0 10 18 4 10 -30 1 0-10-18 M17 3a4 10 30 1 0-10 18 4 10 30 1 0 10-18'],
+  ['HLTB times','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M12 6v6l4 3'],
+  ['Game trailers','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M10 8v8l6-4z'],
+  ['Mini achievements','M6 3h12v6a6 6 0 0 1-12 0z M6 5H1q0 7 6 7 M18 5h5q0 7-6 7 M12 15v6 M7 21h10'],
+  ['PlayTime','M3 10a9 9 0 1 1 2 8 M3 4v6h6 M13 7v6l4 2'],
+  ['Context menu','M2 5h20 M2 12h20 M2 19h20'],
+  ['Logs','M5 2h10l5 5v15H5z M14 2v6h6 M9 12h7 M9 16h7'],
+  ['Updates','M3 10a9 9 0 0 1 16-4l2 3 M21 3v6h-6 M21 14a9 9 0 0 1-16 4l-2-3 M3 21v-6h6'],
+  ['Versions','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0 M12 11v6 M12 7h.1']
+];
+document.querySelector('aside').innerHTML = categories.map(([name,path]) =>
+  `${name==='Logs'?'<hr>':''}<div ${name==='PlayTime'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</div>`).join('');
+document.querySelector('[aria-current]').scrollIntoView({block:'nearest'});
+const dialog=document.querySelector('dialog'), main=document.querySelector('main'),page=$('page');
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const row=(title,value,hint='')=>`<div class="row" tabindex="0"><span>${title}${hint?`<small>${hint}</small>`:''}</span><span class="right">${value}</span></div>`;
+const control=(title,action,id,handler,hint='')=>`<div class="row"><span>${title}${hint?`<small>${hint}</small>`:''}</span><button id="${id}" onclick="${handler}">${action}</button></div>`;
+let toastTimer,busy=false;
+function notice(message,reminder=false){
+  $('notice').classList.toggle('reminder',reminder);
+  clearTimeout(toastTimer);$('notice').textContent=message;
+  toastTimer=setTimeout(()=>$('notice').textContent='',reminder?6000:2800);
+}
+// Retain the actual form controls when a confirmation opens over an editor.
+const panels=[];
+function modal(title,body,action='Done',save){
+  if(dialog.open){
+    panels.push({nodes:[...dialog.childNodes],focus:document.activeElement,scroll:$('content').scrollTop});
+    dialog.replaceChildren();
+    dialog.innerHTML='<h1 id="title"></h1><div id="content"></div><div class="actions" id="actions"></div>';
+  }
+  $('title').textContent=title;$('content').innerHTML=body;
+  $('actions').innerHTML=`<button class="primary" id="ok">${action}</button>${save?'<button id="cancel">Cancel</button>':''}`;
+  $('ok').onclick=save||dismiss;
+  if(save)$('cancel').onclick=dismiss;
+  if(!dialog.open)dialog.showModal();
+  $('content').scrollTop=0;
+  dialog.querySelector('input:enabled,select:enabled,button:enabled')?.focus({preventScroll:true});
+}
+function dismiss(){
+  if(busy)return;
+  const previous=panels.pop();
+  if(!previous){closeAll();return}
+  dialog.replaceChildren(...previous.nodes);
+  $('content').scrollTop=previous.scroll;
+  previous.focus?.focus({preventScroll:true});
+}
+function closeAll(){
+  panels.length=0;dialog.close();$('content').replaceChildren();$('actions').replaceChildren();
+}
+dialog.oncancel=e=>{e.preventDefault();dismiss()};
+function confirmDelete(title,body,apply,action='Remove'){
+  modal(title,`<p>${body}</p>`,action,()=>{if(!rejectChange()){apply();finish()}});
+  $('ok').className='danger';$('cancel').focus();
+}
+let current='River',unavailable=false,loadingSettings=false,failNext=false,failImport=false;
+function rejectChange(){
+  if(!failNext)return false;
+  failNext=false;
+  $('notice').textContent='';
+  const message='Could not save changes. Nothing changed. Try again.';
+  if(dialog.open){
+    $('content').insertAdjacentHTML('afterbegin',`<p role="alert" class="warning">${message}</p>`);
+    $('content').scrollTop=0;
+  }else notice(message);
+  return true;
+}
+function update(){
+  const blocked=unavailable||loadingSettings;
+  $('user').textContent=unavailable?'Unavailable':current;
+  $('settingsError').hidden=!blocked;
+  $('settingsError').innerHTML=loadingSettings?'<progress></progress> Loading settings…':'Sign in to Steam to access this account’s playtime. <button onclick="unavailable=false;update()">Retry</button>';
+  $('settings').hidden=blocked||!$('enabled').checked||!$('warning').hidden;
+  $('welcome').hidden=blocked||$('enabled').checked||!$('warning').hidden;
+  $('enabled').disabled=blocked||!$('warning').hidden&&!$('enabled').checked;
+}
+const preferences=['enabled','scope','hours','seconds','size','order','week','interval','combine'];
+function preferenceValues(){
+  return Object.fromEntries(preferences.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));
+}
+function restorePrefs(values){
+  for(const [id,value] of Object.entries(values))$(id)[$(id).type==='checkbox'?'checked':'value']=value;
+  $('example').textContent='Example: '+duration(94532);update();
+}
+for(const id of preferences)$(id).onchange=()=>{
+  const account=accounts[current];
+  if(rejectChange())return restorePrefs(account.prefs);
+  account.prefs=preferenceValues();restorePrefs(account.prefs);
+};
+const peer='Desktop PC',deviceName='Steam Deck';
+let detected=true,syncing=false,noPairs=false,testFailed=false;
+const method=()=>accounts[current].mode;
+const configured=()=>method()!==0;
+const deviceNames=[peer,'Living Room PC','Laptop','Handheld PC'];
+function syncPanel(){
+  const state=accounts[current],mode=state.mode;
+  $('method').selectedIndex=mode;$('method').disabled=syncing;
+  const setup=mode===1?control('Shared devices','Configure','syncthing','syncthingSetup()',state.paired.join(', ')):
+    mode===2?control('Bucket · river-playtime','Import','r2','importBucket()')+control('Connection','Test connection','test','connectionTest()')+
+    control('Disconnect Cloudflare R2','Disconnect','disconnect','disconnectBucket()'):'';
+  $('syncPanel').innerHTML=setup+(mode?`<div class="row"><span>Sync playtime<small>Syncs automatically about a minute after you finish playing.</small></span><button id="sync" onclick="runSync()">${syncing?'Syncing…':'Sync now'}</button></div>
+    ${syncing?'<progress aria-label="Syncing playtime"></progress>':''}
+    <div id="deviceList"><h2>Device activity</h2><small>Last successful activity, not whether a device is online.</small>
+    ${state.devices.length?state.devices.map(([name,when,status],i)=>`<div class="row" tabindex="0"><span>${name}<small>${when}</small></span><span class="${status.includes('failed')?'danger':status==='Up to date'?'good':'warning'}">${status}</span></div>`).join(''):'<p>No device data yet. Run Sync now on both devices.</p>'}
+    ${state.devices.some(d=>d[2].includes('failed'))?control('Check your connection and account. Imported history is kept.','Retry','retrySync','runSync()'):''}</div>`:'');
+  $('syncPanel').querySelectorAll('button').forEach(b=>b.disabled=syncing);
+}
+function runSync(result='Successful'){
+  if(syncing||!configured())return;
+  const state=accounts[current];
+  syncing=true;syncPanel();
+  setTimeout(()=>{
+    syncing=false;
+    if(!state.devices.length)state.devices=[[deviceName+' (This device)','Never','Waiting for data'],...(state.mode===1?state.paired:[peer]).map(name=>[name,'Never','Waiting for data'])];
+    const [here,remote]=state.devices;
+    if(result==='Sync failed')here[2]=result;
+    else{
+      here[1]='Last synced just now';here[2]='Up to date';
+      if(result==='Waiting for data'){remote[1]='Never';remote[2]=result}
+      else if(result==='Import failed')remote[2]=result;
+      else{remote[1]='Last imported just now';remote[2]='Up to date'}
+    }
+    syncPanel();
+    if(state!==accounts[current])return;
+    notice(result==='Successful'?'Changes published · '+remote[0]+' checked':result);
+    if(route.name==='home'&&!dialog.open)$('sync')?.focus();
+  },850);
+}
+function selectProvider(mode,paired=[]){
+  if(rejectChange())return;
+  const state=accounts[current];
+  if(state.mode!==mode||mode===1&&state.paired.join()!==paired.join())state.devices=[];
+  $('notice').textContent='';
+  state.mode=mode;state.paired=paired;closeAll();syncPanel();$('method').focus();
+}
+$('method').onchange=()=>{
+  const next=$('method').selectedIndex;
+  $('method').selectedIndex=method();
+  if(next===1)return syncthingSetup();
+  if(next===2)return importBucket();
+  disconnectBucket();
+};
+function disconnectBucket(){
+  modal(method()===2?'Disconnect Cloudflare R2?':'Stop syncing?',`<p>Keep all recorded sessions. ${method()===2?'Remove saved credentials on this device. Revoke the token separately in Cloudflare.':'Configure sharing again to resume.'}</p>`,'Disconnect',()=>selectProvider(0));
+  $('cancel').focus();
+}
+function syncthingSetup(){
+  modal('Configure Syncthing','<progress></progress> Detecting Syncthing…','Cancel');
+  const target=$('ok');
+  setTimeout(()=>{
+    if($('ok')!==target)return;
+    closeAll();
+    if(!detected||noPairs)return modal('Configure Syncthing',`<p>${!detected?'Syncthing not detected. Start Syncthing.':'No paired devices. Pair devices in Syncthing first.'}</p>`,'Retry',()=>{detected=true;noPairs=false;closeAll();syncthingSetup()});
+    const state=accounts[current];
+    modal('Configure Syncthing',`<p>Shared folder · ~/PlayTime Sync/${current.toLowerCase()}</p><small>Choose paired devices. Configure sharing on both ends.</small>
+      ${deviceNames.map((name,i)=>`<label class="row">${name}<input id="paired-${i}" type="checkbox" ${state.paired.includes(name)?'checked':''}></label>`).join('')}`,
+      'Configure',()=>selectProvider(1,deviceNames.filter((_,i)=>$('paired-'+i).checked)));
+    const validate=()=>$('ok').disabled=!$('content').querySelector(':checked');
+    $('content').querySelectorAll('input').forEach(el=>el.onchange=validate);validate();
+  },450);
+}
+function importBucket(){
+  modal('Select R2 credentials','<small>Sample files only. Keep the real file private and delete it after importing.</small><button class="game" id="invalidFile">invalid.json</button><button class="game" id="validFile">river-r2.json</button><p role="alert" id="fileProblem" class="warning"></p>','Cancel');
+  $('invalidFile').onclick=()=>$('fileProblem').textContent='Invalid credentials. Choose a JSON file with an account ID, bucket and both keys.';
+  $('validFile').onclick=()=>modal('Import R2 credentials',row('Bucket','river-playtime')+row('Endpoint','river.r2.cloudflarestorage.com')+row('Access key','AB12••••')+'<small>Import replaces the active sync method. Test the connection afterwards.</small>','Import',()=>selectProvider(2));
+}
+function connectionTest(){
+  modal('R2 connection','<progress></progress> Testing connection…','Cancel');
+  const target=$('ok');
+  setTimeout(()=>{
+    if($('ok')!==target)return;
+    closeAll();
+    if(testFailed){testFailed=false;modal('Connection failed','<p>Check the bucket, endpoint and token permissions.</p>','Retry',()=>{closeAll();connectionTest()})}
+    else modal('R2 connection','<p class="good">Connection successful.</p>');
+  },550);
+}
+const sources=[
+  {name:'River',count:48,games:6,last:'Oct 22'},
+  {name:'Alex',count:12,games:3,last:'Oct 22'},
+  {name:'Older shared data',count:8,games:2,last:'Jun 4'}
+];
+function scan(state='ready'){
+  const done=sources.every(s=>s.imported);
+  $('source').hidden=done||state!=='ready';
+  $('complete').hidden=!done||state!=='ready';
+  $('scan').hidden=state==='ready';
+  $('scan').innerHTML=state==='loading'?'<progress></progress> Scanning for PlayTime data…':
+    (state==='error'?'Could not scan the PlayTime folder.':'No previous PlayTime data found.')+' <button onclick="scan()">Retry</button>';
+}
+$('importer').onclick=()=>{
+  const selected=()=>sources.map((s,i)=>s.imported?'':i===2?$('legacy').value:$('account-'+i).checked?s.name:'');
+  modal('Import PlayTime data',`<small>Choose accounts to copy. Original files stay unchanged.</small>
+    ${sources.map((s,i)=>s.imported?'':`<label class="row"><span>${s.name}<small>${s.games} games · ${s.count} sessions · Last played ${s.last}</small></span>
+    ${i===2?'<select id="legacy"><option value="">Do not import</option><option>River</option><option>Alex</option></select>':`<input id="account-${i}" type="checkbox" ${current===s.name?'checked':''}>`}</label>`).join('')}
+    ${sources[2].imported?'':'<small>Assign shared data recorded before account support to one Steam account.</small>'}<p id="importProblem" class="warning" role="alert"></p>`,'Import',()=>{
+    if(failImport){failImport=false;$('importProblem').textContent='Could not read the source folder. No data copied.';$('ok').textContent='Retry';return}
+    const targets=selected();
+    busy=true;$('content').innerHTML='<progress></progress> Copying sessions…';$('actions').replaceChildren();
+    setTimeout(()=>{
+      const results=[];
+      targets.forEach((name,i)=>{
+        if(!name)return;
+        const s=sources[i];
+        for(let n=0;n<s.count;n++)accounts[name].sessions.push({id:n%s.games,start:today-(i===2?190+n:50+n)*DAY+14*3600,duration:(30+n)*60,device:deviceName});
+        s.imported=true;results.push(row(s.name,name+' · '+s.count+' sessions'));
+      });
+      busy=false;closeAll();scan();modal('Import complete',results.join(''));
+    },800);
+  });
+  const validate=()=>$('ok').disabled=!selected().some(Boolean);
+  $('content').querySelectorAll('input,select').forEach(el=>el.onchange=validate);validate();
+};
+// Sample dates use UTC so the same week appears in every browser.
+const DAY=86400, today=Date.UTC(2026,11,11)/1000;
+let games=[
+  ['Harbor Lights','#3cafff','#ffb376','Steam'],
+  ['Skyward Trail','#91ce62','#d4faad','Steam'],
+  ['Neon Circuit','#b68dff','#ff7fa3','Non-Steam'],
+  ['Ember Vale','#ffab42','#ffdf82','Steam'],
+  ['Icebound','#4cd9cc','#c3eaff','Non-Steam'],
+  ['Harbor Lights Demo','#ed718b','#ffb376','Steam'],
+  ['Midnight Express','#3766be','#ef9ed5','Non-Steam'],
+  ['The Cartographer’s Atlas: Beyond the Northern Passage — Definitive Edition','#e086cb','#ffdf82','Non-Steam']
+].map(([name,color,sky,source],id)=>({name,color,sky,source,id,rule:id===4?'Pause':'Default'}));
+let groups=[[0,5]],sessions=[];
+function addSession(id,day,hour,mins,device='Steam Deck'){
+  sessions.push({id,start:today+day*DAY+hour*3600,duration:mins*60,device});
+}
+[[0,0,17,92],[1,0,11,43],[2,-1,18,112,'Desktop'],[0,-1,9,71],[3,-2,13,48],
+ [1,-2,17,105],[0,-3,18,87],[2,-3,10,30],[5,-4,8,25],[0,-4,15,94],[4,-5,13,50]].forEach(a=>addSession(...a));
+addSession(4,-1,19,28);
+addSession(7,-2,9,3);
+addSession(2,0,17.5,32,'Desktop');
+addSession(0,0,9,26,'Desktop');
+sessions.push({id:3,start:today-3*DAY,duration:900,device:'Steam Deck',manual:true});
+for(let n=6;n<340;n+=3)addSession((n/3)%5,-n,12,25+(n*17)%112,n%4?'Steam Deck':'Desktop');
+const date=(time,options={month:'short',day:'numeric'})=>new Date(time*1000).toLocaleDateString('en-US',{...options,timeZone:'UTC'});
+const clock=time=>new Date(time*1000).toISOString().slice(11,16);
+const total=list=>Math.max(0,list.reduce((sum,s)=>sum+s.duration,0));
+const recent=(a,b)=>b.start-a.start;
+function duration(n,exact=false){
+  const v=Math.round(Math.abs(n)), h=Math.floor(v/3600),m=Math.floor(v/60)%60;
+  const days=$('hours').checked?0:Math.floor(h/24),hours=h-days*24;
+  return (n<0?'−':'')+[days&&days+' d',hours&&hours+' h',(m||!hours&&!days)?m+' min':'',(exact||$('seconds').checked)&&v%60+' s'].filter(Boolean).join(' ');
+}
+function art(g){
+  if(g.id===4||missingArt)return `<span class="art fallback" aria-hidden="true" style="background:linear-gradient(145deg,#265766,#1f293a)">${g.name}<br>${g.source}</span>`;
+  const x=34+g.id*19;
+  return `<span class="art" aria-hidden="true" style="background:linear-gradient(${165+g.id*5}deg,${g.color},${g.sky} 60%,#24374c)">
+    <svg viewBox="0 0 170 80"><circle cx="${x}" cy="28" r="17" fill="#fff6cf"/>
+    <path fill="#14243c" opacity=".48" d="M0 52L26 21 48 40 65 28 86 48 121 17 146 38 170 25V80H0Z"/>
+    <path fill="#17293a" d="M0 32L40 54 80 55 134 43 170 36V80H0Z"/>
+    ${g.id%2?'<path d="M92 52L106 67 90 56 79 54Z" fill="#efdfb5"/><path d="M14 52L23 13 32 52M134 48L143 8 152 48" fill="#142536"/>':'<path fill="#101928" d="M115 54V27H129V54M112 28L122 17 132 28M0 62H170V80H0Z"/><path fill="#ffdf76" d="M116 29h12v5h-12zM26 54h18v1H26zM70 58h31v1H70z"/>'}</svg><b>${g.name}</b></span>`;
+}
+const stack=[];
+let route={name:'home'},loadFailed=false,missingArt=false,partial=false;
+const accounts={
+  River:{prefs:preferenceValues(),games,groups,sessions,mode:0,paired:[],devices:[]},
+  Alex:{prefs:{...preferenceValues(),scope:'This device',enabled:true},games:games.map(g=>({...g,rule:'Default'})),groups:[],sessions:[{id:1,start:today-3600,duration:2700,device:deviceName}],mode:0,paired:[],devices:[]}
+};
+function switchUser(name){
+  current=name;unavailable=false;loadingSettings=false;
+  ({games,groups,sessions}=accounts[name]);
+  document.querySelector('.avatar').textContent=name[0];
+  restorePrefs(accounts[name].prefs);syncPanel();scan();jump('home');
+}
+function sampleDevices(){
+  const state=accounts[current];
+  state.devices=[[deviceName+' (This device)','Last synced 2 minutes ago','Up to date'],[peer,'Last imported 12 minutes ago','Up to date'],['Living Room PC','Last imported 8 days ago','Out of date'],['Laptop','Never','Waiting for data'],['Handheld PC','Last imported yesterday','Import failed']];
+  if(!state.mode){state.mode=1;state.paired=[...deviceNames]}
+  syncPanel();jump('home');$('sync').focus();
+}
+update();syncPanel();
+function library(){
+  const g=games[route.id],steam=g.source==='Steam',parent=groups.some(a=>a[0]===g.id);
+  const tracked=!$('settings').hidden&&(!steam||parent&&$('combine').checked);
+  const history=tracked?forGame(g.id):[],last=history.find(s=>!s.manual);
+  const native=steam?(g.id===0?'81 h 10 min':'12 h 22 min'):'—';
+  return `<h1>Library</h1><div class="scope">${[2,1,0].map(id=>`<button id="lib-${id}" aria-pressed="${id===g.id}" onclick="route.id=${id};render()">${games[id].name}</button>`).join('')}</div>
+    <div class="hero" style="margin-top:2rem">${art(g)}<div><h2>${g.name}</h2><small>${g.source}${parent?' · Linked parent':''}</small></div></div>
+    ${metrics([['Last played',last?date(last.start):steam?'Yesterday':'—'],['Play time',history.length?duration(total(history)):native]])}
+    <p>${current} · ${tracked&&history.length?$('scope').value+' · '+(parent?'Combined playtime':'PlayTime history'):'Original Steam fields'}</p>
+    ${parent&&steam&&!$('settings').hidden?`<label class="row">Show merged playtime on parent games<input type="checkbox" id="libMerge" ${$('combine').checked?'checked':''} onchange="$('combine').click();render()"></label>`:''}
+    <button onclick="go('editor',${g.id})">Game settings</button>`;
+}
+const screenNames={home:'Settings',reports:'Reports',day:'Daily report',activity:'Game activity',adjust:'Manage playtime',rules:'Tracking rules',groups:'Linked games',editor:'Per-game editor'};
+$('preview').onclick=()=>{
+  modal('Preview options',`<small>Sample data only · Dec 11, 2026. Reload to reset. Q/E change tabs, [ / ] change periods, X sorts and Y filters.</small>
+    <label class="row">Steam account<select id="switchUser">${options(['River','Alex'],current==='Alex'?1:0)}</select></label>
+    <button class="game" id="signedOut" onclick="unavailable=true;update();jump('home')">Account unavailable</button>
+    <button class="game" id="loadSettings" onclick="loadingSettings=true;update();jump('home');setTimeout(()=>{loadingSettings=false;update()},1500)">Loading settings</button>
+    <button class="game" id="failSave" onclick="failNext=true;closeAll();notice('Next save or deletion will fail once')">Fail next save or deletion</button>
+    <h2>Jump to screen</h2>${$('settings').hidden?'<small>Enable PlayTime in Settings to open reports and tools.</small>':''}
+    ${Object.entries(screenNames).map(([key,label])=>`<button class="game" id="jump-${key}" onclick="jump('${key}')" ${$('settings').hidden&&!['home','editor'].includes(key)?'disabled':''}>${label}</button>`).join('')}
+    <button class="game" onclick="jump('editor',6)">Unplayed game</button>
+    <button class="game" id="sampleDevices" ${$('settings').hidden||syncing?'disabled':''} onclick="sampleDevices()">Show sample devices and freshness</button>
+    <button class="game" ${$('settings').hidden?'disabled':''} onclick="jump('home');scan();$('source').hidden?$('complete').focus():$('importer').focus()">Import</button>
+    <h2>Steam integration</h2>
+    <button class="game" id="showLibrary" onclick="jump('library',2)">Library · Steam and non-Steam games</button>
+    <button class="game" id="reminder" onclick="closeAll();notice('Time for a break?\\nYou’ve been playing for '+(parseInt($('interval').value)||60)+' minutes.',true)">Preview break reminder · ${parseInt($('interval').value)||60} min</button>
+    <h2>Sample states</h2>
+    <label class="row">Artwork unavailable<input type="checkbox" id="missingArt" ${missingArt?'checked':''}></label>
+    <button class="game" id="partial" ${$('settings').hidden?'disabled':''}>Incomplete device history and missing title</button>
+    <button class="game" id="loading" onclick="jump('reports');const target=route;target.loading=true;render();setTimeout(()=>{target.loading=false;if(route===target)render()},1800)">Loading reports</button>
+    <button class="game" id="empty" onclick="jump('reports');route.empty=true;render()">No recorded playtime</button>
+    <button class="game" id="importError" ${$('source').hidden||$('settings').hidden?'disabled':''} onclick="jump('home');failImport=true;$('importer').click()">Import failure · try importing</button>
+    <label class="row">Plugin conflict<input type="checkbox" id="conflict" ${$('warning').hidden?'':'checked'}></label>
+    <label class="row">Syncthing detected<input type="checkbox" id="detected" ${detected?'checked':''}></label>
+    <label class="row">No paired devices<input type="checkbox" id="noPairs" ${noPairs?'checked':''}></label>
+    <label class="row">Fail next R2 connection test<input type="checkbox" id="testFailure" ${testFailed?'checked':''}></label>
+    <label class="row">Import scan<select id="scanState" ${$('settings').hidden?'disabled':''}><option>Choose result</option><option value="loading">Scanning</option><option value="empty">Nothing found</option><option value="error">Scan failed</option></select></label>
+    <label class="row">Simulate automatic sync<select id="simulate" ${!configured()||syncing||$('settings').hidden?'disabled':''}><option>Choose result</option><option>Successful</option><option>No changes</option><option>Waiting for data</option><option>Sync failed</option><option>Import failed</option></select></label>
+    <button class="game" id="newSession">Simulate a finished game</button>
+    <button class="game" id="error">Simulate report error</button>`);
+  $('conflict').onchange=()=>{$('warning').hidden=!$('conflict').checked;update();jump('home')};
+  $('detected').onchange=()=>detected=$('detected').checked;
+  $('switchUser').onchange=()=>switchUser($('switchUser').value);
+  $('missingArt').onchange=()=>{missingArt=$('missingArt').checked;closeAll();render()};
+  $('partial').onclick=()=>{jump('reports');partial=true;render()};
+  $('noPairs').onchange=()=>noPairs=$('noPairs').checked;
+  $('testFailure').onchange=()=>testFailed=$('testFailure').checked;
+  $('scanState').onchange=()=>{
+    const state=$('scanState').value;jump('home');scan(state);$('scan').scrollIntoView();
+    if(state==='loading')setTimeout(()=>scan(),1600);
+  };
+  if($('settings').hidden)for(const id of ['loading','empty','error','newSession'])$(id).disabled=true;
+  $('simulate').onchange=()=>{const result=$('simulate').value;jump('home');$('method').focus();runSync(result)};
+  $('newSession').onclick=()=>{
+    const id=['activity','editor'].includes(route.name)?route.id:0;
+    closeAll();
+    if($('settings').hidden||['Pause','Ignore'].includes(games[id].rule))return notice('Tracking is off for this game');
+    addSession(id,0,20,25);render();notice(games[id].name+' · 25 minutes added');
+    const user=current;
+    if(configured())setTimeout(()=>{if(user===current&&!$('settings').hidden)runSync()},1800);
+  };
+  $('error').onclick=()=>{jump('reports');loadFailed=true;render()};
+};
+function jump(name,id=0){
+  loadFailed=partial=false;
+  closeAll();home();
+  if(name!=='home')go(name,id);
+}
+$('more').onclick=()=>{
+  modal('More',`<button class="game" id="refresh">Refresh</button><button class="game" onclick="jump('home')">PlayTime settings</button>`,'Close');
+  $('refresh').onclick=()=>{
+    loadFailed=partial=false;route.empty=false;finish();
+    const target=route;
+    page.insertAdjacentHTML('afterbegin','<div id="refreshing" role="status"><progress></progress> Refreshing…</div>');
+    setTimeout(()=>{if(target===route){$('refreshing')?.remove();render();notice('Playtime refreshed')}},650);
+  };
+};
+function home(){
+  stack.length=0;route={name:'home'};render();main.scrollTop=0;
+}
+function go(name,id=0){
+  stack.push({route,scroll:main.scrollTop,focus:document.activeElement.id});
+  route={name,id,tab:0,offset:0,month:-1,sort:0,query:'',expanded:new Set(),slice:0,
+    filters:name==='day'?defaultFilters():route.filters||defaultFilters(),order:$('order').selectedIndex};
+  render();main.scrollTop=0;
+  page.querySelector('h1')?.focus({preventScroll:true});
+}
+function back(){
+  if(!stack.length)return $('preview').focus();
+  const old=stack.pop();route=old.route;render();main.scrollTop=old.scroll;
+  ($(old.focus)||page.querySelector('h1'))?.focus({preventScroll:true});
+}
+$('back').onclick=back;
+for(const name of ['reports','adjust','groups','rules'])$(name).onclick=()=>go(name);
+function render(){
+  const full=route.name!=='home';
+  if(full){route.filters.scope=$('scope').selectedIndex;route.order=$('order').selectedIndex}
+  document.body.classList.toggle('full',full);
+  $('more').hidden=$('back').hidden=page.hidden=!full;$('home').hidden=full;
+  page.style.setProperty('--scale',$('size').value/100);
+  const focus=document.activeElement.id,scroll=main.scrollTop;
+  const error=loadFailed&&route.name==='reports';
+  page.innerHTML=error?`<h1>Reports</h1><p>Could not load playtime.</p><button id="retry" onclick="loadFailed=false;render()">Retry</button>`:
+    route.loading?'<h1>Reports</h1><p role="status"><progress></progress> Loading playtime…</p>':
+    route.empty?`<h1>Reports</h1><p>No recorded playtime. Launch a game or add existing playtime.</p><button onclick="route.empty=false;go('adjust')">Manage playtime</button>`:
+    full?({reports:report,day:report,activity:activity,editor:editor,adjust:adjustments,rules:rules,groups:associations,library})[route.name]():'';
+  if(full){
+    page.querySelector('h1').tabIndex=-1;
+    if(route.name==='adjust')bindPicker(page,trackedGames(),manage,route.query);
+    main.scrollTop=scroll;
+    if(focus&&!dialog.open)$(focus)?.focus({preventScroll:true});
+  }
+}
+function options(names,current){
+  return names.map((s,i)=>`<option ${i===current?'selected':''}>${s}</option>`).join('');
+}
+function gameRow(g,detail,value,handler){
+  const report=!!g.played;
+  return `<button class="game ${report?'report-row':''}" style="--color:${g.color}" id="game-${g.id}" onclick="${handler}">${art(g)}<span><span class="name">${g.name}</span><small>${detail}</small></span><strong>${value}</strong>${report&&route.name!=='day'?'›':''}</button>`;
+}
+function share(value,sum){
+  if(!sum||value<=0)return '0%';
+  return value*100<sum?'&lt;1%':Math.round(value/sum*100)+'%';
+}
+function metrics(items){
+  return `<div class="stats metrics">${items.map(([label,value])=>`<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div>`;
+}
+function scopeSwitch(){
+  return `<div class="scope">${['All devices','This device'].map((name,i)=>`<button id="scope-${i}" aria-pressed="${route.filters.scope===i}" onclick="saveOrderOrScope('scope',${i})">${name}</button>`).join('')}</div>`;
+}
+function saveOrderOrScope(key,index){
+  if(rejectChange())return;
+  $(key).selectedIndex=index;
+  accounts[current].prefs=preferenceValues();
+  route.slice=0;
+  if(dialog.open)closeAll();
+  if(key==='scope'){
+    const target=route;
+    target.loading=true;render();
+    setTimeout(()=>{target.loading=false;if(route===target){render();$('scope-'+index)?.focus()}},350);
+  }else{render();$('sort')?.focus()}
+}
+function paged(list,size,format){
+  if(!list.length)return '';
+  route.slice=Math.min(route.slice,Math.max(0,Math.ceil(list.length/size)-1));
+  const start=route.slice*size,end=Math.min(list.length,start+size);
+  return `<div id="results">${format(list.slice(start,end))}</div>`+(list.length<=size?'':`<div class="pager">
+    <button id="earlier" ${!start?'disabled':''} onclick="turnPage(-1)">Previous</button>${start+1}–${end} of ${list.length}
+    <button id="later" ${end===list.length?'disabled':''} onclick="turnPage(1)">${route.name==='activity'&&!route.sort?'Older sessions':'Next'}</button></div>`);
+}
+function turnPage(step){
+  route.slice+=step;render();
+  $('results').querySelector('button').focus();$('results').scrollIntoView({block:'start'});
+}
+function breakdown(parts){
+  const sum=parts.reduce((a,p)=>a+p.value,0);
+  if(!sum)return '';
+  return `<div class="bar" aria-hidden="true">${parts.map(p=>`<i style="flex:${p.value};--color:${p.color}"></i>`).join('')}</div>
+    <div class="legend">${parts.map(p=>`<span style="--color:${p.color}">${p.name} <b>${duration(p.value)} · ${share(p.value,sum)}</b></span>`).join('')}</div>`;
+}
+function chart(items,action,selected=-1){
+  const max=Math.max(1,...items.map(i=>i.value));
+  const label=i=>`${i.title} · ${i.value?duration(i.value)+(i.top?' · Top: '+i.top:''):'No playtime'}`;
+  return `<div class="chart ${items.length>14?'dense':''}">${items.map((i,n)=>`<button id="column-${n}" aria-label="${label(i)}" aria-pressed="${selected===n}" onfocus="showPoint(this)" onmouseenter="showPoint(this)" onclick="${action(i,n)}">
+    <div class="stack" style="height:${i.value/max*73}%">${i.parts.filter(p=>p.value).map(p=>`<i style="flex:${p.value};--color:${p.color}"></i>`).join('')}</div><span>${i.label}</span></button>`).join('')}</div>
+    <div class="readout" id="point" aria-live="polite">${label(items[selected>=0?selected:items.findLastIndex(i=>i.value)]||items[0])}</div>`;
+}
+function showPoint(el){
+  $('point').textContent=el.getAttribute('aria-label');
+}
+function contributions(rows){
+  const ranked=[...rows].sort((a,b)=>b.value-a.value);
+  const parts=ranked.slice(0,4);
+  if(ranked.length>4)parts.push({name:'Other games',color:'#8897a6',value:ranked.slice(4).reduce((a,g)=>a+g.value,0)});
+  return parts;
+}
+const monthStart=m=>Date.UTC(2026,11+m,1)/1000;
+const dayOf=t=>Math.floor(t/DAY)*DAY;
+const dayNumber=t=>(dayOf(t)-today)/DAY;
+const local=s=>s.device==='Steam Deck';
+const deviceLabel=s=>local(s)?escapeText(deviceName):peer;
+const defaultFilters=()=>({query:'',source:0,activity:0,min:0,scope:$('scope').selectedIndex});
+const mainGame=id=>groups.find(a=>a.includes(id))?.[0]??id;
+const own=id=>sessions.filter(s=>s.id===id).sort(recent);
+const forGame=id=>sessions.filter(s=>(!route.filters.scope||local(s))&&(s.id===id||mainGame(s.id)===id)).sort(recent);
+const syncNote=()=>configured()?'Changes will also apply on synced devices.':'Changes affect this local history.';
+function reportRange(){
+  const {tab,offset,id}=route;
+  if(route.name==='day')return [today+id*DAY,today+(id+1)*DAY];
+  if(tab===2)return [0,Infinity];
+  if(tab===1)return [monthStart(offset),monthStart(offset+1)];
+  const start=today+(offset*7-4-$('week').selectedIndex)*DAY;
+  return [start,start+7*DAY];
+}
+function matching(f){
+  const [start,end]=reportRange(),rows=[];
+  const list=sessions.filter(s=>s.start>=start&&s.start<end&&(!f.scope||local(s))&&!['Hidden','Ignore'].includes(games[s.id].rule));
+  for(const g of games){
+    if(!g.name.toLowerCase().includes(f.query.toLowerCase())||['Hidden','Ignore'].includes(g.rule))continue;
+    if(f.source&&g.source!==['','Steam','Non-Steam'][f.source])continue;
+    const played=list.filter(s=>mainGame(s.id)===g.id).sort(recent),value=total(played);
+    const records=played.filter(s=>!s.manual),count=records.length,avg=count?total(records)/count:0;
+    if(!value||f.activity===1&&(!count||records[0].start<today-13*DAY)||f.activity===2&&count<2||value<[0,1800,3600,10800][f.min])continue;
+    rows.push({...g,value,played,records,rank:[-value,value,g.name,-(records[0]?.start||0),records.at(-1)?.start??Infinity,-count,count,-avg,avg][route.order]});
+  }
+  return rows.sort((a,b)=>typeof a.rank==='string'?a.rank.localeCompare(b.rank):a.rank-b.rank);
+}
+function filterDialog(){
+  const f=route.filters;
+  function readFilters(){
+    return {query:$('filterText').value.trim(),source:$('filterSource').selectedIndex,activity:$('filterActivity').selectedIndex,min:$('filterMin').selectedIndex,scope:f.scope};
+  }
+  modal('Filter reports',`<input type="search" id="filterText" aria-label="Search games" placeholder="Search games">
+    <label class="row">Game source<select id="filterSource">${options(['All games','Steam','Non-Steam'],f.source)}</select></label>
+    <label class="row">Activity<select id="filterActivity">${options(['All activity','Recent (14 days)','2+ sessions'],f.activity)}</select></label>
+    <label class="row">Minimum playtime<select id="filterMin">${options(['Any','30 min','1 hour','3 hours'],f.min)}</select></label>
+    <div class="line"><span id="count" aria-live="polite"></span><button class="compact" id="clear">Clear filters</button></div>
+    <small>Filters apply to the game list only. Statistics and percentages use the full period.</small>`,'Apply filters',()=>{
+    route.filters=readFilters();route.slice=0;finish();
+  });
+  const count=()=>{const n=matching(readFilters()).length;$('count').textContent=`${n} matching game${n===1?'':'s'}`};
+  $('filterText').value=f.query;
+  $('content').querySelectorAll('input,select').forEach(el=>el.oninput=count);
+  $('clear').onclick=()=>{
+    $('filterText').value='';$('content').querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+    count();
+  };
+  count();
+}
+function sortMenu(){
+  const activity=route.name==='activity';
+  const names=activity?['Newest first','Oldest first','Longest first']:[...$('order').options].map(o=>o.text);
+  const key=activity?'sort':'order';
+  modal('Sort by',names.map((name,i)=>`<button class="game menu-item" aria-pressed="${route[key]===i}" onclick="${activity?`route.sort=${i};route.slice=0;finish()`:`saveOrderOrScope('order',${i})`}">${name}</button>`).join(''),'Cancel');
+  $('content').querySelector('[aria-pressed=true]').focus();
+}
+function switchTab(tab){
+  route.tab=(tab+3)%3;route.offset=route.slice=0;render();$('tab-'+route.tab).focus();
+}
+function shiftPeriod(delta){
+  if(route.name==='day')route.id+=delta;else route.offset+=delta;
+  route.month=-1;route.slice=0;route.expanded.clear();render();
+}
+function toggleDay(id){
+  const set=route.expanded;
+  if(set.has(id))set.delete(id);else set.add(id);
+  render();
+}
+function timeline(rows,start){
+  const blocks=rows.flatMap(g=>g.played.filter(s=>!s.manual).map(s=>({g,s}))).sort((a,b)=>a.s.start-b.s.start);
+  if(!blocks.length)return '';
+  const lanes=[];
+  for(const {g,s} of blocks){
+    let lane=lanes.find(l=>l.end<=s.start);
+    if(!lane){lane={html:''};lanes.push(lane)}
+    lane.end=s.start+s.duration;
+    const index=sessions.indexOf(s);
+    const label=`${g.name} · ${clock(s.start)} – ${clock(lane.end)} · ${deviceLabel(s)} · ${duration(s.duration)}`;
+    lane.html+=`<button id="block-${index}" style="--color:${g.color};left:${(s.start-start)/DAY*100}%;width:${Math.min(s.duration,start+DAY-s.start)/DAY*100}%" aria-label="${label}" onfocus="showPoint(this)" onmouseenter="showPoint(this)" onclick="route.expanded.add(${g.id});render();$('session-${index}').focus()"></button>`;
+  }
+  return `<h2>Day timeline</h2><div class="timeline">${lanes.map(l=>`<div>${l.html}</div>`).join('')}</div><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="readout" id="point" aria-live="polite">Select a block to view its session.</div>`;
+}
+function report(){
+  const {tab,filters}=route,daily=route.name==='day';
+  const [start,end]=reportRange();
+  const title=daily?date(start,{weekday:'long',month:'long',day:'numeric',year:'numeric'}):tab===0?`${date(start)} – ${date(end-DAY)}`:tab===1?date(start,{month:'long',year:'numeric'}):'All time';
+  const rows=matching(defaultFilters());
+  if(partial)for(const g of rows)if(g.id===0)g.name='Unknown game · 1000';
+  const parts=contributions(rows);
+  const chips=[escapeText(filters.query),['','Steam','Non-Steam'][filters.source],['','Recent (14 days)','2+ sessions'][filters.activity],['','30 min or more','1 hour or more','3 hours or more'][filters.min]].filter(Boolean);
+  const filtered=chips.length?matching(filters):rows;
+  const days=[];
+  if(!daily&&tab!==2)for(let t=start;t<end;t+=DAY){
+    const values=rows.map(g=>({id:g.id,name:g.name,value:total(g.played.filter(s=>dayOf(s.start)===t))}));
+    const columns=parts.map(p=>({color:p.color,value:0}));
+    for(const game of values){
+      const index=parts.findIndex(p=>p.id===game.id);
+      columns[index<0?columns.length-1:index].value+=game.value;
+    }
+    const top=values.sort((a,b)=>b.value-a.value)[0];
+    days.push({t,title:date(t),label:tab===0?date(t,{weekday:'short'}):date(t,{day:'numeric'}),value:values.reduce((a,v)=>a+v.value,0),parts:columns,top:top?.name});
+  }
+  const header=`${partial?'<div class="warning" role="status">Some device history and titles are unavailable. Showing cached totals. Use More → Refresh to retry.</div>':''}<div class="line"><h1>${daily?title:'PlayTime Reports'}</h1><div class="tools">
+    ${scopeSwitch()}<button id="filters" onclick="filterDialog()">Filters${chips.length?' · '+chips.length:''}</button></div></div>
+    ${chips.length?`<div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}<button id="clearAll" onclick="route.filters={...defaultFilters(),scope:route.filters.scope};route.slice=0;render();$('filters').focus()">Clear filters</button></div>`:''}
+    ${daily?'':`<div class="tabs"><button aria-label="Previous tab" onclick="switchTab(${tab-1})">LB</button>
+    ${['Weekly','Monthly','All time'].map((label,i)=>`<button id="tab-${i}" aria-pressed="${tab===i}" onclick="switchTab(${i})">${label}</button>`).join('')}
+    <button aria-label="Next tab" onclick="switchTab(${tab+1})">RB</button></div>`}
+    <div class="period">${tab!==2?`<button id="prev" aria-label="Previous period" onclick="shiftPeriod(-1)">LT</button>${daily?'Change day':title}<button id="next" aria-label="Next period" ${end>today?'disabled':''} onclick="shiftPeriod(1)">RT</button>`:title}
+    </div>`;
+  if(!rows.length)return header+`<p class="empty">${chips.length?'No games match these filters.':daily?'No playtime recorded on this day.':'No playtime in this period.'}</p>`+
+    (chips.length?'':tab===2?`<button onclick="go('adjust')">Manage playtime</button>`:`<button onclick="shiftPeriod(-1)">Previous ${daily?'day':tab?'month':'week'}</button>`);
+  const sum=rows.reduce((a,g)=>a+g.value,0),played=rows.flatMap(g=>g.played).filter(s=>!s.manual);
+  const active=new Set(played.map(s=>dayOf(s.start))).size;
+  const summary=metrics([['Total playtime',duration(sum)],daily?['Games',rows.length]:['Avg per active day',active?duration(sum/active):'—'],
+    daily?['Longest session',duration(Math.max(0,...played.map(s=>s.duration)))]:['Active days',active],['Sessions',played.length]]);
+  const period=daily?'day':['week','month','total'][tab];
+  const gameRows=list=>list.map(g=>{
+    const open=route.expanded.has(g.id),records=g.records,count=records.length;
+    const detail=`${g.source}${records[0]?.start>=today-13*DAY?' · Recent':''} · ${count?`${count} session${count===1?'':'s'} · ${duration(total(records)/count)} avg`:'Manual adjustment'}<br>`+
+      (daily?(open?'Hide sessions':'Show sessions'):count?'Last played '+date(records[0].start):'No recorded sessions');
+    return gameRow(g,detail,`${duration(g.value)}<small>${share(g.value,sum)} of ${period}</small>`,daily?`toggleDay(${g.id})`:`go('activity',${g.id})`)+
+      (daily&&open?sessionRows(g.played)+`<button class="compact" id="view-${g.id}" onclick="go('activity',${g.id})">View activity</button>`:'');
+  }).join('');
+  const secondary=tab===2&&played.length?`<p class="readout">First recorded ${date(Math.min(...played.map(s=>s.start)),{year:'numeric',month:'short',day:'numeric'})} · Longest session ${duration(Math.max(...played.map(s=>s.duration)))} · Average session ${duration(total(played)/played.length)}</p>`:'';
+  return header+summary+secondary+breakdown(parts)+(daily?timeline(rows,start):days.length?chart(days,i=>`go('day',${dayNumber(i.t)})`):'')+
+    `<div class="line"><h2>Games · ${filtered.length}</h2><hr><button id="sort" class="compact" onclick="sortMenu()">${$('order').options[route.order].text} ▾</button></div>`+
+    (!filtered.length?'<p>No games match these filters.</p>':daily?gameRows(filtered):paged(filtered,4,gameRows));
+}
+function hero(g,list){
+  const recorded=list.filter(s=>!s.manual);
+  return `<div class="hero">${art(g)}<div><h1>${g.name}</h1><small>${g.source} · ${recorded.length?'Last played '+date(recorded[0].start)+' · First recorded '+date(recorded.at(-1).start,{year:'numeric',month:'short',day:'numeric'}):'No sessions'}</small></div></div>`;
+}
+function sessionRows(list,prefix='session',yearTotal=0){
+  return list.map((s,i)=>{
+    const index=sessions.indexOf(s);
+    const heading=!i||dayOf(s.start)!==dayOf(list[i-1].start)?`<h3 class="date">${date(s.start,{month:'long',day:'numeric',year:'numeric'})}</h3>`:'';
+    return heading+`<button class="game" id="${prefix}-${index}" onclick="editSession(${index})">
+      <span>${games[s.id].name}<small>${s.manual?'Manual adjustment':clock(s.start)+' – '+clock(s.start+s.duration)+(dayOf(s.start)!==dayOf(s.start+s.duration)?' · '+date(s.start+s.duration):'')} · ${deviceLabel(s)}</small></span><strong>${duration(s.duration,true)}${yearTotal&&!s.manual?`<small>${share(s.duration,yearTotal)} of year</small>`:''}</strong></button>`;
+  }).join('');
+}
+function activity(){
+  const {id,month,sort,offset}=route,g=games[id],list=forGame(id),year=2026+offset;
+  const yearList=list.filter(s=>new Date(s.start*1000).getUTCFullYear()===year);
+  const byDevice=items=>['Steam Deck','Desktop'].map((name,i)=>({name:i?peer:escapeText(deviceName),color:i?'#b68dff':'#38acf7',value:total(items.filter(s=>s.device===name))}));
+  const devices=byDevice(yearList);
+  const months=Array.from({length:12},(_,i)=>{
+    const name=date(Date.UTC(year,i,1)/1000,{month:'long'});
+    const items=yearList.filter(s=>new Date(s.start*1000).getUTCMonth()===i);
+    return {title:name,label:name.slice(0,3),value:total(items),parts:byDevice(items)};
+  });
+  const visible=yearList.filter(s=>month<0||new Date(s.start*1000).getUTCMonth()===month);
+  if(sort===1)visible.reverse();
+  if(sort===2)visible.sort((a,b)=>b.duration-a.duration);
+  const weekends=s=>[0,6].includes(new Date(s.start*1000).getUTCDay());
+  const split=[{name:'Weekdays',color:'#55c4b5',value:total(yearList.filter(s=>!weekends(s)))},{name:'Weekends',color:'#f8b15b',value:total(yearList.filter(weekends))}];
+  const recorded=list.filter(s=>!s.manual);
+  const heading=`<div class="line">${hero(g,list)}<div class="tools">${scopeSwitch()}<button id="editor" onclick="go('editor',${id})">Game settings</button><button id="correct" onclick="manage(${id})">Manage playtime</button></div></div>`;
+  if(!list.length)return heading+'<p class="empty">No playtime recorded. Use Manage playtime to add an existing total.</p>';
+  return heading+metrics([['All time',duration(total(list))],['Sessions',recorded.length],['Average session',recorded.length?duration(total(recorded)/recorded.length):'—'],['Longest session',recorded.length?duration(Math.max(...recorded.map(s=>s.duration))):'—']])+
+    `<div class="period"><button id="prev" onclick="shiftPeriod(-1)">LT</button>${year}<button id="next" ${offset===0?'disabled':''} onclick="shiftPeriod(1)">RT</button><strong>${duration(total(yearList))}</strong></div>
+    ${yearList.length?chart(months,(_,i)=>`route.month=${month===i?-1:i};route.slice=0;render()`,month):''}
+    ${devices.every(d=>d.value)?'<small>Playtime by device</small>'+breakdown(devices):''}
+    ${split.every(d=>d.value)?'<small>Weekdays vs. weekends</small>'+breakdown(split):''}
+    <div class="line"><h2>${month<0?'Session history':months[month].title}</h2><hr>
+    ${month<0?'':'<button class="compact" onclick="route.month=-1;render()">Clear month</button>'}
+    <button class="compact" id="sort" onclick="sortMenu()">${['Newest first','Oldest first','Longest first'][sort]} ▾</button></div>
+    ${paged(visible,6,list=>sessionRows(list,'session',total(yearList)))||'<p>No sessions recorded for this period.</p>'}`;
+}
+const units=['Hours','Minutes','Seconds'];
+const timeParts=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60];
+const readDuration=()=>$('Hours').valueAsNumber*3600+$('Minutes').valueAsNumber*60+$('Seconds').valueAsNumber;
+const validDuration=()=>units.every(name=>$(name).validity.valid);
+function durationEditor(seconds){
+  const parts=timeParts(seconds);
+  return `<div class="line"><strong>Duration</strong><button id="inputMode" class="compact">Enter exact time</button></div>
+    <div id="timeFields">${units.map((name,i)=>`<div><small>${name}</small>
+      <input aria-label="${name}" id="${name}" type="number" required min="0" max="${i?59:99999}" value="${parts[i]}">
+      <div class="stepper"><button id="minus${name}" aria-label="Decrease ${name}">−</button><output id="value${name}">${parts[i]}</output><button id="plus${name}" aria-label="Increase ${name}">+</button></div></div>`).join('')}</div>`;
+}
+function writeTime(seconds){
+  timeParts(seconds).forEach((v,i)=>$(units[i]).value=v);
+  $('timeFields').oninput();
+}
+function bindDuration(validate){
+  $('inputMode').onclick=()=>{
+    const exact=$('timeFields').classList.toggle('exact');
+    $('inputMode').textContent=exact?'Use steppers':'Enter exact time';
+    if(exact)$('Hours').focus();
+  };
+  $('timeFields').oninput=()=>{
+    units.forEach(name=>$('value'+name).value=$(name).value);
+    $('inputMode').disabled=!validDuration();
+    validate();
+  };
+  units.forEach((name,i)=>{
+    const step=[3600,60,1][i];
+    $('minus'+name).onclick=()=>writeTime(Math.max(0,readDuration()-step));
+    $('plus'+name).onclick=()=>writeTime(Math.min(359999999,readDuration()+step));
+  });
+  validate();
+}
+function editSession(index){
+  const s=sessions[index],g=games[s.id];
+  const warning=(!local(s)?'Recorded on another device. ':'')+syncNote();
+  const remove=()=>confirmDelete('Delete this session?',`${g.name} · ${date(s.start)} · ${duration(s.duration,true)}. ${warning}`,()=>sessions.splice(index,1),'Delete');
+  if(s.manual){
+    modal('Manual adjustment',`<p>${g.name} · ${duration(s.duration,true)}</p><small>${warning}</small><button id="remove" class="danger">Delete adjustment</button>`);
+    $('remove').onclick=remove;$('ok').focus();
+    return;
+  }
+  const iso=new Date(s.start*1000).toISOString();
+  const timestamp=()=>Date.parse($('startDate').value+'T'+$('startTime').value+'Z')/1000;
+  modal('Edit session',`<p>${g.name} · ${deviceLabel(s)}<small>${warning}</small></p>
+    <div class="timestamps"><label>Session date<input type="date" required max="2026-12-11" id="startDate" value="${iso.slice(0,10)}"></label>
+    <label>Start time<input type="time" required step="1" id="startTime" value="${iso.slice(11,19)}"></label></div>
+    <p>Original duration: ${duration(s.duration,true)}</p>${durationEditor(s.duration)}
+    <p id="elapsed" aria-live="polite"></p><button class="danger compact" id="remove">Delete session</button>`,'Save session',()=>{
+    if(rejectChange())return;
+    s.start=timestamp();s.duration=readDuration();finish();notice('Session saved');
+  });
+  function validate(){
+    const start=timestamp(),diff=readDuration(),end=start+diff;
+    const error=!Number.isFinite(start)?'Choose a date and start time.':!validDuration()||diff<=0?'Enter a positive duration with minutes and seconds from 0 to 59.':end>today+DAY?'End cannot be after December 11, 2026.':'';
+    $('ok').disabled=!!error||start===s.start&&diff===s.duration;
+    $('elapsed').className=error?'warning':'';
+    const stamp=t=>date(t)+' '+new Date(t*1000).toISOString().slice(11,19);
+    $('elapsed').textContent=error||`Session window: ${stamp(start)} – ${stamp(end)} · ${duration(diff,true)}`;
+  }
+  $('content').querySelector('.timestamps').oninput=validate;
+  bindDuration(validate);$('remove').onclick=remove;
+}
+function finish(){closeAll();render()}
+function bindPicker(root,candidates,choose,query=''){
+  const input=root.querySelector('input[type=search]'),results=root.querySelector('.results');
+  input.value=query;
+  input.oninput=()=>{
+    if(root===page)route.query=input.value;
+    results.innerHTML=candidates.filter(g=>g.name.toLowerCase().includes(input.value.trim().toLowerCase())).map(g=>{
+      const list=own(g.id),played=list.filter(s=>!s.manual);
+      const detail=played.length?`${played.length} session${played.length===1?'':'s'} · Last played ${date(played[0].start)}`:list.length?'Manual adjustment':g.source;
+      return `<button class="game" data-game="${g.id}" id="pick-${g.id}">${art(g)}<span>${g.name}<small>${detail}</small></span><strong>${list.length?duration(total(list)):'Unplayed'}</strong></button>`;
+    }).join('')||`<p>${candidates.length?'No matching games.':'No eligible games.'}</p>`;
+  };
+  results.onclick=e=>{const b=e.target.closest('[data-game]');if(b)choose(+b.dataset.game)};
+  root.querySelector('.clearSearch').onclick=()=>{input.value='';input.oninput();input.focus()};
+  input.oninput();
+}
+const picker='<input type="search" aria-label="Search games" placeholder="Search games"><button class="clearSearch compact">Clear search</button><div class="results"></div>';
+function pick(title,candidates,choose){
+  modal(title,picker,'Cancel');
+  bindPicker($('content'),candidates,choose);
+}
+function trackedGames(){
+  const ranked=[];
+  for(const g of games){
+    const list=own(g.id);
+    if(!list.length)continue;
+    const records=list.filter(s=>!s.manual),count=records.length,avg=count?total(records)/count:0,value=total(list);
+    ranked.push({...g,rank:[-value,value,g.name,-(records[0]?.start||0),records.at(-1)?.start??Infinity,-count,count,-avg,avg][route.order]});
+  }
+  return ranked.sort((a,b)=>typeof a.rank==='string'?a.rank.localeCompare(b.rank):a.rank-b.rank);
+}
+function adjustments(){
+  const count=games.filter(g=>own(g.id).length).length;
+  return `<div class="line"><h1>Manage playtime</h1><button id="unplayed" onclick="pick('Add unplayed game',games.filter(g=>!own(g.id).length),manage)">Add unplayed game</button></div>
+    <p>Choose a game to adjust its total, edit sessions or clear history.</p>
+    <div class="line"><h2>Tracked games · ${count}</h2><button id="sort" class="compact" onclick="sortMenu()">${$('order').options[route.order].text} ▾</button></div>${picker}`;
+}
+function manage(id){
+  const g=games[id],list=own(id),current=total(list);
+  const review=()=>{
+    const next=readDuration(),delta=next-current;
+    modal('Apply manual correction?',`<p>${g.name} · ${syncNote()}</p>${row('Current total',duration(current,true))}${row('New total',duration(next,true))}`,'Apply',()=>{
+      if(rejectChange())return;
+      sessions.push({id,start:today+21*3600,duration:delta,device:'Steam Deck',manual:true});finish();notice('Playtime adjusted');
+    });
+  };
+  modal('Manage playtime',`<div id="manageHeader"><div class="line"><strong>${g.name}</strong><span>${duration(current,true)}</span></div>
+    <small>All devices · Excludes linked games. ${syncNote()}</small>
+    <div class="tabs"><button id="manageLB">LB</button><button id="adjustTab" aria-pressed="true">Adjust total</button><button id="sessionsTab" aria-pressed="false">Sessions</button><button id="manageRB">RB</button></div></div>
+    <div id="adjustBody"><div class="tools">${[-60,-15,15,60].map(m=>`<button data-step="${m}">${m>0?'+':''}${m} min</button>`).join('')}</div>
+    ${durationEditor(current)}
+    <div class="line"><span id="delta" aria-live="polite"></span><button class="compact" id="resetTime">Reset</button></div>
+    <div class="line"><strong>New total</strong><strong id="newTotal"></strong></div></div>
+    <div id="sessionsBody" hidden><div id="history">${sessionRows(list.slice(0,6),'manage-session')||'<p>No sessions yet. Use Adjust total to add playtime.</p>'}</div>
+    <button class="compact" id="older" ${list.length<=6?'hidden':''}>Load older sessions</button>
+    ${list.length?'<hr><button id="wipe" class="danger compact">Delete game history</button>':''}</div>`,'Apply adjustment',review);
+  let shown=6;
+  $('older').onclick=()=>{
+    const next=list.slice(shown,shown+6);shown+=next.length;
+    $('history').insertAdjacentHTML('beforeend',sessionRows(next,'manage-session'));
+    $('older').hidden=shown>=list.length;
+    $('manage-session-'+sessions.indexOf(next[0])).focus();
+  };
+  const switchManage=show=>{
+    $('adjustBody').hidden=show;$('sessionsBody').hidden=!show;
+    $('adjustTab').setAttribute('aria-pressed',!show);$('sessionsTab').setAttribute('aria-pressed',show);
+    $('cancel').hidden=show;$('ok').textContent=show?'Close':'Apply adjustment';
+    $('ok').onclick=show?dismiss:review;$('content').scrollTop=0;
+    validate();$(show?'sessionsTab':'adjustTab').focus();
+  };
+  $('adjustTab').onclick=()=>switchManage(false);$('sessionsTab').onclick=()=>switchManage(true);
+  $('manageRB').onclick=$('manageLB').onclick=()=>switchManage($('sessionsBody').hidden);
+  if($('wipe'))$('wipe').onclick=()=>confirmDelete(`Delete all playtime for ${g.name}?`,
+    `Remove ${duration(current,true)} across ${list.length} records. ${syncNote()} This cannot be undone.`,
+    ()=>{for(let i=sessions.length-1;i>=0;i--)if(sessions[i].id===id)sessions.splice(i,1)},'Delete history');
+  function validate(){
+    const valid=validDuration(),delta=readDuration()-current;
+    $('ok').disabled=$('sessionsBody').hidden&&(!valid||!delta);
+    $('delta').textContent=valid?(delta?'Change: '+(delta>0?'+':'')+duration(delta,true):'No change'):'Use whole hours and 0–59 minutes and seconds.';
+    $('newTotal').textContent=valid?duration(readDuration(),true):'—';
+  }
+  $('resetTime').onclick=()=>writeTime(current);
+  $('adjustBody').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>writeTime(Math.max(0,(readDuration()||0)+Number(b.dataset.step)*60)));
+  bindDuration(validate);$('adjustTab').focus();
+}
+const statuses=['Default','Pause','Hidden','Ignore'];
+const labels=['Track normally','Pause tracking','Hide from reports','Ignore game'];
+const descriptions=['Record time and include it in reports.','Stop recording new sessions. Keep existing playtime.','Keep recording, but exclude this game from reports.','Stop recording and exclude this game from reports.'];
+function ruleRow(g){
+  const index=statuses.indexOf(g.rule);
+  return `<label class="row"><span>${g.name}<small>${descriptions[index]}</small></span><select id="rule-${g.id}" onchange="setRule(${g.id},this.selectedIndex)">${options(labels,index)}</select></label>`;
+}
+function setRule(id,index){
+  if($('rule-'+id))$('rule-'+id).selectedIndex=statuses.indexOf(games[id].rule);
+  if(!index)return confirmDelete('Remove tracking exception?',`${games[id].name} will use normal tracking. Existing sessions stay unchanged.`,()=>games[id].rule='Default');
+  if(rejectChange())return;
+  games[id].rule=statuses[index];finish();notice(labels[index]);
+}
+function rules(){
+  return `<h1>Tracking rules</h1><p>By default, games are recorded and shown in reports. Only exceptions appear here.</p>
+    ${games.some(g=>g.rule==='Default')?control('Add a game rule','Add','addRule','addRule()'):'<p>All games already have tracking rules.</p>'}<h2>Exceptions</h2>
+    ${games.filter(g=>g.rule!=='Default').map(ruleRow).join('')||'<p>All games use normal tracking.</p>'}
+    <h2>Tracking modes</h2>${labels.map((label,i)=>row(label,'',descriptions[i])).join('')}`;
+}
+function addRule(){
+  pick('Add game rule',games.filter(g=>g.rule==='Default'),id=>{
+    modal('Add game rule',`<label class="row">${games[id].name}<select id="newRule">${options(labels.slice(1),0)}</select></label><p id="explain">${descriptions[1]}</p>`,'Save',()=>{
+      setRule(id,$('newRule').selectedIndex+1);
+    });
+    $('newRule').onchange=()=>$('explain').textContent=descriptions[$('newRule').selectedIndex+1];
+  });
+}
+function editor(){
+  const g=games[route.id],list=forGame(g.id),group=groups.find(a=>a.includes(g.id));
+  const recorded=list.filter(s=>!s.manual);
+  const heading=`${hero(g,list)}<div class="tabs"><span>Game editor</span><strong>PlayTime</strong></div>`;
+  if($('settings').hidden)return heading+($('warning').hidden?
+    unavailable||loadingSettings?'<p>Steam account unavailable.</p>':control('PlayTime is off','Enable PlayTime','enableHere',`$('enabled').click();render()`):
+    '<p class="warning">Disable the standalone PlayTime plugin first.</p>');
+  return heading+`<h2>Activity</h2>
+    ${list.length?row('Total playtime',duration(total(list)))+row('Sessions',recorded.length)+row('Average session',recorded.length?duration(total(recorded)/recorded.length):'—')+
+    control('Game activity','View activity','activity',`go('activity',${g.id})`):'<p>No sessions yet. Add existing playtime or launch this game to start tracking.</p>'}
+    ${control('Totals and sessions','Manage playtime','correct',`manage(${g.id})`)}
+    <h2>Tracking</h2>${ruleRow(g)}<h2>Linked games</h2>
+    ${group?groupDetails(group):'<small>This game is not linked.</small>'}
+    ${control('Combine versions',group?'Edit links':'Link game','manage',`linkFromEditor(${g.id})`)}`;
+}
+function groupDetails(group){
+  const combined=group.reduce((sum,id)=>sum+total(own(id)),0);
+  return `<div class="line"><strong>${games[group[0]].name}</strong><span>${duration(combined)} combined</span></div>`+
+    group.map((id,n)=>`<div class="game" tabindex="0">${art(games[id])}<span>${games[id].name}<small>${games[id].source} · ${n?'Linked game':'Main game'}</small></span><strong>${duration(total(own(id)))}<small>${share(total(own(id)),combined)} of combined</small></strong></div>`).join('');
+}
+function associations(){
+  return `<h1>Linked games</h1><p>Combine different versions under a main game. Linking and unlinking keep all original sessions.</p>
+    ${control('Link games','Link games','create','startLink()')}
+    ${groups.map((group,i)=>`<h2>Linked group</h2>${groupDetails(group)}
+      <div class="tools"><button id="edit-${i}" onclick="editGroup(groups[${i}])">Add members</button>
+      <button id="parent-${i}" onclick="changeParent(${i})">Change main game</button>
+      <button id="detach-${i}" onclick="detachMember(${i})">Detach member</button>
+      <button id="unlink-${i}" onclick="unlink(${i})">Dissolve group</button></div>`).join('')||'<p>No linked games.</p>'}`;
+}
+function changeParent(i){
+  const group=groups[i];
+  pick('Choose new main game',group.slice(1).map(id=>games[id]),id=>{
+    modal('Change main game?',`<p>Show combined time under ${games[id].name} instead of ${games[group[0]].name}. Individual sessions stay unchanged.</p>`,'Change',()=>{
+      if(rejectChange())return;
+      groups[i]=[id,...group.filter(n=>n!==id)];finish();
+    });
+  });
+}
+function detachMember(i){
+  const group=groups[i];
+  pick('Detach member',group.slice(1).map(id=>games[id]),id=>confirmDelete('Detach this game?',`${games[id].name} will appear separately. ${group.length===2?'This will also dissolve the group.':''} No sessions will be deleted.`,()=>{
+    if(group.length===2)groups.splice(i,1);else group.splice(group.indexOf(id),1);
+  },'Detach'));
+}
+function unlink(i){
+  confirmDelete('Dissolve group?','All members will appear separately in reports. Their sessions will not change.',()=>groups.splice(i,1),'Dissolve');
+}
+function unlinked(){return games.filter(g=>!groups.some(group=>group.includes(g.id)))}
+function startLink(){
+  if(unlinked().length<2)return modal('Link games','<p>At least two unlinked games are needed. Edit an existing group to change its members.</p>');
+  pick('Choose main game',unlinked(),id=>editGroup([id]));
+}
+function linkFromEditor(id){if(groups.some(a=>a.includes(id)))go('groups');else editGroup([id])}
+function editGroup(group){
+  const candidates=unlinked().filter(g=>!group.includes(g.id));
+  if(!candidates.length)return modal('Linked games','<p>No unlinked games are available.</p>');
+  modal(group.length===1?'Create linked group':'Add members',`<div class="row">Main game<span>${games[group[0]].name}</span></div>
+    <small>Original sessions stay separate. Each game can belong to only one group.</small>
+    <h2>Linked games</h2><input type="search" id="findMember" placeholder="Search games" aria-label="Search games">
+    ${candidates.map(g=>`<label class="row">${art(g)}<span>${g.name}<small>${g.source} · ${duration(total(own(g.id)))}</small></span><input type="checkbox" id="member-${g.id}"></label>`).join('')}
+    <p id="combined"></p>`,'Save',()=>{
+      if(rejectChange())return;
+      const ids=members();
+      if(groups.includes(group))groups[groups.indexOf(group)]=ids;else groups.push(ids);
+      finish();
+    });
+  function members(){return [...group,...candidates.filter(g=>$('member-'+g.id).checked).map(g=>g.id)]}
+  function validate(){
+    const query=$('findMember').value.toLowerCase();
+    candidates.forEach(g=>$('member-'+g.id).parentElement.hidden=!g.name.toLowerCase().includes(query));
+    const ids=members();
+    $('ok').disabled=ids.length===group.length;
+    $('combined').textContent=ids.length<2?'Select at least one other game.':duration(ids.reduce((sum,id)=>sum+total(own(id)),0))+' combined';
+  }
+  $('findMember').oninput=validate;candidates.forEach(g=>$('member-'+g.id).onchange=validate);validate();
+}
+function move(direction){
+  const root=dialog.open?dialog:main;
+  const items=[...root.querySelectorAll('button:enabled,input:enabled,select:enabled,[tabindex="0"]')].filter(el=>el.getClientRects().length);
+  const i=items.indexOf(document.activeElement);
+  items[i<0?0:i+direction]?.focus();
+}
+function shortcut(key){
+  if(dialog.open){
+    if(key==='q'||key==='e')$('manageRB')?.click();
+    return;
+  }
+  if(key==='Escape')return back();
+  if(key==='['||key===']')$(key==='['?'prev':'next')?.click();
+  if(key==='x')$('sort')?.click();
+  if(key==='y')$('filters')?.click();
+  if($('tab-0')&&['q','e'].includes(key))switchTab(route.tab+(key==='q'?-1:1));
+}
+document.addEventListener('keydown',event=>{
+  const active=document.activeElement,key=event.key;
+  if(key==='Escape'&&dialog.open)return;
+  if(key==='Enter'&&active.type==='checkbox'){event.preventDefault();active.click();return}
+  if(key==='Escape')return shortcut(key);
+  if(active.matches('input:not([type=checkbox]),select'))return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)){
+    event.preventDefault();move(['ArrowUp','ArrowLeft'].includes(key)?-1:1);return;
+  }
+  shortcut(key.toLowerCase());
+});
+// Use browser gamepad mappings when available, with keyboard hints otherwise.
+const footer=document.querySelector('footer');
+let pressed=[];
+function hints(){
+  const el=document.activeElement,pad=pressed.length>0;
+  const hint=(controller,key,label)=>`<kbd>${pad?controller:key}</kbd> ${label}`;
+  let action='Select',extra='';
+  if(el.closest('.tabs'))extra=hint('LB/RB','Q/E','Tab');
+  else if(el.closest('.period'))extra=hint('LT/RT','[ ]','Period');
+  else if(!dialog.open&&$('sort'))extra=hint('X','X','Sort')+($('filters')?hint('Y','Y','Filters'):'');
+  if(el.closest('.chart'))action=route.name==='activity'?'Filter month':'View day';
+  else if(el.closest('.timeline'))action='View session';
+  else if(el.matches('.report-row'))action=route.name==='day'?'Toggle sessions':'View activity';
+  else if(el.matches('[id^="session-"],[id^="manage-session-"]'))action='Edit session';
+  else if(el.matches('input:not([type=checkbox]),select'))action='Edit';
+  else if(el.id==='ok')action=el.classList.contains('danger')?'Confirm':el.textContent;
+  else if(el.id==='cancel')action='Cancel';
+  footer.innerHTML=`<span>Decky Metadata · Preview</span>${extra}${hint('A','Enter',escapeText(action))}${hint('B','Esc',dialog.open?'Cancel':'Back')}`;
+}
+document.addEventListener('focusin',hints);
+dialog.addEventListener('close',hints);
+function gamepad(){
+  if(document.hidden){requestAnimationFrame(gamepad);return}
+  const pad=navigator.getGamepads?.().find(p=>p?.mapping==='standard');
+  if(!pad){pressed=[];hints();return}
+  if(!pressed.length){pressed.length=pad.buttons.length;hints()}
+  pad.buttons.forEach((b,i)=>{
+    const down=b.pressed&&!pressed[i];pressed[i]=b.pressed;
+    if(!down||busy)return;
+    const el=document.activeElement;
+    if(i===0)el.click();
+    else if(i===1)dialog.open?dismiss():back();
+    else if(i===12||i===13)move(i===12?-1:1);
+    else if(i===14||i===15){
+      const step=i===14?-1:1;
+      if(el.matches('select')){
+        el.selectedIndex=Math.max(0,Math.min(el.length-1,el.selectedIndex+step));
+        el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change'));
+      }else if(el.matches('input[type=number],input[type=date],input[type=time]')){
+        el.stepUp(step*(el.type==='time'?60:1));el.dispatchEvent(new Event('input',{bubbles:true}));
+      }else move(step);
+    }else if(i===9&&!dialog.open)$('more').click();
+    else shortcut(({2:'x',3:'y',4:'q',5:'e',6:'[',7:']'})[i]);
+  });
+  requestAnimationFrame(gamepad);
+}
+window.addEventListener('gamepadconnected',()=>{if(!pressed.length)gamepad()});
+</script>
+</html>
