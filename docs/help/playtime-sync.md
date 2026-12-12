@@ -1,11 +1,14 @@
 # Sync play time between devices
 
 Sync lets PlayTime combine data from devices signed in to the same Steam
-account. PlayTime syncs automatically about a minute after you finish playing;
-you can also select **Sync now**. To view local or combined totals, use the
-**This device** / **All devices** switch in PlayTime.
+account. Sync is not a live connection: data moves when a sync runs,
+automatically about a minute after you finish playing or when you select
+**Sync now**. To view local or combined totals, use the **This device** /
+**All devices** switch in PlayTime.
 
-Choose one sync method: Syncthing or Cloudflare R2.
+Each provider has its own action in **Settings → PlayTime → Sync**. Syncthing
+uses **Configure Syncthing**; Cloudflare R2 uses **Import R2 credentials**. Only
+one method syncs at a time; setting up a provider makes it the active method.
 
 ## Option 1: Syncthing
 
@@ -17,12 +20,16 @@ computer as a relay.
    **Syncthing (Rust)** Decky plugin; on another device, install Syncthing there.
 2. In Syncthing, pair the devices with each other once.
 3. On each device, sign in to the same Steam account and open
-   **Settings → PlayTime → Sync → Configure Syncthing**.
+   **Settings → PlayTime → Sync**, then select **Syncthing → Configure**.
 4. Decky Metadata creates a folder for that Steam account. By default, it is
-   under your home folder at `PlayTime Sync/<id>`.
+   under your home folder at `PlayTime Sync/`.
 5. Select which paired devices can share that folder. Do this on each device.
 
-Each device writes only its own file, so devices do not overwrite one another.
+Configuring the folder only shares it through Syncthing; it does not open a
+live connection, and data still arrives when a sync runs and the daemon
+transfers the files. If the setup window says **Syncthing not detected**, start
+Syncthing and open **Configure** again. Each device writes only its own file,
+so devices do not overwrite one another.
 
 ## Option 2: Cloudflare R2
 
@@ -58,28 +65,58 @@ credentials private.
 
 2. Put the file in the Deck's **Downloads** folder, or another folder you can
    browse to.
-3. In Gaming Mode, open **Settings → PlayTime → Sync → Import R2 credentials**
-   and select the file.
-4. Select **Test connection**. Repeat these steps on each device signed in to
-   this same Steam account, using the same credential file.
-5. After importing, delete the JSON file from Downloads. Keep it private; it
+3. In Gaming Mode, open **Settings → PlayTime → Sync** and select
+   **Cloudflare R2 → Import R2 credentials**, then choose the file.
+4. Importing applies the credentials at once and switches sync to R2. A review
+   window then shows the bucket and endpoint; select **Done** to close it.
+5. Select **Test connection** if you want to check the setup. The test only
+   reports whether the saved credentials work; it does not save, change or undo
+   anything. If it fails, you can test again after fixing the bucket or token.
+6. Repeat these steps on each device signed in to this same Steam account, using
+   the same credential file.
+7. After importing, delete the JSON file from Downloads. Keep it private; it
    contains the secret access key.
 
 To stop using R2, select **Disconnect R2** in PlayTime, then revoke or delete
 the token in the Cloudflare dashboard under **R2 → Manage API tokens**.
+Disconnecting removes the saved credentials; your recorded sessions are kept.
+
+## Device activity
+
+Each device row shows when data last arrived from that device and whether it is
+current. That is the last known import, not whether the device is online.
+Select **Sync now** after fixing a problem to retry; imported history is kept.
+
+## Import existing data
+
+If PlayTime has data from before this plugin, **Import from PlayTime** appears
+in the same section.
+
+1. Select the Steam accounts to import. All available accounts are selected at
+   first.
+2. If old data is not linked to a Steam account, choose which account it
+   belongs to under **Assign legacy root data to Steam account**, or choose
+   **Do not import**. If that data was already assigned, the account is shown
+   instead.
+3. Select **Import**. When it finishes, select **Done**.
+
+If the import fails, select **Import** again after fixing the problem.
 
 ## Troubleshooting
 
 - **Syncthing says “Not detected”:** Make sure Syncthing is installed and
-  running on this device.
+  running on this device, then open **Configure** again.
 - **File browser stays open after you leave settings:** Press **B** to close it.
   Automatic closing needs a Decky Loader version that supports cancelling file
   selection.
 - **R2 test connection fails:** Check the Account ID and bucket name for typos;
   the bucket name must be lowercase. Confirm the token has **Object Read &
-  Write** permission and is limited to the correct bucket.
+  Write** permission and is limited to the correct bucket. Testing again does
+  not change the saved setup.
 - **Another device is missing:** It may not have synced yet. Make sure it is
-  signed in to the same Steam account. For Syncthing, both devices must be
-  online together unless an always-on computer relays the sync.
+  signed in to the same Steam account, then select **Sync now** on it. For
+  Syncthing, both devices must be online together unless an always-on computer
+  relays the sync. A device row with **Sync failed** means its last import did
+  not complete; fix the connection and select **Sync now** to retry.
 
 [PlayTime help](playtime.md) · [Help home](README.md)

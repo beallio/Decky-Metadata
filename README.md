@@ -71,7 +71,7 @@ Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by d
 
 Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non-Steam games, view reports, and manage individual games. PlayTime is off by default. See the [PlayTime guide](docs/help/playtime.md) and [sync guide](docs/help/playtime-sync.md) to sync across devices with Syncthing or Cloudflare R2.
 
-In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report.
+In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report. Press **X** to filter the game list, **Y** to sort, and **Menu** for **More actions** such as **Refresh**. Correct totals under **Manage playtime**, and combine versions under **Linked games**.
 
 ### Game trailers
 

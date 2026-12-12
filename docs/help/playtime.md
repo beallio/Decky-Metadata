@@ -1,68 +1,142 @@
 # Track your play time
 
-PlayTime records how long you play each game, including non-Steam games. Your
-play time is kept separately for each Steam account on the Deck. PlayTime is
-off until you turn it on.
+PlayTime records how long you play each game, including non-Steam games. Each
+Steam account on the Deck has its own history. PlayTime is off until you turn it
+on.
+
+## Start with your account
+
+PlayTime settings show the **Active Steam account** at the top. PlayTime records
+and shows time for that account. To use another account, switch Steam accounts
+and reopen Settings.
+
+Accounts keep separate histories, but this is not a privacy barrier: all Steam
+accounts on a Deck share one Linux user, so anyone using Desktop Mode can read
+every account's PlayTime data and sync settings.
 
 ## Turn on PlayTime
 
 1. Open **Decky Metadata** from the Decky Quick Access Menu. This opens Settings;
-   there is no separate PlayTime panel.
-2. Open **PlayTime** in Settings.
-3. Turn on PlayTime.
+   PlayTime is a tab there.
+2. Open **PlayTime** and check the **Active Steam account**.
+3. Turn on **Enable PlayTime**.
 
-If the separate **PlayTime** Decky plugin is installed and enabled, Decky Metadata
-shows a notice and does not record time. Disable or uninstall that plugin first
-to avoid counting time twice.
+If the separate **PlayTime** Decky plugin is installed and enabled, Decky
+Metadata shows a notice and does not record time. Disable or uninstall that
+plugin first to avoid counting time twice.
 
-## See your play time
+## Controls
 
-PlayTime includes:
+- Use the D-pad or stick to move, **A** to select, and **B** to go back.
+- On-screen hints show what **A**, **B**, **X**, **Y**, and **Menu** do in the
+  current screen.
+- In Reports, **L1** and **R1** switch between **Weekly**, **Monthly**, and
+  **All time**.
+- **LT** and **RT** move to the previous or next week, month, or day.
+- **X** opens **Filter**; **Y** opens the sort menu.
+- **Menu** opens **More actions**. Use **Refresh** there to reload report data.
 
-- **Reports** for weekly, monthly, and all-time totals, by game and by day.
-- **Per-game activity** to see a game's recorded sessions and totals.
-- **Manual time adjustment** to correct a game's recorded time.
-- **Game associations** to combine a duplicate or child entry with its parent
-game.
-- **Tracking status** for each game: pause tracking, hide it from reports, or
-  ignore it.
-- **Settings** for time display, the first day of the week, break reminders,
-  cover size, sort order, and merged play time.
+## Read reports
 
-PlayTime also updates Steam's **Play Time** and **Last Played** fields for
-non-Steam games.
+Reports has **Weekly**, **Monthly**, and **All time** views. Choose **This
+device** for time recorded here or **All devices** for synced devices. The
+summary shows **Total**, **Daily average**, **Active days**, and **Sessions**.
 
-## Use more than one Steam account
+Select a game to open its **Game activity**. Select a day in the **By day** bars
+to open that day's **Daily report**.
 
-Each Steam account has its own PlayTime data, so accounts do not mix their
-recorded time. This is not a privacy or security barrier: all Steam accounts on
-a Deck use the same Linux user. Anyone using Desktop Mode on that Deck can read
-every account's PlayTime data and sync settings.
+### Filters and totals
 
-## Import old PlayTime data
+**Filter** narrows the **Games** list only. You can search by game, then limit by
+**Library source**, **Activity**, or **Minimum playtime**. The summary totals,
+share bar, and percentages still cover the full period. Remove a filter from
+its chip, or select **Clear filters**.
 
-If you used the separate PlayTime plugin before, you can copy its saved data:
+Sorting changes the order of the game list only.
 
-1. Open **Settings → PlayTime**.
-2. Select **Import from PlayTime** and follow the on-screen steps.
+### Daily report
 
-Import copies the data and does not change the old plugin's files. If the old
-plugin's shared data was saved before it supported multiple Steam accounts,
-choose the one account that should receive it.
+A day shows its **Day breakdown**, a 24-hour **Day timeline**, and **Games
+played**. Select a timeline block to jump to that session. Select a game, then
+**Sessions**, to show its sessions for the day, where you can edit or delete
+them.
+
+## Manage precise totals and sessions
+
+Open **Settings → PlayTime → Manage playtime** and select **Manage**. Search for
+a game, or select **+ Add library game** to give an unplayed game an existing
+total.
+
+**Adjust total** shows the current total and the new total. Use the quick
+buttons, the steppers, or **Use steppers** / **Type exact time** to set a
+precise time. **Reset** restores the current total; **Apply** replaces the
+game's total with the new one.
+
+**Sessions** lists recorded sessions. Select one to edit its **Session date**,
+**Start time**, and duration, or to delete it. Use **Load older sessions** for
+more. **Delete game history** removes every session and cannot be undone.
+
+**L1** and **R1** switch between **Adjust total** and **Sessions**. If sync is
+on, changes and deletions here also apply on your other synced devices.
+
+## Link games
+
+Open **Settings → PlayTime → Linked games**. The **Game associations** page
+combines different versions of a game under one parent, so reports show one
+combined total. Each game can belong to only one group, and linking or unlinking
+never deletes sessions.
+
+- **Create group** and choose the **Parent** and **Members**.
+- To change a group, use **Add members**, **Change parent**, **Detach**, or
+  **Dissolve**.
+- Detaching a member or dissolving a group leaves every session in place.
+
+Under **Tracking**, **Show merged playtime on parent games** shows the combined
+time on the parent game in your Steam Library. Reports always combine linked
+games, whether this option is on or off.
+
+## Tracking exceptions
+
+By default, games are recorded and included in reports. Open **Tracking rules**
+in Settings to add an exception:
+
+- **Pause:** stop recording new time. Existing sessions stay.
+- **Hidden:** keep recording, but leave the game out of reports.
+- **Ignore:** stop recording and leave the game out of reports.
+
+To remove an exception, open the game's status and choose **Default**. Confirm
+**Remove tracking rule?**; the game returns to normal tracking, and its existing
+sessions stay unchanged.
+
+## Break reminders
+
+Under **Tracking**, set **Break reminder interval** to **Off** or a number of
+minutes. While you play, Decky Metadata shows **Time for a break** when the
+interval passes.
+
+## Import existing data
+
+If you used the separate PlayTime plugin before, open **Settings → PlayTime →
+Import existing data** and select **Import from PlayTime**. Import copies the
+data and does not change the old plugin's files. If its shared data was saved
+before it supported multiple Steam accounts, choose the one account that should
+receive it.
 
 ## Choose which devices to view
 
 Use **This device** to see time recorded on this Deck, or **All devices** to see
-the combined time from synced devices. The device list shows when each other
-device last synced. See [Sync play time between devices](playtime-sync.md) to
-set up syncing.
+combined time from synced devices. The device list shows **Last synced** for each
+device. Last sync shows when data arrived, not whether a device is online. See
+[Sync play time between devices](playtime-sync.md) to set up syncing.
 
 ## If play time looks wrong
 
 - **Play time is doubled:** Make sure the separate **PlayTime** Decky plugin is
-disabled or uninstalled.
-- **A game is missing or not being tracked:** Check its tracking status in
-  **Settings → PlayTime**. It may be paused, hidden, or ignored.
+  disabled or uninstalled.
+- **A game is missing or not tracked:** Check **Tracking rules** in Settings. It
+  may be paused, hidden, or ignored.
+- **A total is wrong:** Use **Manage playtime** to adjust the total or fix an
+  individual session.
 - **Another device's time is missing:** Check that it has synced and uses the
   same Steam account. See [sync troubleshooting](playtime-sync.md#troubleshooting).
 

@@ -19,9 +19,11 @@ All notable changes to this project are documented here in Keep a Changelog form
   exact recorded time and split a session that runs past midnight between the
   two days.
 
-- **PlayTime navigation.** Controller prompts now describe the selected action.
-  When you go back from a game or close a dialog, you can continue where you
-  left off.
+- **PlayTime on SteamOS.** PlayTime settings now use Steam's own sections and
+  controls, with direct links to manage playtime, tracking rules, and linked
+  games. Reports keep your place when you go back or close a dialog, selecting
+  a block in the Daily report timeline jumps to its session, and durations can
+  show exact seconds.
 
 ## [0.8.0] - 2026-12-11
 
