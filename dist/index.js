@@ -45155,6 +45155,35 @@ function focusWhenRendered(doc, staleSelector, targets) {
     };
     view.setTimeout(attempt, 100);
 }
+/**
+ * Stable opens a ConfirmModal with `focusButton: "secondary"` without selecting anything, so no button
+ * looks focused. Once the new dialog renders, select its Cancel button unless focus is already inside it.
+ */
+function selectDialogCancel(doc, dialogsBefore) {
+    const view = doc?.defaultView;
+    if (!doc || !view)
+        return;
+    let attempts = 20;
+    const attempt = () => {
+        const dialogs = doc.querySelectorAll("[role=dialog]");
+        // Earlier dialogs (the Manage window under a delete confirmation) also have a Cancel button.
+        const dialog = dialogs.length > dialogsBefore ? dialogs[dialogs.length - 1] : undefined;
+        const cancel = dialog?.querySelector("button.DialogButton.Secondary");
+        if (dialog && cancel) {
+            const focused = nativeFocusedElement();
+            if (!focused || !dialog.contains(focused))
+                takeNativeFocus(cancel);
+            return;
+        }
+        if (--attempts > 0)
+            view.setTimeout(attempt, 50);
+    };
+    view.setTimeout(attempt, 50);
+}
+const prefersCancel = (modal) => {
+    const props = modal.props;
+    return typeof props === "object" && props !== null && "focusButton" in props && props.focusButton === "secondary";
+};
 // Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
 function OwnedModal({ modal, onGone, ...injected }) {
     SP_REACT.useEffect(() => onGone, []);
@@ -45185,6 +45214,8 @@ function useOwnedModals() {
         // Captured before Steam moves focus into the dialog. The control lives in Big Picture's
         // document, not this plugin context's, so Steam's own focus state is the only way to find it.
         const initiator = nativeFocusedElement();
+        const doc = initiator?.ownerDocument;
+        const dialogsBefore = doc ? doc.querySelectorAll("[role=dialog]").length : 0;
         let handle;
         handle = DFL.showModal(SP_JSX.jsx(OwnedModal, { modal: modal, onGone: () => {
                 if (!handle)
@@ -45201,6 +45232,8 @@ function useOwnedModals() {
                 restoreFocusAfterModal(initiator);
             } }), undefined, props);
         open.current.push({ handle, initiator });
+        if (prefersCancel(modal))
+            selectDialogCancel(doc, dialogsBefore);
         return handle;
     };
 }

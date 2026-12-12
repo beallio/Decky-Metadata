@@ -18,9 +18,13 @@ const state = vi.hoisted(() => ({
 const frames: FrameRequestCallback[] = [];
 const timers: Array<{ callback: () => void; delay: number }> = [];
 
+// Dialogs currently rendered in the fake Big Picture document, newest last.
+const dialogs: Element[] = [];
+
 const element = (isConnected = true) => ({
   isConnected,
   ownerDocument: {
+    querySelectorAll: () => [...dialogs],
     defaultView: {
       requestAnimationFrame: (callback: FrameRequestCallback) => frames.push(callback),
       setTimeout: (callback: () => void, delay: number) => {
@@ -97,6 +101,7 @@ beforeEach(() => {
   state.effects = [];
   frames.length = 0;
   timers.length = 0;
+  dialogs.length = 0;
   state.showModal.mockReset();
   state.nativeFocusedElement.mockReset();
   state.nativeFocusedElement.mockReturnValue(null);
@@ -229,6 +234,49 @@ describe("focusWhenRendered", () => {
 });
 
 describe("useOwnedModals", () => {
+  const dialogWithCancel = () => {
+    const cancel = element();
+    const dialog = {
+      querySelector: (selector: string) => (selector === "button.DialogButton.Secondary" ? cancel : null),
+      contains: (node: unknown) => node === cancel,
+    } as unknown as Element;
+    return { dialog, cancel };
+  };
+  const openCancelFirst = (show: ShowOwnedModal) => {
+    state.showModal.mockReturnValueOnce({ Close: vi.fn() });
+    show({ type: "ConfirmModal", props: { focusButton: "secondary" } } as unknown as ReactElement);
+  };
+
+  it("selects Cancel in a new Cancel-first confirmation once it renders, not in the dialog under it", () => {
+    const under = dialogWithCancel();
+    dialogs.push(under.dialog);
+    state.nativeFocusedElement.mockReturnValue(element());
+    const { show } = renderHook();
+    openCancelFirst(show);
+
+    // The confirmation has not rendered yet: only the older dialog is on screen.
+    timers.shift()!.callback();
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+
+    const confirm = dialogWithCancel();
+    dialogs.push(confirm.dialog);
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+    expect(state.takeNativeFocus).toHaveBeenCalledWith(confirm.cancel);
+  });
+
+  it("leaves focus Steam already placed inside the confirmation", () => {
+    const confirm = dialogWithCancel();
+    state.nativeFocusedElement.mockReturnValueOnce(element()).mockReturnValue(confirm.cancel);
+    const { show } = renderHook();
+    openCancelFirst(show);
+    dialogs.push(confirm.dialog);
+    flushTimers();
+
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+  });
+
   it("restores the control that opened the dialog when Steam leaves nothing focused", () => {
     const initiator = element();
     state.nativeFocusedElement.mockReturnValueOnce(initiator).mockReturnValueOnce(null);
