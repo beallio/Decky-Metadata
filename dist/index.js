@@ -3370,7 +3370,6 @@ var playtimeScreens$o = {
 	trackingRulesHeading: "قواعد التتبع",
 	addAction: "إضافة",
 	ruleModes: "أوضاع القواعد",
-	groupsHeading: "المجموعات",
 	createAction: "إنشاء",
 	groupParent: "اللعبة الرئيسية",
 	removeGroup: "إزالة المجموعة",
@@ -3614,10 +3613,6 @@ var playtimeSetup$o = {
 	loading: "جارٍ التحميل...",
 	toolsHeading: "التقارير والأدوات",
 	reports: "التقارير",
-	trackingStatus: "حالة التتبع",
-	associations: "الارتباطات",
-	manualAdjust: "تعديل يدوي",
-	preferencesHeading: "العرض والتتبع",
 	timeInHours: "عرض الوقت بالساعات",
 	showSeconds: "عرض الثواني",
 	weekStart: "يبدأ الأسبوع يوم",
@@ -3667,7 +3662,6 @@ var playtimeSetup$o = {
 	disconnectTitle: "قطع اتصال Cloudflare R2؟",
 	disconnectBody: "سيؤدي ذلك إلى إزالة بيانات اعتماد R2 المحفوظة. لإلغاء الوصول، افتح لوحة Cloudflare، ثم R2 > إدارة رموز API، وألغِ الرمز.",
 	filePickerUnavailable: "منتقي الملفات غير متاح.",
-	importHeading: "استيراد",
 	importScanLoading: "جارٍ البحث عن بيانات PlayTime...",
 	importScanEmpty: "لم يتم العثور على بيانات PlayTime غير مستوردة.",
 	importFromPlayTime: "استيراد من PlayTime",
@@ -3728,7 +3722,6 @@ var playtimeSetup$o = {
 	importExisting: "استيراد البيانات الحالية",
 	clearSearch: "مسح البحث",
 	retry: "إعادة المحاولة",
-	lastActivity: "آخر نشاط",
 	combinedTime: "الوقت المجمّع",
 	trackNormally: "التتبع كالمعتاد",
 	otherActions: "مزيد من الإجراءات"
@@ -4706,7 +4699,6 @@ var playtimeScreens$n = {
 	trackingRulesHeading: "Правила за проследяване",
 	addAction: "Добавяне",
 	ruleModes: "Режими на правилата",
-	groupsHeading: "Групи",
 	createAction: "Създаване",
 	groupParent: "Основна игра",
 	removeGroup: "Премахване на групата",
@@ -4950,10 +4942,6 @@ var playtimeSetup$n = {
 	loading: "Зареждане...",
 	toolsHeading: "Отчети и инструменти",
 	reports: "Отчети",
-	trackingStatus: "Състояние на проследяването",
-	associations: "Свързвания",
-	manualAdjust: "Ръчна корекция",
-	preferencesHeading: "Изглед и проследяване",
 	timeInHours: "Показване на времето в часове",
 	showSeconds: "Показване на секундите",
 	weekStart: "Начало на седмицата",
@@ -5003,7 +4991,6 @@ var playtimeSetup$n = {
 	disconnectTitle: "Прекъсване на Cloudflare R2?",
 	disconnectBody: "Това премахва запазените данни за R2. За да отмените достъпа, отворете таблото на Cloudflare, изберете R2 > Управление на API токени и оттеглете токена.",
 	filePickerUnavailable: "Изборът на файлове не е наличен.",
-	importHeading: "Импортиране",
 	importScanLoading: "Проверка за данни от PlayTime...",
 	importScanEmpty: "Не са открити неимпортирани данни от PlayTime.",
 	importFromPlayTime: "Импортиране от PlayTime",
@@ -5044,7 +5031,6 @@ var playtimeSetup$n = {
 	importExisting: "Импортирай съществуващи данни",
 	clearSearch: "Изчисти търсенето",
 	retry: "Опитай отново",
-	lastActivity: "Последна активност",
 	combinedTime: "Общо време",
 	trackNormally: "Проследявай нормално",
 	otherActions: "Още действия"
@@ -6024,7 +6010,6 @@ var playtimeScreens$m = {
 	trackingRulesHeading: "Pravidla sledování",
 	addAction: "Přidat",
 	ruleModes: "Režimy pravidel",
-	groupsHeading: "Skupiny",
 	createAction: "Vytvořit",
 	groupParent: "Nadřazená hra",
 	removeGroup: "Odebrat skupinu",
@@ -6268,10 +6253,6 @@ var playtimeSetup$m = {
 	loading: "Načítání...",
 	toolsHeading: "Přehledy a nástroje",
 	reports: "Přehledy",
-	trackingStatus: "Stav sledování",
-	associations: "Propojení",
-	manualAdjust: "Ruční úprava",
-	preferencesHeading: "Zobrazení a sledování",
 	timeInHours: "Zobrazovat čas v hodinách",
 	showSeconds: "Zobrazovat sekundy",
 	weekStart: "Začátek týdne",
@@ -6321,7 +6302,6 @@ var playtimeSetup$m = {
 	disconnectTitle: "Odpojit Cloudflare R2?",
 	disconnectBody: "Tím se odstraní uložené přihlašovací údaje R2. Přístup zrušíte na řídicím panelu Cloudflare v R2 > Správa tokenů API, kde token odvoláte.",
 	filePickerUnavailable: "Výběr souboru není dostupný.",
-	importHeading: "Import",
 	importScanLoading: "Vyhledávání dat PlayTime...",
 	importScanEmpty: "Nenašla se žádná neimportovaná data PlayTime.",
 	importFromPlayTime: "Importovat z PlayTime",
@@ -6372,7 +6352,6 @@ var playtimeSetup$m = {
 	importExisting: "Importovat stávající data",
 	clearSearch: "Vymazat hledání",
 	retry: "Zkusit znovu",
-	lastActivity: "Poslední aktivita",
 	combinedTime: "Celkový čas",
 	trackNormally: "Sledovat normálně",
 	otherActions: "Další akce"
@@ -7350,7 +7329,6 @@ var playtimeScreens$l = {
 	trackingRulesHeading: "Tracking-Regeln",
 	addAction: "Hinzufügen",
 	ruleModes: "Regelmodi",
-	groupsHeading: "Gruppen",
 	createAction: "Erstellen",
 	groupParent: "Elternspiel",
 	removeGroup: "Gruppe entfernen",
@@ -7594,10 +7572,6 @@ var playtimeSetup$l = {
 	loading: "Wird geladen...",
 	toolsHeading: "Berichte und Werkzeuge",
 	reports: "Berichte",
-	trackingStatus: "Tracking-Status",
-	associations: "Zuordnungen",
-	manualAdjust: "Manuelle Anpassung",
-	preferencesHeading: "Anzeige und Tracking",
 	timeInHours: "Zeit in Stunden anzeigen",
 	showSeconds: "Sekunden anzeigen",
 	weekStart: "Wochenbeginn",
@@ -7647,7 +7621,6 @@ var playtimeSetup$l = {
 	disconnectTitle: "Cloudflare R2 trennen?",
 	disconnectBody: "Dadurch werden die gespeicherten R2-Zugangsdaten entfernt. Widerrufe den Zugriff im Cloudflare-Dashboard unter R2 > API-Tokens verwalten.",
 	filePickerUnavailable: "Die Dateiauswahl ist nicht verfügbar.",
-	importHeading: "Import",
 	importScanLoading: "PlayTime-Daten werden gesucht...",
 	importScanEmpty: "Keine nicht importierten PlayTime-Daten gefunden.",
 	importFromPlayTime: "Aus PlayTime importieren",
@@ -7688,7 +7661,6 @@ var playtimeSetup$l = {
 	importExisting: "Vorhandene Daten importieren",
 	clearSearch: "Suche löschen",
 	retry: "Erneut versuchen",
-	lastActivity: "Letzte Aktivität",
 	combinedTime: "Kombinierte Zeit",
 	trackNormally: "Normal erfassen",
 	otherActions: "Weitere Aktionen"
@@ -8666,7 +8638,6 @@ var playtimeScreens$k = {
 	trackingRulesHeading: "Κανόνες παρακολούθησης",
 	addAction: "Προσθήκη",
 	ruleModes: "Λειτουργίες κανόνων",
-	groupsHeading: "Ομάδες",
 	createAction: "Δημιουργία",
 	groupParent: "Κύριο παιχνίδι",
 	removeGroup: "Αφαίρεση ομάδας",
@@ -8910,10 +8881,6 @@ var playtimeSetup$k = {
 	loading: "Φόρτωση...",
 	toolsHeading: "Αναφορές και εργαλεία",
 	reports: "Αναφορές",
-	trackingStatus: "Κατάσταση παρακολούθησης",
-	associations: "Συσχετίσεις",
-	manualAdjust: "Χειροκίνητη προσαρμογή",
-	preferencesHeading: "Εμφάνιση και παρακολούθηση",
 	timeInHours: "Εμφάνιση χρόνου σε ώρες",
 	showSeconds: "Εμφάνιση δευτερολέπτων",
 	weekStart: "Έναρξη εβδομάδας",
@@ -8963,7 +8930,6 @@ var playtimeSetup$k = {
 	disconnectTitle: "Αποσύνδεση Cloudflare R2;",
 	disconnectBody: "Αφαιρούνται τα αποθηκευμένα διαπιστευτήρια R2. Για ανάκληση πρόσβασης, άνοιξε τον πίνακα Cloudflare και πήγαινε στο R2 > Διαχείριση διακριτικών API για να ανακαλέσεις το διακριτικό.",
 	filePickerUnavailable: "Η επιλογή αρχείου δεν είναι διαθέσιμη.",
-	importHeading: "Εισαγωγή",
 	importScanLoading: "Έλεγχος για δεδομένα PlayTime...",
 	importScanEmpty: "Δεν βρέθηκαν μη εισαγμένα δεδομένα PlayTime.",
 	importFromPlayTime: "Εισαγωγή από το PlayTime",
@@ -9004,7 +8970,6 @@ var playtimeSetup$k = {
 	importExisting: "Εισαγωγή υφιστάμενων δεδομένων",
 	clearSearch: "Εκκαθάριση αναζήτησης",
 	retry: "Δοκιμή ξανά",
-	lastActivity: "Τελευταία δραστηριότητα",
 	combinedTime: "Συνδυασμένος χρόνος",
 	trackNormally: "Κανονική παρακολούθηση",
 	otherActions: "Περισσότερες ενέργειες"
@@ -9982,7 +9947,6 @@ var playtimeScreens$j = {
 	trackingRulesHeading: "Tracking rules",
 	addAction: "Add",
 	ruleModes: "Rule modes",
-	groupsHeading: "Groups",
 	createAction: "Create",
 	groupParent: "Group parent",
 	removeGroup: "Remove group",
@@ -10226,10 +10190,6 @@ var playtimeSetup$j = {
 	loading: "Loading...",
 	toolsHeading: "Reports & tools",
 	reports: "Reports",
-	trackingStatus: "Tracking status",
-	associations: "Game associations",
-	manualAdjust: "Manual time adjustment",
-	preferencesHeading: "Display & tracking",
 	timeInHours: "Show time in hours",
 	showSeconds: "Show seconds",
 	weekStart: "Week starts on",
@@ -10279,7 +10239,6 @@ var playtimeSetup$j = {
 	disconnectTitle: "Disconnect Cloudflare R2?",
 	disconnectBody: "This removes the saved R2 credentials. To revoke access, open the Cloudflare dashboard, go to R2 > Manage API tokens, and revoke the token.",
 	filePickerUnavailable: "The file picker is unavailable.",
-	importHeading: "Import",
 	importScanLoading: "Checking for PlayTime data...",
 	importScanEmpty: "No unimported PlayTime data was found.",
 	importFromPlayTime: "Import from PlayTime",
@@ -10320,7 +10279,6 @@ var playtimeSetup$j = {
 	importExisting: "Import existing data",
 	clearSearch: "Clear search",
 	retry: "Retry",
-	lastActivity: "Last activity",
 	combinedTime: "Combined time",
 	trackNormally: "Track normally",
 	otherActions: "More actions"
@@ -11299,7 +11257,6 @@ var playtimeScreens$i = {
 	trackingRulesHeading: "Reglas de seguimiento",
 	addAction: "Añadir",
 	ruleModes: "Modos de regla",
-	groupsHeading: "Grupos",
 	createAction: "Crear",
 	groupParent: "Juego principal",
 	removeGroup: "Eliminar grupo",
@@ -11543,10 +11500,6 @@ var playtimeSetup$i = {
 	loading: "Cargando...",
 	toolsHeading: "Informes y herramientas",
 	reports: "Informes",
-	trackingStatus: "Estado del seguimiento",
-	associations: "Asociaciones",
-	manualAdjust: "Ajuste manual",
-	preferencesHeading: "Visualización y seguimiento",
 	timeInHours: "Mostrar el tiempo en horas",
 	showSeconds: "Mostrar segundos",
 	weekStart: "La semana empieza el",
@@ -11596,7 +11549,6 @@ var playtimeSetup$i = {
 	disconnectTitle: "¿Desconectar Cloudflare R2?",
 	disconnectBody: "Se eliminarán las credenciales de R2 guardadas. Para revocar el acceso, abre el panel de Cloudflare, ve a R2 > Administrar tokens de API y revoca el token.",
 	filePickerUnavailable: "El selector de archivos no está disponible.",
-	importHeading: "Importar",
 	importScanLoading: "Buscando datos de PlayTime...",
 	importScanEmpty: "No se encontraron datos de PlayTime sin importar.",
 	importFromPlayTime: "Importar desde PlayTime",
@@ -11642,7 +11594,6 @@ var playtimeSetup$i = {
 	importExisting: "Importar datos existentes",
 	clearSearch: "Borrar búsqueda",
 	retry: "Reintentar",
-	lastActivity: "Última actividad",
 	combinedTime: "Tiempo combinado",
 	trackNormally: "Registrar con normalidad",
 	otherActions: "Más acciones"
@@ -12620,7 +12571,6 @@ var playtimeScreens$h = {
 	trackingRulesHeading: "Seurantasäännöt",
 	addAction: "Lisää",
 	ruleModes: "Sääntötilat",
-	groupsHeading: "Ryhmät",
 	createAction: "Luo",
 	groupParent: "Ryhmän pääpeli",
 	removeGroup: "Poista ryhmä",
@@ -12864,10 +12814,6 @@ var playtimeSetup$h = {
 	loading: "Ladataan...",
 	toolsHeading: "Raportit ja työkalut",
 	reports: "Raportit",
-	trackingStatus: "Seurannan tila",
-	associations: "Yhdistelmät",
-	manualAdjust: "Manuaalinen säätö",
-	preferencesHeading: "Näyttö ja seuranta",
 	timeInHours: "Näytä aika tunteina",
 	showSeconds: "Näytä sekunnit",
 	weekStart: "Viikon aloituspäivä",
@@ -12917,7 +12863,6 @@ var playtimeSetup$h = {
 	disconnectTitle: "Katkaistaanko Cloudflare R2 -yhteys?",
 	disconnectBody: "Tallennetut R2-tunnistetiedot poistetaan. Peru käyttöoikeus Cloudflare-hallintapaneelissa kohdassa R2 > Hallitse API-tunnuksia.",
 	filePickerUnavailable: "Tiedostonvalitsin ei ole käytettävissä.",
-	importHeading: "Tuo",
 	importScanLoading: "Etsitään PlayTime-tietoja...",
 	importScanEmpty: "Tuomattomia PlayTime-tietoja ei löytynyt.",
 	importFromPlayTime: "Tuo PlayTimesta",
@@ -12958,7 +12903,6 @@ var playtimeSetup$h = {
 	importExisting: "Tuo olemassa olevat tiedot",
 	clearSearch: "Tyhjennä haku",
 	retry: "Yritä uudelleen",
-	lastActivity: "Viimeisin toiminta",
 	combinedTime: "Yhdistetty aika",
 	trackNormally: "Seuraa normaalisti",
 	otherActions: "Lisää toimintoja"
@@ -13937,7 +13881,6 @@ var playtimeScreens$g = {
 	trackingRulesHeading: "Règles de suivi",
 	addAction: "Ajouter",
 	ruleModes: "Modes de règle",
-	groupsHeading: "Groupes",
 	createAction: "Créer",
 	groupParent: "Jeu principal",
 	removeGroup: "Supprimer le groupe",
@@ -14181,10 +14124,6 @@ var playtimeSetup$g = {
 	loading: "Chargement...",
 	toolsHeading: "Rapports et outils",
 	reports: "Rapports",
-	trackingStatus: "État du suivi",
-	associations: "Associations",
-	manualAdjust: "Ajustement manuel",
-	preferencesHeading: "Affichage et suivi",
 	timeInHours: "Afficher la durée en heures",
 	showSeconds: "Afficher les secondes",
 	weekStart: "Début de la semaine",
@@ -14234,7 +14173,6 @@ var playtimeSetup$g = {
 	disconnectTitle: "Déconnecter Cloudflare R2 ?",
 	disconnectBody: "Les identifiants R2 enregistrés seront supprimés. Pour révoquer l'accès, ouvrez le tableau de bord Cloudflare, puis R2 > Gérer les jetons API, et révoquez le jeton.",
 	filePickerUnavailable: "Le sélecteur de fichiers est indisponible.",
-	importHeading: "Import",
 	importScanLoading: "Recherche de données PlayTime...",
 	importScanEmpty: "Aucune donnée PlayTime non importée n'a été trouvée.",
 	importFromPlayTime: "Importer depuis PlayTime",
@@ -14280,7 +14218,6 @@ var playtimeSetup$g = {
 	importExisting: "Importer les données existantes",
 	clearSearch: "Effacer la recherche",
 	retry: "Réessayer",
-	lastActivity: "Dernière activité",
 	combinedTime: "Temps combiné",
 	trackNormally: "Suivre normalement",
 	otherActions: "Plus d'actions"
@@ -15259,7 +15196,6 @@ var playtimeScreens$f = {
 	trackingRulesHeading: "Regole di monitoraggio",
 	addAction: "Aggiungi",
 	ruleModes: "Modalità delle regole",
-	groupsHeading: "Gruppi",
 	createAction: "Crea",
 	groupParent: "Gioco principale",
 	removeGroup: "Rimuovi gruppo",
@@ -15503,10 +15439,6 @@ var playtimeSetup$f = {
 	loading: "Caricamento...",
 	toolsHeading: "Resoconti e strumenti",
 	reports: "Resoconti",
-	trackingStatus: "Stato del tracciamento",
-	associations: "Associazioni",
-	manualAdjust: "Modifica manuale",
-	preferencesHeading: "Visualizzazione e tracciamento",
 	timeInHours: "Mostra il tempo in ore",
 	showSeconds: "Mostra i secondi",
 	weekStart: "La settimana inizia di",
@@ -15556,7 +15488,6 @@ var playtimeSetup$f = {
 	disconnectTitle: "Disconnettere Cloudflare R2?",
 	disconnectBody: "Le credenziali R2 salvate verranno rimosse. Per revocare l'accesso, apri la dashboard Cloudflare, vai a R2 > Gestisci token API e revoca il token.",
 	filePickerUnavailable: "Il selettore di file non è disponibile.",
-	importHeading: "Importazione",
 	importScanLoading: "Ricerca dei dati PlayTime...",
 	importScanEmpty: "Non sono stati trovati dati PlayTime non importati.",
 	importFromPlayTime: "Importa da PlayTime",
@@ -15602,7 +15533,6 @@ var playtimeSetup$f = {
 	importExisting: "Importa dati esistenti",
 	clearSearch: "Cancella ricerca",
 	retry: "Riprova",
-	lastActivity: "Ultima attività",
 	combinedTime: "Tempo combinato",
 	trackNormally: "Monitora normalmente",
 	otherActions: "Altre azioni"
@@ -16579,7 +16509,6 @@ var playtimeScreens$e = {
 	trackingRulesHeading: "計測ルール",
 	addAction: "追加",
 	ruleModes: "ルール種別",
-	groupsHeading: "グループ",
 	createAction: "作成",
 	groupParent: "親ゲーム",
 	removeGroup: "グループを削除",
@@ -16824,7 +16753,6 @@ var playtimeSetup$e = {
 	importExisting: "既存データをインポート",
 	clearSearch: "検索をクリア",
 	retry: "再試行",
-	lastActivity: "最終アクティビティ",
 	combinedTime: "合計時間",
 	trackNormally: "通常どおり記録",
 	otherActions: "その他の操作",
@@ -16835,10 +16763,6 @@ var playtimeSetup$e = {
 	loading: "読み込み中...",
 	toolsHeading: "レポートとツール",
 	reports: "レポート",
-	trackingStatus: "トラッキング状況",
-	associations: "関連付け",
-	manualAdjust: "手動調整",
-	preferencesHeading: "表示とトラッキング",
 	timeInHours: "時間を時間単位で表示",
 	showSeconds: "秒を表示",
 	weekStart: "週の開始日",
@@ -16888,7 +16812,6 @@ var playtimeSetup$e = {
 	disconnectTitle: "Cloudflare R2を切断しますか？",
 	disconnectBody: "保存済みのR2認証情報を削除します。アクセスを取り消すには、CloudflareダッシュボードでR2 > APIトークンを管理を開き、トークンを失効させてください。",
 	filePickerUnavailable: "ファイル選択を利用できません。",
-	importHeading: "インポート",
 	importScanLoading: "PlayTimeデータを確認中...",
 	importScanEmpty: "未インポートのPlayTimeデータは見つかりませんでした。",
 	importFromPlayTime: "PlayTimeからインポート",
@@ -17890,7 +17813,6 @@ var playtimeScreens$d = {
 	trackingRulesHeading: "აღრიცხვის წესები",
 	addAction: "დამატება",
 	ruleModes: "წესის რეჟიმები",
-	groupsHeading: "ჯგუფები",
 	createAction: "შექმნა",
 	groupParent: "ჯგუფის მთავარი თამაში",
 	removeGroup: "ჯგუფის წაშლა",
@@ -18135,7 +18057,6 @@ var playtimeSetup$d = {
 	importExisting: "არსებული მონაცემების იმპორტი",
 	clearSearch: "ძიების გასუფთავება",
 	retry: "ხელახლა ცდა",
-	lastActivity: "ბოლო აქტივობა",
 	combinedTime: "გაერთიანებული დრო",
 	trackNormally: "ჩვეულებრივად თვალყურის დევნება",
 	otherActions: "სხვა მოქმედებები",
@@ -18146,10 +18067,6 @@ var playtimeSetup$d = {
 	loading: "იტვირთება...",
 	toolsHeading: "ანგარიშები და ხელსაწყოები",
 	reports: "ანგარიშები",
-	trackingStatus: "თვალთვალის მდგომარეობა",
-	associations: "კავშირები",
-	manualAdjust: "ხელით შესწორება",
-	preferencesHeading: "ჩვენება და თვალთვალი",
 	timeInHours: "დროის საათებში ჩვენება",
 	showSeconds: "წამების ჩვენება",
 	weekStart: "კვირის დასაწყისი",
@@ -18199,7 +18116,6 @@ var playtimeSetup$d = {
 	disconnectTitle: "გაითიშოს Cloudflare R2?",
 	disconnectBody: "შენახული R2 მონაცემები წაიშლება. წვდომის გასაუქმებლად გახსენით Cloudflare-ის პანელი, გადადით R2 > API ტოკენების მართვა და გააუქმეთ ტოკენი.",
 	filePickerUnavailable: "ფაილის არჩევა მიუწვდომელია.",
-	importHeading: "იმპორტი",
 	importScanLoading: "PlayTime მონაცემების შემოწმება...",
 	importScanEmpty: "იმპორტისთვის ახალი PlayTime მონაცემები ვერ მოიძებნა.",
 	importFromPlayTime: "PlayTime-დან იმპორტი",
@@ -19205,7 +19121,6 @@ var playtimeScreens$c = {
 	trackingRulesHeading: "추적 규칙",
 	addAction: "추가",
 	ruleModes: "규칙 모드",
-	groupsHeading: "그룹",
 	createAction: "만들기",
 	groupParent: "상위 게임",
 	removeGroup: "그룹 제거",
@@ -19450,7 +19365,6 @@ var playtimeSetup$c = {
 	importExisting: "기존 데이터 가져오기",
 	clearSearch: "검색 지우기",
 	retry: "다시 시도",
-	lastActivity: "최근 활동",
 	combinedTime: "합산 시간",
 	trackNormally: "정상적으로 추적",
 	otherActions: "추가 작업",
@@ -19461,10 +19375,6 @@ var playtimeSetup$c = {
 	loading: "불러오는 중...",
 	toolsHeading: "보고서 및 도구",
 	reports: "보고서",
-	trackingStatus: "추적 상태",
-	associations: "연결",
-	manualAdjust: "수동 조정",
-	preferencesHeading: "표시 및 추적",
 	timeInHours: "시간 단위로 표시",
 	showSeconds: "초 표시",
 	weekStart: "주 시작 요일",
@@ -19514,7 +19424,6 @@ var playtimeSetup$c = {
 	disconnectTitle: "Cloudflare R2 연결을 해제할까요?",
 	disconnectBody: "저장된 R2 자격 증명이 삭제됩니다. 액세스 권한을 취소하려면 Cloudflare 대시보드에서 R2 > API 토큰 관리를 열고 토큰을 폐기하세요.",
 	filePickerUnavailable: "파일 선택기를 사용할 수 없습니다.",
-	importHeading: "가져오기",
 	importScanLoading: "PlayTime 데이터 확인 중...",
 	importScanEmpty: "가져오지 않은 PlayTime 데이터가 없습니다.",
 	importFromPlayTime: "PlayTime에서 가져오기",
@@ -20516,7 +20425,6 @@ var playtimeScreens$b = {
 	trackingRulesHeading: "Volgregels",
 	addAction: "Toevoegen",
 	ruleModes: "Regelmodi",
-	groupsHeading: "Groepen",
 	createAction: "Maken",
 	groupParent: "Hoofdspel",
 	removeGroup: "Groep verwijderen",
@@ -20761,7 +20669,6 @@ var playtimeSetup$b = {
 	importExisting: "Bestaande gegevens importeren",
 	clearSearch: "Zoekopdracht wissen",
 	retry: "Opnieuw proberen",
-	lastActivity: "Laatste activiteit",
 	combinedTime: "Gecombineerde tijd",
 	trackNormally: "Normaal bijhouden",
 	otherActions: "Meer acties",
@@ -20772,10 +20679,6 @@ var playtimeSetup$b = {
 	loading: "Laden...",
 	toolsHeading: "Rapporten en hulpmiddelen",
 	reports: "Rapporten",
-	trackingStatus: "Volgstatus",
-	associations: "Koppelingen",
-	manualAdjust: "Handmatige aanpassing",
-	preferencesHeading: "Weergave en volgen",
 	timeInHours: "Tijd in uren weergeven",
 	showSeconds: "Seconden weergeven",
 	weekStart: "Week begint op",
@@ -20825,7 +20728,6 @@ var playtimeSetup$b = {
 	disconnectTitle: "Cloudflare R2 verbreken?",
 	disconnectBody: "De opgeslagen R2-inloggegevens worden verwijderd. Trek toegang in via het Cloudflare-dashboard: R2 > API-tokens beheren en trek het token in.",
 	filePickerUnavailable: "De bestandskiezer is niet beschikbaar.",
-	importHeading: "Importeren",
 	importScanLoading: "Zoeken naar PlayTime-gegevens...",
 	importScanEmpty: "Geen niet-geïmporteerde PlayTime-gegevens gevonden.",
 	importFromPlayTime: "Importeren uit PlayTime",
@@ -21834,7 +21736,6 @@ var playtimeScreens$a = {
 	trackingRulesHeading: "Reguły śledzenia",
 	addAction: "Dodaj",
 	ruleModes: "Tryby reguł",
-	groupsHeading: "Grupy",
 	createAction: "Utwórz",
 	groupParent: "Gra nadrzędna",
 	removeGroup: "Usuń grupę",
@@ -22079,7 +21980,6 @@ var playtimeSetup$a = {
 	importExisting: "Importuj istniejące dane",
 	clearSearch: "Wyczyść wyszukiwanie",
 	retry: "Ponów",
-	lastActivity: "Ostatnia aktywność",
 	combinedTime: "Łączny czas",
 	trackNormally: "Śledź normalnie",
 	otherActions: "Więcej działań",
@@ -22090,10 +21990,6 @@ var playtimeSetup$a = {
 	loading: "Wczytywanie...",
 	toolsHeading: "Raporty i narzędzia",
 	reports: "Raporty",
-	trackingStatus: "Stan śledzenia",
-	associations: "Powiązania",
-	manualAdjust: "Ręczna korekta",
-	preferencesHeading: "Wyświetlanie i śledzenie",
 	timeInHours: "Pokazuj czas w godzinach",
 	showSeconds: "Pokazuj sekundy",
 	weekStart: "Początek tygodnia",
@@ -22143,7 +22039,6 @@ var playtimeSetup$a = {
 	disconnectTitle: "Odłączyć Cloudflare R2?",
 	disconnectBody: "Zapisane dane logowania R2 zostaną usunięte. Aby cofnąć dostęp, otwórz panel Cloudflare, przejdź do R2 > Zarządzaj tokenami API i unieważnij token.",
 	filePickerUnavailable: "Selektor plików jest niedostępny.",
-	importHeading: "Import",
 	importScanLoading: "Wyszukiwanie danych PlayTime...",
 	importScanEmpty: "Nie znaleziono niezaimportowanych danych PlayTime.",
 	importFromPlayTime: "Importuj z PlayTime",
@@ -23161,7 +23056,6 @@ var playtimeScreens$9 = {
 	trackingRulesHeading: "Regras de rastreamento",
 	addAction: "Adicionar",
 	ruleModes: "Modos de regra",
-	groupsHeading: "Grupos",
 	createAction: "Criar",
 	groupParent: "Jogo principal",
 	removeGroup: "Remover grupo",
@@ -23405,10 +23299,6 @@ var playtimeSetup$9 = {
 	loading: "Carregando...",
 	toolsHeading: "Relatórios e ferramentas",
 	reports: "Relatórios",
-	trackingStatus: "Status de rastreamento",
-	associations: "Associações",
-	manualAdjust: "Ajuste manual",
-	preferencesHeading: "Exibição e rastreamento",
 	timeInHours: "Mostrar o tempo em horas",
 	showSeconds: "Mostrar segundos",
 	weekStart: "A semana começa em",
@@ -23458,7 +23348,6 @@ var playtimeSetup$9 = {
 	disconnectTitle: "Desconectar o Cloudflare R2?",
 	disconnectBody: "As credenciais salvas do R2 serão removidas. Para revogar o acesso, abra o painel do Cloudflare, acesse R2 > Gerenciar tokens de API e revogue o token.",
 	filePickerUnavailable: "O seletor de arquivos está indisponível.",
-	importHeading: "Importação",
 	importScanLoading: "Verificando dados do PlayTime...",
 	importScanEmpty: "Nenhum dado do PlayTime pendente de importação foi encontrado.",
 	importFromPlayTime: "Importar do PlayTime",
@@ -23504,7 +23393,6 @@ var playtimeSetup$9 = {
 	importExisting: "Importar dados existentes",
 	clearSearch: "Limpar pesquisa",
 	retry: "Tentar novamente",
-	lastActivity: "Última atividade",
 	combinedTime: "Tempo combinado",
 	trackNormally: "Rastrear normalmente",
 	otherActions: "Mais ações"
@@ -24483,7 +24371,6 @@ var playtimeScreens$8 = {
 	trackingRulesHeading: "Regras de registo",
 	addAction: "Adicionar",
 	ruleModes: "Modos de regra",
-	groupsHeading: "Grupos",
 	createAction: "Criar",
 	groupParent: "Jogo principal",
 	removeGroup: "Remover grupo",
@@ -24727,10 +24614,6 @@ var playtimeSetup$8 = {
 	loading: "A carregar...",
 	toolsHeading: "Relatórios e ferramentas",
 	reports: "Relatórios",
-	trackingStatus: "Estado do acompanhamento",
-	associations: "Associações",
-	manualAdjust: "Ajuste manual",
-	preferencesHeading: "Apresentação e acompanhamento",
 	timeInHours: "Mostrar o tempo em horas",
 	showSeconds: "Mostrar segundos",
 	weekStart: "A semana começa em",
@@ -24780,7 +24663,6 @@ var playtimeSetup$8 = {
 	disconnectTitle: "Desligar o Cloudflare R2?",
 	disconnectBody: "As credenciais R2 guardadas serão removidas. Para revogar o acesso, abra o painel do Cloudflare, aceda a R2 > Gerir tokens de API e revogue o token.",
 	filePickerUnavailable: "O seletor de ficheiros não está disponível.",
-	importHeading: "Importação",
 	importScanLoading: "A procurar dados do PlayTime...",
 	importScanEmpty: "Não foram encontrados dados do PlayTime por importar.",
 	importFromPlayTime: "Importar do PlayTime",
@@ -24826,7 +24708,6 @@ var playtimeSetup$8 = {
 	importExisting: "Importar dados existentes",
 	clearSearch: "Limpar pesquisa",
 	retry: "Tentar novamente",
-	lastActivity: "Última atividade",
 	combinedTime: "Tempo combinado",
 	trackNormally: "Acompanhar normalmente",
 	otherActions: "Mais ações"
@@ -25805,7 +25686,6 @@ var playtimeScreens$7 = {
 	trackingRulesHeading: "Reguli de urmărire",
 	addAction: "Adaugă",
 	ruleModes: "Moduri de reguli",
-	groupsHeading: "Grupuri",
 	createAction: "Creează",
 	groupParent: "Joc principal",
 	removeGroup: "Elimină grupul",
@@ -26049,10 +25929,6 @@ var playtimeSetup$7 = {
 	loading: "Se încarcă...",
 	toolsHeading: "Rapoarte și instrumente",
 	reports: "Rapoarte",
-	trackingStatus: "Starea urmăririi",
-	associations: "Asocieri",
-	manualAdjust: "Ajustare manuală",
-	preferencesHeading: "Afișare și urmărire",
 	timeInHours: "Afișează timpul în ore",
 	showSeconds: "Afișează secundele",
 	weekStart: "Săptămâna începe luni",
@@ -26102,7 +25978,6 @@ var playtimeSetup$7 = {
 	disconnectTitle: "Deconectezi Cloudflare R2?",
 	disconnectBody: "Acreditările R2 salvate vor fi eliminate. Pentru a revoca accesul, deschide tabloul de bord Cloudflare, accesează R2 > Gestionează tokenuri API și revocă tokenul.",
 	filePickerUnavailable: "Selectorul de fișiere nu este disponibil.",
-	importHeading: "Import",
 	importScanLoading: "Se caută date PlayTime...",
 	importScanEmpty: "Nu s-au găsit date PlayTime neimportate.",
 	importFromPlayTime: "Importă din PlayTime",
@@ -26148,7 +26023,6 @@ var playtimeSetup$7 = {
 	importExisting: "Importă datele existente",
 	clearSearch: "Golește căutarea",
 	retry: "Încearcă din nou",
-	lastActivity: "Ultima activitate",
 	combinedTime: "Timp combinat",
 	trackNormally: "Urmărește normal",
 	otherActions: "Mai multe acțiuni"
@@ -27128,7 +27002,6 @@ var playtimeScreens$6 = {
 	trackingRulesHeading: "Правила учёта",
 	addAction: "Добавить",
 	ruleModes: "Режимы правил",
-	groupsHeading: "Группы",
 	createAction: "Создать",
 	groupParent: "Основная игра",
 	removeGroup: "Удалить группу",
@@ -27372,10 +27245,6 @@ var playtimeSetup$6 = {
 	loading: "Загрузка...",
 	toolsHeading: "Отчёты и инструменты",
 	reports: "Отчёты",
-	trackingStatus: "Состояние отслеживания",
-	associations: "Связи",
-	manualAdjust: "Ручная корректировка",
-	preferencesHeading: "Отображение и отслеживание",
 	timeInHours: "Показывать время в часах",
 	showSeconds: "Показывать секунды",
 	weekStart: "Начало недели",
@@ -27425,7 +27294,6 @@ var playtimeSetup$6 = {
 	disconnectTitle: "Отключить Cloudflare R2?",
 	disconnectBody: "Сохранённые данные R2 будут удалены. Чтобы отозвать доступ, откройте панель Cloudflare, перейдите в R2 > Управление API-токенами и отзовите токен.",
 	filePickerUnavailable: "Выбор файлов недоступен.",
-	importHeading: "Импорт",
 	importScanLoading: "Поиск данных PlayTime...",
 	importScanEmpty: "Не найдены неимпортированные данные PlayTime.",
 	importFromPlayTime: "Импортировать из PlayTime",
@@ -27476,7 +27344,6 @@ var playtimeSetup$6 = {
 	importExisting: "Импортировать существующие данные",
 	clearSearch: "Очистить поиск",
 	retry: "Повторить",
-	lastActivity: "Последняя активность",
 	combinedTime: "Общее время",
 	trackNormally: "Отслеживать как обычно",
 	otherActions: "Другие действия"
@@ -28454,7 +28321,6 @@ var playtimeScreens$5 = {
 	trackingRulesHeading: "Rregullat e gjurmimit",
 	addAction: "Shto",
 	ruleModes: "Mënyrat e rregullave",
-	groupsHeading: "Grupet",
 	createAction: "Krijo",
 	groupParent: "Loja kryesore",
 	removeGroup: "Hiq grupin",
@@ -28698,10 +28564,6 @@ var playtimeSetup$5 = {
 	loading: "Po ngarkohet...",
 	toolsHeading: "Raporte dhe mjete",
 	reports: "Raporte",
-	trackingStatus: "Gjendja e gjurmimit",
-	associations: "Lidhjet",
-	manualAdjust: "Rregullim manual",
-	preferencesHeading: "Shfaqja dhe gjurmimi",
 	timeInHours: "Shfaq kohën në orë",
 	showSeconds: "Shfaq sekondat",
 	weekStart: "Java fillon të",
@@ -28751,7 +28613,6 @@ var playtimeSetup$5 = {
 	disconnectTitle: "Të shkëputet Cloudflare R2?",
 	disconnectBody: "Kredencialet e ruajtura R2 do të hiqen. Për të revokuar hyrjen, hap panelin Cloudflare, shko te R2 > Menaxho tokenët API dhe revoko tokenin.",
 	filePickerUnavailable: "Zgjedhësi i skedarëve nuk është i disponueshëm.",
-	importHeading: "Importo",
 	importScanLoading: "Po kërkohen të dhënat e PlayTime...",
 	importScanEmpty: "Nuk u gjetën të dhëna PlayTime të paimportuara.",
 	importFromPlayTime: "Importo nga PlayTime",
@@ -28792,7 +28653,6 @@ var playtimeSetup$5 = {
 	importExisting: "Importo të dhënat ekzistuese",
 	clearSearch: "Pastro kërkimin",
 	retry: "Provo përsëri",
-	lastActivity: "Aktiviteti i fundit",
 	combinedTime: "Koha e bashkuar",
 	trackNormally: "Gjurmo normalisht",
 	otherActions: "Më shumë veprime"
@@ -29770,7 +29630,6 @@ var playtimeScreens$4 = {
 	trackingRulesHeading: "Spårningsregler",
 	addAction: "Lägg till",
 	ruleModes: "Regellägen",
-	groupsHeading: "Grupper",
 	createAction: "Skapa",
 	groupParent: "Huvudspel",
 	removeGroup: "Ta bort grupp",
@@ -30014,10 +29873,6 @@ var playtimeSetup$4 = {
 	loading: "Läser in...",
 	toolsHeading: "Rapporter och verktyg",
 	reports: "Rapporter",
-	trackingStatus: "Spårningsstatus",
-	associations: "Kopplingar",
-	manualAdjust: "Manuell justering",
-	preferencesHeading: "Visning och spårning",
 	timeInHours: "Visa tid i timmar",
 	showSeconds: "Visa sekunder",
 	weekStart: "Veckan börjar",
@@ -30067,7 +29922,6 @@ var playtimeSetup$4 = {
 	disconnectTitle: "Koppla från Cloudflare R2?",
 	disconnectBody: "Sparade R2-uppgifter tas bort. Återkalla åtkomst i Cloudflare-instrumentpanelen under R2 > Hantera API-token och återkalla tokenen.",
 	filePickerUnavailable: "Filväljaren är inte tillgänglig.",
-	importHeading: "Import",
 	importScanLoading: "Söker efter PlayTime-data...",
 	importScanEmpty: "Ingen oimporterad PlayTime-data hittades.",
 	importFromPlayTime: "Importera från PlayTime",
@@ -30108,7 +29962,6 @@ var playtimeSetup$4 = {
 	importExisting: "Importera befintlig data",
 	clearSearch: "Rensa sökningen",
 	retry: "Försök igen",
-	lastActivity: "Senaste aktivitet",
 	combinedTime: "Sammanlagd tid",
 	trackNormally: "Spåra normalt",
 	otherActions: "Fler åtgärder"
@@ -31086,7 +30939,6 @@ var playtimeScreens$3 = {
 	trackingRulesHeading: "İzleme kuralları",
 	addAction: "Ekle",
 	ruleModes: "Kural modları",
-	groupsHeading: "Gruplar",
 	createAction: "Oluştur",
 	groupParent: "Ana oyun",
 	removeGroup: "Grubu kaldır",
@@ -31330,10 +31182,6 @@ var playtimeSetup$3 = {
 	loading: "Yükleniyor...",
 	toolsHeading: "Raporlar ve araçlar",
 	reports: "Raporlar",
-	trackingStatus: "Takip durumu",
-	associations: "İlişkilendirmeler",
-	manualAdjust: "Elle düzeltme",
-	preferencesHeading: "Görüntüleme ve takip",
 	timeInHours: "Süreyi saat olarak göster",
 	showSeconds: "Saniyeleri göster",
 	weekStart: "Haftanın başlangıcı",
@@ -31383,7 +31231,6 @@ var playtimeSetup$3 = {
 	disconnectTitle: "Cloudflare R2 bağlantısı kesilsin mi?",
 	disconnectBody: "Kaydedilen R2 kimlik bilgileri kaldırılır. Erişimi iptal etmek için Cloudflare panosunda R2 > API belirteçlerini yönet bölümüne gidip belirteci iptal et.",
 	filePickerUnavailable: "Dosya seçici kullanılamıyor.",
-	importHeading: "İçe aktar",
 	importScanLoading: "PlayTime verileri aranıyor...",
 	importScanEmpty: "İçe aktarılmamış PlayTime verisi bulunamadı.",
 	importFromPlayTime: "PlayTime'dan içe aktar",
@@ -31424,7 +31271,6 @@ var playtimeSetup$3 = {
 	importExisting: "Mevcut verileri içe aktar",
 	clearSearch: "Aramayı temizle",
 	retry: "Yeniden dene",
-	lastActivity: "Son etkinlik",
 	combinedTime: "Birleşik süre",
 	trackNormally: "Normal şekilde takip et",
 	otherActions: "Diğer işlemler"
@@ -32404,7 +32250,6 @@ var playtimeScreens$2 = {
 	trackingRulesHeading: "Правила обліку",
 	addAction: "Додати",
 	ruleModes: "Режими правил",
-	groupsHeading: "Групи",
 	createAction: "Створити",
 	groupParent: "Основна гра",
 	removeGroup: "Видалити групу",
@@ -32648,10 +32493,6 @@ var playtimeSetup$2 = {
 	loading: "Завантаження...",
 	toolsHeading: "Звіти й інструменти",
 	reports: "Звіти",
-	trackingStatus: "Стан відстеження",
-	associations: "Зв’язки",
-	manualAdjust: "Ручне коригування",
-	preferencesHeading: "Відображення та відстеження",
 	timeInHours: "Показувати час у годинах",
 	showSeconds: "Показувати секунди",
 	weekStart: "Початок тижня",
@@ -32701,7 +32542,6 @@ var playtimeSetup$2 = {
 	disconnectTitle: "Від’єднати Cloudflare R2?",
 	disconnectBody: "Збережені облікові дані R2 буде видалено. Щоб відкликати доступ, відкрийте панель Cloudflare, перейдіть до R2 > Керування токенами API та відкличте токен.",
 	filePickerUnavailable: "Вибір файлів недоступний.",
-	importHeading: "Імпорт",
 	importScanLoading: "Пошук даних PlayTime...",
 	importScanEmpty: "Не знайдено неімпортованих даних PlayTime.",
 	importFromPlayTime: "Імпортувати з PlayTime",
@@ -32752,7 +32592,6 @@ var playtimeSetup$2 = {
 	importExisting: "Імпортувати наявні дані",
 	clearSearch: "Очистити пошук",
 	retry: "Повторити",
-	lastActivity: "Остання активність",
 	combinedTime: "Об’єднаний час",
 	trackNormally: "Відстежувати як звичайно",
 	otherActions: "Більше дій"
@@ -33729,7 +33568,6 @@ var playtimeScreens$1 = {
 	trackingRulesHeading: "统计规则",
 	addAction: "添加",
 	ruleModes: "规则说明",
-	groupsHeading: "分组",
 	createAction: "创建",
 	groupParent: "主游戏",
 	removeGroup: "移除分组",
@@ -33973,10 +33811,6 @@ var playtimeSetup$1 = {
 	loading: "正在加载...",
 	toolsHeading: "报告和工具",
 	reports: "报告",
-	trackingStatus: "跟踪状态",
-	associations: "关联",
-	manualAdjust: "手动调整",
-	preferencesHeading: "显示与跟踪",
 	timeInHours: "以小时显示时间",
 	showSeconds: "显示秒数",
 	weekStart: "每周起始日",
@@ -34026,7 +33860,6 @@ var playtimeSetup$1 = {
 	disconnectTitle: "断开 Cloudflare R2？",
 	disconnectBody: "这会移除已保存的 R2 凭据。如需撤销访问权限，请打开 Cloudflare 控制面板，进入 R2 > 管理 API 令牌并撤销该令牌。",
 	filePickerUnavailable: "文件选择器不可用。",
-	importHeading: "导入",
 	importScanLoading: "正在检查 PlayTime 数据...",
 	importScanEmpty: "未找到尚未导入的 PlayTime 数据。",
 	importFromPlayTime: "从 PlayTime 导入",
@@ -34062,7 +33895,6 @@ var playtimeSetup$1 = {
 	importExisting: "导入现有数据",
 	clearSearch: "清除搜索",
 	retry: "重试",
-	lastActivity: "上次活动",
 	combinedTime: "合并时间",
 	trackNormally: "正常追踪",
 	otherActions: "更多操作"
@@ -35039,7 +34871,6 @@ var playtimeScreens = {
 	trackingRulesHeading: "統計規則",
 	addAction: "新增",
 	ruleModes: "規則模式",
-	groupsHeading: "群組",
 	createAction: "建立",
 	groupParent: "主遊戲",
 	removeGroup: "移除群組",
@@ -35283,10 +35114,6 @@ var playtimeSetup = {
 	loading: "正在載入...",
 	toolsHeading: "報告與工具",
 	reports: "報告",
-	trackingStatus: "追蹤狀態",
-	associations: "關聯",
-	manualAdjust: "手動調整",
-	preferencesHeading: "顯示與追蹤",
 	timeInHours: "以小時顯示時間",
 	showSeconds: "顯示秒數",
 	weekStart: "每週起始日",
@@ -35336,7 +35163,6 @@ var playtimeSetup = {
 	disconnectTitle: "中斷 Cloudflare R2 連線？",
 	disconnectBody: "這會移除已儲存的 R2 認證資料。若要撤銷存取權，請開啟 Cloudflare 控制台，前往 R2 > 管理 API 權杖並撤銷權杖。",
 	filePickerUnavailable: "無法使用檔案選擇器。",
-	importHeading: "匯入",
 	importScanLoading: "正在檢查 PlayTime 資料...",
 	importScanEmpty: "找不到尚未匯入的 PlayTime 資料。",
 	importFromPlayTime: "從 PlayTime 匯入",
@@ -35372,7 +35198,6 @@ var playtimeSetup = {
 	importExisting: "匯入現有資料",
 	clearSearch: "清除搜尋",
 	retry: "重試",
-	lastActivity: "上次活動",
 	combinedTime: "合併時間",
 	trackNormally: "正常追蹤",
 	otherActions: "更多操作"
@@ -58018,7 +57843,7 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
                             ? t("playtimeSetup.freshnessFailed")
                             : !synced ? t("playtimeSetup.neverSynced")
                                 : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: synced ? `${t("playtimeSetup.lastActivity")}: ${formatDateTime(new Date(timestamp * 1000))}` : undefined, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: synced ? t("playtimeSetup.lastSynced", { value: formatDateTime(new Date(timestamp * 1000)) }) : undefined, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
                     })] })] });
 }
 
@@ -58089,7 +57914,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
     const accounts = scan.accounts.filter((account) => !account.already_imported);
     const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
     const [selectedAccounts, setSelectedAccounts] = SP_REACT.useState(accounts.map((account) => account.steam_id));
-    const [legacyTarget, setLegacyTarget] = SP_REACT.useState("");
+    const [legacyTarget, setLegacyTarget] = SP_REACT.useState(scan.legacy?.claimed_by ?? "");
     const [busy, setBusy] = SP_REACT.useState(false);
     const [progress, setProgress] = SP_REACT.useState(null);
     const [result, setResult] = SP_REACT.useState(null);
@@ -58133,7 +57958,7 @@ function ImportWizardModal({ scan, currentUser, onComplete, closeModal }) {
                         const summary = [
                             t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
                             t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
-                            `${t("playtimeSetup.lastActivity")}: ${formatPlaytimeDate(account.last_played) || t("common.unknown")}`,
+                            t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
                         ].join(" · ");
                         return SP_JSX.jsx(DFL.ToggleField, { label: steamUserDisplayName(account.steam_id), description: summary, checked: selectedAccounts.includes(account.steam_id), disabled: busy || Boolean(result), onChange: (checked) => setSelectedAccounts((current) => checked
                                 ? [...new Set([...current, account.steam_id])]
@@ -67334,21 +67159,6 @@ const playtimeReportsCss = `
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.${playtimeReportsClass}__activity-mini-cover-fallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  padding: 4px 5px;
-  box-sizing: border-box;
-  font-size: 8.5px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: rgba(235, 240, 245, 0.88);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .${playtimeReportsClass}__activity-title-block {
   display: flex;
   flex-direction: column;
@@ -68572,6 +68382,60 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
     return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onActivate: (event) => onActivate(event?.currentTarget ?? null), onClick: (event) => onActivate(event?.currentTarget ?? null), onOKActionDescription: actionDescription ?? t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: title, coverUrls: coverUrls, onCoverMissing: onCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
+const MAX_RETURN_ENTRIES = 8;
+/**
+ * Remembers one page state per route history entry, plus the entry for the navigation in flight.
+ * `remember` runs before navigating away; `consume` on mount returns the in-flight entry or the one
+ * stored under the current history entry.
+ */
+function createReturnStateStore() {
+    const states = new Map();
+    let pending = null;
+    return {
+        remember(route, state) {
+            const historyKey = currentRouteHistoryKey(route);
+            const entry = { state, historyKey };
+            pending = entry;
+            if (!historyKey)
+                return;
+            states.delete(historyKey);
+            states.set(historyKey, entry);
+            while (states.size > MAX_RETURN_ENTRIES) {
+                const oldest = states.keys().next().value;
+                if (oldest !== undefined)
+                    states.delete(oldest);
+            }
+        },
+        consume(route) {
+            const historyKey = currentRouteHistoryKey(route);
+            const pendingEntry = pending;
+            pending = null;
+            if (!historyKey)
+                return pendingEntry?.state ?? null;
+            const fromHistory = states.get(historyKey)?.state ?? null;
+            states.delete(historyKey);
+            const matchingPending = pendingEntry
+                && (pendingEntry.historyKey === null || pendingEntry.historyKey === historyKey)
+                ? pendingEntry.state
+                : null;
+            return matchingPending ?? fromHistory;
+        },
+        clear(route) {
+            const historyKey = currentRouteHistoryKey(route);
+            if (historyKey)
+                states.delete(historyKey);
+            pending = null;
+        },
+    };
+}
+/** Scroll offset of the page's scroll panel; 0 when the shell DOM handle is not available. */
+function playtimeScrollTop(root) {
+    const scrollEl = root && typeof root.querySelector === "function"
+        ? root.querySelector(".decky-metadata-playtime-scroll")
+        : null;
+    return scrollEl?.scrollTop ?? 0;
+}
+
 /** Matches the mockup's hours cap; keeps every draft inside a sane backend range. */
 const MAX_DURATION_SECONDS = 359999999;
 const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60];
@@ -68788,8 +68652,10 @@ function SessionEditModal({ gameName, session, isRemote, displayTime, onSaved, o
 const TIMELINE_LANE_PITCH = 16;
 const TIMELINE_BLOCK_HEIGHT = 12;
 const TIMELINE_TRACK_PADDING = 4;
-// First-fit packing: a session reuses the first lane whose last window already ended, so
-// tracks appear only where real time windows overlap.
+// Blocks render at least 0.8% of the day wide; reserve that width when packing lanes.
+const TIMELINE_MIN_BLOCK_MIN = 0.008 * 1440;
+// First-fit packing: a session reuses the first lane whose last drawn window already ended,
+// so tracks appear only where the rendered blocks overlap.
 function assignTimelineLanes(items) {
     const laneEnds = [];
     const placed = items
@@ -68797,7 +68663,7 @@ function assignTimelineLanes(items) {
         .sort((left, right) => left.startMin - right.startMin || left.durMin - right.durMin)
         .map((item) => {
         const start = Math.max(0, item.startMin);
-        const end = start + Math.max(0, item.durMin);
+        const end = start + Math.max(TIMELINE_MIN_BLOCK_MIN, item.durMin);
         let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start);
         if (lane < 0) {
             lane = laneEnds.length;
@@ -68870,43 +68736,16 @@ const shiftIsoDay = (iso, deltaDays) => {
     base.setDate(base.getDate() + deltaDays);
     return formatIsoDate(base);
 };
-const MAX_DAILY_RETURN_ENTRIES = 8;
-const dailyReturnStates = new Map();
-let pendingDailyReturn = null;
+const TIMELINE_MIN_BLOCK_PCT = (TIMELINE_MIN_BLOCK_MIN / 1440) * 100;
+const dailyReturnStore = createReturnStateStore();
 const dailyFocusKey = (gameId) => `playtime-day-game-${gameId}`;
-const rememberDailyReturnState = (state) => {
-    const historyKey = currentRouteHistoryKey(playtimeDayRoute(state.date));
-    const entry = { ...state, historyKey };
-    pendingDailyReturn = entry;
-    if (!historyKey)
-        return;
-    dailyReturnStates.delete(historyKey);
-    dailyReturnStates.set(historyKey, entry);
-    while (dailyReturnStates.size > MAX_DAILY_RETURN_ENTRIES) {
-        const oldest = dailyReturnStates.keys().next().value;
-        if (oldest !== undefined)
-            dailyReturnStates.delete(oldest);
-    }
-};
-// The route date keys the entry; account and shown date are re-validated so a return from
-// another day or account never restores someone else's expansion.
-const consumeDailyReturnState = (account, date) => {
-    const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
-    const fromHistory = historyKey ? dailyReturnStates.get(historyKey) ?? null : null;
-    if (historyKey)
-        dailyReturnStates.delete(historyKey);
-    const pending = pendingDailyReturn;
-    pendingDailyReturn = null;
-    const candidate = pending ?? fromHistory;
-    if (!candidate || candidate.account !== account || candidate.date !== date)
+// Account and route date are re-validated so a return from another day or account never
+// restores someone else's expansion.
+const consumeDailyReturnState = (account, routeDate) => {
+    const candidate = dailyReturnStore.consume(playtimeDayRoute(routeDate));
+    if (!candidate || candidate.account !== account || candidate.routeDate !== routeDate)
         return null;
     return candidate;
-};
-const clearDailyReturnState = (date) => {
-    const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
-    if (historyKey)
-        dailyReturnStates.delete(historyKey);
-    pendingDailyReturn = null;
 };
 const allDevicesIcon$2 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
 const thisDeviceIcon$2 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
@@ -68929,11 +68768,13 @@ function DailyReportPage({ date }) {
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
     const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
-    const [initialReturn] = SP_REACT.useState(() => consumeDailyReturnState(String(snapshot.currentUser ?? ""), ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())));
+    const routeDate = ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date());
+    const [initialReturn] = SP_REACT.useState(() => consumeDailyReturnState(String(snapshot.currentUser ?? ""), routeDate));
     const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
-    const [currentDate, setCurrentDate] = SP_REACT.useState(() => (ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())));
+    const [currentDate, setCurrentDate] = SP_REACT.useState(() => initialReturn?.date ?? routeDate);
     const [daily, setDaily] = SP_REACT.useState(null);
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [loadedFor, setLoadedFor] = SP_REACT.useState(null);
     const [error, setError] = SP_REACT.useState("");
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [expandedGameIds, setExpandedGameIds] = SP_REACT.useState(() => initialReturn?.expandedGameIds ?? []);
@@ -68943,10 +68784,16 @@ function DailyReportPage({ date }) {
     const requestedCoversRef = SP_REACT.useRef(new Set());
     const shellRef = SP_REACT.useRef(null);
     const pendingReturnRef = SP_REACT.useRef(initialReturn);
+    const didMountDateSyncRef = SP_REACT.useRef(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
     const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
     SP_REACT.useEffect(() => {
+        // The first run must not overwrite the day restored from a return entry.
+        if (!didMountDateSyncRef.current) {
+            didMountDateSyncRef.current = true;
+            return;
+        }
         if (ISO_DAY_PATTERN.test(date))
             setCurrentDate(date);
     }, [date]);
@@ -68966,12 +68813,14 @@ function DailyReportPage({ date }) {
             return;
         }
         let cancelled = false;
+        const loadedKey = `${snapshot.currentUser}:${currentDate}`;
         setLoading(true);
         setError("");
         void dailyStatisticsForPeriod({ start_date: currentDate, end_date: currentDate }, snapshot.scope).then((result) => {
             if (cancelled)
                 return;
             setDaily(result);
+            setLoadedFor(loadedKey);
             setLoading(false);
         }).catch((cause) => {
             if (cancelled)
@@ -69180,20 +69029,16 @@ function DailyReportPage({ date }) {
         });
     };
     const showChrome = snapshot.settingsLoaded && available;
-    const currentScrollTop = () => {
-        const root = shellRef.current;
-        const scrollEl = root && typeof root.querySelector === "function"
-            ? root.querySelector(".decky-metadata-playtime-scroll")
-            : null;
-        return scrollEl?.scrollTop ?? 0;
-    };
+    // Rows stay mounted during same-day refreshes so the dialog opener survives focus hand-back.
+    const showFullSpinner = loading && loadedFor !== `${snapshot.currentUser}:${currentDate}`;
     const openGameActivity = (gameId) => {
-        rememberDailyReturnState({
+        dailyReturnStore.remember(playtimeDayRoute(routeDate), {
             account: String(snapshot.currentUser ?? ""),
+            routeDate,
             date: currentDate,
             expandedGameIds,
             focusKey: dailyFocusKey(gameId),
-            scrollTop: currentScrollTop(),
+            scrollTop: playtimeScrollTop(shellRef.current),
         });
         DFL.Navigation.Navigate(playtimeGameRoute(gameId));
     };
@@ -69227,7 +69072,7 @@ function DailyReportPage({ date }) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.dailyReportTitle") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: fullDateTitle })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPrevDay ? (SP_JSX.jsxs(DFL.Focusable, { "data-daily-nav": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepDay(-1), onClick: () => stepDay(-1), onOKActionDescription: t("playtimeScreens.previous"), children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-daily-nav": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: shortDateLabel }), hasNextDay ? (SP_JSX.jsxs(DFL.Focusable, { "data-daily-nav": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepDay(1), onClick: () => stepDay(1), onOKActionDescription: t("playtimeScreens.next"), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-daily-nav": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })] }) }) })] }));
-        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), !loading && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dayTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.gamesHeading") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(longestSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.longestLabel") })] })] })) : null] }), loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] })) : gameGroups.length === 0 ? (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noDayActivity") })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: gameGroups.map((group) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), !loading && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dayTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.gamesHeading") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(longestSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.longestLabel") })] })] })) : null] }), showFullSpinner ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] })) : gameGroups.length === 0 ? (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noDayActivity") })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: gameGroups.map((group) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
                                                 width: `${Math.max(2, (group.totalTime / Math.max(1, dayTotal)) * 100)}%`,
                                                 background: group.color,
                                             } }, group.game.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: gameGroups.map((group) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: group.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: group.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(group.totalTime, displayTime) })] }, group.game.id))) })] }), timelineSessions.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.dayTimelineHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: activeTimelineItem
@@ -69235,8 +69080,8 @@ function DailyReportPage({ date }) {
                                                     : t("playtimeScreens.dayTimelineHint") })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__timeline-track`, style: {
                                             height: `${Math.max(1, timelineLaneCount) * TIMELINE_LANE_PITCH + TIMELINE_TRACK_PADDING * 2}px`,
                                         }, children: [[4, 8, 12, 16, 20].map((hour) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__timeline-gridline`, style: { left: `${(hour / 24) * 100}%` }, "aria-hidden": "true" }, hour))), timelineSessions.map((item) => {
-                                                const leftPct = Math.max(0, Math.min(99.2, (item.startMin / 1440) * 100));
-                                                const widthPct = Math.min(100 - leftPct, Math.max(0.8, (item.durMin / 1440) * 100));
+                                                const leftPct = Math.max(0, Math.min(100 - TIMELINE_MIN_BLOCK_PCT, (item.startMin / 1440) * 100));
+                                                const widthPct = Math.min(100 - leftPct, Math.max(TIMELINE_MIN_BLOCK_PCT, (item.durMin / 1440) * 100));
                                                 const isSelected = activeTimelineItem?.key === item.key;
                                                 return (SP_JSX.jsx(DFL.Focusable, { "data-timeline-session": item.key, className: `${playtimeReportsClass}__timeline-block${isSelected ? " is-selected" : ""}`, style: {
                                                         left: `${leftPct}%`,
@@ -69274,7 +69119,7 @@ function DailyReportPage({ date }) {
                                         }) })] })] }))] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.dailyReportTitle"), scrollable: true, hideHeader: showChrome, topBar: topBar, shellRef: shellRef, onCancel: () => {
-            clearDailyReturnState(currentDate);
+            dailyReturnStore.clear(playtimeDayRoute(routeDate));
             DFL.Navigation.NavigateBack();
         }, onButtonDown: handleButtonDown, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
 }
@@ -69952,6 +69797,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
     const [sessions, setSessions] = SP_REACT.useState([]);
     const [sessionsTotal, setSessionsTotal] = SP_REACT.useState(totalSessions);
     const [sessionsLoading, setSessionsLoading] = SP_REACT.useState(false);
+    const [sessionsLoadedFor, setSessionsLoadedFor] = SP_REACT.useState(null);
     const [sessionsRefresh, setSessionsRefresh] = SP_REACT.useState(0);
     const [sessionsHasMore, setSessionsHasMore] = SP_REACT.useState(false);
     const [loadingMoreSessions, setLoadingMoreSessions] = SP_REACT.useState(false);
@@ -69973,6 +69819,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
             sessionsOffsetRef.current = page.sessions?.length ?? 0;
             setSessionsHasMore(Boolean(page.hasNext));
             setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
+            setSessionsLoadedFor(game.id);
             setSessionsLoading(false);
         })
             .catch((cause) => {
@@ -70145,7 +69992,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                                                 }, children: deltaLabel }), SP_JSX.jsxs("div", { style: { textAlign: "right" }, children: [SP_JSX.jsx("div", { style: { fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }, children: t("playtimeScreens.newTotal") }), SP_JSX.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#ffffff" }, children: formatPlaytimeDuration(draftSeconds, displayTime) })] })] }), SP_JSX.jsx(DurationControls, { seconds: draftSeconds, onChange: (next) => {
                                             setDraftSeconds(next);
                                             setError("");
-                                        }, nudgeAttribute: "data-adjust-nudge", exact: exactMode, disabled: busy }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "toggle-exact", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setExactMode((value) => !value), onClick: () => setExactMode((value) => !value), children: exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime") }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "reset", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setDraftSeconds(baseSeconds), onClick: () => setDraftSeconds(baseSeconds), children: t("playtimeScreens.resetAction") })] }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") })] })] })) : (SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.sessionsSyncNotice") }), sessionsLoading ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : sessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: sessions.map((item, index) => {
+                                        }, nudgeAttribute: "data-adjust-nudge", exact: exactMode, disabled: busy }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }, children: [SP_JSX.jsxs("div", { style: { display: "flex", gap: 8 }, children: [SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "toggle-exact", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setExactMode((value) => !value), onClick: () => setExactMode((value) => !value), children: exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime") }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "reset", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setDraftSeconds(baseSeconds), onClick: () => setDraftSeconds(baseSeconds), children: t("playtimeScreens.resetAction") })] }), SP_JSX.jsx(DFL.Focusable, { "data-adjust-action": "delete-game", className: `${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`, noFocusRing: true, onActivate: confirmDeleteEntireGame, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") })] })] })) : (SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__notice-banner`, children: t("playtimeScreens.sessionsSyncNotice") }), sessionsLoading && sessionsLoadedFor !== game.id ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : sessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: sessions.map((item, index) => {
                                             const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
                                             const deviceLabel = !item.deviceId
                                                 ? ""
@@ -70171,6 +70018,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     const [search, setSearch] = SP_REACT.useState("");
     const [sortBy, setSortBy] = SP_REACT.useState("mostPlayed");
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [loadedFor, setLoadedFor] = SP_REACT.useState(null);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
     const [statusMessage, setStatusMessage] = SP_REACT.useState("");
@@ -70179,6 +70027,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     // The Manage window this page opened, if it is still showing.
     const openModalRef = SP_REACT.useRef(null);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const account = String(snapshot.currentUser ?? "");
     const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
     SP_REACT.useEffect(() => {
         if (!available || resolvedLocalDeviceId || typeof syncStatus !== "function")
@@ -70209,6 +70058,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
             const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
             setGames(sortedGames);
             setOverall(items);
+            setLoadedFor(account);
             setLoading(false);
         }).catch((cause) => {
             if (cancelled)
@@ -70328,7 +70178,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.managePlaytimeSubtitle") })] }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openAddUnplayedMenu(event?.currentTarget ?? null), onClick: (event) => openAddUnplayedMenu(event.currentTarget), children: SP_JSX.jsx("span", { children: `+ ${t("playtimeScreens.addUnplayedGame")}` }) })) : null] }) }) })] }));
-        content = loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", alignItems: "flex-end", gap: 8 }, children: [SP_JSX.jsx("div", { style: { flex: 1, minWidth: 0 }, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }) }), search ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setSearch(""), onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onActivate: (opener) => openManageModal(item.game, null, opener) }, item.game.id))) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] })) })] })] }) }));
+        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", alignItems: "flex-end", gap: 8 }, children: [SP_JSX.jsx("div", { style: { flex: 1, minWidth: 0 }, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }) }), search ? (SP_JSX.jsx(DFL.Focusable, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__inline-btn`, noFocusRing: true, onActivate: () => setSearch(""), onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(DFL.Focusable, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, noFocusRing: true, onActivate: (event) => openSortMenu(event?.currentTarget ?? null), onClick: (event) => openSortMenu(event.currentTarget), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalAllTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, barColor: manageColors.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `playtime-manage-${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onActivate: (opener) => openManageModal(item.game, null, opener) }, item.game.id))) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity") }), search.trim() ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setSearch(""), children: t("playtimeSetup.clearSearch") })) : null] })) })] })] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, hideHeader: showChrome, topBar: topBar, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? () => setRefreshCount((count) => count + 1) : undefined, onMenuActionDescription: showChrome ? t("playtimeScreens.refreshActionHint") : undefined, children: content }));
 }
@@ -70535,48 +70385,9 @@ function reportLabel(tab, range) {
 }
 // Mounting every game row at once stalls Gaming Mode on large libraries.
 const GAME_PAGE_SIZE = 50;
-const MAX_REPORTS_RETURN_ENTRIES = 8;
-const reportsReturnStates = new Map();
-let pendingReportsReturn = null;
+const reportsReturnStore = createReturnStateStore();
 const gameFocusKey = (gameId) => `playtime-game-${gameId}`;
 const dayFocusKey = (date) => `playtime-day-${date}`;
-const rememberReportsReturnState = (state) => {
-    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-    const entry = { ...state, historyKey };
-    pendingReportsReturn = entry;
-    if (!historyKey)
-        return;
-    if (reportsReturnStates.has(historyKey))
-        reportsReturnStates.delete(historyKey);
-    reportsReturnStates.set(historyKey, entry);
-    while (reportsReturnStates.size > MAX_REPORTS_RETURN_ENTRIES) {
-        const oldest = reportsReturnStates.keys().next().value;
-        if (oldest !== undefined)
-            reportsReturnStates.delete(oldest);
-    }
-};
-const consumeReportsReturnState = () => {
-    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-    if (historyKey) {
-        const fromHistory = reportsReturnStates.get(historyKey) ?? null;
-        reportsReturnStates.delete(historyKey);
-        const matchingPending = pendingReportsReturn
-            && (pendingReportsReturn.historyKey === null || pendingReportsReturn.historyKey === historyKey)
-            ? pendingReportsReturn
-            : null;
-        pendingReportsReturn = null;
-        return matchingPending ?? fromHistory;
-    }
-    const pending = pendingReportsReturn;
-    pendingReportsReturn = null;
-    return pending;
-};
-const clearReportsReturnState = () => {
-    const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-    if (historyKey)
-        reportsReturnStates.delete(historyKey);
-    pendingReportsReturn = null;
-};
 const allDevicesIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
 const thisDeviceIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
 const filterIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
@@ -70595,7 +70406,7 @@ function ReportsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
-    const [initialReturn] = SP_REACT.useState(() => consumeReportsReturnState());
+    const [initialReturn] = SP_REACT.useState(() => reportsReturnStore.consume(PLAYTIME_ROUTES.reports));
     const [tab, setTab] = SP_REACT.useState(() => initialReturn?.tab ?? "weekly");
     const [offset, setOffset] = SP_REACT.useState(() => initialReturn?.offset ?? 0);
     const [filters, setFilters] = SP_REACT.useState(() => initialReturn?.filters ?? { ...DEFAULT_REPORTS_FILTER });
@@ -70809,23 +70620,30 @@ function ReportsPage() {
         returnFocusKeyRef.current = null;
         void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
     };
-    const currentScrollTop = () => {
-        const root = shellRef.current;
-        const scrollEl = root && typeof root.querySelector === "function"
-            ? root.querySelector(".decky-metadata-playtime-scroll")
-            : null;
-        return scrollEl?.scrollTop ?? 0;
-    };
     const openGame = (gameId) => {
-        rememberReportsReturnState({ tab, offset, gamePage, filters, gameId, scrollTop: currentScrollTop() });
+        reportsReturnStore.remember(PLAYTIME_ROUTES.reports, {
+            tab,
+            offset,
+            gamePage,
+            filters,
+            gameId,
+            scrollTop: playtimeScrollTop(shellRef.current),
+        });
         DFL.Navigation.Navigate(playtimeGameRoute(gameId));
     };
     const openDay = (date) => {
-        rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date, scrollTop: currentScrollTop() });
+        reportsReturnStore.remember(PLAYTIME_ROUTES.reports, {
+            tab,
+            offset,
+            gamePage,
+            filters,
+            dayDate: date,
+            scrollTop: playtimeScrollTop(shellRef.current),
+        });
         DFL.Navigation.Navigate(playtimeDayRoute(date));
     };
     const leaveReports = () => {
-        clearReportsReturnState();
+        reportsReturnStore.clear(PLAYTIME_ROUTES.reports);
         DFL.Navigation.NavigateBack();
     };
     const refreshReports = () => {

@@ -1006,21 +1006,6 @@ export const playtimeReportsCss = `
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.${playtimeReportsClass}__activity-mini-cover-fallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  padding: 4px 5px;
-  box-sizing: border-box;
-  font-size: 8.5px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: rgba(235, 240, 245, 0.88);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .${playtimeReportsClass}__activity-title-block {
   display: flex;
   flex-direction: column;

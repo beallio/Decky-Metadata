@@ -18,12 +18,12 @@ import { formatPlaytimeDuration } from "../formatters";
 import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
-import { currentRouteHistoryKey } from "../../settingsRoute";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { FocusableButton } from "../../styles";
 import { PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
+import { createReturnStateStore, playtimeScrollTop } from "../components/returnState";
 import {
   PlayTimeEmptyFocus,
   PlayTimeLoadingState,
@@ -42,6 +42,7 @@ import {
   assignTimelineLanes,
   TIMELINE_BLOCK_HEIGHT,
   TIMELINE_LANE_PITCH,
+  TIMELINE_MIN_BLOCK_MIN,
   TIMELINE_TRACK_PADDING,
 } from "../components/timeline";
 import { assignGameColors, useRankedGameColors } from "../gameColors";
@@ -67,52 +68,28 @@ const shiftIsoDay = (iso: string, deltaDays: number): string => {
   return formatIsoDate(base);
 };
 
-const MAX_DAILY_RETURN_ENTRIES = 8;
+const TIMELINE_MIN_BLOCK_PCT = (TIMELINE_MIN_BLOCK_MIN / 1440) * 100;
 
 type DailyReturnState = {
   account: string;
+  // The route's own date keys and validates the entry; `date` is the day the user stepped to.
+  routeDate: string;
   date: string;
   expandedGameIds: string[];
   focusKey: string;
   scrollTop: number;
-  historyKey: string | null;
 };
 
-const dailyReturnStates = new Map<string, DailyReturnState>();
-let pendingDailyReturn: DailyReturnState | null = null;
+const dailyReturnStore = createReturnStateStore<DailyReturnState>();
 
 const dailyFocusKey = (gameId: string): string => `playtime-day-game-${gameId}`;
 
-const rememberDailyReturnState = (state: Omit<DailyReturnState, "historyKey">) => {
-  const historyKey = currentRouteHistoryKey(playtimeDayRoute(state.date));
-  const entry: DailyReturnState = { ...state, historyKey };
-  pendingDailyReturn = entry;
-  if (!historyKey) return;
-  dailyReturnStates.delete(historyKey);
-  dailyReturnStates.set(historyKey, entry);
-  while (dailyReturnStates.size > MAX_DAILY_RETURN_ENTRIES) {
-    const oldest = dailyReturnStates.keys().next().value;
-    if (oldest !== undefined) dailyReturnStates.delete(oldest);
-  }
-};
-
-// The route date keys the entry; account and shown date are re-validated so a return from
-// another day or account never restores someone else's expansion.
-const consumeDailyReturnState = (account: string, date: string): DailyReturnState | null => {
-  const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
-  const fromHistory = historyKey ? dailyReturnStates.get(historyKey) ?? null : null;
-  if (historyKey) dailyReturnStates.delete(historyKey);
-  const pending = pendingDailyReturn;
-  pendingDailyReturn = null;
-  const candidate = pending ?? fromHistory;
-  if (!candidate || candidate.account !== account || candidate.date !== date) return null;
+// Account and route date are re-validated so a return from another day or account never
+// restores someone else's expansion.
+const consumeDailyReturnState = (account: string, routeDate: string): DailyReturnState | null => {
+  const candidate = dailyReturnStore.consume(playtimeDayRoute(routeDate));
+  if (!candidate || candidate.account !== account || candidate.routeDate !== routeDate) return null;
   return candidate;
-};
-
-const clearDailyReturnState = (date: string) => {
-  const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
-  if (historyKey) dailyReturnStates.delete(historyKey);
-  pendingDailyReturn = null;
 };
 
 const allDevicesIcon = (
@@ -172,16 +149,13 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
-  const [initialReturn] = useState(() => consumeDailyReturnState(
-    String(snapshot.currentUser ?? ""),
-    ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date()),
-  ));
+  const routeDate = ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date());
+  const [initialReturn] = useState(() => consumeDailyReturnState(String(snapshot.currentUser ?? ""), routeDate));
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
-  const [currentDate, setCurrentDate] = useState<string>(() => (
-    ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())
-  ));
+  const [currentDate, setCurrentDate] = useState<string>(() => initialReturn?.date ?? routeDate);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
   const [expandedGameIds, setExpandedGameIds] = useState<string[]>(() => initialReturn?.expandedGameIds ?? []);
@@ -194,12 +168,18 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const shellRef = useRef<HTMLDivElement | null>(null);
   const pendingReturnRef = useRef(initialReturn);
+  const didMountDateSyncRef = useRef(false);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
   const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
 
   useEffect(() => {
+    // The first run must not overwrite the day restored from a return entry.
+    if (!didMountDateSyncRef.current) {
+      didMountDateSyncRef.current = true;
+      return;
+    }
     if (ISO_DAY_PATTERN.test(date)) setCurrentDate(date);
   }, [date]);
 
@@ -218,6 +198,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       return;
     }
     let cancelled = false;
+    const loadedKey = `${snapshot.currentUser}:${currentDate}`;
     setLoading(true);
     setError("");
     void dailyStatisticsForPeriod(
@@ -226,6 +207,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     ).then((result) => {
       if (cancelled) return;
       setDaily(result);
+      setLoadedFor(loadedKey);
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
@@ -441,21 +423,17 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const showChrome = snapshot.settingsLoaded && available;
-  const currentScrollTop = () => {
-    const root = shellRef.current;
-    const scrollEl = root && typeof root.querySelector === "function"
-      ? root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll")
-      : null;
-    return scrollEl?.scrollTop ?? 0;
-  };
+  // Rows stay mounted during same-day refreshes so the dialog opener survives focus hand-back.
+  const showFullSpinner = loading && loadedFor !== `${snapshot.currentUser}:${currentDate}`;
 
   const openGameActivity = (gameId: string) => {
-    rememberDailyReturnState({
+    dailyReturnStore.remember(playtimeDayRoute(routeDate), {
       account: String(snapshot.currentUser ?? ""),
+      routeDate,
       date: currentDate,
       expandedGameIds,
       focusKey: dailyFocusKey(gameId),
-      scrollTop: currentScrollTop(),
+      scrollTop: playtimeScrollTop(shellRef.current),
     });
     Navigation.Navigate(playtimeGameRoute(gameId));
   };
@@ -632,7 +610,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
             ) : null}
           </div>
 
-          {loading ? <PlayTimeLoadingState /> : error ? (
+          {showFullSpinner ? <PlayTimeLoadingState /> : error ? (
             <PlayTimeMessage error>
               <span>{error}</span>
               <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setRefreshCount((c) => c + 1)}>
@@ -701,8 +679,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                       />
                     ))}
                     {timelineSessions.map((item) => {
-                      const leftPct = Math.max(0, Math.min(99.2, (item.startMin / 1440) * 100));
-                      const widthPct = Math.min(100 - leftPct, Math.max(0.8, (item.durMin / 1440) * 100));
+                      const leftPct = Math.max(0, Math.min(100 - TIMELINE_MIN_BLOCK_PCT, (item.startMin / 1440) * 100));
+                      const widthPct = Math.min(100 - leftPct, Math.max(TIMELINE_MIN_BLOCK_PCT, (item.durMin / 1440) * 100));
                       const isSelected = activeTimelineItem?.key === item.key;
                       return (
                         <Focusable
@@ -926,7 +904,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       topBar={topBar}
       shellRef={shellRef}
       onCancel={() => {
-        clearDailyReturnState(currentDate);
+        dailyReturnStore.clear(playtimeDayRoute(routeDate));
         Navigation.NavigateBack();
       }}
       onButtonDown={handleButtonDown}

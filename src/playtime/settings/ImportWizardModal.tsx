@@ -25,7 +25,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
   const accounts = scan.accounts.filter((account) => !account.already_imported);
   const legacyPending = Boolean(scan.legacy?.present && !scan.legacy.already_imported);
   const [selectedAccounts, setSelectedAccounts] = useState(accounts.map((account) => account.steam_id));
-  const [legacyTarget, setLegacyTarget] = useState("");
+  const [legacyTarget, setLegacyTarget] = useState(scan.legacy?.claimed_by ?? "");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlaytimeImportReport | null>(null);
@@ -82,7 +82,7 @@ export function ImportWizardModal({ scan, currentUser, onComplete, closeModal }:
         const summary = [
           t("playtimeSetup.sessionCount", { count: account.sessions, value: formatNumber(account.sessions) }),
           t("playtimeSetup.gameCount", { count: account.games, value: formatNumber(account.games) }),
-          `${t("playtimeSetup.lastActivity")}: ${formatPlaytimeDate(account.last_played) || t("common.unknown")}`,
+          t("playtimeSetup.importLastPlayed", { value: formatPlaytimeDate(account.last_played) || t("common.unknown") }),
         ].join(" · ");
         return <ToggleField
           key={account.steam_id}

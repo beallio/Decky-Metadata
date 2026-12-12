@@ -2,11 +2,13 @@
 export const TIMELINE_LANE_PITCH = 16;
 export const TIMELINE_BLOCK_HEIGHT = 12;
 export const TIMELINE_TRACK_PADDING = 4;
+// Blocks render at least 0.8% of the day wide; reserve that width when packing lanes.
+export const TIMELINE_MIN_BLOCK_MIN = 0.008 * 1440;
 
 export type TimelineLaneItem = { startMin: number; durMin: number };
 
-// First-fit packing: a session reuses the first lane whose last window already ended, so
-// tracks appear only where real time windows overlap.
+// First-fit packing: a session reuses the first lane whose last drawn window already ended,
+// so tracks appear only where the rendered blocks overlap.
 export function assignTimelineLanes<T extends TimelineLaneItem>(
   items: readonly T[],
 ): { items: (T & { lane: number })[]; laneCount: number } {
@@ -16,7 +18,7 @@ export function assignTimelineLanes<T extends TimelineLaneItem>(
     .sort((left, right) => left.startMin - right.startMin || left.durMin - right.durMin)
     .map((item) => {
       const start = Math.max(0, item.startMin);
-      const end = start + Math.max(0, item.durMin);
+      const end = start + Math.max(TIMELINE_MIN_BLOCK_MIN, item.durMin);
       let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start);
       if (lane < 0) {
         lane = laneEnds.length;

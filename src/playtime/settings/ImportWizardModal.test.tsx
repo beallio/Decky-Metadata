@@ -142,6 +142,17 @@ describe("ImportWizardModal account selection", () => {
     expect(harness.importRun).toHaveBeenLastCalledWith({ accounts: [current, other], legacy_target: other });
   });
 
+  it("finishes an interrupted legacy import already claimed by an account", async () => {
+    const claimed = "76561198000000001";
+    const scan = scanWith([], { present: true, sessions: 3, games: 1, claimed_by: claimed });
+    const tree = renderWizard(scan, claimed);
+
+    expect(confirmModal(tree).props?.bOKDisabled).toBe(false);
+
+    await confirmModal(tree).props?.onOK();
+    expect(harness.importRun).toHaveBeenLastCalledWith({ accounts: [], legacy_target: claimed });
+  });
+
   it("leaves unassigned legacy data without a target when the current account is unknown", () => {
     const scan = scanWith(["76561198000000001"], { present: true, sessions: 1, games: 1, claimed_by: null });
     const tree = renderWizard(scan, null);

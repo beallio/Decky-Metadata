@@ -73,6 +73,7 @@ const state = vi.hoisted(() => ({
   },
   gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, BUMPER_LEFT: 9, BUMPER_RIGHT: 10 },
   historyKey: null as string | null,
+  routePath: null as string | null,
 }));
 
 vi.mock("react", async (importOriginal) => {
@@ -156,7 +157,8 @@ vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
 vi.mock("../../settingsRoute", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  currentRouteHistoryKey: () => state.historyKey,
+  // Like Steam's history, only the route that is actually open has a key.
+  currentRouteHistoryKey: (route: string) => (state.routePath === route ? state.historyKey : null),
 }));
 
 import { AssociationsPage } from "./AssociationsPage";
@@ -166,6 +168,8 @@ import { appendUnseenSessions, ManageGamePlaytimeModal, ManualAdjustPage, olderS
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
 import { buildSessionIso, parseSessionDateTime, SessionEditModal } from "../components/SessionEditModal";
+import { playtimeAdjustRoute, playtimeDayRoute } from "../routes";
+import type { PlaytimeSession } from "../api";
 
 const session = { sessionId: "sess-1", date: "2026-01-02T10:00:00", duration: 1800, migrated: "manually-changed", checksum: null, deviceId: "12345678abcdef" };
 const game = { id: "42", name: "Example Game" };
@@ -727,6 +731,7 @@ describe("PlayTime screens", () => {
 
   it("opens a route's Manage window once per history entry and restores it only if the page unmounted with it open", async () => {
     state.historyKey = "entry-remount-test";
+    state.routePath = playtimeAdjustRoute(game.id);
     const handle = { Close: vi.fn() };
     state.ui.showModal.mockReturnValue(handle);
     const mount = async () => {
@@ -752,6 +757,7 @@ describe("PlayTime screens", () => {
     expect(state.ui.showModal).toHaveBeenCalledTimes(2);
     expect(handle.Close).toHaveBeenCalledTimes(1);
     state.historyKey = null;
+    state.routePath = null;
     state.ui.showModal.mockReset();
   });
 
@@ -761,6 +767,70 @@ describe("PlayTime screens", () => {
     state.snapshot.currentUser = "other-user";
     await renderWithEffects(() => ManualAdjustPage());
     expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the Manage game rows mounted while a save refresh reloads", async () => {
+    const pendingRefresh = Promise.withResolvers<typeof overall>();
+    state.api.perGameOverallStatistics
+      .mockResolvedValueOnce(overall)
+      .mockImplementationOnce(() => pendingRefresh.promise);
+    let view = await renderWithEffects(() => ManualAdjustPage());
+    (reportGameRows(nodes(view))[0]!.props.onActivate as (opener: Element) => void)({} as Element);
+    const modal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ onChanged: (message: string) => void }>;
+    modal.props.onChanged("playtimeScreens.adjustmentSaved");
+
+    // Render once so the save's refresh effect is queued, run it, then render mid-reload.
+    view = renderOnce(() => ManualAdjustPage());
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    view = renderOnce(() => ManualAdjustPage());
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
+    const midReload = nodes(view);
+    expect(midReload.some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(reportGameRows(midReload)).toHaveLength(1);
+
+    pendingRefresh.resolve(overall);
+    view = await renderWithEffects(() => ManualAdjustPage());
+    expect(reportGameRows(nodes(view))).toHaveLength(1);
+  });
+
+  it("keeps the Manage session rows mounted while a save refresh reloads", async () => {
+    const editable = { ...session, migrated: null };
+    const pendingRefresh = Promise.withResolvers<{
+      sessions: PlaytimeSession[];
+      offset: number;
+      limit: number;
+      hasPrev: boolean;
+      hasNext: boolean;
+    }>();
+    state.api.gameSessions
+      .mockResolvedValueOnce({ sessions: [editable], offset: 0, limit: 50, hasPrev: false, hasNext: false })
+      .mockImplementationOnce(() => pendingRefresh.promise);
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged,
+    });
+    let view = nodes(renderOnce(renderModal));
+    (view.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
+    view = nodes(await renderWithEffects(renderModal));
+    (view.find((node) => node.props["data-manage-session-edit"] === "sess-1")!.props.onActivate as () => void)();
+    await lastModal<{ onSaved: (replacedRemote: boolean) => Promise<void> }>().props.onSaved(false);
+
+    // Render once so the save's refresh effect is queued, run it, then render mid-reload.
+    renderOnce(renderModal);
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(2);
+    const midReload = nodes(renderOnce(renderModal));
+    expect(midReload.some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(midReload.some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
+
+    pendingRefresh.resolve({ sessions: [editable], offset: 0, limit: 50, hasPrev: false, hasNext: false });
+    view = nodes(await renderWithEffects(renderModal));
+    expect(view.some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
   });
 
   it("paginates game sessions, formats same-day end time as time-only, and labels local device as This device", async () => {
@@ -2125,6 +2195,36 @@ describe("PlayTime screens", () => {
     expect(state.api.deleteSession).toHaveBeenCalledWith("s2");
   });
 
+  it("keeps the Daily drawers and the edited session's opener mounted while a save refresh reloads", async () => {
+    const pendingRefresh = Promise.withResolvers<ReturnType<typeof daily>>();
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce(daily("2026-01-02"))
+      .mockImplementationOnce(() => pendingRefresh.promise);
+    let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    const editButton = nodes(view).find(
+      (node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === "sess-1",
+    )!;
+    (editButton.props.onClick as () => void)();
+    lastModal<{ onSaved: () => void }>().props.onSaved();
+
+    // Render once so the save's refresh effect is queued, run it, then render mid-reload.
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(2);
+    const midReload = nodes(view);
+    expect(midReload.some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(midReload.some(
+      (node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === "sess-1",
+    )).toBe(true);
+
+    pendingRefresh.resolve(daily("2026-01-02"));
+    view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(nodes(view).some(
+      (node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === "sess-1",
+    )).toBe(true);
+  });
+
   it("keeps non-overlapping timeline sessions in one lane and stacks only overlapping sessions", async () => {
     const game2 = { id: "99", name: "Balatro" };
     const first = { sessionId: "lane-1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
@@ -2172,6 +2272,27 @@ describe("PlayTime screens", () => {
     expect(blocks).toHaveLength(2);
     expect(top(blocks[1]!)).toBeGreaterThanOrEqual(bottom(blocks[0]!));
     expect(bottom(blocks[1]!)).toBeLessThanOrEqual(stylePx(styleValue(trackNode(tree), "height")));
+  });
+
+  it("stacks short timeline sessions whose starts fall within the minimum block width", async () => {
+    const first = { sessionId: "short-1", date: "2026-12-09T10:00:00", duration: 120, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const second = { sessionId: "short-2", date: "2026-12-09T10:04:00", duration: 120, migrated: null, checksum: null, deviceId: "local-device-id" };
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{
+        date: "2026-12-09",
+        games: [{ game, totalTime: 240, sessions: [first, second], lastSession: second }],
+        total: 240,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    const tree = nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+    const blocks = tree.filter((node) => node.type === "Focusable" && typeof node.props["data-timeline-session"] === "string");
+    // Both blocks render at the 0.8%-of-day minimum, so starts four minutes apart still overlap.
+    const top = (block: TestElement) => stylePx(styleValue(block, "top"));
+    const bottom = (block: TestElement) => top(block) + stylePx(styleValue(block, "height"));
+    expect(blocks).toHaveLength(2);
+    expect(top(blocks[1]!)).toBeGreaterThanOrEqual(bottom(blocks[0]!));
   });
 
   it("stacks per-device month contributions and keeps unattributed time in the month total", async () => {
@@ -2315,6 +2436,7 @@ describe("PlayTime screens", () => {
       };
 
       state.historyKey = "day-activity-return";
+      state.routePath = playtimeDayRoute(activityDate);
       state.snapshot.currentUser = "user";
       let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: activityDate })));
       // The default expansion is the first game; expanding the second proves the return state is what restores it.
@@ -2379,6 +2501,113 @@ describe("PlayTime screens", () => {
       expect(restoredOpeners).toEqual([game.id, otherGame.id]);
     } finally {
       state.historyKey = null;
+      state.routePath = null;
+      vi.useRealTimers();
+    }
+  });
+
+  it("restores the stepped-to Daily day, expanded drawers, opener focus, and scroll after Game activity", async () => {
+    vi.useFakeTimers();
+    try {
+      const routeDate = "2026-01-02";
+      const steppedDate = "2026-01-03";
+      const otherGame = { id: "99", name: "Balatro" };
+      state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+        data: [{
+          date: start_date,
+          games: [
+            { game, totalTime: 3600, sessions: [{ ...session, date: `${start_date}T10:00:00` }], lastSession: session },
+            {
+              game: otherGame,
+              totalTime: 1800,
+              sessions: [{ ...session, sessionId: "sess-2", date: `${start_date}T18:30:00` }],
+              lastSession: session,
+            },
+          ],
+          total: 5400,
+        }],
+        hasPrev: true,
+        hasNext: true,
+      }));
+      const resetHooks = () => {
+        state.hookCursor = 0;
+        state.states = [];
+        state.memoValues = [];
+        state.memoDeps = [];
+        state.effectDeps = [];
+        state.effectCleanup = [];
+        state.pendingEffects = [];
+      };
+
+      state.historyKey = "day-stepped-return";
+      state.routePath = playtimeDayRoute(routeDate);
+      state.snapshot.currentUser = "user";
+      let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: routeDate })));
+      // RT moves the shown day while the route keeps its original date.
+      const shell = tree.find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.onButtonDown)!;
+      const preventDefault = vi.fn();
+      (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({
+        detail: { button: state.gamepadButton.TRIGGER_RIGHT },
+        preventDefault,
+      });
+      expect(preventDefault).toHaveBeenCalledOnce();
+      tree = nodes(await renderWithEffects(() => DailyReportPage({ date: routeDate })));
+      expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe(steppedDate);
+
+      // Expand the second game and launch its activity from the drawer opener.
+      (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
+        .props.onActivate as () => void)();
+      tree = nodes(renderOnce(() => DailyReportPage({ date: routeDate })));
+      const scrollEl = { scrollTop: 512 } as HTMLElement;
+      const steppedShell = tree.find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      (steppedShell.props.ref as { current: unknown }).current = {
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? scrollEl : null,
+      };
+      (tree.find((node) => node.type === "DialogButton" && node.props["data-daily-open-game"] === otherGame.id)!
+        .props.onClick as () => void)();
+      expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/game/${otherGame.id}`);
+
+      // Returning to the same history entry restores the stepped day, not the route's original date.
+      resetHooks();
+      state.nativeFocus.nativeFocusedElement.mockReturnValue(null);
+      state.nativeFocus.takeNativeFocus.mockClear();
+      const target = {
+        isConnected: true,
+        getAttribute: (name: string) => name === "data-daily-focus-key" ? `playtime-day-game-${otherGame.id}` : null,
+        contains: () => false,
+      } as unknown as HTMLElement;
+      const restoredScrollEl = { scrollTop: 0 } as HTMLElement;
+      let returnedView = renderOnce(() => DailyReportPage({ date: routeDate }));
+      const returnedRoot = nodes(returnedView).find((node) => node.type === "Focusable"
+        && String(node.props.className).includes("GamepadDialogContent")
+        && node.props.ref)!;
+      (returnedRoot.props.ref as { current: unknown }).current = {
+        contains: () => true,
+        querySelectorAll: (selector: string) => selector === "[data-daily-focus-key]" ? [target] : [],
+        querySelector: (selector: string) => selector === ".decky-metadata-playtime-scroll" ? restoredScrollEl : null,
+      };
+      for (let pass = 0; pass < 3; pass += 1) {
+        const effects = state.pendingEffects.splice(0);
+        for (const { index, effect } of effects) state.effectCleanup[index] = effect() || undefined;
+        await Promise.resolve();
+        await Promise.resolve();
+        returnedView = renderOnce(() => DailyReportPage({ date: routeDate }));
+      }
+      vi.advanceTimersByTime(30);
+      expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe(steppedDate);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(target);
+      expect(restoredScrollEl.scrollTop).toBe(512);
+      const restoredOpeners = nodes(returnedView)
+        .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
+        .map((node) => node.props["data-daily-open-game"]);
+      expect(restoredOpeners).toEqual([game.id, otherGame.id]);
+    } finally {
+      state.historyKey = null;
+      state.routePath = null;
       vi.useRealTimers();
     }
   });
@@ -2412,6 +2641,7 @@ describe("PlayTime screens", () => {
       };
 
       state.historyKey = `day-mismatch-${mismatch}`;
+      state.routePath = playtimeDayRoute(activityDate);
       state.snapshot.currentUser = "user";
       let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: activityDate })));
       (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
@@ -2468,6 +2698,7 @@ describe("PlayTime screens", () => {
       expect(restoredOpeners).toEqual([game.id]);
     } finally {
       state.historyKey = null;
+      state.routePath = null;
       vi.useRealTimers();
     }
   });

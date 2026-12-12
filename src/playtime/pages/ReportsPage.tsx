@@ -18,12 +18,12 @@ import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { PLAYTIME_ROUTES, playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, translateBackendError, useT } from "../../i18n";
-import { currentRouteHistoryKey } from "../../settingsRoute";
 import { FocusableButton } from "../../styles";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { PeriodPager } from "../components/PeriodPager";
+import { createReturnStateStore, playtimeScrollTop } from "../components/returnState";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { assignGameColors, useRankedGameColors } from "../gameColors";
 import {
@@ -170,7 +170,6 @@ function reportLabel(tab: ReportTab, range: ReportRange): string {
 
 // Mounting every game row at once stalls Gaming Mode on large libraries.
 const GAME_PAGE_SIZE = 50;
-const MAX_REPORTS_RETURN_ENTRIES = 8;
 
 type ReportsReturnState = {
   tab: ReportTab;
@@ -180,50 +179,12 @@ type ReportsReturnState = {
   gameId?: string;
   dayDate?: string;
   scrollTop: number;
-  historyKey: string | null;
 };
 
-const reportsReturnStates = new Map<string, ReportsReturnState>();
-let pendingReportsReturn: ReportsReturnState | null = null;
+const reportsReturnStore = createReturnStateStore<ReportsReturnState>();
 
 const gameFocusKey = (gameId: string): string => `playtime-game-${gameId}`;
 const dayFocusKey = (date: string): string => `playtime-day-${date}`;
-
-const rememberReportsReturnState = (state: Omit<ReportsReturnState, "historyKey">) => {
-  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-  const entry: ReportsReturnState = { ...state, historyKey };
-  pendingReportsReturn = entry;
-  if (!historyKey) return;
-  if (reportsReturnStates.has(historyKey)) reportsReturnStates.delete(historyKey);
-  reportsReturnStates.set(historyKey, entry);
-  while (reportsReturnStates.size > MAX_REPORTS_RETURN_ENTRIES) {
-    const oldest = reportsReturnStates.keys().next().value;
-    if (oldest !== undefined) reportsReturnStates.delete(oldest);
-  }
-};
-
-const consumeReportsReturnState = (): ReportsReturnState | null => {
-  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-  if (historyKey) {
-    const fromHistory = reportsReturnStates.get(historyKey) ?? null;
-    reportsReturnStates.delete(historyKey);
-    const matchingPending = pendingReportsReturn
-      && (pendingReportsReturn.historyKey === null || pendingReportsReturn.historyKey === historyKey)
-      ? pendingReportsReturn
-      : null;
-    pendingReportsReturn = null;
-    return matchingPending ?? fromHistory;
-  }
-  const pending = pendingReportsReturn;
-  pendingReportsReturn = null;
-  return pending;
-};
-
-const clearReportsReturnState = () => {
-  const historyKey = currentRouteHistoryKey(PLAYTIME_ROUTES.reports);
-  if (historyKey) reportsReturnStates.delete(historyKey);
-  pendingReportsReturn = null;
-};
 
 const allDevicesIcon = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -272,7 +233,7 @@ export function ReportsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
-  const [initialReturn] = useState(() => consumeReportsReturnState());
+  const [initialReturn] = useState(() => reportsReturnStore.consume(PLAYTIME_ROUTES.reports));
   const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
   const [offset, setOffset] = useState(() => initialReturn?.offset ?? 0);
   const [filters, setFilters] = useState<ReportsFilterState>(() => initialReturn?.filters ?? { ...DEFAULT_REPORTS_FILTER });
@@ -491,26 +452,32 @@ export function ReportsPage(): JSX.Element {
     void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
   };
 
-  const currentScrollTop = (): number => {
-    const root = shellRef.current;
-    const scrollEl = root && typeof root.querySelector === "function"
-      ? root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll")
-      : null;
-    return scrollEl?.scrollTop ?? 0;
-  };
-
   const openGame = (gameId: string) => {
-    rememberReportsReturnState({ tab, offset, gamePage, filters, gameId, scrollTop: currentScrollTop() });
+    reportsReturnStore.remember(PLAYTIME_ROUTES.reports, {
+      tab,
+      offset,
+      gamePage,
+      filters,
+      gameId,
+      scrollTop: playtimeScrollTop(shellRef.current),
+    });
     Navigation.Navigate(playtimeGameRoute(gameId));
   };
 
   const openDay = (date: string) => {
-    rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date, scrollTop: currentScrollTop() });
+    reportsReturnStore.remember(PLAYTIME_ROUTES.reports, {
+      tab,
+      offset,
+      gamePage,
+      filters,
+      dayDate: date,
+      scrollTop: playtimeScrollTop(shellRef.current),
+    });
     Navigation.Navigate(playtimeDayRoute(date));
   };
 
   const leaveReports = () => {
-    clearReportsReturnState();
+    reportsReturnStore.clear(PLAYTIME_ROUTES.reports);
     Navigation.NavigateBack();
   };
 

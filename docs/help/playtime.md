@@ -86,8 +86,10 @@ combines different versions of a game under one parent, so reports show one
 combined total. Each game can belong to only one group, and linking or unlinking
 never deletes sessions.
 
-- **Create group** and choose the **Parent** and **Members**.
-- To change a group, use **Add members**, **Change parent**, **Detach**, or
+- **Create group**, then pick the game that should be the main game. That game
+  becomes the group's parent; turn on the other games under **Members** to share
+  its playtime.
+- To change a group, use **Add games**, **Change parent**, **Detach**, or
   **Dissolve**.
 - Detaching a member or dissolving a group leaves every session in place.
 
@@ -104,9 +106,9 @@ in Settings to add an exception:
 - **Hidden:** keep recording, but leave the game out of reports.
 - **Ignore:** stop recording and leave the game out of reports.
 
-To remove an exception, open the game's status and choose **Default**. Confirm
-**Remove tracking rule?**; the game returns to normal tracking, and its existing
-sessions stay unchanged.
+To remove an exception, open the game's status and choose **Track normally**.
+Confirm **Remove tracking rule?**; the game returns to normal tracking, and its
+existing sessions stay unchanged.
 
 ## Break reminders
 

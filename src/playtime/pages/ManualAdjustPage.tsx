@@ -123,6 +123,7 @@ export function ManageGamePlaytimeModal({
   const [sessions, setSessions] = useState<PlaytimeSession[]>([]);
   const [sessionsTotal, setSessionsTotal] = useState(totalSessions);
   const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [sessionsLoadedFor, setSessionsLoadedFor] = useState<string | null>(null);
   const [sessionsRefresh, setSessionsRefresh] = useState(0);
   const [sessionsHasMore, setSessionsHasMore] = useState(false);
   const [loadingMoreSessions, setLoadingMoreSessions] = useState(false);
@@ -143,6 +144,7 @@ export function ManageGamePlaytimeModal({
         sessionsOffsetRef.current = page.sessions?.length ?? 0;
         setSessionsHasMore(Boolean(page.hasNext));
         setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
+        setSessionsLoadedFor(game.id);
         setSessionsLoading(false);
       })
       .catch((cause: unknown) => {
@@ -459,7 +461,7 @@ export function ManageGamePlaytimeModal({
               <div className={`${playtimeReportsClass}__notice-banner`}>
                 {t("playtimeScreens.sessionsSyncNotice")}
               </div>
-              {sessionsLoading ? (
+              {sessionsLoading && sessionsLoadedFor !== game.id ? (
                 <PlayTimeLoadingState />
               ) : sessions.length > 0 ? (
                 <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -578,6 +580,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<ManageSortOption>("mostPlayed");
   const [loading, setLoading] = useState(true);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
@@ -587,6 +590,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const openModalRef = useRef<{ handle: { Close: () => void }; historyEntry: string | null } | null>(null);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  const account = String(snapshot.currentUser ?? "");
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
 
   useEffect(() => {
@@ -614,6 +618,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
       setGames(sortedGames);
       setOverall(items);
+      setLoadedFor(account);
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
@@ -816,7 +821,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       </>
     );
 
-    content = loading ? <PlayTimeLoadingState /> : error && overall.length === 0 ? (
+    content = loading && loadedFor !== account ? <PlayTimeLoadingState /> : error && overall.length === 0 ? (
       <div className={`${playtimeReportsClass}__body`}>
         <PlayTimeMessage error>
           <div>{error}</div>

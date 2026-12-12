@@ -65,7 +65,7 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
         return <Field
           key={device.device_id}
           label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
-          description={synced ? `${t("playtimeSetup.lastActivity")}: ${formatDateTime(new Date(timestamp * 1000))}` : undefined}
+          description={synced ? t("playtimeSetup.lastSynced", { value: formatDateTime(new Date(timestamp * 1000)) }) : undefined}
           focusable={false}
         >
           <div style={inlineStatusStyle(freshness)}>{freshnessText}</div>

@@ -7,7 +7,7 @@ vi.mock("@decky/ui", () => ({
 }));
 vi.mock("../../i18n", () => ({
   formatDateTime: (value: Date) => value.toISOString(),
-  useT: () => (key: string) => key,
+  useT: () => (key: string, options?: { value?: string }) => options?.value ? `${key}:${options.value}` : key,
 }));
 vi.mock("../../styles", () => ({ inlineStatusStyle: (status: string) => ({ status }) }));
 
@@ -69,6 +69,8 @@ describe("DeviceFreshnessList", () => {
       status: "success",
       text: "playtimeSetup.freshnessCurrent",
     });
+    expect(statusOf(tree, "playtimeSetup.thisDevice").field?.props?.description)
+      .toMatch(/^playtimeSetup\.lastSynced:/);
     expect(statusOf(tree, "device-failed")).toMatchObject({
       status: "error",
       text: "playtimeSetup.freshnessFailed",
