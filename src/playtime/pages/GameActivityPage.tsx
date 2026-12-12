@@ -513,6 +513,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     setOffset(0);
   };
 
+  // The edited or deleted row is replaced on refresh: land on its replacement, else the first session.
+  const refocusAfterSessionChange = (item: PlaytimeSession, newSessionId?: string) => {
+    focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${item.sessionId}"]`, [
+      ...(newSessionId ? [`[data-activity-session-id="${newSessionId}"]`] : []),
+      "[data-activity-session-row]",
+    ]);
+  };
+
   const openSessionActions = (item: PlaytimeSession) => {
     if (!item.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.deviceId && item.deviceId !== resolvedLocalDeviceId);
@@ -523,7 +531,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         isRemote,
         displayTime,
         t,
-        onDeleted: () => setRefreshCount((count) => count + 1),
+        onDeleted: () => {
+          setRefreshCount((count) => count + 1);
+          refocusAfterSessionChange(item);
+        },
         show: showOwned,
       });
       return;
@@ -537,9 +548,12 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         displayTime={displayTime}
         onSaved={(_replacedRemote, sessionId) => {
           setRefreshCount((count) => count + 1);
-          if (sessionId) focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${sessionId}"]`);
+          refocusAfterSessionChange(item, sessionId);
         }}
-        onDeleted={() => setRefreshCount((count) => count + 1)}
+        onDeleted={() => {
+          setRefreshCount((count) => count + 1);
+          refocusAfterSessionChange(item);
+        }}
         closeModal={() => modal?.Close()}
       />,
     );

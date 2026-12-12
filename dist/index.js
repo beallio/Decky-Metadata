@@ -45134,17 +45134,18 @@ function restoreFocusAfterModal(initiator) {
     view.setTimeout(restore, 250);
 }
 /**
- * Saving a session can replace it under a new id, so its opener unmounts before the dialog closes.
- * Once the refreshed list renders the replacement, focus it unless something else already holds focus.
+ * Saving gives a session a new id and deleting removes it, so the row that opened the dialog is gone
+ * after the refresh. Once the stale row has left the refreshed list, focus the first target present
+ * (the replacement row, then broader fallbacks) unless something else already holds focus.
  */
-function focusWhenRendered(doc, selector) {
+function focusWhenRendered(doc, staleSelector, targets) {
     const view = doc?.defaultView;
     if (!doc || !view)
         return;
     let attempts = 30;
     const attempt = () => {
-        const target = doc.querySelector(selector);
-        if (target?.isConnected) {
+        const target = doc.querySelector(staleSelector) ? null : targets.map((selector) => doc.querySelector(selector)).find((found) => found?.isConnected);
+        if (target) {
             if (!nativeFocusedElement()?.isConnected)
                 takeNativeFocus(target);
             return;
@@ -45358,7 +45359,7 @@ function PlayTimeEditorTab({ appId, steamAppId, onOpenPlaytimeSettings, }) {
                                             ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstRecordedDate) })
                                             : t("playtimeScreens.editorNoSessionsRecorded") })] })] }), SP_JSX.jsx(EditorButtonItem$1, { className: editorFocusTargetClassName, label: t("playtimeScreens.gameActivity"), description: t("playtimeScreens.editorActivityDescription"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(playtimeGameRoute(effectiveGameId)), children: t("playtimeScreens.editorOpenActivityAction") }), SP_JSX.jsx(EditorButtonItem$1, { className: editorFocusTargetClassName, label: t("playtimeScreens.manualAdjust"), description: t("playtimeScreens.editorAdjustDescription"), layout: "inline", bottomSeparator: "none", onClick: () => DFL.Navigation.Navigate(playtimeAdjustRoute(effectiveGameId)), children: t("playtimeScreens.editorAdjustAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.trackingStatus"), description: t("playtimeScreens.trackingLegend"), selectedOption: trackingStatus, disabled: busy, bottomSeparator: "none", rgOptions: TRACKING_STATUSES.map((status) => ({
                             data: status,
-                            label: t(`playtimeScreens.${status}`),
+                            label: t(status === "default" ? "playtimeSetup.trackNormally" : `playtimeScreens.${status}`),
                         })), onChange: (option) => handleTrackingChange(option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.otherActions") }), SP_JSX.jsx(EditorButtonItem$1, { className: editorFocusTargetClassName, label: t("playtimeSetup.linkedGames"), layout: "inline", bottomSeparator: "standard", onClick: () => DFL.Navigation.Navigate(PLAYTIME_ROUTES.associations), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(EditorButtonItem$1, { className: editorFocusTargetClassName, label: t("playtimeScreens.editorSettingsLabel"), description: t("playtimeScreens.editorSettingsDescription"), layout: "inline", bottomSeparator: "none", onClick: onOpenPlaytimeSettings, children: t("editor.artwork.openSettingsAction") })] }), error ? (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", bottomSeparator: "none", children: SP_JSX.jsx("div", { className: editorFocusTargetClassName, style: inlineStatusStyle("error"), children: error }) }) })) : null] }));
 }
 
@@ -69027,6 +69028,14 @@ function DailyReportPage({ date }) {
         setPendingTimelineFocus({ sessionKey: item.key, sessionId: item.session.sessionId ?? null });
         setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
     };
+    // The edited or deleted row is replaced on refresh: land on its replacement, else its game's drawer.
+    const refocusAfterSessionChange = (item, newSessionId) => {
+        focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-delete="${item.session.sessionId}"]`, [
+            ...(newSessionId ? [`[data-daily-session-edit="${newSessionId}"]`] : []),
+            `[data-daily-game-toggle="${item.game.id}"]`,
+            "[data-daily-game-toggle]",
+        ]);
+    };
     const openSessionEditor = (item) => {
         if (!item.session.sessionId)
             return;
@@ -69035,8 +69044,12 @@ function DailyReportPage({ date }) {
         modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: (_replacedRemote, sessionId) => {
                 setRefreshCount((count) => count + 1);
                 if (sessionId)
-                    focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-edit="${sessionId}"]`);
-            }, onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+                    setSelectedSessionKey((key) => (key === item.key ? sessionId : key));
+                refocusAfterSessionChange(item, sessionId);
+            }, onDeleted: () => {
+                setRefreshCount((count) => count + 1);
+                refocusAfterSessionChange(item);
+            }, closeModal: () => modal?.Close() }));
     };
     const handleDeleteSession = (item) => {
         if (!item.session.sessionId)
@@ -69048,7 +69061,10 @@ function DailyReportPage({ date }) {
             isRemote,
             displayTime,
             t,
-            onDeleted: () => setRefreshCount((count) => count + 1),
+            onDeleted: () => {
+                setRefreshCount((count) => count + 1);
+                refocusAfterSessionChange(item);
+            },
             onError: (msg) => setError(msg),
             show: showOwned,
         });
@@ -69607,6 +69623,13 @@ function GameActivityPage({ gameId }) {
         setSelectedMonth((current) => (current === month ? null : month));
         setOffset(0);
     };
+    // The edited or deleted row is replaced on refresh: land on its replacement, else the first session.
+    const refocusAfterSessionChange = (item, newSessionId) => {
+        focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${item.sessionId}"]`, [
+            ...(newSessionId ? [`[data-activity-session-id="${newSessionId}"]`] : []),
+            "[data-activity-session-row]",
+        ]);
+    };
     const openSessionActions = (item) => {
         if (!item.sessionId)
             return;
@@ -69618,7 +69641,10 @@ function GameActivityPage({ gameId }) {
                 isRemote,
                 displayTime,
                 t,
-                onDeleted: () => setRefreshCount((count) => count + 1),
+                onDeleted: () => {
+                    setRefreshCount((count) => count + 1);
+                    refocusAfterSessionChange(item);
+                },
                 show: showOwned,
             });
             return;
@@ -69626,9 +69652,11 @@ function GameActivityPage({ gameId }) {
         let modal;
         modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: (_replacedRemote, sessionId) => {
                 setRefreshCount((count) => count + 1);
-                if (sessionId)
-                    focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${sessionId}"]`);
-            }, onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+                refocusAfterSessionChange(item, sessionId);
+            }, onDeleted: () => {
+                setRefreshCount((count) => count + 1);
+                refocusAfterSessionChange(item);
+            }, closeModal: () => modal?.Close() }));
     };
     const openSessionSortMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.sortActionHint"), children: SESSION_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sessionSort, tone: option === sessionSort ? "emphasis" : undefined, onSelected: () => {
@@ -69959,13 +69987,19 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                 }
             }, onCancel: () => confirmHandle?.Close(), onEscKeypress: () => confirmHandle?.Close() }));
     };
+    // The edited or deleted row is replaced on refresh: land on its replacement, else the Sessions tab.
+    const refocusAfterSessionChange = (item, newSessionId) => {
+        focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-delete="${item.sessionId}"]`, [
+            ...(newSessionId ? [`[data-manage-session-edit="${newSessionId}"]`] : []),
+            '[data-manage-tab="sessions"]',
+        ]);
+    };
     const openSessionEditor = (item) => {
         const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
         let sessionModal;
         sessionModal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote, sessionId) => {
                 setSessionsRefresh((count) => count + 1);
-                if (sessionId)
-                    focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-edit="${sessionId}"]`);
+                refocusAfterSessionChange(item, sessionId);
                 const refreshed = await perGameOverallStatistics("all").catch(() => null);
                 const updated = refreshed?.find((entry) => entry.game.id === game.id);
                 if (updated) {
@@ -69976,6 +70010,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                 await onChanged(replacedRemote ? t("playtimeScreens.sessionUpdatedSynced") : t("playtimeScreens.sessionUpdated"));
             }, onDeleted: async () => {
                 setSessionsRefresh((count) => count + 1);
+                refocusAfterSessionChange(item);
                 const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
                 setBaseSeconds(nextSec);
                 setDraftSeconds(nextSec);
@@ -69992,6 +70027,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
             t,
             onDeleted: async () => {
                 setSessionsRefresh((count) => count + 1);
+                refocusAfterSessionChange(item);
                 const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
                 setBaseSeconds(nextSec);
                 setDraftSeconds(nextSec);
@@ -70101,6 +70137,9 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }, [available, refreshCount, snapshot.currentUser]);
     // `opener` is the row the user pressed; the route-opened window has none, so closing it leaves focus alone.
     const openManageModal = (targetGame, historyEntry = null, opener = null) => {
+        // Rows stay mounted while a reload runs; their totals are stale until it lands, and Apply sends an absolute total.
+        if (loading)
+            return;
         const entry = overall.find((item) => item.game.id === targetGame.id);
         let modal;
         modal = DFL.showModal(SP_JSX.jsx(ManageGamePlaytimeModal, { game: targetGame, currentTotalSeconds: entry?.totalTime ?? 0, totalSessions: entry?.totalSessions ?? 0, displayTime: snapshot.settings.displayTime, localDeviceId: resolvedLocalDeviceId, onChanged: (message) => {

@@ -27,16 +27,17 @@ export function restoreFocusAfterModal(initiator: Element | null): void {
 }
 
 /**
- * Saving a session can replace it under a new id, so its opener unmounts before the dialog closes.
- * Once the refreshed list renders the replacement, focus it unless something else already holds focus.
+ * Saving gives a session a new id and deleting removes it, so the row that opened the dialog is gone
+ * after the refresh. Once the stale row has left the refreshed list, focus the first target present
+ * (the replacement row, then broader fallbacks) unless something else already holds focus.
  */
-export function focusWhenRendered(doc: Document | null | undefined, selector: string): void {
+export function focusWhenRendered(doc: Document | null | undefined, staleSelector: string, targets: readonly string[]): void {
   const view = doc?.defaultView;
   if (!doc || !view) return;
   let attempts = 30;
   const attempt = () => {
-    const target = doc.querySelector(selector);
-    if (target?.isConnected) {
+    const target = doc.querySelector(staleSelector) ? null : targets.map((selector) => doc.querySelector(selector)).find((found) => found?.isConnected);
+    if (target) {
       if (!nativeFocusedElement()?.isConnected) takeNativeFocus(target);
       return;
     }

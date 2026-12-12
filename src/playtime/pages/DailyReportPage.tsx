@@ -390,6 +390,15 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
   };
 
+  // The edited or deleted row is replaced on refresh: land on its replacement, else its game's drawer.
+  const refocusAfterSessionChange = (item: DaySessionItem, newSessionId?: string) => {
+    focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-delete="${item.session.sessionId}"]`, [
+      ...(newSessionId ? [`[data-daily-session-edit="${newSessionId}"]`] : []),
+      `[data-daily-game-toggle="${item.game.id}"]`,
+      "[data-daily-game-toggle]",
+    ]);
+  };
+
   const openSessionEditor = (item: DaySessionItem) => {
     if (!item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
@@ -402,9 +411,13 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
         displayTime={displayTime}
         onSaved={(_replacedRemote, sessionId) => {
           setRefreshCount((count) => count + 1);
-          if (sessionId) focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-edit="${sessionId}"]`);
+          if (sessionId) setSelectedSessionKey((key) => (key === item.key ? sessionId : key));
+          refocusAfterSessionChange(item, sessionId);
         }}
-        onDeleted={() => setRefreshCount((count) => count + 1)}
+        onDeleted={() => {
+          setRefreshCount((count) => count + 1);
+          refocusAfterSessionChange(item);
+        }}
         closeModal={() => modal?.Close()}
       />,
     );
@@ -419,7 +432,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       isRemote,
       displayTime,
       t,
-      onDeleted: () => setRefreshCount((count) => count + 1),
+      onDeleted: () => {
+        setRefreshCount((count) => count + 1);
+        refocusAfterSessionChange(item);
+      },
       onError: (msg) => setError(msg),
       show: showOwned,
     });

@@ -267,6 +267,14 @@ export function ManageGamePlaytimeModal({
     );
   };
 
+  // The edited or deleted row is replaced on refresh: land on its replacement, else the Sessions tab.
+  const refocusAfterSessionChange = (item: PlaytimeSession, newSessionId?: string) => {
+    focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-delete="${item.sessionId}"]`, [
+      ...(newSessionId ? [`[data-manage-session-edit="${newSessionId}"]`] : []),
+      '[data-manage-tab="sessions"]',
+    ]);
+  };
+
   const openSessionEditor = (item: PlaytimeSession) => {
     const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
     let sessionModal: { Close: () => void } | undefined;
@@ -278,7 +286,7 @@ export function ManageGamePlaytimeModal({
         displayTime={displayTime}
         onSaved={async (replacedRemote, sessionId) => {
           setSessionsRefresh((count) => count + 1);
-          if (sessionId) focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-edit="${sessionId}"]`);
+          refocusAfterSessionChange(item, sessionId);
           const refreshed = await perGameOverallStatistics("all").catch(() => null);
           const updated = refreshed?.find((entry) => entry.game.id === game.id);
           if (updated) {
@@ -290,6 +298,7 @@ export function ManageGamePlaytimeModal({
         }}
         onDeleted={async () => {
           setSessionsRefresh((count) => count + 1);
+          refocusAfterSessionChange(item);
           const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
           setBaseSeconds(nextSec);
           setDraftSeconds(nextSec);
@@ -310,6 +319,7 @@ export function ManageGamePlaytimeModal({
       t,
       onDeleted: async () => {
         setSessionsRefresh((count) => count + 1);
+        refocusAfterSessionChange(item);
         const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
         setBaseSeconds(nextSec);
         setDraftSeconds(nextSec);
@@ -635,6 +645,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     historyEntry: string | null = null,
     opener: Element | null = null,
   ) => {
+    // Rows stay mounted while a reload runs; their totals are stale until it lands, and Apply sends an absolute total.
+    if (loading) return;
     const entry = overall.find((item) => item.game.id === targetGame.id);
     let modal: { Close: () => void } | undefined;
     modal = showModal(

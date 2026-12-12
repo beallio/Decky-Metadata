@@ -270,7 +270,7 @@ export function PlayTimeEditorTab({
           bottomSeparator="none"
           rgOptions={TRACKING_STATUSES.map((status) => ({
             data: status,
-            label: t(`playtimeScreens.${status}`),
+            label: t(status === "default" ? "playtimeSetup.trackNormally" : `playtimeScreens.${status}`),
           }))}
           onChange={(option) => handleTrackingChange(option.data as TrackingStatus)}
         />

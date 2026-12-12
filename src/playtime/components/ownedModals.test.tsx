@@ -184,35 +184,45 @@ describe("restoreFocusAfterModal", () => {
 });
 
 describe("focusWhenRendered", () => {
-  const documentWith = (found: () => Element | null) => {
+  const documentWith = (found: (selector: string) => Element | null) => {
     // The fake element's document only carries the window timers; add the lookup under test.
     return Object.assign(element().ownerDocument, { querySelector: vi.fn(found) });
   };
 
-  it("focuses the replacement row once the refreshed list renders it", () => {
-    let rendered: Element | null = null;
-    const doc = documentWith(() => rendered);
-    focusWhenRendered(doc, "[data-row=\"new\"]");
+  it("waits for the stale row to leave, then focuses the replacement row", () => {
+    const rows = new Map<string, Element>([["old", element()]]);
+    const doc = documentWith((selector: string) => rows.get(selector) ?? null);
+    focusWhenRendered(doc, "old", ["new", "fallback"]);
 
+    // The refresh has not landed: the stale row is still there and the replacement already exists.
+    rows.set("new", element());
     timers.shift()!.callback();
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
     expect(timers).toHaveLength(1);
 
-    rendered = element();
+    rows.delete("old");
     flushTimers();
 
     expect(state.takeNativeFocus).toHaveBeenCalledOnce();
-    expect(state.takeNativeFocus).toHaveBeenCalledWith(rendered);
+    expect(state.takeNativeFocus).toHaveBeenCalledWith(rows.get("new"));
   });
 
-  it("leaves focus that Steam already placed and gives up when the row never appears", () => {
+  it("falls back when the session left the list, as after a delete", () => {
+    const fallback = element();
+    focusWhenRendered(documentWith((selector: string) => (selector === "fallback" ? fallback : null)), "old", ["new", "fallback"]);
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledWith(fallback);
+  });
+
+  it("leaves focus that Steam already placed and gives up when nothing renders", () => {
     state.nativeFocusedElement.mockReturnValue(element());
-    focusWhenRendered(documentWith(() => element()), "[data-row]");
+    focusWhenRendered(documentWith(() => element()), "old", ["new"]);
     flushTimers();
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
 
     state.nativeFocusedElement.mockReturnValue(null);
-    focusWhenRendered(documentWith(() => null), "[data-row]");
+    focusWhenRendered(documentWith(() => null), "old", ["new"]);
     flushTimers();
     expect(state.takeNativeFocus).not.toHaveBeenCalled();
   });
