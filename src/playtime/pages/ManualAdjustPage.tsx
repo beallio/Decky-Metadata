@@ -33,7 +33,7 @@ import { currentRouteHistoryKey } from "../../settingsRoute";
 import { DurationControls } from "../components/DurationControls";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
-import { restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
+import { focusWhenRendered, restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
 import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import {
   confirmDeletePlaytimeSession,
@@ -276,8 +276,9 @@ export function ManageGamePlaytimeModal({
         session={item}
         isRemote={isRemote}
         displayTime={displayTime}
-        onSaved={async (replacedRemote) => {
+        onSaved={async (replacedRemote, sessionId) => {
           setSessionsRefresh((count) => count + 1);
+          if (sessionId) focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-edit="${sessionId}"]`);
           const refreshed = await perGameOverallStatistics("all").catch(() => null);
           const updated = refreshed?.find((entry) => entry.game.id === game.id);
           if (updated) {

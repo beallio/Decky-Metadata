@@ -224,7 +224,7 @@ describe("SessionEditModal", () => {
       date_time: "2026-01-03T10:00:00",
       duration: 3625,
     });
-    expect(onSaved).toHaveBeenCalledWith(true);
+    expect(onSaved).toHaveBeenCalledWith(true, "sess-1");
     expect(props.closeModal).toHaveBeenCalledOnce();
   });
 
@@ -259,7 +259,7 @@ describe("SessionEditModal", () => {
       date_time: "2026-01-02T10:15:00",
       duration: 2100,
     });
-    expect(onSaved).toHaveBeenCalledWith(false);
+    expect(onSaved).toHaveBeenCalledWith(false, "sess-1");
     expect(props.closeModal).toHaveBeenCalledOnce();
   });
 });

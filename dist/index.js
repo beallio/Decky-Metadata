@@ -45133,6 +45133,27 @@ function restoreFocusAfterModal(initiator) {
     view.requestAnimationFrame(restore);
     view.setTimeout(restore, 250);
 }
+/**
+ * Saving a session can replace it under a new id, so its opener unmounts before the dialog closes.
+ * Once the refreshed list renders the replacement, focus it unless something else already holds focus.
+ */
+function focusWhenRendered(doc, selector) {
+    const view = doc?.defaultView;
+    if (!doc || !view)
+        return;
+    let attempts = 30;
+    const attempt = () => {
+        const target = doc.querySelector(selector);
+        if (target?.isConnected) {
+            if (!nativeFocusedElement()?.isConnected)
+                takeNativeFocus(target);
+            return;
+        }
+        if (--attempts > 0)
+            view.setTimeout(attempt, 100);
+    };
+    view.setTimeout(attempt, 100);
+}
 // Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
 function OwnedModal({ modal, onGone, ...injected }) {
     SP_REACT.useEffect(() => onGone, []);
@@ -68604,7 +68625,7 @@ function SessionEditModal({ gameName, session, isRemote, displayTime, onSaved, o
             });
             await playtimeController.refreshOverview();
             closeModal?.();
-            await onSaved(Boolean(result?.replacedRemote));
+            await onSaved(Boolean(result?.replacedRemote), result?.sessionId);
         }
         catch (cause) {
             setError(translateBackendError(cause));
@@ -69011,7 +69032,11 @@ function DailyReportPage({ date }) {
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
         let modal;
-        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: item.game.name, session: item.session, isRemote: isRemote, displayTime: displayTime, onSaved: (_replacedRemote, sessionId) => {
+                setRefreshCount((count) => count + 1);
+                if (sessionId)
+                    focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-edit="${sessionId}"]`);
+            }, onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const handleDeleteSession = (item) => {
         if (!item.session.sessionId)
@@ -69599,7 +69624,11 @@ function GameActivityPage({ gameId }) {
             return;
         }
         let modal;
-        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: () => setRefreshCount((count) => count + 1), onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: gameName, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: (_replacedRemote, sessionId) => {
+                setRefreshCount((count) => count + 1);
+                if (sessionId)
+                    focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${sessionId}"]`);
+            }, onDeleted: () => setRefreshCount((count) => count + 1), closeModal: () => modal?.Close() }));
     };
     const openSessionSortMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeScreens.sortActionHint"), children: SESSION_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: option === sessionSort, tone: option === sessionSort ? "emphasis" : undefined, onSelected: () => {
@@ -69734,7 +69763,7 @@ function GameActivityPage({ gameId }) {
                                                 const tileMonth = validDates ? formatDate(start, { month: "short" }) : "—";
                                                 const tileDay = validDates ? String(start.getDate()) : "—";
                                                 const weekdayText = validDates ? formatDate(start, { weekday: "short" }) : "";
-                                                return (SP_JSX.jsxs(DFL.Focusable, { "data-activity-session-row": index === 0 ? "first" : "item", className: `${playtimeReportsClass}__session-row`, noFocusRing: true, onActivate: () => openSessionActions(session), onClick: () => openSessionActions(session), onOKActionDescription: session.sessionId
+                                                return (SP_JSX.jsxs(DFL.Focusable, { "data-activity-session-row": index === 0 ? "first" : "item", "data-activity-session-id": session.sessionId ?? undefined, className: `${playtimeReportsClass}__session-row`, noFocusRing: true, onActivate: () => openSessionActions(session), onClick: () => openSessionActions(session), onOKActionDescription: session.sessionId
                                                         ? (session.migrated === "manually-changed" ? t("playtimeScreens.deleteAction") : t("playtimeScreens.editAction"))
                                                         : undefined, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__date-tile${isWeekend ? " is-weekend" : ""}`, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__date-tile-month`, children: tileMonth }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__date-tile-day`, children: tileDay })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-main`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-top`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-range`, children: sessionLabel }), weekdayText ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-weekday`, children: weekdayText })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-meta`, children: [deviceLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-dot`, style: { background: dotColor } }), deviceLabel] })) : null, session.migrated === "manually-changed" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tag-manual`, children: t("playtimeScreens.manual") })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-bar-fill${isNegative ? " is-negative" : isWeekend ? " is-weekend" : ""}`, style: { width: barWidth } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-right`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-duration${isNegative ? " is-negative" : ""}`, children: durationText }), sharePct > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-share`, children: t("playtimeScreens.yearShare", { value: formatNumber(sharePct) }) })) : null] })] }, session.sessionId ?? `${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`));
                                             }) })) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("span", { children: selectedMonth !== null
@@ -69933,8 +69962,10 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
     const openSessionEditor = (item) => {
         const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
         let sessionModal;
-        sessionModal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote) => {
+        sessionModal = showOwned(SP_JSX.jsx(SessionEditModal, { gameName: game.name, session: item, isRemote: isRemote, displayTime: displayTime, onSaved: async (replacedRemote, sessionId) => {
                 setSessionsRefresh((count) => count + 1);
+                if (sessionId)
+                    focusWhenRendered(modalRootRef.current?.ownerDocument, `[data-manage-session-edit="${sessionId}"]`);
                 const refreshed = await perGameOverallStatistics("all").catch(() => null);
                 const updated = refreshed?.find((entry) => entry.game.id === game.id);
                 if (updated) {

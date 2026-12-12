@@ -71,7 +71,7 @@ vi.mock("../../steam/nativeFocus", () => ({
   takeNativeFocus: state.takeNativeFocus,
 }));
 
-import { restoreFocusAfterModal, useOwnedModals, type ShowOwnedModal } from "./ownedModals";
+import { focusWhenRendered, restoreFocusAfterModal, useOwnedModals, type ShowOwnedModal } from "./ownedModals";
 
 type Wrapper = ReactElement<{ modal: unknown; onGone: () => void }>;
 
@@ -180,6 +180,41 @@ describe("restoreFocusAfterModal", () => {
     flushTimers();
 
     expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+  });
+});
+
+describe("focusWhenRendered", () => {
+  const documentWith = (found: () => Element | null) => {
+    // The fake element's document only carries the window timers; add the lookup under test.
+    return Object.assign(element().ownerDocument, { querySelector: vi.fn(found) });
+  };
+
+  it("focuses the replacement row once the refreshed list renders it", () => {
+    let rendered: Element | null = null;
+    const doc = documentWith(() => rendered);
+    focusWhenRendered(doc, "[data-row=\"new\"]");
+
+    timers.shift()!.callback();
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+    expect(timers).toHaveLength(1);
+
+    rendered = element();
+    flushTimers();
+
+    expect(state.takeNativeFocus).toHaveBeenCalledOnce();
+    expect(state.takeNativeFocus).toHaveBeenCalledWith(rendered);
+  });
+
+  it("leaves focus that Steam already placed and gives up when the row never appears", () => {
+    state.nativeFocusedElement.mockReturnValue(element());
+    focusWhenRendered(documentWith(() => element()), "[data-row]");
+    flushTimers();
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
+
+    state.nativeFocusedElement.mockReturnValue(null);
+    focusWhenRendered(documentWith(() => null), "[data-row]");
+    flushTimers();
+    expect(state.takeNativeFocus).not.toHaveBeenCalled();
   });
 });
 

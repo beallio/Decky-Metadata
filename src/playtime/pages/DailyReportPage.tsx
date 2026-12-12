@@ -22,7 +22,7 @@ import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { FocusableButton } from "../../styles";
 import { PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
-import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
+import { focusWhenRendered, useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { createReturnStateStore, playtimeScrollTop } from "../components/returnState";
 import {
   PlayTimeEmptyFocus,
@@ -400,7 +400,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
         session={item.session}
         isRemote={isRemote}
         displayTime={displayTime}
-        onSaved={() => setRefreshCount((count) => count + 1)}
+        onSaved={(_replacedRemote, sessionId) => {
+          setRefreshCount((count) => count + 1);
+          if (sessionId) focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-edit="${sessionId}"]`);
+        }}
         onDeleted={() => setRefreshCount((count) => count + 1)}
         closeModal={() => modal?.Close()}
       />,

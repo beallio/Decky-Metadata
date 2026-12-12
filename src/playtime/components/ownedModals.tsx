@@ -26,6 +26,25 @@ export function restoreFocusAfterModal(initiator: Element | null): void {
   view.setTimeout(restore, 250);
 }
 
+/**
+ * Saving a session can replace it under a new id, so its opener unmounts before the dialog closes.
+ * Once the refreshed list renders the replacement, focus it unless something else already holds focus.
+ */
+export function focusWhenRendered(doc: Document | null | undefined, selector: string): void {
+  const view = doc?.defaultView;
+  if (!doc || !view) return;
+  let attempts = 30;
+  const attempt = () => {
+    const target = doc.querySelector(selector);
+    if (target?.isConnected) {
+      if (!nativeFocusedElement()?.isConnected) takeNativeFocus(target);
+      return;
+    }
+    if (--attempts > 0) view.setTimeout(attempt, 100);
+  };
+  view.setTimeout(attempt, 100);
+}
+
 // Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
 function OwnedModal({ modal, onGone, ...injected }: { modal: ReactElement; onGone: () => void } & Record<string, unknown>) {
   useEffect(() => onGone, []);

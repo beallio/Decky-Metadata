@@ -46,7 +46,7 @@ import {
   PlayTimeMessage,
   PlayTimePageShell,
 } from "../components/PlayTimePageShell";
-import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
+import { focusWhenRendered, useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { confirmDeletePlaytimeSession, SessionEditModal } from "../components/SessionEditModal";
 import {
   PLAYTIME_USAGE_PALETTE,
@@ -535,7 +535,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         session={item}
         isRemote={isRemote}
         displayTime={displayTime}
-        onSaved={() => setRefreshCount((count) => count + 1)}
+        onSaved={(_replacedRemote, sessionId) => {
+          setRefreshCount((count) => count + 1);
+          if (sessionId) focusWhenRendered(shellRef.current?.ownerDocument, `[data-activity-session-id="${sessionId}"]`);
+        }}
         onDeleted={() => setRefreshCount((count) => count + 1)}
         closeModal={() => modal?.Close()}
       />,
@@ -1040,6 +1043,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                         <Focusable
                           key={session.sessionId ?? `${session.date}-${session.duration}-${session.deviceId ?? ""}-${index}`}
                           data-activity-session-row={index === 0 ? "first" : "item"}
+                          data-activity-session-id={session.sessionId ?? undefined}
                           className={`${playtimeReportsClass}__session-row`}
                           noFocusRing
                           onActivate={() => openSessionActions(session)}

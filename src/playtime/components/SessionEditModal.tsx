@@ -154,7 +154,7 @@ export type SessionEditModalProps = {
   session: PlaytimeSession;
   isRemote: boolean;
   displayTime: PlaytimeDisplayTime;
-  onSaved: (replacedRemote: boolean) => void | Promise<void>;
+  onSaved: (replacedRemote: boolean, sessionId?: string) => void | Promise<void>;
   onDeleted: () => void | Promise<void>;
   closeModal?: () => void;
 };
@@ -203,7 +203,7 @@ export function SessionEditModal({
       });
       await playtimeController.refreshOverview();
       closeModal?.();
-      await onSaved(Boolean(result?.replacedRemote));
+      await onSaved(Boolean(result?.replacedRemote), result?.sessionId);
     } catch (cause) {
       setError(translateBackendError(cause));
       setBusy(false);
