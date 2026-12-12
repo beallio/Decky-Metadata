@@ -787,6 +787,10 @@ describe("PlayTime screens", () => {
     const midReload = nodes(view);
     expect(midReload.some((node) => node.type === "SteamSpinner")).toBe(false);
     expect(reportGameRows(midReload)).toHaveLength(1);
+    // Mid-reload totals are stale and Apply sends an absolute total, so the row must not open the window.
+    const openedBefore = state.ui.showModal.mock.calls.length;
+    (reportGameRows(midReload)[0]!.props.onActivate as (opener: Element) => void)({} as Element);
+    expect(state.ui.showModal.mock.calls.length).toBe(openedBefore);
 
     pendingRefresh.resolve(overall);
     view = await renderWithEffects(() => ManualAdjustPage());
