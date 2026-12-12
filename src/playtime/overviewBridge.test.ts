@@ -3,7 +3,9 @@ import {
   applyPlaytimeToDetails,
   applyPlaytimeToOverview,
   clearPlaytimeSnapshots,
+  getPlaytimeOverviewAppIds,
   restorePlaytimeDetails,
+  restorePlaytimeOverview,
 } from "./overviewBridge";
 import { setPlaytimeOverviewProvider } from "./overviewProvider";
 
@@ -201,5 +203,66 @@ describe("PlayTime overview bridge", () => {
     expect(applyPlaytimeToDetails(appId, details, game)).toBe(true);
     expect(game.minutes_playtime_forever).toBe(12);
     expect(details).toEqual({ nPlaytimeForever: 12, rtLastTimePlayed: 102 });
+  });
+
+  it("restores retained Steam values by id alone when the app is unloaded before its account returns", () => {
+    const appId = 2155012434;
+    const overview = makeOverview(appId, 1073741824);
+    const details = { nPlaytimeForever: 12, rtLastTimePlayed: 102 };
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 150, lastPlayedUnix: 123456, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(applyPlaytimeToOverview(appId, overview)).toBe(true);
+    expect(applyPlaytimeToDetails(appId, details, overview)).toBe(true);
+    expect(overview.minutes_playtime_forever).toBe(2);
+    expect(details.nPlaytimeForever).toBe(2);
+
+    // Disabling PlayTime keeps the snapshot ids so unloaded objects are still restored in place.
+    setPlaytimeOverviewProvider(null);
+    expect(getPlaytimeOverviewAppIds().has(appId)).toBe(true);
+    expect(restorePlaytimeOverview(appId)).toBe(true);
+    expect(overview).toMatchObject({
+      minutes_playtime_forever: 12,
+      minutes_playtime_last_two_weeks: 3,
+      rt_last_time_locally_played: 101,
+      rt_last_time_played: 102,
+      rt_last_time_played_or_installed: 103,
+    });
+    expect(getPlaytimeOverviewAppIds().has(appId)).toBe(false);
+    expect(restorePlaytimeOverview(appId)).toBe(false);
+
+    expect(restorePlaytimeDetails(appId)).toBe(true);
+    expect(details).toEqual({ nPlaytimeForever: 12, rtLastTimePlayed: 102 });
+    expect(restorePlaytimeDetails(appId)).toBe(false);
+  });
+
+  it("stops publishing the previous account's app ids after a user switch clears snapshots", () => {
+    const previous = 2155012435;
+    const next = 2155012436;
+    setPlaytimeOverviewProvider({
+      get: (id) => id === previous
+        ? { secondsForever: 90, secondsLastTwoWeeks: 150, lastPlayedUnix: 123456, isMerged: false }
+        : undefined,
+      appIds: () => [previous],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(applyPlaytimeToOverview(previous, makeOverview(previous, 1073741824))).toBe(true);
+    expect(getPlaytimeOverviewAppIds().has(previous)).toBe(true);
+
+    // A Steam account switch clears snapshots before the next account's library is patched.
+    clearPlaytimeSnapshots();
+    setPlaytimeOverviewProvider({
+      get: () => undefined,
+      appIds: () => [next],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect([...getPlaytimeOverviewAppIds()]).toEqual([next]);
+
+    // The previous account's ids are no longer claimed, so the bridge leaves Steam values alone.
+    expect(applyPlaytimeToOverview(previous, makeOverview(previous, 1073741824))).toBe(false);
   });
 });

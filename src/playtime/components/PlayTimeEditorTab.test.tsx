@@ -89,6 +89,7 @@ vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
 
 import { PlayTimeEditorTab, usePlaytimeEditorAvailability } from "./PlayTimeEditorTab";
+import { PLAYTIME_ROUTES } from "../routes";
 
 function nodes(node: React.ReactNode): TestElement[] {
   const descend = (value: unknown): TestElement[] => {
@@ -102,6 +103,16 @@ function nodes(node: React.ReactNode): TestElement[] {
     return [valid, ...Object.values(valid.props).flatMap(descend)];
   };
   return descend(node);
+}
+
+function findAction(tree: TestElement[], label: string): TestElement {
+  const match = tree.find((node) =>
+    typeof node.props.onClick === "function"
+    && (node.props.label === label
+      || node.props.children === label
+      || (Array.isArray(node.props.children) && node.props.children.includes(label))));
+  if (!match) throw new Error(`No action labelled ${label}`);
+  return match;
 }
 
 function renderOnce(render: () => React.ReactNode): React.ReactNode {
@@ -165,6 +176,16 @@ describe("PlayTimeEditorTab", () => {
 
     state.snapshot.settings.enabled = true;
     state.snapshot.conflict.pluginName = "SDH-PlayTime";
+    state.hookCursor = 0;
+    expect(usePlaytimeEditorAvailability()).toBe(false);
+
+    state.snapshot.conflict.pluginName = null;
+    state.snapshot.currentUser = "";
+    state.hookCursor = 0;
+    expect(usePlaytimeEditorAvailability()).toBe(false);
+
+    state.snapshot.currentUser = "user";
+    state.snapshot.settingsLoaded = false;
     state.hookCursor = 0;
     expect(usePlaytimeEditorAvailability()).toBe(false);
   });
@@ -247,6 +268,39 @@ describe("PlayTimeEditorTab", () => {
     expect(state.ui.showModal).toHaveBeenCalledOnce();
     for (const cleanup of state.effectCleanup) cleanup?.();
     expect(handle.Close).toHaveBeenCalledOnce();
+  });
+
+  it("opens the linked-games screen through its registered route from the editor", async () => {
+    const tree = nodes(await renderWithEffects(() =>
+      PlayTimeEditorTab({
+        appId: 1145350,
+        steamAppId: 1145350,
+        onOpenPlaytimeSettings: vi.fn(),
+      }),
+    ));
+
+    (findAction(tree, "playtimeSetup.linkedGames").props.onClick as () => void)();
+    expect(state.ui.navigate).toHaveBeenCalledWith(PLAYTIME_ROUTES.associations);
+  });
+
+  it("reloads the summary for the active account after a Steam user switch", async () => {
+    const props = { appId: 1145350, steamAppId: 1145350, onOpenPlaytimeSettings: vi.fn() };
+    await renderWithEffects(() => PlayTimeEditorTab(props));
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(1);
+
+    state.snapshot.currentUser = "other-user";
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      {
+        game: { id: "1145350", name: "Hades II" },
+        totalTime: 3600,
+        totalSessions: 2,
+        lastSession: null,
+      },
+    ]);
+    const tree = nodes(await renderWithEffects(() => PlayTimeEditorTab(props)));
+
+    expect(state.api.perGameOverallStatistics).toHaveBeenCalledTimes(2);
+    expect(tree.some((node) => node.type === "span" && node.props.children === "1 h")).toBe(true);
   });
 
   it("renders empty-state summary copy cleanly when no playtime is recorded yet", async () => {

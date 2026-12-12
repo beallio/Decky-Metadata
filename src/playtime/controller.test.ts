@@ -358,4 +358,42 @@ describe("PlaytimeController", () => {
 
     harness.controller.stop();
   });
+
+  it("switches the overview to the newly active account", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+    expect(getPlaytimeOverviewProvider()?.get(440)).toMatchObject({ secondsForever: 123 });
+
+    const otherUser = "76561198000000002";
+    harness.api.fetchPlaytimeInformation.mockResolvedValue([{
+      game: { id: "440", name: "Team Fortress 2" },
+      totalTime: 999,
+      lastPlayedDate: "2026-12-02T12:00:00",
+      aliasesId: null,
+    }]);
+    harness.tracker.user(otherUser);
+    await flush();
+
+    expect(harness.controller.getSnapshot().currentUser).toBe(otherUser);
+    expect(getPlaytimeOverviewProvider()?.get(440)).toMatchObject({ secondsForever: 999 });
+    harness.controller.stop();
+  });
+
+  it("clears the overview when PlayTime turns off and when it unloads", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+    expect(getPlaytimeOverviewProvider()).not.toBeNull();
+
+    await expect(harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, enabled: false })).resolves.toBe(true);
+    expect(getPlaytimeOverviewProvider()).toBeNull();
+
+    await expect(harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, enabled: true })).resolves.toBe(true);
+    await flush();
+    expect(getPlaytimeOverviewProvider()).not.toBeNull();
+
+    harness.controller.stop();
+    expect(getPlaytimeOverviewProvider()).toBeNull();
+  });
 });

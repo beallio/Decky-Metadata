@@ -7,7 +7,14 @@ import {
   Navigation,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type ComponentType,
+  type CSSProperties,
+} from "react";
 import {
   allTimeSummary,
   getGameTrackingStatus,
@@ -18,7 +25,7 @@ import {
 import type { PlaytimeOverallStats, TrackingStatus } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
-import { playtimeAdjustRoute, playtimeGameRoute } from "../routes";
+import { PLAYTIME_ROUTES, playtimeAdjustRoute, playtimeGameRoute } from "../routes";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { editorFocusTargetClassName } from "../../metadataEditorStyles";
 import { inlineStatusStyle } from "../../styles";
@@ -26,6 +33,10 @@ import { colors, fontSize, fontWeight } from "../../tokens";
 import { useOwnedModals } from "./ownedModals";
 
 const TRACKING_STATUSES: readonly TrackingStatus[] = ["default", "pause", "hidden", "ignore"];
+
+const EditorButtonItem = ButtonItem as ComponentType<
+  ComponentProps<typeof ButtonItem> & { className?: string }
+>;
 
 const summaryGridStyle: CSSProperties = {
   display: "grid",
@@ -106,6 +117,11 @@ export function PlayTimeEditorTab({
 
   useEffect(() => {
     let cancelled = false;
+    // Switching game or account must not leave the previous summary, rule or busy state on screen.
+    setOverall([]);
+    setFirstSessions({});
+    setTrackingStatus("default");
+    setBusy(false);
     setError("");
     const summaryPromise = typeof allTimeSummary === "function"
       ? allTimeSummary(snapshot.scope).catch(() => null)
@@ -193,37 +209,37 @@ export function PlayTimeEditorTab({
 
   return (
     <>
-      <div style={summaryGridStyle} data-playtime-editor-summary="">
-        <div style={statCardStyle}>
-          <span style={statLabelStyle}>{t("playtimeScreens.allTime")}</span>
-          <span style={statValueStyle}>{formatPlaytimeDuration(totalTime, displayTime)}</span>
-          <span style={statSubStyle}>
-            {hasData ? scopeLabel : t("playtimeScreens.editorNoPlaytimeYet")}
-          </span>
-        </div>
-        <div style={statCardStyle}>
-          <span style={statLabelStyle}>{t("playtimeScreens.sessions")}</span>
-          <span style={statValueStyle}>{formatNumber(totalSessions)}</span>
-          <span style={statSubStyle}>
-            {hasData && avgSeconds > 0
-              ? t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })
-              : t("playtimeScreens.editorLaunchToTrack")}
-          </span>
-        </div>
-        <div style={statCardStyle}>
-          <span style={statLabelStyle}>{t("playtimeScreens.editorLastPlayedLabel")}</span>
-          <span style={statValueStyle}>{lastPlayedDate ? formatPlaytimeDate(lastPlayedDate) : "—"}</span>
-          <span style={statSubStyle}>
-            {firstRecordedDate
-              ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstRecordedDate) })
-              : t("playtimeScreens.editorNoSessionsRecorded")}
-          </span>
-        </div>
-      </div>
-
       <DialogControlsSection>
         <SettingsSectionHeader>{t("playtimeScreens.editorActivityHeading")}</SettingsSectionHeader>
-        <ButtonItem
+        <div style={summaryGridStyle} data-playtime-editor-summary="">
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>{t("playtimeScreens.allTime")}</span>
+            <span style={statValueStyle}>{formatPlaytimeDuration(totalTime, displayTime)}</span>
+            <span style={statSubStyle}>
+              {hasData ? scopeLabel : t("playtimeScreens.editorNoPlaytimeYet")}
+            </span>
+          </div>
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>{t("playtimeScreens.sessions")}</span>
+            <span style={statValueStyle}>{formatNumber(totalSessions)}</span>
+            <span style={statSubStyle}>
+              {hasData && avgSeconds > 0
+                ? t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })
+                : t("playtimeScreens.editorLaunchToTrack")}
+            </span>
+          </div>
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>{t("playtimeScreens.editorLastPlayedLabel")}</span>
+            <span style={statValueStyle}>{lastPlayedDate ? formatPlaytimeDate(lastPlayedDate) : "—"}</span>
+            <span style={statSubStyle}>
+              {firstRecordedDate
+                ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstRecordedDate) })
+                : t("playtimeScreens.editorNoSessionsRecorded")}
+            </span>
+          </div>
+        </div>
+        <EditorButtonItem
+          className={editorFocusTargetClassName}
           label={t("playtimeScreens.gameActivity")}
           description={t("playtimeScreens.editorActivityDescription")}
           layout="inline"
@@ -231,16 +247,17 @@ export function PlayTimeEditorTab({
           onClick={() => Navigation.Navigate(playtimeGameRoute(effectiveGameId))}
         >
           {t("playtimeScreens.editorOpenActivityAction")}
-        </ButtonItem>
-        <ButtonItem
+        </EditorButtonItem>
+        <EditorButtonItem
+          className={editorFocusTargetClassName}
           label={t("playtimeScreens.manualAdjust")}
           description={t("playtimeScreens.editorAdjustDescription")}
           layout="inline"
-          bottomSeparator="standard"
+          bottomSeparator="none"
           onClick={() => Navigation.Navigate(playtimeAdjustRoute(effectiveGameId))}
         >
           {t("playtimeScreens.editorAdjustAction")}
-        </ButtonItem>
+        </EditorButtonItem>
       </DialogControlsSection>
 
       <DialogControlsSection>
@@ -250,14 +267,28 @@ export function PlayTimeEditorTab({
           description={t("playtimeScreens.trackingLegend")}
           selectedOption={trackingStatus}
           disabled={busy}
-          bottomSeparator="standard"
+          bottomSeparator="none"
           rgOptions={TRACKING_STATUSES.map((status) => ({
             data: status,
             label: t(`playtimeScreens.${status}`),
           }))}
           onChange={(option) => handleTrackingChange(option.data as TrackingStatus)}
         />
-        <ButtonItem
+      </DialogControlsSection>
+
+      <DialogControlsSection>
+        <SettingsSectionHeader>{t("playtimeSetup.otherActions")}</SettingsSectionHeader>
+        <EditorButtonItem
+          className={editorFocusTargetClassName}
+          label={t("playtimeSetup.linkedGames")}
+          layout="inline"
+          bottomSeparator="standard"
+          onClick={() => Navigation.Navigate(PLAYTIME_ROUTES.associations)}
+        >
+          {t("playtimeScreens.manageAction")}
+        </EditorButtonItem>
+        <EditorButtonItem
+          className={editorFocusTargetClassName}
           label={t("playtimeScreens.editorSettingsLabel")}
           description={t("playtimeScreens.editorSettingsDescription")}
           layout="inline"
@@ -265,13 +296,16 @@ export function PlayTimeEditorTab({
           onClick={onOpenPlaytimeSettings}
         >
           {t("editor.artwork.openSettingsAction")}
-        </ButtonItem>
-        {error ? (
+        </EditorButtonItem>
+      </DialogControlsSection>
+
+      {error ? (
+        <DialogControlsSection>
           <Field focusable={false} childrenLayout="below" bottomSeparator="none">
             <div className={editorFocusTargetClassName} style={inlineStatusStyle("error")}>{error}</div>
           </Field>
-        ) : null}
-      </DialogControlsSection>
+        </DialogControlsSection>
+      ) : null}
     </>
   );
 }
