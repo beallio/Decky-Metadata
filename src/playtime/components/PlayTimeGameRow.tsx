@@ -173,6 +173,7 @@ export type PlayTimeGameRowProps = {
   onCoverMissing?: (gameId: string, title: string) => void;
   focusKey?: string;
   initialFocus?: boolean;
+  actionDescription?: string;
   onActivate: () => void;
 };
 
@@ -234,24 +235,41 @@ export function useCoverFallback(
   return { coverUrl: coverUrls[urlIndex], urlIndex, handleCoverError };
 }
 
-/** Cover `<img>` with the shared fallback chain; renders nothing once every URL failed. */
-export function PlayTimeCoverImage({ gameId, title, coverUrls, onCoverMissing }: {
+/** Cover art: fallback tile plus `<img>`; call inside a sized `__cover-wrap`. */
+export function PlayTimeCover({ gameId, title, coverUrls, onCoverMissing, lazy = false }: {
   gameId: string;
   title: string;
   coverUrls: readonly string[];
   onCoverMissing?: (gameId: string, title: string) => void;
-}): JSX.Element | null {
+  lazy?: boolean;
+}): JSX.Element {
   const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
-  if (!coverUrl) return null;
   return (
-    <img
-      key={`${gameId}-${urlIndex}`}
-      className={`${playtimeReportsClass}__cover-img`}
-      src={coverUrl}
-      alt=""
-      decoding="async"
-      onError={handleCoverError}
-    />
+    <>
+      <div
+        className={`${playtimeReportsClass}__cover-placeholder`}
+        style={{ background: fallbackTileGradient(`${gameId}:${title}`) }}
+        aria-hidden="true"
+      >
+        <span className={`${playtimeReportsClass}__cover-placeholder-badge`}>
+          {classifyGameSource(gameId) === "steam" ? steamBadgeIcon : nonSteamBadgeIcon}
+        </span>
+        <span className={`${playtimeReportsClass}__cover-placeholder-title`}>
+          {title.trim() || gameId}
+        </span>
+      </div>
+      {coverUrl ? (
+        <img
+          key={`${gameId}-${urlIndex}`}
+          className={`${playtimeReportsClass}__cover-img`}
+          src={coverUrl}
+          alt=""
+          loading={lazy ? "lazy" : undefined}
+          decoding="async"
+          onError={handleCoverError}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -271,6 +289,7 @@ export function PlayTimeGameRow({
   onCoverMissing,
   focusKey,
   initialFocus = false,
+  actionDescription,
   onActivate,
 }: PlayTimeGameRowProps): JSX.Element {
   const t = useT();
@@ -278,7 +297,6 @@ export function PlayTimeGameRow({
   const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
   const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
   const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
-  const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
 
   const positive = Number.isFinite(seconds) && seconds > 0;
   const barWidth = positive && maxSeconds > 0
@@ -288,9 +306,6 @@ export function PlayTimeGameRow({
     ? Math.max(1, Math.round((seconds / totalPeriodSeconds) * 100))
     : 0;
   const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-  const source = classifyGameSource(gameId);
-  const fallbackBg = fallbackTileGradient(`${gameId}:${title}`);
-  const fallbackTitle = title.trim() || gameId;
 
   return (
     <NavFocusable
@@ -301,35 +316,19 @@ export function PlayTimeGameRow({
       data-reports-initial-focus={initialFocus ? "" : undefined}
       onActivate={onActivate}
       onClick={onActivate}
-      onOKActionDescription={t("playtimeScreens.gameActivityActionHint")}
+      onOKActionDescription={actionDescription ?? t("playtimeScreens.gameActivityActionHint")}
     >
       <div
         className={`${playtimeReportsClass}__cover-wrap`}
         style={{ width: coverWidth, height: coverHeight }}
       >
-        <div
-          className={`${playtimeReportsClass}__cover-placeholder`}
-          style={{ background: fallbackBg }}
-          aria-hidden="true"
-        >
-          <span className={`${playtimeReportsClass}__cover-placeholder-badge`}>
-            {source === "steam" ? steamBadgeIcon : nonSteamBadgeIcon}
-          </span>
-          <span className={`${playtimeReportsClass}__cover-placeholder-title`}>
-            {fallbackTitle}
-          </span>
-        </div>
-        {coverUrl ? (
-          <img
-            key={`${gameId}-${urlIndex}`}
-            className={`${playtimeReportsClass}__cover-img`}
-            src={coverUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onError={handleCoverError}
-          />
-        ) : null}
+        <PlayTimeCover
+          gameId={gameId}
+          title={title}
+          coverUrls={coverUrls}
+          onCoverMissing={onCoverMissing}
+          lazy
+        />
       </div>
 
       <div className={`${playtimeReportsClass}__row-info`}>

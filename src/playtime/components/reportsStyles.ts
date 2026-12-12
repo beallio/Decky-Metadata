@@ -1,4 +1,10 @@
+import { space } from "../../tokens";
+
 export const playtimeReportsClass = "decky-metadata-playtime-reports";
+
+/** Shared with PlayTimePageShell so pinned headers and scrolled bodies use one column. */
+export const PLAYTIME_CONTENT_MAX_WIDTH = 1080;
+export const PLAYTIME_PAGE_GUTTER = "2.8vw";
 
 export const PLAYTIME_USAGE_PALETTE = [
   "#1a9fff",
@@ -23,6 +29,31 @@ export const PLAYTIME_EXTENDED_PALETTE = [
   "#f472b6",
 ] as const;
 
+// Injected by PlayTimePageShell so PlayTimeMessage works outside reports pages too.
+export const PLAYTIME_MESSAGE_CSS = `
+.${playtimeReportsClass}__empty-card {
+  padding: ${space.lg}px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${space.md}px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: #8b929a;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.${playtimeReportsClass}__empty-card[role="alert"] {
+  color: #ec5d5e;
+}
+`;
+
 export const playtimeReportsCss = `
 .${playtimeReportsClass} {
   display: flex;
@@ -36,7 +67,8 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__header {
   flex: 0 0 auto;
   z-index: 10;
-  padding: 10px 2.8vw;
+  min-width: 0;
+  padding: ${space.md}px ${PLAYTIME_PAGE_GUTTER};
   background: var(--gpSystemDarkestGrey, #15181e);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
@@ -44,8 +76,9 @@ export const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__header-inner {
-  max-width: 1080px;
+  max-width: ${PLAYTIME_CONTENT_MAX_WIDTH}px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -137,7 +170,11 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__period-nav {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
@@ -189,7 +226,10 @@ export const playtimeReportsCss = `
   font-weight: 600;
   color: #ffffff;
   padding: 0 6px;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
 }
 
@@ -228,8 +268,8 @@ export const playtimeReportsCss = `
   scroll-margin-bottom: 20px;
 }
 
-.${playtimeReportsClass}__pill--clear.gpfocus,
-.${playtimeReportsClass}__pill--clear:focus {
+.${playtimeReportsClass}__pill--clear:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__pill--clear:not(.DialogButton):focus {
   background: #ffffff;
   color: #0e141b;
   outline: none;
@@ -237,14 +277,33 @@ export const playtimeReportsCss = `
 
 /* ======================== BODY CONTENT ======================== */
 .${playtimeReportsClass}__body {
-  max-width: 1080px;
+  max-width: ${PLAYTIME_CONTENT_MAX_WIDTH}px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 14px 2.8vw 36px;
+  padding: ${space.md}px ${PLAYTIME_PAGE_GUTTER} ${space.xl}px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${space.lg}px;
   box-sizing: border-box;
+}
+
+/* Shared section-heading rows keep report and manage screens aligned. */
+.${playtimeReportsClass}__usage-eyebrow,
+.${playtimeReportsClass}__daily-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: #8b929a;
+  overflow-wrap: anywhere;
 }
 
 /* ======================== STEAMOS STORAGE SCOPE PILLS & KPI STRIP ======================== */
@@ -371,17 +430,6 @@ export const playtimeReportsCss = `
   gap: 6px;
 }
 
-.${playtimeReportsClass}__usage-eyebrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #67707b;
-}
-
 .${playtimeReportsClass}__usage-track {
   display: flex;
   flex-direction: row;
@@ -460,27 +508,15 @@ export const playtimeReportsCss = `
   gap: 8px;
 }
 
-.${playtimeReportsClass}__daily-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #8b929a;
-}
-
 .${playtimeReportsClass}__daily-detail {
   color: #dcdedf;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
   font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .${playtimeReportsClass}__daily-bars {
@@ -587,20 +623,25 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__list-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
   padding: 4px 8px 6px;
   color: #ffffff;
 }
 
 .${playtimeReportsClass}__list-title {
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
-  white-space: nowrap;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .${playtimeReportsClass}__list-count {
   color: #8b929a;
-  margin-left: 8px;
+  margin-left: 0;
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -608,8 +649,9 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__list-rule {
   flex: 1 1 auto;
+  min-width: 24px;
   height: 2px;
-  margin: 0 14px;
+  margin: 0 6px;
   background-color: rgba(103, 112, 123, 0.3);
 }
 
@@ -639,8 +681,8 @@ export const playtimeReportsCss = `
   transition: background 120ms ease, color 120ms ease;
 }
 
-.${playtimeReportsClass}__header-btn.gpfocus,
-.${playtimeReportsClass}__header-btn:focus {
+.${playtimeReportsClass}__header-btn:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__header-btn:not(.DialogButton):focus {
   background: #ffffff;
   color: #0e141b;
   outline: none;
@@ -660,10 +702,24 @@ export const playtimeReportsCss = `
   font-weight: 800;
 }
 
-.${playtimeReportsClass}__header-btn.gpfocus .${playtimeReportsClass}__header-badge,
-.${playtimeReportsClass}__header-btn:focus .${playtimeReportsClass}__header-badge {
+.${playtimeReportsClass}__header-btn:not(.DialogButton).gpfocus .${playtimeReportsClass}__header-badge,
+.${playtimeReportsClass}__header-btn:not(.DialogButton):focus .${playtimeReportsClass}__header-badge {
   background: #0e141b;
   color: #ffffff;
+}
+
+.${playtimeReportsClass}__header-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
 }
 
 /* ======================== STEAMOS STORAGE GAME ROWS ======================== */
@@ -911,19 +967,6 @@ export const playtimeReportsCss = `
   color: #ffffff;
 }
 
-.${playtimeReportsClass}__empty-card {
-  padding: 24px 18px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  color: #8b929a;
-  font-size: 13px;
-}
-
 .${playtimeReportsClass}__action-btn.DialogButton {
   padding: 6px 14px !important;
   min-width: 0 !important;
@@ -937,13 +980,15 @@ export const playtimeReportsCss = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__activity-identity {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
   min-width: 0;
   flex: 1 1 auto;
@@ -979,24 +1024,26 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__activity-title-block {
   display: flex;
   flex-direction: column;
+  flex: 1 1 240px;
   min-width: 0;
-  gap: 2px;
+  gap: 4px;
 }
 
 .${playtimeReportsClass}__activity-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__activity-title {
   font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
   color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .${playtimeReportsClass}__activity-badge {
@@ -1030,10 +1077,10 @@ export const playtimeReportsCss = `
   font-weight: 600;
   color: #8b929a;
   letter-spacing: 0.03em;
+  line-height: 1.3;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .${playtimeReportsClass}__activity-scroll-host {
@@ -1118,11 +1165,22 @@ export const playtimeReportsCss = `
   transition: background 120ms ease, color 120ms ease;
 }
 
-.${playtimeReportsClass}__filter-chip.gpfocus,
-.${playtimeReportsClass}__filter-chip:focus {
+.${playtimeReportsClass}__filter-chip:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__filter-chip:not(.DialogButton):focus {
   background: #ffffff;
   color: #0e141b;
   outline: none;
+}
+
+.${playtimeReportsClass}__filter-chip.DialogButton,
+.${playtimeReportsClass}__pill--clear.DialogButton {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
 }
 
 /* ======================== STEAMOS STORAGE SESSION ROWS ======================== */
@@ -1325,11 +1383,10 @@ export const playtimeReportsCss = `
   text-align: center;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
   color: #8b929a;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* ======================== STACKED DAILY BARS ======================== */
@@ -1563,8 +1620,23 @@ export const playtimeReportsCss = `
   transition: background 120ms ease, color 120ms ease;
 }
 
-.${playtimeReportsClass}__inline-btn.gpfocus,
-.${playtimeReportsClass}__inline-btn:focus {
+.${playtimeReportsClass}__inline-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__inline-btn:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__inline-btn:not(.DialogButton):focus {
   background: #ffffff;
   color: #0e141b;
   outline: none;
@@ -1575,8 +1647,8 @@ export const playtimeReportsCss = `
   color: #ff9c9c;
 }
 
-.${playtimeReportsClass}__inline-btn--danger.gpfocus,
-.${playtimeReportsClass}__inline-btn--danger:focus {
+.${playtimeReportsClass}__inline-btn--danger:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__inline-btn--danger:not(.DialogButton):focus {
   background: #e05252;
   color: #ffffff;
 }
@@ -1586,8 +1658,8 @@ export const playtimeReportsCss = `
   color: #06131f;
 }
 
-.${playtimeReportsClass}__inline-btn--primary.gpfocus,
-.${playtimeReportsClass}__inline-btn--primary:focus {
+.${playtimeReportsClass}__inline-btn--primary:not(.DialogButton).gpfocus,
+.${playtimeReportsClass}__inline-btn--primary:not(.DialogButton):focus {
   background: #6cc5ff;
   color: #06131f;
 }

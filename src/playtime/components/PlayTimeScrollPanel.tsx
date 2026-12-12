@@ -30,14 +30,20 @@ const isScrollPanelExport = (candidate: unknown): candidate is ComponentType<Pla
 };
 
 let resolvedScrollPanel: ComponentType<PlayTimeScrollPanelProps> | null | undefined;
+let resolvedDirectScrollPanel: PlayTimeScrollPanelComponent | null = null;
+
+const isUsableScrollPanel = (candidate: unknown): candidate is PlayTimeScrollPanelComponent => (
+  typeof candidate === "function"
+  || typeof candidate === "string"
+  || (Boolean(candidate) && typeof candidate === "object")
+);
 
 export function resolvePlayTimeScrollPanel(): PlayTimeScrollPanelComponent {
-  if (
-    typeof ScrollPanel === "function"
-    || typeof ScrollPanel === "string"
-    || (ScrollPanel && typeof ScrollPanel === "object")
-  ) {
-    return ScrollPanel as unknown as PlayTimeScrollPanelComponent;
+  // Hold the host once seen: a flickering export must not remount the scroll container and drop scrollTop/focus.
+  if (resolvedDirectScrollPanel) return resolvedDirectScrollPanel;
+  if (isUsableScrollPanel(ScrollPanel)) {
+    resolvedDirectScrollPanel = ScrollPanel as unknown as PlayTimeScrollPanelComponent;
+    return resolvedDirectScrollPanel;
   }
   if (resolvedScrollPanel !== undefined) return resolvedScrollPanel ?? "div";
   let found: ComponentType<PlayTimeScrollPanelProps> | null = null;
@@ -64,6 +70,7 @@ export function resolvePlayTimeScrollPanel(): PlayTimeScrollPanelComponent {
 
 export function resetPlayTimeScrollPanelCacheForTests(): void {
   resolvedScrollPanel = undefined;
+  resolvedDirectScrollPanel = null;
 }
 
 export function PlayTimeScrollPanel(props: PlayTimeScrollPanelProps): JSX.Element {

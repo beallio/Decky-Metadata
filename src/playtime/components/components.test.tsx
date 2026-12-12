@@ -208,6 +208,10 @@ describe("PlayTime display components", () => {
     expect(buttons[0]?.props.focusable).toBe(false);
     expect(buttons[1]?.props.disabled).toBe(false);
     expect(buttons[1]?.props.focusable).toBe(true);
+    expect(buttons.map((button) => button.props.onOKActionDescription)).toEqual([
+      "playtimeScreens.previous",
+      "playtimeScreens.next",
+    ]);
     const glyphs = tree.filter((node) => node.type === "SteamActionGlyph");
     expect(glyphs.map((g) => g.props.button)).toEqual([14, 15]);
     expect(tree.some((node) => node.type === "div" && node.props.children === "Period" && (node.props.style as Record<string, unknown> | undefined)?.textAlign === "center")).toBe(true);

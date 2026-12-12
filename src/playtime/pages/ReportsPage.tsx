@@ -19,9 +19,9 @@ import { PLAYTIME_ROUTES, playtimeDayRoute, playtimeGameRoute } from "../routes"
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, translateBackendError, useT } from "../../i18n";
 import { currentRouteHistoryKey } from "../../settingsRoute";
+import { FocusableButton } from "../../styles";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
-import { inlineStatusStyle } from "../../styles";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { PeriodPager } from "../components/PeriodPager";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
@@ -29,6 +29,7 @@ import { assignGameColors, useRankedGameColors } from "../gameColors";
 import {
   PlayTimeEmptyFocus,
   PlayTimeLoadingState,
+  PlayTimeMessage,
   PlayTimePageShell,
 } from "../components/PlayTimePageShell";
 import {
@@ -178,6 +179,7 @@ type ReportsReturnState = {
   filters: ReportsFilterState;
   gameId?: string;
   dayDate?: string;
+  scrollTop: number;
   historyKey: string | null;
 };
 
@@ -300,6 +302,7 @@ export function ReportsPage(): JSX.Element {
         ? gameFocusKey(initialReturn.gameId)
         : null,
   );
+  const returnScrollTopRef = useRef<number | null>(initialReturn?.scrollTop ?? null);
   const pendingPageScrollResetRef = useRef(false);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
@@ -358,15 +361,23 @@ export function ReportsPage(): JSX.Element {
       const root = shellRef.current;
       if (!root || returnFocusKeyRef.current !== focusKey) return;
       returnFocusKeyRef.current = null;
+      const scrollTop = returnScrollTopRef.current;
+      returnScrollTopRef.current = null;
       const candidates = root.querySelectorAll<HTMLElement>("[data-playtime-focus-key]");
       const target = Array.from(candidates).find(
         (candidate) => candidate.getAttribute("data-playtime-focus-key") === focusKey,
       ) ?? null;
-      if (!target || !target.isConnected) return;
       const focused = nativeFocusedElement();
       if (focused && !root.contains(focused)) return;
-      if (focused === target || target.contains(focused)) return;
-      takeNativeFocus(target);
+      if (target && target.isConnected && focused !== target && !target.contains(focused)) {
+        takeNativeFocus(target);
+      }
+      // Restore scroll only after focus, and even when the target already has focus.
+      if (scrollTop === null) return;
+      const scrollEl = typeof root.querySelector === "function"
+        ? root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll")
+        : null;
+      if (scrollEl && scrollEl.scrollTop !== scrollTop) scrollEl.scrollTop = scrollTop;
     };
     const timer = setTimeout(restore, 25);
     return () => clearTimeout(timer);
@@ -480,13 +491,21 @@ export function ReportsPage(): JSX.Element {
     void playtimeController.setSettings({ ...snapshot.settings, selectedSortByOption });
   };
 
+  const currentScrollTop = (): number => {
+    const root = shellRef.current;
+    const scrollEl = root && typeof root.querySelector === "function"
+      ? root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll")
+      : null;
+    return scrollEl?.scrollTop ?? 0;
+  };
+
   const openGame = (gameId: string) => {
-    rememberReportsReturnState({ tab, offset, gamePage, filters, gameId });
+    rememberReportsReturnState({ tab, offset, gamePage, filters, gameId, scrollTop: currentScrollTop() });
     Navigation.Navigate(playtimeGameRoute(gameId));
   };
 
   const openDay = (date: string) => {
-    rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date });
+    rememberReportsReturnState({ tab, offset, gamePage, filters, dayDate: date, scrollTop: currentScrollTop() });
     Navigation.Navigate(playtimeDayRoute(date));
   };
 
@@ -713,9 +732,7 @@ export function ReportsPage(): JSX.Element {
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -828,6 +845,7 @@ export function ReportsPage(): JSX.Element {
                         returnFocusKeyRef.current = null;
                         setOffset((value) => value - 1);
                       }}
+                      onOKActionDescription={t("playtimeScreens.previous")}
                     >
                       <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
                       <span>{t("playtimeScreens.previous")}</span>
@@ -856,6 +874,7 @@ export function ReportsPage(): JSX.Element {
                         returnFocusKeyRef.current = null;
                         setOffset((value) => value + 1);
                       }}
+                      onOKActionDescription={t("playtimeScreens.next")}
                     >
                       <span>{t("playtimeScreens.next")}</span>
                       <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
@@ -891,6 +910,7 @@ export function ReportsPage(): JSX.Element {
                 noFocusRing
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
+                onOKActionDescription={t("playtimeScreens.allDevices")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{allDevicesIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -910,6 +930,7 @@ export function ReportsPage(): JSX.Element {
                 noFocusRing
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
+                onOKActionDescription={t("playtimeScreens.thisDevice")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{thisDeviceIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -947,12 +968,12 @@ export function ReportsPage(): JSX.Element {
           </div>
 
           {!hasLoaded && loading ? <PlayTimeLoadingState /> : error ? (
-            <div className={`${playtimeReportsClass}__empty-card`}>
-              <div style={inlineStatusStyle("error")}>{error}</div>
+            <PlayTimeMessage error>
+              <span>{error}</span>
               <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={refreshReports}>
                 {t("settings.action.refresh")}
               </DialogButton>
-            </div>
+            </PlayTimeMessage>
           ) : (
             <>
               {/* STEAMOS STORAGE-STYLE SEGMENTED BREAKDOWN BAR + DOT LEGEND */}
@@ -1088,12 +1109,12 @@ export function ReportsPage(): JSX.Element {
                     ) : null}
                   </div>
                 ) : (
-                  <div className={`${playtimeReportsClass}__empty-card`}>
+                  <PlayTimeMessage>
                     <div style={{ color: "#dcdedf", fontWeight: 600 }}>{t("playtimeScreens.noPeriodActivity")}</div>
                     {snapshot.scope === "device" ? (
                       <div>{`${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}`}</div>
                     ) : null}
-                  </div>
+                  </PlayTimeMessage>
                 )
               ) : null}
 
@@ -1104,30 +1125,28 @@ export function ReportsPage(): JSX.Element {
                   <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(filteredGames.length)}</span>
                   <div className={`${playtimeReportsClass}__list-rule`} />
                   <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
-                    <Focusable
+                    <FocusableButton
                       data-reports-action="filter"
                       className={`${playtimeReportsClass}__header-btn`}
-                      noFocusRing
-                      onActivate={openFilterModal}
                       onClick={openFilterModal}
+                      onOKActionDescription={t("editor.artwork.filterActionHint")}
                     >
                       {filterIcon}
                       <span>{t("editor.artwork.filterButton")}</span>
                       {activeFilterCount > 0 ? (
                         <span className={`${playtimeReportsClass}__header-badge`}>{formatNumber(activeFilterCount)}</span>
                       ) : null}
-                    </Focusable>
-                    <Focusable
+                    </FocusableButton>
+                    <FocusableButton
                       data-reports-action="sort"
                       className={`${playtimeReportsClass}__header-btn`}
-                      noFocusRing
-                      onActivate={(event) => openSortMenu(event.currentTarget)}
                       onClick={(event) => openSortMenu(event.currentTarget)}
+                      onOKActionDescription={t("playtimeScreens.sortActionHint")}
                     >
                       {sortArrowIcon}
                       <span>{activeSortLabel}</span>
                       {sortLinesIcon}
-                    </Focusable>
+                    </FocusableButton>
                   </Focusable>
                 </div>
 
@@ -1157,15 +1176,14 @@ export function ReportsPage(): JSX.Element {
                         {t(minSecondsLabelKey(filters.minSeconds))}
                       </span>
                     ) : null}
-                    <Focusable
+                    <FocusableButton
                       data-reports-action="clear-filters"
                       className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
-                      noFocusRing
-                      onActivate={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
                       onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                      onOKActionDescription={t("playtimeScreens.clearFilters")}
                     >
                       {t("playtimeScreens.clearFilters")}
-                    </Focusable>
+                    </FocusableButton>
                   </Focusable>
                 ) : null}
 
@@ -1192,7 +1210,7 @@ export function ReportsPage(): JSX.Element {
                       onActivate={() => openGame(item.game.id)}
                     />
                   )) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (
-                    <div className={`${playtimeReportsClass}__empty-card`}>
+                    <PlayTimeMessage>
                       <div>{t("playtimeScreens.noMatchingGames")}</div>
                       <DialogButton
                         className={`${playtimeReportsClass}__action-btn`}
@@ -1200,11 +1218,9 @@ export function ReportsPage(): JSX.Element {
                       >
                         {t("playtimeScreens.clearFilters")}
                       </DialogButton>
-                    </div>
+                    </PlayTimeMessage>
                   ) : (
-                    <div className={`${playtimeReportsClass}__empty-card`}>
-                      <div>{t("playtimeScreens.noGameActivity")}</div>
-                    </div>
+                    <PlayTimeMessage>{t("playtimeScreens.noGameActivity")}</PlayTimeMessage>
                   )}
                 </Focusable>
 

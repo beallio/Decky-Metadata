@@ -31,15 +31,21 @@ import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatDateTime, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
 import { takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
-import { inlineStatusStyle } from "../../styles";
+import { FocusableButton } from "../../styles";
 import { PeriodPager } from "../components/PeriodPager";
 import {
   classifyGameSource,
   fallbackTileGradient,
+  PlayTimeCover,
   resolveHeroCoverUrls,
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
-import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import {
+  PlayTimeEmptyFocus,
+  PlayTimeLoadingState,
+  PlayTimeMessage,
+  PlayTimePageShell,
+} from "../components/PlayTimePageShell";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { confirmDeletePlaytimeSession, SessionEditModal } from "../components/SessionEditModal";
 import {
@@ -279,10 +285,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
 
   const miniCoverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
-  const miniCoverKey = `${gameId}\0${miniCoverUrls.join("\0")}`;
-  const [failedMiniCover, setFailedMiniCover] = useState<{ key: string; index: number }>({ key: miniCoverKey, index: 0 });
-  const miniUrlIndex = failedMiniCover.key === miniCoverKey ? failedMiniCover.index : 0;
-  const miniCoverUrl = miniCoverUrls[miniUrlIndex];
 
   const heroCoverUrls = resolveHeroCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
   const heroCoverKey = `${gameId}\0${heroCoverUrls.join("\0")}`;
@@ -587,9 +589,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -607,9 +607,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   } else if (!gameId) {
     content = (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{t("playtimeScreens.missingGameId")}</div>
-        </Field>
+        <PlayTimeMessage error>{t("playtimeScreens.missingGameId")}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     );
   } else {
@@ -620,28 +618,13 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
           <div className={`${playtimeReportsClass}__header-inner`}>
             <Focusable flow-children="row" className={`${playtimeReportsClass}__activity-header-row`}>
               <div className={`${playtimeReportsClass}__activity-identity`}>
-                <div className={`${playtimeReportsClass}__activity-mini-cover`}>
-                  <div
-                    className={`${playtimeReportsClass}__activity-mini-cover-fallback`}
-                    style={{ background: fallbackBg }}
-                    aria-hidden="true"
-                  >
-                    {gameName}
-                  </div>
-                  {miniCoverUrl ? (
-                    <img
-                      key={`${gameId}-mini-${miniUrlIndex}`}
-                      className={`${playtimeReportsClass}__cover-img`}
-                      src={miniCoverUrl}
-                      alt=""
-                      decoding="async"
-                      onError={() => {
-                        const next = miniUrlIndex + 1;
-                        setFailedMiniCover({ key: miniCoverKey, index: next });
-                        if (next >= miniCoverUrls.length) requestMissingCover();
-                      }}
-                    />
-                  ) : null}
+                <div className={`${playtimeReportsClass}__activity-mini-cover`} aria-hidden="true">
+                  <PlayTimeCover
+                    gameId={gameId}
+                    title={gameName}
+                    coverUrls={miniCoverUrls}
+                    onCoverMissing={requestMissingCover}
+                  />
                 </div>
 
                 <div className={`${playtimeReportsClass}__activity-title-block`}>
@@ -672,6 +655,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     noFocusRing
                     onActivate={() => changeYear(-1)}
                     onClick={() => changeYear(-1)}
+                    onOKActionDescription={t("playtimeScreens.previous")}
                   >
                     <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
                     <span>{t("playtimeScreens.previous")}</span>
@@ -694,6 +678,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     noFocusRing
                     onActivate={() => changeYear(1)}
                     onClick={() => changeYear(1)}
+                    onOKActionDescription={t("playtimeScreens.next")}
                   >
                     <span>{t("playtimeScreens.next")}</span>
                     <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
@@ -747,6 +732,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 noFocusRing
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
+                onOKActionDescription={t("playtimeScreens.allDevices")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{allDevicesIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -765,6 +751,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 noFocusRing
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
+                onOKActionDescription={t("playtimeScreens.thisDevice")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{thisDeviceIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -821,17 +808,17 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
             <>
               {overallError ? (
                 <Field label={t("playtimeScreens.gameActivity")} focusable={false} childrenLayout="below">
-                  <div style={inlineStatusStyle("error")}>{overallError}</div>
+                  <PlayTimeMessage error>{overallError}</PlayTimeMessage>
                 </Field>
               ) : null}
               {dailyError ? (
                 <Field label={t("playtimeScreens.monthlyActivity")} focusable={false} childrenLayout="below">
-                  <div style={inlineStatusStyle("error")}>{dailyError}</div>
+                  <PlayTimeMessage error>{dailyError}</PlayTimeMessage>
                 </Field>
               ) : null}
               {sessionsError ? (
                 <Field label={t("playtimeScreens.sessions")} focusable={false} childrenLayout="below">
-                  <div style={inlineStatusStyle("error")}>{sessionsError}</div>
+                  <PlayTimeMessage error>{sessionsError}</PlayTimeMessage>
                 </Field>
               ) : null}
             </>
@@ -931,14 +918,9 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                   <div className={`${playtimeReportsClass}__list-rule`} aria-hidden="true" />
                   <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
                     {selectedMonth !== null ? (
-                      <Focusable
+                      <FocusableButton
                         data-activity-action="clear-month"
                         className={`${playtimeReportsClass}__filter-chip`}
-                        noFocusRing
-                        onActivate={() => {
-                          setSelectedMonth(null);
-                          setOffset(0);
-                        }}
                         onClick={() => {
                           setSelectedMonth(null);
                           setOffset(0);
@@ -947,19 +929,17 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                       >
                         <span>{fullMonthLabel(selectedMonth)}</span>
                         <span aria-hidden="true">✕</span>
-                      </Focusable>
+                      </FocusableButton>
                     ) : null}
-                    <Focusable
+                    <FocusableButton
                       data-activity-action="sort"
                       className={`${playtimeReportsClass}__header-btn`}
-                      noFocusRing
-                      onActivate={(event) => openSessionSortMenu(event?.currentTarget ?? null)}
                       onClick={(event) => openSessionSortMenu(event.currentTarget)}
                       onOKActionDescription={t("playtimeScreens.sortActionHint")}
                     >
                       {sortArrowIcon}
                       <span>{t(sessionSortLabelKey(sessionSort))}</span>
-                    </Focusable>
+                    </FocusableButton>
                   </Focusable>
                 </div>
 
@@ -1058,7 +1038,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     })}
                   </Focusable>
                 ) : (
-                  <div className={`${playtimeReportsClass}__empty-card`}>
+                  <PlayTimeMessage>
                     <span>
                       {selectedMonth !== null
                         ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
@@ -1075,7 +1055,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                         {t("playtimeScreens.clearMonthFilter")}
                       </DialogButton>
                     ) : null}
-                  </div>
+                  </PlayTimeMessage>
                 )}
 
                 {sessions && (displayedSessions.length > 0 || sessions.hasPrev || sessions.hasNext) ? (

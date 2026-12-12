@@ -78,7 +78,12 @@ export function PeriodPager({
 
   return (
     <Focusable flow-children="row" style={pagerRowStyle} onButtonDown={bindTriggers ? handleButtonDown : undefined}>
-      <FocusableButton style={pagerButtonStyle} disabled={!hasPrevious} onClick={onPrevious}>
+      <FocusableButton
+        style={pagerButtonStyle}
+        disabled={!hasPrevious}
+        onOKActionDescription={t("playtimeScreens.previous")}
+        onClick={onPrevious}
+      >
         {showTriggerGlyphs ? (
           <span style={pagerButtonContentStyle}>
             <SteamActionGlyph button={SteamActionButton.LeftTrigger} style={triggerGlyphStyle} />
@@ -87,7 +92,12 @@ export function PeriodPager({
         ) : t("playtimeScreens.previous")}
       </FocusableButton>
       <div style={pagerLabelStyle}>{label}</div>
-      <FocusableButton style={pagerButtonStyle} disabled={!hasNext} onClick={onNext}>
+      <FocusableButton
+        style={pagerButtonStyle}
+        disabled={!hasNext}
+        onOKActionDescription={t("playtimeScreens.next")}
+        onClick={onNext}
+      >
         {showTriggerGlyphs ? (
           <span style={pagerButtonContentStyle}>
             {t("playtimeScreens.next")}

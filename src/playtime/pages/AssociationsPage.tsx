@@ -25,9 +25,9 @@ import type {
 import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner, FocusableButton, inlineStatusStyle } from "../../styles";
+import { BusySpinner, FocusableButton } from "../../styles";
 import { useOwnedModals } from "../components/ownedModals";
-import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 
 type AssociationGroup = {
@@ -179,7 +179,7 @@ function AssociationEditorModal({
         }}
       />
       {loading ? <BusySpinner /> : null}
-      {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
+      {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
       {component ? <>
         <DropdownItem
           label={t("playtimeScreens.parent")}
@@ -311,9 +311,7 @@ export function AssociationsPage(): JSX.Element {
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -341,7 +339,7 @@ export function AssociationsPage(): JSX.Element {
           {t("settings.action.refresh")}
         </ButtonItem>
         {busy ? <BusySpinner /> : null}
-        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
+        {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
       </DialogControlsSection>
       {groups.length ? groups.map((group) => (
         <DialogControlsSection key={group.parentGameId}>
@@ -364,7 +362,7 @@ export function AssociationsPage(): JSX.Element {
             {t("playtimeScreens.dissolve")}
           </ButtonItem>
         </DialogControlsSection>
-      )) : !error && !loading ? <Field label={t("playtimeScreens.noAssociations")} focusable={false} /> : null}
+      )) : !error && !loading ? <PlayTimeMessage>{t("playtimeScreens.noAssociations")}</PlayTimeMessage> : null}
       {error && !groups.length ? <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
         {t("settings.action.refresh")}
       </ButtonItem> : null}

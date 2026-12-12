@@ -1,8 +1,11 @@
 import { showModal } from "@decky/ui";
 import { cloneElement, useEffect, useRef, type ReactElement } from "react";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 
 export type ModalHandle = { Close: () => void };
+export type ShowOwnedModal = (modal: ReactElement, props?: ShowModalProps) => ModalHandle | undefined;
 type ShowModalProps = Parameters<typeof showModal>[2];
+type OpenedModal = { handle: ModalHandle; initiator: Element | null };
 
 // Forwards the props Steam injects (closeModal, ...) to the real dialog and reports when it is gone.
 function OwnedModal({ modal, onGone, ...injected }: { modal: ReactElement; onGone: () => void } & Record<string, unknown>) {
@@ -11,28 +14,49 @@ function OwnedModal({ modal, onGone, ...injected }: { modal: ReactElement; onGon
 }
 
 /** `showModal` for dialogs a component owns: any still open close when that component unmounts. */
-export function useOwnedModals(): (modal: ReactElement, props?: ShowModalProps) => ModalHandle | undefined {
-  const open = useRef(new Set<ModalHandle>());
+export function useOwnedModals(): ShowOwnedModal {
+  const open = useRef<OpenedModal[]>([]);
   const alive = useRef(true);
+  const leaving = useRef(false);
   useEffect(() => {
     alive.current = true;
+    leaving.current = false;
     return () => {
       alive.current = false;
-      const handles = [...open.current];
-      open.current.clear();
+      // The page is going away: close its dialogs without dragging focus back into it.
+      leaving.current = true;
+      const handles = open.current.map((entry) => entry.handle);
+      open.current.length = 0;
       for (const handle of handles) handle.Close();
     };
   }, []);
   return (modal, props) => {
     // An async handler can land after the owner left; its dialog must not appear over another page.
     if (!alive.current) return undefined;
+    // Captured before Steam moves focus into the dialog. The control lives in Big Picture's
+    // document, not this plugin context's, so Steam's own focus state is the only way to find it.
+    const initiator = nativeFocusedElement();
     let handle: ModalHandle | undefined;
     handle = showModal(
-      <OwnedModal modal={modal} onGone={() => { if (handle) open.current.delete(handle); }} />,
+      <OwnedModal
+        modal={modal}
+        onGone={() => {
+          if (!handle) return;
+          const index = open.current.findIndex((entry) => entry.handle === handle);
+          if (index < 0) return;
+          const newest = index === open.current.length - 1;
+          open.current.splice(index, 1);
+          // Steam restores focus itself. Only the dialog that closed last may hand it back, and only
+          // when the opener is still on screen and nothing else (a newer dialog, another page) holds it.
+          if (leaving.current || !newest || !initiator?.isConnected) return;
+          if (nativeFocusedElement()?.isConnected) return;
+          takeNativeFocus(initiator);
+        }}
+      />,
       undefined,
       props,
     );
-    open.current.add(handle);
+    open.current.push({ handle, initiator });
     return handle;
   };
 }

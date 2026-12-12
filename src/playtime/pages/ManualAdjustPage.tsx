@@ -31,7 +31,7 @@ import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
 import { currentRouteHistoryKey } from "../../settingsRoute";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
-import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import {
@@ -613,9 +613,7 @@ export function ManageGamePlaytimeModal({
                   })}
                 </Focusable>
               ) : (
-                <div className={`${playtimeReportsClass}__empty-card`}>
-                  <div>{t("playtimeScreens.editorNoSessionsRecorded")}</div>
-                </div>
+                <PlayTimeMessage>{t("playtimeScreens.editorNoSessionsRecorded")}</PlayTimeMessage>
               )}
               {sessionsHasMore && !sessionsLoading ? (
                 <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center" }}>
@@ -644,11 +642,7 @@ export function ManageGamePlaytimeModal({
             </div>
           )}
 
-          {error ? (
-            <Field focusable={false} childrenLayout="below" bottomSeparator="none">
-              <div style={inlineStatusStyle("error")}>{error}</div>
-            </Field>
-          ) : null}
+          {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
         </PlayTimeScrollPanel>
       </Focusable>
     </ConfirmModal>
@@ -856,9 +850,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -903,12 +895,12 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
 
     content = loading ? <PlayTimeLoadingState /> : error && overall.length === 0 ? (
       <div className={`${playtimeReportsClass}__body`}>
-        <div className={`${playtimeReportsClass}__empty-card`}>
-          <div style={inlineStatusStyle("error")}>{error}</div>
+        <PlayTimeMessage error>
+          <div>{error}</div>
           <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setRefreshCount((c) => c + 1)}>
             {t("settings.action.refresh")}
           </DialogButton>
-        </div>
+        </PlayTimeMessage>
       </div>
     ) : (
       <div className={playtimeReportsClass}>
@@ -916,9 +908,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           {statusMessage ? (
             <div style={inlineStatusStyle("success")}>{statusMessage}</div>
           ) : null}
-          {error ? (
-            <div style={inlineStatusStyle("error")}>{error}</div>
-          ) : null}
+          {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
 
           <TextField
             label={t("playtimeScreens.filterSearchLabel")}
@@ -962,17 +952,18 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   resolvedCoverUrl={resolvedCovers[item.game.id]}
                   focusKey={`playtime-manage-${item.game.id}`}
                   initialFocus={index === 0}
+                  actionDescription={t("playtimeScreens.adjustTimeHeading")}
                   onActivate={() => openManageModal(item.game)}
                 />
               )) : (
-                <div className={`${playtimeReportsClass}__empty-card`}>
+                <PlayTimeMessage>
                   <div>{search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity")}</div>
                   {search.trim() ? (
                     <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setSearch("")}>
                       {t("playtimeScreens.clearFilters")}
                     </DialogButton>
                   ) : null}
-                </div>
+                </PlayTimeMessage>
               )}
             </Focusable>
           </Focusable>

@@ -19,6 +19,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   exact recorded time and split a session that runs past midnight between the
   two days.
 
+- **PlayTime navigation.** Controller prompts now describe the selected action.
+  When you go back from a game or close a dialog, you can continue where you
+  left off.
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix

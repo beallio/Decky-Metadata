@@ -44,6 +44,7 @@ vi.mock("../../i18n", async (importOriginal) => {
 
 import {
   classifyGameSource,
+  PlayTimeCover,
   PlayTimeGameRow,
   resolveLandscapeCoverUrls,
 } from "./PlayTimeGameRow";
@@ -180,5 +181,47 @@ describe("PlayTimeGameRow", () => {
     expect(otherGameTree.find((node) => node.type === "img")?.props.src).toBe(
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/99999/header.jpg",
     );
+  });
+
+  it("defaults the OK action description to game activity and accepts an override", () => {
+    const props: React.ComponentProps<typeof PlayTimeGameRow> = {
+      gameId: "12345",
+      title: "Hades II",
+      seconds: 60,
+      maxSeconds: 60,
+      totalPeriodSeconds: 60,
+      sessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      onActivate: () => {},
+    };
+    const defaultRow = renderGameRow(props).find((node) => node.type === "Focusable")!;
+    expect(defaultRow.props.onOKActionDescription).toBe("playtimeScreens.gameActivityActionHint");
+    const customRow = renderGameRow({ ...props, actionDescription: "Open daily report" })
+      .find((node) => node.type === "Focusable")!;
+    expect(customRow.props.onOKActionDescription).toBe("Open daily report");
+  });
+
+  it("renders PlayTimeCover without an outer sizing wrapper and only lazy-loads when asked", () => {
+    mocks.hookCursor = 0;
+    mocks.states = [];
+    const lazyCover = nodes(PlayTimeCover({
+      gameId: "1145350",
+      title: "Hades II",
+      coverUrls: ["https://cdn.example.test/cover.jpg"],
+      lazy: true,
+    }));
+    const placeholder = lazyCover.find(
+      (node) => node.type === "div" && String(node.props.className ?? "").includes("__cover-placeholder"),
+    )!;
+    expect(placeholder.props.style).not.toHaveProperty("width");
+    expect(lazyCover.filter((node) => node.type === "img")).toHaveLength(1);
+    expect(lazyCover.find((node) => node.type === "img")!.props.loading).toBe("lazy");
+
+    // An empty URL list leaves the fallback tile and never renders an image.
+    mocks.hookCursor = 0;
+    mocks.states = [];
+    const emptyCover = nodes(PlayTimeCover({ gameId: "legacy", title: "  ", coverUrls: [] }));
+    expect(emptyCover.some((node) => node.type === "img")).toBe(false);
+    expect(emptyCover.some((node) => node.type === "span" && node.props.children === "legacy")).toBe(true);
   });
 });

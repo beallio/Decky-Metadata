@@ -15,18 +15,21 @@ import {
 import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDuration } from "../formatters";
-import { playtimeGameRoute } from "../routes";
+import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
+import { currentRouteHistoryKey } from "../../settingsRoute";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
-import { inlineStatusStyle } from "../../styles";
-import {
-  fallbackTileGradient,
-  PlayTimeCoverImage,
-  resolveLandscapeCoverUrls,
-} from "../components/PlayTimeGameRow";
+import { FocusableButton } from "../../styles";
+import { PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
-import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import {
+  PlayTimeEmptyFocus,
+  PlayTimeLoadingState,
+  PlayTimeMessage,
+  PlayTimePageShell,
+} from "../components/PlayTimePageShell";
 import {
   confirmDeletePlaytimeSession,
   SessionEditModal,
@@ -56,6 +59,54 @@ const shiftIsoDay = (iso: string, deltaDays: number): string => {
   const base = parseIsoDay(iso);
   base.setDate(base.getDate() + deltaDays);
   return formatIsoDate(base);
+};
+
+const MAX_DAILY_RETURN_ENTRIES = 8;
+
+type DailyReturnState = {
+  account: string;
+  date: string;
+  expandedGameIds: string[];
+  focusKey: string;
+  scrollTop: number;
+  historyKey: string | null;
+};
+
+const dailyReturnStates = new Map<string, DailyReturnState>();
+let pendingDailyReturn: DailyReturnState | null = null;
+
+const dailyFocusKey = (gameId: string): string => `playtime-day-game-${gameId}`;
+
+const rememberDailyReturnState = (state: Omit<DailyReturnState, "historyKey">) => {
+  const historyKey = currentRouteHistoryKey(playtimeDayRoute(state.date));
+  const entry: DailyReturnState = { ...state, historyKey };
+  pendingDailyReturn = entry;
+  if (!historyKey) return;
+  dailyReturnStates.delete(historyKey);
+  dailyReturnStates.set(historyKey, entry);
+  while (dailyReturnStates.size > MAX_DAILY_RETURN_ENTRIES) {
+    const oldest = dailyReturnStates.keys().next().value;
+    if (oldest !== undefined) dailyReturnStates.delete(oldest);
+  }
+};
+
+// The route date keys the entry; account and shown date are re-validated so a return from
+// another day or account never restores someone else's expansion.
+const consumeDailyReturnState = (account: string, date: string): DailyReturnState | null => {
+  const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
+  const fromHistory = historyKey ? dailyReturnStates.get(historyKey) ?? null : null;
+  if (historyKey) dailyReturnStates.delete(historyKey);
+  const pending = pendingDailyReturn;
+  pendingDailyReturn = null;
+  const candidate = pending ?? fromHistory;
+  if (!candidate || candidate.account !== account || candidate.date !== date) return null;
+  return candidate;
+};
+
+const clearDailyReturnState = (date: string) => {
+  const historyKey = currentRouteHistoryKey(playtimeDayRoute(date));
+  if (historyKey) dailyReturnStates.delete(historyKey);
+  pendingDailyReturn = null;
 };
 
 const allDevicesIcon = (
@@ -113,6 +164,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
+  const [initialReturn] = useState(() => consumeDailyReturnState(
+    String(snapshot.currentUser ?? ""),
+    ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date()),
+  ));
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [currentDate, setCurrentDate] = useState<string>(() => (
     ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date())
@@ -121,10 +176,12 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
-  const [expandedGameIds, setExpandedGameIds] = useState<string[]>([]);
+  const [expandedGameIds, setExpandedGameIds] = useState<string[]>(() => initialReturn?.expandedGameIds ?? []);
   const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null);
   const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
   const requestedCoversRef = useRef<Set<string>>(new Set());
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const pendingReturnRef = useRef(initialReturn);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
@@ -222,10 +279,31 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
         const valid = current.filter((id) => gameGroups.some((group) => group.game.id === id));
         return valid.length > 0 ? valid : [gameGroups[0]!.game.id];
       });
-    } else {
+    } else if (!loading) {
+      // Keep the remembered expansion while the new day is still loading.
       setExpandedGameIds([]);
     }
-  }, [currentDate, gameGroups.map((group) => group.game.id).join(",")]);
+  }, [currentDate, loading, gameGroups.map((group) => group.game.id).join(",")]);
+
+  useEffect(() => {
+    const restore = pendingReturnRef.current;
+    if (!restore || loading || error || !available) return;
+    const timer = setTimeout(() => {
+      const root = shellRef.current;
+      if (!root || typeof root.querySelector !== "function") return;
+      pendingReturnRef.current = null;
+      const scrollEl = root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll");
+      if (scrollEl && restore.scrollTop > 0) scrollEl.scrollTop = restore.scrollTop;
+      const target = Array.from(root.querySelectorAll<HTMLElement>("[data-daily-focus-key]"))
+        .find((candidate) => candidate.getAttribute("data-daily-focus-key") === restore.focusKey) ?? null;
+      if (!target || !target.isConnected) return;
+      const focused = nativeFocusedElement();
+      if (focused && !root.contains(focused)) return;
+      if (focused === target || target.contains(focused)) return;
+      takeNativeFocus(target);
+    }, 25);
+    return () => clearTimeout(timer);
+  }, [available, loading, error]);
 
   const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
   useEffect(() => {
@@ -322,6 +400,25 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const showChrome = snapshot.settingsLoaded && available;
+  const currentScrollTop = () => {
+    const root = shellRef.current;
+    const scrollEl = root && typeof root.querySelector === "function"
+      ? root.querySelector<HTMLElement>(".decky-metadata-playtime-scroll")
+      : null;
+    return scrollEl?.scrollTop ?? 0;
+  };
+
+  const openGameActivity = (gameId: string) => {
+    rememberDailyReturnState({
+      account: String(snapshot.currentUser ?? ""),
+      date: currentDate,
+      expandedGameIds,
+      focusKey: dailyFocusKey(gameId),
+      scrollTop: currentScrollTop(),
+    });
+    Navigation.Navigate(playtimeGameRoute(gameId));
+  };
+
   const handleButtonDown = showChrome
     ? (event: GamepadEvent) => {
       if (loading) return;
@@ -346,9 +443,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -382,6 +477,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     noFocusRing
                     onActivate={() => stepDay(-1)}
                     onClick={() => stepDay(-1)}
+                    onOKActionDescription={t("playtimeScreens.previous")}
                   >
                     <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
                     <span>{t("playtimeScreens.previous")}</span>
@@ -404,6 +500,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     noFocusRing
                     onActivate={() => stepDay(1)}
                     onClick={() => stepDay(1)}
+                    onOKActionDescription={t("playtimeScreens.next")}
                   >
                     <span>{t("playtimeScreens.next")}</span>
                     <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
@@ -437,6 +534,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                 noFocusRing
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
+                onOKActionDescription={t("playtimeScreens.allDevices")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{allDevicesIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -456,6 +554,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                 noFocusRing
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
+                onOKActionDescription={t("playtimeScreens.thisDevice")}
               >
                 <span className={`${playtimeReportsClass}__scope-icon`}>{thisDeviceIcon}</span>
                 <span className={`${playtimeReportsClass}__scope-text`}>
@@ -493,16 +592,14 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
           </div>
 
           {loading ? <PlayTimeLoadingState /> : error ? (
-            <div className={`${playtimeReportsClass}__empty-card`}>
-              <div style={inlineStatusStyle("error")}>{error}</div>
+            <PlayTimeMessage error>
+              <span>{error}</span>
               <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setRefreshCount((c) => c + 1)}>
                 {t("settings.action.refresh")}
               </DialogButton>
-            </div>
+            </PlayTimeMessage>
           ) : gameGroups.length === 0 ? (
-            <div className={`${playtimeReportsClass}__empty-card`}>
-              <div style={{ color: "#dcdedf", fontWeight: 600 }}>{t("playtimeScreens.noDayActivity")}</div>
-            </div>
+            <PlayTimeMessage>{t("playtimeScreens.noDayActivity")}</PlayTimeMessage>
           ) : (
             <>
               {/* DAY BREAKDOWN SHARE BAR */}
@@ -575,6 +672,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                           onMouseEnter={() => selectTimelineSession(item)}
                           onActivate={() => selectTimelineSession(item)}
                           onClick={() => selectTimelineSession(item)}
+                          onOKActionDescription={t("playtimeScreens.dayTimelineHint")}
                         >
                           <span aria-hidden="true" />
                         </Focusable>
@@ -619,23 +717,21 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                           noFocusRing
                           onActivate={() => toggleGameExpanded(group.game.id)}
                           onClick={() => toggleGameExpanded(group.game.id)}
+                          onOKActionDescription={isOpen
+                            ? t("playtimeScreens.hideSessionsAction")
+                            : t("playtimeScreens.showSessionsAction")}
                         >
                           <div
                             className={`${playtimeReportsClass}__cover-wrap`}
                             style={{ width: 96, height: 45 }}
                             aria-hidden="true"
                           >
-                            <div
-                              className={`${playtimeReportsClass}__cover-placeholder`}
-                              style={{ background: fallbackTileGradient(`${group.game.id}:${group.game.name}`) }}
-                            >
-                              <span className={`${playtimeReportsClass}__cover-placeholder-title`}>{group.game.name}</span>
-                            </div>
-                            <PlayTimeCoverImage
+                            <PlayTimeCover
                               gameId={group.game.id}
                               title={group.game.name}
                               coverUrls={coverUrls}
                               onCoverMissing={handleCoverMissing}
+                              lazy
                             />
                           </div>
 
@@ -713,24 +809,22 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                     </span>
                                     {item.session.sessionId ? (
                                       <>
-                                        <Focusable
+                                        <FocusableButton
                                           data-daily-session-edit={item.session.sessionId}
                                           className={`${playtimeReportsClass}__inline-btn`}
-                                          noFocusRing
-                                          onActivate={() => openSessionEditor(item)}
                                           onClick={() => openSessionEditor(item)}
+                                          onOKActionDescription={t("playtimeScreens.editAction")}
                                         >
                                           {t("playtimeScreens.editAction")}
-                                        </Focusable>
-                                        <Focusable
+                                        </FocusableButton>
+                                        <FocusableButton
                                           data-daily-session-delete={item.session.sessionId}
                                           className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
-                                          noFocusRing
-                                          onActivate={() => handleDeleteSession(item)}
                                           onClick={() => handleDeleteSession(item)}
+                                          onOKActionDescription={t("playtimeScreens.deleteAction")}
                                         >
                                           {t("playtimeScreens.deleteAction")}
-                                        </Focusable>
+                                        </FocusableButton>
                                       </>
                                     ) : null}
                                   </Focusable>
@@ -738,15 +832,15 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                               );
                             })}
                             <Focusable flow-children="row" style={{ display: "flex", justifyContent: "flex-end", paddingTop: 2 }}>
-                              <Focusable
+                              <FocusableButton
                                 data-daily-open-game={group.game.id}
+                                data-daily-focus-key={dailyFocusKey(group.game.id)}
                                 className={`${playtimeReportsClass}__inline-btn`}
-                                noFocusRing
-                                onActivate={() => Navigation.Navigate(playtimeGameRoute(group.game.id))}
-                                onClick={() => Navigation.Navigate(playtimeGameRoute(group.game.id))}
+                                onClick={() => openGameActivity(group.game.id)}
+                                onOKActionDescription={t("playtimeScreens.gameActivityActionHint")}
                               >
                                 {t("playtimeScreens.editorOpenActivityAction")}
-                              </Focusable>
+                              </FocusableButton>
                             </Focusable>
                           </div>
                         ) : null}
@@ -768,6 +862,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       scrollable
       hideHeader={showChrome}
       topBar={topBar}
+      shellRef={shellRef}
+      onCancel={() => {
+        clearDailyReturnState(currentDate);
+        Navigation.NavigateBack();
+      }}
       onButtonDown={handleButtonDown}
       onMenuButton={showChrome ? () => setRefreshCount((count) => count + 1) : undefined}
       onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}

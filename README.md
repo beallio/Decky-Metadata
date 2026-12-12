@@ -71,6 +71,8 @@ Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by d
 
 Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non-Steam games, view reports, and manage individual games. PlayTime is off by default. See the [PlayTime guide](docs/help/playtime.md) and [sync guide](docs/help/playtime-sync.md) to sync across devices with Syncthing or Cloudflare R2.
 
+In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report.
+
 ### Game trailers
 
 Turn on **Enable trailers** under **Settings → Game trailers** (off by default) to play game trailers over hero artwork on game pages and muted previews behind the Home carousel. Trailers stream from Steam first (with IGN fallback) and never alter your saved artwork. See [watching game trailers](docs/help/game-trailers.md).

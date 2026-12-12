@@ -1,7 +1,14 @@
 import { DialogBody, DialogHeader, Focusable, Navigation, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
 import type { ComponentProps, CSSProperties, FC, ReactNode, Ref } from "react";
 import type { GamepadEvent } from "@decky/ui";
+import { useT } from "../../i18n";
 import { space } from "../../tokens";
+import {
+  PLAYTIME_CONTENT_MAX_WIDTH,
+  PLAYTIME_MESSAGE_CSS,
+  PLAYTIME_PAGE_GUTTER,
+  playtimeReportsClass,
+} from "./reportsStyles";
 import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 
 // @decky/ui's FocusableProps omits Steam's NavNode autoFocus/focusableIfEmpty props.
@@ -25,18 +32,20 @@ export const PLAYTIME_SHELL_STYLE: CSSProperties = {
 };
 
 export const PLAYTIME_CONTENT_STYLE: CSSProperties = {
-  maxWidth: 960,
+  maxWidth: PLAYTIME_CONTENT_MAX_WIDTH,
   width: "100%",
+  minWidth: 0,
   margin: "0 auto",
-  padding: `${space.md}px 2.8vw ${space.xl}px`,
+  padding: `${space.md}px ${PLAYTIME_PAGE_GUTTER} ${space.xl}px`,
   boxSizing: "border-box",
 };
 
 const tabbedHeaderStyle: CSSProperties = {
-  maxWidth: 960,
+  maxWidth: PLAYTIME_CONTENT_MAX_WIDTH,
   width: "100%",
+  minWidth: 0,
   margin: "0 auto",
-  padding: `${space.sm}px 2.8vw 0`,
+  padding: `${space.md}px ${PLAYTIME_PAGE_GUTTER} 0`,
   boxSizing: "border-box",
   flexShrink: 0,
 };
@@ -44,6 +53,7 @@ const tabbedHeaderStyle: CSSProperties = {
 const tabbedBodyHostStyle: CSSProperties = {
   flex: 1,
   minHeight: 0,
+  minWidth: 0,
   position: "relative",
 };
 
@@ -66,13 +76,23 @@ const topBarHostStyle: CSSProperties = {
 const bodyStackStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: space.md,
+  gap: space.lg,
+  minWidth: 0,
+};
+
+const emptyFocusStyle: CSSProperties = {
+  ...bodyStackStyle,
+  width: "100%",
+  boxSizing: "border-box",
 };
 
 const loadingContainerStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+  width: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
   padding: `${space.xxl}px 0`,
   minHeight: 160,
 };
@@ -137,6 +157,7 @@ export function PlayTimePageShell({
       onMenuButton={onMenuButton}
       onMenuActionDescription={onMenuActionDescription}
     >
+      <style>{PLAYTIME_MESSAGE_CSS}</style>
       {scrollable ? (
         <>
           {topBar ? <div style={topBarHostStyle}>{topBar}</div> : null}
@@ -166,17 +187,33 @@ export function PlayTimePageShell({
 }
 
 export function PlayTimeLoadingState(): JSX.Element {
+  const t = useT();
   return (
-    <div style={loadingContainerStyle}>
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label={t("playtimeSetup.loading")}
+      style={loadingContainerStyle}
+    >
       <SteamSpinner style={spinnerStyle} />
+    </div>
+  );
+}
+
+/** Shared empty/error block. `error` uses alert semantics; plain text uses status. */
+export function PlayTimeMessage({ children, error = false }: { children: ReactNode; error?: boolean }): JSX.Element {
+  return (
+    <div className={`${playtimeReportsClass}__empty-card`} role={error ? "alert" : "status"}>
+      {children}
     </div>
   );
 }
 
 export function PlayTimeEmptyFocus({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <Focusable noFocusRing onActivate={() => undefined} style={bodyStackStyle}>
+    <ShellFocusable autoFocus noFocusRing style={emptyFocusStyle}>
       {children}
-    </Focusable>
+    </ShellFocusable>
   );
 }

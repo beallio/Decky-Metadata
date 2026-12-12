@@ -58,9 +58,42 @@ describe("PlayTimeScrollPanel", () => {
     expect(resolvePlayTimeScrollPanel()).toBe("ScrollPanel");
     expect(mocks.findModuleExport).not.toHaveBeenCalled();
 
-    const element = PlayTimeScrollPanel({ style: PLAYTIME_MODAL_SCROLL_STYLE, children: "body" });
+    const element = PlayTimeScrollPanel({
+      className: "decky-metadata-playtime-scroll",
+      "flow-children": "column",
+      style: PLAYTIME_MODAL_SCROLL_STYLE,
+      children: "body",
+    });
     expect(element.type).toBe("ScrollPanel");
-    expect(element.props).toMatchObject({ style: PLAYTIME_MODAL_SCROLL_STYLE, children: "body" });
+    expect(element.props).toMatchObject({
+      className: "decky-metadata-playtime-scroll",
+      "flow-children": "column",
+      style: PLAYTIME_MODAL_SCROLL_STYLE,
+      children: "body",
+    });
+    // The wrapper must not add its own focus stop over the page's rows; pages own focus restoration.
+    expect(element.props).not.toHaveProperty("autoFocus");
+    expect(element.props).not.toHaveProperty("tabIndex");
+  });
+
+  it("keeps the page scroll host stable when the native export flickers, so scroll and focus survive returns", () => {
+    const nativeScrollPanel = makeWebpackScrollPanel();
+    const pageProps = {
+      className: "decky-metadata-playtime-scroll",
+      "flow-children": "column",
+      children: "rows",
+    };
+    mocks.scrollPanel = nativeScrollPanel;
+    expect(PlayTimeScrollPanel(pageProps).type).toBe(nativeScrollPanel);
+
+    // A transient export read (hot reload or module accessor) must not swap the host for a div:
+    // changing the element type remounts the scroll container and drops scrollTop and gamepad focus.
+    mocks.scrollPanel = undefined;
+    mocks.findModuleExport.mockReturnValue(undefined);
+    mocks.findSteamVar.mockReturnValue(undefined);
+    expect(PlayTimeScrollPanel(pageProps).type).toBe(nativeScrollPanel);
+    expect(mocks.findModuleExport).not.toHaveBeenCalled();
+    expect(mocks.findSteamVar).not.toHaveBeenCalled();
   });
 
   it("resolves Steam's ScrollPanel from webpack double-quoted bundle exports", () => {
@@ -121,7 +154,20 @@ describe("PlayTimeScrollPanel", () => {
     mocks.findSteamVar.mockReturnValue(undefined);
 
     expect(resolvePlayTimeScrollPanel()).toBe("div");
-    expect(PlayTimeScrollPanel({ children: "safe" }).type).toBe("div");
+    const fallback = PlayTimeScrollPanel({
+      className: "decky-metadata-playtime-scroll",
+      "flow-children": "column",
+      children: "safe",
+    });
+    expect(fallback.type).toBe("div");
+    // Page scroll resets still find and scroll the fallback, and it never becomes a focus stop.
+    expect(fallback.props).toMatchObject({
+      className: "decky-metadata-playtime-scroll",
+      "flow-children": "column",
+      children: "safe",
+    });
+    expect(fallback.props).not.toHaveProperty("autoFocus");
+    expect(fallback.props).not.toHaveProperty("tabIndex");
 
     resetPlayTimeScrollPanelCacheForTests();
     mocks.findModuleExport.mockReturnValue(undefined);

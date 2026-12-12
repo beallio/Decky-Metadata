@@ -12,9 +12,9 @@ import type { PlaytimeGame, TrackingConfig, TrackingStatus } from "../api";
 import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { translateBackendError, useT } from "../../i18n";
-import { BusySpinner, inlineStatusStyle } from "../../styles";
+import { BusySpinner } from "../../styles";
 import { useOwnedModals } from "../components/ownedModals";
-import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "../components/PlayTimePageShell";
+import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
 
 const statusKeys: Record<TrackingStatus, string> = {
   default: "playtimeScreens.default",
@@ -76,7 +76,7 @@ function AddRuleModal({
       rgOptions={newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) }))}
       onChange={(option) => setStatus(option.data as TrackingStatus)}
     />
-    {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
+    {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
   </ConfirmModal>;
 }
 
@@ -175,9 +175,7 @@ export function TrackingStatusPage(): JSX.Element {
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
-        <Field focusable={false} childrenLayout="below">
-          <div style={inlineStatusStyle("error")}>{snapshot.lastError}</div>
-        </Field>
+        <PlayTimeMessage error>{snapshot.lastError}</PlayTimeMessage>
       </PlayTimeEmptyFocus>
     ) : <PlayTimeLoadingState />;
   } else if (!available) {
@@ -202,7 +200,7 @@ export function TrackingStatusPage(): JSX.Element {
           {t("playtimeScreens.addAction")}
         </ButtonItem>
         {busy ? <BusySpinner /> : null}
-        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
+        {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
         {configs.length ? configs.map((config) => (
           <DropdownItem
             key={config.gameId}
@@ -212,7 +210,7 @@ export function TrackingStatusPage(): JSX.Element {
             rgOptions={statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) }))}
             onChange={(option) => update(config.gameId, option.data as TrackingStatus)}
           />
-        )) : !error ? <Field label={t("playtimeScreens.allDefault")} focusable={false} /> : null}
+        )) : !error ? <PlayTimeMessage>{t("playtimeScreens.allDefault")}</PlayTimeMessage> : null}
         <Field label={t("playtimeScreens.ruleModes")} description={t("playtimeScreens.trackingLegend")} focusable={false} />
         <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
           {t("settings.action.refresh")}
