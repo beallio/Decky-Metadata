@@ -7,7 +7,7 @@ import {
   ToggleField,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   confirmGameAssociationComponent,
   detachGameAssociationMember,
@@ -20,11 +20,11 @@ import type {
   GameAssociationCandidate,
   GameAssociationComponent,
   GameAssociationRecord,
-  PlaytimeGame,
 } from "../api";
 import { playtimeController } from "../controller";
 import { featureConflictNotice } from "../../pluginConflicts";
-import { translateBackendError, useT } from "../../i18n";
+import { formatNumber, translateBackendError, useT } from "../../i18n";
+import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { BusySpinner, FocusableButton } from "../../styles";
 import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
@@ -36,6 +36,7 @@ type AssociationGroup = {
   children: GameAssociationRecord[];
 };
 type AssociationMember = { gameId: string; gameName: string };
+type AssociationEditorMode = "create" | "add" | "changeParent";
 
 function groupsFromRecords(records: GameAssociationRecord[]): AssociationGroup[] {
   const groups = new Map<string, AssociationGroup>();
@@ -51,25 +52,34 @@ function groupsFromRecords(records: GameAssociationRecord[]): AssociationGroup[]
   return [...groups.values()].sort((left, right) => left.parentGameName.localeCompare(right.parentGameName));
 }
 
+function contributionLabel(duration: number, combined: number, displayTime: PlaytimeDisplayTime): string {
+  const share = combined > 0 ? Math.round((duration / combined) * 100) : 0;
+  return `${formatPlaytimeDuration(duration, displayTime)} · ${formatNumber(share)}%`;
+}
+
 function AssociationEditorModal({
   candidates,
-  initialAnchorId = "",
-  initialGame,
+  mode,
+  group,
+  blockedIds,
+  displayTime,
   onSaved,
   closeModal,
 }: {
   candidates: GameAssociationCandidate[];
-  initialAnchorId?: string;
-  initialGame?: PlaytimeGame;
+  mode: AssociationEditorMode;
+  group?: AssociationGroup;
+  blockedIds: ReadonlySet<string>;
+  displayTime: PlaytimeDisplayTime;
   onSaved(): void;
   closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
-  const [anchorId, setAnchorId] = useState(initialAnchorId);
+  const [anchorId, setAnchorId] = useState(group?.parentGameId ?? "");
   const [component, setComponent] = useState<GameAssociationComponent | null>(null);
-  const [members, setMembers] = useState<AssociationMember[]>(initialGame ? [{ gameId: initialGame.id, gameName: initialGame.name }] : []);
+  const [members, setMembers] = useState<AssociationMember[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [parentId, setParentId] = useState(initialAnchorId);
+  const [parentId, setParentId] = useState(group?.parentGameId ?? "");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +87,7 @@ function AssociationEditorModal({
   useEffect(() => {
     if (!anchorId) {
       setComponent(null);
+      setMembers([]);
       return;
     }
     let cancelled = false;
@@ -91,15 +102,13 @@ function AssociationEditorModal({
         return;
       }
       const gameNames = new Map(candidates.map(({ game }) => [game.id, game.name]));
-      if (initialGame) gameNames.set(initialGame.id, initialGame.name);
       const existing = result.data.existingMembers.map((member) => ({
         gameId: member.gameId,
         gameName: member.gameName || gameNames.get(member.gameId) || member.gameId,
       }));
-      for (const candidate of candidates) gameNames.set(candidate.game.id, candidate.game.name);
       setComponent(result.data);
       setMembers([...existing, ...candidates
-        .filter(({ game }) => !existing.some((member) => member.gameId === game.id))
+        .filter(({ game }) => !existing.some((member) => member.gameId === game.id) && !blockedIds.has(game.id))
         .map(({ game }) => ({ gameId: game.id, gameName: game.name }))]);
       setSelectedIds(new Set(existing.map((member) => member.gameId)));
       setParentId(result.data.expectedParentGameId ?? anchorId);
@@ -111,11 +120,16 @@ function AssociationEditorModal({
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [anchorId, candidates, initialGame]);
+  }, [anchorId, candidates, blockedIds]);
 
   const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
   const memberById = new Map(members.map((member) => [member.gameId, member]));
   const selected = members.filter((member) => selectedIds.has(member.gameId));
+  const linkable = members.filter((member) => !existingIds.has(member.gameId));
+  const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+  const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
+  const parentChanged = mode !== "changeParent" || parentId !== component?.expectedParentGameId;
+  const canSave = Boolean(component) && !loading && !saving && selected.length >= 2 && selectedIds.has(parentId) && parentChanged;
   const toggleMember = (gameId: string, checked: boolean) => {
     setSelectedIds((previous) => {
       const next = new Set(previous);
@@ -125,7 +139,7 @@ function AssociationEditorModal({
     });
   };
   const confirm = async () => {
-    if (!component || !parentId || selected.length < 2 || saving) return;
+    if (!canSave || !component || saving) return;
     const parent = memberById.get(parentId);
     if (!parent) return;
     setSaving(true);
@@ -151,61 +165,82 @@ function AssociationEditorModal({
       setSaving(false);
     }
   };
-  const editorGames = candidates.map(({ game }) => game);
-  if (initialGame && !editorGames.some((game) => game.id === initialGame.id)) editorGames.unshift(initialGame);
-  const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
+
+  const title = mode === "changeParent"
+    ? t("playtimeScreens.changeParent")
+    : mode === "add" ? t("playtimeSetup.addMembers") : t("playtimeScreens.createGroup");
 
   return <ConfirmModal
-    strTitle={initialAnchorId ? t("playtimeScreens.changeParent") : t("playtimeScreens.createGroup")}
+    strTitle={title}
     onOK={confirm}
     onCancel={() => { if (!saving) closeModal?.(); }}
     onEscKeypress={() => { if (!saving) closeModal?.(); }}
-    bOKDisabled={loading || saving || !component || selected.length < 2 || !parentId}
+    bOKDisabled={!canSave}
     bCancelDisabled={saving}
     bDisableBackgroundDismiss={saving}
   >
     <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
-      <DropdownItem
-        label={t("playtimeScreens.selectGame")}
-        strDefaultLabel={t("playtimeScreens.selectGame")}
-        selectedOption={anchorId}
-        disabled={Boolean(initialAnchorId) || loading || saving}
-        rgOptions={editorGames.map((game) => ({ data: game.id, label: game.name }))}
-        onChange={(option) => {
-          setAnchorId(String(option.data));
-          setComponent(null);
-          setSelectedIds(new Set());
-          setParentId(String(option.data));
-        }}
-      />
+      {mode === "create" ? (
+        <DropdownItem
+          label={t("playtimeScreens.selectGame")}
+          strDefaultLabel={t("playtimeScreens.selectGame")}
+          selectedOption={anchorId}
+          disabled={loading || saving}
+          rgOptions={candidates
+            .filter(({ game }) => !blockedIds.has(game.id))
+            .map(({ game }) => ({ data: game.id, label: game.name }))}
+          onChange={(option) => {
+            const nextId = String(option.data);
+            setAnchorId(nextId);
+            setParentId(nextId);
+            setSelectedIds(new Set([nextId]));
+          }}
+        />
+      ) : (
+        <Field label={t("playtimeScreens.selectGame")} focusable={false}>
+          {group?.parentGameName ?? anchorId}
+        </Field>
+      )}
       {loading ? <BusySpinner /> : null}
       {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
       {component ? <>
-        <DropdownItem
-          label={t("playtimeScreens.parent")}
-          selectedOption={parentId}
-          disabled={saving}
-          rgOptions={parentOptions}
-          onChange={(option) => {
-            const nextId = String(option.data);
-            setSelectedIds((previous) => new Set(previous).add(nextId));
-            setParentId(nextId);
-          }}
-        />
+        {mode === "changeParent" ? (
+          <DropdownItem
+            label={t("playtimeScreens.parent")}
+            selectedOption={parentId}
+            disabled={saving}
+            rgOptions={members
+              .filter((member) => existingIds.has(member.gameId))
+              .map((member) => ({ data: member.gameId, label: member.gameName }))}
+            onChange={(option) => setParentId(String(option.data))}
+          />
+        ) : null}
         <DialogControlsSection>
           <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
           {members.filter((member) => existingIds.has(member.gameId)).map((member) => (
-            <Field key={member.gameId} label={member.gameName} focusable={false} />
+            <Field
+              key={member.gameId}
+              label={member.gameName}
+              description={contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
+              focusable={false}
+            />
           ))}
-          {members.filter((member) => !existingIds.has(member.gameId)).map((member) => (
+          {mode !== "changeParent" ? linkable.map((member) => (
             <ToggleField
               key={member.gameId}
               label={member.gameName}
+              description={contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
               checked={selectedIds.has(member.gameId)}
               disabled={saving}
               onChange={(checked) => toggleMember(member.gameId, checked)}
             />
-          ))}
+          )) : null}
+          {mode !== "changeParent" && linkable.length === 0
+            ? <PlayTimeMessage>{t("playtimeScreens.emptyCandidates")}</PlayTimeMessage>
+            : null}
+          <Field label={t("playtimeSetup.combinedTime")} focusable={false}>
+            {formatPlaytimeDuration(combined, displayTime)}
+          </Field>
         </DialogControlsSection>
       </> : null}
     </PlayTimeScrollPanel>
@@ -217,12 +252,21 @@ export function AssociationsPage(): JSX.Element {
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
   const [records, setRecords] = useState<GameAssociationRecord[]>([]);
+  const [candidates, setCandidates] = useState<GameAssociationCandidate[]>([]);
+  const [candidatesReady, setCandidatesReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const groups = groupsFromRecords(records);
+  const groupedIds = useMemo(
+    () => new Set(records.flatMap((record) => [record.parentGameId, record.childGameId])),
+    [records],
+  );
+  const ungroupedCandidates = candidates.filter(({ game }) => !groupedIds.has(game.id));
+  const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+  const displayTime = snapshot.settings.displayTime;
 
   useEffect(() => {
     if (!available) {
@@ -244,6 +288,27 @@ export function AssociationsPage(): JSX.Element {
     return () => { cancelled = true; };
   }, [available, refreshCount, snapshot.currentUser]);
 
+  useEffect(() => {
+    if (!available) {
+      setCandidates([]);
+      setCandidatesReady(true);
+      return;
+    }
+    let cancelled = false;
+    setCandidatesReady(false);
+    void getAssociationCandidates().then((result) => {
+      if (cancelled) return;
+      setCandidates(result);
+      setCandidatesReady(true);
+    }).catch((cause: unknown) => {
+      if (cancelled) return;
+      setCandidates([]);
+      setCandidatesReady(true);
+      setError(translateBackendError(cause));
+    });
+    return () => { cancelled = true; };
+  }, [available, refreshCount, snapshot.currentUser]);
+
   const refresh = () => setRefreshCount((count) => count + 1);
   const performAction = async (action: () => Promise<void>) => {
     if (busy) return;
@@ -257,21 +322,22 @@ export function AssociationsPage(): JSX.Element {
       setBusy(false);
     }
   };
-  const openEditor = (initialGame?: PlaytimeGame) => {
+  const openEditor = (mode: AssociationEditorMode, group?: AssociationGroup) => {
     if (busy) return;
-    void performAction(async () => {
-      const candidates = await getAssociationCandidates();
-      if (!candidates.length && !initialGame) {
-        setError(t("playtimeScreens.emptyCandidates"));
-        return;
-      }
-      showOwned(<AssociationEditorModal
-        candidates={candidates}
-        initialAnchorId={initialGame?.id}
-        initialGame={initialGame}
-        onSaved={refresh}
-      />);
-    });
+    if (mode !== "changeParent" && !candidatesReady) return;
+    if (mode !== "changeParent" && !ungroupedCandidates.length) {
+      setError(t("playtimeScreens.emptyCandidates"));
+      return;
+    }
+    setError("");
+    showOwned(<AssociationEditorModal
+      candidates={candidates}
+      mode={mode}
+      group={group}
+      blockedIds={groupedIds}
+      displayTime={displayTime}
+      onSaved={refresh}
+    />);
   };
 
   const detach = (record: GameAssociationRecord) => showOwned(
@@ -279,6 +345,7 @@ export function AssociationsPage(): JSX.Element {
       strTitle={t("playtimeScreens.detachTitle")}
       strDescription={t("playtimeScreens.detachBody")}
       bDestructiveWarning
+      {...{ focusButton: "secondary" }}
       bOKDisabled={busy}
       bCancelDisabled={busy}
       onOK={() => {
@@ -295,6 +362,7 @@ export function AssociationsPage(): JSX.Element {
       strTitle={t("playtimeScreens.dissolveTitle")}
       strDescription={t("playtimeScreens.dissolveBody")}
       bDestructiveWarning
+      {...{ focusButton: "secondary" }}
       bOKDisabled={busy}
       bCancelDisabled={busy}
       onOK={() => {
@@ -331,8 +399,9 @@ export function AssociationsPage(): JSX.Element {
   } else {
     content = <>
       <DialogControlsSection>
-        <SettingsSectionHeader>{t("playtimeScreens.groupsHeading")}</SettingsSectionHeader>
-        <ButtonItem label={t("playtimeScreens.createGroup")} layout="inline" disabled={busy} onClick={() => openEditor()}>
+        <SettingsSectionHeader>{t("playtimeSetup.linkedGames")}</SettingsSectionHeader>
+        <PlayTimeMessage>{t("playtimeSetup.mergeHint")}</PlayTimeMessage>
+        <ButtonItem label={t("playtimeScreens.createGroup")} layout="inline" disabled={busy || !candidatesReady} onClick={() => openEditor("create")}>
           {t("playtimeScreens.createAction")}
         </ButtonItem>
         <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
@@ -341,31 +410,56 @@ export function AssociationsPage(): JSX.Element {
         {busy ? <BusySpinner /> : null}
         {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
       </DialogControlsSection>
-      {groups.length ? groups.map((group) => (
-        <DialogControlsSection key={group.parentGameId}>
+      {groups.length ? groups.map((group) => {
+        const members: AssociationMember[] = [
+          { gameId: group.parentGameId, gameName: group.parentGameName },
+          ...group.children.map((record) => ({ gameId: record.childGameId, gameName: record.childGameName })),
+        ];
+        const combined = members.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
+        return <DialogControlsSection key={group.parentGameId}>
           <SettingsSectionHeader>{group.parentGameName}</SettingsSectionHeader>
-          <Field label={t("playtimeScreens.parent")} focusable={false}>{group.parentGameName}</Field>
+          <Field label={t("playtimeSetup.combinedTime")} focusable={false}>
+            {formatPlaytimeDuration(combined, displayTime)}
+          </Field>
+          <Field
+            label={t("playtimeScreens.parent")}
+            description={contributionLabel(durationById.get(group.parentGameId) ?? 0, combined, displayTime)}
+            focusable={false}
+          >
+            {group.parentGameName}
+          </Field>
           {group.children.map((record) => (
             <Field
               key={record.childGameId}
               label={record.childGameName}
+              description={contributionLabel(durationById.get(record.childGameId) ?? 0, combined, displayTime)}
               childrenLayout="inline"
               focusable={false}
             >
               <FocusableButton disabled={busy} onClick={() => detach(record)}>{t("playtimeScreens.detach")}</FocusableButton>
             </Field>
           ))}
-          <ButtonItem label={t("playtimeScreens.groupParent")} layout="inline" disabled={busy} onClick={() => openEditor({ id: group.parentGameId, name: group.parentGameName })}>
+          <ButtonItem
+            label={t("playtimeSetup.addMembers")}
+            layout="inline"
+            disabled={busy || !candidatesReady || !ungroupedCandidates.length}
+            onClick={() => openEditor("add", group)}
+          >
+            {t("playtimeScreens.addAction")}
+          </ButtonItem>
+          <ButtonItem label={t("playtimeScreens.groupParent")} layout="inline" disabled={busy} onClick={() => openEditor("changeParent", group)}>
             {t("playtimeScreens.changeParent")}
           </ButtonItem>
           <ButtonItem label={t("playtimeScreens.removeGroup")} layout="inline" disabled={busy} onClick={() => dissolve(group)}>
             {t("playtimeScreens.dissolve")}
           </ButtonItem>
-        </DialogControlsSection>
-      )) : !error && !loading ? <PlayTimeMessage>{t("playtimeScreens.noAssociations")}</PlayTimeMessage> : null}
-      {error && !groups.length ? <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
-        {t("settings.action.refresh")}
-      </ButtonItem> : null}
+        </DialogControlsSection>;
+      }) : !error && !loading ? <PlayTimeMessage>{t("playtimeScreens.noAssociations")}</PlayTimeMessage> : null}
+      {error && !groups.length ? <>
+        <ButtonItem label={t("playtimeScreens.refreshList")} layout="inline" disabled={busy} onClick={refresh}>
+          {t("settings.action.refresh")}
+        </ButtonItem>
+      </> : null}
     </>;
   }
 

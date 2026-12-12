@@ -2482,4 +2482,110 @@ describe("PlayTime screens", () => {
     expect(buildSessionIso("2026-02-30", "10:00", 0)).toBeNull();
     expect(buildSessionIso("2026-12-09", "25:00", 0)).toBeNull();
   });
+
+  it("fetches association candidates once at page level, not per editor, and refetches on refresh", async () => {
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.getAssociationCandidates).toHaveBeenCalledOnce();
+
+    const create = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    (create.props.onClick as () => void)();
+    await Promise.resolve();
+    expect(state.ui.showModal).toHaveBeenCalledOnce();
+    // The editor receives the page-level candidate list; opening it must not fetch again.
+    expect(state.api.getAssociationCandidates).toHaveBeenCalledOnce();
+
+    const refresh = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.refreshList")!;
+    (refresh.props.onClick as () => void)();
+    nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.getAssociationCandidates).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not fetch association candidates when the feature is unavailable", async () => {
+    state.snapshot.settings.enabled = false;
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.getAssociationCandidates).not.toHaveBeenCalled();
+    expect(tree.some((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")).toBe(false);
+    expect(tree.some((node) => node.type === "Field" && node.props.description === "playtimeScreens.disabledNotice")).toBe(true);
+  });
+
+  it("surfaces a candidate fetch failure and refuses to open the association editor", async () => {
+    state.api.getAssociationCandidates.mockRejectedValueOnce(new Error("candidates unavailable"));
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(tree.find((node) => node.props.role === "alert")?.props.children).toBe("candidates unavailable");
+
+    const create = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    (create.props.onClick as () => void)();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+    const after = nodes(renderOnce(() => AssociationsPage()));
+    expect(after.find((node) => node.props.role === "alert")?.props.children).toBe("playtimeScreens.emptyCandidates");
+  });
+
+  it("shows each game's share of the combined group total on the associations page", async () => {
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
+    ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "p1", name: "Parent One" }, duration: 5400 },
+      { game: { id: "c1", name: "Child One" }, duration: 1800 },
+    ]);
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    const combined = tree.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!;
+    expect(combined.props.children).toBe("2 h");
+    const parent = tree.find((node) => node.type === "Field" && node.props.label === "playtimeScreens.parent")!;
+    expect(parent.props.children).toBe("Parent One");
+    expect(parent.props.description).toBe("1 h 30 min · 75%");
+    const child = tree.find((node) => node.type === "Field" && node.props.label === "Child One")!;
+    expect(child.props.description).toBe("30 min · 25%");
+  });
+
+  it("adds only unlinked candidates and never duplicates a group's existing members", async () => {
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
+    ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "p1", name: "Parent One" }, duration: 5400 },
+      { game: { id: "c1", name: "Child One" }, duration: 1800 },
+      { game: { id: "n1", name: "Newcomer" }, duration: 3600 },
+    ]);
+    state.api.getGameAssociationComponent.mockResolvedValue({
+      success: true,
+      data: {
+        anchorGameId: "p1",
+        expectedParentGameId: "p1",
+        existingMembers: [
+          { gameId: "p1", gameName: "Parent One" },
+          { gameId: "c1", gameName: "Child One" },
+        ],
+        fingerprint: "fingerprint",
+        status: "associated",
+        aliases: [],
+      },
+    });
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    const add = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeSetup.addMembers")!;
+    (add.props.onClick as () => void)();
+    const modal = lastModal();
+
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const closeModal = vi.fn();
+    const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({ ...modal.props, closeModal }) as React.ReactNode;
+    const modalTree = nodes(await renderWithEffects(renderEditor));
+    expect(state.api.getGameAssociationComponent).toHaveBeenCalledWith("p1");
+    const toggles = modalTree.filter((node) => node.type === "ToggleField").map((node) => node.props.label);
+    // Parent and child are already members of this group, so they get no add toggle even though candidates include them.
+    expect(toggles).toEqual(["Newcomer"]);
+    expect(modalTree.some((node) => node.type === "Field" && node.props.label === "Parent One")).toBe(true);
+    expect(modalTree.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("2 h");
+
+    (modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.onChange as (checked: boolean) => void)(true);
+    const updated = nodes(renderOnce(renderEditor));
+    expect(updated.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("3 h");
+    expect(updated.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h · 33%");
+  });
 });

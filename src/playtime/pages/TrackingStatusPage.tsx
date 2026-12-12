@@ -17,7 +17,7 @@ import { useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
 
 const statusKeys: Record<TrackingStatus, string> = {
-  default: "playtimeScreens.default",
+  default: "playtimeSetup.trackNormally",
   pause: "playtimeScreens.pause",
   hidden: "playtimeScreens.hidden",
   ignore: "playtimeScreens.ignore",
@@ -87,6 +87,7 @@ export function TrackingStatusPage(): JSX.Element {
   const [configs, setConfigs] = useState<TrackingConfig[]>([]);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -95,10 +96,12 @@ export function TrackingStatusPage(): JSX.Element {
   useEffect(() => {
     if (!available) {
       setLoading(false);
+      setLoadFailed(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
+    setLoadFailed(false);
     setError("");
     void Promise.all([getAllTrackingConfigs(), getGamesDictionary()]).then(([rules, dictionary]) => {
       if (cancelled) return;
@@ -109,6 +112,7 @@ export function TrackingStatusPage(): JSX.Element {
     }).catch((cause: unknown) => {
       if (cancelled) return;
       setError(translateBackendError(cause));
+      setLoadFailed(true);
       setLoading(false);
     });
     return () => { cancelled = true; };
@@ -132,6 +136,7 @@ export function TrackingStatusPage(): JSX.Element {
       strTitle={t("playtimeScreens.removeRuleTitle")}
       strDescription={t("playtimeScreens.removeRuleBody")}
       bDestructiveWarning
+      {...{ focusButton: "secondary" }}
       bOKDisabled={busy}
       bCancelDisabled={busy}
       onOK={() => {
@@ -145,8 +150,10 @@ export function TrackingStatusPage(): JSX.Element {
   );
   const update = (gameId: string, status: TrackingStatus) => {
     if (status === "default") {
+      // Removing the exception is explicit: confirm first. A stale row without a saved exception just reloads.
       const config = configs.find((item) => item.gameId === gameId);
       if (config) remove(config);
+      else refresh();
       return;
     }
     void performAction(async () => {
@@ -192,6 +199,15 @@ export function TrackingStatusPage(): JSX.Element {
     );
   } else if (loading) {
     content = <PlayTimeLoadingState />;
+  } else if (loadFailed) {
+    content = (
+      <PlayTimeEmptyFocus>
+        <PlayTimeMessage error>{error}</PlayTimeMessage>
+        <ButtonItem label={t("playtimeSetup.retry")} layout="inline" onClick={refresh}>
+          {t("playtimeSetup.retry")}
+        </ButtonItem>
+      </PlayTimeEmptyFocus>
+    );
   } else {
     content = <>
       <DialogControlsSection>

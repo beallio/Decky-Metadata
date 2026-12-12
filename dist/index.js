@@ -68129,19 +68129,24 @@ function groupsFromRecords(records) {
     }
     return [...groups.values()].sort((left, right) => left.parentGameName.localeCompare(right.parentGameName));
 }
-function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame, onSaved, closeModal, }) {
+function contributionLabel(duration, combined, displayTime) {
+    const share = combined > 0 ? Math.round((duration / combined) * 100) : 0;
+    return `${formatPlaytimeDuration(duration, displayTime)} · ${formatNumber(share)}%`;
+}
+function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTime, onSaved, closeModal, }) {
     const t = useT();
-    const [anchorId, setAnchorId] = SP_REACT.useState(initialAnchorId);
+    const [anchorId, setAnchorId] = SP_REACT.useState(group?.parentGameId ?? "");
     const [component, setComponent] = SP_REACT.useState(null);
-    const [members, setMembers] = SP_REACT.useState(initialGame ? [{ gameId: initialGame.id, gameName: initialGame.name }] : []);
+    const [members, setMembers] = SP_REACT.useState([]);
     const [selectedIds, setSelectedIds] = SP_REACT.useState(new Set());
-    const [parentId, setParentId] = SP_REACT.useState(initialAnchorId);
+    const [parentId, setParentId] = SP_REACT.useState(group?.parentGameId ?? "");
     const [loading, setLoading] = SP_REACT.useState(false);
     const [saving, setSaving] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
     SP_REACT.useEffect(() => {
         if (!anchorId) {
             setComponent(null);
+            setMembers([]);
             return;
         }
         let cancelled = false;
@@ -68157,17 +68162,13 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
                 return;
             }
             const gameNames = new Map(candidates.map(({ game }) => [game.id, game.name]));
-            if (initialGame)
-                gameNames.set(initialGame.id, initialGame.name);
             const existing = result.data.existingMembers.map((member) => ({
                 gameId: member.gameId,
                 gameName: member.gameName || gameNames.get(member.gameId) || member.gameId,
             }));
-            for (const candidate of candidates)
-                gameNames.set(candidate.game.id, candidate.game.name);
             setComponent(result.data);
             setMembers([...existing, ...candidates
-                    .filter(({ game }) => !existing.some((member) => member.gameId === game.id))
+                    .filter(({ game }) => !existing.some((member) => member.gameId === game.id) && !blockedIds.has(game.id))
                     .map(({ game }) => ({ gameId: game.id, gameName: game.name }))]);
             setSelectedIds(new Set(existing.map((member) => member.gameId)));
             setParentId(result.data.expectedParentGameId ?? anchorId);
@@ -68180,10 +68181,15 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [anchorId, candidates, initialGame]);
+    }, [anchorId, candidates, blockedIds]);
     const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
     const memberById = new Map(members.map((member) => [member.gameId, member]));
     const selected = members.filter((member) => selectedIds.has(member.gameId));
+    const linkable = members.filter((member) => !existingIds.has(member.gameId));
+    const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+    const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
+    const parentChanged = mode !== "changeParent" || parentId !== component?.expectedParentGameId;
+    const canSave = Boolean(component) && !loading && !saving && selected.length >= 2 && selectedIds.has(parentId) && parentChanged;
     const toggleMember = (gameId, checked) => {
         setSelectedIds((previous) => {
             const next = new Set(previous);
@@ -68195,7 +68201,7 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
         });
     };
     const confirm = async () => {
-        if (!component || !parentId || selected.length < 2 || saving)
+        if (!canSave || !component || saving)
             return;
         const parent = memberById.get(parentId);
         if (!parent)
@@ -68225,34 +68231,41 @@ function AssociationEditorModal({ candidates, initialAnchorId = "", initialGame,
             setSaving(false);
         }
     };
-    const editorGames = candidates.map(({ game }) => game);
-    if (initialGame && !editorGames.some((game) => game.id === initialGame.id))
-        editorGames.unshift(initialGame);
-    const parentOptions = selected.map((member) => ({ data: member.gameId, label: member.gameName }));
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: initialAnchorId ? t("playtimeScreens.changeParent") : t("playtimeScreens.createGroup"), onOK: confirm, onCancel: () => { if (!saving)
+    const title = mode === "changeParent"
+        ? t("playtimeScreens.changeParent")
+        : mode === "add" ? t("playtimeSetup.addMembers") : t("playtimeScreens.createGroup");
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: title, onOK: confirm, onCancel: () => { if (!saving)
             closeModal?.(); }, onEscKeypress: () => { if (!saving)
-            closeModal?.(); }, bOKDisabled: loading || saving || !component || selected.length < 2 || !parentId, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: Boolean(initialAnchorId) || loading || saving, rgOptions: editorGames.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => {
-                        setAnchorId(String(option.data));
-                        setComponent(null);
-                        setSelectedIds(new Set());
-                        setParentId(String(option.data));
-                    } }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: parentOptions, onChange: (option) => {
-                                const nextId = String(option.data);
-                                setSelectedIds((previous) => new Set(previous).add(nextId));
-                                setParentId(nextId);
-                            } }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, focusable: false }, member.gameId))), members.filter((member) => !existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId)))] })] }) : null] }) });
+            closeModal?.(); }, bOKDisabled: !canSave, bCancelDisabled: saving, bDisableBackgroundDismiss: saving, children: SP_JSX.jsxs(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: [mode === "create" ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: anchorId, disabled: loading || saving, rgOptions: candidates
+                        .filter(({ game }) => !blockedIds.has(game.id))
+                        .map(({ game }) => ({ data: game.id, label: game.name })), onChange: (option) => {
+                        const nextId = String(option.data);
+                        setAnchorId(nextId);
+                        setParentId(nextId);
+                        setSelectedIds(new Set([nextId]));
+                    } })) : (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.selectGame"), focusable: false, children: group?.parentGameName ?? anchorId })), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [mode === "changeParent" ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: members
+                                .filter((member) => existingIds.has(member.gameId))
+                                .map((member) => ({ data: member.gameId, label: member.gameName })), onChange: (option) => setParentId(String(option.data)) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), focusable: false }, member.gameId))), mode !== "changeParent" ? linkable.map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))) : null, mode !== "changeParent" && linkable.length === 0
+                                    ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.emptyCandidates") })
+                                    : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) })] })] }) : null] }) });
 }
 function AssociationsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
     const [records, setRecords] = SP_REACT.useState([]);
+    const [candidates, setCandidates] = SP_REACT.useState([]);
+    const [candidatesReady, setCandidatesReady] = SP_REACT.useState(false);
     const [loading, setLoading] = SP_REACT.useState(true);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
     const [busy, setBusy] = SP_REACT.useState(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const groups = groupsFromRecords(records);
+    const groupedIds = SP_REACT.useMemo(() => new Set(records.flatMap((record) => [record.parentGameId, record.childGameId])), [records]);
+    const ungroupedCandidates = candidates.filter(({ game }) => !groupedIds.has(game.id));
+    const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+    const displayTime = snapshot.settings.displayTime;
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
@@ -68274,6 +68287,28 @@ function AssociationsPage() {
         });
         return () => { cancelled = true; };
     }, [available, refreshCount, snapshot.currentUser]);
+    SP_REACT.useEffect(() => {
+        if (!available) {
+            setCandidates([]);
+            setCandidatesReady(true);
+            return;
+        }
+        let cancelled = false;
+        setCandidatesReady(false);
+        void getAssociationCandidates().then((result) => {
+            if (cancelled)
+                return;
+            setCandidates(result);
+            setCandidatesReady(true);
+        }).catch((cause) => {
+            if (cancelled)
+                return;
+            setCandidates([]);
+            setCandidatesReady(true);
+            setError(translateBackendError(cause));
+        });
+        return () => { cancelled = true; };
+    }, [available, refreshCount, snapshot.currentUser]);
     const refresh = () => setRefreshCount((count) => count + 1);
     const performAction = async (action) => {
         if (busy)
@@ -68290,19 +68325,19 @@ function AssociationsPage() {
             setBusy(false);
         }
     };
-    const openEditor = (initialGame) => {
+    const openEditor = (mode, group) => {
         if (busy)
             return;
-        void performAction(async () => {
-            const candidates = await getAssociationCandidates();
-            if (!candidates.length && !initialGame) {
-                setError(t("playtimeScreens.emptyCandidates"));
-                return;
-            }
-            showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, initialAnchorId: initialGame?.id, initialGame: initialGame, onSaved: refresh }));
-        });
+        if (mode !== "changeParent" && !candidatesReady)
+            return;
+        if (mode !== "changeParent" && !ungroupedCandidates.length) {
+            setError(t("playtimeScreens.emptyCandidates"));
+            return;
+        }
+        setError("");
+        showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, mode: mode, group: group, blockedIds: groupedIds, displayTime: displayTime, onSaved: refresh }));
     };
-    const detach = (record) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const detach = (record) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const result = await detachGameAssociationMember(record.childGameId);
                 if (result.success === false)
@@ -68310,7 +68345,7 @@ function AssociationsPage() {
                 refresh();
             });
         } }));
-    const dissolve = (group) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const dissolve = (group) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const result = await dissolveGameAssociationComponent(group.parentGameId);
                 if (result.success === false)
@@ -68331,7 +68366,14 @@ function AssociationsPage() {
         content = SP_JSX.jsx(PlayTimeLoadingState, {});
     }
     else {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.groupsHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", disabled: busy, onClick: () => openEditor(), children: t("playtimeScreens.createAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] }), groups.length ? groups.map((group) => (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), focusable: false, children: group.parentGameName }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.groupParent"), layout: "inline", disabled: busy, onClick: () => openEditor({ id: group.parentGameId, name: group.parentGameName }), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.removeGroup"), layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId))) : !error && !loading ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noAssociations") }) : null, error && !groups.length ? SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) : null] });
+        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.linkedGames") }), SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeSetup.mergeHint") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", disabled: busy || !candidatesReady, onClick: () => openEditor("create"), children: t("playtimeScreens.createAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] }), groups.length ? groups.map((group) => {
+                    const members = [
+                        { gameId: group.parentGameId, gameName: group.parentGameName },
+                        ...group.children.map((record) => ({ gameId: record.childGameId, gameName: record.childGameName })),
+                    ];
+                    const combined = members.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
+                    return SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), description: contributionLabel(durationById.get(group.parentGameId) ?? 0, combined, displayTime), focusable: false, children: group.parentGameName }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, description: contributionLabel(durationById.get(record.childGameId) ?? 0, combined, displayTime), childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeSetup.addMembers"), layout: "inline", disabled: busy || !candidatesReady || !ungroupedCandidates.length, onClick: () => openEditor("add", group), children: t("playtimeScreens.addAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.groupParent"), layout: "inline", disabled: busy, onClick: () => openEditor("changeParent", group), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.removeGroup"), layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId);
+                }) : !error && !loading ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noAssociations") }) : null, error && !groups.length ? SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) }) : null] });
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.associations"), children: content }));
 }
@@ -71045,7 +71087,7 @@ function ReportsPage() {
 }
 
 const statusKeys = {
-    default: "playtimeScreens.default",
+    default: "playtimeSetup.trackNormally",
     pause: "playtimeScreens.pause",
     hidden: "playtimeScreens.hidden",
     ignore: "playtimeScreens.ignore",
@@ -71085,6 +71127,7 @@ function TrackingStatusPage() {
     const [configs, setConfigs] = SP_REACT.useState([]);
     const [games, setGames] = SP_REACT.useState([]);
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [loadFailed, setLoadFailed] = SP_REACT.useState(false);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
     const [busy, setBusy] = SP_REACT.useState(false);
@@ -71092,10 +71135,12 @@ function TrackingStatusPage() {
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
+            setLoadFailed(false);
             return;
         }
         let cancelled = false;
         setLoading(true);
+        setLoadFailed(false);
         setError("");
         void Promise.all([getAllTrackingConfigs(), getGamesDictionary()]).then(([rules, dictionary]) => {
             if (cancelled)
@@ -71108,6 +71153,7 @@ function TrackingStatusPage() {
             if (cancelled)
                 return;
             setError(translateBackendError(cause));
+            setLoadFailed(true);
             setLoading(false);
         });
         return () => { cancelled = true; };
@@ -71128,7 +71174,7 @@ function TrackingStatusPage() {
             setBusy(false);
         }
     };
-    const remove = (config) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+    const remove = (config) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
             void performAction(async () => {
                 const removed = await removeGameTrackingStatus(config.gameId);
                 if (!removed)
@@ -71138,9 +71184,12 @@ function TrackingStatusPage() {
         } }));
     const update = (gameId, status) => {
         if (status === "default") {
+            // Removing the exception is explicit: confirm first. A stale row without a saved exception just reloads.
             const config = configs.find((item) => item.gameId === gameId);
             if (config)
                 remove(config);
+            else
+                refresh();
             return;
         }
         void performAction(async () => {
@@ -71178,6 +71227,9 @@ function TrackingStatusPage() {
     }
     else if (loading) {
         content = SP_JSX.jsx(PlayTimeLoadingState, {});
+    }
+    else if (loadFailed) {
+        content = (SP_JSX.jsxs(PlayTimeEmptyFocus, { children: [SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeSetup.retry"), layout: "inline", onClick: refresh, children: t("playtimeSetup.retry") })] }));
     }
     else {
         content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingRulesHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.addGameRule"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.allDefault") }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.ruleModes"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
