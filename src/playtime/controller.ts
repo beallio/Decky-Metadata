@@ -163,6 +163,7 @@ export class PlaytimeController {
   private confirmed: PlaytimeSettings | undefined;
   private queued: QueuedSettings | undefined;
   private saving = false;
+  private settingsError = "";
   private providerRegistered = false;
   private overview = new Map<number, PlaytimeOverviewEntry>();
   private readonly provider = {
@@ -240,6 +241,7 @@ export class PlaytimeController {
     const settings = normalizeSettings(next);
     if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName) return false;
     const enabling = settings.enabled && !this.snapshot.settings.enabled;
+    this.settingsError = "";
     if (enabling) this.runtimeReady = false;
     this.publish({
       settings,
@@ -302,7 +304,8 @@ export class PlaytimeController {
         setPlaytimeOverviewProvider(this.provider);
         this.providerRegistered = true;
       }
-      this.publish({ lastError: "" });
+      // A recovered overview must not hide a save error it cannot fix.
+      this.publish({ lastError: this.settingsError });
     } catch (error) {
       if (this.mounted && generation === this.overviewGeneration) {
         this.publish({ lastError: translateBackendError(error) });
@@ -330,6 +333,7 @@ export class PlaytimeController {
     }
     if (!this.isCurrent(generation)) return;
     this.confirmed = settings;
+    this.settingsError = "";
     this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
     this.applyRuntime();
     try {
@@ -366,6 +370,7 @@ export class PlaytimeController {
           this.confirmed = confirmed;
           saved = true;
           if (!this.queued) {
+            this.settingsError = "";
             this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
             this.applyRuntime();
           }
@@ -374,11 +379,12 @@ export class PlaytimeController {
         if (this.isCurrent(generation)) {
           this.queued?.waiters.forEach(({ resolve }) => resolve(false));
           this.queued = undefined;
+          this.settingsError = translateBackendError(error);
           this.publish({
             settings: this.confirmed ?? this.snapshot.settings,
             scope: (this.confirmed ?? this.snapshot.settings).scope,
             busy: false,
-            lastError: translateBackendError(error),
+            lastError: this.settingsError,
           });
           this.applyRuntime();
         }
@@ -400,9 +406,8 @@ export class PlaytimeController {
     void Promise.resolve(ready).then(() => {
       if (!this.mounted || generation !== this.runtimeGeneration) return;
       this.runtimeReady = true;
-      if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
-        this.publish({ currentUser: this.tracker.getCurrentUser() });
-      }
+      // Off keeps the live account visible, so a failed enable restores it instead of hiding it.
+      if (!this.snapshot.conflict.pluginName) this.publish({ currentUser: this.tracker.getCurrentUser() });
       if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview()) return this.refreshOverview();
     }).catch((error) => {
       if (this.mounted && generation === this.runtimeGeneration) this.publish({ lastError: translateBackendError(error) });

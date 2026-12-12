@@ -139,6 +139,35 @@ describe("PlaytimeController", () => {
     harness.controller.stop();
   });
 
+  it("turns PlayTime off while the standalone PlayTime conflict is active", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+    harness.setConflict(true);
+
+    await expect(harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, enabled: false })).resolves.toBe(true);
+
+    expect(harness.settingsStore.set).toHaveBeenCalledOnce();
+    expect(harness.settingsStore.set).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
+    expect(harness.controller.getSnapshot()).toMatchObject({ settings: { enabled: false }, busy: false, lastError: "" });
+    harness.controller.stop();
+  });
+
+  it("keeps the active account when enabling fails", async () => {
+    const harness = setup({ enabled: false, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+    harness.settingsStore.set.mockRejectedValueOnce(new Error("disk full"));
+
+    await expect(harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, enabled: true })).resolves.toBe(false);
+    await flush();
+
+    expect(harness.controller.getSnapshot().settings.enabled).toBe(false);
+    expect(harness.controller.getSnapshot().currentUser).toBe(USER);
+    expect(harness.controller.getSnapshot().lastError).not.toBe("");
+    harness.controller.stop();
+  });
+
   it("reads the current standalone conflict when startup begins", async () => {
     const harness = setup({ enabled: true, import_settings_done: true });
     harness.setConflict(true);
@@ -256,6 +285,57 @@ describe("PlaytimeController", () => {
 
     expect(harness.tracker.setEligibility).toHaveBeenCalledWith(true, false);
     expect(harness.tracker.setEligibility).not.toHaveBeenCalledWith(false, false);
+    harness.controller.stop();
+  });
+
+  it("restores the last confirmed settings and drops queued changes when a save fails", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+
+    harness.settingsStore.set.mockRejectedValueOnce(new Error("disk full"));
+    const failed = harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, reminderToTakeBreaksInterval: 15 });
+    const queued = harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, coverScale: 1.5 });
+    expect(harness.settingsStore.set).toHaveBeenCalledOnce();
+    expect(harness.controller.getSnapshot()).toMatchObject({
+      settings: { enabled: true, reminderToTakeBreaksInterval: 15, coverScale: 1.5 },
+      busy: true,
+    });
+
+    await expect(Promise.all([failed, queued])).resolves.toEqual([false, false]);
+    await flush();
+    expect(harness.settingsStore.set).toHaveBeenCalledOnce();
+    expect(harness.controller.getSnapshot()).toMatchObject({
+      settings: { enabled: true, reminderToTakeBreaksInterval: -1, coverScale: 1, import_settings_done: true },
+      busy: false,
+    });
+    expect(harness.controller.getSnapshot().lastError).not.toBe("");
+
+    await expect(harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, coverScale: 1.25 })).resolves.toBe(true);
+    await flush();
+    expect(harness.settingsStore.set).toHaveBeenCalledTimes(2);
+    expect(harness.controller.getSnapshot()).toMatchObject({ settings: { coverScale: 1.25 }, busy: false, lastError: "" });
+    harness.controller.stop();
+  });
+
+  it("keeps the live Steam account when queued saves fail", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.controller.start();
+    await flush();
+    expect(harness.controller.getSnapshot().currentUser).toBe(USER);
+
+    const otherUser = "76561198000000002";
+    harness.settingsStore.set.mockRejectedValueOnce(new Error("disk full"));
+    const failed = harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, enabled: false });
+    const queued = harness.controller.setSettings({ ...harness.controller.getSnapshot().settings, coverScale: 1.5 });
+    harness.tracker.user(otherUser);
+
+    await expect(Promise.all([failed, queued])).resolves.toEqual([false, false]);
+    await flush();
+    expect(harness.settingsStore.set).toHaveBeenCalledOnce();
+    expect(harness.controller.getSnapshot().settings).toMatchObject({ enabled: true, coverScale: 1 });
+    expect(harness.controller.getSnapshot().currentUser).toBe(otherUser);
+    expect(harness.tracker.setEligibility).toHaveBeenLastCalledWith(true, false);
     harness.controller.stop();
   });
 

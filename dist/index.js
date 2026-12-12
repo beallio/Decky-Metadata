@@ -3719,7 +3719,22 @@ var playtimeSetup$o = {
 	importResultSummary_two: "تم استيراد صفين ({{value}}).",
 	importResultSummary_few: "تم استيراد {{value}} صفوف.",
 	importResultSummary_many: "تم استيراد {{value}} صفًا.",
-	importResultSummary_other: "تم استيراد {{value}} صف."
+	importResultSummary_other: "تم استيراد {{value}} صف.",
+	displayHeading: "العرض",
+	linkedGames: "الألعاب المرتبطة",
+	mergeHint: "عرض الوقت المجمّع على اللعبة الرئيسية في مكتبة Steam. تجمع التقارير الألعاب المرتبطة دائمًا.",
+	deviceHint: "تُظهر آخر مزامنة وقت وصول البيانات، وليس ما إذا كان الجهاز متصلًا.",
+	addMembers: "إضافة ألعاب",
+	longestSession: "أطول جلسة",
+	importExisting: "استيراد البيانات الحالية",
+	clearSearch: "مسح البحث",
+	syncMethod: "طريقة المزامنة",
+	off: "إيقاف",
+	retry: "إعادة المحاولة",
+	lastActivity: "آخر نشاط",
+	combinedTime: "الوقت المجمّع",
+	trackNormally: "التتبع كالمعتاد",
+	otherActions: "مزيد من الإجراءات"
 };
 var conflicts$o = {
 	pluginConflict: "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",
@@ -5023,7 +5038,22 @@ var playtimeSetup$n = {
 	syncNoChange_one: "Синхронизирането завърши. {{value}} партньор вече е актуален.",
 	syncNoChange_other: "Синхронизирането завърши. {{value}} партньори вече са актуални.",
 	importResultSummary_one: "Импортиран е {{value}} ред.",
-	importResultSummary_other: "Импортирани са {{value}} реда."
+	importResultSummary_other: "Импортирани са {{value}} реда.",
+	displayHeading: "Показване",
+	linkedGames: "Свързани игри",
+	mergeHint: "Показвай общото време за основната игра в библиотеката ти в Steam. Справките винаги обединяват свързаните игри.",
+	deviceHint: "Последната синхронизация показва кога са пристигнали данните, а не дали устройството е онлайн.",
+	addMembers: "Добави игри",
+	longestSession: "Най-дълга сесия",
+	importExisting: "Импортирай съществуващи данни",
+	clearSearch: "Изчисти търсенето",
+	syncMethod: "Метод на синхронизация",
+	off: "Изключено",
+	retry: "Опитай отново",
+	lastActivity: "Последна активност",
+	combinedTime: "Общо време",
+	trackNormally: "Проследявай нормално",
+	otherActions: "Още действия"
 };
 var conflicts$n = {
 	pluginConflict: "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",
@@ -6339,7 +6369,22 @@ var playtimeSetup$m = {
 	importResultSummary_one: "Importován {{value}} řádek.",
 	importResultSummary_few: "Importovány {{value}} řádky.",
 	importResultSummary_many: "Importováno {{value}} řádku.",
-	importResultSummary_other: "Importováno {{value}} řádků."
+	importResultSummary_other: "Importováno {{value}} řádků.",
+	displayHeading: "Zobrazení",
+	linkedGames: "Propojené hry",
+	mergeHint: "Zobrazuje celkový čas u hlavní hry v knihovně Steam. Přehledy vždy slučují propojené hry.",
+	deviceHint: "Poslední synchronizace ukazuje, kdy data dorazila, ne zda je zařízení online.",
+	addMembers: "Přidat hry",
+	longestSession: "Nejdelší relace",
+	importExisting: "Importovat stávající data",
+	clearSearch: "Vymazat hledání",
+	syncMethod: "Způsob synchronizace",
+	off: "Vypnuto",
+	retry: "Zkusit znovu",
+	lastActivity: "Poslední aktivita",
+	combinedTime: "Celkový čas",
+	trackNormally: "Sledovat normálně",
+	otherActions: "Další akce"
 };
 var conflicts$m = {
 	pluginConflict: "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",
@@ -7643,7 +7688,22 @@ var playtimeSetup$l = {
 	syncNoChange_one: "Synchronisierung abgeschlossen. {{value}} Gegenstelle ist bereits aktuell.",
 	syncNoChange_other: "Synchronisierung abgeschlossen. {{value}} Gegenstellen sind bereits aktuell.",
 	importResultSummary_one: "{{value}} Zeile importiert.",
-	importResultSummary_other: "{{value}} Zeilen importiert."
+	importResultSummary_other: "{{value}} Zeilen importiert.",
+	displayHeading: "Anzeige",
+	linkedGames: "Verknüpfte Spiele",
+	mergeHint: "Zeigt die kombinierte Spielzeit beim Hauptspiel in deiner Steam-Bibliothek an. Berichte fassen verknüpfte Spiele immer zusammen.",
+	deviceHint: "Die letzte Synchronisierung zeigt, wann Daten eingegangen sind, nicht ob ein Gerät online ist.",
+	addMembers: "Spiele hinzufügen",
+	longestSession: "Längste Sitzung",
+	importExisting: "Vorhandene Daten importieren",
+	clearSearch: "Suche löschen",
+	syncMethod: "Synchronisierungsmethode",
+	off: "Aus",
+	retry: "Erneut versuchen",
+	lastActivity: "Letzte Aktivität",
+	combinedTime: "Kombinierte Zeit",
+	trackNormally: "Normal erfassen",
+	otherActions: "Weitere Aktionen"
 };
 var conflicts$l = {
 	pluginConflict: "{{pluginName}} ist in Decky Loader aktiviert. Deaktiviere dieses Plugin, um {{feature}} hier zu verwenden.",
@@ -8947,7 +9007,22 @@ var playtimeSetup$k = {
 	syncNoChange_one: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευή είναι ήδη ενημερωμένη.",
 	syncNoChange_other: "Ο συγχρονισμός ολοκληρώθηκε. {{value}} συσκευές είναι ήδη ενημερωμένες.",
 	importResultSummary_one: "Εισήχθη {{value}} γραμμή.",
-	importResultSummary_other: "Εισήχθησαν {{value}} γραμμές."
+	importResultSummary_other: "Εισήχθησαν {{value}} γραμμές.",
+	displayHeading: "Εμφάνιση",
+	linkedGames: "Συνδεδεμένα παιχνίδια",
+	mergeHint: "Εμφάνιση του συνδυασμένου χρόνου στο κύριο παιχνίδι της βιβλιοθήκης σου στο Steam. Οι αναφορές συνδυάζουν πάντα τα συνδεδεμένα παιχνίδια.",
+	deviceHint: "Ο τελευταίος συγχρονισμός δείχνει πότε έφτασαν τα δεδομένα, όχι αν η συσκευή είναι σε σύνδεση.",
+	addMembers: "Προσθήκη παιχνιδιών",
+	longestSession: "Μεγαλύτερη συνεδρία",
+	importExisting: "Εισαγωγή υφιστάμενων δεδομένων",
+	clearSearch: "Εκκαθάριση αναζήτησης",
+	syncMethod: "Μέθοδος συγχρονισμού",
+	off: "Ανενεργό",
+	retry: "Δοκιμή ξανά",
+	lastActivity: "Τελευταία δραστηριότητα",
+	combinedTime: "Συνδυασμένος χρόνος",
+	trackNormally: "Κανονική παρακολούθηση",
+	otherActions: "Περισσότερες ενέργειες"
 };
 var conflicts$k = {
 	pluginConflict: "Το {{pluginName}} είναι ενεργό στο Decky Loader. Απενεργοποιήστε αυτό το πρόσθετο για να χρησιμοποιήσετε {{feature}} εδώ.",
@@ -10251,7 +10326,22 @@ var playtimeSetup$j = {
 	syncNoChange_one: "Sync finished. {{value}} peer already up to date.",
 	syncNoChange_other: "Sync finished. {{value}} peers already up to date.",
 	importResultSummary_one: "Imported {{value}} row.",
-	importResultSummary_other: "Imported {{value}} rows."
+	importResultSummary_other: "Imported {{value}} rows.",
+	displayHeading: "Display",
+	linkedGames: "Linked games",
+	mergeHint: "Show combined time on the main game in your Steam Library. Reports always combine linked games.",
+	deviceHint: "Last sync shows when data arrived, not whether a device is online.",
+	addMembers: "Add games",
+	longestSession: "Longest session",
+	importExisting: "Import existing data",
+	clearSearch: "Clear search",
+	syncMethod: "Sync method",
+	off: "Off",
+	retry: "Retry",
+	lastActivity: "Last activity",
+	combinedTime: "Combined time",
+	trackNormally: "Track normally",
+	otherActions: "More actions"
 };
 var conflicts$j = {
 	pluginConflict: "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",
@@ -11561,7 +11651,22 @@ var playtimeSetup$i = {
 	syncNoChange_other: "Sincronización completada. {{value}} dispositivos ya están al día.",
 	importResultSummary_one: "Se importó {{value}} fila.",
 	importResultSummary_many: "Se importaron {{value}} filas.",
-	importResultSummary_other: "Se importaron {{value}} filas."
+	importResultSummary_other: "Se importaron {{value}} filas.",
+	displayHeading: "Visualización",
+	linkedGames: "Juegos vinculados",
+	mergeHint: "Muestra el tiempo combinado en el juego principal de tu biblioteca de Steam. Los informes siempre combinan los juegos vinculados.",
+	deviceHint: "La última sincronización indica cuándo llegaron los datos, no si un dispositivo está en línea.",
+	addMembers: "Añadir juegos",
+	longestSession: "Sesión más larga",
+	importExisting: "Importar datos existentes",
+	clearSearch: "Borrar búsqueda",
+	syncMethod: "Método de sincronización",
+	off: "Desactivado",
+	retry: "Reintentar",
+	lastActivity: "Última actividad",
+	combinedTime: "Tiempo combinado",
+	trackNormally: "Registrar con normalidad",
+	otherActions: "Más acciones"
 };
 var conflicts$i = {
 	pluginConflict: "{{pluginName}} está activado en Decky Loader. Desactiva ese plugin para usar {{feature}} aquí.",
@@ -12865,7 +12970,22 @@ var playtimeSetup$h = {
 	syncNoChange_one: "Synkronointi valmis. {{value}} laite on jo ajan tasalla.",
 	syncNoChange_other: "Synkronointi valmis. {{value}} laitetta on jo ajan tasalla.",
 	importResultSummary_one: "Tuotiin {{value}} rivi.",
-	importResultSummary_other: "Tuotiin {{value}} riviä."
+	importResultSummary_other: "Tuotiin {{value}} riviä.",
+	displayHeading: "Näyttö",
+	linkedGames: "Linkitetyt pelit",
+	mergeHint: "Näytä yhdistetty aika pääpelissä Steam-kirjastossasi. Raportit yhdistävät linkitetyt pelit aina.",
+	deviceHint: "Viimeisin synkronointi näyttää, milloin tiedot saapuivat, ei sitä, onko laite verkossa.",
+	addMembers: "Lisää pelejä",
+	longestSession: "Pisin istunto",
+	importExisting: "Tuo olemassa olevat tiedot",
+	clearSearch: "Tyhjennä haku",
+	syncMethod: "Synkronointitapa",
+	off: "Pois",
+	retry: "Yritä uudelleen",
+	lastActivity: "Viimeisin toiminta",
+	combinedTime: "Yhdistetty aika",
+	trackNormally: "Seuraa normaalisti",
+	otherActions: "Lisää toimintoja"
 };
 var conflicts$h = {
 	pluginConflict: "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",
@@ -14175,7 +14295,22 @@ var playtimeSetup$g = {
 	syncNoChange_other: "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
 	importResultSummary_one: "{{value}} ligne importée.",
 	importResultSummary_many: "{{value}} lignes importées.",
-	importResultSummary_other: "{{value}} lignes importées."
+	importResultSummary_other: "{{value}} lignes importées.",
+	displayHeading: "Affichage",
+	linkedGames: "Jeux liés",
+	mergeHint: "Affichez le temps combiné sur le jeu principal de votre bibliothèque Steam. Les rapports combinent toujours les jeux liés.",
+	deviceHint: "La dernière synchronisation indique quand les données sont arrivées, pas si un appareil est en ligne.",
+	addMembers: "Ajouter des jeux",
+	longestSession: "Session la plus longue",
+	importExisting: "Importer les données existantes",
+	clearSearch: "Effacer la recherche",
+	syncMethod: "Méthode de synchronisation",
+	off: "Désactivé",
+	retry: "Réessayer",
+	lastActivity: "Dernière activité",
+	combinedTime: "Temps combiné",
+	trackNormally: "Suivre normalement",
+	otherActions: "Plus d'actions"
 };
 var conflicts$g = {
 	pluginConflict: "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",
@@ -15485,7 +15620,22 @@ var playtimeSetup$f = {
 	syncNoChange_other: "Sincronizzazione completata. {{value}} dispositivi sono già aggiornati.",
 	importResultSummary_one: "Importata {{value}} riga.",
 	importResultSummary_many: "Importate {{value}} righe.",
-	importResultSummary_other: "Importate {{value}} righe."
+	importResultSummary_other: "Importate {{value}} righe.",
+	displayHeading: "Visualizzazione",
+	linkedGames: "Giochi collegati",
+	mergeHint: "Mostra il tempo combinato sul gioco principale nella tua libreria Steam. I report combinano sempre i giochi collegati.",
+	deviceHint: "L'ultima sincronizzazione indica quando sono arrivati i dati, non se un dispositivo è online.",
+	addMembers: "Aggiungi giochi",
+	longestSession: "Sessione più lunga",
+	importExisting: "Importa dati esistenti",
+	clearSearch: "Cancella ricerca",
+	syncMethod: "Metodo di sincronizzazione",
+	off: "Disattivato",
+	retry: "Riprova",
+	lastActivity: "Ultima attività",
+	combinedTime: "Tempo combinato",
+	trackNormally: "Monitora normalmente",
+	otherActions: "Altre azioni"
 };
 var conflicts$f = {
 	pluginConflict: "{{pluginName}} è abilitato in Decky Loader. Disattiva quel plugin per usare {{feature}} qui.",
@@ -16696,6 +16846,21 @@ var contextMenu$e = {
 	editMetadata: "メタデータを編集..."
 };
 var playtimeSetup$e = {
+	displayHeading: "表示",
+	linkedGames: "リンクされたゲーム",
+	mergeHint: "Steam ライブラリのメインゲームに合計時間を表示します。レポートには常にリンクされたゲームの時間が合算されます。",
+	deviceHint: "最終同期はデータが届いた日時を示すもので、デバイスがオンラインかどうかは示しません。",
+	addMembers: "ゲームを追加",
+	longestSession: "最長セッション",
+	importExisting: "既存データをインポート",
+	clearSearch: "検索をクリア",
+	syncMethod: "同期方法",
+	off: "オフ",
+	retry: "再試行",
+	lastActivity: "最終アクティビティ",
+	combinedTime: "合計時間",
+	trackNormally: "通常どおり記録",
+	otherActions: "その他の操作",
 	title: "PlayTime",
 	enableLabel: "PlayTimeを有効にする",
 	enableDescription: "アクティブなSteamアカウントのプレイ時間を記録します。",
@@ -17995,6 +18160,21 @@ var contextMenu$d = {
 	editMetadata: "მეტამონაცემების რედაქტირება..."
 };
 var playtimeSetup$d = {
+	displayHeading: "ჩვენება",
+	linkedGames: "დაკავშირებული თამაშები",
+	mergeHint: "Steam-ის ბიბლიოთეკაში მთავარ თამაშზე აჩვენე გაერთიანებული დრო. ანგარიშები ყოველთვის აერთიანებს დაკავშირებულ თამაშებს.",
+	deviceHint: "ბოლო სინქრონიზაცია აჩვენებს, როდის ჩამოვიდა მონაცემები და არა იმას, არის თუ არა მოწყობილობა ონლაინ.",
+	addMembers: "თამაშების დამატება",
+	longestSession: "უგრძესი სესია",
+	importExisting: "არსებული მონაცემების იმპორტი",
+	clearSearch: "ძიების გასუფთავება",
+	syncMethod: "სინქრონიზაციის მეთოდი",
+	off: "გამორთული",
+	retry: "ხელახლა ცდა",
+	lastActivity: "ბოლო აქტივობა",
+	combinedTime: "გაერთიანებული დრო",
+	trackNormally: "ჩვეულებრივად თვალყურის დევნება",
+	otherActions: "სხვა მოქმედებები",
 	title: "PlayTime",
 	enableLabel: "PlayTime-ის ჩართვა",
 	enableDescription: "აქტიური Steam ანგარიშის თამაშის დროის ჩაწერა.",
@@ -19298,6 +19478,21 @@ var contextMenu$c = {
 	editMetadata: "메타데이터 편집..."
 };
 var playtimeSetup$c = {
+	displayHeading: "표시",
+	linkedGames: "연결된 게임",
+	mergeHint: "Steam 라이브러리의 기본 게임에 합산 시간을 표시합니다. 보고서에는 항상 연결된 게임의 시간이 합산됩니다.",
+	deviceHint: "마지막 동기화는 데이터가 도착한 시점을 표시하며, 기기가 온라인인지 여부는 나타내지 않습니다.",
+	addMembers: "게임 추가",
+	longestSession: "최장 세션",
+	importExisting: "기존 데이터 가져오기",
+	clearSearch: "검색 지우기",
+	syncMethod: "동기화 방식",
+	off: "꺼짐",
+	retry: "다시 시도",
+	lastActivity: "최근 활동",
+	combinedTime: "합산 시간",
+	trackNormally: "정상적으로 추적",
+	otherActions: "추가 작업",
 	title: "PlayTime",
 	enableLabel: "PlayTime 사용",
 	enableDescription: "현재 Steam 계정의 플레이 시간을 기록합니다.",
@@ -20597,6 +20792,21 @@ var contextMenu$b = {
 	editMetadata: "Metadata bewerken..."
 };
 var playtimeSetup$b = {
+	displayHeading: "Weergave",
+	linkedGames: "Gekoppelde games",
+	mergeHint: "Toon gecombineerde tijd op het hoofdspel in je Steam-bibliotheek. Rapporten combineren altijd gekoppelde games.",
+	deviceHint: "Laatste synchronisatie toont wanneer gegevens binnenkwamen, niet of een apparaat online is.",
+	addMembers: "Games toevoegen",
+	longestSession: "Langste sessie",
+	importExisting: "Bestaande gegevens importeren",
+	clearSearch: "Zoekopdracht wissen",
+	syncMethod: "Synchronisatiemethode",
+	off: "Uit",
+	retry: "Opnieuw proberen",
+	lastActivity: "Laatste activiteit",
+	combinedTime: "Gecombineerde tijd",
+	trackNormally: "Normaal bijhouden",
+	otherActions: "Meer acties",
 	title: "PlayTime",
 	enableLabel: "PlayTime inschakelen",
 	enableDescription: "Registreer speeltijd voor het actieve Steam-account.",
@@ -21903,6 +22113,21 @@ var contextMenu$a = {
 	editMetadata: "Edytuj metadane..."
 };
 var playtimeSetup$a = {
+	displayHeading: "Wyświetlanie",
+	linkedGames: "Połączone gry",
+	mergeHint: "Pokazuj łączny czas na głównej grze w bibliotece Steam. Raporty zawsze łączą połączone gry.",
+	deviceHint: "Ostatnia synchronizacja pokazuje, kiedy dotarły dane, a nie czy urządzenie jest online.",
+	addMembers: "Dodaj gry",
+	longestSession: "Najdłuższa sesja",
+	importExisting: "Importuj istniejące dane",
+	clearSearch: "Wyczyść wyszukiwanie",
+	syncMethod: "Metoda synchronizacji",
+	off: "Wyłączone",
+	retry: "Ponów",
+	lastActivity: "Ostatnia aktywność",
+	combinedTime: "Łączny czas",
+	trackNormally: "Śledź normalnie",
+	otherActions: "Więcej działań",
 	title: "PlayTime",
 	enableLabel: "Włącz PlayTime",
 	enableDescription: "Zapisuj czas gry dla aktywnego konta Steam.",
@@ -23315,7 +23540,22 @@ var playtimeSetup$9 = {
 	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
 	importResultSummary_one: "{{value}} linha importada.",
 	importResultSummary_many: "{{value}} linhas importadas.",
-	importResultSummary_other: "{{value}} linhas importadas."
+	importResultSummary_other: "{{value}} linhas importadas.",
+	displayHeading: "Exibição",
+	linkedGames: "Jogos associados",
+	mergeHint: "Mostra o tempo combinado no jogo principal na sua Biblioteca Steam. Os relatórios sempre combinam os jogos associados.",
+	deviceHint: "A última sincronização mostra quando os dados chegaram, não se um dispositivo está online.",
+	addMembers: "Adicionar jogos",
+	longestSession: "Sessão mais longa",
+	importExisting: "Importar dados existentes",
+	clearSearch: "Limpar pesquisa",
+	syncMethod: "Método de sincronização",
+	off: "Desativado",
+	retry: "Tentar novamente",
+	lastActivity: "Última atividade",
+	combinedTime: "Tempo combinado",
+	trackNormally: "Rastrear normalmente",
+	otherActions: "Mais ações"
 };
 var conflicts$9 = {
 	pluginConflict: "{{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -24625,7 +24865,22 @@ var playtimeSetup$8 = {
 	syncNoChange_other: "Sincronização concluída. {{value}} dispositivos já estão atualizados.",
 	importResultSummary_one: "{{value}} linha importada.",
 	importResultSummary_many: "{{value}} linhas importadas.",
-	importResultSummary_other: "{{value}} linhas importadas."
+	importResultSummary_other: "{{value}} linhas importadas.",
+	displayHeading: "Apresentação",
+	linkedGames: "Jogos associados",
+	mergeHint: "Mostra o tempo combinado no jogo principal na sua Biblioteca Steam. Os relatórios combinam sempre os jogos associados.",
+	deviceHint: "A última sincronização mostra quando os dados chegaram, não se um dispositivo está online.",
+	addMembers: "Adicionar jogos",
+	longestSession: "Sessão mais longa",
+	importExisting: "Importar dados existentes",
+	clearSearch: "Limpar pesquisa",
+	syncMethod: "Método de sincronização",
+	off: "Desativado",
+	retry: "Tentar novamente",
+	lastActivity: "Última atividade",
+	combinedTime: "Tempo combinado",
+	trackNormally: "Acompanhar normalmente",
+	otherActions: "Mais ações"
 };
 var conflicts$8 = {
 	pluginConflict: "O {{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -25935,7 +26190,22 @@ var playtimeSetup$7 = {
 	syncNoChange_other: "Sincronizare încheiată. {{value}} de dispozitive sunt deja actualizate.",
 	importResultSummary_one: "A fost importat {{value}} rând.",
 	importResultSummary_few: "Au fost importate {{value}} rânduri.",
-	importResultSummary_other: "Au fost importate {{value}} de rânduri."
+	importResultSummary_other: "Au fost importate {{value}} de rânduri.",
+	displayHeading: "Afișare",
+	linkedGames: "Jocuri asociate",
+	mergeHint: "Afișează timpul combinat pe jocul principal din Biblioteca Steam. Rapoartele combină întotdeauna jocurile asociate.",
+	deviceHint: "Ultima sincronizare arată când au sosit datele, nu dacă un dispozitiv este online.",
+	addMembers: "Adaugă jocuri",
+	longestSession: "Cea mai lungă sesiune",
+	importExisting: "Importă datele existente",
+	clearSearch: "Golește căutarea",
+	syncMethod: "Metoda de sincronizare",
+	off: "Dezactivat",
+	retry: "Încearcă din nou",
+	lastActivity: "Ultima activitate",
+	combinedTime: "Timp combinat",
+	trackNormally: "Urmărește normal",
+	otherActions: "Mai multe acțiuni"
 };
 var conflicts$7 = {
 	pluginConflict: "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",
@@ -27251,7 +27521,22 @@ var playtimeSetup$6 = {
 	importResultSummary_one: "Импортирована {{value}} строка.",
 	importResultSummary_few: "Импортировано {{value}} строки.",
 	importResultSummary_many: "Импортировано {{value}} строк.",
-	importResultSummary_other: "Импортировано {{value}} строки."
+	importResultSummary_other: "Импортировано {{value}} строки.",
+	displayHeading: "Отображение",
+	linkedGames: "Связанные игры",
+	mergeHint: "Показывать общее время для основной игры в библиотеке Steam. Отчёты всегда объединяют связанные игры.",
+	deviceHint: "Последняя синхронизация показывает, когда поступили данные, а не в сети ли устройство.",
+	addMembers: "Добавить игры",
+	longestSession: "Самая длинная сессия",
+	importExisting: "Импортировать существующие данные",
+	clearSearch: "Очистить поиск",
+	syncMethod: "Способ синхронизации",
+	off: "Выкл.",
+	retry: "Повторить",
+	lastActivity: "Последняя активность",
+	combinedTime: "Общее время",
+	trackNormally: "Отслеживать как обычно",
+	otherActions: "Другие действия"
 };
 var conflicts$6 = {
 	pluginConflict: "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",
@@ -28555,7 +28840,22 @@ var playtimeSetup$5 = {
 	syncNoChange_one: "Sinkronizimi përfundoi. {{value}} pajisje është tashmë e përditësuar.",
 	syncNoChange_other: "Sinkronizimi përfundoi. {{value}} pajisje janë tashmë të përditësuara.",
 	importResultSummary_one: "U importua {{value}} rresht.",
-	importResultSummary_other: "U importuan {{value}} rreshta."
+	importResultSummary_other: "U importuan {{value}} rreshta.",
+	displayHeading: "Shfaqja",
+	linkedGames: "Lojërat e lidhura",
+	mergeHint: "Shfaq kohën e bashkuar te loja kryesore në Bibliotekën Steam. Raportet i bashkojnë gjithmonë lojërat e lidhura.",
+	deviceHint: "Sinkronizimi i fundit tregon kur mbërritën të dhënat, jo nëse një pajisje është online.",
+	addMembers: "Shto lojëra",
+	longestSession: "Sesioni më i gjatë",
+	importExisting: "Importo të dhënat ekzistuese",
+	clearSearch: "Pastro kërkimin",
+	syncMethod: "Metoda e sinkronizimit",
+	off: "Joaktive",
+	retry: "Provo përsëri",
+	lastActivity: "Aktiviteti i fundit",
+	combinedTime: "Koha e bashkuar",
+	trackNormally: "Gjurmo normalisht",
+	otherActions: "Më shumë veprime"
 };
 var conflicts$5 = {
 	pluginConflict: "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",
@@ -29859,7 +30159,22 @@ var playtimeSetup$4 = {
 	syncNoChange_one: "Synkroniseringen är klar. {{value}} enhet är redan uppdaterad.",
 	syncNoChange_other: "Synkroniseringen är klar. {{value}} enheter är redan uppdaterade.",
 	importResultSummary_one: "Importerade {{value}} rad.",
-	importResultSummary_other: "Importerade {{value}} rader."
+	importResultSummary_other: "Importerade {{value}} rader.",
+	displayHeading: "Visning",
+	linkedGames: "Länkade spel",
+	mergeHint: "Visa sammanlagd speltid på huvudspelet i ditt Steam-bibliotek. Rapporter kombinerar alltid länkade spel.",
+	deviceHint: "Senast synkroniserad visar när data kom fram, inte om en enhet är online.",
+	addMembers: "Lägg till spel",
+	longestSession: "Längsta sessionen",
+	importExisting: "Importera befintlig data",
+	clearSearch: "Rensa sökningen",
+	syncMethod: "Synkroniseringsmetod",
+	off: "Av",
+	retry: "Försök igen",
+	lastActivity: "Senaste aktivitet",
+	combinedTime: "Sammanlagd tid",
+	trackNormally: "Spåra normalt",
+	otherActions: "Fler åtgärder"
 };
 var conflicts$4 = {
 	pluginConflict: "{{pluginName}} är aktiverat i Decky Loader. Inaktivera det plugin-programmet för att använda {{feature}} här.",
@@ -31163,7 +31478,22 @@ var playtimeSetup$3 = {
 	syncNoChange_one: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
 	syncNoChange_other: "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
 	importResultSummary_one: "{{value}} satır içe aktarıldı.",
-	importResultSummary_other: "{{value}} satır içe aktarıldı."
+	importResultSummary_other: "{{value}} satır içe aktarıldı.",
+	displayHeading: "Görünüm",
+	linkedGames: "Bağlı oyunlar",
+	mergeHint: "Birleşik süreyi Steam Kütüphanenizdeki ana oyunda göster. Raporlar bağlı oyunları her zaman birleştirir.",
+	deviceHint: "Son senkronizasyon, verilerin ne zaman ulaştığını gösterir; cihazın çevrimiçi olup olmadığını değil.",
+	addMembers: "Oyun ekle",
+	longestSession: "En uzun oturum",
+	importExisting: "Mevcut verileri içe aktar",
+	clearSearch: "Aramayı temizle",
+	syncMethod: "Senkronizasyon yöntemi",
+	off: "Kapalı",
+	retry: "Yeniden dene",
+	lastActivity: "Son etkinlik",
+	combinedTime: "Birleşik süre",
+	trackNormally: "Normal şekilde takip et",
+	otherActions: "Diğer işlemler"
 };
 var conflicts$3 = {
 	pluginConflict: "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
@@ -32479,7 +32809,22 @@ var playtimeSetup$2 = {
 	importResultSummary_one: "Імпортовано {{value}} рядок.",
 	importResultSummary_few: "Імпортовано {{value}} рядки.",
 	importResultSummary_many: "Імпортовано {{value}} рядків.",
-	importResultSummary_other: "Імпортовано {{value}} рядка."
+	importResultSummary_other: "Імпортовано {{value}} рядка.",
+	displayHeading: "Відображення",
+	linkedGames: "Пов’язані ігри",
+	mergeHint: "Показувати об’єднаний час на головній грі у вашій бібліотеці Steam. Звіти завжди об’єднують пов’язані ігри.",
+	deviceHint: "Остання синхронізація показує, коли надійшли дані, а не чи пристрій онлайн.",
+	addMembers: "Додати ігри",
+	longestSession: "Найдовший сеанс",
+	importExisting: "Імпортувати наявні дані",
+	clearSearch: "Очистити пошук",
+	syncMethod: "Метод синхронізації",
+	off: "Вимкнено",
+	retry: "Повторити",
+	lastActivity: "Остання активність",
+	combinedTime: "Об’єднаний час",
+	trackNormally: "Відстежувати як звичайно",
+	otherActions: "Більше дій"
 };
 var conflicts$2 = {
 	pluginConflict: "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
@@ -33777,7 +34122,22 @@ var playtimeSetup$1 = {
 	gameCount_other: "{{value}} 个游戏",
 	syncPublished_other: "同步完成。已更新 {{value}} 个设备。",
 	syncNoChange_other: "同步完成。{{value}} 个设备已是最新。",
-	importResultSummary_other: "已导入 {{value}} 行。"
+	importResultSummary_other: "已导入 {{value}} 行。",
+	displayHeading: "显示",
+	linkedGames: "关联游戏",
+	mergeHint: "在 Steam 库中的主游戏上显示合并时间。报告始终会合并关联游戏。",
+	deviceHint: "上次同步显示的是数据到达的时间，而不是设备是否在线。",
+	addMembers: "添加游戏",
+	longestSession: "最长会话",
+	importExisting: "导入现有数据",
+	clearSearch: "清除搜索",
+	syncMethod: "同步方式",
+	off: "关闭",
+	retry: "重试",
+	lastActivity: "上次活动",
+	combinedTime: "合并时间",
+	trackNormally: "正常追踪",
+	otherActions: "更多操作"
 };
 var conflicts$1 = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中启用。请禁用该插件以在此处使用{{feature}}。",
@@ -35075,7 +35435,22 @@ var playtimeSetup = {
 	gameCount_other: "{{value}} 個遊戲",
 	syncPublished_other: "同步完成。已更新 {{value}} 個裝置。",
 	syncNoChange_other: "同步完成。{{value}} 個裝置已是最新。",
-	importResultSummary_other: "已匯入 {{value}} 列。"
+	importResultSummary_other: "已匯入 {{value}} 列。",
+	displayHeading: "顯示",
+	linkedGames: "關聯遊戲",
+	mergeHint: "在 Steam 媒體庫中的主要遊戲上顯示合併時間。報告一律會合併關聯遊戲。",
+	deviceHint: "上次同步顯示的是資料送達的時間，而不是裝置是否在線。",
+	addMembers: "新增遊戲",
+	longestSession: "最長工作階段",
+	importExisting: "匯入現有資料",
+	clearSearch: "清除搜尋",
+	syncMethod: "同步方式",
+	off: "關閉",
+	retry: "重試",
+	lastActivity: "上次活動",
+	combinedTime: "合併時間",
+	trackNormally: "正常追蹤",
+	otherActions: "更多操作"
 };
 var conflicts = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中啟用。請停用該外掛，才能在此使用{{feature}}。",
@@ -44481,6 +44856,12 @@ class PlaytimeController {
             writable: true,
             value: false
         });
+        Object.defineProperty(this, "settingsError", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: ""
+        });
         Object.defineProperty(this, "providerRegistered", {
             enumerable: true,
             configurable: true,
@@ -44582,6 +44963,7 @@ class PlaytimeController {
         if (settings.enabled && !this.snapshot.settings.enabled && this.snapshot.conflict.pluginName)
             return false;
         const enabling = settings.enabled && !this.snapshot.settings.enabled;
+        this.settingsError = "";
         if (enabling)
             this.runtimeReady = false;
         this.publish({
@@ -44647,7 +45029,8 @@ class PlaytimeController {
                 setPlaytimeOverviewProvider(this.provider);
                 this.providerRegistered = true;
             }
-            this.publish({ lastError: "" });
+            // A recovered overview must not hide a save error it cannot fix.
+            this.publish({ lastError: this.settingsError });
         }
         catch (error) {
             if (this.mounted && generation === this.overviewGeneration) {
@@ -44683,6 +45066,7 @@ class PlaytimeController {
         if (!this.isCurrent(generation))
             return;
         this.confirmed = settings;
+        this.settingsError = "";
         this.publish({ settings, scope: settings.scope, settingsLoaded: true, busy: false, lastError: "" });
         this.applyRuntime();
         try {
@@ -44721,6 +45105,7 @@ class PlaytimeController {
                     this.confirmed = confirmed;
                     saved = true;
                     if (!this.queued) {
+                        this.settingsError = "";
                         this.publish({ settings: confirmed, scope: confirmed.scope, busy: false, lastError: "" });
                         this.applyRuntime();
                     }
@@ -44730,11 +45115,12 @@ class PlaytimeController {
                 if (this.isCurrent(generation)) {
                     this.queued?.waiters.forEach(({ resolve }) => resolve(false));
                     this.queued = undefined;
+                    this.settingsError = translateBackendError(error);
                     this.publish({
                         settings: this.confirmed ?? this.snapshot.settings,
                         scope: (this.confirmed ?? this.snapshot.settings).scope,
                         busy: false,
-                        lastError: translateBackendError(error),
+                        lastError: this.settingsError,
                     });
                     this.applyRuntime();
                 }
@@ -44761,9 +45147,9 @@ class PlaytimeController {
             if (!this.mounted || generation !== this.runtimeGeneration)
                 return;
             this.runtimeReady = true;
-            if (this.snapshot.settings.enabled && !this.snapshot.conflict.pluginName) {
+            // Off keeps the live account visible, so a failed enable restores it instead of hiding it.
+            if (!this.snapshot.conflict.pluginName)
                 this.publish({ currentUser: this.tracker.getCurrentUser() });
-            }
             if (this.overviewGeneration === overviewGeneration && this.shouldProvideOverview())
                 return this.refreshOverview();
         }).catch((error) => {
@@ -58062,10 +58448,9 @@ function PlayTimeSection() {
     const [r2Busy, setR2Busy] = SP_REACT.useState(false);
     const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
     const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
-    const preferenceDisabled = controlsDisabled || !snapshot.settings.enabled;
     const settings = snapshot.settings;
     const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
-    const toolsDisabled = controlsDisabled || !settings.enabled || Boolean(snapshot.conflict.pluginName);
+    const toolsDisabled = controlsDisabled || Boolean(snapshot.conflict.pluginName);
     const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
     const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
     const refreshImportScan = playtimeSetupStore.refreshImportScan;
@@ -58191,7 +58576,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.trackingStatus"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.associations"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.manualAdjust"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("settings.action.view") }), snapshot.conflict.pluginName && notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.preferencesHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: preferenceDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: preferenceDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: preferenceDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: preferenceDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: preferenceDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), checked: settings.isMergedPlaytimeEnabled, disabled: preferenceDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importHeading") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, settings.enabled && scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null, canImport && snapshot.conflict.pluginName ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null] })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncStatus?.last_error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(syncStatus.last_error) }) }) : null, syncError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncError }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : t("playtimeSetup.syncNow") }) }), syncResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {

@@ -915,7 +915,22 @@
     "importResultSummary_one": "Импортирована {{value}} строка.",
     "importResultSummary_few": "Импортировано {{value}} строки.",
     "importResultSummary_many": "Импортировано {{value}} строк.",
-    "importResultSummary_other": "Импортировано {{value}} строки."
+    "importResultSummary_other": "Импортировано {{value}} строки.",
+    "displayHeading": "Отображение",
+    "linkedGames": "Связанные игры",
+    "mergeHint": "Показывать общее время для основной игры в библиотеке Steam. Отчёты всегда объединяют связанные игры.",
+    "deviceHint": "Последняя синхронизация показывает, когда поступили данные, а не в сети ли устройство.",
+    "addMembers": "Добавить игры",
+    "longestSession": "Самая длинная сессия",
+    "importExisting": "Импортировать существующие данные",
+    "clearSearch": "Очистить поиск",
+    "syncMethod": "Способ синхронизации",
+    "off": "Выкл.",
+    "retry": "Повторить",
+    "lastActivity": "Последняя активность",
+    "combinedTime": "Общее время",
+    "trackNormally": "Отслеживать как обычно",
+    "otherActions": "Другие действия"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",

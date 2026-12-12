@@ -903,7 +903,22 @@
     "syncNoChange_one": "Sync finished. {{value}} peer already up to date.",
     "syncNoChange_other": "Sync finished. {{value}} peers already up to date.",
     "importResultSummary_one": "Imported {{value}} row.",
-    "importResultSummary_other": "Imported {{value}} rows."
+    "importResultSummary_other": "Imported {{value}} rows.",
+    "displayHeading": "Display",
+    "linkedGames": "Linked games",
+    "mergeHint": "Show combined time on the main game in your Steam Library. Reports always combine linked games.",
+    "deviceHint": "Last sync shows when data arrived, not whether a device is online.",
+    "addMembers": "Add games",
+    "longestSession": "Longest session",
+    "importExisting": "Import existing data",
+    "clearSearch": "Clear search",
+    "syncMethod": "Sync method",
+    "off": "Off",
+    "retry": "Retry",
+    "lastActivity": "Last activity",
+    "combinedTime": "Combined time",
+    "trackNormally": "Track normally",
+    "otherActions": "More actions"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",

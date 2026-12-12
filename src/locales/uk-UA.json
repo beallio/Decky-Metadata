@@ -915,7 +915,22 @@
     "importResultSummary_one": "Імпортовано {{value}} рядок.",
     "importResultSummary_few": "Імпортовано {{value}} рядки.",
     "importResultSummary_many": "Імпортовано {{value}} рядків.",
-    "importResultSummary_other": "Імпортовано {{value}} рядка."
+    "importResultSummary_other": "Імпортовано {{value}} рядка.",
+    "displayHeading": "Відображення",
+    "linkedGames": "Пов’язані ігри",
+    "mergeHint": "Показувати об’єднаний час на головній грі у вашій бібліотеці Steam. Звіти завжди об’єднують пов’язані ігри.",
+    "deviceHint": "Остання синхронізація показує, коли надійшли дані, а не чи пристрій онлайн.",
+    "addMembers": "Додати ігри",
+    "longestSession": "Найдовший сеанс",
+    "importExisting": "Імпортувати наявні дані",
+    "clearSearch": "Очистити пошук",
+    "syncMethod": "Метод синхронізації",
+    "off": "Вимкнено",
+    "retry": "Повторити",
+    "lastActivity": "Остання активність",
+    "combinedTime": "Об’єднаний час",
+    "trackNormally": "Відстежувати як звичайно",
+    "otherActions": "Більше дій"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",

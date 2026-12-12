@@ -903,7 +903,22 @@
     "syncNoChange_one": "Синхронизирането завърши. {{value}} партньор вече е актуален.",
     "syncNoChange_other": "Синхронизирането завърши. {{value}} партньори вече са актуални.",
     "importResultSummary_one": "Импортиран е {{value}} ред.",
-    "importResultSummary_other": "Импортирани са {{value}} реда."
+    "importResultSummary_other": "Импортирани са {{value}} реда.",
+    "displayHeading": "Показване",
+    "linkedGames": "Свързани игри",
+    "mergeHint": "Показвай общото време за основната игра в библиотеката ти в Steam. Справките винаги обединяват свързаните игри.",
+    "deviceHint": "Последната синхронизация показва кога са пристигнали данните, а не дали устройството е онлайн.",
+    "addMembers": "Добави игри",
+    "longestSession": "Най-дълга сесия",
+    "importExisting": "Импортирай съществуващи данни",
+    "clearSearch": "Изчисти търсенето",
+    "syncMethod": "Метод на синхронизация",
+    "off": "Изключено",
+    "retry": "Опитай отново",
+    "lastActivity": "Последна активност",
+    "combinedTime": "Общо време",
+    "trackNormally": "Проследявай нормално",
+    "otherActions": "Още действия"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",

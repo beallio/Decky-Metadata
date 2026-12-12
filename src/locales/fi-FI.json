@@ -903,7 +903,22 @@
     "syncNoChange_one": "Synkronointi valmis. {{value}} laite on jo ajan tasalla.",
     "syncNoChange_other": "Synkronointi valmis. {{value}} laitetta on jo ajan tasalla.",
     "importResultSummary_one": "Tuotiin {{value}} rivi.",
-    "importResultSummary_other": "Tuotiin {{value}} riviä."
+    "importResultSummary_other": "Tuotiin {{value}} riviä.",
+    "displayHeading": "Näyttö",
+    "linkedGames": "Linkitetyt pelit",
+    "mergeHint": "Näytä yhdistetty aika pääpelissä Steam-kirjastossasi. Raportit yhdistävät linkitetyt pelit aina.",
+    "deviceHint": "Viimeisin synkronointi näyttää, milloin tiedot saapuivat, ei sitä, onko laite verkossa.",
+    "addMembers": "Lisää pelejä",
+    "longestSession": "Pisin istunto",
+    "importExisting": "Tuo olemassa olevat tiedot",
+    "clearSearch": "Tyhjennä haku",
+    "syncMethod": "Synkronointitapa",
+    "off": "Pois",
+    "retry": "Yritä uudelleen",
+    "lastActivity": "Viimeisin toiminta",
+    "combinedTime": "Yhdistetty aika",
+    "trackNormally": "Seuraa normaalisti",
+    "otherActions": "Lisää toimintoja"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",

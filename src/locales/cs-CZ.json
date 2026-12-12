@@ -915,7 +915,22 @@
     "importResultSummary_one": "Importován {{value}} řádek.",
     "importResultSummary_few": "Importovány {{value}} řádky.",
     "importResultSummary_many": "Importováno {{value}} řádku.",
-    "importResultSummary_other": "Importováno {{value}} řádků."
+    "importResultSummary_other": "Importováno {{value}} řádků.",
+    "displayHeading": "Zobrazení",
+    "linkedGames": "Propojené hry",
+    "mergeHint": "Zobrazuje celkový čas u hlavní hry v knihovně Steam. Přehledy vždy slučují propojené hry.",
+    "deviceHint": "Poslední synchronizace ukazuje, kdy data dorazila, ne zda je zařízení online.",
+    "addMembers": "Přidat hry",
+    "longestSession": "Nejdelší relace",
+    "importExisting": "Importovat stávající data",
+    "clearSearch": "Vymazat hledání",
+    "syncMethod": "Způsob synchronizace",
+    "off": "Vypnuto",
+    "retry": "Zkusit znovu",
+    "lastActivity": "Poslední aktivita",
+    "combinedTime": "Celkový čas",
+    "trackNormally": "Sledovat normálně",
+    "otherActions": "Další akce"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",

@@ -909,7 +909,22 @@
     "syncNoChange_other": "Sincronizare încheiată. {{value}} de dispozitive sunt deja actualizate.",
     "importResultSummary_one": "A fost importat {{value}} rând.",
     "importResultSummary_few": "Au fost importate {{value}} rânduri.",
-    "importResultSummary_other": "Au fost importate {{value}} de rânduri."
+    "importResultSummary_other": "Au fost importate {{value}} de rânduri.",
+    "displayHeading": "Afișare",
+    "linkedGames": "Jocuri asociate",
+    "mergeHint": "Afișează timpul combinat pe jocul principal din Biblioteca Steam. Rapoartele combină întotdeauna jocurile asociate.",
+    "deviceHint": "Ultima sincronizare arată când au sosit datele, nu dacă un dispozitiv este online.",
+    "addMembers": "Adaugă jocuri",
+    "longestSession": "Cea mai lungă sesiune",
+    "importExisting": "Importă datele existente",
+    "clearSearch": "Golește căutarea",
+    "syncMethod": "Metoda de sincronizare",
+    "off": "Dezactivat",
+    "retry": "Încearcă din nou",
+    "lastActivity": "Ultima activitate",
+    "combinedTime": "Timp combinat",
+    "trackNormally": "Urmărește normal",
+    "otherActions": "Mai multe acțiuni"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",

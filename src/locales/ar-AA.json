@@ -927,7 +927,22 @@
     "importResultSummary_two": "تم استيراد صفين ({{value}}).",
     "importResultSummary_few": "تم استيراد {{value}} صفوف.",
     "importResultSummary_many": "تم استيراد {{value}} صفًا.",
-    "importResultSummary_other": "تم استيراد {{value}} صف."
+    "importResultSummary_other": "تم استيراد {{value}} صف.",
+    "displayHeading": "العرض",
+    "linkedGames": "الألعاب المرتبطة",
+    "mergeHint": "عرض الوقت المجمّع على اللعبة الرئيسية في مكتبة Steam. تجمع التقارير الألعاب المرتبطة دائمًا.",
+    "deviceHint": "تُظهر آخر مزامنة وقت وصول البيانات، وليس ما إذا كان الجهاز متصلًا.",
+    "addMembers": "إضافة ألعاب",
+    "longestSession": "أطول جلسة",
+    "importExisting": "استيراد البيانات الحالية",
+    "clearSearch": "مسح البحث",
+    "syncMethod": "طريقة المزامنة",
+    "off": "إيقاف",
+    "retry": "إعادة المحاولة",
+    "lastActivity": "آخر نشاط",
+    "combinedTime": "الوقت المجمّع",
+    "trackNormally": "التتبع كالمعتاد",
+    "otherActions": "مزيد من الإجراءات"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",

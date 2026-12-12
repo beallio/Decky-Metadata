@@ -909,7 +909,22 @@
     "syncNoChange_other": "Synchronisation terminée. {{value}} pairs sont déjà à jour.",
     "importResultSummary_one": "{{value}} ligne importée.",
     "importResultSummary_many": "{{value}} lignes importées.",
-    "importResultSummary_other": "{{value}} lignes importées."
+    "importResultSummary_other": "{{value}} lignes importées.",
+    "displayHeading": "Affichage",
+    "linkedGames": "Jeux liés",
+    "mergeHint": "Affichez le temps combiné sur le jeu principal de votre bibliothèque Steam. Les rapports combinent toujours les jeux liés.",
+    "deviceHint": "La dernière synchronisation indique quand les données sont arrivées, pas si un appareil est en ligne.",
+    "addMembers": "Ajouter des jeux",
+    "longestSession": "Session la plus longue",
+    "importExisting": "Importer les données existantes",
+    "clearSearch": "Effacer la recherche",
+    "syncMethod": "Méthode de synchronisation",
+    "off": "Désactivé",
+    "retry": "Réessayer",
+    "lastActivity": "Dernière activité",
+    "combinedTime": "Temps combiné",
+    "trackNormally": "Suivre normalement",
+    "otherActions": "Plus d'actions"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",

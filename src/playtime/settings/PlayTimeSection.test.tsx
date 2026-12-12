@@ -179,6 +179,8 @@ const modalComponent = () => {
 const control = (tree: unknown, type: string, value: string) => nodes(tree).find((node) =>
   node.type === type && (node.props?.label === value || node.props?.children === value),
 );
+const toolButtons = (tree: unknown) => nodes(tree).filter((node) =>
+  String(node.props?.["data-settings-focus-key"] ?? "").startsWith("playtime-tool-"));
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -247,17 +249,36 @@ describe("PlayTime settings setup", () => {
     expect(harness.api.importScan).toHaveBeenCalledOnce();
   });
 
-  it("does not show stuck loading states or active sync controls while PlayTime is off", async () => {
+  it("hides dependent setup UI while PlayTime is off and enabling keeps the other settings", async () => {
     harness.syncStatusValue.r2.configured = true;
     harness.snapshot.settings.enabled = false;
-    const tree = renderSection();
+    const tree = await mountedSection();
+    const toggle = control(tree, "ToggleField", "playtimeSetup.enableLabel")!;
+
+    expect(toggle.props?.checked).toBe(false);
+    expect(toggle.props?.disabled).toBe(false);
+    expect(toolButtons(tree)).toHaveLength(0);
+    expect(nodes(tree).some((node) => node.type === "DropdownItem")).toBe(false);
+    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")).toBeUndefined();
+    expect(control(tree, "ButtonItem", "playtimeSetup.disconnectR2")).toBeUndefined();
+    expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
     expect(nodes(tree).some((node) => node.type === "Field" && [
       "playtimeSetup.loading",
       "playtimeSetup.importScanLoading",
       "playtimeSetup.importScanEmpty",
     ].includes(String(node.props?.children)))).toBe(false);
-    expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")?.props?.disabled).toBe(true);
-    expect(control(tree, "ButtonItem", "playtimeSetup.disconnectR2")?.props?.disabled).toBe(true);
+
+    toggle.props?.onChange(true);
+    expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({
+      enabled: true,
+      reminderToTakeBreaksInterval: -1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      coverScale: 1,
+      selectedSortByOption: "mostPlayed",
+      isMergedPlaytimeEnabled: false,
+      weekStartsOn: 1,
+      scope: "all",
+    }));
   });
   it("blocks enabling PlayTime while a conflicting plugin is active", async () => {
     harness.snapshot.conflict.pluginName = "PlayTime";
@@ -268,6 +289,17 @@ describe("PlayTime settings setup", () => {
     expect(toggle.props?.disabled).toBe(true);
     toggle.props?.onChange(true);
     expect(harness.controller.setSettings).not.toHaveBeenCalled();
+  });
+
+  it("lets an enabled PlayTime be turned off while a conflicting plugin is active", async () => {
+    harness.snapshot.conflict.pluginName = "PlayTime";
+    const tree = await mountedSection();
+    const toggle = control(tree, "ToggleField", "playtimeSetup.enableLabel")!;
+
+    expect(toggle.props?.checked).toBe(true);
+    expect(toggle.props?.disabled).toBe(false);
+    toggle.props?.onChange(false);
+    expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
   });
 
   it("saves the selected scope to PlayTime settings", async () => {
@@ -495,6 +527,19 @@ describe("PlayTime settings setup", () => {
     expect(nodes(modalTree).some((node) => node.type === "ToggleField" && node.props?.label === "76561198000000002")).toBe(true);
   });
 
+  it("shows the active account above the enable toggle", async () => {
+    (globalThis as Record<string, unknown>).App = {
+      m_CurrentUser: { strSteamID: "76561198000000001", strPersonaName: "DeckPlayer" },
+    };
+    const list = nodes(await mountedSection());
+    const account = list.findIndex((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount");
+    const toggle = list.findIndex((node) => node.type === "ToggleField" && node.props?.label === "playtimeSetup.enableLabel");
+
+    expect(account).toBeGreaterThan(-1);
+    expect(toggle).toBeGreaterThan(account);
+    expect(list[account].props?.children).toBe("DeckPlayer");
+  });
+
 
   it("waits for disconnect confirmation before removing R2", async () => {
     harness.syncStatusValue = {
@@ -513,49 +558,43 @@ describe("PlayTime settings setup", () => {
     await settle();
     expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
   });
-  it("disables all PlayTime tools without a warning banner when PlayTime is simply off", async () => {
+  it("hides PlayTime tools and shows no warning banner when PlayTime is simply off", async () => {
     harness.snapshot.settings.enabled = false;
     const tree = await mountedSection();
-    const toolButtons = nodes(tree).filter((node) => node.type === "ButtonItem"
-      && ["playtimeSetup.reports", "playtimeSetup.trackingStatus", "playtimeSetup.associations", "playtimeSetup.manualAdjust"].includes(node.props?.label));
-    expect(toolButtons.map((button) => button.props?.label)).toEqual([
-      "playtimeSetup.reports",
-      "playtimeSetup.trackingStatus",
-      "playtimeSetup.associations",
-      "playtimeSetup.manualAdjust",
-    ]);
-    expect(toolButtons.every((button) => button.props?.disabled)).toBe(true);
+
+    expect(toolButtons(tree)).toHaveLength(0);
     expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtimeSetup.enableLabel")).toBe(false);
     expect(nodes(tree).some((node) => node.type === "div" && node.props?.style?.status === "warning")).toBe(false);
   });
 
-  it("opens PlayTime tool sub-pages with stable opener focus keys so B returns to the same View button", async () => {
+  it("lists tools as Reports, manage playtime, tracking and linked games, then opens each with a stable focus key", async () => {
     const tree = await mountedSection();
     const expected = [
-      ["playtimeSetup.reports", "/decky-metadata-playtime/reports", "playtime-tool-reports"],
-      ["playtimeSetup.trackingStatus", "/decky-metadata-playtime/tracking", "playtime-tool-tracking"],
-      ["playtimeSetup.associations", "/decky-metadata-playtime/associations", "playtime-tool-associations"],
-      ["playtimeSetup.manualAdjust", "/decky-metadata-playtime/adjust", "playtime-tool-adjust"],
+      ["playtime-tool-reports", "/decky-metadata-playtime/reports"],
+      ["playtime-tool-adjust", "/decky-metadata-playtime/adjust"],
+      ["playtime-tool-tracking", "/decky-metadata-playtime/tracking"],
+      ["playtime-tool-associations", "/decky-metadata-playtime/associations"],
     ] as const;
 
-    for (const [label, route, focusKey] of expected) {
-      const button = control(tree, "ButtonItem", label)!;
+    expect(toolButtons(tree).map((button) => button.props?.["data-settings-focus-key"]))
+      .toEqual(expected.map(([focusKey]) => focusKey));
+    for (const [focusKey, route] of expected) {
+      const button = nodes(tree).find((node) => node.props?.["data-settings-focus-key"] === focusKey)!;
       expect(button.props?.navKey).toBe(focusKey);
-      expect(button.props?.["data-settings-focus-key"]).toBe(focusKey);
+      expect(button.props?.disabled).toBe(false);
       button.props?.onClick();
       expect(harness.openSettingsSubpage).toHaveBeenLastCalledWith(route, focusKey, "playtime");
     }
   });
 
-  it("disables tools and shows the conflict reason when a competing plugin is active", async () => {
+  it("keeps tools unusable and shows the conflict reason under the toggle when a competing plugin is active", async () => {
     harness.snapshot.conflict.pluginName = "PlayTime";
-    const tree = await mountedSection();
-    const tools = nodes(tree).filter((node) => node.type === "ButtonItem"
-      && ["playtimeSetup.reports", "playtimeSetup.trackingStatus", "playtimeSetup.associations", "playtimeSetup.manualAdjust"].includes(node.props?.label));
+    const list = nodes(await mountedSection());
+    const toggle = list.findIndex((node) => node.type === "ToggleField" && node.props?.label === "playtimeSetup.enableLabel");
+    const notice = list.findIndex((node) => node.type === "div" && node.props?.children === "playtime conflict");
 
-    expect(tools).toHaveLength(4);
-    expect(tools.every((button) => button.props?.disabled)).toBe(true);
-    expect(nodes(tree).some((node) => node.type === "div" && node.props?.children === "playtime conflict")).toBe(true);
+    expect(toolButtons(list).every((node) => node.props?.disabled)).toBe(true);
+    expect(notice).toBeGreaterThan(toggle);
   });
 
   it("offers Test connection for a configured R2 bucket", async () => {

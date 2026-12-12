@@ -903,7 +903,22 @@
     "syncNoChange_one": "Sinkronizimi përfundoi. {{value}} pajisje është tashmë e përditësuar.",
     "syncNoChange_other": "Sinkronizimi përfundoi. {{value}} pajisje janë tashmë të përditësuara.",
     "importResultSummary_one": "U importua {{value}} rresht.",
-    "importResultSummary_other": "U importuan {{value}} rreshta."
+    "importResultSummary_other": "U importuan {{value}} rreshta.",
+    "displayHeading": "Shfaqja",
+    "linkedGames": "Lojërat e lidhura",
+    "mergeHint": "Shfaq kohën e bashkuar te loja kryesore në Bibliotekën Steam. Raportet i bashkojnë gjithmonë lojërat e lidhura.",
+    "deviceHint": "Sinkronizimi i fundit tregon kur mbërritën të dhënat, jo nëse një pajisje është online.",
+    "addMembers": "Shto lojëra",
+    "longestSession": "Sesioni më i gjatë",
+    "importExisting": "Importo të dhënat ekzistuese",
+    "clearSearch": "Pastro kërkimin",
+    "syncMethod": "Metoda e sinkronizimit",
+    "off": "Joaktive",
+    "retry": "Provo përsëri",
+    "lastActivity": "Aktiviteti i fundit",
+    "combinedTime": "Koha e bashkuar",
+    "trackNormally": "Gjurmo normalisht",
+    "otherActions": "Më shumë veprime"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",

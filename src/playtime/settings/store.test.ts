@@ -97,6 +97,51 @@ describe("PlayTime setup store", () => {
     expect(store.getSnapshot().syncStatus).toBeNull();
     expect(store.getSnapshot().syncLoading).toBe(false);
   });
+  it("keeps the last good sync data and reports the failure when a refresh fails", async () => {
+    const status = {
+      device_id: "local",
+      mode: "none" as const,
+      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+      r2: { configured: false, bucket: null, endpoint_host: null },
+      peers: [],
+      last_publish_at: null,
+      last_sync_at: null,
+      last_error: null,
+    };
+    const store = createPlaytimeSetupStore({
+      importScan: vi.fn(async () => ({ available: false, accounts: [], legacy: null })),
+      syncStatus: vi.fn()
+        .mockResolvedValueOnce(status)
+        .mockRejectedValueOnce(new Error("sync unavailable")),
+    });
+
+    await store.refreshSyncStatus();
+    await store.refreshSyncStatus();
+
+    expect(store.getSnapshot().syncStatus).toEqual(status);
+    expect(store.getSnapshot().syncError).toBe("sync unavailable");
+    expect(store.getSnapshot().syncLoading).toBe(false);
+  });
+
+  it("ignores an older sync failure after a newer refresh succeeds", async () => {
+    const firstReply = Promise.withResolvers<{ mode: string }>();
+    const store = createPlaytimeSetupStore({
+      importScan: vi.fn(async () => ({ available: false, accounts: [], legacy: null })),
+      syncStatus: vi.fn()
+        .mockReturnValueOnce(firstReply.promise)
+        .mockResolvedValueOnce({ mode: "new" }),
+    });
+
+    const first = store.refreshSyncStatus();
+    await store.refreshSyncStatus();
+    firstReply.reject(new Error("sync unavailable"));
+    await first;
+
+    expect(store.getSnapshot().syncStatus?.mode).toBe("new");
+    expect(store.getSnapshot().syncError).toBe("");
+    expect(store.getSnapshot().syncLoading).toBe(false);
+  });
+
   it("ignores an older sync reply after a newer refresh completes", async () => {
     let resolveFirst!: (value: { mode: string }) => void;
     const firstReply = new Promise<{ mode: string }>((resolve) => { resolveFirst = resolve; });

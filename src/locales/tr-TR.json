@@ -903,7 +903,22 @@
     "syncNoChange_one": "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
     "syncNoChange_other": "Senkronizasyon tamamlandı. {{value}} cihaz zaten güncel.",
     "importResultSummary_one": "{{value}} satır içe aktarıldı.",
-    "importResultSummary_other": "{{value}} satır içe aktarıldı."
+    "importResultSummary_other": "{{value}} satır içe aktarıldı.",
+    "displayHeading": "Görünüm",
+    "linkedGames": "Bağlı oyunlar",
+    "mergeHint": "Birleşik süreyi Steam Kütüphanenizdeki ana oyunda göster. Raporlar bağlı oyunları her zaman birleştirir.",
+    "deviceHint": "Son senkronizasyon, verilerin ne zaman ulaştığını gösterir; cihazın çevrimiçi olup olmadığını değil.",
+    "addMembers": "Oyun ekle",
+    "longestSession": "En uzun oturum",
+    "importExisting": "Mevcut verileri içe aktar",
+    "clearSearch": "Aramayı temizle",
+    "syncMethod": "Senkronizasyon yöntemi",
+    "off": "Kapalı",
+    "retry": "Yeniden dene",
+    "lastActivity": "Son etkinlik",
+    "combinedTime": "Birleşik süre",
+    "trackNormally": "Normal şekilde takip et",
+    "otherActions": "Diğer işlemler"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
