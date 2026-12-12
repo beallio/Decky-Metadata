@@ -59,6 +59,7 @@ const SESSION_LIMIT = 50;
 const SESSION_SORT_OPTIONS: readonly GameSessionSort[] = ["newest", "oldest", "longest"];
 const WEEKDAY_COLOR = "#1a9fff";
 const WEEKEND_COLOR = "#9b5cff";
+const UNKNOWN_DEVICE_COLOR = "#67707b";
 
 const dateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -324,6 +325,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     weekendSeconds,
     longestSessionSeconds,
     dailyDeviceTotals,
+    monthDeviceTotals,
   } = useMemo(() => {
     const totals = Array.from({ length: 12 }, () => 0);
     const counts = Array.from({ length: 12 }, () => 0);
@@ -331,6 +333,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     let weekend = 0;
     let longest = 0;
     const byDevice = new Map<string, number>();
+    const byMonthDevice = Array.from({ length: 12 }, () => new Map<string, number>());
 
     for (const day of daily?.data ?? []) {
       const month = Number(day.date.slice(5, 7)) - 1;
@@ -351,6 +354,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
           if (item.duration > longest) longest = item.duration;
           if (item.deviceId && item.duration > 0) {
             byDevice.set(item.deviceId, (byDevice.get(item.deviceId) ?? 0) + item.duration);
+            if (month >= 0 && month < 12) {
+              const monthDevices = byMonthDevice[month]!;
+              monthDevices.set(item.deviceId, (monthDevices.get(item.deviceId) ?? 0) + item.duration);
+            }
           }
         }
       }
@@ -366,6 +373,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       weekendSeconds: weekend,
       longestSessionSeconds: longest,
       dailyDeviceTotals: byDevice,
+      monthDeviceTotals: byMonthDevice,
     };
   }, [daily]);
 
@@ -419,6 +427,30 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     () => new Map(deviceSegments.map((segment) => [segment.id, segment.name])),
     [deviceSegments],
   );
+
+  // Months with device attribution stack local/remote contributions; unattributed time keeps the bar total intact.
+  const monthDeviceSegments = useMemo(() => monthDeviceTotals.map((byDevice, month) => {
+    const total = monthTotals[month] ?? 0;
+    if (total <= 0 || byDevice.size === 0) return [];
+    const known: Array<{ deviceId: string; seconds: number }> = [];
+    let knownSeconds = 0;
+    for (const device of deviceSegments) {
+      const seconds = byDevice.get(device.id) ?? 0;
+      if (seconds <= 0) continue;
+      known.push({ deviceId: device.id, seconds });
+      knownSeconds += seconds;
+    }
+    const unattributed = total - knownSeconds;
+    if (unattributed > 0) known.push({ deviceId: "unknown", seconds: unattributed });
+    const denominator = Math.max(total, knownSeconds);
+    return known.map((segment) => ({
+      ...segment,
+      percent: (segment.seconds / denominator) * 100,
+      color: segment.deviceId === "unknown"
+        ? UNKNOWN_DEVICE_COLOR
+        : deviceColorById.get(segment.deviceId) ?? UNKNOWN_DEVICE_COLOR,
+    }));
+  }), [deviceColorById, deviceSegments, monthDeviceTotals, monthTotals]);
 
   const maxMonthSeconds = Math.max(0, ...monthTotals);
   const peakMonth = useMemo(() => {
@@ -883,10 +915,17 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                       : 0;
                     const isFiltered = selectedMonth === month;
                     const isPreview = detailMonth === month && !isFiltered;
+                    const monthSegments = monthDeviceSegments[month] ?? [];
                     return (
                       <Focusable
                         key={month}
                         data-activity-month={month}
+                        aria-label={seconds > 0
+                          ? t("playtimeScreens.monthSummary", {
+                            month: monthYearLabel(month),
+                            duration: formatPlaytimeDuration(seconds, displayTime),
+                          })
+                          : t("playtimeScreens.monthSummaryEmpty", { month: monthYearLabel(month) })}
                         className={`${playtimeReportsClass}__daily-col${isFiltered ? " is-month-filter" : ""}${isPreview ? " is-selected" : ""}`}
                         noFocusRing
                         onGamepadFocus={() => setFocusedMonth(month)}
@@ -898,10 +937,29 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                           : t("playtimeScreens.filterMonthActionHint")}
                       >
                         <div className={`${playtimeReportsClass}__daily-track`} aria-hidden="true">
-                          <div
-                            className={`${playtimeReportsClass}__daily-fill${seconds <= 0 ? " is-zero" : ""}`}
-                            style={{ height: seconds > 0 ? `${heightPercent}%` : "2px" }}
-                          />
+                          {monthSegments.length > 0 ? (
+                            <div
+                              className={`${playtimeReportsClass}__daily-stack`}
+                              data-activity-month-stack={month}
+                              data-activity-month-total={seconds}
+                              style={{ height: `${heightPercent}%` }}
+                            >
+                              {monthSegments.map((segment) => (
+                                <div
+                                  key={segment.deviceId}
+                                  className={`${playtimeReportsClass}__daily-seg`}
+                                  data-activity-month-device={segment.deviceId}
+                                  data-activity-month-seconds={segment.seconds}
+                                  style={{ height: `${segment.percent}%`, background: segment.color }}
+                                />
+                              ))}
+                            </div>
+                          ) : (
+                            <div
+                              className={`${playtimeReportsClass}__daily-fill${seconds <= 0 ? " is-zero" : ""}`}
+                              style={{ height: seconds > 0 ? `${heightPercent}%` : "2px" }}
+                            />
+                          )}
                         </div>
                         <span className={`${playtimeReportsClass}__daily-label`}>{shortMonthLabel(month)}</span>
                       </Focusable>

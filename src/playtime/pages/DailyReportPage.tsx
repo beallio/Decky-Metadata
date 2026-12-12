@@ -38,6 +38,12 @@ import {
   playtimeReportsClass,
   playtimeReportsCss,
 } from "../components/reportsStyles";
+import {
+  assignTimelineLanes,
+  TIMELINE_BLOCK_HEIGHT,
+  TIMELINE_LANE_PITCH,
+  TIMELINE_TRACK_PADDING,
+} from "../components/timeline";
 import { assignGameColors, useRankedGameColors } from "../gameColors";
 import { playtimeSetupStore } from "../settings/store";
 
@@ -135,6 +141,8 @@ type DaySessionItem = {
   windowLabel: string;
 };
 
+type DayTimelineItem = DaySessionItem & { lane: number };
+
 type DayGameGroup = {
   game: PlaytimeGame;
   color: string;
@@ -178,6 +186,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const [refreshCount, setRefreshCount] = useState(0);
   const [expandedGameIds, setExpandedGameIds] = useState<string[]>(() => initialReturn?.expandedGameIds ?? []);
   const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null);
+  const [pendingTimelineFocus, setPendingTimelineFocus] = useState<{
+    sessionKey: string;
+    sessionId: string | null;
+  } | null>(null);
   const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -223,10 +235,16 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     return () => { cancelled = true; };
   }, [available, currentDate, refreshCount, snapshot.currentUser, snapshot.scope]);
 
-  const { dayTotal, gameGroups, timelineSessions, longestSeconds } = useMemo(() => {
+  const { dayTotal, gameGroups, timelineSessions, timelineLaneCount, longestSeconds } = useMemo(() => {
     const bucket = daily?.data.find((entry) => entry.date === currentDate) ?? daily?.data[0];
     if (!bucket) {
-      return { dayTotal: 0, gameGroups: [] as DayGameGroup[], timelineSessions: [] as DaySessionItem[], longestSeconds: 0 };
+      return {
+        dayTotal: 0,
+        gameGroups: [] as DayGameGroup[],
+        timelineSessions: [] as DayTimelineItem[],
+        timelineLaneCount: 0,
+        longestSeconds: 0,
+      };
     }
     const sortedEntries = bucket.games
       .filter((entry) => entry.totalTime > 0 || entry.sessions.length > 0)
@@ -264,11 +282,12 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       }
     });
 
-    timeline.sort((left, right) => left.startMin - right.startMin);
+    const lanes = assignTimelineLanes(timeline);
     return {
       dayTotal: bucket.total,
       gameGroups: groups,
-      timelineSessions: timeline,
+      timelineSessions: lanes.items,
+      timelineLaneCount: lanes.laneCount,
       longestSeconds: longest,
     };
   }, [daily, currentDate, rankedColors]);
@@ -304,6 +323,22 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     }, 25);
     return () => clearTimeout(timer);
   }, [available, loading, error]);
+
+  // Activation lands on the exact session: its Edit button, or the read-only row.
+  useEffect(() => {
+    if (!pendingTimelineFocus || loading) return;
+    const root = shellRef.current;
+    setPendingTimelineFocus(null);
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    const { sessionKey, sessionId } = pendingTimelineFocus;
+    const target = Array.from(root.querySelectorAll<HTMLElement>("[data-daily-session-edit], [data-daily-session-row]"))
+      .find((element) => (sessionId
+        ? element.getAttribute("data-daily-session-edit") === sessionId
+        : element.getAttribute("data-daily-session-row") === sessionKey)) ?? null;
+    if (!target || !target.isConnected) return;
+    if (typeof target.scrollIntoView === "function") target.scrollIntoView({ block: "nearest" });
+    takeNativeFocus(target);
+  }, [pendingTimelineFocus, loading]);
 
   const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
   useEffect(() => {
@@ -362,8 +397,14 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     ));
   };
 
+  // Focusing a block only previews its detail; the drawer opens on activation.
   const selectTimelineSession = (item: DaySessionItem) => {
     setSelectedSessionKey(item.key);
+  };
+
+  const activateTimelineSession = (item: DaySessionItem) => {
+    setSelectedSessionKey(item.key);
+    setPendingTimelineFocus({ sessionKey: item.key, sessionId: item.session.sessionId ?? null });
     setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
   };
 
@@ -644,7 +685,13 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                         : t("playtimeScreens.dayTimelineHint")}
                     </span>
                   </div>
-                  <Focusable flow-children="row" className={`${playtimeReportsClass}__timeline-track`}>
+                  <Focusable
+                    flow-children="row"
+                    className={`${playtimeReportsClass}__timeline-track`}
+                    style={{
+                      height: `${Math.max(1, timelineLaneCount) * TIMELINE_LANE_PITCH + TIMELINE_TRACK_PADDING * 2}px`,
+                    }}
+                  >
                     {[4, 8, 12, 16, 20].map((hour) => (
                       <div
                         key={hour}
@@ -665,13 +712,15 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                           style={{
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
+                            top: `${TIMELINE_TRACK_PADDING + item.lane * TIMELINE_LANE_PITCH}px`,
+                            height: `${TIMELINE_BLOCK_HEIGHT}px`,
                             background: item.color,
                           }}
                           noFocusRing
                           onGamepadFocus={() => selectTimelineSession(item)}
                           onMouseEnter={() => selectTimelineSession(item)}
-                          onActivate={() => selectTimelineSession(item)}
-                          onClick={() => selectTimelineSession(item)}
+                          onActivate={() => activateTimelineSession(item)}
+                          onClick={() => activateTimelineSession(item)}
                           onOKActionDescription={t("playtimeScreens.dayTimelineHint")}
                         >
                           <span aria-hidden="true" />
@@ -788,12 +837,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                   ? t("playtimeScreens.otherDevice")
                                   : t("playtimeScreens.thisDevice");
                               const rowSelected = activeTimelineItem?.key === item.key;
-                              return (
-                                <div
-                                  key={item.key}
-                                  data-daily-session-row={item.key}
-                                  className={`${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`}
-                                >
+                              const rowClass = `${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`;
+                              const rowContent = (
+                                <>
                                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                                     <span className={`${playtimeReportsClass}__usage-dot`} style={{ background: group.color, marginRight: 0 }} />
                                     <span style={{ fontSize: 13, fontWeight: 600, color: "#ffffff" }}>{item.windowLabel}</span>
@@ -828,7 +874,23 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                       </>
                                     ) : null}
                                   </Focusable>
+                                </>
+                              );
+                              return item.session.sessionId ? (
+                                <div key={item.key} data-daily-session-row={item.key} className={rowClass}>
+                                  {rowContent}
                                 </div>
+                              ) : (
+                                <Focusable
+                                  key={item.key}
+                                  data-daily-session-row={item.key}
+                                  className={rowClass}
+                                  noFocusRing
+                                  onGamepadFocus={() => selectTimelineSession(item)}
+                                  onOKActionDescription={item.windowLabel}
+                                >
+                                  {rowContent}
+                                </Focusable>
                               );
                             })}
                             <Focusable flow-children="row" style={{ display: "flex", justifyContent: "flex-end", paddingTop: 2 }}>

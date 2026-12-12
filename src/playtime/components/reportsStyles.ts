@@ -1132,6 +1132,23 @@ export const playtimeReportsCss = `
   height: 66px;
 }
 
+/* Monthly columns can stack one segment per device; keep thin bars separable. */
+.${playtimeReportsClass}__month-bars .${playtimeReportsClass}__daily-track,
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-track {
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.${playtimeReportsClass}__month-bars .${playtimeReportsClass}__daily-stack,
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-stack {
+  border-radius: 3px 3px 0 0;
+}
+
+.${playtimeReportsClass}__month-bars .${playtimeReportsClass}__daily-seg + .${playtimeReportsClass}__daily-seg,
+.${playtimeReportsClass}__daily-bars.is-monthly .${playtimeReportsClass}__daily-seg + .${playtimeReportsClass}__daily-seg {
+  border-bottom-color: rgba(9, 14, 19, 0.75);
+}
+
 .${playtimeReportsClass}__daily-col.is-month-filter {
   background: rgba(26, 159, 255, 0.18);
   box-shadow: inset 0 0 0 1px rgba(26, 159, 255, 0.5);
@@ -1450,13 +1467,16 @@ export const playtimeReportsCss = `
 }
 
 /* ======================== 24H DAY TIMELINE & EXPANDABLE DRAWERS (DAILY REPORT) ======================== */
+/* One compact row by default; overlapping sessions grow the track and set lane
+   offsets (inline top/height) on each block. */
 .${playtimeReportsClass}__timeline-track {
   position: relative;
-  height: 30px;
+  height: 20px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   overflow: hidden;
+  transition: height 160ms ease;
 }
 
 .${playtimeReportsClass}__timeline-gridline {
@@ -1464,36 +1484,48 @@ export const playtimeReportsCss = `
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.09);
   pointer-events: none;
 }
 
 .${playtimeReportsClass}__timeline-block {
   position: absolute;
   top: 4px;
-  bottom: 4px;
-  border-radius: 3px;
+  height: calc(100% - 8px);
   min-width: 6px;
+  box-sizing: border-box;
+  border-radius: 3px;
   cursor: pointer;
-  transition: filter 120ms ease, box-shadow 120ms ease;
+  z-index: 1;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px rgba(8, 12, 17, 0.4);
+  transition: filter 120ms ease, outline-color 120ms ease;
 }
 
 .${playtimeReportsClass}__timeline-block.is-selected,
 .${playtimeReportsClass}__timeline-block.gpfocus,
 .${playtimeReportsClass}__timeline-block:focus {
-  box-shadow: 0 0 0 2px #ffffff;
-  filter: brightness(1.18);
-  outline: none;
+  outline-color: #ffffff;
+  filter: brightness(1.24) saturate(1.08);
   z-index: 2;
 }
 
 .${playtimeReportsClass}__timeline-axis {
   display: flex;
   justify-content: space-between;
+  gap: 2px;
   font-size: 10px;
   font-weight: 700;
+  line-height: 1.2;
   color: #8b929a;
   font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__timeline-axis span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .${playtimeReportsClass}__game-group {

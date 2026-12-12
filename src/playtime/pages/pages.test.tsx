@@ -196,6 +196,15 @@ function hasWidth(node: TestElement, width: string): boolean {
   return typeof style === "object" && style !== null && "width" in style && style.width === width;
 }
 
+function styleValue(node: TestElement, key: string): unknown {
+  const style = node.props.style;
+  return typeof style === "object" && style !== null && key in style ? Reflect.get(style, key) : undefined;
+}
+
+function stylePx(value: unknown): number {
+  return Number.parseFloat(String(value));
+}
+
 function lastCall<T>(calls: readonly T[]): T {
   return calls[calls.length - 1]!;
 }
@@ -2002,6 +2011,167 @@ describe("PlayTime screens", () => {
     expect(confirmModal.props.bDestructiveWarning).toBe(true);
     await confirmModal.props.onOK();
     expect(state.api.deleteSession).toHaveBeenCalledWith("s2");
+  });
+
+  it("keeps non-overlapping timeline sessions in one lane and stacks only overlapping sessions", async () => {
+    const game2 = { id: "99", name: "Balatro" };
+    const first = { sessionId: "lane-1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const adjacent = { sessionId: "lane-2", date: "2026-12-09T11:00:00", duration: 1800, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const overlapping = { sessionId: "lane-3", date: "2026-12-09T10:30:00", duration: 1800, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const renderDay = async (second: typeof adjacent) => {
+      state.api.dailyStatisticsForPeriod.mockResolvedValue({
+        data: [{
+          date: "2026-12-09",
+          games: [
+            { game, totalTime: 3600, sessions: [first], lastSession: first },
+            { game: game2, totalTime: 1800, sessions: [second], lastSession: second },
+          ],
+          total: 5400,
+        }],
+        hasPrev: false,
+        hasNext: false,
+      });
+      return nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+    };
+    const timelineBlocks = (tree: TestElement[]) => tree
+      .filter((node) => node.type === "Focusable" && typeof node.props["data-timeline-session"] === "string");
+    const trackNode = (tree: TestElement[]) => tree
+      .find((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__timeline-track"))!;
+
+    // A session that starts exactly when the previous one ends shares the first lane.
+    let tree = await renderDay(adjacent);
+    let blocks = timelineBlocks(tree);
+    const top = (block: TestElement) => stylePx(styleValue(block, "top"));
+    const bottom = (block: TestElement) => top(block) + stylePx(styleValue(block, "height"));
+    expect(blocks).toHaveLength(2);
+    expect(top(blocks[0]!)).toBe(top(blocks[1]!));
+    expect(bottom(blocks[1]!)).toBeLessThanOrEqual(stylePx(styleValue(trackNode(tree), "height")));
+
+    // Overlapping windows get a second lane instead of covering each other.
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    tree = await renderDay(overlapping);
+    blocks = timelineBlocks(tree);
+    expect(blocks).toHaveLength(2);
+    expect(top(blocks[1]!)).toBeGreaterThanOrEqual(bottom(blocks[0]!));
+    expect(bottom(blocks[1]!)).toBeLessThanOrEqual(stylePx(styleValue(trackNode(tree), "height")));
+  });
+
+  it("stacks per-device month contributions and keeps unattributed time in the month total", async () => {
+    const localSession = { sessionId: "month-local", date: "2026-10-18T14:00:00", duration: 1200, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const remoteSession = { sessionId: "month-remote", date: "2026-10-18T15:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "peer-device-99" };
+    const januarySession = { sessionId: "month-jan", date: "2026-01-02T10:00:00", duration: 600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const marchLocal = { sessionId: "month-march-local", date: "2026-03-03T08:00:00", duration: 100, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const unattributed = { sessionId: "month-unknown", date: "2026-03-03T09:00:00", duration: 200, migrated: null, checksum: null, deviceId: null };
+    state.snapshot.scope = "all";
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [
+        { date: "2026-01-02", games: [{ game, totalTime: 600, sessions: [januarySession], lastSession: januarySession }], total: 600 },
+        { date: "2026-03-03", games: [{ game, totalTime: 300, sessions: [marchLocal, unattributed], lastSession: unattributed }], total: 300 },
+        { date: "2026-10-18", games: [{ game, totalTime: 4800, sessions: [localSession, remoteSession], lastSession: remoteSession }], total: 4800 },
+      ],
+      hasPrev: false,
+      hasNext: false,
+    });
+
+    const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const monthColumn = (month: number) => tree
+      .find((node) => node.type === "Focusable" && node.props["data-activity-month"] === month)!;
+    const monthSegments = (month: number) => nodes(monthColumn(month))
+      .filter((node) => typeof node.props["data-activity-month-device"] === "string");
+
+    // October splits into local and remote contributions that reuse the device share colors.
+    const october = monthSegments(9);
+    expect(october.map((segment) => segment.props["data-activity-month-device"])).toEqual(["local-device-id", "peer-device-99"]);
+    expect(october.map((segment) => segment.props["data-activity-month-seconds"])).toEqual([1200, 3600]);
+    expect(october.map((segment) => stylePx(styleValue(segment, "height")))).toEqual([25, 75]);
+    const octoberStack = nodes(monthColumn(9)).find((node) => node.props["data-activity-month-stack"] === 9)!;
+    expect(octoberStack.props["data-activity-month-total"]).toBe(4800);
+    expect(october.reduce((sum, segment) => sum + Number(segment.props["data-activity-month-seconds"]), 0)).toBe(4800);
+    const shareColors = tree
+      .filter((node) => String(node.props.className ?? "").includes("__usage-dot"))
+      .map((node) => styleValue(node, "background"));
+    expect(october.map((segment) => styleValue(segment, "background")).every((color) => shareColors.includes(color))).toBe(true);
+    expect(new Set(october.map((segment) => styleValue(segment, "background"))).size).toBe(2);
+
+    // A single-device month stays one full-height segment.
+    const january = monthSegments(0);
+    expect(january.map((segment) => segment.props["data-activity-month-device"])).toEqual(["local-device-id"]);
+    expect(stylePx(styleValue(january[0]!, "height"))).toBe(100);
+
+    // Time recorded without a device remains in the month total as an unknown segment.
+    const march = monthSegments(2);
+    expect(march.map((segment) => segment.props["data-activity-month-device"])).toEqual(["local-device-id", "unknown"]);
+    expect(march.map((segment) => segment.props["data-activity-month-seconds"])).toEqual([100, 200]);
+    expect(march.reduce((sum, segment) => sum + Number(segment.props["data-activity-month-seconds"]), 0)).toBe(300);
+    expect(styleValue(march[1]!, "background")).not.toEqual(styleValue(march[0]!, "background"));
+    expect(nodes(monthColumn(2)).some((node) => node.props["data-activity-month-total"] === 300)).toBe(true);
+
+    // A month without playtime keeps the empty fill instead of an empty stack.
+    expect(nodes(monthColumn(3)).some((node) => node.props["data-activity-month-stack"] === 3)).toBe(false);
+  });
+
+  it("focuses a timeline session without expanding it, then activation focuses the exact session and keeps it selected", async () => {
+    const game2 = { id: "99", name: "Balatro" };
+    const s1 = { sessionId: "s1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const s2 = { sessionId: "s2", date: "2026-12-09T12:00:00", duration: 1800, migrated: null, checksum: null, deviceId: "local-device-id" };
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{
+        date: "2026-12-09",
+        games: [
+          { game, totalTime: 3600, sessions: [s1], lastSession: s1 },
+          { game: game2, totalTime: 1800, sessions: [s2], lastSession: s2 },
+        ],
+        total: 5400,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    const dayTree = async () => nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+    const blockOf = (tree: TestElement[], key: string) => tree
+      .find((node) => node.type === "Focusable" && node.props["data-timeline-session"] === key)!;
+    const isSelected = (tree: TestElement[], key: string) => String(blockOf(tree, key).props.className ?? "").includes("is-selected");
+    const hasSessionEdit = (tree: TestElement[], key: string) => tree
+      .some((node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === key);
+
+    let tree = await dayTree();
+    // The first game's drawer is open by default; focusing another game's block must not expand it.
+    (blockOf(tree, "s2").props.onGamepadFocus as () => void)();
+    tree = nodes(renderOnce(() => DailyReportPage({ date: "2026-12-09" })));
+    expect(isSelected(tree, "s2")).toBe(true);
+    expect(hasSessionEdit(tree, "s1")).toBe(true);
+    expect(hasSessionEdit(tree, "s2")).toBe(false);
+
+    // Activation scrolls and takes native focus on the exact session's Edit button, not just the game drawer.
+    const target = {
+      isConnected: true,
+      getAttribute: (name: string) => name === "data-daily-session-edit" ? "s2" : null,
+      scrollIntoView: vi.fn(),
+    } as unknown as HTMLElement;
+    const shell = tree.find((node) => node.type === "Focusable"
+      && String(node.props.className ?? "").includes("GamepadDialogContent")
+      && node.props.ref)!;
+    const shellRef = shell.props.ref as { current: unknown };
+    shellRef.current = {
+      querySelector: () => null,
+      querySelectorAll: (selector: string) => selector.includes("data-daily-session-edit") ? [target] : [],
+      contains: () => true,
+    };
+    (blockOf(tree, "s2").props.onActivate as () => void)();
+    tree = await dayTree();
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(target);
+    expect(hasSessionEdit(tree, "s2")).toBe(true);
+
+    // The activated session stays selected across re-renders.
+    tree = nodes(renderOnce(() => DailyReportPage({ date: "2026-12-09" })));
+    expect(isSelected(tree, "s2")).toBe(true);
+    expect(isSelected(tree, "s1")).toBe(false);
   });
 
   it("restores the expanded Daily game, its activity opener focus, and scroll when returning from Game activity", async () => {
