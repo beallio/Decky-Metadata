@@ -881,11 +881,17 @@ export function ReportsPage(): JSX.Element {
         <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
           {/* PART 2: STEAMOS STORAGE-STYLE SCOPE PILLS + SUMMARY KPIS */}
           <div className={`${playtimeReportsClass}__scope-row`}>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__scope-pills`}>
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__scope-pills`}
+              navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+            >
               <Focusable
                 data-reports-scope="all"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "all"}
+                onGamepadFocus={() => changeScope("all")}
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
                 onOKActionDescription={t("playtimeScreens.allDevices")}
@@ -906,6 +912,8 @@ export function ReportsPage(): JSX.Element {
                 data-reports-scope="device"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "device"}
+                onGamepadFocus={() => changeScope("device")}
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
                 onOKActionDescription={t("playtimeScreens.thisDevice")}

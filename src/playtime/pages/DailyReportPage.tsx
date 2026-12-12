@@ -3,6 +3,7 @@ import {
   Field,
   Focusable,
   GamepadButton,
+  NavEntryPositionPreferences,
   Navigation,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
@@ -384,6 +385,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     setSelectedSessionKey(item.key);
   };
 
+  // The outlined game follows focus; keep the selected session when it already belongs to this game.
+  const selectGame = (group: { sessions: readonly DaySessionItem[] }) => {
+    setSelectedSessionKey((key) => (group.sessions.some((item) => item.key === key) ? key : group.sessions[0]?.key ?? key));
+  };
+
   const activateTimelineSession = (item: DaySessionItem) => {
     setSelectedSessionKey(item.key);
     setPendingTimelineFocus({ sessionKey: item.key, sessionId: item.session.sessionId ?? null });
@@ -565,11 +571,17 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
         <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
           {/* SCOPE PILLS + DAY KPIS */}
           <div className={`${playtimeReportsClass}__scope-row`}>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__scope-pills`}>
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__scope-pills`}
+              navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+            >
               <Focusable
                 data-daily-scope="all"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "all"}
+                onGamepadFocus={() => changeScope("all")}
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
                 onOKActionDescription={t("playtimeScreens.allDevices")}
@@ -590,6 +602,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                 data-daily-scope="device"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "device"}
+                onGamepadFocus={() => changeScope("device")}
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
                 onOKActionDescription={t("playtimeScreens.thisDevice")}
@@ -761,6 +775,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                           data-daily-game-toggle={group.game.id}
                           className={`${playtimeReportsClass}__game-row`}
                           noFocusRing
+                          onGamepadFocus={() => selectGame(group)}
                           onActivate={() => toggleGameExpanded(group.game.id)}
                           onClick={() => toggleGameExpanded(group.game.id)}
                           onOKActionDescription={isOpen
@@ -855,6 +870,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                         <FocusableButton
                                           data-daily-session-edit={item.session.sessionId}
                                           className={`${playtimeReportsClass}__inline-btn`}
+                                          onGamepadFocus={() => selectTimelineSession(item)}
                                           onClick={() => openSessionEditor(item)}
                                           onOKActionDescription={t("playtimeScreens.editAction")}
                                         >
@@ -863,6 +879,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                         <FocusableButton
                                           data-daily-session-delete={item.session.sessionId}
                                           className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
+                                          onGamepadFocus={() => selectTimelineSession(item)}
                                           onClick={() => handleDeleteSession(item)}
                                           onOKActionDescription={t("playtimeScreens.deleteAction")}
                                         >
@@ -895,6 +912,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                                 data-daily-open-game={group.game.id}
                                 data-daily-focus-key={dailyFocusKey(group.game.id)}
                                 className={`${playtimeReportsClass}__inline-btn`}
+                                onGamepadFocus={() => selectGame(group)}
                                 onClick={() => openGameActivity(group.game.id)}
                                 onOKActionDescription={t("playtimeScreens.gameActivityActionHint")}
                               >

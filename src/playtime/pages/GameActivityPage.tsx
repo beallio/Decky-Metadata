@@ -5,6 +5,7 @@ import {
   GamepadButton,
   Menu,
   MenuItem,
+  NavEntryPositionPreferences,
   showContextMenu,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
@@ -774,11 +775,17 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         <Focusable flow-children="column" className={`${playtimeReportsClass}__body ${playtimeReportsClass}__activity-body`}>
           {/* SCOPE PILLS & KPI STRIP (Matches Reports) */}
           <div className={`${playtimeReportsClass}__scope-row`}>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__scope-pills`}>
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__scope-pills`}
+              navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+            >
               <Focusable
                 data-activity-scope="all"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "all"}
+                onGamepadFocus={() => changeScope("all")}
                 onActivate={() => changeScope("all")}
                 onClick={() => changeScope("all")}
                 onOKActionDescription={t("playtimeScreens.allDevices")}
@@ -798,6 +805,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 data-activity-scope="device"
                 className={`${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`}
                 noFocusRing
+                preferredFocus={snapshot.scope === "device"}
+                onGamepadFocus={() => changeScope("device")}
                 onActivate={() => changeScope("device")}
                 onClick={() => changeScope("device")}
                 onOKActionDescription={t("playtimeScreens.thisDevice")}

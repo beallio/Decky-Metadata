@@ -242,11 +242,12 @@ describe("PlayTime display components", () => {
     expect(root.props.noFocusRing).toBe(true);
     expect(root.props.style).toMatchObject({
       position: "absolute",
-      top: "var(--basicui-header-height, 40px)",
+      top: 0,
+      padding: "var(--basicui-header-height, 40px) 0 0",
       bottom: "var(--gamepadui-current-footer-height, 40px)",
       display: "flex",
       flexDirection: "column",
-      padding: 0,
+      background: "#1a1c21",
     });
     (root.props.onCancelButton as () => void)();
     expect(mocks.navigateBack).toHaveBeenCalledOnce();

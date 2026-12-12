@@ -5,6 +5,8 @@ export const playtimeReportsClass = "decky-metadata-playtime-reports";
 /** Shared with PlayTimePageShell so pinned headers and scrolled bodies use one column. */
 export const PLAYTIME_CONTENT_MAX_WIDTH = 1080;
 export const PLAYTIME_PAGE_GUTTER = "2.8vw";
+// Steam's paged Settings content gray. Steam paints it through a hashed class, so the value is copied.
+export const PLAYTIME_PAGE_BACKGROUND = "#1a1c21";
 
 export const PLAYTIME_USAGE_PALETTE = [
   "#1a9fff",
@@ -69,9 +71,8 @@ export const playtimeReportsCss = `
   z-index: 10;
   min-width: 0;
   padding: ${space.md}px ${PLAYTIME_PAGE_GUTTER};
-  background: var(--gpSystemDarkestGrey, #15181e);
+  background: ${PLAYTIME_PAGE_BACKGROUND};
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
   box-sizing: border-box;
 }
 

@@ -362,9 +362,12 @@ describe("PlayTime screens", () => {
     // Wide game row + proportional 100% bar
     expect(reportGameNames(tree)).toEqual([game.name]);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__row-bar-fill") && hasWidth(node, "100%"))).toBe(true);
-    // Storage-style Scope pill switches from This device to All devices
-    const allDevicesPill = tree.find((node) => node.type === "Focusable" && node.props["data-reports-scope"] === "all")!;
-    (allDevicesPill.props.onActivate as () => void)();
+    // Storage-style Scope pills behave like tabs: D-pad entry lands on the selected pill, and focus alone switches.
+    const scopePill = (scope: string) => tree.find((node) => node.type === "Focusable" && node.props["data-reports-scope"] === scope)!;
+    expect(scopePill("device").props.preferredFocus).toBe(true);
+    (scopePill("device").props.onGamepadFocus as () => void)();
+    expect(state.controller.setScope).not.toHaveBeenCalled();
+    (scopePill("all").props.onGamepadFocus as () => void)();
     expect(state.controller.setScope).toHaveBeenCalledWith("all");
     state.snapshot.scope = "all";
     await renderWithEffects(() => ReportsPage());
@@ -2409,6 +2412,37 @@ describe("PlayTime screens", () => {
     tree = nodes(renderOnce(() => DailyReportPage({ date: "2026-12-09" })));
     expect(isSelected(tree, "s2")).toBe(true);
     expect(isSelected(tree, "s1")).toBe(false);
+  });
+
+  it("moves the Daily game outline with controller focus", async () => {
+    const day = "2026-01-02";
+    const otherGame = { id: "99", name: "Balatro" };
+    const first = { ...session, sessionId: "sess-1", date: `${day}T10:00:00` };
+    const later = { ...session, sessionId: "sess-2", date: `${day}T18:30:00` };
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{
+        date: day,
+        games: [
+          { game, totalTime: 3600, sessions: [first], lastSession: first },
+          { game: otherGame, totalTime: 1800, sessions: [later], lastSession: later },
+        ],
+        total: 5400,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    const outlined = (tree: TestElement[]) => tree
+      .filter((node) => String(node.props.className ?? "").includes("is-highlighted"))
+      .map((node) => node.props["data-daily-game-group"]);
+
+    let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: day })));
+    expect(outlined(tree)).toEqual([game.id]);
+
+    (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
+      .props.onGamepadFocus as () => void)();
+    tree = nodes(renderOnce(() => DailyReportPage({ date: day })));
+
+    expect(outlined(tree)).toEqual([otherGame.id]);
   });
 
   it("restores the expanded Daily game, its activity opener focus, and scroll when returning from Game activity", async () => {

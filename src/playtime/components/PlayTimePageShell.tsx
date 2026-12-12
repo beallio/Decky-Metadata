@@ -6,6 +6,7 @@ import { space } from "../../tokens";
 import {
   PLAYTIME_CONTENT_MAX_WIDTH,
   PLAYTIME_MESSAGE_CSS,
+  PLAYTIME_PAGE_BACKGROUND,
   PLAYTIME_PAGE_GUTTER,
   playtimeReportsClass,
 } from "./reportsStyles";
@@ -18,9 +19,10 @@ type ShellFocusableProps = ComponentProps<typeof Focusable> & {
 };
 const ShellFocusable = Focusable as FC<ShellFocusableProps>;
 
+// Starts under Steam's top bar, like Settings, so the bar sits on the same gray as the page.
 export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   position: "absolute",
-  top: "var(--basicui-header-height, 40px)",
+  top: 0,
   bottom: "var(--gamepadui-current-footer-height, 40px)",
   left: 0,
   right: 0,
@@ -28,7 +30,8 @@ export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   flexDirection: "column",
   boxSizing: "border-box",
   overflow: "hidden",
-  padding: 0,
+  padding: "var(--basicui-header-height, 40px) 0 0",
+  background: PLAYTIME_PAGE_BACKGROUND,
 };
 
 export const PLAYTIME_CONTENT_STYLE: CSSProperties = {

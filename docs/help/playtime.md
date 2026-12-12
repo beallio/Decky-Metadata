@@ -38,8 +38,9 @@ plugin first to avoid counting time twice.
 
 ## Read reports
 
-Reports has **Weekly**, **Monthly**, and **All time** views. Choose **This
+Reports has **Weekly**, **Monthly**, and **All time** views. Move to **This
 device** for time recorded here or **All devices** for synced devices. The
+report changes as soon as you move to one; you do not need to press **A**. The
 summary shows **Total**, **Daily average**, **Active days**, and **Sessions**.
 
 Select a game to open its **Game activity**. Select a day in the **By day** bars
