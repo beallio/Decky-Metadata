@@ -342,6 +342,7 @@ export function PlayTimeSection() {
         <SettingsSectionHeader>{t("playtimeSetup.displayHeading")}</SettingsSectionHeader>
         <ToggleField label={t("playtimeSetup.timeInHours")} checked={settings.displayTime.showTimeInHours} disabled={controlsDisabled} onChange={(value) => updateDisplayTime("showTimeInHours", value)} />
         <ToggleField label={t("playtimeSetup.showSeconds")} checked={settings.displayTime.showSeconds} disabled={controlsDisabled} onChange={(value) => updateDisplayTime("showSeconds", value)} />
+        <ToggleField label={t("playtimeSetup.libraryBackground")} description={t("playtimeSetup.libraryBackgroundHint")} checked={settings.libraryBackground} disabled={controlsDisabled} onChange={(value) => updateSetting("libraryBackground", value)} />
         <DropdownItem label={t("playtimeSetup.coverSize")} rgOptions={coverOptions} selectedOption={settings.coverScale} disabled={controlsDisabled} onChange={(option) => updateSetting("coverScale", option.data)} />
         <DropdownItem label={t("playtimeSetup.sortBy")} rgOptions={sortOptionsTranslated} selectedOption={settings.selectedSortByOption} disabled={controlsDisabled} onChange={(option) => updateSetting("selectedSortByOption", option.data)} />
         <DropdownItem label={t("playtimeSetup.weekStart")} rgOptions={weekOptions} selectedOption={settings.weekStartsOn} disabled={controlsDisabled} onChange={(option) => updateSetting("weekStartsOn", option.data)} />

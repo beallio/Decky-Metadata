@@ -821,6 +821,8 @@
     "reports": "Přehledy",
     "timeInHours": "Zobrazovat čas v hodinách",
     "showSeconds": "Zobrazovat sekundy",
+    "libraryBackground": "Použít pozadí knihovny",
+    "libraryBackgroundHint": "Zobrazí stránky PlayTime na tmavším pozadí knihovny Steam místo šedé barvy nastavení.",
     "weekStart": "Začátek týdne",
     "monday": "Pondělí",
     "sunday": "Neděle",

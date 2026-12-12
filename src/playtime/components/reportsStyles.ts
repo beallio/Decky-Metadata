@@ -76,6 +76,11 @@ export const playtimeReportsCss = `
   box-sizing: border-box;
 }
 
+.${playtimeReportsClass}--library .${playtimeReportsClass}__header {
+  background: var(--gpSystemDarkestGrey, #15181e);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
 .${playtimeReportsClass}__header-inner {
   max-width: ${PLAYTIME_CONTENT_MAX_WIDTH}px;
   width: 100%;
@@ -329,7 +334,7 @@ export const playtimeReportsCss = `
   gap: 12px;
   padding: 9px 22px 10px 16px;
   border-radius: 40px;
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   color: #8b929a;
   cursor: pointer;
   scroll-margin-top: 20px;

@@ -823,6 +823,8 @@
     "reports": "التقارير",
     "timeInHours": "عرض الوقت بالساعات",
     "showSeconds": "عرض الثواني",
+    "libraryBackground": "استخدام خلفية المكتبة",
+    "libraryBackgroundHint": "عرض صفحات PlayTime على خلفية مكتبة Steam الأغمق بدلاً من اللون الرمادي المستخدم في الإعدادات.",
     "weekStart": "يبدأ الأسبوع يوم",
     "monday": "الاثنين",
     "sunday": "الأحد",

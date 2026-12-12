@@ -819,6 +819,8 @@
     "reports": "Rapporter",
     "timeInHours": "Visa tid i timmar",
     "showSeconds": "Visa sekunder",
+    "libraryBackground": "Använd bibliotekets bakgrund",
+    "libraryBackgroundHint": "Visar PlayTime-sidor på Steam-bibliotekets mörkare bakgrund i stället för inställningarnas grå.",
     "weekStart": "Veckan börjar",
     "monday": "Måndag",
     "sunday": "Söndag",

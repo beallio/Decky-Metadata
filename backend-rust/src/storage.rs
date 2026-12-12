@@ -973,6 +973,7 @@ pub fn default_playtime_settings() -> Value {
         "coverScale": 1,
         "selectedSortByOption": "mostPlayed",
         "isMergedPlaytimeEnabled": false,
+        "libraryBackground": false,
         "weekStartsOn": 1,
         "scope": "all",
         "import_settings_done": false
@@ -995,6 +996,7 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
     for key in [
         "enabled",
         "isMergedPlaytimeEnabled",
+        "libraryBackground",
         "import_settings_done",
     ] {
         if let Some(flag) = source.get(key).and_then(Value::as_bool) {
@@ -1057,6 +1059,7 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
         || ![
             "enabled",
             "isMergedPlaytimeEnabled",
+            "libraryBackground",
             "import_settings_done",
         ]
         .iter()
@@ -2247,6 +2250,7 @@ mod tests {
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
                 "isMergedPlaytimeEnabled": false,
+                "libraryBackground": false,
                 "weekStartsOn": 1,
                 "scope": "all",
                 "import_settings_done": false
@@ -2266,6 +2270,7 @@ mod tests {
         changed["scope"] = json!("device");
         changed["import_settings_done"] = json!(true);
         changed["coverScale"] = json!(1.25);
+        changed["libraryBackground"] = json!(true);
         assert_eq!(validate_playtime_settings(&changed).unwrap(), changed);
         assert_eq!(
             normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
@@ -2276,6 +2281,7 @@ mod tests {
                 "coverScale": 1,
                 "selectedSortByOption": "mostPlayed",
                 "isMergedPlaytimeEnabled": false,
+                "libraryBackground": false,
                 "weekStartsOn": 1,
                 "scope": "all",
                 "import_settings_done": false

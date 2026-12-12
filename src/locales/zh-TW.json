@@ -818,6 +818,8 @@
     "reports": "報告",
     "timeInHours": "以小時顯示時間",
     "showSeconds": "顯示秒數",
+    "libraryBackground": "使用收藏庫背景",
+    "libraryBackgroundHint": "在 Steam 收藏庫較深的背景上顯示 PlayTime 頁面，而非設定頁面的灰色。",
     "weekStart": "每週起始日",
     "monday": "星期一",
     "sunday": "星期日",

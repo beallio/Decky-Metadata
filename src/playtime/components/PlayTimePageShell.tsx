@@ -1,7 +1,8 @@
 import { DialogBody, DialogHeader, Focusable, Navigation, SteamSpinner, gamepadDialogClasses } from "@decky/ui";
-import type { ComponentProps, CSSProperties, FC, ReactNode, Ref } from "react";
+import { useSyncExternalStore, type ComponentProps, type CSSProperties, type FC, type ReactNode, type Ref } from "react";
 import type { GamepadEvent } from "@decky/ui";
 import { useT } from "../../i18n";
+import { playtimeController } from "../controller";
 import { space } from "../../tokens";
 import {
   PLAYTIME_CONTENT_MAX_WIDTH,
@@ -32,6 +33,14 @@ export const PLAYTIME_SHELL_STYLE: CSSProperties = {
   overflow: "hidden",
   padding: "var(--basicui-header-height, 40px) 0 0",
   background: PLAYTIME_PAGE_BACKGROUND,
+};
+
+// "Use Library background" setting: Steam's Library shows through and the page starts below the top bar.
+export const PLAYTIME_LIBRARY_SHELL_STYLE: CSSProperties = {
+  ...PLAYTIME_SHELL_STYLE,
+  top: "var(--basicui-header-height, 40px)",
+  padding: 0,
+  background: undefined,
 };
 
 export const PLAYTIME_CONTENT_STYLE: CSSProperties = {
@@ -141,13 +150,21 @@ export function PlayTimePageShell({
   onMenuActionDescription,
   children,
 }: PlayTimePageShellProps): JSX.Element {
-  const shellClassName = [gamepadDialogClasses?.GamepadDialogContent, "DialogContent"].filter(Boolean).join(" ");
+  const libraryBackground = useSyncExternalStore(
+    playtimeController.subscribe,
+    () => playtimeController.getSnapshot().settings.libraryBackground,
+  );
+  const shellClassName = [
+    gamepadDialogClasses?.GamepadDialogContent,
+    "DialogContent",
+    libraryBackground ? `${playtimeReportsClass}--library` : "",
+  ].filter(Boolean).join(" ");
   return (
     <ShellFocusable
       ref={shellRef}
       className={shellClassName}
       flow-children="column"
-      style={PLAYTIME_SHELL_STYLE}
+      style={libraryBackground ? PLAYTIME_LIBRARY_SHELL_STYLE : PLAYTIME_SHELL_STYLE}
       autoFocus={scrollable}
       focusableIfEmpty
       noFocusRing

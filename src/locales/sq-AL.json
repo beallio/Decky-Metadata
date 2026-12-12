@@ -819,6 +819,8 @@
     "reports": "Raporte",
     "timeInHours": "Shfaq kohën në orë",
     "showSeconds": "Shfaq sekondat",
+    "libraryBackground": "Përdor sfondin e bibliotekës",
+    "libraryBackgroundHint": "Shfaq faqet e PlayTime në sfondin më të errët të bibliotekës së Steam në vend të grisë së cilësimeve.",
     "weekStart": "Java fillon të",
     "monday": "hënën",
     "sunday": "dielën",

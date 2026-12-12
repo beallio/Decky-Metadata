@@ -832,6 +832,8 @@
     "reports": "Raporty",
     "timeInHours": "Pokazuj czas w godzinach",
     "showSeconds": "Pokazuj sekundy",
+    "libraryBackground": "Użyj tła biblioteki",
+    "libraryBackgroundHint": "Wyświetla strony PlayTime na ciemniejszym tle biblioteki Steam zamiast szarego tła ustawień.",
     "weekStart": "Początek tygodnia",
     "monday": "Poniedziałek",
     "sunday": "Niedziela",

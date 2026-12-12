@@ -370,6 +370,7 @@ export type PlaytimeSettings = {
   coverScale: number;
   selectedSortByOption: string;
   isMergedPlaytimeEnabled: boolean;
+  libraryBackground: boolean;
   weekStartsOn: 0 | 1;
   scope: PlaytimeScope;
   import_settings_done: boolean;

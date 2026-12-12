@@ -820,6 +820,8 @@
     "reports": "Rapoarte",
     "timeInHours": "Afișează timpul în ore",
     "showSeconds": "Afișează secundele",
+    "libraryBackground": "Folosește fundalul bibliotecii",
+    "libraryBackgroundHint": "Afișează paginile PlayTime pe fundalul mai închis al bibliotecii Steam în locul griului din setări.",
     "weekStart": "Săptămâna începe luni",
     "monday": "Luni",
     "sunday": "Duminică",

@@ -829,6 +829,8 @@
     "reports": "レポート",
     "timeInHours": "時間を時間単位で表示",
     "showSeconds": "秒を表示",
+    "libraryBackground": "ライブラリの背景を使用",
+    "libraryBackgroundHint": "PlayTime のページを、設定のグレーではなく Steam ライブラリの暗い背景で表示します。",
     "weekStart": "週の開始日",
     "monday": "月曜日",
     "sunday": "日曜日",

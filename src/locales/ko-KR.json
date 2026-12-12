@@ -829,6 +829,8 @@
     "reports": "보고서",
     "timeInHours": "시간 단위로 표시",
     "showSeconds": "초 표시",
+    "libraryBackground": "라이브러리 배경 사용",
+    "libraryBackgroundHint": "PlayTime 페이지를 설정의 회색 대신 Steam 라이브러리의 더 어두운 배경으로 표시합니다.",
     "weekStart": "주 시작 요일",
     "monday": "월요일",
     "sunday": "일요일",

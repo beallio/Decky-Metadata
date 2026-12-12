@@ -23,6 +23,7 @@ export const DEFAULT_PLAYTIME_SETTINGS: PlaytimeSettings = {
   coverScale: 1,
   selectedSortByOption: "mostPlayed",
   isMergedPlaytimeEnabled: false,
+  libraryBackground: false,
   weekStartsOn: 1,
   scope: "all",
   import_settings_done: false,

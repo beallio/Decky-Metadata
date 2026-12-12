@@ -819,6 +819,8 @@
     "reports": "Reports",
     "timeInHours": "Show time in hours",
     "showSeconds": "Show seconds",
+    "libraryBackground": "Use Library background",
+    "libraryBackgroundHint": "Show PlayTime pages on Steam's darker Library background instead of the Settings gray.",
     "weekStart": "Week starts on",
     "monday": "Monday",
     "sunday": "Sunday",

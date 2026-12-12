@@ -10,12 +10,14 @@ const mocks = vi.hoisted(() => ({
   navigateBack: vi.fn(),
   hookCursor: 0,
   states: [] as unknown[],
+  settings: { libraryBackground: false },
 }));
 
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof ReactModule>();
   return {
     ...actual,
+    useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
     useState: <T,>(initial: T | (() => T)): [T, (next: T | ((previous: T) => T)) => void] => {
       const index = mocks.hookCursor++;
       if (!(index in mocks.states)) {
@@ -45,6 +47,9 @@ vi.mock("@decky/ui", () => ({
   ScrollPanelGroup: "ScrollPanelGroup",
   SteamSpinner: "SteamSpinner",
   gamepadDialogClasses: { GamepadDialogContent: "GamepadDialogContent" },
+}));
+vi.mock("../controller", () => ({
+  playtimeController: { subscribe: () => () => {}, getSnapshot: () => ({ settings: mocks.settings }) },
 }));
 vi.mock("../../steam/steamGlyph", () => ({
   SteamActionButton: { LeftBumper: 12, RightBumper: 13, LeftTrigger: 14, RightTrigger: 15 },
@@ -249,6 +254,12 @@ describe("PlayTime display components", () => {
       flexDirection: "column",
       background: "#1a1c21",
     });
+    mocks.settings.libraryBackground = true;
+    const libraryRoot = nodes(PlayTimePageShell({ title: "Activity", children: <div /> })).find((node) => node.type === "Focusable")!;
+    mocks.settings.libraryBackground = false;
+    expect(libraryRoot.props.className).toBe("GamepadDialogContent DialogContent decky-metadata-playtime-reports--library");
+    expect(libraryRoot.props.style).toMatchObject({ top: "var(--basicui-header-height, 40px)", padding: 0 });
+    expect((libraryRoot.props.style as Record<string, unknown>).background).toBeUndefined();
     (root.props.onCancelButton as () => void)();
     expect(mocks.navigateBack).toHaveBeenCalledOnce();
     expect(scrollableTree.some((node) => node.type === "ScrollPanel")).toBe(true);

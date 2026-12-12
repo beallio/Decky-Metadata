@@ -818,6 +818,8 @@
     "reports": "报告",
     "timeInHours": "以小时显示时间",
     "showSeconds": "显示秒数",
+    "libraryBackground": "使用库背景",
+    "libraryBackgroundHint": "在 Steam 库较深的背景上显示 PlayTime 页面，而不是设置页面的灰色。",
     "weekStart": "每周起始日",
     "monday": "星期一",
     "sunday": "星期日",

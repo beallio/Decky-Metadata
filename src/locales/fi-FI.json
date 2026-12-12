@@ -819,6 +819,8 @@
     "reports": "Raportit",
     "timeInHours": "Näytä aika tunteina",
     "showSeconds": "Näytä sekunnit",
+    "libraryBackground": "Käytä kirjaston taustaa",
+    "libraryBackgroundHint": "Näyttää PlayTime-sivut Steamin tummemmalla kirjaston taustalla asetusten harmaan sijaan.",
     "weekStart": "Viikon aloituspäivä",
     "monday": "Maanantai",
     "sunday": "Sunnuntai",
