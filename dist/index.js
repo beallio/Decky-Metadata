@@ -68147,6 +68147,8 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
     const [loading, setLoading] = SP_REACT.useState(false);
     const [saving, setSaving] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
+    const focusRef = SP_REACT.useRef(null);
+    const autoFocusedRef = SP_REACT.useRef(false);
     SP_REACT.useEffect(() => {
         if (!anchorId) {
             setComponent(null);
@@ -68186,14 +68188,37 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
         });
         return () => { cancelled = true; };
     }, [anchorId, candidates, blockedIds]);
+    // Steam can settle on Confirm while the members are still loading; move into the editable
+    // controls once they arrive, unless focus already reached them.
+    SP_REACT.useEffect(() => {
+        if (!component || mode === "create" || autoFocusedRef.current)
+            return;
+        autoFocusedRef.current = true;
+        const root = focusRef.current;
+        if (!root)
+            return;
+        const move = () => {
+            const focused = nativeFocusedElement();
+            if (focused && root.contains(focused))
+                return;
+            for (const candidate of Array.from(root.querySelectorAll("*"))) {
+                if (takeNativeFocus(candidate))
+                    return;
+            }
+        };
+        move();
+        const timer = setTimeout(move, 25);
+        return () => clearTimeout(timer);
+    }, [component, mode]);
     const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
     const memberById = new Map(members.map((member) => [member.gameId, member]));
     const selected = members.filter((member) => selectedIds.has(member.gameId));
     const linkable = members.filter((member) => !existingIds.has(member.gameId));
     const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
     const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
-    const parentChanged = mode !== "changeParent" || parentId !== component?.expectedParentGameId;
-    const canSave = Boolean(component) && !loading && !saving && selected.length >= 2 && selectedIds.has(parentId) && parentChanged;
+    const parentChanged = parentId !== component?.expectedParentGameId;
+    const newMemberSelected = selected.some((member) => !existingIds.has(member.gameId));
+    const canSave = Boolean(component) && !loading && !saving && selectedIds.has(parentId) && (mode === "add" ? newMemberSelected : mode === "create" ? selected.length >= 2 : parentChanged);
     const toggleMember = (gameId, checked) => {
         setSelectedIds((previous) => {
             const next = new Set(previous);
@@ -68247,11 +68272,11 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
                         setAnchorId(nextId);
                         setParentId(nextId);
                         setSelectedIds(new Set([nextId]));
-                    } })) : (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.selectGame"), focusable: false, children: group?.parentGameName ?? anchorId })), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [mode === "changeParent" ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: members
-                                .filter((member) => existingIds.has(member.gameId))
-                                .map((member) => ({ data: member.gameId, label: member.gameName })), onChange: (option) => setParentId(String(option.data)) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), focusable: false }, member.gameId))), mode !== "changeParent" ? linkable.map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, description: selectedIds.has(member.gameId)
-                                        ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
-                                        : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime), checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))) : null, mode !== "changeParent" && linkable.length === 0
+                    } })) : (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.selectGame"), focusable: false, children: group?.parentGameName ?? anchorId })), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [mode === "changeParent" ? (SP_JSX.jsx("div", { ref: focusRef, children: SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.parent"), selectedOption: parentId, disabled: saving, rgOptions: members
+                                    .filter((member) => existingIds.has(member.gameId))
+                                    .map((member) => ({ data: member.gameId, label: member.gameName })), onChange: (option) => setParentId(String(option.data)) }) })) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) }), members.filter((member) => existingIds.has(member.gameId)).map((member) => (SP_JSX.jsx(DFL.Field, { label: member.gameName, description: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime), focusable: false }, member.gameId))), mode !== "changeParent" ? (SP_JSX.jsx("div", { ref: focusRef, children: linkable.map((member) => (SP_JSX.jsx(DFL.ToggleField, { label: member.gameName, description: selectedIds.has(member.gameId)
+                                            ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
+                                            : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime), checked: selectedIds.has(member.gameId), disabled: saving, onChange: (checked) => toggleMember(member.gameId, checked) }, member.gameId))) })) : null, mode !== "changeParent" && linkable.length === 0
                                     ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.emptyCandidates") })
                                     : null] })] }) : null] }) });
 }

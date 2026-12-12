@@ -7,7 +7,7 @@ import {
   ToggleField,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   confirmGameAssociationComponent,
   detachGameAssociationMember,
@@ -22,6 +22,7 @@ import type {
   GameAssociationRecord,
 } from "../api";
 import { playtimeController } from "../controller";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
@@ -83,6 +84,8 @@ function AssociationEditorModal({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const focusRef = useRef<HTMLDivElement>(null);
+  const autoFocusedRef = useRef(false);
 
   useEffect(() => {
     if (!anchorId) {
@@ -122,14 +125,36 @@ function AssociationEditorModal({
     return () => { cancelled = true; };
   }, [anchorId, candidates, blockedIds]);
 
+  // Steam can settle on Confirm while the members are still loading; move into the editable
+  // controls once they arrive, unless focus already reached them.
+  useEffect(() => {
+    if (!component || mode === "create" || autoFocusedRef.current) return;
+    autoFocusedRef.current = true;
+    const root = focusRef.current;
+    if (!root) return;
+    const move = () => {
+      const focused = nativeFocusedElement();
+      if (focused && root.contains(focused)) return;
+      for (const candidate of Array.from(root.querySelectorAll<HTMLElement>("*"))) {
+        if (takeNativeFocus(candidate)) return;
+      }
+    };
+    move();
+    const timer = setTimeout(move, 25);
+    return () => clearTimeout(timer);
+  }, [component, mode]);
+
   const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
   const memberById = new Map(members.map((member) => [member.gameId, member]));
   const selected = members.filter((member) => selectedIds.has(member.gameId));
   const linkable = members.filter((member) => !existingIds.has(member.gameId));
   const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
   const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
-  const parentChanged = mode !== "changeParent" || parentId !== component?.expectedParentGameId;
-  const canSave = Boolean(component) && !loading && !saving && selected.length >= 2 && selectedIds.has(parentId) && parentChanged;
+  const parentChanged = parentId !== component?.expectedParentGameId;
+  const newMemberSelected = selected.some((member) => !existingIds.has(member.gameId));
+  const canSave = Boolean(component) && !loading && !saving && selectedIds.has(parentId) && (
+    mode === "add" ? newMemberSelected : mode === "create" ? selected.length >= 2 : parentChanged
+  );
   const toggleMember = (gameId: string, checked: boolean) => {
     setSelectedIds((previous) => {
       const next = new Set(previous);
@@ -205,15 +230,17 @@ function AssociationEditorModal({
       {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
       {component ? <>
         {mode === "changeParent" ? (
-          <DropdownItem
-            label={t("playtimeScreens.parent")}
-            selectedOption={parentId}
-            disabled={saving}
-            rgOptions={members
-              .filter((member) => existingIds.has(member.gameId))
-              .map((member) => ({ data: member.gameId, label: member.gameName }))}
-            onChange={(option) => setParentId(String(option.data))}
-          />
+          <div ref={focusRef}>
+            <DropdownItem
+              label={t("playtimeScreens.parent")}
+              selectedOption={parentId}
+              disabled={saving}
+              rgOptions={members
+                .filter((member) => existingIds.has(member.gameId))
+                .map((member) => ({ data: member.gameId, label: member.gameName }))}
+              onChange={(option) => setParentId(String(option.data))}
+            />
+          </div>
         ) : null}
         <DialogControlsSection>
           <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
@@ -228,18 +255,22 @@ function AssociationEditorModal({
               focusable={false}
             />
           ))}
-          {mode !== "changeParent" ? linkable.map((member) => (
-            <ToggleField
-              key={member.gameId}
-              label={member.gameName}
-              description={selectedIds.has(member.gameId)
-                ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
-                : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime)}
-              checked={selectedIds.has(member.gameId)}
-              disabled={saving}
-              onChange={(checked) => toggleMember(member.gameId, checked)}
-            />
-          )) : null}
+          {mode !== "changeParent" ? (
+            <div ref={focusRef}>
+              {linkable.map((member) => (
+                <ToggleField
+                  key={member.gameId}
+                  label={member.gameName}
+                  description={selectedIds.has(member.gameId)
+                    ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
+                    : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime)}
+                  checked={selectedIds.has(member.gameId)}
+                  disabled={saving}
+                  onChange={(checked) => toggleMember(member.gameId, checked)}
+                />
+              ))}
+            </div>
+          ) : null}
           {mode !== "changeParent" && linkable.length === 0
             ? <PlayTimeMessage>{t("playtimeScreens.emptyCandidates")}</PlayTimeMessage>
             : null}

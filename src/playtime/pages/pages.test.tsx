@@ -2585,9 +2585,29 @@ describe("PlayTime screens", () => {
     // Unselected newcomers show only their duration; a share of the selected total would mislead.
     expect(modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h");
 
+    // Confirming with only the existing members linked would save nothing, so Add games stays disabled.
+    expect(modalTree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+
     (modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.onChange as (checked: boolean) => void)(true);
     const updated = nodes(renderOnce(renderEditor));
     expect(updated.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("3 h");
     expect(updated.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h · 33%");
+    expect(updated.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+
+    // Confirming saves the original members plus the newcomer against the loaded fingerprint.
+    await (updated.find((node) => node.type === "ConfirmModal")!.props.onOK as () => Promise<void>)();
+    expect(state.api.confirmGameAssociationComponent).toHaveBeenCalledWith({
+      anchor_game_id: "p1",
+      proposed_parent_game_id: "p1",
+      proposed_parent_game_name: "Parent One",
+      expected_parent_game_id: "p1",
+      expected_fingerprint: "fingerprint",
+      selected_members: [
+        { game_id: "p1", game_name: "Parent One" },
+        { game_id: "c1", game_name: "Child One" },
+        { game_id: "n1", game_name: "Newcomer" },
+      ],
+    });
+    expect(closeModal).toHaveBeenCalled();
   });
 });
