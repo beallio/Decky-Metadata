@@ -12,6 +12,7 @@ import { deleteSession, updateSession } from "../api";
 import type { PlaytimeSession } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
+import { DurationControls } from "./DurationControls";
 import { useOwnedModals, type ModalHandle } from "./ownedModals";
 import { PlayTimeScrollPanel } from "./PlayTimeScrollPanel";
 import { playtimeReportsClass, playtimeReportsCss } from "./reportsStyles";
@@ -25,8 +26,6 @@ const MODAL_SCROLL_STYLE: CSSProperties = {
   borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
   boxSizing: "border-box",
 };
-
-const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60] as const;
 
 export function parseSessionDateTime(iso: string): { datePart: string; timePart: string; secondsPart: number } {
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(iso.trim());
@@ -130,6 +129,7 @@ export function confirmDeletePlaytimeSession({
       strOKButtonText={t("playtimeScreens.deleteAction")}
       strCancelButtonText={t("editor.artwork.cancelAction")}
       bDestructiveWarning
+      {...{ focusButton: "secondary" }}
       onOK={async () => {
         try {
           await deleteSession(sessionId);
@@ -145,6 +145,9 @@ export function confirmDeletePlaytimeSession({
     />,
   );
 }
+
+/** Mirrors the backend's MAX_SESSION_SECONDS so an invalid draft never reaches it. */
+const MAX_SESSION_SECONDS = 7 * 24 * 60 * 60;
 
 export type SessionEditModalProps = {
   gameName: string;
@@ -171,28 +174,23 @@ export function SessionEditModal({
   const origSeconds = Math.max(1, Math.round(session.duration));
   const [datePart, setDatePart] = useState(initialParsed.datePart);
   const [timePart, setTimePart] = useState(initialParsed.timePart);
-  const [draftMinutes, setDraftMinutes] = useState(Math.max(1, Math.round(origSeconds / 60)));
+  const [draftSeconds, setDraftSeconds] = useState(origSeconds);
   const [exactMode, setExactMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const builtIso = buildSessionIso(datePart, timePart, initialParsed.secondsPart);
-  const origMinutes = Math.max(1, Math.round(origSeconds / 60));
-  // Keep the exact recorded seconds until the user actually changes the duration.
-  const draftSeconds = draftMinutes === origMinutes ? origSeconds : draftMinutes * 60;
-  const deltaSeconds = (draftMinutes - origMinutes) * 60;
+  const deltaSeconds = draftSeconds - origSeconds;
   const origIso = buildSessionIso(initialParsed.datePart, initialParsed.timePart, initialParsed.secondsPart);
   const changed = deltaSeconds !== 0 || (builtIso !== null && builtIso !== origIso);
   const canSave = Boolean(session.sessionId && builtIso && draftSeconds > 0 && changed && !busy);
-
-  const nudge = (deltaMin: number) => {
-    setDraftMinutes((current) => Math.max(1, current + deltaMin));
-    setError("");
-  };
-
   const handleSave = async () => {
     if (!session.sessionId || !builtIso || !canSave) {
       if (!builtIso) setError(t("playtimeScreens.invalidDateTime"));
+      return;
+    }
+    if (draftSeconds > MAX_SESSION_SECONDS) {
+      setError(t("playtimeScreens.invalidTime"));
       return;
     }
     setBusy(true);
@@ -228,8 +226,6 @@ export function SessionEditModal({
     });
   };
 
-  const hours = Math.floor(draftMinutes / 60);
-  const minutes = draftMinutes % 60;
   const deltaText = deltaSeconds === 0
     ? (changed ? t("playtimeScreens.timeMoved") : t("playtimeScreens.noChange"))
     : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
@@ -289,93 +285,17 @@ export function SessionEditModal({
             </div>
           </div>
 
-          <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-nudges`}>
-            {QUICK_NUDGES_MIN.map((deltaMin) => {
-              const label = deltaMin < 0
-                ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
-                : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
-              return (
-                <Focusable
-                  key={deltaMin}
-                  data-session-nudge={deltaMin}
-                  className={`${playtimeReportsClass}__inline-btn`}
-                  noFocusRing
-                  onActivate={() => nudge(deltaMin)}
-                  onClick={() => nudge(deltaMin)}
-                >
-                  {label}
-                </Focusable>
-              );
-            })}
-          </Focusable>
-
-          {!exactMode ? (
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
-              <div className={`${playtimeReportsClass}__stepper-box`}>
-                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
-                  {t("playtimeScreens.hours")}
-                </div>
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
-                  <Focusable
-                    className={`${playtimeReportsClass}__inline-btn`}
-                    noFocusRing
-                    onActivate={() => nudge(-60)}
-                    onClick={() => nudge(-60)}
-                  >−</Focusable>
-                  <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{hours}</span>
-                  <Focusable
-                    className={`${playtimeReportsClass}__inline-btn`}
-                    noFocusRing
-                    onActivate={() => nudge(60)}
-                    onClick={() => nudge(60)}
-                  >+</Focusable>
-                </Focusable>
-              </div>
-              <div className={`${playtimeReportsClass}__stepper-box`}>
-                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
-                  {t("playtimeScreens.minutes")}
-                </div>
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
-                  <Focusable
-                    className={`${playtimeReportsClass}__inline-btn`}
-                    noFocusRing
-                    onActivate={() => nudge(-1)}
-                    onClick={() => nudge(-1)}
-                  >−</Focusable>
-                  <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{minutes}</span>
-                  <Focusable
-                    className={`${playtimeReportsClass}__inline-btn`}
-                    noFocusRing
-                    onActivate={() => nudge(1)}
-                    onClick={() => nudge(1)}
-                  >+</Focusable>
-                </Focusable>
-              </div>
-            </Focusable>
-          ) : (
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
-              <TextField
-                label={t("playtimeScreens.hours")}
-                mustBeNumeric
-                disabled={busy}
-                value={String(hours)}
-                onChange={(event) => {
-                  const nextHours = Math.max(0, Number(event.currentTarget.value || "0") || 0);
-                  setDraftMinutes(Math.max(1, nextHours * 60 + minutes));
-                }}
-              />
-              <TextField
-                label={t("playtimeScreens.minutes")}
-                mustBeNumeric
-                disabled={busy}
-                value={String(minutes)}
-                onChange={(event) => {
-                  const nextMins = Math.max(0, Math.min(59, Number(event.currentTarget.value || "0") || 0));
-                  setDraftMinutes(Math.max(1, hours * 60 + nextMins));
-                }}
-              />
-            </Focusable>
-          )}
+          <DurationControls
+            seconds={draftSeconds}
+            onChange={(next) => {
+              setDraftSeconds((current) => Math.min(MAX_SESSION_SECONDS, typeof next === "function" ? next(current) : next));
+              setError("");
+            }}
+            minSeconds={1}
+            nudgeAttribute="data-session-nudge"
+            exact={exactMode}
+            disabled={busy}
+          />
 
           <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
             <TextField

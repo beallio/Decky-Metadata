@@ -30,6 +30,7 @@ import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
 import { currentRouteHistoryKey } from "../../settingsRoute";
+import { DurationControls } from "../components/DurationControls";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
 import { restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
@@ -51,7 +52,6 @@ type ManageSortOption = "mostPlayed" | "recentlyLaunched" | "name";
 type ManageModalTab = "adjust" | "sessions";
 
 const MANAGE_SORT_OPTIONS: readonly ManageSortOption[] = ["mostPlayed", "recentlyLaunched", "name"];
-const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60] as const;
 
 // Largest page `playtime_game_sessions` returns (backend `stats.rs`).
 const MAX_SESSIONS_PAGE = 5000;
@@ -117,9 +117,8 @@ export function ManageGamePlaytimeModal({
   useEffect(() => () => onClosed?.(), []);
   const showOwned = useOwnedModals();
   const [activeTab, setActiveTab] = useState<ManageModalTab>("adjust");
-  const initialMinutes = Math.max(0, Math.round(currentTotalSeconds / 60));
   const [baseSeconds, setBaseSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
-  const [draftMinutes, setDraftMinutes] = useState(initialMinutes);
+  const [draftSeconds, setDraftSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
   const [exactMode, setExactMode] = useState(false);
   const [sessions, setSessions] = useState<PlaytimeSession[]>([]);
   const [sessionsTotal, setSessionsTotal] = useState(totalSessions);
@@ -154,11 +153,8 @@ export function ManageGamePlaytimeModal({
     return () => { cancelled = true; };
   }, [activeTab, game.id, sessionsRefresh]);
 
-  // Keep the exact recorded total until the user actually changes it.
-  const draftSeconds = draftMinutes === Math.round(baseSeconds / 60) ? baseSeconds : draftMinutes * 60;
+  // Whole seconds end to end: nudges must not round the recorded remainder away.
   const deltaSeconds = draftSeconds - baseSeconds;
-  const hours = Math.floor(draftMinutes / 60);
-  const minutes = draftMinutes % 60;
 
   const modalRootRef = useRef<HTMLDivElement>(null);
   // Handlers can outlive a render (fast double press), so track the tab outside the closure.
@@ -219,11 +215,6 @@ export function ManageGamePlaytimeModal({
     }
   };
 
-  const nudge = (deltaMin: number) => {
-    setDraftMinutes((current) => Math.max(0, current + deltaMin));
-    setError("");
-  };
-
   const applyTime = async () => {
     if (deltaSeconds === 0 || busy) return;
     setBusy(true);
@@ -245,8 +236,10 @@ export function ManageGamePlaytimeModal({
       value: formatNumber(sessionsTotal),
     });
     let confirmHandle: { Close: () => void } | undefined;
+    // Native ConfirmModal, Cancel focused first: a stray A press never deletes a game's history.
     confirmHandle = showOwned(
       <ConfirmModal
+        {...{ focusButton: "secondary" }}
         strTitle={t("playtimeScreens.deleteGameTitle", { game: game.name })}
         strDescription={t("playtimeScreens.deleteGameBody", {
           duration: formatPlaytimeDuration(baseSeconds, displayTime),
@@ -288,7 +281,7 @@ export function ManageGamePlaytimeModal({
           if (updated) {
             const nextSec = Math.max(0, Math.round(updated.totalTime));
             setBaseSeconds(nextSec);
-            setDraftMinutes(Math.round(nextSec / 60));
+            setDraftSeconds(nextSec);
           }
           await onChanged(replacedRemote ? t("playtimeScreens.sessionUpdatedSynced") : t("playtimeScreens.sessionUpdated"));
         }}
@@ -296,7 +289,7 @@ export function ManageGamePlaytimeModal({
           setSessionsRefresh((count) => count + 1);
           const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
           setBaseSeconds(nextSec);
-          setDraftMinutes(Math.round(nextSec / 60));
+          setDraftSeconds(nextSec);
           await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
         }}
         closeModal={() => sessionModal?.Close()}
@@ -316,7 +309,7 @@ export function ManageGamePlaytimeModal({
         setSessionsRefresh((count) => count + 1);
         const nextSec = Math.max(0, Math.round(baseSeconds - item.duration));
         setBaseSeconds(nextSec);
-        setDraftMinutes(Math.round(nextSec / 60));
+        setDraftSeconds(nextSec);
         await onChanged(isRemote ? t("playtimeScreens.sessionDeletedSynced") : t("playtimeScreens.sessionDeleted"));
       },
       onError: (msg) => setError(msg),
@@ -418,93 +411,16 @@ export function ManageGamePlaytimeModal({
                 </div>
               </div>
 
-              <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-nudges`}>
-                {QUICK_NUDGES_MIN.map((deltaMin) => {
-                  const label = deltaMin < 0
-                    ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
-                    : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
-                  return (
-                    <Focusable
-                      key={deltaMin}
-                      data-adjust-nudge={deltaMin}
-                      className={`${playtimeReportsClass}__inline-btn`}
-                      noFocusRing
-                      onActivate={() => nudge(deltaMin)}
-                      onClick={() => nudge(deltaMin)}
-                    >
-                      {label}
-                    </Focusable>
-                  );
-                })}
-              </Focusable>
-
-              {!exactMode ? (
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
-                  <div className={`${playtimeReportsClass}__stepper-box`}>
-                    <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
-                      {t("playtimeScreens.hours")}
-                    </div>
-                    <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
-                      <Focusable
-                        className={`${playtimeReportsClass}__inline-btn`}
-                        noFocusRing
-                        onActivate={() => nudge(-60)}
-                        onClick={() => nudge(-60)}
-                      >−</Focusable>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{hours}</span>
-                      <Focusable
-                        className={`${playtimeReportsClass}__inline-btn`}
-                        noFocusRing
-                        onActivate={() => nudge(60)}
-                        onClick={() => nudge(60)}
-                      >+</Focusable>
-                    </Focusable>
-                  </div>
-                  <div className={`${playtimeReportsClass}__stepper-box`}>
-                    <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a", textAlign: "center" }}>
-                      {t("playtimeScreens.minutes")}
-                    </div>
-                    <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
-                      <Focusable
-                        className={`${playtimeReportsClass}__inline-btn`}
-                        noFocusRing
-                        onActivate={() => nudge(-1)}
-                        onClick={() => nudge(-1)}
-                      >−</Focusable>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{minutes}</span>
-                      <Focusable
-                        className={`${playtimeReportsClass}__inline-btn`}
-                        noFocusRing
-                        onActivate={() => nudge(1)}
-                        onClick={() => nudge(1)}
-                      >+</Focusable>
-                    </Focusable>
-                  </div>
-                </Focusable>
-              ) : (
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
-                  <TextField
-                    label={t("playtimeScreens.hours")}
-                    mustBeNumeric
-                    disabled={busy}
-                    value={String(hours)}
-                    onChange={(event) => {
-                      const nextHours = Math.max(0, Number(event.currentTarget.value || "0") || 0);
-                      setDraftMinutes(nextHours * 60 + minutes);
-                    }}
-                  />
-                  <TextField
-                    label={t("playtimeScreens.minutes")}
-                    mustBeNumeric
-                    disabled={busy}
-                    value={String(minutes)}
-                    onChange={(event) => {
-                      const nextMins = Math.max(0, Math.min(59, Number(event.currentTarget.value || "0") || 0));
-                      setDraftMinutes(hours * 60 + nextMins);
-                    }}
-                  />
-                </Focusable>
-              )}
+              <DurationControls
+                seconds={draftSeconds}
+                onChange={(next) => {
+                  setDraftSeconds(next);
+                  setError("");
+                }}
+                nudgeAttribute="data-adjust-nudge"
+                exact={exactMode}
+                disabled={busy}
+              />
 
               <Focusable flow-children="row" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                 <div style={{ display: "flex", gap: 8 }}>
@@ -521,8 +437,8 @@ export function ManageGamePlaytimeModal({
                     data-adjust-action="reset"
                     className={`${playtimeReportsClass}__inline-btn`}
                     noFocusRing
-                    onActivate={() => setDraftMinutes(Math.round(baseSeconds / 60))}
-                    onClick={() => setDraftMinutes(Math.round(baseSeconds / 60))}
+                    onActivate={() => setDraftSeconds(baseSeconds)}
+                    onClick={() => setDraftSeconds(baseSeconds)}
                   >
                     {t("playtimeScreens.resetAction")}
                   </Focusable>
@@ -917,11 +833,24 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           ) : null}
           {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
 
-          <TextField
-            label={t("playtimeScreens.filterSearchLabel")}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-          />
+          <Focusable flow-children="row" style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+            <TextField
+              label={t("playtimeScreens.filterSearchLabel")}
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+            />
+            {search ? (
+              <Focusable
+                data-manage-action="clear-search"
+                className={`${playtimeReportsClass}__inline-btn`}
+                noFocusRing
+                onActivate={() => setSearch("")}
+                onClick={() => setSearch("")}
+              >
+                {t("playtimeSetup.clearSearch")}
+              </Focusable>
+            ) : null}
+          </Focusable>
 
           <Focusable flow-children="column">
             <div className={`${playtimeReportsClass}__list-header`}>
@@ -967,7 +896,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   <div>{search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity")}</div>
                   {search.trim() ? (
                     <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setSearch("")}>
-                      {t("playtimeScreens.clearFilters")}
+                      {t("playtimeSetup.clearSearch")}
                     </DialogButton>
                   ) : null}
                 </PlayTimeMessage>
