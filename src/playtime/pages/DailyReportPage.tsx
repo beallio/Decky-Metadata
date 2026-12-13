@@ -356,8 +356,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const parsedDate = parseIsoDay(currentDate);
   const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
   const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
-  const hasPrevDay = !loading && Boolean(daily?.hasPrev);
-  const hasNextDay = !loading && Boolean(daily?.hasNext);
+  // Keep the loaded day's bounds while the next day loads, so the pressed button stays mounted and keeps focus.
+  const hasPrevDay = Boolean(daily?.hasPrev);
+  const hasNextDay = Boolean(daily?.hasNext);
   const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
   const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
   const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
@@ -368,6 +369,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const stepDay = (deltaDays: number) => {
+    if (loading) return;
     setSelectedSessionKey(null);
     setCurrentDate((value) => shiftIsoDay(value, deltaDays));
   };

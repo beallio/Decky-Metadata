@@ -2232,6 +2232,33 @@ describe("PlayTime screens", () => {
     )).toBe(true);
   });
 
+  it("keeps the Daily Previous button focusable while the previous day loads", async () => {
+    const pendingDay = Promise.withResolvers<ReturnType<typeof daily>>();
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce(daily("2026-01-02"))
+      .mockImplementationOnce(() => pendingDay.promise);
+    const prev = (view: React.ReactNode) => nodes(view).find((node) => node.props["data-daily-nav"] === "prev")!;
+    let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    (prev(view).props.onActivate as () => void)();
+
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-01");
+    // Unmounting the pressed button drops controller focus to the scope pills, so it must stay mounted.
+    expect(prev(view).type).toBe("Focusable");
+    (prev(view).props.onActivate as () => void)();
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(2);
+
+    pendingDay.resolve(daily("2026-01-01"));
+    view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    (prev(view).props.onActivate as () => void)();
+    await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2025-12-31");
+  });
+
   it("keeps non-overlapping timeline sessions in one lane and stacks only overlapping sessions", async () => {
     const game2 = { id: "99", name: "Balatro" };
     const first = { sessionId: "lane-1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };

@@ -69106,8 +69106,9 @@ function DailyReportPage({ date }) {
     const parsedDate = parseIsoDay(currentDate);
     const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
     const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
-    const hasPrevDay = !loading && Boolean(daily?.hasPrev);
-    const hasNextDay = !loading && Boolean(daily?.hasNext);
+    // Keep the loaded day's bounds while the next day loads, so the pressed button stays mounted and keeps focus.
+    const hasPrevDay = Boolean(daily?.hasPrev);
+    const hasNextDay = Boolean(daily?.hasNext);
     const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
     const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
     const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
@@ -69117,6 +69118,8 @@ function DailyReportPage({ date }) {
         void playtimeController.setScope(scope);
     };
     const stepDay = (deltaDays) => {
+        if (loading)
+            return;
         setSelectedSessionKey(null);
         setCurrentDate((value) => shiftIsoDay(value, deltaDays));
     };
@@ -69716,6 +69719,8 @@ function GameActivityPage({ gameId }) {
     }, [yearTotal, showDeviceShare, deviceSegments, weekdaySeconds, weekendSeconds, t]);
     const shareTotal = shareSegments.reduce((sum, segment) => sum + segment.seconds, 0);
     const changeYear = (delta) => {
+        if (dailyLoading)
+            return;
         setYear((value) => value + delta);
         setSelectedMonth(null);
         setFocusedMonth(null);
@@ -69814,8 +69819,9 @@ function GameActivityPage({ gameId }) {
             ? t("playtimeScreens.firstRecordedMeta", { date: formatPlaytimeDate(firstSessionDate) })
             : "",
     ].filter(Boolean);
-    const hasPreviousYear = !dailyLoading && Boolean(daily?.hasPrev);
-    const hasNextYear = !dailyLoading && Boolean(daily?.hasNext);
+    // Keep the loaded year's bounds while the next year loads, so the pressed button keeps focus.
+    const hasPreviousYear = Boolean(daily?.hasPrev);
+    const hasNextYear = Boolean(daily?.hasNext);
     const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
     const hasError = Boolean(overallError || dailyError || sessionsError);
     const totalSessionBadge = sessions?.total ?? displayedSessions.length;
@@ -71001,8 +71007,15 @@ function ReportsPage() {
     }, [dailyRows]);
     const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
     const activeFilterCount = countActiveReportFilters(filters);
-    const hasPreviousPeriod = !periodLoading && Boolean(daily?.hasPrev);
-    const hasNextPeriod = !periodLoading && Boolean(daily?.hasNext);
+    // Keep the loaded period's bounds while the next period loads, so the pressed button keeps focus.
+    const hasPreviousPeriod = Boolean(daily?.hasPrev);
+    const hasNextPeriod = Boolean(daily?.hasNext);
+    const stepPeriod = (delta) => {
+        if (periodLoading)
+            return;
+        returnFocusKeyRef.current = null;
+        setOffset((value) => value + delta);
+    };
     const displayTime = snapshot.settings.displayTime;
     const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
         count: allPeriodGames.length,
@@ -71053,19 +71066,7 @@ function ReportsPage() {
                                                         ? "playtimeScreens.monthly"
                                                         : "playtimeScreens.allTime";
                                                 return (SP_JSX.jsx(DFL.Focusable, { "data-reports-tab": itemTab, className: `${playtimeReportsClass}__tab${itemTab === tab ? " is-active" : ""}`, preferredFocus: itemTab === tab, noFocusRing: true, onGamepadFocus: () => changeTab(itemTab), onActivate: () => changeTab(itemTab), onClick: () => changeTab(itemTab), children: t(labelKey) }, itemTab));
-                                            }) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPreviousPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
-                                                returnFocusKeyRef.current = null;
-                                                setOffset((value) => value - 1);
-                                            }, onClick: () => {
-                                                returnFocusKeyRef.current = null;
-                                                setOffset((value) => value - 1);
-                                            }, onOKActionDescription: t("playtimeScreens.previous"), children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: reportLabel(tab, range) }), hasNextPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => {
-                                                returnFocusKeyRef.current = null;
-                                                setOffset((value) => value + 1);
-                                            }, onClick: () => {
-                                                returnFocusKeyRef.current = null;
-                                                setOffset((value) => value + 1);
-                                            }, onOKActionDescription: t("playtimeScreens.next"), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })) : null] }) }) })] }));
+                                            }) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), tab !== "allTime" ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__period-nav`, children: [hasPreviousPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "prev", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepPeriod(-1), onClick: () => stepPeriod(-1), onOKActionDescription: t("playtimeScreens.previous"), children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "prev", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftTrigger, className: `${playtimeReportsClass}__period-glyph` }), SP_JSX.jsx("span", { children: t("playtimeScreens.previous") })] })), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__period-label`, children: reportLabel(tab, range) }), hasNextPeriod ? (SP_JSX.jsxs(DFL.Focusable, { "data-reports-period": "next", className: `${playtimeReportsClass}__period-btn`, noFocusRing: true, onActivate: () => stepPeriod(1), onClick: () => stepPeriod(1), onOKActionDescription: t("playtimeScreens.next"), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] })) : (SP_JSX.jsxs("div", { "data-reports-period": "next", "aria-disabled": "true", className: `${playtimeReportsClass}__period-btn is-disabled`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.next") }), SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightTrigger, className: `${playtimeReportsClass}__period-glyph` })] }))] })) : null] }) }) })] }));
         content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dailyAverage, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.dailyAverage") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(activeDays) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.activeDays") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] })] })) : null] }), !hasLoaded && loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refreshReports, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.playtimeShareHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: allPeriodGames.length, value: formatNumber(allPeriodGames.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: usageSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
                                                 width: `${Math.max(2, (segment.seconds / Math.max(1, totalTime)) * 100)}%`,
                                                 background: segment.color,

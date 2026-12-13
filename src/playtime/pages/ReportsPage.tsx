@@ -696,8 +696,14 @@ export function ReportsPage(): JSX.Element {
   const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
 
   const activeFilterCount = countActiveReportFilters(filters);
-  const hasPreviousPeriod = !periodLoading && Boolean(daily?.hasPrev);
-  const hasNextPeriod = !periodLoading && Boolean(daily?.hasNext);
+  // Keep the loaded period's bounds while the next period loads, so the pressed button keeps focus.
+  const hasPreviousPeriod = Boolean(daily?.hasPrev);
+  const hasNextPeriod = Boolean(daily?.hasNext);
+  const stepPeriod = (delta: number) => {
+    if (periodLoading) return;
+    returnFocusKeyRef.current = null;
+    setOffset((value) => value + delta);
+  };
   const displayTime = snapshot.settings.displayTime;
   const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
     count: allPeriodGames.length,
@@ -815,14 +821,8 @@ export function ReportsPage(): JSX.Element {
                       data-reports-period="prev"
                       className={`${playtimeReportsClass}__period-btn`}
                       noFocusRing
-                      onActivate={() => {
-                        returnFocusKeyRef.current = null;
-                        setOffset((value) => value - 1);
-                      }}
-                      onClick={() => {
-                        returnFocusKeyRef.current = null;
-                        setOffset((value) => value - 1);
-                      }}
+                      onActivate={() => stepPeriod(-1)}
+                      onClick={() => stepPeriod(-1)}
                       onOKActionDescription={t("playtimeScreens.previous")}
                     >
                       <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
@@ -844,14 +844,8 @@ export function ReportsPage(): JSX.Element {
                       data-reports-period="next"
                       className={`${playtimeReportsClass}__period-btn`}
                       noFocusRing
-                      onActivate={() => {
-                        returnFocusKeyRef.current = null;
-                        setOffset((value) => value + 1);
-                      }}
-                      onClick={() => {
-                        returnFocusKeyRef.current = null;
-                        setOffset((value) => value + 1);
-                      }}
+                      onActivate={() => stepPeriod(1)}
+                      onClick={() => stepPeriod(1)}
                       onOKActionDescription={t("playtimeScreens.next")}
                     >
                       <span>{t("playtimeScreens.next")}</span>

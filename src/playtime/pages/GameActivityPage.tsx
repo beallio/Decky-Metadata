@@ -495,6 +495,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const shareTotal = shareSegments.reduce((sum, segment) => sum + segment.seconds, 0);
 
   const changeYear = (delta: number) => {
+    if (dailyLoading) return;
     setYear((value) => value + delta);
     setSelectedMonth(null);
     setFocusedMonth(null);
@@ -624,8 +625,9 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       : "",
   ].filter(Boolean);
 
-  const hasPreviousYear = !dailyLoading && Boolean(daily?.hasPrev);
-  const hasNextYear = !dailyLoading && Boolean(daily?.hasNext);
+  // Keep the loaded year's bounds while the next year loads, so the pressed button keeps focus.
+  const hasPreviousYear = Boolean(daily?.hasPrev);
+  const hasNextYear = Boolean(daily?.hasNext);
   const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
   const hasError = Boolean(overallError || dailyError || sessionsError);
   const totalSessionBadge = sessions?.total ?? displayedSessions.length;
