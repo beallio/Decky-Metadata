@@ -1513,27 +1513,63 @@ export const playtimeReportsCss = `
 }
 
 /* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
-.${playtimeReportsClass}__modal-bumper-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 12px;
-}
-
 .${playtimeReportsClass}__adj-summary {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 10px 12px;
   padding: 10px 14px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.${playtimeReportsClass}__adj-summary-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__adj-summary-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__adj-summary-delta {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__adj-summary-delta.is-positive {
+  background: rgba(91, 163, 43, 0.25);
+  color: #9de06b;
+}
+
+.${playtimeReportsClass}__adj-summary-delta.is-negative {
+  background: rgba(224, 82, 82, 0.25);
+  color: #ff9c9c;
+}
+
+.${playtimeReportsClass}__adj-summary-right {
+  text-align: right;
+}
+
+.${playtimeReportsClass}__adj-nudges > button.DialogButton,
+.${playtimeReportsClass}__stepper-row > button.DialogButton,
+.${playtimeReportsClass}__adj-actions > button.DialogButton {
+  min-width: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline: 3px !important;
 }
 
 .${playtimeReportsClass}__adj-nudges {
@@ -1544,6 +1580,12 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__adj-steppers {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__session-fields {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
@@ -1552,27 +1594,52 @@ export const playtimeReportsCss = `
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__stepper-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #8b929a;
+  text-align: center;
 }
 
 .${playtimeReportsClass}__stepper-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(34px, auto) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__stepper-value {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__adj-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-.${playtimeReportsClass}__notice-banner {
-  padding: 8px 12px;
-  border-radius: 5px;
-  background: rgba(164, 92, 255, 0.14);
-  border: 1px solid rgba(164, 92, 255, 0.3);
-  color: #d7beff;
-  font-size: 12px;
-  line-height: 1.4;
+.${playtimeReportsClass}__adj-danger.DialogButton {
+  background: rgba(224, 82, 82, 0.22);
+  color: #ffb1a7;
+}
+
+.${playtimeReportsClass}__adj-danger.DialogButton.gpfocus,
+.${playtimeReportsClass}__adj-danger.DialogButton:focus {
+  background: #ffdbd6;
+  color: #621f16;
 }
 
 .${playtimeReportsClass}__inline-btn {
@@ -1608,37 +1675,8 @@ export const playtimeReportsCss = `
   white-space: nowrap;
 }
 
-.${playtimeReportsClass}__inline-btn:not(.DialogButton).gpfocus,
-.${playtimeReportsClass}__inline-btn:not(.DialogButton):focus {
-  background: #ffffff;
-  color: #0e141b;
-  outline: none;
-}
-
 .${playtimeReportsClass}__inline-btn--danger {
   background: rgba(224, 82, 82, 0.22);
   color: #ff9c9c;
-}
-
-.${playtimeReportsClass}__inline-btn--danger:not(.DialogButton).gpfocus,
-.${playtimeReportsClass}__inline-btn--danger:not(.DialogButton):focus {
-  background: #e05252;
-  color: #ffffff;
-}
-
-.${playtimeReportsClass}__inline-btn--primary {
-  background: #1a9fff;
-  color: #06131f;
-}
-
-.${playtimeReportsClass}__inline-btn--primary:not(.DialogButton).gpfocus,
-.${playtimeReportsClass}__inline-btn--primary:not(.DialogButton):focus {
-  background: #6cc5ff;
-  color: #06131f;
-}
-
-.${playtimeReportsClass}__inline-btn.is-disabled {
-  opacity: 0.38;
-  cursor: default;
 }
 `;

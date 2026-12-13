@@ -25,6 +25,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   a block in the Daily report timeline jumps to its session, and durations can
   show exact seconds.
 
+- **Manage playtime.** The new screen lists tracked games with search and the
+  Sort shortcut. Open a game to correct its total, edit recorded sessions, or
+  remove corrections and history; deletions confirm first and sync to devices.
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix

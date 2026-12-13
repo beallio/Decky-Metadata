@@ -1,5 +1,6 @@
 import {
   ConfirmModal,
+  DialogButton,
   Field,
   Focusable,
   TextField,
@@ -210,6 +211,13 @@ export function SessionEditModal({
     }
   };
 
+  const handleReset = () => {
+    setDatePart(initialParsed.datePart);
+    setTimePart(initialParsed.timePart);
+    setDraftSeconds(origSeconds);
+    setError("");
+  };
+
   const handleDelete = () => {
     confirmDeletePlaytimeSession({
       session,
@@ -244,42 +252,29 @@ export function SessionEditModal({
       <style>{playtimeReportsCss}</style>
       <PlayTimeScrollPanel flow-children="column" style={MODAL_SCROLL_STYLE}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {isRemote ? (
-            <div className={`${playtimeReportsClass}__notice-banner`}>
-              {t("playtimeScreens.editSessionRemoteNotice")}
-            </div>
-          ) : null}
+          <div style={{ fontSize: 12, lineHeight: 1.45, color: "#aebbc7" }}>
+            {isRemote ? t("playtimeScreens.editSessionRemoteNotice") : t("playtimeScreens.sessionsSyncNotice")}
+          </div>
 
           <div className={`${playtimeReportsClass}__adj-summary`}>
             <div>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }}>
+              <div className={`${playtimeReportsClass}__adj-summary-label`}>
                 {t("playtimeScreens.originalDuration")}
               </div>
-              <div style={{ fontSize: 17, fontWeight: 700, color: "#ffffff" }}>
+              <div className={`${playtimeReportsClass}__adj-summary-value`}>
                 {formatPlaytimeDuration(origSeconds, displayTime)}
               </div>
             </div>
             <div
-              style={{
-                padding: "3px 9px",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 800,
-                background: deltaSeconds > 0
-                  ? "rgba(91, 163, 43, 0.25)"
-                  : deltaSeconds < 0
-                    ? "rgba(224, 82, 82, 0.25)"
-                    : "rgba(255, 255, 255, 0.08)",
-                color: deltaSeconds > 0 ? "#9de06b" : deltaSeconds < 0 ? "#ff9c9c" : "#dcdedf",
-              }}
+              className={`${playtimeReportsClass}__adj-summary-delta${deltaSeconds > 0 ? " is-positive" : deltaSeconds < 0 ? " is-negative" : ""}`}
             >
               {deltaText}
             </div>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#8b929a" }}>
+            <div className={`${playtimeReportsClass}__adj-summary-right`}>
+              <div className={`${playtimeReportsClass}__adj-summary-label`}>
                 {t("playtimeScreens.newDuration")}
               </div>
-              <div style={{ fontSize: 17, fontWeight: 700, color: "#ffffff" }}>
+              <div className={`${playtimeReportsClass}__adj-summary-value`}>
                 {formatPlaytimeDuration(draftSeconds, displayTime)}
               </div>
             </div>
@@ -297,7 +292,7 @@ export function SessionEditModal({
             disabled={busy}
           />
 
-          <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
+          <Focusable flow-children="row" className={`${playtimeReportsClass}__session-fields`}>
             <TextField
               label={t("playtimeScreens.sessionDateLabel")}
               disabled={busy}
@@ -320,25 +315,30 @@ export function SessionEditModal({
             </div>
           </Field>
 
-          <Focusable flow-children="row" style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-            <Focusable
-              className={`${playtimeReportsClass}__inline-btn`}
-              noFocusRing
-              onActivate={() => setExactMode((value) => !value)}
+          <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-actions`}>
+            <DialogButton
+              data-session-action="toggle-exact"
+              disabled={busy}
               onClick={() => setExactMode((value) => !value)}
             >
               {exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime")}
-            </Focusable>
+            </DialogButton>
+            <DialogButton
+              data-session-action="reset"
+              disabled={busy}
+              onClick={handleReset}
+            >
+              {t("playtimeScreens.resetAction")}
+            </DialogButton>
             {session.sessionId ? (
-              <Focusable
+              <DialogButton
                 data-session-action="delete"
-                className={`${playtimeReportsClass}__inline-btn ${playtimeReportsClass}__inline-btn--danger`}
-                noFocusRing
-                onActivate={handleDelete}
+                className={`${playtimeReportsClass}__adj-danger`}
+                disabled={busy}
                 onClick={handleDelete}
               >
                 {t("playtimeScreens.deleteAction")}
-              </Focusable>
+              </DialogButton>
             ) : null}
           </Focusable>
 

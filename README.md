@@ -73,6 +73,10 @@ Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non
 
 In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report. Press **X** to filter the game list, **Y** to sort, and **Menu** for **More actions** such as **Refresh**. Correct totals under **Manage playtime**, and combine versions under **Linked games**.
 
+**Manage playtime** lists each tracked game with its artwork, last played date, session count, and total time. Search the list, or use the Sort shortcut shown at the bottom of the screen to sort by **Most played**, **Recently launched**, or **Name**. Select **+ Add library game** to record time for a game with none yet.
+
+Open a game to switch between **Adjust total** and **Sessions** with **L1**/**R1**. Corrections use hour, minute, and second steppers, with 5, 15, and 60-minute shortcuts, optional exact typing, and the difference shown before you save; recorded sessions stay intact. A correction appears in **Sessions** marked **Manual**. It can be removed, but not edited. Select a recorded session to fix its date, start time, or duration. Deleting a session or all game history asks for confirmation first, starts on **Cancel**, and applies to your synced devices — deletions cannot be undone.
+
 ### Game trailers
 
 Turn on **Enable trailers** under **Settings → Game trailers** (off by default) to play game trailers over hero artwork on game pages and muted previews behind the Home carousel. Trailers stream from Steam first (with IGN fallback) and never alter your saved artwork. See [watching game trailers](docs/help/game-trailers.md).

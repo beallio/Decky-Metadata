@@ -46,6 +46,7 @@ vi.mock("@decky/ui", () => ({
   ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   SteamSpinner: "SteamSpinner",
+  TextField: "TextField",
   gamepadDialogClasses: { GamepadDialogContent: "GamepadDialogContent" },
 }));
 vi.mock("../controller", () => ({
@@ -60,6 +61,7 @@ vi.mock("../../i18n", async (importOriginal) => {
   return { ...original, useT: () => (key: string) => key };
 });
 
+import { DurationControls, type DurationControlsProps } from "./DurationControls";
 import { PlayTimeBarRow } from "./PlayTimeBarRow";
 import { PeriodPager } from "./PeriodPager";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimePageShell } from "./PlayTimePageShell";
@@ -89,6 +91,64 @@ function hasWidth(node: TestElement, width: string): boolean {
   const style = node.props.style;
   return typeof style === "object" && style !== null && "width" in style && style.width === width;
 }
+
+function renderDuration(initialSeconds: number, overrides: Partial<DurationControlsProps> = {}) {
+  let seconds = initialSeconds;
+  const onChange = vi.fn((next: number | ((current: number) => number)) => {
+    seconds = typeof next === "function" ? next(seconds) : next;
+  });
+  return {
+    get seconds() { return seconds; },
+    draw: () => nodes(DurationControls({
+      seconds,
+      onChange,
+      nudgeAttribute: "data-adjust-nudge",
+      ...overrides,
+    })),
+  };
+}
+
+describe("PlayTime duration controls", () => {
+  it("uses native buttons for six nudges and unit steppers, carrying between units", () => {
+    let harness = renderDuration(3599, { minSeconds: 1 });
+    let tree = harness.draw();
+    const nudges = tree.filter((node) => node.type === "DialogButton" && node.props["data-adjust-nudge"] !== undefined);
+    expect(nudges.map((node) => node.props["data-adjust-nudge"])).toEqual([-60, -15, -5, 5, 15, 60]);
+    expect(nudges.every((node) => node.props.disabled === false && node.props.onActivate === undefined)).toBe(true);
+
+    (nudges.find((node) => node.props["data-adjust-nudge"] === 5)!.props.onClick as () => void)();
+    expect(harness.seconds).toBe(3899);
+
+    (tree.find((node) => node.props["aria-label"] === "playtimeScreens.minutes +")!.props.onClick as () => void)();
+    expect(harness.seconds).toBe(3959);
+    tree = harness.draw();
+    expect(tree.filter((node) => String(node.props.className ?? "").includes("__stepper-value")).map((node) => node.props.children))
+      .toEqual([1, 5, 59]);
+
+    (tree.find((node) => node.props["aria-label"] === "playtimeScreens.hours −")!.props.onClick as () => void)();
+    expect(harness.seconds).toBe(359);
+
+    harness = renderDuration(30, { minSeconds: 1 });
+    (harness.draw().find((node) => node.props["aria-label"] === "playtimeScreens.hours −")!.props.onClick as () => void)();
+    expect(harness.seconds).toBe(1);
+
+    tree = harness.draw();
+    expect(tree.filter((node) => node.type === "DialogButton").every((node) => node.props.disabled === false)).toBe(true);
+  });
+
+  it("switches to exact hour, minute and second entry and disables every control while busy", () => {
+    const harness = renderDuration(3661, { exact: true, disabled: true, minSeconds: 1 });
+    const tree = harness.draw();
+    const fields = tree.filter((node) => node.type === "TextField");
+    expect(fields.map((node) => node.props.label))
+      .toEqual(["playtimeScreens.hours", "playtimeScreens.minutes", "playtimeScreens.seconds"]);
+    expect(fields.map((node) => node.props.value)).toEqual(["1", "1", "1"]);
+    expect(fields.every((node) => node.props.disabled === true)).toBe(true);
+
+    (fields[0]!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "2" } });
+    expect(harness.seconds).toBe(7261);
+  });
+});
 
 describe("PlayTime display components", () => {
   it("scales a selectable game bar to the largest row and uses its Steam cover", () => {

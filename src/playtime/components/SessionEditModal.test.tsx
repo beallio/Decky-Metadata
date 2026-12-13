@@ -31,6 +31,7 @@ vi.mock("react", async (importOriginal) => {
 
 vi.mock("@decky/ui", () => ({
   ConfirmModal: "ConfirmModal",
+  DialogButton: "DialogButton",
   Field: "Field",
   Focusable: "Focusable",
   TextField: "TextField",
@@ -109,7 +110,7 @@ function view(props: React.ComponentProps<typeof SessionEditModal>): TestElement
 }
 
 function nudge(tree: TestElement[], deltaMinutes: number): void {
-  (tree.find((node) => node.props["data-session-nudge"] === deltaMinutes)!.props.onActivate as () => void)();
+  (tree.find((node) => node.props["data-session-nudge"] === deltaMinutes)!.props.onClick as () => void)();
 }
 
 async function flush(): Promise<void> {
@@ -163,6 +164,49 @@ describe("SessionEditModal", () => {
     });
     tree = view(props);
     expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+  });
+
+  it("resets the original date, start time and duration together", async () => {
+    const props = makeProps();
+    let tree = view(props);
+    const date = () => tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.sessionDateLabel")!;
+    const start = () => tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.sessionStartTimeLabel")!;
+
+    (date().props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "2026-01-03" } });
+    nudge(tree, 15);
+    tree = view(props);
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+
+    (tree.find((node) => node.type === "DialogButton" && node.props["data-session-action"] === "reset")!.props.onClick as () => void)();
+    tree = view(props);
+    expect(date().props.value).toBe("2026-01-02");
+    expect(start().props.value).toBe("10:00");
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+
+    (start().props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "11:00" } });
+    tree = view(props);
+    (tree.find((node) => node.type === "ConfirmModal")!.props.onOK as () => void)();
+    await flush();
+    expect(mocks.updateSession).toHaveBeenCalledWith({
+      session_id: "sess-1",
+      date_time: "2026-01-02T11:00:00",
+      duration: 1800,
+    });
+  });
+
+  it("keeps the editor open when the delete confirmation is cancelled", () => {
+    const props = makeProps();
+    const closeDialog = vi.fn();
+    mocks.showModal.mockReturnValueOnce({ Close: closeDialog });
+    const tree = view(props);
+    (tree.find((node) => node.type === "DialogButton" && node.props["data-session-action"] === "delete")!.props.onClick as () => void)();
+
+    const dialog = mocks.showModal.mock.calls[0]![0] as TestElement;
+    expect(dialog.type).toBe("ConfirmModal");
+    expect(dialog.props.focusButton).toBe("secondary");
+    (dialog.props.onCancel as () => void)();
+    expect(closeDialog).toHaveBeenCalledOnce();
+    expect(props.closeModal).not.toHaveBeenCalled();
   });
 
   it("keeps sub-minute sessions editable without sending a zero duration", async () => {

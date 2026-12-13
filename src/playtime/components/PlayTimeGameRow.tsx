@@ -167,10 +167,12 @@ export type PlayTimeGameRowProps = {
   gameId: string;
   title: string;
   seconds: number;
-  maxSeconds: number;
-  totalPeriodSeconds: number;
-  /** Names the period in the share label, e.g. "25% of week". */
-  sharePeriod: keyof typeof SHARE_LABEL_KEYS;
+  /** Report variant only. */
+  maxSeconds?: number;
+  /** Report variant only. */
+  totalPeriodSeconds?: number;
+  /** Names the period in the share label, e.g. "25% of week". Report variant only. */
+  sharePeriod?: keyof typeof SHARE_LABEL_KEYS;
   sessions: number;
   lastPlayedLabel?: string;
   displayTime: PlaytimeDisplayTime;
@@ -182,6 +184,9 @@ export type PlayTimeGameRowProps = {
   focusKey?: string;
   initialFocus?: boolean;
   actionDescription?: string;
+  /** "picker" drops the comparison bar and share to keep Manage playtime a game choice. */
+  variant?: "report" | "picker";
+  onFocus?: () => void;
   /** Receives the pressed row so callers can hand gamepad focus back after a dialog closes. */
   onActivate: (opener: Element | null) => void;
 };
@@ -300,30 +305,36 @@ export function PlayTimeGameRow({
   focusKey,
   initialFocus = false,
   actionDescription,
+  variant = "report",
+  onFocus,
   onActivate,
 }: PlayTimeGameRowProps): JSX.Element {
   const t = useT();
+  const picker = variant === "picker";
   const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
   const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
   const coverHeight = Math.round(BASE_WIDE_HEIGHT * safeScale);
   const coverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
 
   const positive = Number.isFinite(seconds) && seconds > 0;
-  const barWidth = positive && maxSeconds > 0
-    ? `${Math.min(100, Math.max(4, Math.round((seconds / maxSeconds) * 100)))}%`
+  const barWidth = !picker && positive && (maxSeconds ?? 0) > 0
+    ? `${Math.min(100, Math.max(4, Math.round((seconds / (maxSeconds ?? 1)) * 100)))}%`
     : "0%";
-  const periodSharePercent = positive && totalPeriodSeconds > 0
-    ? Math.max(1, Math.round((seconds / totalPeriodSeconds) * 100))
+  const periodSharePercent = !picker && positive && (totalPeriodSeconds ?? 0) > 0
+    ? Math.max(1, Math.round((seconds / (totalPeriodSeconds ?? 1)) * 100))
     : 0;
-  const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
+  const avgSeconds = !picker && positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
 
   return (
     <NavFocusable
-      className={`${playtimeReportsClass}__game-row`}
+      className={picker
+        ? `${playtimeReportsClass}__game-row ${playtimeReportsClass}__game-row--picker`
+        : `${playtimeReportsClass}__game-row`}
       noFocusRing
       navKey={focusKey}
       data-playtime-focus-key={focusKey}
       data-reports-initial-focus={initialFocus ? "" : undefined}
+      onFocus={onFocus}
       onActivate={(event) => onActivate((event?.currentTarget as Element | null) ?? null)}
       onClick={(event) => onActivate(event?.currentTarget ?? null)}
       onOKActionDescription={actionDescription ?? t("playtimeScreens.gameActivityActionHint")}
@@ -345,34 +356,54 @@ export function PlayTimeGameRow({
         <div className={`${playtimeReportsClass}__row-left`}>
           <div className={`${playtimeReportsClass}__row-title-line`}>
             <span className={`${playtimeReportsClass}__row-name`}>{title}</span>
-            {recent ? (
+            {!picker && recent ? (
               <span className={`${playtimeReportsClass}__row-tag`}>{t("playtimeScreens.recent")}</span>
             ) : null}
           </div>
           <div className={`${playtimeReportsClass}__row-meta`}>
-            <span className={`${playtimeReportsClass}__meta-item`}>
-              {sessionsIcon}
-              {t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })}
-            </span>
-            {lastPlayedLabel ? (
-              <span className={`${playtimeReportsClass}__meta-item`}>
-                {clockIcon}
-                {lastPlayedLabel}
-              </span>
-            ) : null}
-            {avgSeconds > 0 ? (
-              <span className={`${playtimeReportsClass}__meta-item`}>
-                {avgIcon}
-                {t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })}
-              </span>
-            ) : null}
+            {picker ? (
+              <>
+                {lastPlayedLabel ? (
+                  <span className={`${playtimeReportsClass}__meta-item ${playtimeReportsClass}__picker-meta-item`}>
+                    {t("playtimeScreens.lastPlayedMeta", { date: lastPlayedLabel })}
+                  </span>
+                ) : null}
+                {lastPlayedLabel ? (
+                  <span className={`${playtimeReportsClass}__picker-meta-dot`} aria-hidden="true">·</span>
+                ) : null}
+                <span className={`${playtimeReportsClass}__meta-item ${playtimeReportsClass}__picker-meta-item`}>
+                  {t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={`${playtimeReportsClass}__meta-item`}>
+                  {sessionsIcon}
+                  {t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })}
+                </span>
+                {lastPlayedLabel ? (
+                  <span className={`${playtimeReportsClass}__meta-item`}>
+                    {clockIcon}
+                    {lastPlayedLabel}
+                  </span>
+                ) : null}
+                {avgSeconds > 0 ? (
+                  <span className={`${playtimeReportsClass}__meta-item`}>
+                    {avgIcon}
+                    {t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })}
+                  </span>
+                ) : null}
+              </>
+            )}
           </div>
-          <div className={`${playtimeReportsClass}__row-bar-track`} aria-hidden="true">
-            <div
-              className={`${playtimeReportsClass}__row-bar-fill`}
-              style={{ width: barWidth, background: barColor }}
-            />
-          </div>
+          {!picker ? (
+            <div className={`${playtimeReportsClass}__row-bar-track`} aria-hidden="true">
+              <div
+                className={`${playtimeReportsClass}__row-bar-fill`}
+                style={{ width: barWidth, background: barColor }}
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className={`${playtimeReportsClass}__row-right`}>
@@ -380,9 +411,9 @@ export function PlayTimeGameRow({
             <span className={`${playtimeReportsClass}__row-duration`}>
               {formatPlaytimeDuration(positive ? seconds : 0, displayTime)}
             </span>
-            {periodSharePercent > 0 ? (
+            {!picker && periodSharePercent > 0 ? (
               <span className={`${playtimeReportsClass}__row-share`}>
-                {t(SHARE_LABEL_KEYS[sharePeriod], { value: formatNumber(periodSharePercent) })}
+                {t(SHARE_LABEL_KEYS[sharePeriod ?? "allTime"], { value: formatNumber(periodSharePercent) })}
               </span>
             ) : null}
           </div>

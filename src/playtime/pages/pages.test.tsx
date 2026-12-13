@@ -131,6 +131,7 @@ vi.mock("@decky/ui", () => ({
   GamepadButton: state.gamepadButton,
   Menu: "Menu",
   MenuItem: "MenuItem",
+  ModalRoot: "ModalRoot",
   NavEntryPositionPreferences: { PREFERRED_CHILD: 4 },
   Navigation: { Navigate: state.ui.navigate, NavigateBack: state.ui.navigateBack },
   ScrollPanel: "ScrollPanel",
@@ -228,6 +229,52 @@ function activeReportTab(tree: TestElement[]): string | undefined {
     (node) => node.type === "Focusable" && node.props["data-reports-tab"] && String(node.props.className ?? "").includes("is-active"),
   );
   return active ? String(active.props["data-reports-tab"]) : undefined;
+}
+
+function manageTabs(tree: TestElement[]): TestElement {
+  const tabs = tree.find((node) => node.type === "Tabs");
+  if (!tabs) throw new Error("Manage tabs missing");
+  return tabs;
+}
+
+function manageTabIds(tree: TestElement[]): string[] {
+  return (manageTabs(tree).props.tabs as Array<{ id: string }>).map((tab) => tab.id);
+}
+
+// Native Tabs keeps every tab's content in its props; only the active tab is on screen.
+function activeManageContent(tree: TestElement[]): TestElement[] {
+  const tabs = manageTabs(tree);
+  const entries = tabs.props.tabs as Array<{ id: string; content: React.ReactNode }>;
+  const active = entries.find((entry) => entry.id === tabs.props.activeTab);
+  if (!active) throw new Error(`Manage tab ${String(tabs.props.activeTab)} missing`);
+  return nodes(active.content);
+}
+
+function manageApplyButton(tree: TestElement[]): TestElement {
+  const apply = activeManageContent(tree).find((node) => node.props["data-adjust-action"] === "apply");
+  if (!apply) throw new Error("Manage apply button missing");
+  return apply;
+}
+
+// Native controls act on press (onClick); older Focusable rows act on onActivate.
+function press(node: TestElement): void {
+  const handler = node.props.onClick ?? node.props.onActivate;
+  if (typeof handler !== "function") throw new Error(`No press handler on ${String(node.type)}`);
+  (handler as (event: { currentTarget: null }) => void)({ currentTarget: null });
+}
+
+// Effects queued before renderOnce are otherwise dropped when it clears the queue.
+function runPendingEffects(): void {
+  for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+}
+
+async function showManageTab(render: () => React.ReactNode, id: string): Promise<TestElement[]> {
+  // Run mount effects before switching tabs so they are not lost with the first render's queue.
+  runPendingEffects();
+  const tree = nodes(renderOnce(render));
+  runPendingEffects();
+  (manageTabs(tree).props.onShowTab as (tab: string) => void)(id);
+  return nodes(await renderWithEffects(render));
 }
 
 function reportGameRows(tree: TestElement[]): TestElement[] {
@@ -821,10 +868,8 @@ describe("PlayTime screens", () => {
       localDeviceId: "local",
       onChanged,
     });
-    let view = nodes(renderOnce(renderModal));
-    (view.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
-    view = nodes(await renderWithEffects(renderModal));
-    (view.find((node) => node.props["data-manage-session-edit"] === "sess-1")!.props.onActivate as () => void)();
+    let view = await showManageTab(renderModal, "sessions");
+    press(activeManageContent(view).find((node) => node.props["data-manage-session-edit"] === "sess-1")!);
     await lastModal<{ onSaved: (replacedRemote: boolean) => Promise<void> }>().props.onSaved(false);
 
     // Render once so the save's refresh effect is queued, run it, then render mid-reload.
@@ -832,12 +877,12 @@ describe("PlayTime screens", () => {
     for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
     expect(state.api.gameSessions).toHaveBeenCalledTimes(2);
     const midReload = nodes(renderOnce(renderModal));
-    expect(midReload.some((node) => node.type === "SteamSpinner")).toBe(false);
-    expect(midReload.some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
+    expect(activeManageContent(midReload).some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(activeManageContent(midReload).some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
 
     pendingRefresh.resolve({ sessions: [editable], offset: 0, limit: 50, hasPrev: false, hasNext: false });
     view = nodes(await renderWithEffects(renderModal));
-    expect(view.some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
+    expect(activeManageContent(view).some((node) => node.props["data-manage-session-edit"] === "sess-1")).toBe(true);
   });
 
   it("paginates game sessions, formats same-day end time as time-only, and labels local device as This device", async () => {
@@ -972,7 +1017,7 @@ describe("PlayTime screens", () => {
     expect(durations).toEqual(["10 min", "1 h"]);
   });
 
-  it("opens ManageGamePlaytimeModal from a game row, switches tabs with L1/R1 bumpers, nudges total, and applies", async () => {
+  it("opens ManageGamePlaytimeModal from a game row, switches native tabs, keeps the draft, and applies it", async () => {
     const pageTree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     const gameRow = reportGameRows(pageTree)[0]!;
     (gameRow.props.onActivate as () => void)();
@@ -993,38 +1038,32 @@ describe("PlayTime screens", () => {
     const renderModal = () => ManageGamePlaytimeModal({ ...modalProps, closeModal, onChanged });
 
     let modalTree = nodes(renderOnce(renderModal));
-    let confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
-    // Apply button disabled when no delta yet
-    expect(confirm.props.bOKDisabled).toBe(true);
+    expect(manageTabIds(modalTree)).toEqual(["adjust", "sessions"]);
+    expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
+    // Apply stays disabled until the draft total differs from the recorded total.
+    expect(manageApplyButton(modalTree).props.disabled).toBe(true);
 
-    // Quick nudge -30m via two -15m clicks -> 2h (7200s) becomes 1h 30m (5400s)
-    const minus15 = modalTree.find((node) => node.type === "Focusable" && node.props["data-adjust-nudge"] === -15)!;
-    (minus15.props.onActivate as () => void)();
-    (minus15.props.onActivate as () => void)();
+    // Two -15m nudges turn 2h (7200s) into 1h 30m (5400s).
+    const minus15 = activeManageContent(modalTree).find((node) => node.props["data-adjust-nudge"] === -15)!;
+    press(minus15);
+    press(minus15);
     modalTree = nodes(renderOnce(renderModal));
-    confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
-    expect(confirm.props.bOKDisabled).toBe(false);
+    expect(manageApplyButton(modalTree).props.disabled).toBe(false);
 
-    // L1/R1 bumper switches between Adjust total and Sessions tabs
-    const bumperHost = modalTree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
-    const preventDefault = vi.fn();
-    (bumperHost.props.onButtonDown as (e: ButtonDownEvent) => void)({
-      detail: { button: state.gamepadButton.BUMPER_RIGHT },
-      preventDefault,
-    });
-    expect(preventDefault).toHaveBeenCalledOnce();
-    modalTree = nodes(await renderWithEffects(renderModal));
+    // Sessions carries its own actions and no Apply; the draft survives the round trip.
+    modalTree = await showManageTab(renderModal, "sessions");
+    expect(manageTabs(modalTree).props.activeTab).toBe("sessions");
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, null, null, "all", 0, 50, "newest");
-    expect(modalTree.some((node) => node.type === "Focusable" && node.props["data-manage-tab"] === "sessions" && String(node.props.className).includes("is-active"))).toBe(true);
+    expect(activeManageContent(modalTree).some((node) => node.props["data-adjust-action"] === "apply")).toBe(false);
+    expect(activeManageContent(modalTree).some((node) => node.props.children === "playtimeScreens.closeAction")).toBe(true);
+    expect(activeManageContent(modalTree).some((node) => node.props["data-adjust-action"] === "delete-game")).toBe(true);
 
-    // L1 returns to Adjust total and applies the 5400s total
-    (bumperHost.props.onButtonDown as (e: ButtonDownEvent) => void)({
-      detail: { button: state.gamepadButton.BUMPER_LEFT },
-      preventDefault: vi.fn(),
-    });
-    modalTree = nodes(renderOnce(renderModal));
-    confirm = modalTree.find((node) => node.type === "ConfirmModal")!;
-    (confirm.props.onOK as () => void)();
+    modalTree = await showManageTab(renderModal, "adjust");
+    expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
+    expect(activeManageContent(modalTree).some((node) => node.props.children === "playtimeScreens.closeAction")).toBe(false);
+    const apply = manageApplyButton(modalTree);
+    expect(apply.props.disabled).toBe(false);
+    press(apply);
     await Promise.resolve();
     await Promise.resolve();
     expect(state.api.applyManualTimeCorrection).toHaveBeenCalledWith([{ game, time: 5400 }]);
@@ -1033,7 +1072,7 @@ describe("PlayTime screens", () => {
     expect(onChanged).toHaveBeenCalledWith("playtimeScreens.adjustmentSaved");
   });
 
-  it("parks focus on the next tab before L1/R1 removes the focused control, and keeps an exact total unchanged", () => {
+  it("keeps whole seconds when a nudge moves a total that displays as whole minutes", async () => {
     const renderModal = () => ManageGamePlaytimeModal({
       game,
       currentTotalSeconds: 91,
@@ -1042,23 +1081,17 @@ describe("PlayTime screens", () => {
       localDeviceId: "local",
       onChanged: vi.fn(),
     });
-    const tree = nodes(renderOnce(renderModal));
+    let tree = nodes(renderOnce(renderModal));
     // 91 s displays as 2 min; opening the modal alone must not enable Apply.
-    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+    expect(manageApplyButton(tree).props.disabled).toBe(true);
 
-    const host = tree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
-    const focused = { id: "minus-1h" };
-    const sessionsTab = { id: "sessions-tab" };
-    (host.props.ref as { current: unknown }).current = {
-      contains: (element: unknown) => element === focused,
-      querySelector: (selector: string) => (selector === '[data-manage-tab="sessions"]' ? sessionsTab : null),
-    };
-    state.nativeFocus.nativeFocusedElement.mockReturnValue(focused as unknown as Element);
-    (host.props.onButtonDown as (e: ButtonDownEvent) => void)({
-      detail: { button: state.gamepadButton.BUMPER_RIGHT },
-      preventDefault: vi.fn(),
-    });
-    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(sessionsTab);
+    press(activeManageContent(tree).find((node) => node.props["data-adjust-nudge"] === 5)!);
+    tree = nodes(renderOnce(renderModal));
+    expect(manageApplyButton(tree).props.disabled).toBe(false);
+    press(manageApplyButton(tree));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(state.api.applyManualTimeCorrection).toHaveBeenCalledWith([{ game, time: 391 }]);
   });
 
   it("saves a session's exact seconds when only its start time changes", async () => {
@@ -1098,24 +1131,58 @@ describe("PlayTime screens", () => {
       localDeviceId: "local",
       onChanged: vi.fn(),
     });
-    let tree = nodes(renderOnce(renderModal));
-    (tree.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
-    tree = nodes(await renderWithEffects(renderModal));
-    const editButton = { id: "last-edit" };
-    const host = tree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
-    (host.props.ref as { current: unknown }).current = {
-      querySelectorAll: (selector: string) => (selector === "[data-manage-session-edit]" ? [editButton] : []),
-      querySelector: () => null,
+    let tree = await showManageTab(renderModal, "sessions");
+    // The manual-only first page has no edit buttons, so focus parks on the close action instead.
+    const closeButton = { id: "close" };
+    const host = tree.find((node) => typeof node.props.ref === "object" && node.props.ref !== null)!;
+    // The ref is the injected fake root; the test owns its shape.
+    const modalRoot = host.props.ref as { current: unknown };
+    modalRoot.current = {
+      querySelectorAll: () => [],
+      querySelector: (selector: string) => (selector === '[data-manage-action="close"]' ? closeButton : null),
     };
-    const loadMore = tree.find((node) => node.props["data-manage-action"] === "load-more-sessions")!;
-    (loadMore.props.onActivate as () => void)();
-    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(editButton);
+    const loadMore = activeManageContent(tree).find((node) => node.props["data-manage-action"] === "load-more-sessions")!;
+    press(loadMore);
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenCalledWith(closeButton);
     tree = nodes(await renderWithEffects(renderModal));
     // Re-reads from the newest session so sync changes cannot skip or repeat rows.
     expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, null, null, "all", 0, 51, "newest");
-    expect(tree.filter((node) => node.props["data-manage-session-delete"]).map((node) => node.props["data-manage-session-delete"]))
-      .toEqual(["sess-1", "sess-older"]);
-    expect(tree.some((node) => node.props["data-manage-action"] === "load-more-sessions")).toBe(false);
+    const sessions = activeManageContent(tree);
+    // Manual corrections can only be deleted; recorded sessions are edited (their delete lives in the editor).
+    expect(sessions.filter((node) => node.props["data-manage-session-delete"]).map((node) => node.props["data-manage-session-delete"]))
+      .toEqual(["sess-1"]);
+    expect(sessions.filter((node) => node.props["data-manage-session-edit"]).map((node) => node.props["data-manage-session-edit"]))
+      .toEqual(["sess-older"]);
+    expect(sessions.some((node) => node.props["data-manage-action"] === "load-more-sessions")).toBe(false);
+  });
+
+  it("opens the session editor for recorded sessions and offers deletion only on manual corrections", async () => {
+    const editable = { ...session, sessionId: "sess-recorded", migrated: null };
+    state.api.gameSessions.mockResolvedValue({ sessions: [editable, session], offset: 0, limit: 50, total: 2, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 2,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    let tree = await showManageTab(renderModal, "sessions");
+    let sessions = activeManageContent(tree);
+    expect(sessions.some((node) => node.props["data-manage-session-delete"] === editable.sessionId)).toBe(false);
+    expect(sessions.some((node) => node.props["data-manage-session-edit"] === session.sessionId)).toBe(false);
+    press(sessions.find((node) => node.props["data-manage-session-edit"] === editable.sessionId)!);
+    const editor = lastModal<{ session: PlaytimeSession }>();
+    expect(editor.type).toBe(SessionEditModal);
+    expect(editor.props.session.sessionId).toBe(editable.sessionId);
+
+    // Manual corrections skip the editor and go straight to the cancel-first confirmation.
+    state.ui.showModal.mockClear();
+    tree = nodes(renderOnce(renderModal));
+    sessions = activeManageContent(tree);
+    press(sessions.find((node) => node.props["data-manage-session-delete"] === session.sessionId)!);
+    expect(lastModal<ConfirmProps>().props.bDestructiveWarning).toBe(true);
+    expect(state.api.deleteSession).not.toHaveBeenCalled();
   });
 
   it("keeps advancing past the backend's one-page limit even when synced newer rows repeat shown ones", () => {
@@ -1144,6 +1211,28 @@ describe("PlayTime screens", () => {
   it("hides Add game when every library game is already tracked", async () => {
     const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     expect(tree.some((node) => node.props["data-manage-action"] === "add-unplayed")).toBe(false);
+  });
+
+  it("sorts the Manage picker by most played by default and re-sorts by the chosen option", async () => {
+    const zeta = { id: "7", name: "Zeta" };
+    const alpha = { id: "8", name: "Alpha" };
+    state.api.getGamesDictionary.mockResolvedValue([{ game: zeta, files: [] }, { game: alpha, files: [] }]);
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      { game: alpha, totalTime: 3600, totalSessions: 1, lastSession: { ...session, date: "2026-01-02T10:00:00" } },
+      { game: zeta, totalTime: 7200, totalSessions: 2, lastSession: { ...session, date: "2025-12-01T10:00:00" } },
+    ]);
+    let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(reportGameNames(tree)).toEqual(["Zeta", "Alpha"]);
+
+    press(tree.find((node) => node.props["data-manage-action"] === "sort")!);
+    const menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const mostPlayedItem = menu.find((node) => node.type === "MenuItem" && String(node.props.children).includes("playtimeSetup.sort_mostPlayed"))!;
+    expect(mostPlayedItem.props.selected).toBe(true);
+    (menu.find((node) => node.type === "MenuItem" && String(node.props.children).includes("playtimeSetup.sort_name"))!.props.onSelected as () => void)();
+    tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(reportGameNames(tree)).toEqual(["Alpha", "Zeta"]);
+    // The picker's order is a view choice, not a persisted PlayTime setting.
+    expect(state.controller.setSettings).not.toHaveBeenCalled();
   });
 
   it("requires confirmation before removing a tracking rule with Default", async () => {
@@ -1475,10 +1564,10 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.noSessions")).toBe(true);
   });
 
-  it("deletes all game history from ManageGamePlaytimeModal after destructive confirmation", async () => {
+  it("deletes all game history only from the Sessions tab after destructive confirmation", async () => {
     const closeModal = vi.fn();
     const onChanged = vi.fn();
-    const modalTree = nodes(renderOnce(() => ManageGamePlaytimeModal({
+    const renderModal = () => ManageGamePlaytimeModal({
       game,
       currentTotalSeconds: 7200,
       totalSessions: 2,
@@ -1486,9 +1575,12 @@ describe("PlayTime screens", () => {
       localDeviceId: "local-device-id",
       onChanged,
       closeModal,
-    })));
-    const deleteBtn = modalTree.find((node) => node.type === "Focusable" && node.props["data-adjust-action"] === "delete-game")!;
-    (deleteBtn.props.onActivate as () => void)();
+    });
+    let tree = nodes(renderOnce(renderModal));
+    // Deletion is separate from correction: Adjust total has no game-history action.
+    expect(activeManageContent(tree).some((node) => node.props["data-adjust-action"] === "delete-game")).toBe(false);
+    tree = await showManageTab(renderModal, "sessions");
+    press(activeManageContent(tree).find((node) => node.props["data-adjust-action"] === "delete-game")!);
     const owned = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<ConfirmProps> }>;
     const confirmModal = owned.props.modal;
     expect(confirmModal.props.bDestructiveWarning).toBe(true);
@@ -1514,10 +1606,8 @@ describe("PlayTime screens", () => {
       onChanged,
       closeModal,
     });
-    let tree = nodes(renderOnce(renderModal));
-    (tree.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
-    tree = nodes(await renderWithEffects(renderModal));
-    (tree.find((node) => node.props["data-manage-session-delete"] === session.sessionId)!.props.onActivate as () => void)();
+    let tree = await showManageTab(renderModal, "sessions");
+    press(activeManageContent(tree).find((node) => node.props["data-manage-session-delete"] === session.sessionId)!);
     const confirm = lastModal<ConfirmProps>();
     expect(confirm.props.bDestructiveWarning).toBe(true);
     await confirm.props.onOK();
@@ -1525,11 +1615,10 @@ describe("PlayTime screens", () => {
     expect(state.api.deleteSession).toHaveBeenCalledWith(session.sessionId);
     expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
     expect(onChanged).toHaveBeenCalledWith("playtimeScreens.sessionDeletedSynced");
-    expect(tree.some((node) => node.props["data-manage-session-delete"] !== undefined)).toBe(false);
-    expect(tree.some((node) => node.props.children === "playtimeScreens.editorNoSessionsRecorded")).toBe(true);
-    (tree.find((node) => node.props["data-manage-tab"] === "adjust")!.props.onActivate as () => void)();
-    tree = nodes(renderOnce(renderModal));
-    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+    expect(activeManageContent(tree).some((node) => node.props["data-manage-session-delete"] !== undefined)).toBe(false);
+    expect(activeManageContent(tree).some((node) => node.props.children === "playtimeScreens.editorNoSessionsRecorded")).toBe(true);
+    tree = await showManageTab(renderModal, "adjust");
+    expect(manageApplyButton(tree).props.disabled).toBe(true);
   });
 
   it("keeps a failed session and its total, then retries the failed total save", async () => {
@@ -1547,35 +1636,32 @@ describe("PlayTime screens", () => {
       onChanged,
       closeModal,
     });
-    let tree = nodes(renderOnce(renderModal));
-    (tree.find((node) => node.props["data-manage-tab"] === "sessions")!.props.onActivate as () => void)();
-    tree = nodes(await renderWithEffects(renderModal));
-    (tree.find((node) => node.props["data-manage-session-delete"] === session.sessionId)!.props.onActivate as () => void)();
+    let tree = await showManageTab(renderModal, "sessions");
+    press(activeManageContent(tree).find((node) => node.props["data-manage-session-delete"] === session.sessionId)!);
     await lastModal<ConfirmProps>().props.onOK();
     tree = nodes(renderOnce(renderModal));
-    expect(tree.some((node) => node.props.children === "delete rejected")).toBe(true);
-    expect(tree.some((node) => node.props["data-manage-session-delete"] === session.sessionId)).toBe(true);
+    expect(activeManageContent(tree).some((node) => node.props.children === "delete rejected")).toBe(true);
+    expect(activeManageContent(tree).some((node) => node.props["data-manage-session-delete"] === session.sessionId)).toBe(true);
     expect(state.api.deleteSession).toHaveBeenCalledOnce();
     expect(onChanged).not.toHaveBeenCalled();
 
-    (tree.find((node) => node.props["data-manage-tab"] === "adjust")!.props.onActivate as () => void)();
+    tree = await showManageTab(renderModal, "adjust");
+    expect(manageApplyButton(tree).props.disabled).toBe(true);
+    const minus15 = activeManageContent(tree).find((node) => node.props["data-adjust-nudge"] === -15)!;
+    press(minus15);
+    press(minus15);
     tree = nodes(renderOnce(renderModal));
-    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
-    const minus15 = tree.find((node) => node.props["data-adjust-nudge"] === -15)!;
-    (minus15.props.onActivate as () => void)();
-    (minus15.props.onActivate as () => void)();
-    tree = nodes(renderOnce(renderModal));
-    (tree.find((node) => node.type === "ConfirmModal")!.props.onOK as () => void)();
+    press(manageApplyButton(tree));
     await Promise.resolve();
     await Promise.resolve();
     tree = nodes(renderOnce(renderModal));
-    expect(tree.some((node) => node.props.children === "save rejected")).toBe(true);
-    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+    expect(activeManageContent(tree).some((node) => node.props.children === "save rejected")).toBe(true);
+    expect(manageApplyButton(tree).props.disabled).toBe(false);
     expect(closeModal).not.toHaveBeenCalled();
     expect(onChanged).not.toHaveBeenCalled();
     expect(state.api.applyManualTimeCorrection).toHaveBeenLastCalledWith([{ game, time: 5400 }]);
 
-    (tree.find((node) => node.type === "ConfirmModal")!.props.onOK as () => void)();
+    press(manageApplyButton(tree));
     await Promise.resolve();
     await Promise.resolve();
     expect(state.api.applyManualTimeCorrection).toHaveBeenCalledTimes(2);
@@ -1596,31 +1682,32 @@ describe("PlayTime screens", () => {
       closeModal,
     });
     let tree = nodes(renderOnce(renderModal));
-    (tree.find((node) => node.props["data-adjust-nudge"] === -15)!.props.onActivate as () => void)();
+    press(activeManageContent(tree).find((node) => node.props["data-adjust-nudge"] === -15)!);
     tree = nodes(renderOnce(renderModal));
-    expect(tree.some((node) => String(node.props.children).startsWith("−"))).toBe(true);
-    (tree.find((node) => node.type === "ConfirmModal")!.props.onOK as () => void)();
+    expect(activeManageContent(tree).some((node) => String(node.props.children).startsWith("−"))).toBe(true);
+    press(manageApplyButton(tree));
     await Promise.resolve();
     await Promise.resolve();
     expect(state.api.applyManualTimeCorrection).toHaveBeenCalledWith([{ game, time: 0 }]);
     expect(closeModal).toHaveBeenCalledOnce();
   });
 
-  it("closes the Manage window's open dialogs when the window goes away, but not ones already closed", () => {
+  it("closes the Manage window's open dialogs when the window goes away, but not ones already closed", async () => {
     const editorHandle = { Close: vi.fn() };
     const confirmHandle = { Close: vi.fn() };
     state.ui.showModal.mockReturnValueOnce(editorHandle).mockReturnValueOnce(confirmHandle);
-    const tree = nodes(renderOnce(() => ManageGamePlaytimeModal({
+    state.api.gameSessions.mockResolvedValue({ sessions: [session], offset: 0, limit: 50, total: 1, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
       game,
       currentTotalSeconds: 7200,
       totalSessions: 2,
       displayTime: state.snapshot.settings.displayTime,
       localDeviceId: "local-device-id",
       onChanged: vi.fn(),
-    })));
-    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
-    (tree.find((node) => node.props["data-adjust-action"] === "delete-game")!.props.onActivate as () => void)();
-    (tree.find((node) => node.props["data-adjust-action"] === "delete-game")!.props.onActivate as () => void)();
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    press(activeManageContent(tree).find((node) => node.props["data-adjust-action"] === "delete-game")!);
+    press(activeManageContent(tree).find((node) => node.props["data-adjust-action"] === "delete-game")!);
     // The user already dismissed the first dialog; only the second is still showing.
     const first = state.ui.showModal.mock.calls[0]![0] as React.ReactElement<{ onGone: () => void }>;
     first.props.onGone();

@@ -1,4 +1,4 @@
-import { Focusable, TextField } from "@decky/ui";
+import { DialogButton, Focusable, TextField } from "@decky/ui";
 import { useT } from "../../i18n";
 import { playtimeReportsClass } from "./reportsStyles";
 
@@ -8,16 +8,6 @@ const QUICK_NUDGES_MIN = [-60, -15, -5, 5, 15, 60] as const;
 const UNIT_STEPS = [3600, 60, 1] as const;
 const UNIT_MAX = [99999, 59, 59] as const;
 const UNIT_LABELS = ["playtimeScreens.hours", "playtimeScreens.minutes", "playtimeScreens.seconds"] as const;
-
-const LABEL_STYLE = {
-  fontSize: 10,
-  fontWeight: 700,
-  textTransform: "uppercase",
-  color: "#8b929a",
-  textAlign: "center",
-} as const;
-
-const VALUE_STYLE = { fontSize: 18, fontWeight: 700, color: "#ffffff" } as const;
 
 export type DurationControlsProps = {
   /** Draft duration in whole seconds. */
@@ -64,29 +54,22 @@ export function DurationControls({
     <>
       <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-nudges`}>
         {QUICK_NUDGES_MIN.map((deltaMin) => {
-          const label = deltaMin < 0
-            ? (Math.abs(deltaMin) >= 60 ? `−${Math.abs(deltaMin) / 60}h` : `−${Math.abs(deltaMin)}m`)
-            : (deltaMin >= 60 ? `+${deltaMin / 60}h` : `+${deltaMin}m`);
+          const magnitude = Math.abs(deltaMin);
+          const label = `${deltaMin < 0 ? "−" : "+"}${magnitude >= 60 ? `${magnitude / 60}h` : `${magnitude}m`}`;
           return (
-            <Focusable
+            <DialogButton
               key={deltaMin}
               {...{ [nudgeAttribute]: deltaMin }}
-              className={`${playtimeReportsClass}__inline-btn`}
-              noFocusRing
-              onActivate={() => adjust(deltaMin * 60)}
+              disabled={disabled}
               onClick={() => adjust(deltaMin * 60)}
             >
               {label}
-            </Focusable>
+            </DialogButton>
           );
         })}
       </Focusable>
 
-      <Focusable
-        flow-children="row"
-        className={`${playtimeReportsClass}__adj-steppers`}
-        style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}
-      >
+      <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
         {UNIT_LABELS.map((key, index) => exact ? (
           <TextField
             key={key}
@@ -98,21 +81,19 @@ export function DurationControls({
           />
         ) : (
           <div key={key} className={`${playtimeReportsClass}__stepper-box`}>
-            <div style={LABEL_STYLE}>{t(key)}</div>
+            <div className={`${playtimeReportsClass}__stepper-label`}>{t(key)}</div>
             <Focusable flow-children="row" className={`${playtimeReportsClass}__stepper-row`}>
-              <Focusable
-                className={`${playtimeReportsClass}__inline-btn`}
-                noFocusRing
-                onActivate={() => adjust(-UNIT_STEPS[index]!)}
+              <DialogButton
+                aria-label={`${t(key)} −`}
+                disabled={disabled}
                 onClick={() => adjust(-UNIT_STEPS[index]!)}
-              >−</Focusable>
-              <span style={VALUE_STYLE}>{parts[index]}</span>
-              <Focusable
-                className={`${playtimeReportsClass}__inline-btn`}
-                noFocusRing
-                onActivate={() => adjust(UNIT_STEPS[index]!)}
+              >−</DialogButton>
+              <span className={`${playtimeReportsClass}__stepper-value`}>{parts[index]}</span>
+              <DialogButton
+                aria-label={`${t(key)} +`}
+                disabled={disabled}
                 onClick={() => adjust(UNIT_STEPS[index]!)}
-              >+</Focusable>
+              >+</DialogButton>
             </Focusable>
           </div>
         ))}
