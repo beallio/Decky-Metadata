@@ -31,7 +31,7 @@ import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatDateTime, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
 import { takeNativeFocus } from "../../steam/nativeFocus";
-import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { TriggerPeriodNav } from "../components/TriggerPeriodNav";
 import { FocusableButton } from "../../styles";
 import { PeriodPager } from "../components/PeriodPager";
 import {
@@ -699,53 +699,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 </div>
               </div>
 
-              <Focusable flow-children="row" className={`${playtimeReportsClass}__period-nav`}>
-                {hasPreviousYear ? (
-                  <Focusable
-                    data-activity-year="prev"
-                    className={`${playtimeReportsClass}__period-btn`}
-                    noFocusRing
-                    onActivate={() => changeYear(-1)}
-                    onClick={() => changeYear(-1)}
-                    onOKActionDescription={t("playtimeScreens.previous")}
-                  >
-                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    <span>{t("playtimeScreens.previous")}</span>
-                  </Focusable>
-                ) : (
-                  <div
-                    data-activity-year="prev"
-                    aria-disabled="true"
-                    className={`${playtimeReportsClass}__period-btn is-disabled`}
-                  >
-                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    <span>{t("playtimeScreens.previous")}</span>
-                  </div>
-                )}
-                <span className={`${playtimeReportsClass}__period-label`}>{String(year)}</span>
-                {hasNextYear ? (
-                  <Focusable
-                    data-activity-year="next"
-                    className={`${playtimeReportsClass}__period-btn`}
-                    noFocusRing
-                    onActivate={() => changeYear(1)}
-                    onClick={() => changeYear(1)}
-                    onOKActionDescription={t("playtimeScreens.next")}
-                  >
-                    <span>{t("playtimeScreens.next")}</span>
-                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                  </Focusable>
-                ) : (
-                  <div
-                    data-activity-year="next"
-                    aria-disabled="true"
-                    className={`${playtimeReportsClass}__period-btn is-disabled`}
-                  >
-                    <span>{t("playtimeScreens.next")}</span>
-                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                  </div>
-                )}
-              </Focusable>
+              <TriggerPeriodNav
+                dataAttribute="data-activity-year"
+                label={String(year)}
+                hasPrevious={hasPreviousYear}
+                hasNext={hasNextYear}
+                onPrevious={() => changeYear(-1)}
+                onNext={() => changeYear(1)}
+              />
             </Focusable>
           </div>
         </div>

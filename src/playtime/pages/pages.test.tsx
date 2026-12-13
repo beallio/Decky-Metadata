@@ -1864,8 +1864,6 @@ describe("PlayTime screens", () => {
     expect(sortAction.props.onOKActionDescription).toBe("playtimeScreens.sortActionHint");
     const allScopeAction = reportsTree.find((node) => node.type === "Focusable" && node.props["data-reports-scope"] === "all")!;
     expect(allScopeAction.props.onOKActionDescription).toBe("playtimeScreens.allDevices");
-    const earlierPeriod = reportsTree.find((node) => node.props["data-reports-period"] === "prev")!;
-    expect(earlierPeriod.props.onOKActionDescription).toBe("playtimeScreens.previous");
     const gameRowAction = reportGameRows(reportsTree)[0]!;
     expect(gameRowAction.props.onOKActionDescription).toBe("playtimeScreens.gameActivityActionHint");
     state.ui.navigateBack.mockClear();
@@ -2127,6 +2125,28 @@ describe("PlayTime screens", () => {
     expect(state.api.dailyStatisticsForPeriod).not.toHaveBeenCalled();
   });
 
+  it("selects the latest Weekly day with playtime, not the longest one", async () => {
+    const shiftDay = (iso: string, days: number) => {
+      const date = new Date(`${iso}T00:00:00`);
+      date.setDate(date.getDate() + days);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    };
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [
+        { date: start_date, games: [{ game, totalTime: 7200, sessions: [session], lastSession: session }], total: 7200 },
+        { date: shiftDay(start_date, 2), games: [{ game, totalTime: 600, sessions: [session], lastSession: session }], total: 600 },
+      ],
+      hasPrev: false,
+      hasNext: false,
+    }));
+    const tree = nodes(await renderWithEffects(() => ReportsPage()));
+    const dayCols = tree.filter((node) => node.type === "Focusable" && typeof node.props["data-reports-day"] === "string");
+    const selected = dayCols
+      .filter((node) => String(node.props.className).includes(" is-selected"))
+      .map((node) => node.props["data-reports-day"]);
+    expect(selected).toEqual([shiftDay(String(dayCols[0]!.props["data-reports-day"]), 2)]);
+  });
+
   it("renders stacked per-game colored segments in Weekly bars and opens DailyReportPage only for days with playtime", async () => {
     const game2 = { id: "99", name: "Balatro" };
     state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
@@ -2208,6 +2228,8 @@ describe("PlayTime screens", () => {
       .mockResolvedValueOnce(daily("2026-01-02"))
       .mockImplementationOnce(() => pendingRefresh.promise);
     let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
+    (nodes(view).find((node) => node.props["data-daily-game-toggle"] === game.id)!.props.onActivate as () => void)();
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
     const editButton = nodes(view).find(
       (node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === "sess-1",
     )!;
@@ -2232,29 +2254,36 @@ describe("PlayTime screens", () => {
     )).toBe(true);
   });
 
-  it("keeps the Daily Previous button focusable while the previous day loads", async () => {
+  it("keeps the loaded Daily day mounted while the previous day loads, then shows it collapsed", async () => {
     const pendingDay = Promise.withResolvers<ReturnType<typeof daily>>();
     state.api.dailyStatisticsForPeriod
       .mockResolvedValueOnce(daily("2026-01-02"))
       .mockImplementationOnce(() => pendingDay.promise);
     const prev = (view: React.ReactNode) => nodes(view).find((node) => node.props["data-daily-nav"] === "prev")!;
+    const openers = (view: React.ReactNode) => nodes(view).filter((node) => typeof node.props["data-daily-open-game"] === "string");
     let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
-    (prev(view).props.onActivate as () => void)();
+    expect(openers(view)).toHaveLength(0);
+    (nodes(view).find((node) => node.props["data-daily-game-toggle"] === game.id)!.props.onActivate as () => void)();
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(openers(view)).toHaveLength(1);
+    (prev(view).props.onClick as () => void)();
 
     view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
     for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
     view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-01");
-    // Unmounting the pressed button drops controller focus to the scope pills, so it must stay mounted.
-    expect(prev(view).type).toBe("Focusable");
-    (prev(view).props.onActivate as () => void)();
+    // Swapping the loaded day for the full-page spinner flashed the Steam logo on L2/R2 steps.
+    expect(nodes(view).some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(nodes(view).some((node) => node.props["data-daily-game-toggle"] === game.id)).toBe(true);
+    (prev(view).props.onClick as () => void)();
     view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
     for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(2);
 
     pendingDay.resolve(daily("2026-01-01"));
     view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
-    (prev(view).props.onActivate as () => void)();
+    expect(openers(view)).toHaveLength(0);
+    (prev(view).props.onClick as () => void)();
     await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2025-12-31");
   });
@@ -2267,11 +2296,11 @@ describe("PlayTime screens", () => {
     const nav = (view: React.ReactNode, which: string) => nodes(view).find((node) => node.props["data-daily-nav"] === which)!;
     let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
     // hasNext alone does not enable Next: no later day has playtime.
-    expect(nav(view, "next").type).toBe("div");
-    (nav(view, "prev").props.onActivate as () => void)();
+    expect(nav(view, "next").props["aria-disabled"]).toBe("true");
+    (nav(view, "prev").props.onClick as () => void)();
     view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-03");
-    expect(nav(view, "prev").type).toBe("div");
+    expect(nav(view, "prev").props["aria-disabled"]).toBe("true");
 
     const shell = nodes(view).find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
     (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn() });
@@ -2427,11 +2456,11 @@ describe("PlayTime screens", () => {
       .some((node) => node.type === "DialogButton" && node.props["data-daily-session-edit"] === key);
 
     let tree = await dayTree();
-    // The first game's drawer is open by default; focusing another game's block must not expand it.
+    // Every drawer starts collapsed; focusing a game's block must not expand it.
     (blockOf(tree, "s2").props.onGamepadFocus as () => void)();
     tree = nodes(renderOnce(() => DailyReportPage({ date: "2026-12-09" })));
     expect(isSelected(tree, "s2")).toBe(true);
-    expect(hasSessionEdit(tree, "s1")).toBe(true);
+    expect(hasSessionEdit(tree, "s1")).toBe(false);
     expect(hasSessionEdit(tree, "s2")).toBe(false);
 
     // Activation scrolls and takes native focus on the exact session's Edit button, not just the game drawer.
@@ -2525,7 +2554,7 @@ describe("PlayTime screens", () => {
       state.routePath = playtimeDayRoute(activityDate);
       state.snapshot.currentUser = "user";
       let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: activityDate })));
-      // The default expansion is the first game; expanding the second proves the return state is what restores it.
+      // Drawers start collapsed; expanding the second proves the return state is what restores it.
       (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
         .props.onActivate as () => void)();
       tree = nodes(renderOnce(() => DailyReportPage({ date: activityDate })));
@@ -2584,7 +2613,7 @@ describe("PlayTime screens", () => {
       const restoredOpeners = nodes(returnedView)
         .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
         .map((node) => node.props["data-daily-open-game"]);
-      expect(restoredOpeners).toEqual([game.id, otherGame.id]);
+      expect(restoredOpeners).toEqual([otherGame.id]);
     } finally {
       state.historyKey = null;
       state.routePath = null;
@@ -2690,7 +2719,7 @@ describe("PlayTime screens", () => {
       const restoredOpeners = nodes(returnedView)
         .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
         .map((node) => node.props["data-daily-open-game"]);
-      expect(restoredOpeners).toEqual([game.id, otherGame.id]);
+      expect(restoredOpeners).toEqual([otherGame.id]);
     } finally {
       state.historyKey = null;
       state.routePath = null;
@@ -2781,7 +2810,7 @@ describe("PlayTime screens", () => {
       const restoredOpeners = nodes(returnedView)
         .filter((node) => node.type === "DialogButton" && typeof node.props["data-daily-open-game"] === "string")
         .map((node) => node.props["data-daily-open-game"]);
-      expect(restoredOpeners).toEqual([game.id]);
+      expect(restoredOpeners).toEqual([]);
     } finally {
       state.historyKey = null;
       state.routePath = null;

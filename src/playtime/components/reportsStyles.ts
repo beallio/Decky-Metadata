@@ -123,6 +123,11 @@ export const playtimeReportsCss = `
   object-fit: contain;
 }
 
+.${playtimeReportsClass}__bumper.is-disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
 .${playtimeReportsClass}__tab-list {
   display: flex;
   align-items: center;
@@ -172,59 +177,15 @@ export const playtimeReportsCss = `
   box-shadow: none;
 }
 
-/* Compact inline L2 / R2 period navigator */
+/* Inline L2 / R2 period navigator, styled like the L1 / R1 tab cluster */
 .${playtimeReportsClass}__period-nav {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   max-width: 100%;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  padding: 3px 6px;
   flex-shrink: 0;
-}
-
-.${playtimeReportsClass}__period-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #dcdedf;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
-}
-
-.${playtimeReportsClass}__period-btn.is-disabled {
-  opacity: 0.32;
-  cursor: default;
-}
-
-.${playtimeReportsClass}__period-btn.gpfocus:not(.is-disabled),
-.${playtimeReportsClass}__period-btn:focus:not(.is-disabled) {
-  background: #ffffff;
-  color: #0e141b;
-  outline: none;
-}
-
-.${playtimeReportsClass}__period-glyph {
-  height: 18px;
-  width: auto;
-  flex-shrink: 0;
-  display: block;
 }
 
 .${playtimeReportsClass}__period-label {

@@ -20,7 +20,7 @@ import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
-import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { TriggerPeriodNav } from "../components/TriggerPeriodNav";
 import { FocusableButton } from "../../styles";
 import { PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { focusWhenRendered, useOwnedModals, type ModalHandle } from "../components/ownedModals";
@@ -181,7 +181,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       didMountDateSyncRef.current = true;
       return;
     }
-    if (ISO_DAY_PATTERN.test(date)) setCurrentDate(date);
+    if (!ISO_DAY_PATTERN.test(date)) return;
+    setExpandedGameIds([]);
+    setCurrentDate(date);
   }, [date]);
 
   useEffect(() => {
@@ -276,18 +278,6 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   }, [daily, currentDate, rankedColors]);
 
   useEffect(() => {
-    if (gameGroups.length > 0) {
-      setExpandedGameIds((current) => {
-        const valid = current.filter((id) => gameGroups.some((group) => group.game.id === id));
-        return valid.length > 0 ? valid : [gameGroups[0]!.game.id];
-      });
-    } else if (!loading) {
-      // Keep the remembered expansion while the new day is still loading.
-      setExpandedGameIds([]);
-    }
-  }, [currentDate, loading, gameGroups.map((group) => group.game.id).join(",")]);
-
-  useEffect(() => {
     const restore = pendingReturnRef.current;
     if (!restore || loading || error || !available) return;
     const timer = setTimeout(() => {
@@ -356,7 +346,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const parsedDate = parseIsoDay(currentDate);
   const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
   const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
-  // Keep the loaded day's bounds while the next day loads, so the pressed button stays mounted and keeps focus.
+  // Keep the loaded day's bounds while the next day loads, so the trigger glyphs do not flicker.
   const skipEmptyDays = snapshot.settings.skipEmptyDays;
   const hasPrevDay = Boolean(skipEmptyDays ? daily?.prevDay : daily?.hasPrev);
   const hasNextDay = Boolean(skipEmptyDays ? daily?.nextDay : daily?.hasNext);
@@ -377,6 +367,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       : shiftIsoDay(currentDate, deltaDays);
     if (!target) return;
     setSelectedSessionKey(null);
+    // Every day opens with its games collapsed.
+    setExpandedGameIds([]);
     setCurrentDate(target);
   };
 
@@ -456,8 +448,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const showChrome = snapshot.settingsLoaded && available;
-  // Rows stay mounted during same-day refreshes so the dialog opener survives focus hand-back.
-  const showFullSpinner = loading && loadedFor !== `${snapshot.currentUser}:${currentDate}`;
+  // Only the first load for an account shows the spinner. Day steps and refreshes keep the
+  // loaded day mounted until the next one arrives, so the page never flashes the Steam spinner
+  // and a dialog opener survives focus hand-back.
+  const hasLoaded = loadedFor?.startsWith(`${snapshot.currentUser}:`) ?? false;
+  const showFullSpinner = loading && !hasLoaded;
 
   const openGameActivity = (gameId: string) => {
     dailyReturnStore.remember(playtimeDayRoute(routeDate), {
@@ -521,53 +516,14 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                 <span className={`${playtimeReportsClass}__activity-subtitle`}>{t("playtimeScreens.dailyReportTitle")}</span>
                 <span className={`${playtimeReportsClass}__activity-title`}>{fullDateTitle}</span>
               </div>
-              <Focusable flow-children="row" className={`${playtimeReportsClass}__period-nav`}>
-                {hasPrevDay ? (
-                  <Focusable
-                    data-daily-nav="prev"
-                    className={`${playtimeReportsClass}__period-btn`}
-                    noFocusRing
-                    onActivate={() => stepDay(-1)}
-                    onClick={() => stepDay(-1)}
-                    onOKActionDescription={t("playtimeScreens.previous")}
-                  >
-                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    <span>{t("playtimeScreens.previous")}</span>
-                  </Focusable>
-                ) : (
-                  <div
-                    data-daily-nav="prev"
-                    aria-disabled="true"
-                    className={`${playtimeReportsClass}__period-btn is-disabled`}
-                  >
-                    <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    <span>{t("playtimeScreens.previous")}</span>
-                  </div>
-                )}
-                <span className={`${playtimeReportsClass}__period-label`}>{shortDateLabel}</span>
-                {hasNextDay ? (
-                  <Focusable
-                    data-daily-nav="next"
-                    className={`${playtimeReportsClass}__period-btn`}
-                    noFocusRing
-                    onActivate={() => stepDay(1)}
-                    onClick={() => stepDay(1)}
-                    onOKActionDescription={t("playtimeScreens.next")}
-                  >
-                    <span>{t("playtimeScreens.next")}</span>
-                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                  </Focusable>
-                ) : (
-                  <div
-                    data-daily-nav="next"
-                    aria-disabled="true"
-                    className={`${playtimeReportsClass}__period-btn is-disabled`}
-                  >
-                    <span>{t("playtimeScreens.next")}</span>
-                    <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                  </div>
-                )}
-              </Focusable>
+              <TriggerPeriodNav
+                dataAttribute="data-daily-nav"
+                label={shortDateLabel}
+                hasPrevious={hasPrevDay}
+                hasNext={hasNextDay}
+                onPrevious={() => stepDay(-1)}
+                onNext={() => stepDay(1)}
+              />
             </Focusable>
           </div>
         </div>
@@ -601,7 +557,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" && !loading ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                    {snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -623,13 +579,13 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" && !loading ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                    {snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>
             </Focusable>
 
-            {!loading && !error ? (
+            {hasLoaded && !error ? (
               <div className={`${playtimeReportsClass}__kpi-strip`}>
                 <div className={`${playtimeReportsClass}__kpi`}>
                   <span className={`${playtimeReportsClass}__kpi-value`}>{formatPlaytimeDuration(dayTotal, displayTime)}</span>

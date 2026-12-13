@@ -23,6 +23,7 @@ import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { PeriodPager } from "../components/PeriodPager";
+import { TriggerPeriodNav } from "../components/TriggerPeriodNav";
 import { createReturnStateStore, playtimeScrollTop } from "../components/returnState";
 import { PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { assignGameColors, useRankedGameColors } from "../gameColors";
@@ -689,14 +690,15 @@ export function ReportsPage(): JSX.Element {
   }, [daily, tab, range]);
 
   const maxDayTime = Math.max(0, ...dailyRows.map((day) => day.total));
-  const peakDay = useMemo(() => {
-    if (!dailyRows.length) return null;
-    return dailyRows.reduce((best, day) => (day.total > best.total ? day : best), dailyRows[0]!);
-  }, [dailyRows]);
-  const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? peakDay;
+  // Until focus picks a day, show the latest day with playtime (the chart only renders when one exists).
+  const defaultDay = useMemo(
+    () => dailyRows.reduce<(typeof dailyRows)[number] | null>((latest, day) => (day.total > 0 ? day : latest), null),
+    [dailyRows],
+  );
+  const activeDay = dailyRows.find((day) => day.date === selectedDayDate) ?? defaultDay;
 
   const activeFilterCount = countActiveReportFilters(filters);
-  // Keep the loaded period's bounds while the next period loads, so the pressed button keeps focus.
+  // Keep the loaded period's bounds while the next period loads, so the trigger glyphs do not flicker.
   const hasPreviousPeriod = Boolean(daily?.hasPrev);
   const hasNextPeriod = Boolean(daily?.hasNext);
   const stepPeriod = (delta: number) => {
@@ -815,53 +817,14 @@ export function ReportsPage(): JSX.Element {
               </div>
 
               {tab !== "allTime" ? (
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__period-nav`}>
-                  {hasPreviousPeriod ? (
-                    <Focusable
-                      data-reports-period="prev"
-                      className={`${playtimeReportsClass}__period-btn`}
-                      noFocusRing
-                      onActivate={() => stepPeriod(-1)}
-                      onClick={() => stepPeriod(-1)}
-                      onOKActionDescription={t("playtimeScreens.previous")}
-                    >
-                      <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                      <span>{t("playtimeScreens.previous")}</span>
-                    </Focusable>
-                  ) : (
-                    <div
-                      data-reports-period="prev"
-                      aria-disabled="true"
-                      className={`${playtimeReportsClass}__period-btn is-disabled`}
-                    >
-                      <SteamActionGlyph button={SteamActionButton.LeftTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                      <span>{t("playtimeScreens.previous")}</span>
-                    </div>
-                  )}
-                  <span className={`${playtimeReportsClass}__period-label`}>{reportLabel(tab, range)}</span>
-                  {hasNextPeriod ? (
-                    <Focusable
-                      data-reports-period="next"
-                      className={`${playtimeReportsClass}__period-btn`}
-                      noFocusRing
-                      onActivate={() => stepPeriod(1)}
-                      onClick={() => stepPeriod(1)}
-                      onOKActionDescription={t("playtimeScreens.next")}
-                    >
-                      <span>{t("playtimeScreens.next")}</span>
-                      <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    </Focusable>
-                  ) : (
-                    <div
-                      data-reports-period="next"
-                      aria-disabled="true"
-                      className={`${playtimeReportsClass}__period-btn is-disabled`}
-                    >
-                      <span>{t("playtimeScreens.next")}</span>
-                      <SteamActionGlyph button={SteamActionButton.RightTrigger} className={`${playtimeReportsClass}__period-glyph`} />
-                    </div>
-                  )}
-                </Focusable>
+                <TriggerPeriodNav
+                  dataAttribute="data-reports-period"
+                  label={reportLabel(tab, range)}
+                  hasPrevious={hasPreviousPeriod}
+                  hasNext={hasNextPeriod}
+                  onPrevious={() => stepPeriod(-1)}
+                  onNext={() => stepPeriod(1)}
+                />
               ) : null}
             </Focusable>
           </div>
