@@ -894,7 +894,7 @@
     "syncthingNotDetected": "Syncthing ვერ მოიძებნა",
     "syncthingNotDetectedHint": "გაზიარებული საქაღალდის დაყენებამდე გაუშვით Syncthing და დააწყვილეთ მოწყობილობები.",
     "syncthingFolderPath": "საქაღალდის მისამართი",
-    "syncthingDefaultFolderPath": "ავტომატურად შეიქმნება ~/PlayTime Sync-ში",
+    "syncthingDefaultFolderPath": "ავტომატურად შეიქმნება ~/homebrew/data/Decky-Metadata/playtime-sync-ში",
     "syncthingNoDevices": "დაწყვილებული მოწყობილობები ვერ მოიძებნა.",
     "r2ReviewTitle": "Cloudflare R2 პარამეტრების შემოწმება",
     "r2Bucket": "საცავი",

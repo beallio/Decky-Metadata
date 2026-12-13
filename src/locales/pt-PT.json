@@ -884,7 +884,7 @@
     "syncthingNotDetected": "Syncthing não detetado",
     "syncthingNotDetectedHint": "Inicie o Syncthing e emparelhe os dispositivos antes de configurar uma pasta partilhada.",
     "syncthingFolderPath": "Caminho da pasta",
-    "syncthingDefaultFolderPath": "Criada automaticamente em ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Criada automaticamente em ~/homebrew/data/Decky-Metadata/playtime-sync",
     "syncthingNoDevices": "Não foram encontrados dispositivos emparelhados.",
     "r2ReviewTitle": "Rever as definições do Cloudflare R2",
     "r2Bucket": "Bucket",

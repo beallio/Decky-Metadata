@@ -883,7 +883,7 @@
     "syncthingNotDetected": "Syncthing not detected",
     "syncthingNotDetectedHint": "Start Syncthing and pair devices before setting up a shared folder.",
     "syncthingFolderPath": "Folder path",
-    "syncthingDefaultFolderPath": "Created automatically in ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
     "syncthingNoDevices": "No paired devices found.",
     "r2ReviewTitle": "Review Cloudflare R2 settings",
     "r2Bucket": "Bucket",

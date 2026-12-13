@@ -883,7 +883,7 @@
     "syncthingNotDetected": "Syncthing hittades inte",
     "syncthingNotDetectedHint": "Starta Syncthing och parkoppla enheter innan du konfigurerar en delad mapp.",
     "syncthingFolderPath": "Sökväg till mapp",
-    "syncthingDefaultFolderPath": "Skapas automatiskt under ~/PlayTime Sync",
+    "syncthingDefaultFolderPath": "Skapas automatiskt under ~/homebrew/data/Decky-Metadata/playtime-sync",
     "syncthingNoDevices": "Inga parkopplade enheter hittades.",
     "r2ReviewTitle": "Granska Cloudflare R2-inställningar",
     "r2Bucket": "Bucket",
