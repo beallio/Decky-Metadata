@@ -219,14 +219,7 @@ impl SyncState {
             .collect::<Result<Vec<_>, _>>()?;
         let folder_id = syncthing::folder_id_for_account(user);
         let path = match input.get("path") {
-            // runtime_root is <plugin data dir>/playtime; the shared folder sits beside it.
-            None | Some(Value::Null) => self
-                .runtime_root
-                .parent()
-                .filter(|root| !root.as_os_str().is_empty())
-                .ok_or("DECKY_PLUGIN_RUNTIME_DIR is not set")?
-                .join("playtime-sync")
-                .join(&folder_id),
+            None | Some(Value::Null) => default_syncthing_path(&self.runtime_root, &folder_id)?,
             Some(Value::String(path)) if !path.is_empty() => PathBuf::from(path),
             _ => return Err("path must be a non-empty string".to_owned()),
         };
@@ -472,6 +465,15 @@ fn report_json(report: snapshot::ImportReport) -> Value {
 fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
     args.get(index)
         .ok_or_else(|| format!("argument {index} is required"))
+}
+
+// runtime_root is <plugin data dir>/playtime; the shared folder sits beside it.
+fn default_syncthing_path(runtime_root: &Path, folder_id: &str) -> Result<PathBuf, String> {
+    let data_dir = runtime_root
+        .parent()
+        .filter(|root| !root.as_os_str().is_empty())
+        .ok_or("DECKY_PLUGIN_RUNTIME_DIR is not set")?;
+    Ok(data_dir.join("playtime-sync").join(folder_id))
 }
 
 fn user_home() -> Option<PathBuf> {

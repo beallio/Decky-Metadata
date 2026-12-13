@@ -28,6 +28,18 @@ const DEVICE_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const DEVICE_C: &str = "cccccccccccccccccccccccccccccccc";
 
 #[test]
+fn syncthing_default_folder_sits_in_the_plugin_data_folder() {
+    let folder_id = syncthing::folder_id_for_account("100");
+    let root = Path::new("/home/deck/homebrew/data/Decky-Metadata/playtime");
+    assert_eq!(
+        default_syncthing_path(root, &folder_id).unwrap(),
+        Path::new("/home/deck/homebrew/data/Decky-Metadata/playtime-sync").join(&folder_id),
+    );
+    // No runtime dir means no safe place to create the folder.
+    assert!(default_syncthing_path(Path::new(""), &folder_id).is_err());
+}
+
+#[test]
 fn sync_config_round_trips_as_json() {
     let root = TestRoot::new();
     let path = config::config_path(root.path(), "100");
