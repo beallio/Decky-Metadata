@@ -69142,7 +69142,11 @@ function DailyReportPage({ date }) {
         setExpandedGameIds([]);
         setCurrentDate(target);
     };
+    // While a day step loads, the previous day stays on screen; its rows must not act under the new date.
+    const showingStaleDay = loading && loadedFor !== `${snapshot.currentUser}:${currentDate}`;
     const toggleGameExpanded = (gameId) => {
+        if (showingStaleDay)
+            return;
         setExpandedGameIds((current) => (current.includes(gameId)
             ? current.filter((id) => id !== gameId)
             : [...current, gameId]));
@@ -69156,6 +69160,8 @@ function DailyReportPage({ date }) {
         setSelectedSessionKey((key) => (group.sessions.some((item) => item.key === key) ? key : group.sessions[0]?.key ?? key));
     };
     const activateTimelineSession = (item) => {
+        if (showingStaleDay)
+            return;
         setSelectedSessionKey(item.key);
         setPendingTimelineFocus({ sessionKey: item.key, sessionId: item.session.sessionId ?? null });
         setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
@@ -69169,7 +69175,7 @@ function DailyReportPage({ date }) {
         ]);
     };
     const openSessionEditor = (item) => {
-        if (!item.session.sessionId)
+        if (showingStaleDay || !item.session.sessionId)
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
         let modal;
@@ -69184,7 +69190,7 @@ function DailyReportPage({ date }) {
             }, closeModal: () => modal?.Close() }));
     };
     const handleDeleteSession = (item) => {
-        if (!item.session.sessionId)
+        if (showingStaleDay || !item.session.sessionId)
             return;
         const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
         confirmDeletePlaytimeSession({
@@ -69206,7 +69212,7 @@ function DailyReportPage({ date }) {
     // loaded day mounted until the next one arrives, so the page never flashes the Steam spinner
     // and a dialog opener survives focus hand-back.
     const hasLoaded = loadedFor?.startsWith(`${snapshot.currentUser}:`) ?? false;
-    const showFullSpinner = loading && !hasLoaded;
+    const showFullSpinner = showingStaleDay && !hasLoaded;
     const openGameActivity = (gameId) => {
         dailyReturnStore.remember(playtimeDayRoute(routeDate), {
             account: String(snapshot.currentUser ?? ""),

@@ -372,7 +372,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     setCurrentDate(target);
   };
 
+  // While a day step loads, the previous day stays on screen; its rows must not act under the new date.
+  const showingStaleDay = loading && loadedFor !== `${snapshot.currentUser}:${currentDate}`;
+
   const toggleGameExpanded = (gameId: string) => {
+    if (showingStaleDay) return;
     setExpandedGameIds((current) => (
       current.includes(gameId)
         ? current.filter((id) => id !== gameId)
@@ -391,6 +395,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const activateTimelineSession = (item: DaySessionItem) => {
+    if (showingStaleDay) return;
     setSelectedSessionKey(item.key);
     setPendingTimelineFocus({ sessionKey: item.key, sessionId: item.session.sessionId ?? null });
     setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
@@ -406,7 +411,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const openSessionEditor = (item: DaySessionItem) => {
-    if (!item.session.sessionId) return;
+    if (showingStaleDay || !item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
     let modal: ModalHandle | undefined;
     modal = showOwned(
@@ -430,7 +435,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   };
 
   const handleDeleteSession = (item: DaySessionItem) => {
-    if (!item.session.sessionId) return;
+    if (showingStaleDay || !item.session.sessionId) return;
     const isRemote = Boolean(resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId);
     confirmDeletePlaytimeSession({
       session: item.session,
@@ -452,7 +457,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   // loaded day mounted until the next one arrives, so the page never flashes the Steam spinner
   // and a dialog opener survives focus hand-back.
   const hasLoaded = loadedFor?.startsWith(`${snapshot.currentUser}:`) ?? false;
-  const showFullSpinner = loading && !hasLoaded;
+  const showFullSpinner = showingStaleDay && !hasLoaded;
 
   const openGameActivity = (gameId: string) => {
     dailyReturnStore.remember(playtimeDayRoute(routeDate), {

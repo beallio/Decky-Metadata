@@ -2275,6 +2275,11 @@ describe("PlayTime screens", () => {
     // Swapping the loaded day for the full-page spinner flashed the Steam logo on L2/R2 steps.
     expect(nodes(view).some((node) => node.type === "SteamSpinner")).toBe(false);
     expect(nodes(view).some((node) => node.props["data-daily-game-toggle"] === game.id)).toBe(true);
+    // The previous day's rows must not expand or edit while the new day loads.
+    (nodes(view).find((node) => node.props["data-daily-game-toggle"] === game.id)!.props.onActivate as () => void)();
+    (nodes(view).find((node) => typeof node.props["data-timeline-session"] === "string")!.props.onActivate as () => void)();
+    view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
+    expect(openers(view)).toHaveLength(0);
     (prev(view).props.onClick as () => void)();
     view = renderOnce(() => DailyReportPage({ date: "2026-01-02" }));
     for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
