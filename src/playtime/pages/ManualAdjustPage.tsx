@@ -900,6 +900,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   seconds={item.totalTime}
                   maxSeconds={maxGameTime}
                   totalPeriodSeconds={totalAllTime}
+                  sharePeriod="allTime"
                   sessions={item.totalSessions}
                   lastPlayedLabel={item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined}
                   displayTime={snapshot.settings.displayTime}

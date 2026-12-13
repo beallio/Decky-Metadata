@@ -1045,9 +1045,6 @@ export function ReportsPage(): JSX.Element {
                             </span>
                           ))}
                         </div>
-                        <span className={`${playtimeReportsClass}__daily-open-hint`}>
-                          {t("playtimeScreens.openDailyReportHint")}
-                        </span>
                       </div>
                     ) : null}
                   </div>
@@ -1140,6 +1137,7 @@ export function ReportsPage(): JSX.Element {
                       seconds={item.totalTime}
                       maxSeconds={maxGameTime}
                       totalPeriodSeconds={totalTime}
+                      sharePeriod={tab}
                       sessions={item.sessions}
                       lastPlayedLabel={item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined}
                       displayTime={displayTime}

@@ -1403,21 +1403,6 @@ export const playtimeReportsCss = `
   gap: 4px 12px;
 }
 
-.${playtimeReportsClass}__daily-open-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(26, 159, 255, 0.2);
-  color: #8fd2ff;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 /* ======================== 24H DAY TIMELINE & EXPANDABLE DRAWERS (DAILY REPORT) ======================== */
 /* One compact row by default; overlapping sessions grow the track and set lane
    offsets (inline top/height) on each block. */

@@ -119,6 +119,7 @@ describe("PlayTimeGameRow", () => {
       seconds: 3600,
       maxSeconds: 7200,
       totalPeriodSeconds: 14400,
+      sharePeriod: "weekly",
       sessions: 4,
       lastPlayedLabel: "Dec 7, 2026",
       displayTime: { showTimeInHours: true, showSeconds: false },
@@ -151,7 +152,7 @@ describe("PlayTimeGameRow", () => {
     expect(barFill.props.style).toMatchObject({ width: "50%", background: "#1a9fff" });
 
     expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.recent")).toBe(true);
-    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.periodShare:25")).toBe(true);
+    expect(tree.some((node) => node.type === "span" && node.props.children === "playtimeScreens.weeklyShare:25")).toBe(true);
 
     (focusable.props.onActivate as () => void)();
     expect(activate).toHaveBeenCalledOnce();
@@ -190,6 +191,7 @@ describe("PlayTimeGameRow", () => {
       seconds: 60,
       maxSeconds: 60,
       totalPeriodSeconds: 60,
+      sharePeriod: "allTime",
       sessions: 1,
       displayTime: { showTimeInHours: true, showSeconds: false },
       onActivate: () => {},

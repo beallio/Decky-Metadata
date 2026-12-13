@@ -157,12 +157,20 @@ export function fallbackTileGradient(seed: string): string {
   return FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length]!;
 }
 
+const SHARE_LABEL_KEYS = {
+  weekly: "playtimeScreens.weeklyShare",
+  monthly: "playtimeScreens.monthlyShare",
+  allTime: "playtimeScreens.allTimeShare",
+} as const;
+
 export type PlayTimeGameRowProps = {
   gameId: string;
   title: string;
   seconds: number;
   maxSeconds: number;
   totalPeriodSeconds: number;
+  /** Names the period in the share label, e.g. "25% of week". */
+  sharePeriod: keyof typeof SHARE_LABEL_KEYS;
   sessions: number;
   lastPlayedLabel?: string;
   displayTime: PlaytimeDisplayTime;
@@ -280,6 +288,7 @@ export function PlayTimeGameRow({
   seconds,
   maxSeconds,
   totalPeriodSeconds,
+  sharePeriod,
   sessions,
   lastPlayedLabel,
   displayTime,
@@ -373,7 +382,7 @@ export function PlayTimeGameRow({
             </span>
             {periodSharePercent > 0 ? (
               <span className={`${playtimeReportsClass}__row-share`}>
-                {t("playtimeScreens.periodShare", { value: formatNumber(periodSharePercent) })}
+                {t(SHARE_LABEL_KEYS[sharePeriod], { value: formatNumber(periodSharePercent) })}
               </span>
             ) : null}
           </div>
