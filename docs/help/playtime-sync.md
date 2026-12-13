@@ -21,8 +21,8 @@ computer as a relay.
 2. In Syncthing, pair the devices with each other once.
 3. On each device, sign in to the same Steam account and open
    **Settings → PlayTime → Sync**, then select **Syncthing → Configure**.
-4. Decky Metadata creates a folder for that Steam account. By default, it is
-   under your home folder at `PlayTime Sync/`.
+4. Decky Metadata creates a folder for that Steam account in its data folder,
+   `~/homebrew/data/Decky-Metadata/playtime-sync/`.
 5. Select which paired devices can share that folder. Do this on each device.
 
 Configuring the folder only shares it through Syncthing; it does not open a

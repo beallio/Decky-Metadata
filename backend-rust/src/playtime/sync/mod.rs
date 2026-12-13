@@ -218,9 +218,15 @@ impl SyncState {
             })
             .collect::<Result<Vec<_>, _>>()?;
         let folder_id = syncthing::folder_id_for_account(user);
-        let home = user_home().ok_or("DECKY_USER_HOME is not set")?;
         let path = match input.get("path") {
-            None | Some(Value::Null) => home.join("PlayTime Sync").join(&folder_id),
+            // runtime_root is <plugin data dir>/playtime; the shared folder sits beside it.
+            None | Some(Value::Null) => self
+                .runtime_root
+                .parent()
+                .filter(|root| !root.as_os_str().is_empty())
+                .ok_or("DECKY_PLUGIN_RUNTIME_DIR is not set")?
+                .join("playtime-sync")
+                .join(&folder_id),
             Some(Value::String(path)) if !path.is_empty() => PathBuf::from(path),
             _ => return Err("path must be a non-empty string".to_owned()),
         };
