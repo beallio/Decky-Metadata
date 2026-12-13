@@ -67,7 +67,7 @@ fn in_clause(ids: &[String], first_index: usize) -> String {
         .join(", ")
 }
 
-/// Nearest day before `bound` (or at/after it) with a session the daily report would show.
+/// Nearest day before `bound` (or at/after it) with recorded playtime the daily report would show.
 fn adjacent_report_day(
     connection: &Connection,
     bound: &str,
@@ -92,7 +92,7 @@ fn adjacent_report_day(
     let mut statement = connection
         .prepare(&format!(
             "SELECT STRFTIME('%Y-%m-%d', date_time), game_id FROM play_time
-             WHERE date_time {comparison} ?1 AND migrated IS NULL{device_filter}{filter}
+             WHERE date_time {comparison} ?1 AND migrated IS NULL AND duration > 0{device_filter}{filter}
              ORDER BY date_time {order}"
         ))
         .map_err(|error| error.to_string())?;
@@ -1189,6 +1189,7 @@ mod tests {
                  VALUES ('2025-01-01T10:00:00', 10, 'g', 'device-a', NULL),
                         ('2025-01-05T10:00:00', 10, 'h', 'device-a', NULL),
                         ('2025-01-06T10:00:00', 10, 'g', 'device-a', 'manual'),
+                        ('2025-01-07T10:00:00', 0, 'g', 'device-a', NULL),
                         ('2025-01-08T23:00:00', 10, 'g', 'device-b', NULL),
                         ('2025-01-10T09:00:00', 10, 'g', 'device-a', NULL),
                         ('2025-01-20T10:00:00', 10, 'g', 'device-a', NULL);",
