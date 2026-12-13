@@ -952,6 +952,10 @@ export const playtimeReportsCss = `
   min-width: 0;
 }
 
+.${playtimeReportsClass}__activity-tabs-bar {
+  margin-top: 12px;
+}
+
 .${playtimeReportsClass}__activity-identity {
   display: flex;
   align-items: center;

@@ -162,7 +162,7 @@ function displayDate(date: string): Date {
   return new Date(year, month - 1, day);
 }
 
-function reportLabel(tab: ReportTab, range: ReportRange): string {
+export function reportLabel(tab: ReportTab, range: ReportRange): string {
   if (tab === "monthly") {
     return formatDate(range.start, { month: "long", year: "numeric" });
   }

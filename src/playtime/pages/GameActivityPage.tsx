@@ -6,6 +6,7 @@ import {
   Menu,
   MenuItem,
   NavEntryPositionPreferences,
+  Navigation,
   showContextMenu,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
@@ -28,10 +29,14 @@ import type {
 } from "../api";
 import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
+import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatDate, formatDateTime, formatNumber, formatTime, translateBackendError, useT } from "../../i18n";
-import { takeNativeFocus } from "../../steam/nativeFocus";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
 import { TriggerPeriodNav } from "../components/TriggerPeriodNav";
+import { createReturnStateStore } from "../components/returnState";
+import { reportLabel, reportRange } from "./ReportsPage";
 import { FocusableButton } from "../../styles";
 import { PeriodPager } from "../components/PeriodPager";
 import {
@@ -61,6 +66,11 @@ const SESSION_SORT_OPTIONS: readonly GameSessionSort[] = ["newest", "oldest", "l
 const WEEKDAY_COLOR = "#1a9fff";
 const WEEKEND_COLOR = "#9b5cff";
 const UNKNOWN_DEVICE_COLOR = "#67707b";
+
+type ActivityView = "yearly" | "monthly" | "weekly";
+const ACTIVITY_VIEWS: readonly ActivityView[] = ["yearly", "monthly", "weekly"];
+// Opening a day's report and pressing B comes back to the same view and period.
+const activityReturnStore = createReturnStateStore<{ gameId: string; view: ActivityView; periodOffset: number }>();
 
 const dateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -121,9 +131,15 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [initialReturn] = useState(() => {
+    const saved = activityReturnStore.consume(playtimeGameRoute(gameId));
+    return saved?.gameId === gameId ? saved : null;
+  });
+  const [view, setView] = useState<ActivityView>(() => initialReturn?.view ?? "yearly");
+  const [periodOffset, setPeriodOffset] = useState(() => initialReturn?.periodOffset ?? 0);
+  // Yearly only: A on a month filters the session list to that month.
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
-  const [focusedMonth, setFocusedMonth] = useState<number | null>(null);
+  const [focusedBucket, setFocusedBucket] = useState<number | null>(null);
   const [sessionSort, setSessionSort] = useState<GameSessionSort>("newest");
   const [offset, setOffset] = useState(0);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -143,14 +159,33 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const pendingPageScrollResetRef = useRef(false);
   const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
   const requestedCoverRef = useRef<string>("");
+  const shownGameIdRef = useRef(gameId);
+  // L1/R1 can fire twice before a re-render; read the latest view, not the render's closure.
+  const activeViewRef = useRef<ActivityView>(view);
+  activeViewRef.current = view;
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
-  const yearRange = useMemo(() => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }), [year]);
+  const year = new Date().getFullYear() + periodOffset;
+  const weekStartsOn = snapshot.settings.weekStartsOn;
+  const range = useMemo(() => (view === "yearly"
+    ? { start: new Date(year, 0, 1), end: new Date(year, 11, 31) }
+    : reportRange(view, periodOffset, weekStartsOn)), [view, year, periodOffset, weekStartsOn]);
+  const periodLabel = view === "yearly" ? String(year) : reportLabel(view, range);
+  // Yearly buckets are months; Monthly and Weekly buckets are days.
+  const bucketDates = useMemo(() => {
+    if (view === "yearly") return Array.from({ length: 12 }, (_, month) => new Date(year, month, 1));
+    const count = Math.round((range.end.getTime() - range.start.getTime()) / 86_400_000) + 1;
+    return Array.from({ length: count }, (_, index) => new Date(
+      range.start.getFullYear(),
+      range.start.getMonth(),
+      range.start.getDate() + index,
+    ));
+  }, [view, year, range]);
   const sessionRange = useMemo(() => (
-    selectedMonth !== null
+    view === "yearly" && selectedMonth !== null
       ? { start: new Date(year, selectedMonth, 1), end: new Date(year, selectedMonth + 1, 0) }
-      : yearRange
-  ), [selectedMonth, year, yearRange]);
+      : range
+  ), [view, selectedMonth, year, range]);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
 
   useEffect(() => {
@@ -165,11 +200,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   useEffect(() => {
     setOffset(0);
     setSelectedMonth(null);
-    setFocusedMonth(null);
+    setFocusedBucket(null);
   }, [gameId, snapshot.currentUser, snapshot.scope]);
 
   useEffect(() => {
-    setYear(new Date().getFullYear());
+    // The first run must not overwrite the view restored from a return entry.
+    if (shownGameIdRef.current === gameId) return;
+    shownGameIdRef.current = gameId;
+    setPeriodOffset(0);
     setResolvedCoverUrl(undefined);
     requestedCoverRef.current = "";
   }, [gameId]);
@@ -204,7 +242,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setDailyLoading(false);
       return;
     }
-    const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${gameId}|${year}|${refreshCount}`;
+    const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${gameId}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
     const cached = dailyCacheRef.current.get(cacheKey);
     if (cached) {
       setDaily(cached);
@@ -217,7 +255,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     setDailyLoading(true);
     setDailyError("");
     void dailyStatisticsForPeriod(
-      { start_date: dateKey(yearRange.start), end_date: dateKey(yearRange.end), game_id: gameId },
+      { start_date: dateKey(range.start), end_date: dateKey(range.end), game_id: gameId },
       snapshot.scope,
     ).then((period) => {
       if (cancelled) return;
@@ -231,7 +269,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       setDailyLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, year, yearRange, refreshCount, snapshot.currentUser, snapshot.scope]);
+  }, [available, gameId, range, refreshCount, snapshot.currentUser, snapshot.scope]);
 
   useEffect(() => {
     if (!available || !gameId) {
@@ -318,27 +356,29 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   };
 
   const {
-    monthTotals,
-    monthSessionCounts,
-    yearTotal,
-    yearSessionCount,
+    bucketTotals,
+    bucketSessionCounts,
+    periodTotal,
+    periodSessionCount,
     weekdaySeconds,
     weekendSeconds,
     longestSessionSeconds,
     dailyDeviceTotals,
-    monthDeviceTotals,
+    bucketDeviceTotals,
   } = useMemo(() => {
-    const totals = Array.from({ length: 12 }, () => 0);
-    const counts = Array.from({ length: 12 }, () => 0);
+    const bucketCount = bucketDates.length;
+    const dayBuckets = new Map(bucketDates.map((date, index) => [dateKey(date), index]));
+    const totals = Array.from({ length: bucketCount }, () => 0);
+    const counts = Array.from({ length: bucketCount }, () => 0);
     let weekday = 0;
     let weekend = 0;
     let longest = 0;
     const byDevice = new Map<string, number>();
-    const byMonthDevice = Array.from({ length: 12 }, () => new Map<string, number>());
+    const byMonthDevice = Array.from({ length: bucketCount }, () => new Map<string, number>());
 
     for (const day of daily?.data ?? []) {
-      const month = Number(day.date.slice(5, 7)) - 1;
-      if (month >= 0 && month < 12) {
+      const month = view === "yearly" ? Number(day.date.slice(5, 7)) - 1 : dayBuckets.get(day.date) ?? -1;
+      if (month >= 0 && month < bucketCount) {
         totals[month] += day.total;
       }
       const dow = parseCalendarDate(day.date).getDay();
@@ -348,14 +388,14 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         weekday += day.total;
       }
       for (const entry of day.games) {
-        if (month >= 0 && month < 12) {
+        if (month >= 0 && month < bucketCount) {
           counts[month] += entry.sessions.length;
         }
         for (const item of entry.sessions) {
           if (item.duration > longest) longest = item.duration;
           if (item.deviceId && item.duration > 0) {
             byDevice.set(item.deviceId, (byDevice.get(item.deviceId) ?? 0) + item.duration);
-            if (month >= 0 && month < 12) {
+            if (month >= 0 && month < bucketCount) {
               const monthDevices = byMonthDevice[month]!;
               monthDevices.set(item.deviceId, (monthDevices.get(item.deviceId) ?? 0) + item.duration);
             }
@@ -366,17 +406,17 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     const totalSum = totals.reduce((sum, value) => sum + value, 0);
     const sessionSum = counts.reduce((sum, value) => sum + value, 0);
     return {
-      monthTotals: totals,
-      monthSessionCounts: counts,
-      yearTotal: totalSum,
-      yearSessionCount: sessionSum,
+      bucketTotals: totals,
+      bucketSessionCounts: counts,
+      periodTotal: totalSum,
+      periodSessionCount: sessionSum,
       weekdaySeconds: weekday,
       weekendSeconds: weekend,
       longestSessionSeconds: longest,
       dailyDeviceTotals: byDevice,
-      monthDeviceTotals: byMonthDevice,
+      bucketDeviceTotals: byMonthDevice,
     };
-  }, [daily]);
+  }, [daily, view, bucketDates]);
 
   const rawSessionRows = sessions?.sessions ?? [];
   const displayedSessions = useMemo(
@@ -429,9 +469,9 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     [deviceSegments],
   );
 
-  // Months with device attribution stack local/remote contributions; unattributed time keeps the bar total intact.
-  const monthDeviceSegments = useMemo(() => monthDeviceTotals.map((byDevice, month) => {
-    const total = monthTotals[month] ?? 0;
+  // Bars with device attribution stack local/remote contributions; unattributed time keeps the bar total intact.
+  const bucketDeviceSegments = useMemo(() => bucketDeviceTotals.map((byDevice, bucket) => {
+    const total = bucketTotals[bucket] ?? 0;
     if (total <= 0 || byDevice.size === 0) return [];
     const known: Array<{ deviceId: string; seconds: number }> = [];
     let knownSeconds = 0;
@@ -451,20 +491,11 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
         ? UNKNOWN_DEVICE_COLOR
         : deviceColorById.get(segment.deviceId) ?? UNKNOWN_DEVICE_COLOR,
     }));
-  }), [deviceColorById, deviceSegments, monthDeviceTotals, monthTotals]);
+  }), [deviceColorById, deviceSegments, bucketDeviceTotals, bucketTotals]);
 
-  const maxMonthSeconds = Math.max(0, ...monthTotals);
-  const peakMonth = useMemo(() => {
-    let best = -1;
-    let bestSeconds = 0;
-    for (let month = 0; month < 12; month += 1) {
-      if (monthTotals[month]! > bestSeconds) {
-        bestSeconds = monthTotals[month]!;
-        best = month;
-      }
-    }
-    return best >= 0 ? best : null;
-  }, [monthTotals]);
+  const maxBucketSeconds = Math.max(0, ...bucketTotals);
+  // Until focus picks a bar, show the latest one with playtime, as Reports does.
+  const latestActiveBucket = bucketTotals.reduce<number | null>((latest, seconds, index) => (seconds > 0 ? index : latest), null);
 
   const effectiveLongestSeconds = useMemo(() => {
     if (longestSessionSeconds > 0) return longestSessionSeconds;
@@ -477,10 +508,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   );
 
   const displayTime = snapshot.settings.displayTime;
-  const avgSessionSeconds = yearSessionCount > 0 ? Math.round(yearTotal / yearSessionCount) : 0;
+  const avgSessionSeconds = periodSessionCount > 0 ? Math.round(periodTotal / periodSessionCount) : 0;
   const showDeviceShare = snapshot.scope === "all" && deviceSegments.length > 1;
   const shareSegments = useMemo(() => {
-    if (yearTotal <= 0) return [];
+    if (periodTotal <= 0) return [];
     if (showDeviceShare) return deviceSegments;
     const segments: Array<{ id: string; name: string; seconds: number; color: string }> = [];
     if (weekdaySeconds > 0) {
@@ -490,23 +521,51 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       segments.push({ id: "weekends", name: t("playtimeScreens.weekends"), seconds: weekendSeconds, color: WEEKEND_COLOR });
     }
     return segments;
-  }, [yearTotal, showDeviceShare, deviceSegments, weekdaySeconds, weekendSeconds, t]);
+  }, [periodTotal, showDeviceShare, deviceSegments, weekdaySeconds, weekendSeconds, t]);
 
   const shareTotal = shareSegments.reduce((sum, segment) => sum + segment.seconds, 0);
 
-  const changeYear = (delta: number) => {
+  const stepPeriod = (delta: number) => {
     if (dailyLoading) return;
-    setYear((value) => value + delta);
+    setPeriodOffset((value) => value + delta);
     setSelectedMonth(null);
-    setFocusedMonth(null);
+    setFocusedBucket(null);
     setOffset(0);
+  };
+
+  const changeView = (next: ActivityView) => {
+    if (next === activeViewRef.current) return;
+    activeViewRef.current = next;
+    setView(next);
+    setPeriodOffset(0);
+    setSelectedMonth(null);
+    setFocusedBucket(null);
+    setOffset(0);
+  };
+
+  const cycleView = (delta: number) => {
+    const index = ACTIVITY_VIEWS.indexOf(activeViewRef.current);
+    const next = ACTIVITY_VIEWS[(index + delta + ACTIVITY_VIEWS.length) % ACTIVITY_VIEWS.length]!;
+    // A focused view tab follows L1/R1, as on Reports.
+    const root = shellRef.current;
+    const focused = nativeFocusedElement();
+    if (root && typeof root.querySelector === "function" && focused && root.contains(focused) && focused.closest?.("[data-activity-view]")) {
+      const nextTab = root.querySelector<HTMLElement>(`[data-activity-view="${next}"]`);
+      if (nextTab) takeNativeFocus(nextTab);
+    }
+    changeView(next);
+  };
+
+  const openDay = (date: Date) => {
+    activityReturnStore.remember(playtimeGameRoute(gameId), { gameId, view, periodOffset });
+    Navigation.Navigate(playtimeDayRoute(dateKey(date)));
   };
 
   const changeScope = (nextScope: PlaytimeScope) => {
     if (nextScope === snapshot.scope) return;
     setOffset(0);
     setSelectedMonth(null);
-    setFocusedMonth(null);
+    setFocusedBucket(null);
     void playtimeController.setScope(nextScope);
   };
 
@@ -586,34 +645,47 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
 
   const showChrome = available && Boolean(gameId);
 
-  const handleTriggerNavigation = showChrome
+  const handleButtonDown = showChrome
     ? (event: GamepadEvent) => {
+      const button = event.detail.button;
+      if (button === GamepadButton.BUMPER_LEFT || button === GamepadButton.BUMPER_RIGHT) {
+        event.preventDefault();
+        event.stopPropagation?.();
+        cycleView(button === GamepadButton.BUMPER_LEFT ? -1 : 1);
+        return;
+      }
       if (dailyLoading) return;
-      if (event.detail.button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
+      if (button === GamepadButton.TRIGGER_LEFT && Boolean(daily?.hasPrev)) {
         event.preventDefault();
-        changeYear(-1);
-      } else if (event.detail.button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
+        stepPeriod(-1);
+      } else if (button === GamepadButton.TRIGGER_RIGHT && Boolean(daily?.hasNext)) {
         event.preventDefault();
-        changeYear(1);
+        stepPeriod(1);
       }
     }
     : undefined;
 
-  const shortMonthLabel = (month: number) => formatDate(new Date(year, month, 1), { month: "short" });
   const fullMonthLabel = (month: number) => formatDate(new Date(year, month, 1), { month: "long" });
-  const monthYearLabel = (month: number) => formatDate(new Date(year, month, 1), { month: "short", year: "numeric" });
+  const bucketShortLabel = (bucket: number) => {
+    const date = bucketDates[bucket]!;
+    if (view === "yearly") return formatDate(date, { month: "short" });
+    return view === "monthly" ? formatNumber(date.getDate()) : formatDate(date, { weekday: "short" });
+  };
+  const bucketLongLabel = (bucket: number) => (view === "yearly"
+    ? formatDate(bucketDates[bucket]!, { month: "short", year: "numeric" })
+    : formatDate(bucketDates[bucket]!, { weekday: "short", month: "short", day: "numeric" }));
 
-  const detailMonth = focusedMonth ?? selectedMonth ?? peakMonth;
-  const detailMonthSummary = detailMonth !== null
-    ? monthTotals[detailMonth]! > 0
+  const detailBucket = focusedBucket ?? selectedMonth ?? latestActiveBucket;
+  const detailSummary = detailBucket !== null && detailBucket < bucketTotals.length
+    ? bucketTotals[detailBucket]! > 0
       ? `${t("playtimeScreens.monthSummary", {
-        month: monthYearLabel(detailMonth),
-        duration: formatPlaytimeDuration(monthTotals[detailMonth]!, displayTime),
+        month: bucketLongLabel(detailBucket),
+        duration: formatPlaytimeDuration(bucketTotals[detailBucket]!, displayTime),
       })} · ${t("playtimeSetup.sessionCount", {
-        count: monthSessionCounts[detailMonth]!,
-        value: formatNumber(monthSessionCounts[detailMonth]!),
+        count: bucketSessionCounts[detailBucket]!,
+        value: formatNumber(bucketSessionCounts[detailBucket]!),
       })}`
-      : t("playtimeScreens.monthSummaryEmpty", { month: monthYearLabel(detailMonth) })
+      : t("playtimeScreens.monthSummaryEmpty", { month: bucketLongLabel(detailBucket) })
     : "";
 
   const subtitleParts = [
@@ -625,15 +697,15 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       : "",
   ].filter(Boolean);
 
-  // Keep the loaded year's bounds while the next year loads, so the pressed button keeps focus.
-  const hasPreviousYear = Boolean(daily?.hasPrev);
-  const hasNextYear = Boolean(daily?.hasNext);
+  // Keep the loaded period's bounds while the next period loads, so the trigger glyphs do not flicker.
+  const hasPreviousPeriod = Boolean(daily?.hasPrev);
+  const hasNextPeriod = Boolean(daily?.hasNext);
   const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
   const hasError = Boolean(overallError || dailyError || sessionsError);
   const totalSessionBadge = sessions?.total ?? displayedSessions.length;
   const activeScopeSub = `${formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)} · ${t("playtimeSetup.sessionCount", {
-    count: game?.totalSessions ?? yearSessionCount,
-    value: formatNumber(game?.totalSessions ?? yearSessionCount),
+    count: game?.totalSessions ?? periodSessionCount,
+    value: formatNumber(game?.totalSessions ?? periodSessionCount),
   })}`;
 
   let topBar: JSX.Element | undefined;
@@ -698,14 +770,60 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                   ) : null}
                 </div>
               </div>
+            </Focusable>
 
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__tabs-bar ${playtimeReportsClass}__activity-tabs-bar`}
+              navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+            >
+              <div className={`${playtimeReportsClass}__tabs-cluster`}>
+                <span
+                  className={`${playtimeReportsClass}__bumper`}
+                  aria-label={t("editor.artwork.bumperLeft")}
+                  onClick={() => cycleView(-1)}
+                >
+                  <SteamActionGlyph button={SteamActionButton.LeftBumper} />
+                </span>
+                <Focusable
+                  flow-children="row"
+                  className={`${playtimeReportsClass}__tab-list`}
+                  navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
+                >
+                  {ACTIVITY_VIEWS.map((item) => (
+                    <Focusable
+                      key={item}
+                      data-activity-view={item}
+                      className={`${playtimeReportsClass}__tab${item === view ? " is-active" : ""}`}
+                      preferredFocus={item === view}
+                      noFocusRing
+                      onGamepadFocus={() => changeView(item)}
+                      onActivate={() => changeView(item)}
+                      onClick={() => changeView(item)}
+                    >
+                      {t(item === "yearly"
+                        ? "playtimeScreens.yearly"
+                        : item === "monthly"
+                          ? "playtimeScreens.monthly"
+                          : "playtimeScreens.weekly")}
+                    </Focusable>
+                  ))}
+                </Focusable>
+                <span
+                  className={`${playtimeReportsClass}__bumper`}
+                  aria-label={t("editor.artwork.bumperRight")}
+                  onClick={() => cycleView(1)}
+                >
+                  <SteamActionGlyph button={SteamActionButton.RightBumper} />
+                </span>
+              </div>
               <TriggerPeriodNav
-                dataAttribute="data-activity-year"
-                label={String(year)}
-                hasPrevious={hasPreviousYear}
-                hasNext={hasNextYear}
-                onPrevious={() => changeYear(-1)}
-                onNext={() => changeYear(1)}
+                dataAttribute="data-activity-period"
+                label={periodLabel}
+                hasPrevious={hasPreviousPeriod}
+                hasNext={hasNextPeriod}
+                onPrevious={() => stepPeriod(-1)}
+                onNext={() => stepPeriod(1)}
               />
             </Focusable>
           </div>
@@ -790,10 +908,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
             <div className={`${playtimeReportsClass}__kpi-strip`}>
               <div className={`${playtimeReportsClass}__kpi`}>
                 <span className={`${playtimeReportsClass}__kpi-value`}>
-                  {formatPlaytimeDuration(yearTotal, displayTime)}
+                  {formatPlaytimeDuration(periodTotal, displayTime)}
                 </span>
                 <span className={`${playtimeReportsClass}__kpi-label`}>
-                  {t("playtimeScreens.yearTotal", { year: String(year) })}
+                  {view === "yearly" ? t("playtimeScreens.yearTotal", { year: String(year) }) : t("playtimeScreens.total")}
                 </span>
               </div>
               <div className={`${playtimeReportsClass}__kpi`}>
@@ -806,7 +924,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
               </div>
               <div className={`${playtimeReportsClass}__kpi`}>
                 <span className={`${playtimeReportsClass}__kpi-value`}>
-                  {formatNumber(yearSessionCount)}
+                  {formatNumber(periodSessionCount)}
                 </span>
                 <span className={`${playtimeReportsClass}__kpi-label`}>
                   {t("playtimeScreens.sessions")}
@@ -850,7 +968,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 <div className={`${playtimeReportsClass}__usage-block`}>
                   <div className={`${playtimeReportsClass}__usage-eyebrow`}>
                     <span>
-                      {showDeviceShare ? t("playtimeScreens.playtimeByDevice") : t("playtimeScreens.weekdayVsWeekend")} · {year}
+                      {showDeviceShare ? t("playtimeScreens.playtimeByDevice") : t("playtimeScreens.weekdayVsWeekend")} · {periodLabel}
                     </span>
                     {effectiveLongestSeconds > 0 ? (
                       <span>
@@ -889,41 +1007,55 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 </div>
               ) : null}
 
-              {/* INTERACTIVE 12-MONTH ACTIVITY BAR CHART */}
+              {/* ACTIVITY BAR CHART: months (Yearly) or days (Monthly, Weekly) */}
               <div className={`${playtimeReportsClass}__daily-card`}>
                 <div className={`${playtimeReportsClass}__daily-header`}>
-                  <span>{t("playtimeScreens.monthlyActivity")} · {year}</span>
-                  {detailMonthSummary ? (
-                    <span className={`${playtimeReportsClass}__daily-detail`}>{detailMonthSummary}</span>
+                  <span>{view === "yearly" ? t("playtimeScreens.monthlyActivity") : t("playtimeScreens.byDay")} · {periodLabel}</span>
+                  {detailSummary ? (
+                    <span className={`${playtimeReportsClass}__daily-detail`}>{detailSummary}</span>
                   ) : null}
                 </div>
-                <Focusable flow-children="row" className={`${playtimeReportsClass}__month-bars`}>
-                  {monthTotals.map((seconds, month) => {
-                    const heightPercent = seconds > 0 && maxMonthSeconds > 0
-                      ? Math.max(12, Math.round((seconds / maxMonthSeconds) * 100))
+                <Focusable
+                  flow-children="row"
+                  className={view === "yearly"
+                    ? `${playtimeReportsClass}__month-bars`
+                    : `${playtimeReportsClass}__daily-bars${view === "monthly" ? " is-monthly" : ""}`}
+                  style={view === "yearly" ? undefined : { gridTemplateColumns: `repeat(${bucketDates.length}, minmax(0, 1fr))` }}
+                >
+                  {bucketTotals.map((seconds, month) => {
+                    const heightPercent = seconds > 0 && maxBucketSeconds > 0
+                      ? Math.max(12, Math.round((seconds / maxBucketSeconds) * 100))
                       : 0;
-                    const isFiltered = selectedMonth === month;
-                    const isPreview = detailMonth === month && !isFiltered;
-                    const monthSegments = monthDeviceSegments[month] ?? [];
+                    const isFiltered = view === "yearly" && selectedMonth === month;
+                    const isPreview = detailBucket === month && !isFiltered;
+                    const monthSegments = bucketDeviceSegments[month] ?? [];
+                    const dayOfWeek = bucketDates[month]!.getDay();
+                    const isWeekend = view !== "yearly" && (dayOfWeek === 0 || dayOfWeek === 6);
+                    // Yearly bars filter sessions; day bars open that day's report.
+                    const activate = view === "yearly"
+                      ? () => toggleMonthFilter(month)
+                      : seconds > 0 ? () => openDay(bucketDates[month]!) : undefined;
                     return (
                       <Focusable
                         key={month}
                         data-activity-month={month}
                         aria-label={seconds > 0
                           ? t("playtimeScreens.monthSummary", {
-                            month: monthYearLabel(month),
+                            month: bucketLongLabel(month),
                             duration: formatPlaytimeDuration(seconds, displayTime),
                           })
-                          : t("playtimeScreens.monthSummaryEmpty", { month: monthYearLabel(month) })}
-                        className={`${playtimeReportsClass}__daily-col${isFiltered ? " is-month-filter" : ""}${isPreview ? " is-selected" : ""}`}
+                          : t("playtimeScreens.monthSummaryEmpty", { month: bucketLongLabel(month) })}
+                        className={`${playtimeReportsClass}__daily-col${isFiltered ? " is-month-filter" : ""}${isPreview ? " is-selected" : ""}${isWeekend ? " is-weekend" : ""}`}
                         noFocusRing
-                        onGamepadFocus={() => setFocusedMonth(month)}
-                        onMouseEnter={() => setFocusedMonth(month)}
-                        onActivate={() => toggleMonthFilter(month)}
-                        onClick={() => toggleMonthFilter(month)}
-                        onOKActionDescription={isFiltered
-                          ? t("playtimeScreens.clearMonthFilter")
-                          : t("playtimeScreens.filterMonthActionHint")}
+                        onGamepadFocus={() => setFocusedBucket(month)}
+                        onMouseEnter={() => setFocusedBucket(month)}
+                        onActivate={activate}
+                        onClick={activate}
+                        onOKActionDescription={view !== "yearly"
+                          ? (seconds > 0 ? t("playtimeScreens.openDailyReportHint") : undefined)
+                          : isFiltered
+                            ? t("playtimeScreens.clearMonthFilter")
+                            : t("playtimeScreens.filterMonthActionHint")}
                       >
                         <div className={`${playtimeReportsClass}__daily-track`} aria-hidden="true">
                           {monthSegments.length > 0 ? (
@@ -950,7 +1082,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                             />
                           )}
                         </div>
-                        <span className={`${playtimeReportsClass}__daily-label`}>{shortMonthLabel(month)}</span>
+                        <span className={`${playtimeReportsClass}__daily-label`}>{bucketShortLabel(month)}</span>
                       </Focusable>
                     );
                   })}
@@ -1001,8 +1133,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                       const isNegative = session.duration < 0;
                       const absDuration = Math.abs(session.duration);
                       const barWidth = `${Math.min(100, Math.max(4, Math.round((absDuration / maxRowDuration) * 100)))}%`;
-                      const sharePct = !isNegative && yearTotal > 0 && session.duration > 0
-                        ? Math.max(1, Math.round((session.duration / yearTotal) * 100))
+                      const sharePct = !isNegative && periodTotal > 0 && session.duration > 0
+                        ? Math.max(1, Math.round((session.duration / periodTotal) * 100))
                         : 0;
                       const deviceLabel = !session.deviceId
                         ? ""
@@ -1077,7 +1209,11 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                             </span>
                             {sharePct > 0 ? (
                               <span className={`${playtimeReportsClass}__session-share`}>
-                                {t("playtimeScreens.yearShare", { value: formatNumber(sharePct) })}
+                                {view === "yearly"
+                                  ? t("playtimeScreens.yearShare", { value: formatNumber(sharePct) })
+                                  : view === "monthly"
+                                    ? t("playtimeScreens.monthlyShare", { value: formatNumber(sharePct) })
+                                    : t("playtimeScreens.weeklyShare", { value: formatNumber(sharePct) })}
                               </span>
                             ) : null}
                           </div>
@@ -1088,9 +1224,11 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 ) : (
                   <PlayTimeMessage>
                     <span>
-                      {selectedMonth !== null
-                        ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
-                        : t("playtimeScreens.noSessions")}
+                      {view !== "yearly"
+                        ? t("playtimeScreens.noMonthSessions", { month: periodLabel })
+                        : selectedMonth !== null
+                          ? t("playtimeScreens.noMonthSessions", { month: fullMonthLabel(selectedMonth) })
+                          : t("playtimeScreens.noSessions")}
                     </span>
                     {selectedMonth !== null ? (
                       <DialogButton
@@ -1143,7 +1281,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       hideHeader={showChrome}
       topBar={topBar}
       shellRef={shellRef}
-      onButtonDown={handleTriggerNavigation}
+      onButtonDown={handleButtonDown}
       onSecondaryButton={showChrome ? () => openSessionSortMenu() : undefined}
       onSecondaryActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
       onMenuButton={showChrome ? () => setRefreshCount((count) => count + 1) : undefined}

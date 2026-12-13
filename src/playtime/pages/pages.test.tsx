@@ -1338,6 +1338,72 @@ describe("PlayTime screens", () => {
     await Promise.resolve();
   });
 
+  it("switches Game activity between Yearly, Monthly, and Weekly and returns to the opened view from a day", async () => {
+    const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+      data: [{ date: start_date, games: [{ game, totalTime: 3600, sessions: [session], lastSession: session }], total: 3600 }],
+      hasPrev: true,
+      hasNext: false,
+    }));
+    const render = async () => nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
+    const activeView = (tree: TestElement[]) => tree
+      .find((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__tab is-active"))
+      ?.props["data-activity-view"];
+    const bars = (tree: TestElement[]) => tree
+      .filter((node) => node.type === "Focusable" && typeof node.props["data-activity-month"] === "number");
+    const press = (tree: TestElement[], button: number) => {
+      const shell = tree.find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+      (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button }, preventDefault: vi.fn() });
+    };
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    let tree = await render();
+    expect(activeView(tree)).toBe("yearly");
+    expect(bars(tree)).toHaveLength(12);
+
+    press(tree, state.gamepadButton.BUMPER_RIGHT);
+    tree = await render();
+    expect(activeView(tree)).toBe("monthly");
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0]).toMatchObject({ start_date: iso(monthStart), end_date: iso(monthEnd) });
+    expect(bars(tree)).toHaveLength(monthEnd.getDate());
+
+    // L2 steps the Monthly view back one month.
+    press(tree, state.gamepadButton.TRIGGER_LEFT);
+    tree = await render();
+    const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe(iso(previousMonth));
+
+    press(tree, state.gamepadButton.BUMPER_RIGHT);
+    tree = await render();
+    expect(activeView(tree)).toBe("weekly");
+    expect(bars(tree)).toHaveLength(7);
+    press(tree, state.gamepadButton.BUMPER_RIGHT);
+    tree = await render();
+    expect(activeView(tree)).toBe("yearly");
+    press(tree, state.gamepadButton.BUMPER_LEFT);
+    tree = await render();
+    expect(activeView(tree)).toBe("weekly");
+    press(tree, state.gamepadButton.BUMPER_LEFT);
+    tree = await render();
+    expect(activeView(tree)).toBe("monthly");
+
+    // A on a Monthly day with playtime opens that day's report; B comes back to Monthly.
+    (bars(tree)[0]!.props.onActivate as () => void)();
+    expect(state.ui.navigate).toHaveBeenCalledWith(`/decky-metadata-playtime/day/${iso(monthStart)}`);
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    tree = await render();
+    expect(activeView(tree)).toBe("monthly");
+    expect(bars(tree)).toHaveLength(monthEnd.getDate());
+  });
+
   it("ignores L2/R2 period triggers while GameActivityPage is loading", async () => {
     let resolveActivity!: (value: ReturnType<typeof daily>) => void;
     state.api.dailyStatisticsForPeriod
