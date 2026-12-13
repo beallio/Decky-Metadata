@@ -280,6 +280,13 @@ describe("PlayTime settings setup", () => {
       scope: "all",
     }));
   });
+  it("keeps other controls enabled while a settings save is pending", async () => {
+    harness.snapshot.busy = true;
+    const tree = await mountedSection();
+    expect(control(tree, "ToggleField", "playtimeSetup.showSeconds")?.props?.disabled).toBe(false);
+    expect(control(tree, "ToggleField", "playtimeSetup.libraryBackground")?.props?.disabled).toBe(false);
+  });
+
   it("blocks enabling PlayTime while a conflicting plugin is active", async () => {
     harness.snapshot.conflict.pluginName = "PlayTime";
     harness.snapshot.settings.enabled = false;

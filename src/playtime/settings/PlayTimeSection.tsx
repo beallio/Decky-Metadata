@@ -98,7 +98,8 @@ export function PlayTimeSection() {
     }
   }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
   const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
-  const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
+  // Saves queue and coalesce in the controller; disabling during a save made every other control flicker.
+  const controlsDisabled = !snapshot.settingsLoaded;
   const settings = snapshot.settings;
   const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
   const toolsDisabled = controlsDisabled || Boolean(snapshot.conflict.pluginName);

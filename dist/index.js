@@ -58337,7 +58337,8 @@ function PlayTimeSection() {
         }
     }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
     const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
-    const controlsDisabled = !snapshot.settingsLoaded || snapshot.busy;
+    // Saves queue and coalesce in the controller; disabling during a save made every other control flicker.
+    const controlsDisabled = !snapshot.settingsLoaded;
     const settings = snapshot.settings;
     const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
     const toolsDisabled = controlsDisabled || Boolean(snapshot.conflict.pluginName);
@@ -69111,7 +69112,8 @@ function DailyReportPage({ date }) {
     const hasNextDay = Boolean(daily?.hasNext);
     const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
     const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
-    const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
+    // Nothing is highlighted until controller focus or the pointer selects a session or game.
+    const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? null;
     const changeScope = (scope) => {
         if (scope === snapshot.scope)
             return;

@@ -2463,7 +2463,8 @@ describe("PlayTime screens", () => {
       .map((node) => node.props["data-daily-game-group"]);
 
     let tree = nodes(await renderWithEffects(() => DailyReportPage({ date: day })));
-    expect(outlined(tree)).toEqual([game.id]);
+    expect(outlined(tree)).toEqual([]);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__timeline-block is-selected"))).toBe(false);
 
     (tree.find((node) => node.type === "Focusable" && node.props["data-daily-game-toggle"] === otherGame.id)!
       .props.onGamepadFocus as () => void)();

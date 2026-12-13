@@ -361,7 +361,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const hasNextDay = Boolean(daily?.hasNext);
   const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
   const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
-  const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? timelineSessions[0] ?? null;
+  // Nothing is highlighted until controller focus or the pointer selects a session or game.
+  const activeTimelineItem = timelineSessions.find((item) => item.key === selectedSessionKey) ?? null;
 
   const changeScope = (scope: PlaytimeScope) => {
     if (scope === snapshot.scope) return;
