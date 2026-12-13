@@ -820,6 +820,8 @@
     "reports": "Rapports",
     "timeInHours": "Afficher la durée en heures",
     "showSeconds": "Afficher les secondes",
+    "skipEmptyDays": "Ignorer les jours sans temps de jeu",
+    "skipEmptyDaysHint": "Dans le rapport quotidien, Précédent et Suivant vont au jour le plus proche avec du temps de jeu enregistré.",
     "libraryBackground": "Utiliser le fond de la bibliothèque",
     "libraryBackgroundHint": "Affiche les pages PlayTime sur le fond plus sombre de la bibliothèque Steam au lieu du gris des paramètres.",
     "weekStart": "Début de la semaine",

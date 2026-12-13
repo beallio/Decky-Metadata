@@ -371,6 +371,7 @@ export type PlaytimeSettings = {
   selectedSortByOption: string;
   isMergedPlaytimeEnabled: boolean;
   libraryBackground: boolean;
+  skipEmptyDays: boolean;
   weekStartsOn: 0 | 1;
   scope: PlaytimeScope;
   import_settings_done: boolean;

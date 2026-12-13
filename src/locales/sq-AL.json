@@ -819,6 +819,8 @@
     "reports": "Raporte",
     "timeInHours": "Shfaq kohën në orë",
     "showSeconds": "Shfaq sekondat",
+    "skipEmptyDays": "Kapërce ditët pa kohë loje",
+    "skipEmptyDaysHint": "Në raportin ditor, Paraardhëse dhe Tjetra shkojnë te dita më e afërt me kohë loje të regjistruar.",
     "libraryBackground": "Përdor sfondin e bibliotekës",
     "libraryBackgroundHint": "Shfaq faqet e PlayTime në sfondin më të errët të bibliotekës së Steam në vend të grisë së cilësimeve.",
     "weekStart": "Java fillon të",

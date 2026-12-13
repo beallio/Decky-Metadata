@@ -3615,6 +3615,8 @@ var playtimeSetup$o = {
 	reports: "التقارير",
 	timeInHours: "عرض الوقت بالساعات",
 	showSeconds: "عرض الثواني",
+	skipEmptyDays: "تخطي الأيام بدون وقت لعب",
+	skipEmptyDaysHint: "في التقرير اليومي، ينتقل «السابق» و«التالي» إلى أقرب يوم يحتوي على وقت لعب مسجَّل.",
 	libraryBackground: "استخدام خلفية المكتبة",
 	libraryBackgroundHint: "عرض صفحات PlayTime على خلفية مكتبة Steam الأغمق بدلاً من اللون الرمادي المستخدم في الإعدادات.",
 	weekStart: "يبدأ الأسبوع يوم",
@@ -4946,6 +4948,8 @@ var playtimeSetup$n = {
 	reports: "Отчети",
 	timeInHours: "Показване на времето в часове",
 	showSeconds: "Показване на секундите",
+	skipEmptyDays: "Пропускане на дни без игрово време",
+	skipEmptyDaysHint: "В дневния отчет „Предишен“ и „Следващ“ отиват до най-близкия ден със записано игрово време.",
 	libraryBackground: "Фон на библиотеката",
 	libraryBackgroundHint: "Показва страниците на PlayTime върху по-тъмния фон на библиотеката в Steam вместо сивия фон на настройките.",
 	weekStart: "Начало на седмицата",
@@ -6259,6 +6263,8 @@ var playtimeSetup$m = {
 	reports: "Přehledy",
 	timeInHours: "Zobrazovat čas v hodinách",
 	showSeconds: "Zobrazovat sekundy",
+	skipEmptyDays: "Přeskakovat dny bez herního času",
+	skipEmptyDaysHint: "V denním přehledu přejdou Předchozí a Další na nejbližší den se zaznamenaným herním časem.",
 	libraryBackground: "Použít pozadí knihovny",
 	libraryBackgroundHint: "Zobrazí stránky PlayTime na tmavším pozadí knihovny Steam místo šedé barvy nastavení.",
 	weekStart: "Začátek týdne",
@@ -7580,6 +7586,8 @@ var playtimeSetup$l = {
 	reports: "Berichte",
 	timeInHours: "Zeit in Stunden anzeigen",
 	showSeconds: "Sekunden anzeigen",
+	skipEmptyDays: "Tage ohne Spielzeit überspringen",
+	skipEmptyDaysHint: "Im Tagesbericht springen Zurück und Weiter zum nächsten Tag mit erfasster Spielzeit.",
 	libraryBackground: "Bibliothekshintergrund verwenden",
 	libraryBackgroundHint: "Zeigt PlayTime-Seiten auf dem dunkleren Hintergrund der Steam-Bibliothek statt im Grau der Einstellungen.",
 	weekStart: "Wochenbeginn",
@@ -8891,6 +8899,8 @@ var playtimeSetup$k = {
 	reports: "Αναφορές",
 	timeInHours: "Εμφάνιση χρόνου σε ώρες",
 	showSeconds: "Εμφάνιση δευτερολέπτων",
+	skipEmptyDays: "Παράλειψη ημερών χωρίς χρόνο παιχνιδιού",
+	skipEmptyDaysHint: "Στην ημερήσια αναφορά, τα Προηγούμενο και Επόμενο μεταβαίνουν στην πλησιέστερη ημέρα με καταγεγραμμένο χρόνο παιχνιδιού.",
 	libraryBackground: "Χρήση φόντου βιβλιοθήκης",
 	libraryBackgroundHint: "Εμφανίζει τις σελίδες PlayTime στο πιο σκούρο φόντο της βιβλιοθήκης Steam αντί για το γκρι των ρυθμίσεων.",
 	weekStart: "Έναρξη εβδομάδας",
@@ -10202,6 +10212,8 @@ var playtimeSetup$j = {
 	reports: "Reports",
 	timeInHours: "Show time in hours",
 	showSeconds: "Show seconds",
+	skipEmptyDays: "Skip days without playtime",
+	skipEmptyDaysHint: "On the Daily report, Previous and Next go to the nearest day with recorded playtime.",
 	libraryBackground: "Use Library background",
 	libraryBackgroundHint: "Show PlayTime pages on Steam's darker Library background instead of the Settings gray.",
 	weekStart: "Week starts on",
@@ -11514,6 +11526,8 @@ var playtimeSetup$i = {
 	reports: "Informes",
 	timeInHours: "Mostrar el tiempo en horas",
 	showSeconds: "Mostrar segundos",
+	skipEmptyDays: "Omitir días sin tiempo de juego",
+	skipEmptyDaysHint: "En el informe diario, Anterior y Siguiente van al día más cercano con tiempo de juego registrado.",
 	libraryBackground: "Usar fondo de la biblioteca",
 	libraryBackgroundHint: "Muestra las páginas de PlayTime sobre el fondo más oscuro de la biblioteca de Steam en lugar del gris de Ajustes.",
 	weekStart: "La semana empieza el",
@@ -12830,6 +12844,8 @@ var playtimeSetup$h = {
 	reports: "Raportit",
 	timeInHours: "Näytä aika tunteina",
 	showSeconds: "Näytä sekunnit",
+	skipEmptyDays: "Ohita päivät ilman peliaikaa",
+	skipEmptyDaysHint: "Päiväraportissa Edellinen ja Seuraava siirtyvät lähimpään päivään, jolla on tallennettua peliaikaa.",
 	libraryBackground: "Käytä kirjaston taustaa",
 	libraryBackgroundHint: "Näyttää PlayTime-sivut Steamin tummemmalla kirjaston taustalla asetusten harmaan sijaan.",
 	weekStart: "Viikon aloituspäivä",
@@ -14142,6 +14158,8 @@ var playtimeSetup$g = {
 	reports: "Rapports",
 	timeInHours: "Afficher la durée en heures",
 	showSeconds: "Afficher les secondes",
+	skipEmptyDays: "Ignorer les jours sans temps de jeu",
+	skipEmptyDaysHint: "Dans le rapport quotidien, Précédent et Suivant vont au jour le plus proche avec du temps de jeu enregistré.",
 	libraryBackground: "Utiliser le fond de la bibliothèque",
 	libraryBackgroundHint: "Affiche les pages PlayTime sur le fond plus sombre de la bibliothèque Steam au lieu du gris des paramètres.",
 	weekStart: "Début de la semaine",
@@ -15459,6 +15477,8 @@ var playtimeSetup$f = {
 	reports: "Resoconti",
 	timeInHours: "Mostra il tempo in ore",
 	showSeconds: "Mostra i secondi",
+	skipEmptyDays: "Salta i giorni senza tempo di gioco",
+	skipEmptyDaysHint: "Nel resoconto giornaliero, Precedente e Successivo vanno al giorno più vicino con tempo di gioco registrato.",
 	libraryBackground: "Usa lo sfondo della libreria",
 	libraryBackgroundHint: "Mostra le pagine di PlayTime sullo sfondo più scuro della libreria di Steam invece del grigio delle impostazioni.",
 	weekStart: "La settimana inizia di",
@@ -16785,6 +16805,8 @@ var playtimeSetup$e = {
 	reports: "レポート",
 	timeInHours: "時間を時間単位で表示",
 	showSeconds: "秒を表示",
+	skipEmptyDays: "プレイ時間のない日をスキップ",
+	skipEmptyDaysHint: "日別レポートで「前へ」と「次へ」が、プレイ時間が記録された最も近い日に移動します。",
 	libraryBackground: "ライブラリの背景を使用",
 	libraryBackgroundHint: "PlayTime のページを、設定のグレーではなく Steam ライブラリの暗い背景で表示します。",
 	weekStart: "週の開始日",
@@ -18091,6 +18113,8 @@ var playtimeSetup$d = {
 	reports: "ანგარიშები",
 	timeInHours: "დროის საათებში ჩვენება",
 	showSeconds: "წამების ჩვენება",
+	skipEmptyDays: "თამაშის დროის გარეშე დღეების გამოტოვება",
+	skipEmptyDaysHint: "დღიურ ანგარიშში „წინა“ და „შემდეგი“ გადადის უახლოეს დღეზე, სადაც თამაშის დრო ჩაწერილია.",
 	libraryBackground: "ბიბლიოთეკის ფონის გამოყენება",
 	libraryBackgroundHint: "PlayTime-ის გვერდებს აჩვენებს Steam-ის ბიბლიოთეკის მუქ ფონზე პარამეტრების ნაცრისფერის ნაცვლად.",
 	weekStart: "კვირის დასაწყისი",
@@ -19401,6 +19425,8 @@ var playtimeSetup$c = {
 	reports: "보고서",
 	timeInHours: "시간 단위로 표시",
 	showSeconds: "초 표시",
+	skipEmptyDays: "플레이 시간이 없는 날 건너뛰기",
+	skipEmptyDaysHint: "일일 보고서에서 이전과 다음이 플레이 시간이 기록된 가장 가까운 날로 이동합니다.",
 	libraryBackground: "라이브러리 배경 사용",
 	libraryBackgroundHint: "PlayTime 페이지를 설정의 회색 대신 Steam 라이브러리의 더 어두운 배경으로 표시합니다.",
 	weekStart: "주 시작 요일",
@@ -20707,6 +20733,8 @@ var playtimeSetup$b = {
 	reports: "Rapporten",
 	timeInHours: "Tijd in uren weergeven",
 	showSeconds: "Seconden weergeven",
+	skipEmptyDays: "Dagen zonder speeltijd overslaan",
+	skipEmptyDaysHint: "In het dagrapport gaan Vorige en Volgende naar de dichtstbijzijnde dag met geregistreerde speeltijd.",
 	libraryBackground: "Bibliotheekachtergrond gebruiken",
 	libraryBackgroundHint: "Toont PlayTime-pagina's op de donkerdere achtergrond van de Steam-bibliotheek in plaats van het grijs van Instellingen.",
 	weekStart: "Week begint op",
@@ -22020,6 +22048,8 @@ var playtimeSetup$a = {
 	reports: "Raporty",
 	timeInHours: "Pokazuj czas w godzinach",
 	showSeconds: "Pokazuj sekundy",
+	skipEmptyDays: "Pomijaj dni bez czasu gry",
+	skipEmptyDaysHint: "W raporcie dziennym Poprzedni i Następny przechodzą do najbliższego dnia z zapisanym czasem gry.",
 	libraryBackground: "Użyj tła biblioteki",
 	libraryBackgroundHint: "Wyświetla strony PlayTime na ciemniejszym tle biblioteki Steam zamiast szarego tła ustawień.",
 	weekStart: "Początek tygodnia",
@@ -23331,6 +23361,8 @@ var playtimeSetup$9 = {
 	reports: "Relatórios",
 	timeInHours: "Mostrar o tempo em horas",
 	showSeconds: "Mostrar segundos",
+	skipEmptyDays: "Pular dias sem tempo de jogo",
+	skipEmptyDaysHint: "No relatório diário, Anterior e Próximo vão para o dia mais próximo com tempo de jogo registrado.",
 	libraryBackground: "Usar fundo da biblioteca",
 	libraryBackgroundHint: "Mostra as páginas do PlayTime no fundo mais escuro da biblioteca do Steam em vez do cinza das configurações.",
 	weekStart: "A semana começa em",
@@ -24648,6 +24680,8 @@ var playtimeSetup$8 = {
 	reports: "Relatórios",
 	timeInHours: "Mostrar o tempo em horas",
 	showSeconds: "Mostrar segundos",
+	skipEmptyDays: "Saltar dias sem tempo de jogo",
+	skipEmptyDaysHint: "No relatório diário, Anterior e Seguinte vão para o dia mais próximo com tempo de jogo registado.",
 	libraryBackground: "Usar fundo da biblioteca",
 	libraryBackgroundHint: "Mostra as páginas do PlayTime no fundo mais escuro da biblioteca do Steam em vez do cinzento das definições.",
 	weekStart: "A semana começa em",
@@ -25965,6 +25999,8 @@ var playtimeSetup$7 = {
 	reports: "Rapoarte",
 	timeInHours: "Afișează timpul în ore",
 	showSeconds: "Afișează secundele",
+	skipEmptyDays: "Omite zilele fără timp de joc",
+	skipEmptyDaysHint: "În raportul zilnic, Anterior și Următor merg la cea mai apropiată zi cu timp de joc înregistrat.",
 	libraryBackground: "Folosește fundalul bibliotecii",
 	libraryBackgroundHint: "Afișează paginile PlayTime pe fundalul mai închis al bibliotecii Steam în locul griului din setări.",
 	weekStart: "Săptămâna începe luni",
@@ -27283,6 +27319,8 @@ var playtimeSetup$6 = {
 	reports: "Отчёты",
 	timeInHours: "Показывать время в часах",
 	showSeconds: "Показывать секунды",
+	skipEmptyDays: "Пропускать дни без игрового времени",
+	skipEmptyDaysHint: "В дневном отчёте «Назад» и «Далее» переходят к ближайшему дню с записанным игровым временем.",
 	libraryBackground: "Фон библиотеки",
 	libraryBackgroundHint: "Показывать страницы PlayTime на более тёмном фоне библиотеки Steam вместо серого фона настроек.",
 	weekStart: "Начало недели",
@@ -28604,6 +28642,8 @@ var playtimeSetup$5 = {
 	reports: "Raporte",
 	timeInHours: "Shfaq kohën në orë",
 	showSeconds: "Shfaq sekondat",
+	skipEmptyDays: "Kapërce ditët pa kohë loje",
+	skipEmptyDaysHint: "Në raportin ditor, Paraardhëse dhe Tjetra shkojnë te dita më e afërt me kohë loje të regjistruar.",
 	libraryBackground: "Përdor sfondin e bibliotekës",
 	libraryBackgroundHint: "Shfaq faqet e PlayTime në sfondin më të errët të bibliotekës së Steam në vend të grisë së cilësimeve.",
 	weekStart: "Java fillon të",
@@ -29915,6 +29955,8 @@ var playtimeSetup$4 = {
 	reports: "Rapporter",
 	timeInHours: "Visa tid i timmar",
 	showSeconds: "Visa sekunder",
+	skipEmptyDays: "Hoppa över dagar utan speltid",
+	skipEmptyDaysHint: "I dagsrapporten går Föregående och Nästa till närmaste dag med registrerad speltid.",
 	libraryBackground: "Använd bibliotekets bakgrund",
 	libraryBackgroundHint: "Visar PlayTime-sidor på Steam-bibliotekets mörkare bakgrund i stället för inställningarnas grå.",
 	weekStart: "Veckan börjar",
@@ -31226,6 +31268,8 @@ var playtimeSetup$3 = {
 	reports: "Raporlar",
 	timeInHours: "Süreyi saat olarak göster",
 	showSeconds: "Saniyeleri göster",
+	skipEmptyDays: "Oyun süresi olmayan günleri atla",
+	skipEmptyDaysHint: "Günlük raporda Önceki ve Sonraki, kayıtlı oyun süresi olan en yakın güne gider.",
 	libraryBackground: "Kütüphane arka planını kullan",
 	libraryBackgroundHint: "PlayTime sayfalarını Ayarlar grisi yerine Steam kütüphanesinin daha koyu arka planında gösterir.",
 	weekStart: "Haftanın başlangıcı",
@@ -32539,6 +32583,8 @@ var playtimeSetup$2 = {
 	reports: "Звіти",
 	timeInHours: "Показувати час у годинах",
 	showSeconds: "Показувати секунди",
+	skipEmptyDays: "Пропускати дні без ігрового часу",
+	skipEmptyDaysHint: "У щоденному звіті «Попередній» і «Наступний» переходять до найближчого дня із записаним ігровим часом.",
 	libraryBackground: "Фон бібліотеки",
 	libraryBackgroundHint: "Показує сторінки PlayTime на темнішому тлі бібліотеки Steam замість сірого тла налаштувань.",
 	weekStart: "Початок тижня",
@@ -33859,6 +33905,8 @@ var playtimeSetup$1 = {
 	reports: "报告",
 	timeInHours: "以小时显示时间",
 	showSeconds: "显示秒数",
+	skipEmptyDays: "跳过没有游戏时间的日期",
+	skipEmptyDaysHint: "在每日报告中，“上一页”和“下一页”会跳到最近一个有游戏时间记录的日期。",
 	libraryBackground: "使用库背景",
 	libraryBackgroundHint: "在 Steam 库较深的背景上显示 PlayTime 页面，而不是设置页面的灰色。",
 	weekStart: "每周起始日",
@@ -35164,6 +35212,8 @@ var playtimeSetup = {
 	reports: "報告",
 	timeInHours: "以小時顯示時間",
 	showSeconds: "顯示秒數",
+	skipEmptyDays: "略過沒有遊戲時間的日期",
+	skipEmptyDaysHint: "在每日報告中，「上一頁」和「下一頁」會跳到最近一個有遊戲時間記錄的日期。",
 	libraryBackground: "使用收藏庫背景",
 	libraryBackgroundHint: "在 Steam 收藏庫較深的背景上顯示 PlayTime 頁面，而非設定頁面的灰色。",
 	weekStart: "每週起始日",
@@ -44453,6 +44503,7 @@ const DEFAULT_PLAYTIME_SETTINGS = {
     selectedSortByOption: "mostPlayed",
     isMergedPlaytimeEnabled: false,
     libraryBackground: false,
+    skipEmptyDays: false,
     weekStartsOn: 1,
     scope: "all",
     import_settings_done: false,
@@ -58514,7 +58565,7 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [snapshot.currentUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {
@@ -69108,8 +69159,9 @@ function DailyReportPage({ date }) {
     const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
     const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
     // Keep the loaded day's bounds while the next day loads, so the pressed button stays mounted and keeps focus.
-    const hasPrevDay = Boolean(daily?.hasPrev);
-    const hasNextDay = Boolean(daily?.hasNext);
+    const skipEmptyDays = snapshot.settings.skipEmptyDays;
+    const hasPrevDay = Boolean(skipEmptyDays ? daily?.prevDay : daily?.hasPrev);
+    const hasNextDay = Boolean(skipEmptyDays ? daily?.nextDay : daily?.hasNext);
     const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
     const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
     // Nothing is highlighted until controller focus or the pointer selects a session or game.
@@ -69122,8 +69174,13 @@ function DailyReportPage({ date }) {
     const stepDay = (deltaDays) => {
         if (loading)
             return;
+        const target = skipEmptyDays
+            ? (deltaDays < 0 ? daily?.prevDay : daily?.nextDay)
+            : shiftIsoDay(currentDate, deltaDays);
+        if (!target)
+            return;
         setSelectedSessionKey(null);
-        setCurrentDate((value) => shiftIsoDay(value, deltaDays));
+        setCurrentDate(target);
     };
     const toggleGameExpanded = (gameId) => {
         setExpandedGameIds((current) => (current.includes(gameId)

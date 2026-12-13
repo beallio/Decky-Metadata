@@ -67,6 +67,47 @@ fn in_clause(ids: &[String], first_index: usize) -> String {
         .join(", ")
 }
 
+/// Nearest day before `bound` (or at/after it) with a session the daily report would show.
+fn adjacent_report_day(
+    connection: &Connection,
+    bound: &str,
+    before: bool,
+    scoped_device: Option<&str>,
+    selected_ids: Option<&[String]>,
+    hidden: &HashSet<String>,
+) -> Result<Option<String>, String> {
+    let (comparison, order) = if before { ("<", "DESC") } else { (">=", "ASC") };
+    let selected_ids = selected_ids.filter(|ids| !ids.is_empty());
+    let device_filter = device_filter_sql("device_id", 2, scoped_device);
+    let filter = selected_ids
+        .map(|ids| format!(" AND game_id IN ({})", in_clause(ids, 2 + usize::from(scoped_device.is_some()))))
+        .unwrap_or_default();
+    let mut values = vec![SqlValue::Text(bound.to_owned())];
+    if let Some(device_id) = scoped_device {
+        values.push(SqlValue::Text(device_id.to_owned()));
+    }
+    if let Some(ids) = selected_ids {
+        values.extend(ids.iter().cloned().map(SqlValue::Text));
+    }
+    let mut statement = connection
+        .prepare(&format!(
+            "SELECT STRFTIME('%Y-%m-%d', date_time), game_id FROM play_time
+             WHERE date_time {comparison} ?1 AND migrated IS NULL{device_filter}{filter}
+             ORDER BY date_time {order}"
+        ))
+        .map_err(|error| error.to_string())?;
+    let mut rows = statement
+        .query(params_from_iter(values.iter()))
+        .map_err(|error| error.to_string())?;
+    while let Some(row) = rows.next().map_err(|error| error.to_string())? {
+        let game_id: String = row.get(1).map_err(|error| error.to_string())?;
+        if !hidden.contains(&game_id) {
+            return row.get(0).map(Some).map_err(|error| error.to_string());
+        }
+    }
+    Ok(None)
+}
+
 fn row_session(row: &rusqlite::Row<'_>, date_index: usize) -> rusqlite::Result<Session> {
     Ok(Session {
         session_id: None,
@@ -292,8 +333,13 @@ pub fn daily_statistics(
         .collect();
     let last_sessions = latest_sessions(connection, &report_game_ids, scoped_device)?;
 
+    let mut adjacent_days = (None, None);
     let mut before_after = (false, false);
     if !empty_filter {
+        adjacent_days = (
+            adjacent_report_day(connection, &start_text, true, scoped_device, selected_ids.as_deref(), &hidden)?,
+            adjacent_report_day(connection, &end_text, false, scoped_device, selected_ids.as_deref(), &hidden)?,
+        );
         let first_id_index = 3 + usize::from(scoped_device.is_some());
         let filter = selected_ids
             .as_deref()
@@ -381,7 +427,13 @@ pub fn daily_statistics(
             }
         }
     }
-    Ok(json!({"data": data, "hasPrev": before_after.0, "hasNext": before_after.1}))
+    Ok(json!({
+        "data": data,
+        "hasPrev": before_after.0,
+        "hasNext": before_after.1,
+        "prevDay": adjacent_days.0,
+        "nextDay": adjacent_days.1,
+    }))
 }
 
 fn all_time_rows_query(scoped_device: Option<&str>) -> String {
@@ -1124,6 +1176,34 @@ mod tests {
         assert_eq!(result["hasNext"], true);
         assert_eq!(result["data"][0]["games"], json!([]));
         assert_eq!(result["data"][0]["total"], 0.0);
+    }
+
+    #[test]
+    fn daily_period_names_nearest_shown_days_skipping_hidden_and_corrections() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('g', 'Game'), ('h', 'Hidden');
+             INSERT INTO game_tracking_status(game_id, status) VALUES ('h', 'hidden');
+             INSERT INTO play_time(date_time, duration, game_id, device_id, migrated)
+                 VALUES ('2025-01-01T10:00:00', 10, 'g', 'device-a', NULL),
+                        ('2025-01-05T10:00:00', 10, 'h', 'device-a', NULL),
+                        ('2025-01-06T10:00:00', 10, 'g', 'device-a', 'manual'),
+                        ('2025-01-08T23:00:00', 10, 'g', 'device-b', NULL),
+                        ('2025-01-10T09:00:00', 10, 'g', 'device-a', NULL),
+                        ('2025-01-20T10:00:00', 10, 'g', 'device-a', NULL);",
+            )
+            .unwrap();
+        let day = NaiveDate::from_ymd_opt(2025, 1, 10).unwrap();
+        let all = daily_statistics(&connection, day, day, None, "all", "device-a").unwrap();
+        assert_eq!(all["prevDay"], "2025-01-08");
+        assert_eq!(all["nextDay"], "2025-01-20");
+        let device = daily_statistics(&connection, day, day, None, "device", "device-a").unwrap();
+        assert_eq!(device["prevDay"], "2025-01-01");
+        let last = NaiveDate::from_ymd_opt(2025, 1, 20).unwrap();
+        let edge = daily_statistics(&connection, last, last, Some("g"), "device", "device-a").unwrap();
+        assert_eq!(edge["prevDay"], "2025-01-10");
+        assert_eq!(edge["nextDay"], Value::Null);
     }
     #[test]
     fn game_sessions_are_pageable_and_scope_filtered() {

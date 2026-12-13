@@ -821,6 +821,8 @@
     "reports": "Přehledy",
     "timeInHours": "Zobrazovat čas v hodinách",
     "showSeconds": "Zobrazovat sekundy",
+    "skipEmptyDays": "Přeskakovat dny bez herního času",
+    "skipEmptyDaysHint": "V denním přehledu přejdou Předchozí a Další na nejbližší den se zaznamenaným herním časem.",
     "libraryBackground": "Použít pozadí knihovny",
     "libraryBackgroundHint": "Zobrazí stránky PlayTime na tmavším pozadí knihovny Steam místo šedé barvy nastavení.",
     "weekStart": "Začátek týdne",

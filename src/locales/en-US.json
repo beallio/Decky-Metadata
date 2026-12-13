@@ -819,6 +819,8 @@
     "reports": "Reports",
     "timeInHours": "Show time in hours",
     "showSeconds": "Show seconds",
+    "skipEmptyDays": "Skip days without playtime",
+    "skipEmptyDaysHint": "On the Daily report, Previous and Next go to the nearest day with recorded playtime.",
     "libraryBackground": "Use Library background",
     "libraryBackgroundHint": "Show PlayTime pages on Steam's darker Library background instead of the Settings gray.",
     "weekStart": "Week starts on",

@@ -819,6 +819,8 @@
     "reports": "Raportit",
     "timeInHours": "Näytä aika tunteina",
     "showSeconds": "Näytä sekunnit",
+    "skipEmptyDays": "Ohita päivät ilman peliaikaa",
+    "skipEmptyDaysHint": "Päiväraportissa Edellinen ja Seuraava siirtyvät lähimpään päivään, jolla on tallennettua peliaikaa.",
     "libraryBackground": "Käytä kirjaston taustaa",
     "libraryBackgroundHint": "Näyttää PlayTime-sivut Steamin tummemmalla kirjaston taustalla asetusten harmaan sijaan.",
     "weekStart": "Viikon aloituspäivä",

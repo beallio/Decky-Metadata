@@ -830,6 +830,8 @@
     "reports": "Rapporten",
     "timeInHours": "Tijd in uren weergeven",
     "showSeconds": "Seconden weergeven",
+    "skipEmptyDays": "Dagen zonder speeltijd overslaan",
+    "skipEmptyDaysHint": "In het dagrapport gaan Vorige en Volgende naar de dichtstbijzijnde dag met geregistreerde speeltijd.",
     "libraryBackground": "Bibliotheekachtergrond gebruiken",
     "libraryBackgroundHint": "Toont PlayTime-pagina's op de donkerdere achtergrond van de Steam-bibliotheek in plaats van het grijs van Instellingen.",
     "weekStart": "Week begint op",

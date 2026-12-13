@@ -820,6 +820,8 @@
     "reports": "Informes",
     "timeInHours": "Mostrar el tiempo en horas",
     "showSeconds": "Mostrar segundos",
+    "skipEmptyDays": "Omitir días sin tiempo de juego",
+    "skipEmptyDaysHint": "En el informe diario, Anterior y Siguiente van al día más cercano con tiempo de juego registrado.",
     "libraryBackground": "Usar fondo de la biblioteca",
     "libraryBackgroundHint": "Muestra las páginas de PlayTime sobre el fondo más oscuro de la biblioteca de Steam en lugar del gris de Ajustes.",
     "weekStart": "La semana empieza el",

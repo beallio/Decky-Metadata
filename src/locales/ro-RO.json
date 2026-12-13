@@ -820,6 +820,8 @@
     "reports": "Rapoarte",
     "timeInHours": "Afișează timpul în ore",
     "showSeconds": "Afișează secundele",
+    "skipEmptyDays": "Omite zilele fără timp de joc",
+    "skipEmptyDaysHint": "În raportul zilnic, Anterior și Următor merg la cea mai apropiată zi cu timp de joc înregistrat.",
     "libraryBackground": "Folosește fundalul bibliotecii",
     "libraryBackgroundHint": "Afișează paginile PlayTime pe fundalul mai închis al bibliotecii Steam în locul griului din setări.",
     "weekStart": "Săptămâna începe luni",

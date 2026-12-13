@@ -819,6 +819,8 @@
     "reports": "Berichte",
     "timeInHours": "Zeit in Stunden anzeigen",
     "showSeconds": "Sekunden anzeigen",
+    "skipEmptyDays": "Tage ohne Spielzeit überspringen",
+    "skipEmptyDaysHint": "Im Tagesbericht springen Zurück und Weiter zum nächsten Tag mit erfasster Spielzeit.",
     "libraryBackground": "Bibliothekshintergrund verwenden",
     "libraryBackgroundHint": "Zeigt PlayTime-Seiten auf dem dunkleren Hintergrund der Steam-Bibliothek statt im Grau der Einstellungen.",
     "weekStart": "Wochenbeginn",

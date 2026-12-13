@@ -62,6 +62,10 @@ played**. Select a timeline block to jump to that session. Select a game, then
 **Sessions**, to show its sessions for the day, where you can edit or delete
 them.
 
+To step only through days you played, turn on **Settings → PlayTime → Skip days
+without playtime**. **Previous**, **Next**, **LT** and **RT** then go to the
+nearest day with recorded playtime.
+
 ## Manage precise totals and sessions
 
 Open **Settings → PlayTime → Manage playtime** and select **Manage**. Search for

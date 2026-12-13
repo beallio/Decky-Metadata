@@ -818,6 +818,8 @@
     "reports": "报告",
     "timeInHours": "以小时显示时间",
     "showSeconds": "显示秒数",
+    "skipEmptyDays": "跳过没有游戏时间的日期",
+    "skipEmptyDaysHint": "在每日报告中，“上一页”和“下一页”会跳到最近一个有游戏时间记录的日期。",
     "libraryBackground": "使用库背景",
     "libraryBackgroundHint": "在 Steam 库较深的背景上显示 PlayTime 页面，而不是设置页面的灰色。",
     "weekStart": "每周起始日",

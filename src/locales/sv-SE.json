@@ -819,6 +819,8 @@
     "reports": "Rapporter",
     "timeInHours": "Visa tid i timmar",
     "showSeconds": "Visa sekunder",
+    "skipEmptyDays": "Hoppa över dagar utan speltid",
+    "skipEmptyDaysHint": "I dagsrapporten går Föregående och Nästa till närmaste dag med registrerad speltid.",
     "libraryBackground": "Använd bibliotekets bakgrund",
     "libraryBackgroundHint": "Visar PlayTime-sidor på Steam-bibliotekets mörkare bakgrund i stället för inställningarnas grå.",
     "weekStart": "Veckan börjar",

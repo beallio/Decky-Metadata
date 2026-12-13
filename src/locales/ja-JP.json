@@ -829,6 +829,8 @@
     "reports": "レポート",
     "timeInHours": "時間を時間単位で表示",
     "showSeconds": "秒を表示",
+    "skipEmptyDays": "プレイ時間のない日をスキップ",
+    "skipEmptyDaysHint": "日別レポートで「前へ」と「次へ」が、プレイ時間が記録された最も近い日に移動します。",
     "libraryBackground": "ライブラリの背景を使用",
     "libraryBackgroundHint": "PlayTime のページを、設定のグレーではなく Steam ライブラリの暗い背景で表示します。",
     "weekStart": "週の開始日",

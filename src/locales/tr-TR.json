@@ -819,6 +819,8 @@
     "reports": "Raporlar",
     "timeInHours": "Süreyi saat olarak göster",
     "showSeconds": "Saniyeleri göster",
+    "skipEmptyDays": "Oyun süresi olmayan günleri atla",
+    "skipEmptyDaysHint": "Günlük raporda Önceki ve Sonraki, kayıtlı oyun süresi olan en yakın güne gider.",
     "libraryBackground": "Kütüphane arka planını kullan",
     "libraryBackgroundHint": "PlayTime sayfalarını Ayarlar grisi yerine Steam kütüphanesinin daha koyu arka planında gösterir.",
     "weekStart": "Haftanın başlangıcı",

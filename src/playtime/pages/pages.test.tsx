@@ -4,7 +4,7 @@ import type * as ReactModule from "react";
 
 type TestSnapshot = {
   settingsLoaded: boolean;
-  settings: { enabled: boolean; scope: "device" | "all"; weekStartsOn: number; displayTime: { showTimeInHours: boolean; showSeconds: boolean }; coverScale: number; selectedSortByOption: string };
+  settings: { enabled: boolean; scope: "device" | "all"; weekStartsOn: number; displayTime: { showTimeInHours: boolean; showSeconds: boolean }; coverScale: number; selectedSortByOption: string; skipEmptyDays?: boolean };
   conflict: { pluginName: string | null; detectionAvailable: boolean };
   currentUser: string;
   scope: "device" | "all";
@@ -2257,6 +2257,26 @@ describe("PlayTime screens", () => {
     (prev(view).props.onActivate as () => void)();
     await renderWithEffects(() => DailyReportPage({ date: "2026-01-02" }));
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2025-12-31");
+  });
+
+  it("skips Daily days without playtime when the setting is on", async () => {
+    state.snapshot.settings.skipEmptyDays = true;
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce({ ...daily("2026-01-10"), hasNext: true, prevDay: "2026-01-03", nextDay: null })
+      .mockResolvedValue({ ...daily("2026-01-03"), prevDay: null, nextDay: "2026-01-10" });
+    const nav = (view: React.ReactNode, which: string) => nodes(view).find((node) => node.props["data-daily-nav"] === which)!;
+    let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    // hasNext alone does not enable Next: no later day has playtime.
+    expect(nav(view, "next").type).toBe("div");
+    (nav(view, "prev").props.onActivate as () => void)();
+    view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-03");
+    expect(nav(view, "prev").type).toBe("div");
+
+    const shell = nodes(view).find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault: vi.fn() });
+    await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-10");
   });
 
   it("keeps non-overlapping timeline sessions in one lane and stacks only overlapping sessions", async () => {

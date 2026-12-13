@@ -357,8 +357,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const fullDateTitle = formatDate(parsedDate, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
   const shortDateLabel = formatDate(parsedDate, { month: "short", day: "numeric" });
   // Keep the loaded day's bounds while the next day loads, so the pressed button stays mounted and keeps focus.
-  const hasPrevDay = Boolean(daily?.hasPrev);
-  const hasNextDay = Boolean(daily?.hasNext);
+  const skipEmptyDays = snapshot.settings.skipEmptyDays;
+  const hasPrevDay = Boolean(skipEmptyDays ? daily?.prevDay : daily?.hasPrev);
+  const hasNextDay = Boolean(skipEmptyDays ? daily?.nextDay : daily?.hasNext);
   const totalSessions = gameGroups.reduce((sum, group) => sum + group.sessions.length, 0);
   const maxGameTime = Math.max(1, ...gameGroups.map((group) => group.totalTime));
   // Nothing is highlighted until controller focus or the pointer selects a session or game.
@@ -371,8 +372,12 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
 
   const stepDay = (deltaDays: number) => {
     if (loading) return;
+    const target = skipEmptyDays
+      ? (deltaDays < 0 ? daily?.prevDay : daily?.nextDay)
+      : shiftIsoDay(currentDate, deltaDays);
+    if (!target) return;
     setSelectedSessionKey(null);
-    setCurrentDate((value) => shiftIsoDay(value, deltaDays));
+    setCurrentDate(target);
   };
 
   const toggleGameExpanded = (gameId: string) => {

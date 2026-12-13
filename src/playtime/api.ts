@@ -52,6 +52,9 @@ export type DailyStatistics = {
   }>;
   hasPrev: boolean;
   hasNext: boolean;
+  /** Nearest day outside the range that the report would show sessions for. */
+  prevDay: string | null;
+  nextDay: string | null;
 };
 export type GameSessionSort = "newest" | "oldest" | "longest";
 export type GameSessionsPage = {

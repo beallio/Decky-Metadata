@@ -24,6 +24,7 @@ export const DEFAULT_PLAYTIME_SETTINGS: PlaytimeSettings = {
   selectedSortByOption: "mostPlayed",
   isMergedPlaytimeEnabled: false,
   libraryBackground: false,
+  skipEmptyDays: false,
   weekStartsOn: 1,
   scope: "all",
   import_settings_done: false,
