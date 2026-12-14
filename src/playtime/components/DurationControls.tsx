@@ -1,4 +1,5 @@
-import { DialogButton, Focusable, TextField } from "@decky/ui";
+import { DialogButton, Focusable, NavEntryPositionPreferences, TextField } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useT } from "../../i18n";
 import { playtimeReportsClass } from "./reportsStyles";
 
@@ -23,6 +24,8 @@ export type DurationControlsProps = {
   nudgeAttribute: string;
   /** Exact keyboard entry instead of steppers. */
   exact?: boolean;
+  /** Show SteamOS SettingsSectionHeaders above Quick adjust and Set duration. */
+  showSectionHeaders?: boolean;
   disabled?: boolean;
 };
 
@@ -33,6 +36,7 @@ export function DurationControls({
   minSeconds = 0,
   nudgeAttribute,
   exact = false,
+  showSectionHeaders = false,
   disabled = false,
 }: DurationControlsProps): JSX.Element {
   const t = useT();
@@ -52,14 +56,19 @@ export function DurationControls({
 
   return (
     <>
-      <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-nudges`}>
+      {showSectionHeaders ? <SettingsSectionHeader>{t("playtimeScreens.quickAdjust")}</SettingsSectionHeader> : null}
+      <Focusable
+        flow-children="row"
+        navEntryPreferPosition={NavEntryPositionPreferences?.PREFERRED_CHILD}
+        className={`${playtimeReportsClass}__adj-nudges`}
+      >
         {QUICK_NUDGES_MIN.map((deltaMin) => {
           const magnitude = Math.abs(deltaMin);
           const label = `${deltaMin < 0 ? "−" : "+"}${magnitude >= 60 ? `${magnitude / 60}h` : `${magnitude}m`}`;
           return (
             <DialogButton
               key={deltaMin}
-              {...{ [nudgeAttribute]: deltaMin }}
+              {...{ [nudgeAttribute]: deltaMin, preferredFocus: deltaMin === 5 }}
               disabled={disabled}
               onClick={() => adjust(deltaMin * 60)}
             >
@@ -69,6 +78,7 @@ export function DurationControls({
         })}
       </Focusable>
 
+      {showSectionHeaders ? <SettingsSectionHeader>{t("playtimeScreens.durationHeading")}</SettingsSectionHeader> : null}
       <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-steppers`}>
         {UNIT_LABELS.map((key, index) => exact ? (
           <TextField

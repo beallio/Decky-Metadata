@@ -30,11 +30,15 @@ vi.mock("react", async (importOriginal) => {
 });
 
 vi.mock("@decky/ui", () => ({
+  ButtonItem: "ButtonItem",
   ConfirmModal: "ConfirmModal",
   DialogButton: "DialogButton",
+  DialogControlsSection: "DialogControlsSection",
   Field: "Field",
   Focusable: "Focusable",
+  NavEntryPositionPreferences: { PREFERRED_CHILD: 4 },
   TextField: "TextField",
+  ToggleField: "ToggleField",
   ScrollPanel: "div",
   findModuleExport: vi.fn(() => null),
   showModal: mocks.showModal,
@@ -177,10 +181,13 @@ describe("SessionEditModal", () => {
     tree = view(props);
     expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
 
-    (tree.find((node) => node.type === "DialogButton" && node.props["data-session-action"] === "reset")!.props.onClick as () => void)();
+    const resetBtn = tree.find((node) => node.type === "ButtonItem" && node.props["data-session-action"] === "reset")!;
+    expect(resetBtn.props.disabled).toBe(false);
+    (resetBtn.props.onClick as () => void)();
     tree = view(props);
     expect(date().props.value).toBe("2026-01-02");
     expect(start().props.value).toBe("10:00");
+    expect(tree.find((node) => node.type === "ButtonItem" && node.props["data-session-action"] === "reset")!.props.disabled).toBe(true);
     expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
 
     (start().props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "11:00" } });
@@ -199,7 +206,8 @@ describe("SessionEditModal", () => {
     const closeDialog = vi.fn();
     mocks.showModal.mockReturnValueOnce({ Close: closeDialog });
     const tree = view(props);
-    (tree.find((node) => node.type === "DialogButton" && node.props["data-session-action"] === "delete")!.props.onClick as () => void)();
+    expect(tree.some((node) => node.type === "ToggleField" && node.props["data-session-action"] === "toggle-exact")).toBe(true);
+    (tree.find((node) => node.type === "ButtonItem" && node.props["data-session-action"] === "delete")!.props.onClick as () => void)();
 
     const dialog = mocks.showModal.mock.calls[0]![0] as TestElement;
     expect(dialog.type).toBe("ConfirmModal");

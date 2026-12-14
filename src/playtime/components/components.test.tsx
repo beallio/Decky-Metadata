@@ -42,6 +42,7 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   Focusable: "Focusable",
   GamepadButton: mocks.gamepadButton,
+  NavEntryPositionPreferences: { PREFERRED_CHILD: 4 },
   Navigation: { NavigateBack: mocks.navigateBack },
   ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
@@ -114,6 +115,8 @@ describe("PlayTime duration controls", () => {
     let tree = harness.draw();
     const nudges = tree.filter((node) => node.type === "DialogButton" && node.props["data-adjust-nudge"] !== undefined);
     expect(nudges.map((node) => node.props["data-adjust-nudge"])).toEqual([-60, -15, -5, 5, 15, 60]);
+    expect(nudges.find((node) => node.props["data-adjust-nudge"] === 5)?.props.preferredFocus).toBe(true);
+    expect(nudges.find((node) => node.props["data-adjust-nudge"] === -60)?.props.preferredFocus).toBe(false);
     expect(nudges.every((node) => node.props.disabled === false && node.props.onActivate === undefined)).toBe(true);
 
     (nudges.find((node) => node.props["data-adjust-nudge"] === 5)!.props.onClick as () => void)();

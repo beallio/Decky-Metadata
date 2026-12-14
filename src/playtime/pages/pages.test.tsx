@@ -124,9 +124,12 @@ vi.mock("@decky/ui", () => ({
   ButtonItem: "ButtonItem",
   ConfirmModal: "ConfirmModal",
   DialogBody: "DialogBody",
+  DialogBodyText: "DialogBodyText",
   DialogButton: "DialogButton",
+  DialogButtonPrimary: "DialogButtonPrimary",
   DialogControlsSection: "DialogControlsSection",
   DialogControlsSectionHeader: "DialogControlsSectionHeader",
+  DialogFooter: "DialogFooter",
   DialogHeader: "DialogHeader",
   DropdownItem: "DropdownItem",
   Field: "Field",
@@ -1072,25 +1075,44 @@ describe("PlayTime screens", () => {
     const renderModal = () => ManageGamePlaytimeModal({ ...modalProps, closeModal, onChanged });
 
     let modalTree = nodes(renderOnce(renderModal));
+    expect(modalTree.some((node) => node.type === "DialogHeader" && node.props.children === game.name)).toBe(true);
     expect(manageTabIds(modalTree)).toEqual(["adjust", "sessions"]);
     expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
+    // Adjust total uses SteamOS Settings sections, ToggleField for exact time, ButtonItem for reset,
+    // and a pinned DialogFooter with DialogButtonPrimary for Apply adjustment.
+    const adjustContent = activeManageContent(modalTree);
+    expect(adjustContent.some((node) => node.type === "DialogControlsSection")).toBe(true);
+    expect(adjustContent.some((node) => node.type === "ToggleField" && node.props["data-adjust-action"] === "toggle-exact")).toBe(true);
+    const resetItem = adjustContent.find((node) => node.type === "ButtonItem" && node.props["data-adjust-action"] === "reset")!;
+    expect(resetItem).toBeDefined();
+    expect(resetItem.props.disabled).toBe(true);
+    expect(adjustContent.some((node) => node.type === "DialogFooter")).toBe(true);
     // Apply stays disabled until the draft total differs from the recorded total.
-    expect(manageApplyButton(modalTree).props.disabled).toBe(true);
+    const initialApply = manageApplyButton(modalTree);
+    expect(initialApply.type).toBe("DialogButtonPrimary");
+    expect(initialApply.props.disabled).toBe(true);
 
     // Two -15m nudges turn 2h (7200s) into 1h 30m (5400s).
-    const minus15 = activeManageContent(modalTree).find((node) => node.props["data-adjust-nudge"] === -15)!;
+    const minus15 = adjustContent.find((node) => node.props["data-adjust-nudge"] === -15)!;
     press(minus15);
     press(minus15);
     modalTree = nodes(renderOnce(renderModal));
     expect(manageApplyButton(modalTree).props.disabled).toBe(false);
+    expect(activeManageContent(modalTree).find((node) => node.type === "ButtonItem" && node.props["data-adjust-action"] === "reset")?.props.disabled).toBe(false);
 
-    // Sessions carries its own actions and no Apply; the draft survives the round trip.
+    // Sessions carries Maintenance ButtonItems and a single-action DialogFooter with Close; the draft survives the round trip.
     modalTree = await showManageTab(renderModal, "sessions");
     expect(manageTabs(modalTree).props.activeTab).toBe("sessions");
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, null, null, "all", 0, 50, "newest");
-    expect(activeManageContent(modalTree).some((node) => node.props["data-adjust-action"] === "apply")).toBe(false);
-    expect(activeManageContent(modalTree).some((node) => node.props.children === "playtimeScreens.closeAction")).toBe(true);
-    expect(activeManageContent(modalTree).some((node) => node.props["data-adjust-action"] === "delete-game")).toBe(true);
+    const sessionsContent = activeManageContent(modalTree);
+    expect(sessionsContent.some((node) => node.props["data-adjust-action"] === "apply")).toBe(false);
+    const sessionsFooter = sessionsContent.find((node) => node.type === "DialogFooter")!;
+    expect(sessionsFooter).toBeDefined();
+    expect(nodes(sessionsFooter).filter((node) => node.type === "DialogButton").map((node) => node.props.children)).toEqual([
+      "playtimeScreens.closeAction",
+    ]);
+    expect(sessionsContent.some((node) => node.type === "ButtonItem" && node.props["data-adjust-action"] === "delete-game")).toBe(true);
+    expect(sessionsContent.some((node) => node.type === "ButtonItem" && node.props["data-manage-action"] === "cleanup-game")).toBe(true);
 
     modalTree = await showManageTab(renderModal, "adjust");
     expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
@@ -1205,7 +1227,14 @@ describe("PlayTime screens", () => {
     let sessions = activeManageContent(tree);
     expect(sessions.some((node) => node.props["data-manage-session-delete"] === editable.sessionId)).toBe(false);
     expect(sessions.some((node) => node.props["data-manage-session-edit"] === session.sessionId)).toBe(false);
-    press(sessions.find((node) => node.props["data-manage-session-edit"] === editable.sessionId)!);
+    const editRow = sessions.find((node) => node.props["data-manage-session-edit"] === editable.sessionId)!;
+    const deleteRow = sessions.find((node) => node.props["data-manage-session-delete"] === session.sessionId)!;
+    // Session rows are Focusable SteamOS Field-style rows with action-specific footer hints (not padded DialogButton slabs).
+    expect(editRow.type).toBe("Focusable");
+    expect(editRow.props.onOKActionDescription).toBe("playtimeScreens.editSessionTitle");
+    expect(deleteRow.type).toBe("Focusable");
+    expect(deleteRow.props.onOKActionDescription).toBe("playtimeScreens.deleteCorrectionAction");
+    press(editRow);
     const editor = lastModal<{ session: PlaytimeSession }>();
     expect(editor.type).toBe(SessionEditModal);
     expect(editor.props.session.sessionId).toBe(editable.sessionId);
@@ -1217,6 +1246,24 @@ describe("PlayTime screens", () => {
     press(sessions.find((node) => node.props["data-manage-session-delete"] === session.sessionId)!);
     expect(lastModal<ConfirmProps>().props.bDestructiveWarning).toBe(true);
     expect(state.api.deleteSession).not.toHaveBeenCalled();
+  });
+
+  it("shows exact seconds and a short-session badge for sub-minute sessions even when showSeconds is off", async () => {
+    const shortSession = { ...session, sessionId: "sess-short", duration: 9, migrated: null };
+    state.api.gameSessions.mockResolvedValue({ sessions: [shortSession], offset: 0, limit: 50, total: 1, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 9,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    const row = activeManageContent(tree).find((node) => node.props["data-manage-session-edit"] === "sess-short")!;
+    const rowText = JSON.stringify(nodes(row));
+    expect(rowText).toContain("9 s");
+    expect(rowText).toContain("playtimeScreens.shortSessionTag");
   });
 
   it("keeps advancing past the backend's one-page limit even when synced newer rows repeat shown ones", () => {
@@ -1272,7 +1319,10 @@ describe("PlayTime screens", () => {
     (input.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "PLAYED 59" } });
     results = nodes(renderOnce(() => picker));
     const rows = results.filter((node) => node.props["data-library-game"]);
-    expect(rows.map((row) => row.props.children)).toEqual(["Unplayed 59"]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.type).toBe("Focusable");
+    expect(JSON.stringify(nodes(rows[0]!))).toContain("Unplayed 59");
+    expect(results.some((node) => node.type === "DialogFooter")).toBe(true);
     press(rows[0]!);
     expect(lastCall(state.ui.showModal.mock.calls)[0]).toMatchObject({ props: { game: unplayed[59]!.game, currentTotalSeconds: 0 } });
   });
@@ -1692,8 +1742,10 @@ describe("PlayTime screens", () => {
       closeModal,
     });
     const tree = await showManageTab(renderModal, "sessions");
-    expect(cleanupAction(activeManageContent(tree), "cleanup-game").props.children).toBe("playtimeScreens.cleanupGame");
-    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    const cleanupBtn = cleanupAction(activeManageContent(tree), "cleanup-game");
+    expect(cleanupBtn.type).toBe("ButtonItem");
+    expect(cleanupBtn.props.label).toBe("playtimeScreens.cleanupGame");
+    press(cleanupBtn);
     await settleAsync();
 
     // Preview leaves the data alone and asks the backend for a token for this game only.

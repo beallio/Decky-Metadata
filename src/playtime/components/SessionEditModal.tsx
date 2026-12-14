@@ -1,11 +1,14 @@
 import {
+  ButtonItem,
   ConfirmModal,
-  DialogButton,
+  DialogControlsSection,
   Field,
   Focusable,
   TextField,
+  ToggleField,
   showModal,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useState, type CSSProperties } from "react";
 import { formatDate, formatDateTime, formatTime, translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
@@ -252,95 +255,114 @@ export function SessionEditModal({
       <style>{playtimeReportsCss}</style>
       <PlayTimeScrollPanel flow-children="column" style={MODAL_SCROLL_STYLE}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 12, lineHeight: 1.45, color: "#aebbc7" }}>
+          <div className={`${playtimeReportsClass}__modal-subtitle`} style={{ marginBottom: 0 }}>
             {isRemote ? t("playtimeScreens.editSessionRemoteNotice") : t("playtimeScreens.sessionsSyncNotice")}
           </div>
 
-          <div className={`${playtimeReportsClass}__adj-summary`}>
-            <div>
-              <div className={`${playtimeReportsClass}__adj-summary-label`}>
-                {t("playtimeScreens.originalDuration")}
+          <DialogControlsSection style={{ marginTop: 0 }}>
+            <div className={`${playtimeReportsClass}__adj-summary`}>
+              <div>
+                <div className={`${playtimeReportsClass}__adj-summary-label`}>
+                  {t("playtimeScreens.originalDuration")}
+                </div>
+                <div className={`${playtimeReportsClass}__adj-summary-value`}>
+                  {formatPlaytimeDuration(origSeconds, displayTime)}
+                </div>
               </div>
-              <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                {formatPlaytimeDuration(origSeconds, displayTime)}
+              <div
+                className={`${playtimeReportsClass}__adj-summary-delta${deltaSeconds > 0 ? " is-positive" : deltaSeconds < 0 ? " is-negative" : ""}`}
+              >
+                {deltaText}
+              </div>
+              <div className={`${playtimeReportsClass}__adj-summary-right`}>
+                <div className={`${playtimeReportsClass}__adj-summary-label`}>
+                  {t("playtimeScreens.newDuration")}
+                </div>
+                <div className={`${playtimeReportsClass}__adj-summary-value`}>
+                  {formatPlaytimeDuration(draftSeconds, displayTime)}
+                </div>
               </div>
             </div>
-            <div
-              className={`${playtimeReportsClass}__adj-summary-delta${deltaSeconds > 0 ? " is-positive" : deltaSeconds < 0 ? " is-negative" : ""}`}
-            >
-              {deltaText}
-            </div>
-            <div className={`${playtimeReportsClass}__adj-summary-right`}>
-              <div className={`${playtimeReportsClass}__adj-summary-label`}>
-                {t("playtimeScreens.newDuration")}
-              </div>
-              <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                {formatPlaytimeDuration(draftSeconds, displayTime)}
-              </div>
-            </div>
-          </div>
+          </DialogControlsSection>
 
-          <DurationControls
-            seconds={draftSeconds}
-            onChange={(next) => {
-              setDraftSeconds((current) => Math.min(MAX_SESSION_SECONDS, typeof next === "function" ? next(current) : next));
-              setError("");
-            }}
-            minSeconds={1}
-            nudgeAttribute="data-session-nudge"
-            exact={exactMode}
-            disabled={busy}
-          />
+          <DialogControlsSection>
+            <SettingsSectionHeader>{t("playtimeScreens.dateAndStartHeading")}</SettingsSectionHeader>
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__session-fields`}>
+              <TextField
+                label={t("playtimeScreens.sessionDateLabel")}
+                description={t("playtimeScreens.sessionDateHint")}
+                disabled={busy}
+                value={datePart}
+                onChange={(event) => { setDatePart(event.currentTarget.value); setError(""); }}
+              />
+              <TextField
+                label={t("playtimeScreens.sessionStartTimeLabel")}
+                description={t("playtimeScreens.sessionStartTimeHint")}
+                disabled={busy}
+                value={timePart}
+                onChange={(event) => { setTimePart(event.currentTarget.value); setError(""); }}
+              />
+            </Focusable>
 
-          <Focusable flow-children="row" className={`${playtimeReportsClass}__session-fields`}>
-            <TextField
-              label={t("playtimeScreens.sessionDateLabel")}
+            <Field focusable={false} bottomSeparator="none">
+              <div style={{ fontSize: 13, color: builtIso ? "#dcdedf" : "#ff9c9c" }}>
+                {builtIso
+                  ? t("playtimeScreens.sessionWindowPreview", { window: formatSessionWindowLabel(builtIso, draftSeconds) })
+                  : t("playtimeScreens.invalidDateTime")}
+              </div>
+            </Field>
+          </DialogControlsSection>
+
+          <DialogControlsSection>
+            <DurationControls
+              seconds={draftSeconds}
+              onChange={(next) => {
+                setDraftSeconds((current) => Math.min(MAX_SESSION_SECONDS, typeof next === "function" ? next(current) : next));
+                setError("");
+              }}
+              minSeconds={1}
+              nudgeAttribute="data-session-nudge"
+              exact={exactMode}
+              showSectionHeaders
               disabled={busy}
-              value={datePart}
-              onChange={(event) => { setDatePart(event.currentTarget.value); setError(""); }}
             />
-            <TextField
-              label={t("playtimeScreens.sessionStartTimeLabel")}
+          </DialogControlsSection>
+
+          <DialogControlsSection>
+            <SettingsSectionHeader>{t("playtimeScreens.sessionActionsHeading")}</SettingsSectionHeader>
+            <ToggleField
+              {...{ "data-session-action": "toggle-exact" }}
+              label={t("playtimeScreens.typeExactTime")}
+              description={t("playtimeScreens.typeExactTimeHint")}
+              checked={exactMode}
               disabled={busy}
-              value={timePart}
-              onChange={(event) => { setTimePart(event.currentTarget.value); setError(""); }}
+              onChange={(checked) => setExactMode(checked)}
             />
-          </Focusable>
-
-          <Field focusable={false} bottomSeparator="none">
-            <div style={{ fontSize: 12, color: builtIso ? "#dcdedf" : "#ff9c9c" }}>
-              {builtIso
-                ? t("playtimeScreens.sessionWindowPreview", { window: formatSessionWindowLabel(builtIso, draftSeconds) })
-                : t("playtimeScreens.invalidDateTime")}
-            </div>
-          </Field>
-
-          <Focusable flow-children="row" className={`${playtimeReportsClass}__adj-actions`}>
-            <DialogButton
-              data-session-action="toggle-exact"
-              disabled={busy}
-              onClick={() => setExactMode((value) => !value)}
-            >
-              {exactMode ? t("playtimeScreens.useSteppers") : t("playtimeScreens.typeExactTime")}
-            </DialogButton>
-            <DialogButton
-              data-session-action="reset"
-              disabled={busy}
+            <ButtonItem
+              {...{ "data-session-action": "reset" }}
+              layout="inline"
+              label={t("playtimeScreens.resetAction")}
+              description={t("playtimeScreens.resetSessionHint")}
+              disabled={!changed || busy}
               onClick={handleReset}
             >
               {t("playtimeScreens.resetAction")}
-            </DialogButton>
+            </ButtonItem>
             {session.sessionId ? (
-              <DialogButton
-                data-session-action="delete"
-                className={`${playtimeReportsClass}__adj-danger`}
-                disabled={busy}
-                onClick={handleDelete}
-              >
-                {t("playtimeScreens.deleteAction")}
-              </DialogButton>
+              <div className={`${playtimeReportsClass}__adj-danger-field`}>
+                <ButtonItem
+                  {...{ "data-session-action": "delete" }}
+                  layout="inline"
+                  label={t("playtimeScreens.deleteAction")}
+                  description={t("playtimeScreens.deleteSessionHint")}
+                  disabled={busy}
+                  onClick={handleDelete}
+                >
+                  {t("playtimeScreens.deleteAction")}
+                </ButtonItem>
+              </div>
             ) : null}
-          </Focusable>
+          </DialogControlsSection>
 
           {error ? (
             <Field focusable={false} childrenLayout="below" bottomSeparator="none">

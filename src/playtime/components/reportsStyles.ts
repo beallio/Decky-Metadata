@@ -1513,50 +1513,55 @@ export const playtimeReportsCss = `
 }
 
 /* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
+.${playtimeReportsClass}__modal-subtitle {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #8b929a;
+}
+
 .${playtimeReportsClass}__adj-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px 12px;
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 2px;
+  background: #23262e;
 }
 
 .${playtimeReportsClass}__adj-summary-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   color: #8b929a;
 }
 
 .${playtimeReportsClass}__adj-summary-value {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .${playtimeReportsClass}__adj-summary-delta {
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.08);
-  color: #dcdedf;
+  background: rgba(255, 255, 255, 0.06);
+  color: #b8bcbf;
 }
 
 .${playtimeReportsClass}__adj-summary-delta.is-positive {
-  background: rgba(91, 163, 43, 0.25);
-  color: #9de06b;
+  background: rgba(91, 163, 43, 0.24);
+  color: #b7e46b;
 }
 
 .${playtimeReportsClass}__adj-summary-delta.is-negative {
-  background: rgba(224, 82, 82, 0.25);
-  color: #ff9c9c;
+  background: rgba(236, 93, 94, 0.2);
+  color: #ffb1a7;
 }
 
 .${playtimeReportsClass}__adj-summary-right {
@@ -1581,7 +1586,7 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__adj-steppers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .${playtimeReportsClass}__session-fields {
@@ -1591,21 +1596,18 @@ export const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__stepper-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  padding: 8px 10px;
+  background: #23262e;
+  border-radius: 2px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__stepper-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   color: #8b929a;
   text-align: center;
 }
@@ -1619,7 +1621,7 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__stepper-value {
   text-align: center;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
@@ -1631,15 +1633,165 @@ export const playtimeReportsCss = `
   gap: 8px;
 }
 
-.${playtimeReportsClass}__adj-danger.DialogButton {
-  background: rgba(224, 82, 82, 0.22);
+/* Native SteamOS Field-style interactive rows (#23262e resting -> #3d4450 light gray focus, per sp.css). */
+.${playtimeReportsClass}__session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 2px;
+  background: #23262e;
+  color: #dcdedf;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.${playtimeReportsClass}__session-item:hover:not(.gpfocus):not(:focus) {
+  background: #2d323c;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus,
+.${playtimeReportsClass}__session-item:focus {
+  background: #3d4450;
+  color: #ffffff;
+  outline: none;
+}
+
+.${playtimeReportsClass}__session-item-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__session-item-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: #8b929a;
+  line-height: 1.3;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus .${playtimeReportsClass}__session-item-meta,
+.${playtimeReportsClass}__session-item:focus .${playtimeReportsClass}__session-item-meta {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__session-item-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__session-item-duration {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-item-affordance {
+  color: #8b929a;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus .${playtimeReportsClass}__session-item-affordance,
+.${playtimeReportsClass}__session-item:focus .${playtimeReportsClass}__session-item-affordance {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__session-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(102, 192, 244, 0.16);
+  color: #66c0f4;
+}
+
+.${playtimeReportsClass}__session-tag--short {
+  background: rgba(255, 197, 61, 0.18);
+  color: #ffc53d;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus .${playtimeReportsClass}__session-tag,
+.${playtimeReportsClass}__session-item:focus .${playtimeReportsClass}__session-tag {
+  background: rgba(102, 192, 244, 0.26);
+  color: #c2e6ff;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus .${playtimeReportsClass}__session-tag--short,
+.${playtimeReportsClass}__session-item:focus .${playtimeReportsClass}__session-tag--short {
+  background: rgba(255, 197, 61, 0.28);
+  color: #ffe08a;
+}
+
+.${playtimeReportsClass}__picker-thumb {
+  width: 78px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__modal-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__modal-footer-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.${playtimeReportsClass}__modal-footer-single {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.${playtimeReportsClass}__modal-footer-single > button.DialogButton {
+  min-width: 160px;
+  width: auto;
+}
+
+.${playtimeReportsClass}__adj-danger.DialogButton,
+.${playtimeReportsClass}__adj-danger-field button.DialogButton {
+  background: rgba(236, 93, 94, 0.18);
   color: #ffb1a7;
 }
 
+/* Native sp.css DialogButton.Destructive.gpfocus: #de3618 background, #ffffff text. */
 .${playtimeReportsClass}__adj-danger.DialogButton.gpfocus,
-.${playtimeReportsClass}__adj-danger.DialogButton:focus {
-  background: #ffdbd6;
-  color: #621f16;
+.${playtimeReportsClass}__adj-danger.DialogButton:focus,
+.${playtimeReportsClass}__adj-danger-field button.DialogButton.gpfocus,
+.${playtimeReportsClass}__adj-danger-field button.DialogButton:focus {
+  background: #de3618;
+  color: #ffffff;
 }
 
 .${playtimeReportsClass}__inline-btn {
