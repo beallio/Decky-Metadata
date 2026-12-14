@@ -69,8 +69,9 @@ nearest day with recorded playtime.
 ## Manage precise totals and sessions
 
 Open **Settings → PlayTime → Manage playtime** and select **Manage**. Search for
-a game, or select **+ Add library game** to give an unplayed game an existing
-total.
+a tracked game, or select **+ Add library game** and type part of a title to
+find a game with no recorded time. Select the game, set its total and choose
+**Apply**. Games marked **Hidden** or **Ignore** do not appear.
 
 **Adjust total** shows the current total and the new total. Use the quick
 buttons, the steppers, or **Use steppers** / **Type exact time** to set a

@@ -1227,13 +1227,40 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.props["data-manage-action"] === "add-unplayed")).toBe(false);
   });
 
-  it("lists every unplayed library game in Add game", async () => {
-    const unplayed = Array.from({ length: 45 }, (_, index) => ({ game: { id: `u${index}`, name: `Unplayed ${index}` }, files: [] }));
-    state.api.fetchPlaytimeInformation.mockResolvedValue(unplayed.map(({ game }) => ({ game, totalTime: 0, lastPlayedDate: null })));
+  it("searches beyond the initial library results and opens the selected game at zero", async () => {
+    const unplayed = Array.from({ length: 60 }, (_, index) => ({ game: { id: `u${index}`, name: `Unplayed ${index}` }, totalTime: 0, lastPlayedDate: null }));
+    state.api.fetchPlaytimeInformation.mockResolvedValue(unplayed);
     const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
-    (tree.find((node) => node.props["data-manage-action"] === "add-unplayed")!.props.onClick as (event: { currentTarget: null }) => void)({ currentTarget: null });
-    const menu = lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement;
-    expect(nodes(menu).filter((node) => node.type === "MenuItem")).toHaveLength(45);
+    press(tree.find((node) => node.props["data-manage-action"] === "add-unplayed")!);
+    const picker = lastModal();
+    state.states = [];
+    state.memoDeps = [];
+    let results = nodes(renderOnce(() => picker));
+    const input = results.find((node) => node.type === "TextField")!;
+    (input.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "PLAYED 59" } });
+    results = nodes(renderOnce(() => picker));
+    const rows = results.filter((node) => node.props["data-library-game"]);
+    expect(rows.map((row) => row.props.children)).toEqual(["Unplayed 59"]);
+    press(rows[0]!);
+    expect(lastCall(state.ui.showModal.mock.calls)[0]).toMatchObject({ props: { game: unplayed[59]!.game, currentTotalSeconds: 0 } });
+  });
+
+  it("adds visible Steam games and shortcuts without reintroducing excluded games, tools or aliases", async () => {
+    vi.stubGlobal("appStore", { allApps: [1, 2, 3, 4, 5, 6, 2147483650].map((appid) => ({
+      appid, display_name: `Game ${appid}`, app_type: appid === 3 ? 4 : appid > 6 ? 1073741824 : 1,
+      visible_in_game_list: appid !== 4,
+    })) });
+    try {
+      state.api.getGamesDictionary.mockResolvedValue([{ game: { id: "1", name: "Hidden" }, files: [] }]);
+      state.api.getAllTrackingConfigs.mockResolvedValue([{ gameId: "2", status: "ignore" }]);
+      state.api.getAllGameAssociations.mockResolvedValue([{ parentGameId: game.id, childGameId: "5" }]);
+      const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+      press(tree.find((node) => node.props["data-manage-action"] === "add-unplayed")!);
+      const picker = lastModal<{ games: Array<{ id: string }> }>();
+      expect(picker.props.games.map((game) => game.id).sort()).toEqual(["2147483650", "6"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("hides Add game when every library game is already tracked", async () => {

@@ -6,6 +6,9 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
+- **Manage playtime** now lets you search your library to add time to a game.
+  Hidden and ignored games no longer appear as games with no recorded time.
+
 - **Play-time tracking.** Added optional, per-Steam-account play-time tracking
   for Steam and non-Steam games, with reports, per-game controls, import from
   the separate PlayTime plugin, and device sync with Syncthing or Cloudflare R2.

@@ -1,6 +1,7 @@
 import {
   ConfirmModal,
   DialogButton,
+  DialogHeader,
   Field,
   Focusable,
   Menu,
@@ -17,6 +18,9 @@ import {
   deleteGame,
   gameSessions,
   fetchPlaytimeInformation,
+  getAllGameAssociations,
+  getAllTrackingConfigs,
+  getGamesDictionary,
   perGameOverallStatistics,
   resolveCovers,
   syncStatus as fetchSyncStatus,
@@ -26,6 +30,7 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDate, formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
+import { isNativeNonSteamShortcut, isNativeSteamGame, steamInternals } from "../../steam/core";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { inlineStatusStyle } from "../../styles";
 import { currentRouteHistoryKey } from "../../settingsRoute";
@@ -683,6 +688,64 @@ export function ManageGamePlaytimeModal({
   );
 }
 
+function LibraryGamePicker({ games, onSelect, closeModal }: {
+  games: PlaytimeGame[];
+  onSelect: (game: PlaytimeGame) => void;
+  closeModal?: () => void;
+}) {
+  const t = useT();
+  const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(50);
+  const query = search.trim().toLowerCase();
+  const matches = useMemo(() => query ? games.filter((game) => game.name.toLowerCase().includes(query)) : games, [games, query]);
+
+  return (
+    <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
+      <DialogHeader>{t("playtimeScreens.addUnplayedGameTitle")}</DialogHeader>
+      <Focusable flow-children="column">
+        <TextField
+          label={t("playtimeScreens.filterSearchLabel")}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.currentTarget.value);
+            setLimit(50);
+          }}
+        />
+        {matches.length === 0 ? <PlayTimeMessage>{t("playtimeScreens.noMatchingGames")}</PlayTimeMessage> : (
+          <PlayTimeScrollPanel flow-children="column" style={MODAL_SCROLL_STYLE}>
+            {matches.slice(0, limit).map((game, index) => (
+              <DialogButton
+                key={game.id}
+                data-library-game={game.id}
+                style={{ textAlign: "left", marginBottom: 4 }}
+                data-library-index={index}
+                onClick={() => {
+                  closeModal?.();
+                  onSelect(game);
+                }}
+              >
+                {game.name}
+              </DialogButton>
+            ))}
+            {matches.length > limit && (
+              <DialogButton
+                key={`next-${limit}`}
+                data-library-next={limit}
+                onClick={() => {
+                  setLimit(limit + 50);
+                  focusWhenRendered(nativeFocusedElement()?.ownerDocument, `[data-library-next="${limit}"]`, [`[data-library-index="${limit}"]`]);
+                }}
+              >
+                {t("playtimeScreens.next")}
+              </DialogButton>
+            )}
+          </PlayTimeScrollPanel>
+        )}
+      </Focusable>
+    </ModalRoot>
+  );
+}
+
 export type ManualAdjustPageProps = { initialGameId?: string };
 
 export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps = {}): JSX.Element {
@@ -701,6 +764,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const [error, setError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const openedInitialRef = useRef<string>("");
+  const showOwned = useOwnedModals();
+  const addedGame = useRef("");
   const requestedCoversRef = useRef<Set<string>>(new Set());
   // Last game row the user focused, so a sort menu opened from the toolbar can return to it.
   const focusedGameRef = useRef("");
@@ -732,12 +797,34 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all([fetchPlaytimeInformation("all"), perGameOverallStatistics("all")]).then(([information, items]) => {
+    void Promise.all([
+      fetchPlaytimeInformation("all"), perGameOverallStatistics("all"),
+      getGamesDictionary(), getAllTrackingConfigs(), getAllGameAssociations(),
+    ]).then(([information, items, dictionary, configs, associations]) => {
       if (cancelled) return;
       // Both reports exclude hidden/ignored identities. Absence from totals alone never means zero.
       const unique = new Map<string, PlaytimeGame>();
       for (const entry of information) {
         if (entry.lastPlayedDate == null && entry.totalTime === 0) unique.set(entry.game.id, entry.game);
+      }
+      // Only Steam games unknown to PlayTime may bypass the canonical report above.
+      const known = new Set(dictionary.map(({ game }) => game.id));
+      for (const { gameId, status } of configs) {
+        if (status === "hidden" || status === "ignore") known.add(gameId);
+      }
+      for (const { parentGameId, childGameId } of associations) {
+        known.add(parentGameId);
+        known.add(childGameId);
+      }
+      const apps = steamInternals().appStore?.allApps;
+      if (Array.isArray(apps)) {
+        for (const app of apps) {
+          if (!app?.appid || !app.display_name || ("visible_in_game_list" in app && !app.visible_in_game_list)) continue;
+          const id = String(app.appid);
+          if (!known.has(id) && (isNativeSteamGame(app) || isNativeNonSteamShortcut(app))) {
+            unique.set(id, { id, name: app.display_name });
+          }
+        }
       }
       for (const item of items) unique.set(item.game.id, item.game);
       const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
@@ -771,6 +858,10 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         displayTime={snapshot.settings.displayTime}
         localDeviceId={resolvedLocalDeviceId}
         onChanged={(message) => {
+          if (!entry) {
+            addedGame.current = targetGame.id;
+            setSearch("");
+          }
           setStatusMessage(message);
           setRefreshCount((count) => count + 1);
         }}
@@ -841,6 +932,12 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     if (first) focusManageRow(shellRef.current, first.game.id);
   }, [loading, loadedFor, account, initialGameId, filteredOverall]);
 
+  useEffect(() => {
+    if (loading || !addedGame.current) return;
+    focusManageRow(shellRef.current, addedGame.current);
+    addedGame.current = "";
+  }, [loading, overall]);
+
   const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
 
   useEffect(() => {
@@ -886,20 +983,6 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     );
   };
 
-  const openAddUnplayedMenu = (target?: EventTarget | null) => {
-    if (unplayedGames.length === 0) return;
-    showContextMenu(
-      <Menu label={t("playtimeScreens.addUnplayedGameTitle")}>
-        {unplayedGames.map((game) => (
-          <MenuItem key={game.id} onSelected={() => openManageModal(game)}>
-            {game.name}
-          </MenuItem>
-        ))}
-      </Menu>,
-      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
-    );
-  };
-
   const showChrome = snapshot.settingsLoaded && available;
   let topBar: JSX.Element | undefined;
   let content: JSX.Element;
@@ -934,7 +1017,11 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                 <DialogButton
                   data-manage-action="add-unplayed"
                   className={`${playtimeReportsClass}__header-btn`}
-                  onClick={(event) => openAddUnplayedMenu(event.currentTarget)}
+                  disabled={loading || loadedFor !== account || !!error}
+                  onClick={() => {
+                    const opener = nativeFocusedElement();
+                    showOwned(<LibraryGamePicker games={unplayedGames} onSelect={(game) => openManageModal(game, null, opener)} />);
+                  }}
                   onOKActionDescription={t("playtimeScreens.addUnplayedGame")}
                 >
                   {`+ ${t("playtimeScreens.addUnplayedGame")}`}
