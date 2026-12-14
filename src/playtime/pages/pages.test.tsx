@@ -146,6 +146,7 @@ vi.mock("@decky/ui", () => ({
   GamepadButton: state.gamepadButton,
   Menu: "Menu",
   MenuItem: "MenuItem",
+  MenuSeparator: "MenuSeparator",
   ModalRoot: "ModalRoot",
   NavEntryPositionPreferences: { PREFERRED_CHILD: 4 },
   Navigation: { Navigate: state.ui.navigate, NavigateBack: state.ui.navigateBack },
@@ -1514,15 +1515,88 @@ describe("PlayTime screens", () => {
     expect(state.controller.setSettings).not.toHaveBeenCalled();
   });
 
-  it("requires confirmation before removing a tracking rule with Default", async () => {
+  it("requires confirmation before removing a tracking rule via mode menu or remove button", async () => {
     const tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
-    const rule = tree.find((node) => node.type === "DropdownItem" && node.props.label === game.name)!;
-    (rule.props.onChange as (option: SelectEvent) => void)({ data: "default" });
+    // Mode button opens a SteamOS Menu with Track normally (Remove rule) after a separator.
+    const modeBtn = tree.find((node) => node.props["data-tracking-mode"] === game.id)!;
+    press(modeBtn);
+    expect(state.ui.showContextMenu).toHaveBeenCalledOnce();
+    const menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    expect(menu.some((node) => node.type === "MenuSeparator")).toBe(true);
+    const resetItem = menu.find((node) => node.type === "MenuItem" && node.props["data-tracking-menu-status"] === "default")!;
+    (resetItem.props.onSelected as () => void)();
     const modal = lastModal<ConfirmProps>();
+    expect(modal.props.bDestructiveWarning).toBe(true);
+    expect(modal.props.focusButton).toBe("secondary");
     expect(state.api.removeGameTrackingStatus).not.toHaveBeenCalled();
     modal.props.onOK();
     await Promise.resolve();
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith(game.id);
+  });
+
+  it("supports filtering and sorting tracking rule exceptions, direct remove, and bulk reset via More menu", async () => {
+    const alpha = { id: "10", name: "Alpha" };
+    const beta = { id: "20", name: "Beta" };
+    const gamma = { id: "30", name: "Gamma" };
+    state.api.getGamesDictionary.mockResolvedValue([
+      { game: alpha, files: [] },
+      { game: beta, files: [] },
+      { game: gamma, files: [] },
+    ]);
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      { game: alpha, totalTime: 600, totalSessions: 1, lastSession: null },
+      { game: beta, totalTime: 7200, totalSessions: 4, lastSession: null },
+      { game: gamma, totalTime: 0, totalSessions: 0, lastSession: null },
+    ]);
+    state.api.getAllTrackingConfigs.mockResolvedValue([
+      { gameId: alpha.id, gameName: alpha.name, status: "pause" },
+      { gameId: beta.id, gameName: beta.name, status: "ignore" },
+      { gameId: gamma.id, gameName: gamma.name, status: "hidden" },
+    ]);
+
+    let tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    const ruleIds = (items: TestElement[]) => items
+      .filter((node) => typeof node.props["data-tracking-rule"] === "string")
+      .map((node) => node.props["data-tracking-rule"]);
+
+    // Default sort: alphabetical by game name.
+    expect(ruleIds(tree)).toEqual(["10", "20", "30"]);
+
+    // Filter to Ignored only.
+    press(tree.find((node) => node.props["data-tracking-filter"] === "ignore")!);
+    tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    expect(ruleIds(tree)).toEqual(["20"]);
+
+    // Reset filter to All, then sort by Most played.
+    press(tree.find((node) => node.props["data-tracking-filter"] === "all")!);
+    tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    press(tree.find((node) => node.props["data-tracking-action"] === "sort")!);
+    const sortMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (sortMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-sort"] === "playtime")!.props.onSelected as () => void)();
+    tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    expect(ruleIds(tree)).toEqual(["20", "10", "30"]);
+
+    // Direct remove button opens ConfirmModal for that game.
+    press(tree.find((node) => node.props["data-tracking-remove"] === "20")!);
+    const removeModal = lastModal<ConfirmProps>();
+    expect(removeModal.props.bDestructiveWarning).toBe(true);
+    expect(removeModal.props.focusButton).toBe("secondary");
+
+    // More menu offers Reset all rules with destructive tone and confirmation.
+    press(tree.find((node) => node.props["data-tracking-action"] === "more")!);
+    const moreMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const resetAllItem = moreMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-more"] === "resetAll")!;
+    expect(resetAllItem.props.tone).toBe("destructive");
+    (resetAllItem.props.onSelected as () => void)();
+    const resetModal = lastModal<ConfirmProps>();
+    expect(resetModal.props.bDestructiveWarning).toBe(true);
+    expect(resetModal.props.focusButton).toBe("secondary");
+    resetModal.props.onOK();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("10");
+    expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("20");
+    expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("30");
   });
 
   it("requires confirmation before dissolving an association", async () => {
@@ -2253,7 +2327,7 @@ describe("PlayTime screens", () => {
         name: "TrackingStatusPage",
         render: () => TrackingStatusPage(),
         open: (tree) => {
-          (tree.find((node) => node.type === "DropdownItem" && node.props.label === game.name)!.props.onChange as (option: SelectEvent) => void)({ data: "default" });
+          press(tree.find((node) => node.props["data-tracking-remove"] === game.id)!);
         },
       },
       {
@@ -2293,8 +2367,8 @@ describe("PlayTime screens", () => {
     const second = { Close: vi.fn() };
     state.ui.showModal.mockReturnValueOnce(first).mockReturnValueOnce(second);
     const tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
-    for (const label of [game.name, "Balatro"]) {
-      (tree.find((node) => node.type === "DropdownItem" && node.props.label === label)!.props.onChange as (option: SelectEvent) => void)({ data: "default" });
+    for (const id of [game.id, "99"]) {
+      press(tree.find((node) => node.props["data-tracking-remove"] === id)!);
     }
     expect(state.ui.showModal).toHaveBeenCalledTimes(2);
     const firstDialog = state.ui.showModal.mock.calls[0]![0] as TestElement;
@@ -2317,7 +2391,13 @@ describe("PlayTime screens", () => {
   });
 
   it("keeps tracking and association editor modals open until async save succeeds and uses ScrollPanel", async () => {
+    const steamGame = { id: "400", name: "Portal" };
+    const nonSteamGame = { id: "3200001001", name: "Heroic Games Launcher" };
     state.api.getAllTrackingConfigs.mockResolvedValue([]);
+    state.api.getGamesDictionary.mockResolvedValue([
+      { game: steamGame, files: [] },
+      { game: nonSteamGame, files: [] },
+    ]);
     const tracking = nodes(await renderWithEffects(() => TrackingStatusPage()));
     const addRule = tracking.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.addGameRule")!;
     expect(addRule.props.children).toBe("playtimeScreens.addAction");
@@ -2326,28 +2406,49 @@ describe("PlayTime screens", () => {
     const trackingModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
     state.hookCursor = 0;
     state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
     let trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    let trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
-    // Must not pass closeModal directly to ConfirmModal (prevents premature unmount on async OK)
-    expect(trackingConfirm.props.closeModal).toBeUndefined();
-    const selectGame = trackingTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
-    expect(selectGame.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
-    const ruleStatus = trackingTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.ruleStatus")!;
-    expect((ruleStatus.props.rgOptions as Array<{ data: string }>).map((option) => option.data)).not.toContain("default");
-    // Select game and fail save -> modal stays open and shows error
-    (selectGame.props.onChange as (option: SelectEvent) => void)({ data: game.id });
+    // Step 1 uses SteamOS ModalRoot + TextField search + RadioGroup source filter + ScrollPanel.
+    expect(trackingTree.some((node) => node.type === "ModalRoot")).toBe(true);
+    expect(trackingTree.some((node) => node.type === "ScrollPanel")).toBe(true);
+    const searchField = trackingTree.find((node) => node.type === "TextField")!;
+    // Source filter narrows to Non-Steam only.
+    press(trackingTree.find((node) => node.props["data-tracking-source"] === "nonSteam")!);
     state.hookCursor = 0;
     trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
+    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === steamGame.id)).toBe(false);
+    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === nonSteamGame.id)).toBe(true);
+    // Search by name works across All games.
+    press(trackingTree.find((node) => node.props["data-tracking-source"] === "all")!);
+    (searchField.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "port" } });
+    state.hookCursor = 0;
+    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    const pickPortal = trackingTree.find((node) => node.props["data-tracking-pick"] === steamGame.id)!;
+    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === nonSteamGame.id)).toBe(false);
+    // Selecting a game advances to Step 2 (Valve-style mode radio cards, never offering "default").
+    press(pickPortal);
+    state.hookCursor = 0;
+    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    const modeOptions = trackingTree
+      .filter((node) => typeof node.props["data-tracking-option"] === "string")
+      .map((node) => node.props["data-tracking-option"]);
+    expect(modeOptions).toEqual(["pause", "hidden", "ignore"]);
+    press(trackingTree.find((node) => node.props["data-tracking-option"] === "hidden")!);
+    state.hookCursor = 0;
+    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    // Failed save keeps modal open.
     state.api.setGameTrackingStatus.mockResolvedValueOnce(false);
-    await (trackingConfirm.props.onOK as () => Promise<void>)();
+    let confirmBtn = trackingTree.find((node) => node.props["data-tracking-confirm"] !== undefined)!;
+    await (confirmBtn.props.onClick as () => Promise<void>)();
     expect(closeTracking).not.toHaveBeenCalled();
-    // Retry succeeds -> modal closes
+    // Retry succeeds -> saves chosen game & status and closes modal.
     state.api.setGameTrackingStatus.mockResolvedValueOnce(true);
     state.hookCursor = 0;
     trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    trackingConfirm = trackingTree.find((node) => node.type === "ConfirmModal")!;
-    await (trackingConfirm.props.onOK as () => Promise<void>)();
+    confirmBtn = trackingTree.find((node) => node.props["data-tracking-confirm"] !== undefined)!;
+    await (confirmBtn.props.onClick as () => Promise<void>)();
+    expect(state.api.setGameTrackingStatus).toHaveBeenCalledWith({ game_id: steamGame.id, status: "hidden" });
     expect(closeTracking).toHaveBeenCalledOnce();
 
     state.hookCursor = 0;

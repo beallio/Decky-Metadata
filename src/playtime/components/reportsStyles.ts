@@ -1902,4 +1902,367 @@ export const playtimeReportsCss = `
   background: rgba(224, 82, 82, 0.22);
   color: #ff9c9c;
 }
+
+/* ======================== TRACKING RULES (STEAMOS SETTINGS) ======================== */
+.${playtimeReportsClass}__tracking-intro {
+  margin: 0 0 12px !important;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #b8bcbf;
+  max-width: 78ch;
+}
+
+.${playtimeReportsClass}__tracking-status-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dcdedf;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-dot--default { background: #a1bf07; }
+.${playtimeReportsClass}__tracking-dot--pause { background: #ffc53d; }
+.${playtimeReportsClass}__tracking-dot--hidden { background: #66c0f4; }
+.${playtimeReportsClass}__tracking-dot--ignore { background: #ec5d5e; }
+
+.${playtimeReportsClass}__tracking-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 32px;
+  margin-bottom: 6px;
+}
+
+.${playtimeReportsClass}__tracking-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__tracking-section-title .SettingsDialogSubHeader {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.${playtimeReportsClass}__tracking-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__tracking-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__tracking-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #b8bcbf;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-chip.is-active {
+  background: rgba(26, 159, 255, 0.24);
+  color: #c2e6ff;
+}
+
+.${playtimeReportsClass}__tracking-chip.gpfocus,
+.${playtimeReportsClass}__tracking-chip:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__tracking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  min-height: 58px;
+  border-radius: 2px;
+  background: #23262e;
+  box-sizing: border-box;
+  transition: background 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-row + .${playtimeReportsClass}__tracking-row {
+  margin-top: 6px;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin,
+.${playtimeReportsClass}__tracking-row:focus-within {
+  background: #3d4450;
+}
+
+.${playtimeReportsClass}__tracking-row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tracking-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tracking-row-name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #dcdedf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin .${playtimeReportsClass}__tracking-row-name,
+.${playtimeReportsClass}__tracking-row:focus-within .${playtimeReportsClass}__tracking-row-name {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__tracking-row-desc {
+  font-size: 12.5px;
+  line-height: 16.5px;
+  color: #b8bcbf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin .${playtimeReportsClass}__tracking-row-desc,
+.${playtimeReportsClass}__tracking-row:focus-within .${playtimeReportsClass}__tracking-row-desc {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__tracking-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-dropdown.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-width: 192px !important;
+  width: auto !important;
+  padding: 9px 14px !important;
+  font-size: 14.5px !important;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__tracking-dropdown.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-dropdown.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+}
+
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b8bcbf;
+}
+
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+}
+
+.${playtimeReportsClass}__tracking-effects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-effect-tag {
+  padding: 4px 9px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b8bcbf;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-effect-tag--on { color: #a1bf07; }
+.${playtimeReportsClass}__tracking-effect-tag--off { color: #ffc53d; }
+.${playtimeReportsClass}__tracking-effect-tag--hidden { color: #66c0f4; }
+.${playtimeReportsClass}__tracking-effect-tag--excluded { color: #ffb1a7; }
+
+/* Native SteamOS RadioGroup segmented bar inside AddRuleModal */
+.${playtimeReportsClass}__tracking-radiogroup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: #23262e;
+  border-radius: 2px;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  background: transparent;
+  color: #b8bcbf;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 90ms ease, color 90ms ease;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn.is-active {
+  background: #3d4450;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn.gpfocus,
+.${playtimeReportsClass}__tracking-radiobtn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Valve GameRecording RecordingModeOption cards (exact sp.css colors & 20px pip) */
+.${playtimeReportsClass}__tracking-mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__tracking-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 3px;
+  background: #23262e;
+  color: #dcdedf;
+  cursor: pointer;
+  transition: background 140ms ease-out, color 100ms ease-out;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.is-active {
+  background: rgba(61, 68, 80, 0.63);
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus,
+.${playtimeReportsClass}__tracking-mode-card:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__tracking-pip {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #67707b;
+  margin-top: 2px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.is-active .${playtimeReportsClass}__tracking-pip {
+  border: 3px solid #dcdedf;
+  background: #1a9fff;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-pip,
+.${playtimeReportsClass}__tracking-mode-card:focus .${playtimeReportsClass}__tracking-pip {
+  border-color: #0e141b;
+}
+
+.${playtimeReportsClass}__tracking-mode-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.${playtimeReportsClass}__tracking-mode-desc {
+  font-size: 12.5px;
+  line-height: 16.5px;
+  color: #b8bcbf;
+  margin-top: 3px;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-mode-desc,
+.${playtimeReportsClass}__tracking-mode-card:focus .${playtimeReportsClass}__tracking-mode-desc {
+  color: #384654;
+}
+
+.${playtimeReportsClass}__tracking-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__tracking-menu-desc {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.${playtimeReportsClass}__modal-footer--flat {
+  margin-top: 0 !important;
+  padding-top: 14px;
+  border-top: 0;
+  flex-shrink: 0;
+}
 `;

@@ -3523,7 +3523,52 @@ var playtimeScreens$o = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -4888,7 +4933,52 @@ var playtimeScreens$n = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -6235,7 +6325,52 @@ var playtimeScreens$m = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -7590,7 +7725,52 @@ var playtimeScreens$l = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -8935,7 +9115,52 @@ var playtimeScreens$k = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -10280,7 +10505,52 @@ var playtimeScreens$j = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -11626,7 +11896,52 @@ var playtimeScreens$i = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -12976,7 +13291,52 @@ var playtimeScreens$h = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -14322,7 +14682,52 @@ var playtimeScreens$g = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -15673,7 +16078,52 @@ var playtimeScreens$f = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -17022,7 +17472,52 @@ var playtimeScreens$e = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -18362,7 +18857,52 @@ var playtimeScreens$d = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -19706,7 +20246,52 @@ var playtimeScreens$c = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -21046,7 +21631,52 @@ var playtimeScreens$b = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -22393,7 +23023,52 @@ var playtimeScreens$a = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -23749,7 +24424,52 @@ var playtimeScreens$9 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -25100,7 +25820,52 @@ var playtimeScreens$8 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -26451,7 +27216,52 @@ var playtimeScreens$7 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -27803,7 +28613,52 @@ var playtimeScreens$6 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -29158,7 +30013,52 @@ var playtimeScreens$5 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -30503,7 +31403,52 @@ var playtimeScreens$4 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -31848,7 +32793,52 @@ var playtimeScreens$3 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -33195,7 +34185,52 @@ var playtimeScreens$2 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -34549,7 +35584,52 @@ var playtimeScreens$1 = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -35888,7 +36968,52 @@ var playtimeScreens = {
 	deleteSessionHint: "Remove this session from all synced devices.",
 	eligibleGamesHeading: "Eligible games",
 	addUnplayedGameHint: "Choose a library game with no recorded playtime yet.",
-	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games."
+	cleanupAllHint: "Preview and remove recorded sessions under 60 seconds across all games.",
+	trackingRulesIntro: "By default, PlayTime records sessions and includes every game in reports. Add per-game exceptions below for launchers, tools, demos, or games you want to pause, hide, or ignore.",
+	trackingDefaultHeading: "Default behavior",
+	trackingAllGames: "All games",
+	trackingOtherGames: "All other games",
+	trackingDefaultHint: "Record sessions and include in reports · Applies to {{count}} games without a custom rule.",
+	trackingDefaultHintSimple: "Record sessions and include in reports for every game without a custom rule.",
+	addGameRuleHint: "Search Steam and non-Steam games to pause tracking, hide from reports, or ignore.",
+	trackingExceptionsHeading: "Exceptions",
+	trackingNoExceptionsTitle: "No tracking exceptions",
+	trackingNoExceptionsDesc: "Every game currently uses normal tracking. Add a rule to skip a launcher, pause a game, or keep a title out of reports.",
+	trackingNoFilteredExceptions: "No exceptions match the selected tracking mode.",
+	trackingShowAllAction: "Show all",
+	trackingFilterAll: "All",
+	trackingModePauseLabel: "Pause tracking",
+	trackingModeHiddenLabel: "Hide from reports",
+	trackingModeIgnoreLabel: "Ignore game",
+	trackingModePauseDesc: "Stop recording new sessions. Existing playtime stays in reports.",
+	trackingModeHiddenDesc: "Keep recording sessions, but hide this game from reports and charts.",
+	trackingModeIgnoreDesc: "Stop recording new sessions and exclude this game from all reports.",
+	trackingModeDefaultDesc: "Restore default tracking and include this game in reports.",
+	trackingRowPauseWithTime: "Recording paused · {{duration}} kept in reports",
+	trackingRowPauseNoTime: "Recording paused · No sessions recorded",
+	trackingRowHiddenWithTime: "Recording active · Hidden from reports ({{duration}})",
+	trackingRowHiddenNoTime: "Recording active · Hidden from reports",
+	trackingRowIgnoreWithTime: "Not recorded · Excluded ({{duration}} stored)",
+	trackingRowIgnoreNoTime: "Not recorded · Excluded from reports",
+	trackingRemoveRuleMenu: "Track normally (Remove rule)",
+	removeRuleAction: "Remove rule",
+	removeRuleNamedBody: "{{game}} will return to normal tracking (record sessions and show in reports). Existing sessions stay unchanged.",
+	trackingSortMode: "Tracking mode",
+	trackingResetAllAction: "Reset all rules",
+	trackingResetAllTitle: "Reset all tracking rules?",
+	trackingResetAllBody: "Remove all {{count}} custom exceptions and return every game to normal tracking. Recorded sessions are not deleted.",
+	trackingPickerSubtitle: "Select a Steam or non-Steam game that currently uses normal tracking.",
+	trackingModeSubtitle: "Choose how PlayTime should handle this game. Existing sessions are never deleted.",
+	trackingModeHeading: "Tracking mode",
+	trackingChangeGameAction: "Change",
+	trackingAddRuleConfirm: "Add rule",
+	trackingUnplayedLabel: "Unplayed",
+	trackingRecordedLabel: "{{duration}} recorded",
+	trackingRecordingOn: "Recording: On",
+	trackingRecordingOff: "Recording: Off",
+	trackingReportsShown: "Reports: Shown",
+	trackingReportsHidden: "Reports: Hidden",
+	trackingReportsExcluded: "Reports: Excluded"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -69016,6 +70141,369 @@ const playtimeReportsCss = `
   background: rgba(224, 82, 82, 0.22);
   color: #ff9c9c;
 }
+
+/* ======================== TRACKING RULES (STEAMOS SETTINGS) ======================== */
+.${playtimeReportsClass}__tracking-intro {
+  margin: 0 0 12px !important;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #b8bcbf;
+  max-width: 78ch;
+}
+
+.${playtimeReportsClass}__tracking-status-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dcdedf;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-dot--default { background: #a1bf07; }
+.${playtimeReportsClass}__tracking-dot--pause { background: #ffc53d; }
+.${playtimeReportsClass}__tracking-dot--hidden { background: #66c0f4; }
+.${playtimeReportsClass}__tracking-dot--ignore { background: #ec5d5e; }
+
+.${playtimeReportsClass}__tracking-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 32px;
+  margin-bottom: 6px;
+}
+
+.${playtimeReportsClass}__tracking-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.${playtimeReportsClass}__tracking-section-title .SettingsDialogSubHeader {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.${playtimeReportsClass}__tracking-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.${playtimeReportsClass}__tracking-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__tracking-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #b8bcbf;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-chip.is-active {
+  background: rgba(26, 159, 255, 0.24);
+  color: #c2e6ff;
+}
+
+.${playtimeReportsClass}__tracking-chip.gpfocus,
+.${playtimeReportsClass}__tracking-chip:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__tracking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  min-height: 58px;
+  border-radius: 2px;
+  background: #23262e;
+  box-sizing: border-box;
+  transition: background 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-row + .${playtimeReportsClass}__tracking-row {
+  margin-top: 6px;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin,
+.${playtimeReportsClass}__tracking-row:focus-within {
+  background: #3d4450;
+}
+
+.${playtimeReportsClass}__tracking-row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tracking-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__tracking-row-name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #dcdedf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin .${playtimeReportsClass}__tracking-row-name,
+.${playtimeReportsClass}__tracking-row:focus-within .${playtimeReportsClass}__tracking-row-name {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__tracking-row-desc {
+  font-size: 12.5px;
+  line-height: 16.5px;
+  color: #b8bcbf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-row.gpfocuswithin .${playtimeReportsClass}__tracking-row-desc,
+.${playtimeReportsClass}__tracking-row:focus-within .${playtimeReportsClass}__tracking-row-desc {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__tracking-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-dropdown.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-width: 192px !important;
+  width: auto !important;
+  padding: 9px 14px !important;
+  font-size: 14.5px !important;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__tracking-dropdown.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-dropdown.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+}
+
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b8bcbf;
+}
+
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-remove-btn.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+}
+
+.${playtimeReportsClass}__tracking-effects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__tracking-effect-tag {
+  padding: 4px 9px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b8bcbf;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__tracking-effect-tag--on { color: #a1bf07; }
+.${playtimeReportsClass}__tracking-effect-tag--off { color: #ffc53d; }
+.${playtimeReportsClass}__tracking-effect-tag--hidden { color: #66c0f4; }
+.${playtimeReportsClass}__tracking-effect-tag--excluded { color: #ffb1a7; }
+
+/* Native SteamOS RadioGroup segmented bar inside AddRuleModal */
+.${playtimeReportsClass}__tracking-radiogroup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: #23262e;
+  border-radius: 2px;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  background: transparent;
+  color: #b8bcbf;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 90ms ease, color 90ms ease;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn.is-active {
+  background: #3d4450;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.${playtimeReportsClass}__tracking-radiobtn.gpfocus,
+.${playtimeReportsClass}__tracking-radiobtn:focus {
+  background: #ffffff;
+  color: #0e141b;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Valve GameRecording RecordingModeOption cards (exact sp.css colors & 20px pip) */
+.${playtimeReportsClass}__tracking-mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.${playtimeReportsClass}__tracking-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 3px;
+  background: #23262e;
+  color: #dcdedf;
+  cursor: pointer;
+  transition: background 140ms ease-out, color 100ms ease-out;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.is-active {
+  background: rgba(61, 68, 80, 0.63);
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus,
+.${playtimeReportsClass}__tracking-mode-card:focus {
+  background: #ffffff;
+  color: #0e141b;
+  outline: none;
+}
+
+.${playtimeReportsClass}__tracking-pip {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #67707b;
+  margin-top: 2px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.is-active .${playtimeReportsClass}__tracking-pip {
+  border: 3px solid #dcdedf;
+  background: #1a9fff;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-pip,
+.${playtimeReportsClass}__tracking-mode-card:focus .${playtimeReportsClass}__tracking-pip {
+  border-color: #0e141b;
+}
+
+.${playtimeReportsClass}__tracking-mode-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.${playtimeReportsClass}__tracking-mode-desc {
+  font-size: 12.5px;
+  line-height: 16.5px;
+  color: #b8bcbf;
+  margin-top: 3px;
+}
+
+.${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-mode-desc,
+.${playtimeReportsClass}__tracking-mode-card:focus .${playtimeReportsClass}__tracking-mode-desc {
+  color: #384654;
+}
+
+.${playtimeReportsClass}__tracking-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.${playtimeReportsClass}__tracking-menu-desc {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.${playtimeReportsClass}__modal-footer--flat {
+  margin-top: 0 !important;
+  padding-top: 14px;
+  border-top: 0;
+  flex-shrink: 0;
+}
 `;
 
 const ShellFocusable = DFL.Focusable;
@@ -70655,7 +72143,7 @@ const allDevicesIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBo
 const thisDeviceIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
 const filterIcon$1 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
 const sortArrowIcon$2 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
-const sortLinesIcon$1 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
+const sortLinesIcon$2 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 function ReportsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
@@ -71188,7 +72676,7 @@ function ReportsPage() {
                                         }) }), activeDay && activeDayGames.length > 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-breakdown`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-breakdown-items`, children: activeDayGames.slice(0, 5).map((entry, idx) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: {
                                                             background: barColorByGameId.get(entry.game.id)
                                                                 ?? PLAYTIME_EXTENDED_PALETTE[idx % PLAYTIME_EXTENDED_PALETTE.length],
-                                                        } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: entry.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(entry.totalTime, displayTime) })] }, entry.game.id))) }) })) : null] })) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noPeriodActivity") }), snapshot.scope === "device" ? (SP_JSX.jsx("div", { children: `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` })) : null] }))) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredGames.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-reports-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$1, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-reports-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$2, SP_JSX.jsx("span", { children: activeSortLabel }), sortLinesIcon$1] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
+                                                        } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: entry.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(entry.totalTime, displayTime) })] }, entry.game.id))) }) })) : null] })) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noPeriodActivity") }), snapshot.scope === "device" ? (SP_JSX.jsx("div", { children: `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` })) : null] }))) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredGames.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-reports-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$1, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-reports-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$2, SP_JSX.jsx("span", { children: activeSortLabel }), sortLinesIcon$2] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
@@ -71912,7 +73400,7 @@ const routeModalEntries = new Set();
 const MAX_ROUTE_MODAL_ENTRIES = 50;
 const filterIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
 const sortArrowIcon = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
-const sortLinesIcon = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
+const sortLinesIcon$1 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 const MANAGE_FOCUS_PREFIX = "playtime-manage-";
 /** The picker reorders rows, so hand gamepad focus back to the same game by id. */
 function manageRowElement(root, gameId) {
@@ -72657,7 +74145,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-header-row`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }) }) }) })] }));
-        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-manage-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) }), sortLinesIcon] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
+        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-manage-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) }), sortLinesIcon$1] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
                                             ? t("playtimeScreens.filterSourceSteam")
                                             : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                             ? t("playtimeScreens.filterActivityRecent")
@@ -72669,27 +74157,73 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
-const statusKeys = {
-    default: "playtimeSetup.trackNormally",
+const NEW_RULE_OPTIONS = ["pause", "hidden", "ignore"];
+const RULE_SORT_OPTIONS = ["name", "status", "playtime"];
+const SOURCE_OPTIONS = ["all", "steam", "nonSteam"];
+const STATUS_ORDER = { pause: 0, hidden: 1, ignore: 2 };
+const MODE_LABEL_KEYS = {
+    pause: "playtimeScreens.trackingModePauseLabel",
+    hidden: "playtimeScreens.trackingModeHiddenLabel",
+    ignore: "playtimeScreens.trackingModeIgnoreLabel",
+};
+const MODE_DESC_KEYS = {
+    pause: "playtimeScreens.trackingModePauseDesc",
+    hidden: "playtimeScreens.trackingModeHiddenDesc",
+    ignore: "playtimeScreens.trackingModeIgnoreDesc",
+};
+const MODE_SHORT_KEYS = {
     pause: "playtimeScreens.pause",
     hidden: "playtimeScreens.hidden",
     ignore: "playtimeScreens.ignore",
 };
-const statusOptions = ["default", "pause", "hidden", "ignore"];
-const newRuleOptions = ["pause", "hidden", "ignore"];
-function AddRuleModal({ games, onSave, closeModal, }) {
+const SOURCE_LABEL_KEYS = {
+    all: "playtimeScreens.filterSourceAll",
+    steam: "playtimeScreens.filterSourceSteam",
+    nonSteam: "playtimeScreens.filterSourceNonSteam",
+};
+const SORT_LABEL_KEYS = {
+    name: "playtimeSetup.sort_name",
+    status: "playtimeScreens.trackingSortMode",
+    playtime: "playtimeSetup.sort_mostPlayed",
+};
+const chevronDownIcon = (SP_JSX.jsx("svg", { width: "11", height: "11", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M2 4l4 4.5L10 4H2z" }) }));
+const trashIcon = (SP_JSX.jsxs("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M3 6h18" }), SP_JSX.jsx("path", { d: "M8 6V4h8v2" }), SP_JSX.jsx("path", { d: "M19 6l-1 14H6L5 6" }), SP_JSX.jsx("path", { d: "M10 11v6M14 11v6" })] }));
+const sortLinesIcon = (SP_JSX.jsxs("svg", { width: "14", height: "12", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
+function AddRuleModal({ games, playtimeByGame, displayTime, resolvedCovers, onSave, closeModal, }) {
     const t = useT();
-    const [gameId, setGameId] = SP_REACT.useState("");
+    const [step, setStep] = SP_REACT.useState(1);
+    const [search, setSearch] = SP_REACT.useState("");
+    const [source, setSource] = SP_REACT.useState("all");
+    const [limit, setLimit] = SP_REACT.useState(50);
+    const [selectedGame, setSelectedGame] = SP_REACT.useState(null);
     const [status, setStatus] = SP_REACT.useState("pause");
     const [busy, setBusy] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
+    const query = search.trim().toLowerCase();
+    const matches = SP_REACT.useMemo(() => games.filter((game) => {
+        if (source !== "all" && classifyGameSource(game.id) !== source)
+            return false;
+        if (query && !game.name.toLowerCase().includes(query))
+            return false;
+        return true;
+    }), [games, source, query]);
+    const handleBackOrClose = () => {
+        if (busy)
+            return;
+        if (step === 2) {
+            setStep(1);
+            setError("");
+            return;
+        }
+        closeModal?.();
+    };
     const save = async () => {
-        if (!gameId || busy)
+        if (!selectedGame || busy)
             return;
         setBusy(true);
         setError("");
         try {
-            await onSave(gameId, status);
+            await onSave(selectedGame.id, status);
             closeModal?.();
         }
         catch (cause) {
@@ -72699,9 +74233,53 @@ function AddRuleModal({ games, onSave, closeModal, }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(DFL.ConfirmModal, { strTitle: t("playtimeScreens.addGameRule"), onOK: save, onCancel: () => { if (!busy)
-            closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, bOKDisabled: !gameId || busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.selectGame"), strDefaultLabel: t("playtimeScreens.selectGame"), selectedOption: gameId, disabled: busy, rgOptions: games.map((game) => ({ data: game.id, label: game.name })), onChange: (option) => setGameId(String(option.data)) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.ruleStatus"), selectedOption: status, disabled: busy, rgOptions: newRuleOptions.map((value) => ({ data: value, label: t(statusKeys[value]) })), onChange: (option) => setStatus(option.data) }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] });
+    const selectedSeconds = selectedGame ? (playtimeByGame.get(selectedGame.id) ?? 0) : 0;
+    const selectedSourceLabel = selectedGame
+        ? (classifyGameSource(selectedGame.id) === "steam"
+            ? t("playtimeScreens.filterSourceSteam")
+            : t("playtimeScreens.filterSourceNonSteam"))
+        : "";
+    return (SP_JSX.jsxs(DFL.ModalRoot, { onCancel: handleBackOrClose, onEscKeypress: handleBackOrClose, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__manage-modal`, children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.addGameRule") }), SP_JSX.jsx(DFL.DialogBodyText, { className: `${playtimeReportsClass}__modal-subtitle`, children: step === 1
+                            ? t("playtimeScreens.trackingPickerSubtitle")
+                            : t("playtimeScreens.trackingModeSubtitle") }), step === 1 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), description: t("playtimeScreens.searchGamesPlaceholder"), bShowClearAction: true, value: search, onChange: (event) => {
+                                    const next = event.currentTarget?.value ?? event.target?.value ?? "";
+                                    setSearch(next);
+                                    setLimit(50);
+                                } }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", role: "radiogroup", "aria-label": t("playtimeScreens.filterSourceHeading"), className: `${playtimeReportsClass}__tracking-radiogroup`, children: SOURCE_OPTIONS.map((option) => (SP_JSX.jsx(FocusableButton, { role: "radio", "aria-checked": source === option, "data-tracking-source": option, className: `${playtimeReportsClass}__tracking-radiobtn ${source === option ? "is-active" : ""}`, onClick: () => {
+                                        setSource(option);
+                                        setLimit(50);
+                                    }, children: t(SOURCE_LABEL_KEYS[option]) }, option))) }), SP_JSX.jsx(SettingsSectionHeader, { children: `${t("playtimeScreens.eligibleGamesHeading")} · ${formatNumber(matches.length)}` }), matches.length === 0 ? (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noMatchingGames") })) : (SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: [matches.slice(0, limit).map((game, index) => {
+                                            const sourceLabel = classifyGameSource(game.id) === "steam"
+                                                ? t("playtimeScreens.filterSourceSteam")
+                                                : t("playtimeScreens.filterSourceNonSteam");
+                                            const seconds = playtimeByGame.get(game.id) ?? 0;
+                                            const timeLabel = seconds > 0
+                                                ? formatPlaytimeDuration(seconds, displayTime)
+                                                : t("playtimeScreens.trackingUnplayedLabel");
+                                            const coverUrls = resolveLandscapeCoverUrls(game.id, resolvedCovers[game.id] ? [resolvedCovers[game.id]] : undefined);
+                                            const pick = () => {
+                                                setSelectedGame(game);
+                                                setStatus("pause");
+                                                setError("");
+                                                setStep(2);
+                                            };
+                                            return (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, "data-tracking-pick": game.id, "data-tracking-pick-index": index, className: `${playtimeReportsClass}__session-item`, onActivate: pick, onClick: pick, onOKActionDescription: t("playtimeScreens.addGameRule"), children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: game.id, title: game.name, coverUrls: coverUrls, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-item-main`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-title`, children: game.name }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-meta`, children: SP_JSX.jsx("span", { children: sourceLabel }) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-item-right`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-item-meta`, children: timeLabel }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-item-affordance`, "aria-hidden": "true", children: "\u203A" })] })] }, game.id));
+                                        }), matches.length > limit ? (SP_JSX.jsx(DFL.DialogButton, { "data-tracking-pick-next": limit, onClick: () => {
+                                                setLimit(limit + 50);
+                                                focusWhenRendered(nativeFocusedElement()?.ownerDocument, `[data-tracking-pick-next="${limit}"]`, [`[data-tracking-pick-index="${limit}"]`]);
+                                            }, children: t("playtimeScreens.next") }, `next-${limit}`)) : null] }) }))] })) : selectedGame ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 12, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: selectedGame.id, title: selectedGame.name, coverUrls: resolveLandscapeCoverUrls(selectedGame.id, resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined) }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: selectedGame.name }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: selectedSeconds > 0
+                                                            ? `${selectedSourceLabel} · ${t("playtimeScreens.trackingRecordedLabel", { duration: formatPlaytimeDuration(selectedSeconds, displayTime) })}`
+                                                            : `${selectedSourceLabel} · ${t("playtimeScreens.trackingUnplayedLabel")}` })] })] }), SP_JSX.jsx(DFL.DialogButton, { disabled: busy, style: { width: "auto", minWidth: 0, padding: "8px 14px" }, onClick: () => {
+                                            setStep(1);
+                                            setError("");
+                                        }, children: t("playtimeScreens.trackingChangeGameAction") })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingModeHeading") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", role: "radiogroup", "aria-label": t("playtimeScreens.trackingModeHeading"), className: `${playtimeReportsClass}__tracking-mode-list`, children: NEW_RULE_OPTIONS.map((option) => {
+                                            const active = status === option;
+                                            const choose = () => { if (!busy)
+                                                setStatus(option); };
+                                            return (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, role: "radio", "aria-checked": active, "data-tracking-option": option, className: `${playtimeReportsClass}__tracking-mode-card ${active ? "is-active" : ""}`, onActivate: choose, onClick: choose, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-pip`, "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-title`, children: t(MODE_LABEL_KEYS[option]) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-desc`, children: t(MODE_DESC_KEYS[option]) })] })] }, option));
+                                        }) })] }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] })) : null, SP_JSX.jsx(DFL.DialogFooter, { className: `${playtimeReportsClass}__modal-footer--flat`, children: step === 2 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-two`, children: [SP_JSX.jsx(DFL.DialogButtonPrimary, { "data-tracking-confirm": "", style: { width: "100%" }, disabled: !selectedGame || busy, onClick: save, children: t("playtimeScreens.trackingAddRuleConfirm") }), SP_JSX.jsx(DFL.DialogButton, { style: { width: "100%" }, disabled: busy, onClick: () => { if (!busy)
+                                        closeModal?.(); }, children: t("editor.artwork.cancelAction") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-single`, children: SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => { if (!busy)
+                                    closeModal?.(); }, children: t("editor.artwork.cancelAction") }) })) })] })] }));
 }
 function TrackingStatusPage() {
     const t = useT();
@@ -72709,15 +74287,26 @@ function TrackingStatusPage() {
     const showOwned = useOwnedModals();
     const [configs, setConfigs] = SP_REACT.useState([]);
     const [games, setGames] = SP_REACT.useState([]);
+    const [playtimeByGame, setPlaytimeByGame] = SP_REACT.useState(() => new Map());
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
+    const [filterMode, setFilterMode] = SP_REACT.useState("all");
+    const [sortBy, setSortBy] = SP_REACT.useState("name");
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [loadedFor, setLoadedFor] = SP_REACT.useState(null);
     const [loadFailed, setLoadFailed] = SP_REACT.useState(false);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [error, setError] = SP_REACT.useState("");
     const [busy, setBusy] = SP_REACT.useState(false);
-    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const requestedCoversRef = SP_REACT.useRef(new Set());
+    const account = snapshot.currentUser ?? null;
+    const available = snapshot.settingsLoaded
+        && snapshot.settings.enabled
+        && !snapshot.conflict.pluginName
+        && Boolean(account);
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
+            setLoadedFor(null);
             setLoadFailed(false);
             return;
         }
@@ -72725,14 +74314,27 @@ function TrackingStatusPage() {
         setLoading(true);
         setLoadFailed(false);
         setError("");
-        void Promise.all([getAllTrackingConfigs(), getGamesDictionary()]).then(([rules, dictionary]) => {
+        const overallPromise = typeof perGameOverallStatistics === "function"
+            ? perGameOverallStatistics("all").catch(() => [])
+            : Promise.resolve([]);
+        void Promise.all([getAllTrackingConfigs(), getGamesDictionary(), overallPromise])
+            .then(([rules, dictionary, overall]) => {
             if (cancelled)
                 return;
             setConfigs(rules);
             const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
             setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
+            const totals = new Map();
+            for (const entry of overall) {
+                if (entry?.game?.id && Number.isFinite(entry.totalTime)) {
+                    totals.set(entry.game.id, entry.totalTime);
+                }
+            }
+            setPlaytimeByGame(totals);
+            setLoadedFor(account);
             setLoading(false);
-        }).catch((cause) => {
+        })
+            .catch((cause) => {
             if (cancelled)
                 return;
             setError(translateBackendError(cause));
@@ -72740,7 +74342,29 @@ function TrackingStatusPage() {
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, refreshCount, snapshot.currentUser]);
+    }, [available, refreshCount, account]);
+    const coverKey = configs.map((item) => `${item.gameId}\0${item.gameName ?? ""}`).join("\n");
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const missing = configs
+            .filter((item) => !requestedCoversRef.current.has(item.gameId) && resolveLandscapeCoverUrls(item.gameId).length === 0)
+            .map((item) => ({ game_id: item.gameId, name: item.gameName ?? item.gameId, allow_online: true }));
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, coverKey]);
     const refresh = () => setRefreshCount((count) => count + 1);
     const performAction = async (action) => {
         if (busy)
@@ -72749,6 +74373,7 @@ function TrackingStatusPage() {
         setError("");
         try {
             await action();
+            await playtimeController.refreshOverview();
         }
         catch (cause) {
             setError(translateBackendError(cause));
@@ -72757,20 +74382,42 @@ function TrackingStatusPage() {
             setBusy(false);
         }
     };
-    const remove = (config) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
-            void performAction(async () => {
-                const removed = await removeGameTrackingStatus(config.gameId);
-                if (!removed)
-                    throw new Error(t("playtimeScreens.ruleFailure"));
-                refresh();
-            });
-        } }));
-    const update = (gameId, status) => {
+    const confirmRemove = (config) => {
+        const opener = nativeFocusedElement();
+        const doc = opener?.ownerDocument;
+        const displayName = config.gameName ?? t("common.unknown");
+        showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.removeRuleTitle"), strDescription: t("playtimeScreens.removeRuleNamedBody", { game: displayName }), strOKButtonText: t("playtimeScreens.removeRuleAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+                void performAction(async () => {
+                    const removed = await removeGameTrackingStatus(config.gameId);
+                    if (!removed)
+                        throw new Error(t("playtimeScreens.ruleFailure"));
+                    refresh();
+                    focusWhenRendered(doc, `[data-tracking-rule="${config.gameId}"]`, ["[data-tracking-mode]", "[data-tracking-add]"]);
+                });
+            }, onCancel: () => restoreFocusAfterModal(opener) }));
+    };
+    const confirmResetAll = () => {
+        if (busy || configs.length === 0)
+            return;
+        const opener = nativeFocusedElement();
+        const targets = configs.map((item) => item.gameId);
+        showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.trackingResetAllTitle"), strDescription: t("playtimeScreens.trackingResetAllBody", { count: targets.length, value: formatNumber(targets.length) }), strOKButtonText: t("playtimeScreens.trackingResetAllAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+                void performAction(async () => {
+                    for (const id of targets) {
+                        const removed = await removeGameTrackingStatus(id);
+                        if (!removed)
+                            throw new Error(t("playtimeScreens.ruleFailure"));
+                    }
+                    setFilterMode("all");
+                    refresh();
+                });
+            }, onCancel: () => restoreFocusAfterModal(opener) }));
+    };
+    const updateRule = (gameId, status) => {
         if (status === "default") {
-            // Removing the exception is explicit: confirm first. A stale row without a saved exception just reloads.
             const config = configs.find((item) => item.gameId === gameId);
             if (config)
-                remove(config);
+                confirmRemove(config);
             else
                 refresh();
             return;
@@ -72782,23 +74429,97 @@ function TrackingStatusPage() {
             refresh();
         });
     };
-    const add = async (gameId, status) => {
+    const addRule = async (gameId, status) => {
         const saved = await setGameTrackingStatus({ game_id: gameId, status });
         if (!saved)
             throw new Error(t("playtimeScreens.ruleFailure"));
+        await playtimeController.refreshOverview();
+        setFilterMode("all");
         refresh();
     };
+    const configuredIds = SP_REACT.useMemo(() => new Set(configs.map((item) => item.gameId)), [configs]);
+    const candidates = SP_REACT.useMemo(() => games.filter((game) => !configuredIds.has(game.id)), [games, configuredIds]);
     const openAddRule = () => {
         if (busy)
             return;
-        const configured = new Set(configs.map((config) => config.gameId));
-        const candidates = games.filter((game) => !configured.has(game.id));
         if (!candidates.length) {
             setError(t("playtimeScreens.emptyCandidates"));
             return;
         }
-        showOwned(SP_JSX.jsx(AddRuleModal, { games: candidates, onSave: add }));
+        showOwned(SP_JSX.jsx(AddRuleModal, { games: candidates, playtimeByGame: playtimeByGame, displayTime: snapshot.settings.displayTime, resolvedCovers: resolvedCovers, onSave: addRule }));
     };
+    const openRuleMenu = (config, target) => {
+        if (busy)
+            return;
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: config.gameName ?? t("common.unknown"), children: [NEW_RULE_OPTIONS.map((option) => {
+                    const selected = config.status === option;
+                    return (SP_JSX.jsx(DFL.MenuItem, { selected: selected, tone: selected ? "emphasis" : undefined, "data-tracking-menu-status": option, onSelected: () => {
+                            if (!selected)
+                                updateRule(config.gameId, option);
+                        }, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: selected ? `✓ ${t(MODE_LABEL_KEYS[option])}` : t(MODE_LABEL_KEYS[option]) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t(MODE_DESC_KEYS[option]) })] }) }, option));
+                }), SP_JSX.jsx(DFL.MenuSeparator, {}), SP_JSX.jsx(DFL.MenuItem, { "data-tracking-menu-status": "default", onSelected: () => updateRule(config.gameId, "default"), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.trackingRemoveRuleMenu") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t("playtimeScreens.trackingModeDefaultDesc") })] }) })] }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const openSortMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: RULE_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: sortBy === option, tone: sortBy === option ? "emphasis" : undefined, "data-tracking-sort": option, onSelected: () => setSortBy(option), children: sortBy === option ? `✓ ${t(SORT_LABEL_KEYS[option])}` : t(SORT_LABEL_KEYS[option]) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const openMoreMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: [candidates.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-tracking-more": "add", onSelected: openAddRule, children: t("playtimeScreens.addGameRule") })) : null, SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-tracking-more": "refresh", onSelected: refresh, children: t("settings.action.refresh") }), configs.length > 0 ? SP_JSX.jsx(DFL.MenuSeparator, {}) : null, configs.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, tone: "destructive", "data-tracking-more": "resetAll", onSelected: confirmResetAll, children: t("playtimeScreens.trackingResetAllAction") })) : null] }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
+    const counts = SP_REACT.useMemo(() => ({
+        all: configs.length,
+        pause: configs.filter((item) => item.status === "pause").length,
+        hidden: configs.filter((item) => item.status === "hidden").length,
+        ignore: configs.filter((item) => item.status === "ignore").length,
+    }), [configs]);
+    const activeFilter = filterMode === "all" || counts[filterMode] > 0 ? filterMode : "all";
+    const visibleConfigs = SP_REACT.useMemo(() => {
+        const subset = activeFilter === "all"
+            ? configs.slice()
+            : configs.filter((item) => item.status === activeFilter);
+        subset.sort((left, right) => {
+            const leftName = left.gameName ?? left.gameId;
+            const rightName = right.gameName ?? right.gameId;
+            if (sortBy === "status") {
+                const leftOrder = STATUS_ORDER[left.status] ?? 99;
+                const rightOrder = STATUS_ORDER[right.status] ?? 99;
+                return (leftOrder - rightOrder) || leftName.localeCompare(rightName);
+            }
+            if (sortBy === "playtime") {
+                const leftTime = playtimeByGame.get(left.gameId) ?? 0;
+                const rightTime = playtimeByGame.get(right.gameId) ?? 0;
+                return (rightTime - leftTime) || leftName.localeCompare(rightName);
+            }
+            return leftName.localeCompare(rightName);
+        });
+        return subset;
+    }, [configs, activeFilter, sortBy, playtimeByGame]);
+    const rowSummary = (config) => {
+        const seconds = playtimeByGame.get(config.gameId) ?? 0;
+        const duration = seconds > 0 ? formatPlaytimeDuration(seconds, snapshot.settings.displayTime) : "";
+        const sourceLabel = classifyGameSource(config.gameId) === "steam"
+            ? t("playtimeScreens.filterSourceSteam")
+            : t("playtimeScreens.filterSourceNonSteam");
+        let detail;
+        if (config.status === "pause") {
+            detail = duration
+                ? t("playtimeScreens.trackingRowPauseWithTime", { duration })
+                : t("playtimeScreens.trackingRowPauseNoTime");
+        }
+        else if (config.status === "hidden") {
+            detail = duration
+                ? t("playtimeScreens.trackingRowHiddenWithTime", { duration })
+                : t("playtimeScreens.trackingRowHiddenNoTime");
+        }
+        else {
+            detail = duration
+                ? t("playtimeScreens.trackingRowIgnoreWithTime", { duration })
+                : t("playtimeScreens.trackingRowIgnoreNoTime");
+        }
+        return `${detail} · ${sourceLabel}`;
+    };
+    const defaultGameCount = Math.max(0, games.length - configs.length);
+    const initialLoading = loading && loadedFor !== account;
+    const showInteractiveChrome = available && !initialLoading && !(loadFailed && loadedFor !== account);
     let content;
     if (!snapshot.settingsLoaded) {
         content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: snapshot.lastError }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
@@ -72808,16 +74529,33 @@ function TrackingStatusPage() {
                     ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
                     : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
-    else if (loading) {
+    else if (initialLoading) {
         content = SP_JSX.jsx(PlayTimeLoadingState, {});
     }
-    else if (loadFailed) {
+    else if (loadFailed && loadedFor !== account) {
         content = (SP_JSX.jsxs(PlayTimeEmptyFocus, { children: [SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeSetup.retry"), layout: "inline", onClick: refresh, children: t("playtimeSetup.retry") })] }));
     }
     else {
-        content = SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingRulesHeading") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.addGameRule"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, configs.length ? configs.map((config) => (SP_JSX.jsx(DFL.DropdownItem, { label: config.gameName ?? t("common.unknown"), selectedOption: config.status, disabled: busy, rgOptions: statusOptions.map((status) => ({ data: status, label: t(statusKeys[status]) })), onChange: (option) => update(config.gameId, option.data) }, config.gameId))) : !error ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.allDefault") }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.ruleModes"), description: t("playtimeScreens.trackingLegend"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") })] }) });
+        content = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx(DFL.DialogBodyText, { className: `${playtimeReportsClass}__tracking-intro`, children: t("playtimeScreens.trackingRulesIntro") }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingDefaultHeading") }), SP_JSX.jsx(DFL.Field, { label: configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames"), description: games.length > 0
+                                ? t("playtimeScreens.trackingDefaultHint", { count: defaultGameCount, value: formatNumber(defaultGameCount) })
+                                : t("playtimeScreens.trackingDefaultHintSimple"), focusable: false, children: SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__tracking-status-val`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`, "aria-hidden": "true" }), t("playtimeSetup.trackNormally")] }) }), SP_JSX.jsx(DFL.ButtonItem, { "data-tracking-add": "", label: t("playtimeScreens.addGameRule"), description: candidates.length > 0 ? t("playtimeScreens.addGameRuleHint") : t("playtimeScreens.emptyCandidates"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") })] }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-section-bar`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-section-title`, children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingExceptionsHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-count`, children: formatNumber(counts.all) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tracking-controls`, children: [counts.all > 0 ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(FocusableButton, { "data-tracking-filter": "all", className: `${playtimeReportsClass}__tracking-chip ${activeFilter === "all" ? "is-active" : ""}`, onClick: () => setFilterMode("all"), children: `${t("playtimeScreens.trackingFilterAll")} ${formatNumber(counts.all)}` }), NEW_RULE_OPTIONS.map((mode) => (counts[mode] > 0 ? (SP_JSX.jsxs(FocusableButton, { "data-tracking-filter": mode, className: `${playtimeReportsClass}__tracking-chip ${activeFilter === mode ? "is-active" : ""}`, onClick: () => setFilterMode(mode), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`, "aria-hidden": "true" }), `${t(MODE_SHORT_KEYS[mode])} ${formatNumber(counts[mode])}`] }, mode)) : null)), SP_JSX.jsxs(FocusableButton, { "data-tracking-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortLinesIcon, SP_JSX.jsx("span", { children: t(SORT_LABEL_KEYS[sortBy]) })] })] })) : null, SP_JSX.jsx(FocusableButton, { "data-tracking-action": "more", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openMoreMenu(event.currentTarget), onOKActionDescription: t("playtimeSetup.otherActions"), children: "•••" })] })] }), counts.all === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsTitle") }), SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsDesc") })] })) : visibleConfigs.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoFilteredExceptions") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilterMode("all"), children: t("playtimeScreens.trackingShowAllAction") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", children: visibleConfigs.map((config) => {
+                                const mode = (NEW_RULE_OPTIONS.includes(config.status)
+                                    ? config.status
+                                    : "pause");
+                                const displayName = config.gameName ?? t("common.unknown");
+                                const coverUrls = resolveLandscapeCoverUrls(config.gameId, resolvedCovers[config.gameId] ? [resolvedCovers[config.gameId]] : undefined);
+                                return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-tracking-rule": config.gameId, className: `${playtimeReportsClass}__tracking-row`, onSecondaryButton: () => confirmRemove(config), onSecondaryActionDescription: t("playtimeScreens.removeRuleAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: config.gameId, title: displayName, coverUrls: coverUrls, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: displayName }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: rowSummary(config) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-actions`, children: [SP_JSX.jsxs(DFL.DialogButton, { "data-tracking-mode": config.gameId, className: `${playtimeReportsClass}__tracking-dropdown`, disabled: busy, onClick: (event) => openRuleMenu(config, event.currentTarget), children: [SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 8 }, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`, "aria-hidden": "true" }), t(MODE_LABEL_KEYS[mode])] }), chevronDownIcon] }), SP_JSX.jsx(DFL.DialogButton, { "data-tracking-remove": config.gameId, className: `${playtimeReportsClass}__tracking-remove-btn`, "aria-label": t("playtimeScreens.removeRuleAction"), disabled: busy, onClick: () => confirmRemove(config), children: trashIcon })] })] }, config.gameId));
+                            }) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.ruleModes") }), NEW_RULE_OPTIONS.map((mode) => (SP_JSX.jsx(DFL.Field, { label: t(MODE_LABEL_KEYS[mode]), description: t(MODE_DESC_KEYS[mode]), focusable: false, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-effects`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "hidden" ? `${playtimeReportsClass}__tracking-effect-tag--on` : `${playtimeReportsClass}__tracking-effect-tag--off`}`, children: mode === "hidden" ? t("playtimeScreens.trackingRecordingOn") : t("playtimeScreens.trackingRecordingOff") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "pause"
+                                            ? `${playtimeReportsClass}__tracking-effect-tag--on`
+                                            : mode === "hidden"
+                                                ? `${playtimeReportsClass}__tracking-effect-tag--hidden`
+                                                : `${playtimeReportsClass}__tracking-effect-tag--excluded`}`, children: mode === "pause"
+                                            ? t("playtimeScreens.trackingReportsShown")
+                                            : mode === "hidden"
+                                                ? t("playtimeScreens.trackingReportsHidden")
+                                                : t("playtimeScreens.trackingReportsExcluded") })] }) }, mode)))] })] }));
     }
-    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingStatus"), children: content }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingRulesHeading"), onOptionsButton: showInteractiveChrome && candidates.length > 0 ? openAddRule : undefined, onOptionsActionDescription: showInteractiveChrome && candidates.length > 0 ? t("playtimeScreens.addGameRule") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
 const decodeGameIdParam = (gameId) => {
