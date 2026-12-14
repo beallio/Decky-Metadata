@@ -300,8 +300,9 @@ export function ManageGamePlaytimeModal({
   const [error, setError] = useState("");
   const pendingSessionFocusRef = useRef<string | null>(null);
 
+  // Prefetch recorded sessions as soon as the modal opens so L1/R1 tab switches never stall or
+  // cancel an in-flight load.
   useEffect(() => {
-    if (activeTab !== "sessions") return;
     let cancelled = false;
     setSessionsLoading(true);
     setError("");
@@ -321,7 +322,7 @@ export function ManageGamePlaytimeModal({
         setSessionsLoading(false);
       });
     return () => { cancelled = true; };
-  }, [activeTab, game.id, sessionsRefresh]);
+  }, [game.id, sessionsRefresh]);
 
   // Whole seconds end to end: nudges must not round the recorded remainder away.
   const deltaSeconds = draftSeconds - baseSeconds;
@@ -703,7 +704,7 @@ export function ManageGamePlaytimeModal({
               <DialogControlsSection style={{ marginTop: 0 }}>
                 <SettingsSectionHeader>{t("playtimeScreens.recordedSessionsHeading")}</SettingsSectionHeader>
                 {sessionsLoading && sessionsLoadedFor !== game.id ? (
-                  <PlayTimeLoadingState />
+                  <PlayTimeMessage>{t("playtimeSetup.loading")}</PlayTimeMessage>
                 ) : sessions.length > 0 ? (
                   <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {sessions.map((item, index) => {

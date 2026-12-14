@@ -2268,14 +2268,28 @@ export const playtimeReportsCss = `
   border-radius: 2px;
   background: #23262e;
   overflow: hidden;
+  transition: background-color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-card.is-collapsed.gpfocuswithin,
+.${playtimeReportsClass}__assoc-card.is-collapsed:focus-within,
+.${playtimeReportsClass}__assoc-card.is-collapsed:hover {
+  background: #3d4450;
 }
 
 .${playtimeReportsClass}__assoc-card-header-row {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
-  padding: 6px 10px 6px 6px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
   box-sizing: border-box;
+  transition: background-color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-card-header-row.gpfocuswithin,
+.${playtimeReportsClass}__assoc-card-header-row:focus-within,
+.${playtimeReportsClass}__assoc-card-header-row:hover {
+  background: #3d4450;
 }
 
 .${playtimeReportsClass}__assoc-card-toggle {
@@ -2285,17 +2299,14 @@ export const playtimeReportsCss = `
   gap: 12px;
   flex: 1 1 0;
   min-width: 0;
-  padding: 6px 10px;
-  border-radius: 2px;
+  padding: 0;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 110ms ease;
 }
 
 .${playtimeReportsClass}__assoc-card-toggle.gpfocus,
 .${playtimeReportsClass}__assoc-card-toggle:focus,
 .${playtimeReportsClass}__assoc-card-toggle:hover {
-  background: #3d4450;
   outline: none;
 }
 
@@ -2346,8 +2357,10 @@ export const playtimeReportsCss = `
   text-overflow: ellipsis;
 }
 
-.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-meta,
-.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-meta {
+.${playtimeReportsClass}__assoc-card-header-row.gpfocuswithin .${playtimeReportsClass}__assoc-meta,
+.${playtimeReportsClass}__assoc-card-header-row:focus-within .${playtimeReportsClass}__assoc-meta,
+.${playtimeReportsClass}__assoc-card.is-collapsed.gpfocuswithin .${playtimeReportsClass}__assoc-meta,
+.${playtimeReportsClass}__assoc-card.is-collapsed:focus-within .${playtimeReportsClass}__assoc-meta {
   color: #dcdedf;
 }
 
@@ -2365,8 +2378,10 @@ export const playtimeReportsCss = `
   color: #dcdedf;
 }
 
-.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-chevron,
-.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-chevron {
+.${playtimeReportsClass}__assoc-card-header-row.gpfocuswithin .${playtimeReportsClass}__assoc-chevron,
+.${playtimeReportsClass}__assoc-card-header-row:focus-within .${playtimeReportsClass}__assoc-chevron,
+.${playtimeReportsClass}__assoc-card.is-collapsed.gpfocuswithin .${playtimeReportsClass}__assoc-chevron,
+.${playtimeReportsClass}__assoc-card.is-collapsed:focus-within .${playtimeReportsClass}__assoc-chevron {
   color: #ffffff;
 }
 
@@ -2519,7 +2534,8 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__assoc-member-row.gpfocuswithin,
 .${playtimeReportsClass}__assoc-member-row:focus-within,
 .${playtimeReportsClass}__assoc-member-row.gpfocus,
-.${playtimeReportsClass}__assoc-member-row:focus {
+.${playtimeReportsClass}__assoc-member-row:focus,
+.${playtimeReportsClass}__assoc-member-row:hover {
   background: #3d4450;
   outline: none;
 }

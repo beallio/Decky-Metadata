@@ -191,6 +191,7 @@ import { appendUnseenSessions, ManageGamePlaytimeModal, ManualAdjustPage, olderS
 import { ReportsPage } from "./ReportsPage";
 import { TrackingStatusPage } from "./TrackingStatusPage";
 import { buildSessionIso, parseSessionDateTime, SessionEditModal } from "../components/SessionEditModal";
+import { playtimeReportsCss } from "../components/reportsStyles";
 import { playtimeAdjustRoute, playtimeDayRoute } from "../routes";
 import type { PlaytimeSession } from "../api";
 
@@ -894,6 +895,89 @@ describe("PlayTime screens", () => {
     expect(reportGameRows(nodes(view))).toHaveLength(1);
   });
 
+  it("prefetches sessions when ManageGamePlaytimeModal opens and never flashes SteamSpinner on L1/R1 tab switches", async () => {
+    const pendingSessions = Promise.withResolvers<{
+      sessions: PlaytimeSession[];
+      offset: number;
+      limit: number;
+      total: number;
+      hasPrev: boolean;
+      hasNext: boolean;
+    }>();
+    state.api.gameSessions.mockImplementationOnce(() => pendingSessions.promise);
+
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+
+    // Opening on Adjust total prefetches sessions in the background.
+    let tree = nodes(renderOnce(renderModal));
+    runPendingEffects();
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(1);
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+
+    // Switching Adjust -> Sessions -> Adjust -> Sessions via R1/L1 while still pending must not
+    // cancel/refetch or show a spinning SteamSpinner logo.
+    const pressBumper = (currentTree: TestElement[], button: number) => {
+      const root = currentTree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
+      (root.props.onButtonDown as (event: ButtonDownEvent) => void)({
+        detail: { button },
+        preventDefault: vi.fn(),
+      });
+    };
+
+    pressBumper(tree, state.gamepadButton.BUMPER_RIGHT);
+    tree = nodes(renderOnce(renderModal));
+    runPendingEffects();
+    expect(activeManageTab(tree)).toBe("sessions");
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+
+    pressBumper(tree, state.gamepadButton.BUMPER_LEFT);
+    tree = nodes(renderOnce(renderModal));
+    runPendingEffects();
+    expect(activeManageTab(tree)).toBe("adjust");
+
+    pressBumper(tree, state.gamepadButton.BUMPER_RIGHT);
+    tree = nodes(renderOnce(renderModal));
+    runPendingEffects();
+    expect(activeManageTab(tree)).toBe("sessions");
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+    // Bumper switching must not re-fire gameSessions on every tab flip.
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(1);
+
+    pendingSessions.resolve({ sessions: [session], offset: 0, limit: 50, total: 1, hasPrev: false, hasNext: false });
+    await settleAsync();
+    tree = nodes(renderOnce(renderModal));
+    expect(tree.some((node) => node.type === "SteamSpinner")).toBe(false);
+    expect(tree.some((node) => node.props["data-manage-session-edit"] === "sess-1" || node.props["data-manage-session-delete"] === "sess-1")).toBe(true);
+  });
+
+  it("highlights the entire Linked games group row on focus instead of only the toggle sub-region", async () => {
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: "1145350", parentGameName: "Hades II", childGameId: "3430092508", childGameName: "Hades II (Epic)", createdAt: null },
+    ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "1145350", name: "Hades II" }, duration: 5400 },
+      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800 },
+    ]);
+    let tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    const collapsedCard = tree.find((node) => node.props["data-assoc-group"] === "1145350")!;
+    expect(String(collapsedCard.props.className)).toContain("is-collapsed");
+    expect(playtimeReportsCss).toContain("__assoc-card.is-collapsed.gpfocuswithin");
+    expect(playtimeReportsCss).toContain("__assoc-card-header-row.gpfocuswithin");
+    expect(playtimeReportsCss).not.toMatch(/__assoc-card-toggle\.gpfocus[\s\S]{0,120}background:\s*#3d4450/);
+
+    press(tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!);
+    tree = nodes(renderOnce(() => AssociationsPage()));
+    const expandedCard = tree.find((node) => node.props["data-assoc-group"] === "1145350")!;
+    expect(String(expandedCard.props.className)).not.toContain("is-collapsed");
+  });
+
   it("keeps the Manage session rows mounted while a save refresh reloads", async () => {
     const editable = { ...session, migrated: null };
     const pendingRefresh = Promise.withResolvers<{
@@ -1084,7 +1168,7 @@ describe("PlayTime screens", () => {
     const modalProps = modalEl.props as Parameters<typeof ManageGamePlaytimeModal>[0];
     const renderModal = () => ManageGamePlaytimeModal({ ...modalProps, closeModal, onChanged });
 
-    let modalTree = nodes(renderOnce(renderModal));
+    let modalTree = nodes(await renderWithEffects(renderModal));
     expect(modalTree.some((node) => node.type === "DialogHeader" && node.props.children === game.name)).toBe(true);
     // Avoids Steam's full-screen <Tabs> (which slides content off-screen inside a centered modal and nests scrolls).
     expect(modalTree.some((node) => node.type === "Tabs")).toBe(false);

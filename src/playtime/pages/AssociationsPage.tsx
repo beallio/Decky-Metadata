@@ -1627,10 +1627,12 @@ export function AssociationsPage(): JSX.Element {
                 {visibleGroups.map(({ group, members, combined }) => {
                   const isOpen = expandedGroupIds.includes(group.parentGameId);
                   return (
-                    <div
+                    <Focusable
                       key={group.parentGameId}
-                      data-assoc-group={group.parentGameId}
-                      className={`${playtimeReportsClass}__assoc-card`}
+                      flow-children="column"
+                      noFocusRing
+                      {...{ "data-assoc-group": group.parentGameId }}
+                      className={`${playtimeReportsClass}__assoc-card${isOpen ? "" : " is-collapsed"}`}
                     >
                       <Focusable
                         flow-children="row"
@@ -1845,7 +1847,7 @@ export function AssociationsPage(): JSX.Element {
                           })}
                         </Focusable>
                       ) : null}
-                    </div>
+                    </Focusable>
                   );
                 })}
               </Focusable>
