@@ -70143,14 +70143,6 @@ const playtimeReportsCss = `
 }
 
 /* ======================== TRACKING RULES (STEAMOS SETTINGS) ======================== */
-.${playtimeReportsClass}__tracking-intro {
-  margin: 0 0 12px !important;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #b8bcbf;
-  max-width: 78ch;
-}
-
 .${playtimeReportsClass}__tracking-status-val {
   display: inline-flex;
   align-items: center;
@@ -70174,89 +70166,22 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-dot--hidden { background: #66c0f4; }
 .${playtimeReportsClass}__tracking-dot--ignore { background: #ec5d5e; }
 
-.${playtimeReportsClass}__tracking-section-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  min-height: 32px;
-  margin-bottom: 6px;
-}
-
-.${playtimeReportsClass}__tracking-section-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.${playtimeReportsClass}__tracking-section-title .SettingsDialogSubHeader {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.${playtimeReportsClass}__tracking-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #dcdedf;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.${playtimeReportsClass}__tracking-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${playtimeReportsClass}__tracking-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #b8bcbf;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 110ms ease, color 110ms ease;
-}
-
-.${playtimeReportsClass}__tracking-chip.is-active {
-  background: rgba(26, 159, 255, 0.24);
-  color: #c2e6ff;
-}
-
-.${playtimeReportsClass}__tracking-chip.gpfocus,
-.${playtimeReportsClass}__tracking-chip:focus {
-  background: #ffffff;
-  color: #0e141b;
-  outline: none;
-}
-
 .${playtimeReportsClass}__tracking-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 18px;
-  min-height: 58px;
+  padding: 10px 16px;
+  min-height: 54px;
   border-radius: 2px;
   background: #23262e;
   box-sizing: border-box;
   transition: background 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-row--compact {
+  padding: 8px 12px;
+  min-height: 46px;
 }
 
 .${playtimeReportsClass}__tracking-row + .${playtimeReportsClass}__tracking-row {
@@ -70271,7 +70196,7 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-row-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex: 1 1 0;
   min-width: 0;
 }
@@ -70279,13 +70204,13 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-row-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   flex: 1 1 0;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__tracking-row-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 20px;
   color: #dcdedf;
@@ -70301,7 +70226,7 @@ const playtimeReportsCss = `
 
 .${playtimeReportsClass}__tracking-row-desc {
   font-size: 12.5px;
-  line-height: 16.5px;
+  line-height: 16px;
   color: #b8bcbf;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -70325,10 +70250,11 @@ const playtimeReportsCss = `
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  min-width: 192px !important;
+  min-width: 184px !important;
   width: auto !important;
-  padding: 9px 14px !important;
-  font-size: 14.5px !important;
+  min-height: 36px !important;
+  padding: 7px 12px !important;
+  font-size: 14px !important;
   background: rgba(255, 255, 255, 0.1);
   color: #dcdedf;
 }
@@ -70343,9 +70269,9 @@ const playtimeReportsCss = `
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 40px !important;
-  width: 40px !important;
-  height: 40px !important;
+  min-width: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
   padding: 0 !important;
   background: rgba(255, 255, 255, 0.08);
   color: #b8bcbf;
@@ -70379,47 +70305,51 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-effect-tag--hidden { color: #66c0f4; }
 .${playtimeReportsClass}__tracking-effect-tag--excluded { color: #ffb1a7; }
 
-/* Native SteamOS RadioGroup segmented bar inside AddRuleModal */
+/* Compact segmented RadioGroup inside AddRuleModal (overrides Steam DialogButton min-width) */
 .${playtimeReportsClass}__tracking-radiogroup {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
   background: #23262e;
   border-radius: 2px;
+  flex-shrink: 0;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: 2px;
-  background: transparent;
-  color: #b8bcbf;
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 90ms ease, color 90ms ease;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  color: #b8bcbf !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn.is-active {
-  background: #3d4450;
-  color: #ffffff;
-  font-weight: 600;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton.is-active {
+  background: #3d4450 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn.gpfocus,
-.${playtimeReportsClass}__tracking-radiobtn:focus {
-  background: #ffffff;
-  color: #0e141b;
-  font-weight: 600;
-  outline: none;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+  font-weight: 600 !important;
+  outline: none !important;
 }
 
-/* Valve GameRecording RecordingModeOption cards (exact sp.css colors & 20px pip) */
+/* Valve GameRecording RecordingModeOption cards (compact for 854x534 Steam Deck viewport) */
 .${playtimeReportsClass}__tracking-mode-list {
   display: flex;
   flex-direction: column;
@@ -70429,13 +70359,14 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-mode-card {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 10px 14px;
   border-radius: 3px;
   background: #23262e;
   color: #dcdedf;
   cursor: pointer;
-  transition: background 140ms ease-out, color 100ms ease-out;
+  box-sizing: border-box;
+  transition: background 120ms ease-out, color 100ms ease-out;
 }
 
 .${playtimeReportsClass}__tracking-mode-card.is-active {
@@ -70450,9 +70381,9 @@ const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__tracking-pip {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
   background: #67707b;
   margin-top: 2px;
   flex-shrink: 0;
@@ -70470,16 +70401,16 @@ const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__tracking-mode-title {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 19px;
 }
 
 .${playtimeReportsClass}__tracking-mode-desc {
-  font-size: 12.5px;
-  line-height: 16.5px;
+  font-size: 12px;
+  line-height: 15.5px;
   color: #b8bcbf;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-mode-desc,
@@ -70500,7 +70431,7 @@ const playtimeReportsCss = `
 
 .${playtimeReportsClass}__modal-footer--flat {
   margin-top: 0 !important;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 0;
   flex-shrink: 0;
 }
@@ -72141,8 +72072,8 @@ const gameFocusKey = (gameId) => `playtime-game-${gameId}`;
 const dayFocusKey = (date) => `playtime-day-${date}`;
 const allDevicesIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
 const thisDeviceIcon$1 = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
-const filterIcon$1 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
-const sortArrowIcon$2 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const filterIcon$2 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
+const sortArrowIcon$3 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
 const sortLinesIcon$2 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 function ReportsPage() {
     const t = useT();
@@ -72676,7 +72607,7 @@ function ReportsPage() {
                                         }) }), activeDay && activeDayGames.length > 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-breakdown`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__daily-breakdown-items`, children: activeDayGames.slice(0, 5).map((entry, idx) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: {
                                                             background: barColorByGameId.get(entry.game.id)
                                                                 ?? PLAYTIME_EXTENDED_PALETTE[idx % PLAYTIME_EXTENDED_PALETTE.length],
-                                                        } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: entry.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(entry.totalTime, displayTime) })] }, entry.game.id))) }) })) : null] })) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noPeriodActivity") }), snapshot.scope === "device" ? (SP_JSX.jsx("div", { children: `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` })) : null] }))) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredGames.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-reports-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$1, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-reports-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$2, SP_JSX.jsx("span", { children: activeSortLabel }), sortLinesIcon$2] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
+                                                        } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: entry.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(entry.totalTime, displayTime) })] }, entry.game.id))) }) })) : null] })) : (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { style: { color: "#dcdedf", fontWeight: 600 }, children: t("playtimeScreens.noPeriodActivity") }), snapshot.scope === "device" ? (SP_JSX.jsx("div", { children: `${t("playtimeScreens.scope")}: ${t("playtimeScreens.thisDevice")}` })) : null] }))) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.gamesHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredGames.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-reports-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$2, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-reports-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$3, SP_JSX.jsx("span", { children: activeSortLabel }), sortLinesIcon$2] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
@@ -72721,7 +72652,7 @@ const sortSessionRows = (rows, sort) => {
 };
 const allDevicesIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "4", width: "13", height: "9", rx: "2" }), SP_JSX.jsx("path", { d: "M5 17h7M17 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2" })] }));
 const thisDeviceIcon = (SP_JSX.jsxs("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "2", y: "6", width: "20", height: "12", rx: "3" }), SP_JSX.jsx("circle", { cx: "7", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "17", cy: "12", r: "1.5", fill: "currentColor" }), SP_JSX.jsx("rect", { x: "10", y: "9", width: "4", height: "6", rx: "0.8" })] }));
-const sortArrowIcon$1 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const sortArrowIcon$2 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
 const sessionSortLabelKey = (sort) => {
     if (sort === "oldest")
         return "playtimeScreens.sessionSortOldest";
@@ -73318,7 +73249,7 @@ function GameActivityPage({ gameId }) {
                                             }) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.sessions") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(totalSessionBadge) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule`, "aria-hidden": "true" }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [selectedMonth !== null ? (SP_JSX.jsxs(FocusableButton, { "data-activity-action": "clear-month", className: `${playtimeReportsClass}__filter-chip`, onClick: () => {
                                                                 setSelectedMonth(null);
                                                                 setOffset(0);
-                                                            }, onOKActionDescription: t("playtimeScreens.clearMonthFilter"), children: [SP_JSX.jsx("span", { children: fullMonthLabel(selectedMonth) }), SP_JSX.jsx("span", { "aria-hidden": "true", children: "\u2715" })] })) : null, SP_JSX.jsxs(FocusableButton, { "data-activity-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSessionSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(sessionSortLabelKey(sessionSort)) })] })] })] }), displayedSessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__session-list`, children: displayedSessions.map((session, index) => {
+                                                            }, onOKActionDescription: t("playtimeScreens.clearMonthFilter"), children: [SP_JSX.jsx("span", { children: fullMonthLabel(selectedMonth) }), SP_JSX.jsx("span", { "aria-hidden": "true", children: "\u2715" })] })) : null, SP_JSX.jsxs(FocusableButton, { "data-activity-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSessionSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$2, SP_JSX.jsx("span", { children: t(sessionSortLabelKey(sessionSort)) })] })] })] }), displayedSessions.length > 0 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__session-list`, children: displayedSessions.map((session, index) => {
                                                 const start = new Date(session.date);
                                                 const end = new Date(start.getTime() + session.duration * 1000);
                                                 const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
@@ -73398,8 +73329,8 @@ function olderSessionsRequest(shown, readOffset) {
 // not reopen it unless the page unmounted while the window was still open (then it is restored once).
 const routeModalEntries = new Set();
 const MAX_ROUTE_MODAL_ENTRIES = 50;
-const filterIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
-const sortArrowIcon = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const filterIcon$1 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
+const sortArrowIcon$1 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
 const sortLinesIcon$1 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 const MANAGE_FOCUS_PREFIX = "playtime-manage-";
 /** The picker reorders rows, so hand gamepad focus back to the same game by id. */
@@ -74145,7 +74076,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-header-row`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }) }) }) })] }));
-        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-manage-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) }), sortLinesIcon$1] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
+        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-manage-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$1, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$1, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) }), sortLinesIcon$1] })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [filters.search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: filters.search.trim() }) })) : null, filters.source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.source === "steam"
                                             ? t("playtimeScreens.filterSourceSteam")
                                             : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                             ? t("playtimeScreens.filterActivityRecent")
@@ -74186,11 +74117,14 @@ const SORT_LABEL_KEYS = {
     status: "playtimeScreens.trackingSortMode",
     playtime: "playtimeSetup.sort_mostPlayed",
 };
+const filterIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
+const sortArrowIcon = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const sortLinesIcon = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 const chevronDownIcon = (SP_JSX.jsx("svg", { width: "11", height: "11", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M2 4l4 4.5L10 4H2z" }) }));
 const trashIcon = (SP_JSX.jsxs("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M3 6h18" }), SP_JSX.jsx("path", { d: "M8 6V4h8v2" }), SP_JSX.jsx("path", { d: "M19 6l-1 14H6L5 6" }), SP_JSX.jsx("path", { d: "M10 11v6M14 11v6" })] }));
-const sortLinesIcon = (SP_JSX.jsxs("svg", { width: "14", height: "12", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 function AddRuleModal({ games, playtimeByGame, displayTime, resolvedCovers, onSave, closeModal, }) {
     const t = useT();
+    const modalRef = SP_REACT.useRef(null);
     const [step, setStep] = SP_REACT.useState(1);
     const [search, setSearch] = SP_REACT.useState("");
     const [source, setSource] = SP_REACT.useState("all");
@@ -74207,6 +74141,21 @@ function AddRuleModal({ games, playtimeByGame, displayTime, resolvedCovers, onSa
             return false;
         return true;
     }), [games, source, query]);
+    // Move focus directly to the active mode option on Step 2 instead of landing on "Change".
+    SP_REACT.useEffect(() => {
+        if (step !== 2)
+            return;
+        const root = modalRef.current;
+        const view = root?.ownerDocument?.defaultView;
+        if (!root || !view || view.closed)
+            return;
+        const timer = view.setTimeout(() => {
+            const target = root.querySelector(`[data-tracking-option="${status}"]`);
+            if (target?.isConnected)
+                takeNativeFocus(target);
+        }, 30);
+        return () => view.clearTimeout(timer);
+    }, [step]);
     const handleBackOrClose = () => {
         if (busy)
             return;
@@ -74239,9 +74188,7 @@ function AddRuleModal({ games, playtimeByGame, displayTime, resolvedCovers, onSa
             ? t("playtimeScreens.filterSourceSteam")
             : t("playtimeScreens.filterSourceNonSteam"))
         : "";
-    return (SP_JSX.jsxs(DFL.ModalRoot, { onCancel: handleBackOrClose, onEscKeypress: handleBackOrClose, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__manage-modal`, children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.addGameRule") }), SP_JSX.jsx(DFL.DialogBodyText, { className: `${playtimeReportsClass}__modal-subtitle`, children: step === 1
-                            ? t("playtimeScreens.trackingPickerSubtitle")
-                            : t("playtimeScreens.trackingModeSubtitle") }), step === 1 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), description: t("playtimeScreens.searchGamesPlaceholder"), bShowClearAction: true, value: search, onChange: (event) => {
+    return (SP_JSX.jsxs(DFL.ModalRoot, { onCancel: handleBackOrClose, onEscKeypress: handleBackOrClose, bDisableBackgroundDismiss: busy, children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs("div", { ref: modalRef, className: `${playtimeReportsClass}__manage-modal`, children: [SP_JSX.jsx(DFL.DialogHeader, { children: t("playtimeScreens.addGameRule") }), step === 1 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), bShowClearAction: true, value: search, onChange: (event) => {
                                     const next = event.currentTarget?.value ?? event.target?.value ?? "";
                                     setSearch(next);
                                     setLimit(50);
@@ -74267,17 +74214,17 @@ function AddRuleModal({ games, playtimeByGame, displayTime, resolvedCovers, onSa
                                         }), matches.length > limit ? (SP_JSX.jsx(DFL.DialogButton, { "data-tracking-pick-next": limit, onClick: () => {
                                                 setLimit(limit + 50);
                                                 focusWhenRendered(nativeFocusedElement()?.ownerDocument, `[data-tracking-pick-next="${limit}"]`, [`[data-tracking-pick-index="${limit}"]`]);
-                                            }, children: t("playtimeScreens.next") }, `next-${limit}`)) : null] }) }))] })) : selectedGame ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 12, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: selectedGame.id, title: selectedGame.name, coverUrls: resolveLandscapeCoverUrls(selectedGame.id, resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined) }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: selectedGame.name }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: selectedSeconds > 0
-                                                            ? `${selectedSourceLabel} · ${t("playtimeScreens.trackingRecordedLabel", { duration: formatPlaytimeDuration(selectedSeconds, displayTime) })}`
-                                                            : `${selectedSourceLabel} · ${t("playtimeScreens.trackingUnplayedLabel")}` })] })] }), SP_JSX.jsx(DFL.DialogButton, { disabled: busy, style: { width: "auto", minWidth: 0, padding: "8px 14px" }, onClick: () => {
-                                            setStep(1);
-                                            setError("");
-                                        }, children: t("playtimeScreens.trackingChangeGameAction") })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingModeHeading") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", role: "radiogroup", "aria-label": t("playtimeScreens.trackingModeHeading"), className: `${playtimeReportsClass}__tracking-mode-list`, children: NEW_RULE_OPTIONS.map((option) => {
-                                            const active = status === option;
-                                            const choose = () => { if (!busy)
-                                                setStatus(option); };
-                                            return (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, role: "radio", "aria-checked": active, "data-tracking-option": option, className: `${playtimeReportsClass}__tracking-mode-card ${active ? "is-active" : ""}`, onActivate: choose, onClick: choose, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-pip`, "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-title`, children: t(MODE_LABEL_KEYS[option]) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-desc`, children: t(MODE_DESC_KEYS[option]) })] })] }, option));
-                                        }) })] }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] })) : null, SP_JSX.jsx(DFL.DialogFooter, { className: `${playtimeReportsClass}__modal-footer--flat`, children: step === 2 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-two`, children: [SP_JSX.jsx(DFL.DialogButtonPrimary, { "data-tracking-confirm": "", style: { width: "100%" }, disabled: !selectedGame || busy, onClick: save, children: t("playtimeScreens.trackingAddRuleConfirm") }), SP_JSX.jsx(DFL.DialogButton, { style: { width: "100%" }, disabled: busy, onClick: () => { if (!busy)
+                                            }, children: t("playtimeScreens.next") }, `next-${limit}`)) : null] }) }))] })) : selectedGame ? (SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row ${playtimeReportsClass}__tracking-row--compact`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: selectedGame.id, title: selectedGame.name, coverUrls: resolveLandscapeCoverUrls(selectedGame.id, resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined) }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: selectedGame.name }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: selectedSeconds > 0
+                                                                ? `${selectedSourceLabel} · ${t("playtimeScreens.trackingRecordedLabel", { duration: formatPlaytimeDuration(selectedSeconds, displayTime) })}`
+                                                                : `${selectedSourceLabel} · ${t("playtimeScreens.trackingUnplayedLabel")}` })] })] }), SP_JSX.jsx(DFL.DialogButton, { disabled: busy, style: { width: "auto", minWidth: 0, padding: "6px 14px", minHeight: 34 }, onClick: () => {
+                                                setStep(1);
+                                                setError("");
+                                            }, children: t("playtimeScreens.trackingChangeGameAction") })] }), SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingModeHeading") }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", role: "radiogroup", "aria-label": t("playtimeScreens.trackingModeHeading"), className: `${playtimeReportsClass}__tracking-mode-list`, children: NEW_RULE_OPTIONS.map((option) => {
+                                        const active = status === option;
+                                        const choose = () => { if (!busy)
+                                            setStatus(option); };
+                                        return (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, role: "radio", "aria-checked": active, "data-tracking-option": option, className: `${playtimeReportsClass}__tracking-mode-card ${active ? "is-active" : ""}`, onActivate: choose, onClick: choose, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-pip`, "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-title`, children: t(MODE_LABEL_KEYS[option]) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-mode-desc`, children: t(MODE_DESC_KEYS[option]) })] })] }, option));
+                                    }) }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] }) })) : null, SP_JSX.jsx(DFL.DialogFooter, { className: `${playtimeReportsClass}__modal-footer--flat`, children: step === 2 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-two`, children: [SP_JSX.jsx(DFL.DialogButtonPrimary, { "data-tracking-confirm": "", style: { width: "100%" }, disabled: !selectedGame || busy, onClick: save, children: t("playtimeScreens.trackingAddRuleConfirm") }), SP_JSX.jsx(DFL.DialogButton, { style: { width: "100%" }, disabled: busy, onClick: () => { if (!busy)
                                         closeModal?.(); }, children: t("editor.artwork.cancelAction") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-single`, children: SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => { if (!busy)
                                     closeModal?.(); }, children: t("editor.artwork.cancelAction") }) })) })] })] }));
 }
@@ -74285,6 +74232,8 @@ function TrackingStatusPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
+    const shellRef = SP_REACT.useRef(null);
+    const initialFocusDoneRef = SP_REACT.useRef(false);
     const [configs, setConfigs] = SP_REACT.useState([]);
     const [games, setGames] = SP_REACT.useState([]);
     const [playtimeByGame, setPlaytimeByGame] = SP_REACT.useState(() => new Map());
@@ -74343,6 +74292,22 @@ function TrackingStatusPage() {
         });
         return () => { cancelled = true; };
     }, [available, refreshCount, account]);
+    SP_REACT.useEffect(() => {
+        if (initialFocusDoneRef.current || loading || !account || loadedFor !== account)
+            return;
+        initialFocusDoneRef.current = true;
+        const root = shellRef.current;
+        const view = root?.ownerDocument?.defaultView;
+        if (!root || !view || view.closed)
+            return;
+        const timer = view.setTimeout(() => {
+            const target = root.querySelector("[data-tracking-mode]")
+                ?? root.querySelector("[data-tracking-add]");
+            if (target?.isConnected)
+                takeNativeFocus(target);
+        }, 50);
+        return () => view.clearTimeout(timer);
+    }, [loading, loadedFor, account, configs.length]);
     const coverKey = configs.map((item) => `${item.gameId}\0${item.gameName ?? ""}`).join("\n");
     SP_REACT.useEffect(() => {
         if (!available || loading || typeof resolveCovers !== "function")
@@ -74439,6 +74404,13 @@ function TrackingStatusPage() {
     };
     const configuredIds = SP_REACT.useMemo(() => new Set(configs.map((item) => item.gameId)), [configs]);
     const candidates = SP_REACT.useMemo(() => games.filter((game) => !configuredIds.has(game.id)), [games, configuredIds]);
+    const counts = SP_REACT.useMemo(() => ({
+        all: configs.length,
+        pause: configs.filter((item) => item.status === "pause").length,
+        hidden: configs.filter((item) => item.status === "hidden").length,
+        ignore: configs.filter((item) => item.status === "ignore").length,
+    }), [configs]);
+    const activeFilter = filterMode === "all" || counts[filterMode] > 0 ? filterMode : "all";
     const openAddRule = () => {
         if (busy)
             return;
@@ -74459,19 +74431,15 @@ function TrackingStatusPage() {
                         }, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: selected ? `✓ ${t(MODE_LABEL_KEYS[option])}` : t(MODE_LABEL_KEYS[option]) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t(MODE_DESC_KEYS[option]) })] }) }, option));
                 }), SP_JSX.jsx(DFL.MenuSeparator, {}), SP_JSX.jsx(DFL.MenuItem, { "data-tracking-menu-status": "default", onSelected: () => updateRule(config.gameId, "default"), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.trackingRemoveRuleMenu") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t("playtimeScreens.trackingModeDefaultDesc") })] }) })] }), target ?? (typeof window !== "undefined" ? window : globalThis));
     };
+    const openFilterMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("editor.artwork.filterButton"), children: [SP_JSX.jsx(DFL.MenuItem, { selected: activeFilter === "all", tone: activeFilter === "all" ? "emphasis" : undefined, "data-tracking-filter": "all", onSelected: () => setFilterMode("all"), children: `${activeFilter === "all" ? "✓ " : ""}${t("playtimeScreens.trackingFilterAll")} (${formatNumber(counts.all)})` }), NEW_RULE_OPTIONS.map((mode) => (counts[mode] > 0 ? (SP_JSX.jsx(DFL.MenuItem, { selected: activeFilter === mode, tone: activeFilter === mode ? "emphasis" : undefined, "data-tracking-filter": mode, onSelected: () => setFilterMode(mode), children: `${activeFilter === mode ? "✓ " : ""}${t(MODE_LABEL_KEYS[mode])} (${formatNumber(counts[mode])})` }, mode)) : null))] }), target ?? (typeof window !== "undefined" ? window : globalThis));
+    };
     const openSortMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: RULE_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: sortBy === option, tone: sortBy === option ? "emphasis" : undefined, "data-tracking-sort": option, onSelected: () => setSortBy(option), children: sortBy === option ? `✓ ${t(SORT_LABEL_KEYS[option])}` : t(SORT_LABEL_KEYS[option]) }, option))) }), target ?? (typeof window !== "undefined" ? window : globalThis));
     };
     const openMoreMenu = (target) => {
         DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: [candidates.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-tracking-more": "add", onSelected: openAddRule, children: t("playtimeScreens.addGameRule") })) : null, SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-tracking-more": "refresh", onSelected: refresh, children: t("settings.action.refresh") }), configs.length > 0 ? SP_JSX.jsx(DFL.MenuSeparator, {}) : null, configs.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, tone: "destructive", "data-tracking-more": "resetAll", onSelected: confirmResetAll, children: t("playtimeScreens.trackingResetAllAction") })) : null] }), target ?? (typeof window !== "undefined" ? window : globalThis));
     };
-    const counts = SP_REACT.useMemo(() => ({
-        all: configs.length,
-        pause: configs.filter((item) => item.status === "pause").length,
-        hidden: configs.filter((item) => item.status === "hidden").length,
-        ignore: configs.filter((item) => item.status === "ignore").length,
-    }), [configs]);
-    const activeFilter = filterMode === "all" || counts[filterMode] > 0 ? filterMode : "all";
     const visibleConfigs = SP_REACT.useMemo(() => {
         const subset = activeFilter === "all"
             ? configs.slice()
@@ -74517,9 +74485,10 @@ function TrackingStatusPage() {
         }
         return `${detail} · ${sourceLabel}`;
     };
-    const defaultGameCount = Math.max(0, games.length - configs.length);
     const initialLoading = loading && loadedFor !== account;
-    const showInteractiveChrome = available && !initialLoading && !(loadFailed && loadedFor !== account);
+    const showChrome = snapshot.settingsLoaded && available;
+    const showInteractiveChrome = showChrome && !initialLoading && !(loadFailed && loadedFor !== account);
+    let topBar;
     let content;
     if (!snapshot.settingsLoaded) {
         content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: snapshot.lastError }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
@@ -74529,33 +74498,28 @@ function TrackingStatusPage() {
                     ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
                     : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
-    else if (initialLoading) {
-        content = SP_JSX.jsx(PlayTimeLoadingState, {});
-    }
-    else if (loadFailed && loadedFor !== account) {
-        content = (SP_JSX.jsxs(PlayTimeEmptyFocus, { children: [SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeSetup.retry"), layout: "inline", onClick: refresh, children: t("playtimeSetup.retry") })] }));
-    }
     else {
-        content = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx(DFL.DialogBodyText, { className: `${playtimeReportsClass}__tracking-intro`, children: t("playtimeScreens.trackingRulesIntro") }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingDefaultHeading") }), SP_JSX.jsx(DFL.Field, { label: configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames"), description: games.length > 0
-                                ? t("playtimeScreens.trackingDefaultHint", { count: defaultGameCount, value: formatNumber(defaultGameCount) })
-                                : t("playtimeScreens.trackingDefaultHintSimple"), focusable: false, children: SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__tracking-status-val`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`, "aria-hidden": "true" }), t("playtimeSetup.trackNormally")] }) }), SP_JSX.jsx(DFL.ButtonItem, { "data-tracking-add": "", label: t("playtimeScreens.addGameRule"), description: candidates.length > 0 ? t("playtimeScreens.addGameRuleHint") : t("playtimeScreens.emptyCandidates"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") })] }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-section-bar`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-section-title`, children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingExceptionsHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-count`, children: formatNumber(counts.all) })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tracking-controls`, children: [counts.all > 0 ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(FocusableButton, { "data-tracking-filter": "all", className: `${playtimeReportsClass}__tracking-chip ${activeFilter === "all" ? "is-active" : ""}`, onClick: () => setFilterMode("all"), children: `${t("playtimeScreens.trackingFilterAll")} ${formatNumber(counts.all)}` }), NEW_RULE_OPTIONS.map((mode) => (counts[mode] > 0 ? (SP_JSX.jsxs(FocusableButton, { "data-tracking-filter": mode, className: `${playtimeReportsClass}__tracking-chip ${activeFilter === mode ? "is-active" : ""}`, onClick: () => setFilterMode(mode), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`, "aria-hidden": "true" }), `${t(MODE_SHORT_KEYS[mode])} ${formatNumber(counts[mode])}`] }, mode)) : null)), SP_JSX.jsxs(FocusableButton, { "data-tracking-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortLinesIcon, SP_JSX.jsx("span", { children: t(SORT_LABEL_KEYS[sortBy]) })] })] })) : null, SP_JSX.jsx(FocusableButton, { "data-tracking-action": "more", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openMoreMenu(event.currentTarget), onOKActionDescription: t("playtimeSetup.otherActions"), children: "•••" })] })] }), counts.all === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsTitle") }), SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsDesc") })] })) : visibleConfigs.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoFilteredExceptions") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilterMode("all"), children: t("playtimeScreens.trackingShowAllAction") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", children: visibleConfigs.map((config) => {
-                                const mode = (NEW_RULE_OPTIONS.includes(config.status)
-                                    ? config.status
-                                    : "pause");
-                                const displayName = config.gameName ?? t("common.unknown");
-                                const coverUrls = resolveLandscapeCoverUrls(config.gameId, resolvedCovers[config.gameId] ? [resolvedCovers[config.gameId]] : undefined);
-                                return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-tracking-rule": config.gameId, className: `${playtimeReportsClass}__tracking-row`, onSecondaryButton: () => confirmRemove(config), onSecondaryActionDescription: t("playtimeScreens.removeRuleAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: config.gameId, title: displayName, coverUrls: coverUrls, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: displayName }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: rowSummary(config) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-actions`, children: [SP_JSX.jsxs(DFL.DialogButton, { "data-tracking-mode": config.gameId, className: `${playtimeReportsClass}__tracking-dropdown`, disabled: busy, onClick: (event) => openRuleMenu(config, event.currentTarget), children: [SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 8 }, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`, "aria-hidden": "true" }), t(MODE_LABEL_KEYS[mode])] }), chevronDownIcon] }), SP_JSX.jsx(DFL.DialogButton, { "data-tracking-remove": config.gameId, className: `${playtimeReportsClass}__tracking-remove-btn`, "aria-label": t("playtimeScreens.removeRuleAction"), disabled: busy, onClick: () => confirmRemove(config), children: trashIcon })] })] }, config.gameId));
-                            }) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.ruleModes") }), NEW_RULE_OPTIONS.map((mode) => (SP_JSX.jsx(DFL.Field, { label: t(MODE_LABEL_KEYS[mode]), description: t(MODE_DESC_KEYS[mode]), focusable: false, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-effects`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "hidden" ? `${playtimeReportsClass}__tracking-effect-tag--on` : `${playtimeReportsClass}__tracking-effect-tag--off`}`, children: mode === "hidden" ? t("playtimeScreens.trackingRecordingOn") : t("playtimeScreens.trackingRecordingOff") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "pause"
-                                            ? `${playtimeReportsClass}__tracking-effect-tag--on`
-                                            : mode === "hidden"
-                                                ? `${playtimeReportsClass}__tracking-effect-tag--hidden`
-                                                : `${playtimeReportsClass}__tracking-effect-tag--excluded`}`, children: mode === "pause"
-                                            ? t("playtimeScreens.trackingReportsShown")
-                                            : mode === "hidden"
-                                                ? t("playtimeScreens.trackingReportsHidden")
-                                                : t("playtimeScreens.trackingReportsExcluded") })] }) }, mode)))] })] }));
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-header-row`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.trackingRulesHeading") }) }) }) })] }));
+        content = initialLoading ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : loadFailed && loadedFor !== account ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refresh, children: t("playtimeSetup.retry") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackingExceptionsHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(visibleConfigs.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), counts.all > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [SP_JSX.jsxs(FocusableButton, { "data-tracking-action": "filter", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openFilterMenu(event.currentTarget), onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon, SP_JSX.jsx("span", { children: activeFilter === "all"
+                                                            ? t("editor.artwork.filterButton")
+                                                            : t(MODE_SHORT_KEYS[activeFilter]) }), activeFilter !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: "1" })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-tracking-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon, SP_JSX.jsx("span", { children: t(SORT_LABEL_KEYS[sortBy]) }), sortLinesIcon] })] })) : null] }), counts.all === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsTitle") }), SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoExceptionsDesc") })] })) : visibleConfigs.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.trackingNoFilteredExceptions") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilterMode("all"), children: t("playtimeScreens.trackingShowAllAction") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", children: visibleConfigs.map((config) => {
+                                    const mode = (NEW_RULE_OPTIONS.includes(config.status)
+                                        ? config.status
+                                        : "pause");
+                                    const displayName = config.gameName ?? t("common.unknown");
+                                    const coverUrls = resolveLandscapeCoverUrls(config.gameId, resolvedCovers[config.gameId] ? [resolvedCovers[config.gameId]] : undefined);
+                                    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-tracking-rule": config.gameId, className: `${playtimeReportsClass}__tracking-row`, onSecondaryButton: () => confirmRemove(config), onSecondaryActionDescription: t("playtimeScreens.removeRuleAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: config.gameId, title: displayName, coverUrls: coverUrls, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: displayName }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: rowSummary(config) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-actions`, children: [SP_JSX.jsxs(DFL.DialogButton, { "data-tracking-mode": config.gameId, className: `${playtimeReportsClass}__tracking-dropdown`, disabled: busy, onClick: (event) => openRuleMenu(config, event.currentTarget), children: [SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 8 }, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`, "aria-hidden": "true" }), t(MODE_LABEL_KEYS[mode])] }), chevronDownIcon] }), SP_JSX.jsx(DFL.DialogButton, { "data-tracking-remove": config.gameId, className: `${playtimeReportsClass}__tracking-remove-btn`, "aria-label": t("playtimeScreens.removeRuleAction"), disabled: busy, onClick: () => confirmRemove(config), children: trashIcon })] })] }, config.gameId));
+                                }) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.trackingDefaultHeading") }), SP_JSX.jsx(DFL.ButtonItem, { "data-tracking-add": "", label: t("playtimeScreens.addGameRule"), description: candidates.length > 0 ? t("playtimeScreens.addGameRuleHint") : t("playtimeScreens.emptyCandidates"), layout: "inline", disabled: busy, onClick: openAddRule, children: t("playtimeScreens.addAction") }), SP_JSX.jsx(DFL.Field, { label: configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames"), description: t("playtimeScreens.trackingDefaultHintSimple"), focusable: false, children: SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__tracking-status-val`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`, "aria-hidden": "true" }), t("playtimeSetup.trackNormally")] }) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.ruleModes") }), NEW_RULE_OPTIONS.map((mode) => (SP_JSX.jsx(DFL.Field, { label: t(MODE_LABEL_KEYS[mode]), description: t(MODE_DESC_KEYS[mode]), focusable: false, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-effects`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "hidden" ? `${playtimeReportsClass}__tracking-effect-tag--on` : `${playtimeReportsClass}__tracking-effect-tag--off`}`, children: mode === "hidden" ? t("playtimeScreens.trackingRecordingOn") : t("playtimeScreens.trackingRecordingOff") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-effect-tag ${mode === "pause"
+                                                ? `${playtimeReportsClass}__tracking-effect-tag--on`
+                                                : mode === "hidden"
+                                                    ? `${playtimeReportsClass}__tracking-effect-tag--hidden`
+                                                    : `${playtimeReportsClass}__tracking-effect-tag--excluded`}`, children: mode === "pause"
+                                                ? t("playtimeScreens.trackingReportsShown")
+                                                : mode === "hidden"
+                                                    ? t("playtimeScreens.trackingReportsHidden")
+                                                    : t("playtimeScreens.trackingReportsExcluded") })] }) }, mode)))] })] }) }));
     }
-    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingRulesHeading"), onOptionsButton: showInteractiveChrome && candidates.length > 0 ? openAddRule : undefined, onOptionsActionDescription: showInteractiveChrome && candidates.length > 0 ? t("playtimeScreens.addGameRule") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.trackingRulesHeading"), shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onOptionsButton: showInteractiveChrome && candidates.length > 0 ? openAddRule : undefined, onOptionsActionDescription: showInteractiveChrome && candidates.length > 0 ? t("playtimeScreens.addGameRule") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
 const decodeGameIdParam = (gameId) => {

@@ -1904,14 +1904,6 @@ export const playtimeReportsCss = `
 }
 
 /* ======================== TRACKING RULES (STEAMOS SETTINGS) ======================== */
-.${playtimeReportsClass}__tracking-intro {
-  margin: 0 0 12px !important;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #b8bcbf;
-  max-width: 78ch;
-}
-
 .${playtimeReportsClass}__tracking-status-val {
   display: inline-flex;
   align-items: center;
@@ -1935,89 +1927,22 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-dot--hidden { background: #66c0f4; }
 .${playtimeReportsClass}__tracking-dot--ignore { background: #ec5d5e; }
 
-.${playtimeReportsClass}__tracking-section-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  min-height: 32px;
-  margin-bottom: 6px;
-}
-
-.${playtimeReportsClass}__tracking-section-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.${playtimeReportsClass}__tracking-section-title .SettingsDialogSubHeader {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.${playtimeReportsClass}__tracking-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #dcdedf;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.${playtimeReportsClass}__tracking-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.${playtimeReportsClass}__tracking-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #b8bcbf;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 110ms ease, color 110ms ease;
-}
-
-.${playtimeReportsClass}__tracking-chip.is-active {
-  background: rgba(26, 159, 255, 0.24);
-  color: #c2e6ff;
-}
-
-.${playtimeReportsClass}__tracking-chip.gpfocus,
-.${playtimeReportsClass}__tracking-chip:focus {
-  background: #ffffff;
-  color: #0e141b;
-  outline: none;
-}
-
 .${playtimeReportsClass}__tracking-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 18px;
-  min-height: 58px;
+  padding: 10px 16px;
+  min-height: 54px;
   border-radius: 2px;
   background: #23262e;
   box-sizing: border-box;
   transition: background 110ms ease;
+}
+
+.${playtimeReportsClass}__tracking-row--compact {
+  padding: 8px 12px;
+  min-height: 46px;
 }
 
 .${playtimeReportsClass}__tracking-row + .${playtimeReportsClass}__tracking-row {
@@ -2032,7 +1957,7 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-row-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex: 1 1 0;
   min-width: 0;
 }
@@ -2040,13 +1965,13 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-row-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   flex: 1 1 0;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__tracking-row-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 20px;
   color: #dcdedf;
@@ -2062,7 +1987,7 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__tracking-row-desc {
   font-size: 12.5px;
-  line-height: 16.5px;
+  line-height: 16px;
   color: #b8bcbf;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2086,10 +2011,11 @@ export const playtimeReportsCss = `
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  min-width: 192px !important;
+  min-width: 184px !important;
   width: auto !important;
-  padding: 9px 14px !important;
-  font-size: 14.5px !important;
+  min-height: 36px !important;
+  padding: 7px 12px !important;
+  font-size: 14px !important;
   background: rgba(255, 255, 255, 0.1);
   color: #dcdedf;
 }
@@ -2104,9 +2030,9 @@ export const playtimeReportsCss = `
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 40px !important;
-  width: 40px !important;
-  height: 40px !important;
+  min-width: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
   padding: 0 !important;
   background: rgba(255, 255, 255, 0.08);
   color: #b8bcbf;
@@ -2140,47 +2066,51 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-effect-tag--hidden { color: #66c0f4; }
 .${playtimeReportsClass}__tracking-effect-tag--excluded { color: #ffb1a7; }
 
-/* Native SteamOS RadioGroup segmented bar inside AddRuleModal */
+/* Compact segmented RadioGroup inside AddRuleModal (overrides Steam DialogButton min-width) */
 .${playtimeReportsClass}__tracking-radiogroup {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
   background: #23262e;
   border-radius: 2px;
+  flex-shrink: 0;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: 2px;
-  background: transparent;
-  color: #b8bcbf;
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 90ms ease, color 90ms ease;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  color: #b8bcbf !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn.is-active {
-  background: #3d4450;
-  color: #ffffff;
-  font-weight: 600;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton.is-active {
+  background: #3d4450 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
 }
 
-.${playtimeReportsClass}__tracking-radiobtn.gpfocus,
-.${playtimeReportsClass}__tracking-radiobtn:focus {
-  background: #ffffff;
-  color: #0e141b;
-  font-weight: 600;
-  outline: none;
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton.gpfocus,
+.${playtimeReportsClass}__tracking-radiobtn.DialogButton:focus {
+  background: #ffffff !important;
+  color: #0e141b !important;
+  font-weight: 600 !important;
+  outline: none !important;
 }
 
-/* Valve GameRecording RecordingModeOption cards (exact sp.css colors & 20px pip) */
+/* Valve GameRecording RecordingModeOption cards (compact for 854x534 Steam Deck viewport) */
 .${playtimeReportsClass}__tracking-mode-list {
   display: flex;
   flex-direction: column;
@@ -2190,13 +2120,14 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-mode-card {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 10px 14px;
   border-radius: 3px;
   background: #23262e;
   color: #dcdedf;
   cursor: pointer;
-  transition: background 140ms ease-out, color 100ms ease-out;
+  box-sizing: border-box;
+  transition: background 120ms ease-out, color 100ms ease-out;
 }
 
 .${playtimeReportsClass}__tracking-mode-card.is-active {
@@ -2211,9 +2142,9 @@ export const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__tracking-pip {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
   background: #67707b;
   margin-top: 2px;
   flex-shrink: 0;
@@ -2231,16 +2162,16 @@ export const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__tracking-mode-title {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 19px;
 }
 
 .${playtimeReportsClass}__tracking-mode-desc {
-  font-size: 12.5px;
-  line-height: 16.5px;
+  font-size: 12px;
+  line-height: 15.5px;
   color: #b8bcbf;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .${playtimeReportsClass}__tracking-mode-card.gpfocus .${playtimeReportsClass}__tracking-mode-desc,
@@ -2261,7 +2192,7 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__modal-footer--flat {
   margin-top: 0 !important;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 0;
   flex-shrink: 0;
 }

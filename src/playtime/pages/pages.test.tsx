@@ -1562,13 +1562,17 @@ describe("PlayTime screens", () => {
     // Default sort: alphabetical by game name.
     expect(ruleIds(tree)).toEqual(["10", "20", "30"]);
 
-    // Filter to Ignored only.
-    press(tree.find((node) => node.props["data-tracking-filter"] === "ignore")!);
+    // Filter to Ignored only via the Filter SteamOS menu.
+    press(tree.find((node) => node.props["data-tracking-action"] === "filter")!);
+    let filterMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (filterMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-filter"] === "ignore")!.props.onSelected as () => void)();
     tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
     expect(ruleIds(tree)).toEqual(["20"]);
 
     // Reset filter to All, then sort by Most played.
-    press(tree.find((node) => node.props["data-tracking-filter"] === "all")!);
+    press(tree.find((node) => node.props["data-tracking-action"] === "filter")!);
+    filterMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (filterMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-filter"] === "all")!.props.onSelected as () => void)();
     tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
     press(tree.find((node) => node.props["data-tracking-action"] === "sort")!);
     const sortMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
@@ -1582,8 +1586,9 @@ describe("PlayTime screens", () => {
     expect(removeModal.props.bDestructiveWarning).toBe(true);
     expect(removeModal.props.focusButton).toBe("secondary");
 
-    // More menu offers Reset all rules with destructive tone and confirmation.
-    press(tree.find((node) => node.props["data-tracking-action"] === "more")!);
+    // Menu button (•••) opens More actions menu with destructive Reset all rules.
+    const shell = tree.find((node) => node.type === "Focusable" && typeof node.props.onMenuButton === "function")!;
+    (shell.props.onMenuButton as (event?: { currentTarget?: unknown }) => void)({});
     const moreMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
     const resetAllItem = moreMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-more"] === "resetAll")!;
     expect(resetAllItem.props.tone).toBe("destructive");
@@ -2508,8 +2513,9 @@ describe("PlayTime screens", () => {
       {
         name: "TrackingStatusPage",
         render: () => TrackingStatusPage(),
-        firstControlType: "ButtonItem",
-        firstControlLabel: "playtimeScreens.addGameRule",
+        firstControlType: "DialogButton",
+        firstControlAction: "filter",
+        firstControlScopeClass: "__body",
       },
       {
         name: "AssociationsPage",
@@ -2572,7 +2578,7 @@ describe("PlayTime screens", () => {
         expect(firstControl.props.label, `${page.name} first control label`).toBe(page.firstControlLabel);
       }
       if (page.firstControlAction) {
-        expect(firstControl.props["data-manage-action"], `${page.name} first control action`).toBe(page.firstControlAction);
+        expect(firstControl.props["data-manage-action"] ?? firstControl.props["data-tracking-action"], `${page.name} first control action`).toBe(page.firstControlAction);
       }
       expect(firstControl.props.disabled, `${page.name} first control enabled`).not.toBe(true);
       state.ui.navigateBack.mockClear();

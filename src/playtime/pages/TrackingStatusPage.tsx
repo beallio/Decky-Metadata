@@ -1,7 +1,6 @@
 import {
   ButtonItem,
   ConfirmModal,
-  DialogBodyText,
   DialogButton,
   DialogButtonPrimary,
   DialogControlsSection,
@@ -31,7 +30,7 @@ import { playtimeController } from "../controller";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
-import { nativeFocusedElement } from "../../steam/nativeFocus";
+import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { BusySpinner, FocusableButton } from "../../styles";
 import { classifyGameSource, PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { focusWhenRendered, restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
@@ -79,6 +78,26 @@ const SORT_LABEL_KEYS: Record<RuleSort, string> = {
   playtime: "playtimeSetup.sort_mostPlayed",
 };
 
+const filterIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" />
+  </svg>
+);
+
+const sortArrowIcon = (
+  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+    <path d="M1.5 3.5h9L6 9.5 1.5 3.5Z" />
+  </svg>
+);
+
+const sortLinesIcon = (
+  <svg width="16" height="14" viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="1" width="18" height="2.2" rx="1" />
+    <rect x="0" y="6" width="13" height="2.2" rx="1" />
+    <rect x="0" y="11" width="8" height="2.2" rx="1" />
+  </svg>
+);
+
 const chevronDownIcon = (
   <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
     <path d="M2 4l4 4.5L10 4H2z" />
@@ -91,14 +110,6 @@ const trashIcon = (
     <path d="M8 6V4h8v2" />
     <path d="M19 6l-1 14H6L5 6" />
     <path d="M10 11v6M14 11v6" />
-  </svg>
-);
-
-const sortLinesIcon = (
-  <svg width="14" height="12" viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
-    <rect x="0" y="1" width="18" height="2.2" rx="1" />
-    <rect x="0" y="6" width="13" height="2.2" rx="1" />
-    <rect x="0" y="11" width="8" height="2.2" rx="1" />
   </svg>
 );
 
@@ -118,6 +129,7 @@ function AddRuleModal({
   closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
+  const modalRef = useRef<HTMLDivElement | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<SourceFilter>("all");
@@ -136,6 +148,19 @@ function AddRuleModal({
     }),
     [games, source, query],
   );
+
+  // Move focus directly to the active mode option on Step 2 instead of landing on "Change".
+  useEffect(() => {
+    if (step !== 2) return;
+    const root = modalRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const target = root.querySelector<HTMLElement>(`[data-tracking-option="${status}"]`);
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 30);
+    return () => view.clearTimeout(timer);
+  }, [step]);
 
   const handleBackOrClose = () => {
     if (busy) return;
@@ -175,22 +200,16 @@ function AddRuleModal({
       bDisableBackgroundDismiss={busy}
     >
       <style>{playtimeReportsCss}</style>
-      <div className={`${playtimeReportsClass}__manage-modal`}>
+      <div ref={modalRef} className={`${playtimeReportsClass}__manage-modal`}>
         <DialogHeader>{t("playtimeScreens.addGameRule")}</DialogHeader>
-        <DialogBodyText className={`${playtimeReportsClass}__modal-subtitle`}>
-          {step === 1
-            ? t("playtimeScreens.trackingPickerSubtitle")
-            : t("playtimeScreens.trackingModeSubtitle")}
-        </DialogBodyText>
 
         {step === 1 ? (
           <Focusable
             flow-children="column"
-            style={{ display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
+            style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
           >
             <TextField
               label={t("playtimeScreens.filterSearchLabel")}
-              description={t("playtimeScreens.searchGamesPlaceholder")}
               bShowClearAction
               value={search}
               onChange={(event) => {
@@ -296,44 +315,44 @@ function AddRuleModal({
             )}
           </Focusable>
         ) : selectedGame ? (
-          <Focusable
-            flow-children="column"
-            style={{ display: "flex", flexDirection: "column", gap: 12, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
-          >
-            <div className={`${playtimeReportsClass}__tracking-row`}>
-              <div className={`${playtimeReportsClass}__tracking-row-left`}>
-                <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
-                  <PlayTimeCover
-                    gameId={selectedGame.id}
-                    title={selectedGame.name}
-                    coverUrls={resolveLandscapeCoverUrls(
-                      selectedGame.id,
-                      resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined,
-                    )}
-                  />
-                </div>
-                <div className={`${playtimeReportsClass}__tracking-row-text`}>
-                  <div className={`${playtimeReportsClass}__tracking-row-name`}>{selectedGame.name}</div>
-                  <div className={`${playtimeReportsClass}__tracking-row-desc`}>
-                    {selectedSeconds > 0
-                      ? `${selectedSourceLabel} · ${t("playtimeScreens.trackingRecordedLabel", { duration: formatPlaytimeDuration(selectedSeconds, displayTime) })}`
-                      : `${selectedSourceLabel} · ${t("playtimeScreens.trackingUnplayedLabel")}`}
+          <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
+            <Focusable
+              flow-children="column"
+              style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}
+            >
+              <div className={`${playtimeReportsClass}__tracking-row ${playtimeReportsClass}__tracking-row--compact`}>
+                <div className={`${playtimeReportsClass}__tracking-row-left`}>
+                  <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                    <PlayTimeCover
+                      gameId={selectedGame.id}
+                      title={selectedGame.name}
+                      coverUrls={resolveLandscapeCoverUrls(
+                        selectedGame.id,
+                        resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined,
+                      )}
+                    />
+                  </div>
+                  <div className={`${playtimeReportsClass}__tracking-row-text`}>
+                    <div className={`${playtimeReportsClass}__tracking-row-name`}>{selectedGame.name}</div>
+                    <div className={`${playtimeReportsClass}__tracking-row-desc`}>
+                      {selectedSeconds > 0
+                        ? `${selectedSourceLabel} · ${t("playtimeScreens.trackingRecordedLabel", { duration: formatPlaytimeDuration(selectedSeconds, displayTime) })}`
+                        : `${selectedSourceLabel} · ${t("playtimeScreens.trackingUnplayedLabel")}`}
+                    </div>
                   </div>
                 </div>
+                <DialogButton
+                  disabled={busy}
+                  style={{ width: "auto", minWidth: 0, padding: "6px 14px", minHeight: 34 }}
+                  onClick={() => {
+                    setStep(1);
+                    setError("");
+                  }}
+                >
+                  {t("playtimeScreens.trackingChangeGameAction")}
+                </DialogButton>
               </div>
-              <DialogButton
-                disabled={busy}
-                style={{ width: "auto", minWidth: 0, padding: "8px 14px" }}
-                onClick={() => {
-                  setStep(1);
-                  setError("");
-                }}
-              >
-                {t("playtimeScreens.trackingChangeGameAction")}
-              </DialogButton>
-            </div>
 
-            <div>
               <SettingsSectionHeader>{t("playtimeScreens.trackingModeHeading")}</SettingsSectionHeader>
               <Focusable
                 flow-children="column"
@@ -368,9 +387,9 @@ function AddRuleModal({
                   );
                 })}
               </Focusable>
-            </div>
-            {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
-          </Focusable>
+              {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+            </Focusable>
+          </PlayTimeScrollPanel>
         ) : null}
 
         <DialogFooter className={`${playtimeReportsClass}__modal-footer--flat`}>
@@ -409,6 +428,8 @@ export function TrackingStatusPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const initialFocusDoneRef = useRef(false);
   const [configs, setConfigs] = useState<TrackingConfig[]>([]);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [playtimeByGame, setPlaytimeByGame] = useState<Map<string, number>>(() => new Map());
@@ -467,6 +488,20 @@ export function TrackingStatusPage(): JSX.Element {
       });
     return () => { cancelled = true; };
   }, [available, refreshCount, account]);
+
+  useEffect(() => {
+    if (initialFocusDoneRef.current || loading || !account || loadedFor !== account) return;
+    initialFocusDoneRef.current = true;
+    const root = shellRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const target = root.querySelector<HTMLElement>("[data-tracking-mode]")
+        ?? root.querySelector<HTMLElement>("[data-tracking-add]");
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 50);
+    return () => view.clearTimeout(timer);
+  }, [loading, loadedFor, account, configs.length]);
 
   const coverKey = configs.map((item) => `${item.gameId}\0${item.gameName ?? ""}`).join("\n");
   useEffect(() => {
@@ -583,6 +618,15 @@ export function TrackingStatusPage(): JSX.Element {
   const configuredIds = useMemo(() => new Set(configs.map((item) => item.gameId)), [configs]);
   const candidates = useMemo(() => games.filter((game) => !configuredIds.has(game.id)), [games, configuredIds]);
 
+  const counts = useMemo(() => ({
+    all: configs.length,
+    pause: configs.filter((item) => item.status === "pause").length,
+    hidden: configs.filter((item) => item.status === "hidden").length,
+    ignore: configs.filter((item) => item.status === "ignore").length,
+  }), [configs]);
+
+  const activeFilter: RuleFilter = filterMode === "all" || counts[filterMode] > 0 ? filterMode : "all";
+
   const openAddRule = () => {
     if (busy) return;
     if (!candidates.length) {
@@ -635,6 +679,35 @@ export function TrackingStatusPage(): JSX.Element {
             </span>
           </div>
         </MenuItem>
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
+  const openFilterMenu = (target?: EventTarget | null) => {
+    showContextMenu(
+      <Menu label={t("editor.artwork.filterButton")}>
+        <MenuItem
+          selected={activeFilter === "all"}
+          tone={activeFilter === "all" ? "emphasis" : undefined}
+          {...{ "data-tracking-filter": "all" }}
+          onSelected={() => setFilterMode("all")}
+        >
+          {`${activeFilter === "all" ? "✓ " : ""}${t("playtimeScreens.trackingFilterAll")} (${formatNumber(counts.all)})`}
+        </MenuItem>
+        {NEW_RULE_OPTIONS.map((mode) => (
+          counts[mode] > 0 ? (
+            <MenuItem
+              key={mode}
+              selected={activeFilter === mode}
+              tone={activeFilter === mode ? "emphasis" : undefined}
+              {...{ "data-tracking-filter": mode }}
+              onSelected={() => setFilterMode(mode)}
+            >
+              {`${activeFilter === mode ? "✓ " : ""}${t(MODE_LABEL_KEYS[mode])} (${formatNumber(counts[mode])})`}
+            </MenuItem>
+          ) : null
+        ))}
       </Menu>,
       target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
     );
@@ -694,15 +767,6 @@ export function TrackingStatusPage(): JSX.Element {
     );
   };
 
-  const counts = useMemo(() => ({
-    all: configs.length,
-    pause: configs.filter((item) => item.status === "pause").length,
-    hidden: configs.filter((item) => item.status === "hidden").length,
-    ignore: configs.filter((item) => item.status === "ignore").length,
-  }), [configs]);
-
-  const activeFilter: RuleFilter = filterMode === "all" || counts[filterMode] > 0 ? filterMode : "all";
-
   const visibleConfigs = useMemo(() => {
     const subset = activeFilter === "all"
       ? configs.slice()
@@ -748,11 +812,13 @@ export function TrackingStatusPage(): JSX.Element {
     return `${detail} · ${sourceLabel}`;
   };
 
-  const defaultGameCount = Math.max(0, games.length - configs.length);
   const initialLoading = loading && loadedFor !== account;
-  const showInteractiveChrome = available && !initialLoading && !(loadFailed && loadedFor !== account);
+  const showChrome = snapshot.settingsLoaded && available;
+  const showInteractiveChrome = showChrome && !initialLoading && !(loadFailed && loadedFor !== account);
 
+  let topBar: JSX.Element | undefined;
   let content: JSX.Element;
+
   if (!snapshot.settingsLoaded) {
     content = snapshot.lastError ? (
       <PlayTimeEmptyFocus>
@@ -771,225 +837,223 @@ export function TrackingStatusPage(): JSX.Element {
         />
       </PlayTimeEmptyFocus>
     );
-  } else if (initialLoading) {
-    content = <PlayTimeLoadingState />;
-  } else if (loadFailed && loadedFor !== account) {
-    content = (
-      <PlayTimeEmptyFocus>
-        <PlayTimeMessage error>{error}</PlayTimeMessage>
-        <ButtonItem label={t("playtimeSetup.retry")} layout="inline" onClick={refresh}>
-          {t("playtimeSetup.retry")}
-        </ButtonItem>
-      </PlayTimeEmptyFocus>
-    );
   } else {
-    content = (
+    topBar = (
       <>
         <style>{playtimeReportsCss}</style>
-        <DialogBodyText className={`${playtimeReportsClass}__tracking-intro`}>
-          {t("playtimeScreens.trackingRulesIntro")}
-        </DialogBodyText>
-
-        <DialogControlsSection>
-          <SettingsSectionHeader>{t("playtimeScreens.trackingDefaultHeading")}</SettingsSectionHeader>
-          <Field
-            label={configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames")}
-            description={games.length > 0
-              ? t("playtimeScreens.trackingDefaultHint", { count: defaultGameCount, value: formatNumber(defaultGameCount) })
-              : t("playtimeScreens.trackingDefaultHintSimple")}
-            focusable={false}
-          >
-            <span className={`${playtimeReportsClass}__tracking-status-val`}>
-              <span className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`} aria-hidden="true" />
-              {t("playtimeSetup.trackNormally")}
-            </span>
-          </Field>
-          <ButtonItem
-            {...{ "data-tracking-add": "" }}
-            label={t("playtimeScreens.addGameRule")}
-            description={candidates.length > 0 ? t("playtimeScreens.addGameRuleHint") : t("playtimeScreens.emptyCandidates")}
-            layout="inline"
-            disabled={busy}
-            onClick={openAddRule}
-          >
-            {t("playtimeScreens.addAction")}
-          </ButtonItem>
-        </DialogControlsSection>
-
-        {busy ? <BusySpinner /> : null}
-        {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
-
-        <DialogControlsSection>
-          <div className={`${playtimeReportsClass}__tracking-section-bar`}>
-            <div className={`${playtimeReportsClass}__tracking-section-title`}>
-              <SettingsSectionHeader>{t("playtimeScreens.trackingExceptionsHeading")}</SettingsSectionHeader>
-              <span className={`${playtimeReportsClass}__tracking-count`}>{formatNumber(counts.all)}</span>
+        <div className={`${playtimeReportsClass}__header`}>
+          <div className={`${playtimeReportsClass}__header-inner`}>
+            <div className={`${playtimeReportsClass}__activity-header-row`}>
+              <span className={`${playtimeReportsClass}__activity-title`}>
+                {t("playtimeScreens.trackingRulesHeading")}
+              </span>
             </div>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__tracking-controls`}>
+          </div>
+        </div>
+      </>
+    );
+
+    content = initialLoading ? (
+      <PlayTimeLoadingState />
+    ) : loadFailed && loadedFor !== account ? (
+      <div className={`${playtimeReportsClass}__body`}>
+        <PlayTimeMessage error>
+          <div>{error}</div>
+          <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={refresh}>
+            {t("playtimeSetup.retry")}
+          </DialogButton>
+        </PlayTimeMessage>
+      </div>
+    ) : (
+      <div className={playtimeReportsClass}>
+        <Focusable flow-children="column" className={`${playtimeReportsClass}__body`}>
+          {busy ? <BusySpinner /> : null}
+          {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+
+          <Focusable flow-children="column">
+            <div className={`${playtimeReportsClass}__list-header`}>
+              <span className={`${playtimeReportsClass}__list-title`}>
+                {t("playtimeScreens.trackingExceptionsHeading")}
+              </span>
+              <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(visibleConfigs.length)}</span>
+              <div className={`${playtimeReportsClass}__list-rule`} />
               {counts.all > 0 ? (
-                <>
+                <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
                   <FocusableButton
-                    data-tracking-filter="all"
-                    className={`${playtimeReportsClass}__tracking-chip ${activeFilter === "all" ? "is-active" : ""}`}
-                    onClick={() => setFilterMode("all")}
+                    data-tracking-action="filter"
+                    className={`${playtimeReportsClass}__header-btn`}
+                    onClick={(event) => openFilterMenu(event.currentTarget)}
+                    onOKActionDescription={t("editor.artwork.filterActionHint")}
                   >
-                    {`${t("playtimeScreens.trackingFilterAll")} ${formatNumber(counts.all)}`}
+                    {filterIcon}
+                    <span>
+                      {activeFilter === "all"
+                        ? t("editor.artwork.filterButton")
+                        : t(MODE_SHORT_KEYS[activeFilter])}
+                    </span>
+                    {activeFilter !== "all" ? (
+                      <span className={`${playtimeReportsClass}__header-badge`}>1</span>
+                    ) : null}
                   </FocusableButton>
-                  {NEW_RULE_OPTIONS.map((mode) => (
-                    counts[mode] > 0 ? (
-                      <FocusableButton
-                        key={mode}
-                        data-tracking-filter={mode}
-                        className={`${playtimeReportsClass}__tracking-chip ${activeFilter === mode ? "is-active" : ""}`}
-                        onClick={() => setFilterMode(mode)}
-                      >
-                        <span
-                          className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`}
-                          aria-hidden="true"
-                        />
-                        {`${t(MODE_SHORT_KEYS[mode])} ${formatNumber(counts[mode])}`}
-                      </FocusableButton>
-                    ) : null
-                  ))}
                   <FocusableButton
                     data-tracking-action="sort"
                     className={`${playtimeReportsClass}__header-btn`}
                     onClick={(event) => openSortMenu(event.currentTarget)}
                     onOKActionDescription={t("playtimeScreens.sortActionHint")}
                   >
-                    {sortLinesIcon}
+                    {sortArrowIcon}
                     <span>{t(SORT_LABEL_KEYS[sortBy])}</span>
+                    {sortLinesIcon}
                   </FocusableButton>
-                </>
+                </Focusable>
               ) : null}
-              <FocusableButton
-                data-tracking-action="more"
-                className={`${playtimeReportsClass}__header-btn`}
-                onClick={(event) => openMoreMenu(event.currentTarget)}
-                onOKActionDescription={t("playtimeSetup.otherActions")}
-              >
-                {"•••"}
-              </FocusableButton>
-            </Focusable>
-          </div>
+            </div>
 
-          {counts.all === 0 ? (
-            <PlayTimeMessage>
-              <div>{t("playtimeScreens.trackingNoExceptionsTitle")}</div>
-              <div>{t("playtimeScreens.trackingNoExceptionsDesc")}</div>
-            </PlayTimeMessage>
-          ) : visibleConfigs.length === 0 ? (
-            <PlayTimeMessage>
-              <div>{t("playtimeScreens.trackingNoFilteredExceptions")}</div>
-              <DialogButton
-                className={`${playtimeReportsClass}__action-btn`}
-                onClick={() => setFilterMode("all")}
-              >
-                {t("playtimeScreens.trackingShowAllAction")}
-              </DialogButton>
-            </PlayTimeMessage>
-          ) : (
-            <Focusable flow-children="column">
-              {visibleConfigs.map((config) => {
-                const mode = (NEW_RULE_OPTIONS.includes(config.status as RuleMode)
-                  ? config.status
-                  : "pause") as RuleMode;
-                const displayName = config.gameName ?? t("common.unknown");
-                const coverUrls = resolveLandscapeCoverUrls(
-                  config.gameId,
-                  resolvedCovers[config.gameId] ? [resolvedCovers[config.gameId]] : undefined,
-                );
-                return (
-                  <Focusable
-                    key={config.gameId}
-                    flow-children="row"
-                    noFocusRing
-                    {...{ "data-tracking-rule": config.gameId }}
-                    className={`${playtimeReportsClass}__tracking-row`}
-                    onSecondaryButton={() => confirmRemove(config)}
-                    onSecondaryActionDescription={t("playtimeScreens.removeRuleAction")}
-                  >
-                    <div className={`${playtimeReportsClass}__tracking-row-left`}>
-                      <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
-                        <PlayTimeCover gameId={config.gameId} title={displayName} coverUrls={coverUrls} lazy />
+            {counts.all === 0 ? (
+              <PlayTimeMessage>
+                <div>{t("playtimeScreens.trackingNoExceptionsTitle")}</div>
+                <div>{t("playtimeScreens.trackingNoExceptionsDesc")}</div>
+              </PlayTimeMessage>
+            ) : visibleConfigs.length === 0 ? (
+              <PlayTimeMessage>
+                <div>{t("playtimeScreens.trackingNoFilteredExceptions")}</div>
+                <DialogButton
+                  className={`${playtimeReportsClass}__action-btn`}
+                  onClick={() => setFilterMode("all")}
+                >
+                  {t("playtimeScreens.trackingShowAllAction")}
+                </DialogButton>
+              </PlayTimeMessage>
+            ) : (
+              <Focusable flow-children="column">
+                {visibleConfigs.map((config) => {
+                  const mode = (NEW_RULE_OPTIONS.includes(config.status as RuleMode)
+                    ? config.status
+                    : "pause") as RuleMode;
+                  const displayName = config.gameName ?? t("common.unknown");
+                  const coverUrls = resolveLandscapeCoverUrls(
+                    config.gameId,
+                    resolvedCovers[config.gameId] ? [resolvedCovers[config.gameId]] : undefined,
+                  );
+                  return (
+                    <Focusable
+                      key={config.gameId}
+                      flow-children="row"
+                      noFocusRing
+                      {...{ "data-tracking-rule": config.gameId }}
+                      className={`${playtimeReportsClass}__tracking-row`}
+                      onSecondaryButton={() => confirmRemove(config)}
+                      onSecondaryActionDescription={t("playtimeScreens.removeRuleAction")}
+                    >
+                      <div className={`${playtimeReportsClass}__tracking-row-left`}>
+                        <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                          <PlayTimeCover gameId={config.gameId} title={displayName} coverUrls={coverUrls} lazy />
+                        </div>
+                        <div className={`${playtimeReportsClass}__tracking-row-text`}>
+                          <div className={`${playtimeReportsClass}__tracking-row-name`}>{displayName}</div>
+                          <div className={`${playtimeReportsClass}__tracking-row-desc`}>{rowSummary(config)}</div>
+                        </div>
                       </div>
-                      <div className={`${playtimeReportsClass}__tracking-row-text`}>
-                        <div className={`${playtimeReportsClass}__tracking-row-name`}>{displayName}</div>
-                        <div className={`${playtimeReportsClass}__tracking-row-desc`}>{rowSummary(config)}</div>
+                      <div className={`${playtimeReportsClass}__tracking-row-actions`}>
+                        <DialogButton
+                          {...{ "data-tracking-mode": config.gameId }}
+                          className={`${playtimeReportsClass}__tracking-dropdown`}
+                          disabled={busy}
+                          onClick={(event) => openRuleMenu(config, event.currentTarget)}
+                        >
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                            <span
+                              className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`}
+                              aria-hidden="true"
+                            />
+                            {t(MODE_LABEL_KEYS[mode])}
+                          </span>
+                          {chevronDownIcon}
+                        </DialogButton>
+                        <DialogButton
+                          {...{ "data-tracking-remove": config.gameId }}
+                          className={`${playtimeReportsClass}__tracking-remove-btn`}
+                          aria-label={t("playtimeScreens.removeRuleAction")}
+                          disabled={busy}
+                          onClick={() => confirmRemove(config)}
+                        >
+                          {trashIcon}
+                        </DialogButton>
                       </div>
-                    </div>
-                    <div className={`${playtimeReportsClass}__tracking-row-actions`}>
-                      <DialogButton
-                        {...{ "data-tracking-mode": config.gameId }}
-                        className={`${playtimeReportsClass}__tracking-dropdown`}
-                        disabled={busy}
-                        onClick={(event) => openRuleMenu(config, event.currentTarget)}
-                      >
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                          <span
-                            className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--${mode}`}
-                            aria-hidden="true"
-                          />
-                          {t(MODE_LABEL_KEYS[mode])}
-                        </span>
-                        {chevronDownIcon}
-                      </DialogButton>
-                      <DialogButton
-                        {...{ "data-tracking-remove": config.gameId }}
-                        className={`${playtimeReportsClass}__tracking-remove-btn`}
-                        aria-label={t("playtimeScreens.removeRuleAction")}
-                        disabled={busy}
-                        onClick={() => confirmRemove(config)}
-                      >
-                        {trashIcon}
-                      </DialogButton>
-                    </div>
-                  </Focusable>
-                );
-              })}
-            </Focusable>
-          )}
-        </DialogControlsSection>
+                    </Focusable>
+                  );
+                })}
+              </Focusable>
+            )}
+          </Focusable>
 
-        <DialogControlsSection>
-          <SettingsSectionHeader>{t("playtimeScreens.ruleModes")}</SettingsSectionHeader>
-          {NEW_RULE_OPTIONS.map((mode) => (
+          <DialogControlsSection>
+            <SettingsSectionHeader>{t("playtimeScreens.trackingDefaultHeading")}</SettingsSectionHeader>
+            <ButtonItem
+              {...{ "data-tracking-add": "" }}
+              label={t("playtimeScreens.addGameRule")}
+              description={candidates.length > 0 ? t("playtimeScreens.addGameRuleHint") : t("playtimeScreens.emptyCandidates")}
+              layout="inline"
+              disabled={busy}
+              onClick={openAddRule}
+            >
+              {t("playtimeScreens.addAction")}
+            </ButtonItem>
             <Field
-              key={mode}
-              label={t(MODE_LABEL_KEYS[mode])}
-              description={t(MODE_DESC_KEYS[mode])}
+              label={configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames")}
+              description={t("playtimeScreens.trackingDefaultHintSimple")}
               focusable={false}
             >
-              <div className={`${playtimeReportsClass}__tracking-effects`}>
-                <span
-                  className={`${playtimeReportsClass}__tracking-effect-tag ${mode === "hidden" ? `${playtimeReportsClass}__tracking-effect-tag--on` : `${playtimeReportsClass}__tracking-effect-tag--off`}`}
-                >
-                  {mode === "hidden" ? t("playtimeScreens.trackingRecordingOn") : t("playtimeScreens.trackingRecordingOff")}
-                </span>
-                <span
-                  className={`${playtimeReportsClass}__tracking-effect-tag ${mode === "pause"
-                    ? `${playtimeReportsClass}__tracking-effect-tag--on`
-                    : mode === "hidden"
-                      ? `${playtimeReportsClass}__tracking-effect-tag--hidden`
-                      : `${playtimeReportsClass}__tracking-effect-tag--excluded`}`}
-                >
-                  {mode === "pause"
-                    ? t("playtimeScreens.trackingReportsShown")
-                    : mode === "hidden"
-                      ? t("playtimeScreens.trackingReportsHidden")
-                      : t("playtimeScreens.trackingReportsExcluded")}
-                </span>
-              </div>
+              <span className={`${playtimeReportsClass}__tracking-status-val`}>
+                <span className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`} aria-hidden="true" />
+                {t("playtimeSetup.trackNormally")}
+              </span>
             </Field>
-          ))}
-        </DialogControlsSection>
-      </>
+          </DialogControlsSection>
+
+          <DialogControlsSection>
+            <SettingsSectionHeader>{t("playtimeScreens.ruleModes")}</SettingsSectionHeader>
+            {NEW_RULE_OPTIONS.map((mode) => (
+              <Field
+                key={mode}
+                label={t(MODE_LABEL_KEYS[mode])}
+                description={t(MODE_DESC_KEYS[mode])}
+                focusable={false}
+              >
+                <div className={`${playtimeReportsClass}__tracking-effects`}>
+                  <span
+                    className={`${playtimeReportsClass}__tracking-effect-tag ${mode === "hidden" ? `${playtimeReportsClass}__tracking-effect-tag--on` : `${playtimeReportsClass}__tracking-effect-tag--off`}`}
+                  >
+                    {mode === "hidden" ? t("playtimeScreens.trackingRecordingOn") : t("playtimeScreens.trackingRecordingOff")}
+                  </span>
+                  <span
+                    className={`${playtimeReportsClass}__tracking-effect-tag ${mode === "pause"
+                      ? `${playtimeReportsClass}__tracking-effect-tag--on`
+                      : mode === "hidden"
+                        ? `${playtimeReportsClass}__tracking-effect-tag--hidden`
+                        : `${playtimeReportsClass}__tracking-effect-tag--excluded`}`}
+                  >
+                    {mode === "pause"
+                      ? t("playtimeScreens.trackingReportsShown")
+                      : mode === "hidden"
+                        ? t("playtimeScreens.trackingReportsHidden")
+                        : t("playtimeScreens.trackingReportsExcluded")}
+                  </span>
+                </div>
+              </Field>
+            ))}
+          </DialogControlsSection>
+        </Focusable>
+      </div>
     );
   }
 
   return (
     <PlayTimePageShell
       title={t("playtimeScreens.trackingRulesHeading")}
+      shellRef={shellRef}
+      hideHeader={showChrome}
+      topBar={topBar}
       onOptionsButton={showInteractiveChrome && candidates.length > 0 ? openAddRule : undefined}
       onOptionsActionDescription={showInteractiveChrome && candidates.length > 0 ? t("playtimeScreens.addGameRule") : undefined}
       onMenuButton={showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined}
