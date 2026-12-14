@@ -1327,10 +1327,15 @@ mod tests {
             "50k stats smoke: summary={summary:?}, daily-month={daily:?}, two-week={two_weeks:?}"
         );
         // Debug builds under a parallel test load run several times slower than release
-        // (release: ~20/60/7 ms); the query-plan tests guard index use, this guards gross regressions.
-        assert!(summary.as_millis() < 1000, "summary took {summary:?}");
-        assert!(daily.as_millis() < 1000, "daily-month took {daily:?}");
-        assert!(two_weeks.as_millis() < 1000, "two-week took {two_weeks:?}");
+        // (release: ~20/60/7 ms), and a month-to-date scan grows up to 31 days late in the month.
+        // The query-plan tests guard index use; this guards gross regressions without CI flaking.
+        let budget_ms: u128 = if cfg!(debug_assertions) { 5000 } else { 1000 };
+        assert!(summary.as_millis() < budget_ms, "summary took {summary:?}");
+        assert!(daily.as_millis() < budget_ms, "daily-month took {daily:?}");
+        assert!(
+            two_weeks.as_millis() < budget_ms,
+            "two-week took {two_weeks:?}"
+        );
         drop(connection);
         let _ = fs::remove_file(&path);
         let _ = fs::remove_file(path.with_extension("db-wal"));
