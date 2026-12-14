@@ -1199,6 +1199,22 @@ describe("PlayTime screens", () => {
     expect(appendUnseenSessions(shown.slice(0, 2), older).map((item) => item.sessionId)).toEqual(["s0", "s1", "b", "c"]);
   });
 
+  it("keeps Clear search visible and restores tracked games after an unmatched search", async () => {
+    const render = () => ManualAdjustPage();
+    let tree = nodes(await renderWithEffects(render));
+    const clear = () => tree.find((node) => node.props["data-manage-action"] === "clear-search")!;
+    expect(clear().props.disabled).toBe(true);
+    const input = tree.find((node) => node.type === "TextField")!;
+    (input.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "no-such-title" } });
+    tree = nodes(renderOnce(render));
+    expect(reportGameRows(tree)).toHaveLength(0);
+    expect(clear().props.disabled).toBe(false);
+    press(clear());
+    tree = nodes(renderOnce(render));
+    expect(reportGameRows(tree)).toHaveLength(1);
+    expect(clear().props.disabled).toBe(true);
+  });
+
   it("lists every unplayed library game in Add game", async () => {
     const unplayed = Array.from({ length: 45 }, (_, index) => ({ game: { id: `u${index}`, name: `Unplayed ${index}` }, files: [] }));
     state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }, ...unplayed]);

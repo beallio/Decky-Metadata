@@ -102,6 +102,9 @@ const managePickerCss = `
   flex: 1 1 220px;
   min-width: 0;
 }
+.${playtimeReportsClass}__picker-tools [data-manage-action="clear-search"].DialogButton {
+  height: 40px !important;
+}
 .${playtimeReportsClass}__picker-sort-label,
 .${playtimeReportsClass}__picker-total-label {
   color: #8b929a;
@@ -965,15 +968,18 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                 onChange={(event) => setSearch(event.currentTarget.value)}
               />
             </div>
-            {search ? (
-              <DialogButton
-                data-manage-action="clear-search"
-                className={`${playtimeReportsClass}__header-btn`}
-                onClick={() => setSearch("")}
-              >
-                {t("playtimeSetup.clearSearch")}
-              </DialogButton>
-            ) : null}
+            <DialogButton
+              data-manage-action="clear-search"
+              className={`${playtimeReportsClass}__header-btn`}
+              disabled={!search}
+              focusable={!!search}
+              onClick={() => {
+                takeNativeFocus(shellRef.current?.querySelector(`.${playtimeReportsClass}__picker-search input`) ?? null);
+                setSearch("");
+              }}
+            >
+              {t("playtimeSetup.clearSearch")}
+            </DialogButton>
             <span className={`${playtimeReportsClass}__picker-sort-label`}>{t("playtimeSetup.sortBy")}</span>
             <DialogButton
               data-manage-action="sort"
@@ -1019,11 +1025,6 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
               )) : (
                 <PlayTimeMessage>
                   <div>{search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity")}</div>
-                  {search.trim() ? (
-                    <DialogButton className={`${playtimeReportsClass}__action-btn`} onClick={() => setSearch("")}>
-                      {t("playtimeSetup.clearSearch")}
-                    </DialogButton>
-                  ) : null}
                 </PlayTimeMessage>
               )}
             </Focusable>
