@@ -74,9 +74,17 @@ export function applyReportFilters<T extends FilterableReportGame>(
   });
 }
 
+export function minSecondsLabelKey(minSeconds: ReportsFilterState["minSeconds"]): string {
+  if (minSeconds === 1800) return "playtimeScreens.filterMinTime30m";
+  if (minSeconds === 3600) return "playtimeScreens.filterMinTime1h";
+  if (minSeconds === 10800) return "playtimeScreens.filterMinTime3h";
+  return "playtimeScreens.filterMinTimeAny";
+}
+
 export type ReportsFilterModalProps = {
   initialFilter: ReportsFilterState;
   initialScope: PlaytimeScope;
+  showScope?: boolean;
   onApply: (filter: ReportsFilterState, scope: PlaytimeScope) => void;
   closeModal?: () => void;
 };
@@ -84,6 +92,7 @@ export type ReportsFilterModalProps = {
 export function ReportsFilterModal({
   initialFilter,
   initialScope,
+  showScope = true,
   onApply,
   closeModal,
 }: ReportsFilterModalProps): JSX.Element {
@@ -101,7 +110,7 @@ export function ReportsFilterModal({
     setDraftScope(initialScope);
   };
 
-  const canReset = countActiveReportFilters(draft) > 0 || draftScope !== initialScope;
+  const canReset = countActiveReportFilters(draft) > 0 || (showScope && draftScope !== initialScope);
 
   const scopeOptions: Array<{ data: PlaytimeScope; label: string }> = [
     { data: "all", label: t("playtimeScreens.allDevices") },
@@ -166,12 +175,14 @@ export function ReportsFilterModal({
               }}
             />
           </div>
-          <DropdownItem
-            label={t("playtimeScreens.scope")}
-            selectedOption={draftScope}
-            rgOptions={scopeOptions}
-            onChange={(option) => setDraftScope(option.data as PlaytimeScope)}
-          />
+          {showScope ? (
+            <DropdownItem
+              label={t("playtimeScreens.scope")}
+              selectedOption={draftScope}
+              rgOptions={scopeOptions}
+              onChange={(option) => setDraftScope(option.data as PlaytimeScope)}
+            />
+          ) : null}
           <DropdownItem
             label={t("playtimeScreens.filterSourceHeading")}
             selectedOption={draft.source}

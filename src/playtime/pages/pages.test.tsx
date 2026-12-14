@@ -1301,20 +1301,38 @@ describe("PlayTime screens", () => {
     expect(appendUnseenSessions(shown.slice(0, 2), older).map((item) => item.sessionId)).toEqual(["s0", "s1", "b", "c"]);
   });
 
-  it("keeps Clear search visible and restores tracked games after an unmatched search", async () => {
+  it("uses report-style game rows and a report-style Filter modal with active filter chips on ManualAdjustPage", async () => {
     const render = () => ManualAdjustPage();
     let tree = nodes(await renderWithEffects(render));
-    const clear = () => tree.find((node) => node.props["data-manage-action"] === "clear-search")!;
-    expect(clear().props.disabled).toBe(true);
-    const input = tree.find((node) => node.type === "TextField")!;
-    (input.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "no-such-title" } });
+    // Report-style list header: no inline TextField or Clear search button at the top.
+    expect(tree.some((node) => node.type === "TextField")).toBe(false);
+    expect(tree.some((node) => node.props["data-manage-action"] === "clear-search")).toBe(false);
+    // Game rows match the Game Report styling (default report variant, bar/share metadata, not picker variant).
+    const initialRows = reportGameRows(tree);
+    expect(initialRows).toHaveLength(1);
+    expect(String(initialRows[0]!.props.className ?? "")).not.toContain("__game-row--picker");
+    const rowNodes = nodes(initialRows[0]!);
+    expect(rowNodes.some((node) => String(node.props.className ?? "").includes("__row-bar-fill"))).toBe(true);
+    expect(rowNodes.some((node) => String(node.props.className ?? "").includes("__row-share") && node.props.children === "playtimeScreens.allTimeShare")).toBe(true);
+
+    // Pressing the Filter button opens ReportsFilterModal without the scope dropdown.
+    const filterBtn = tree.find((node) => node.props["data-manage-action"] === "filter")!;
+    expect(filterBtn).toBeDefined();
+    press(filterBtn);
+    const filterModal = lastModal<{
+      showScope?: boolean;
+      onApply: (filter: { search: string; source: string; activity: string; minSeconds: number }, scope: string) => void;
+    }>();
+    expect(filterModal.props.showScope).toBe(false);
+    filterModal.props.onApply({ search: "no-such-title", source: "all", activity: "any", minSeconds: 0 }, "all");
     tree = nodes(renderOnce(render));
     expect(reportGameRows(tree)).toHaveLength(0);
-    expect(clear().props.disabled).toBe(false);
-    press(clear());
+    const clearFilters = tree.find((node) => node.props["data-manage-action"] === "clear-filters")!;
+    expect(clearFilters).toBeDefined();
+    press(clearFilters);
     tree = nodes(renderOnce(render));
     expect(reportGameRows(tree)).toHaveLength(1);
-    expect(clear().props.disabled).toBe(true);
+    expect(tree.some((node) => node.props["data-manage-action"] === "clear-filters")).toBe(false);
   });
 
   it("does not offer a zero-total editor for excluded dictionary games or a missing report row", async () => {
@@ -1837,10 +1855,12 @@ describe("PlayTime screens", () => {
       .props.onChanged("old result");
     tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     expect(tree.some((node) => node.props.children === "old result")).toBe(true);
-    // The account-wide action is independent of the search filter: hide every row and it stays available.
-    (tree.find((node) => node.type === "TextField")!.props.onChange as (event: { currentTarget: { value: string } }) => void)(
-      { currentTarget: { value: "no-such-title" } },
-    );
+    // The account-wide action is independent of the active filter: hide every row and it stays available.
+    press(tree.find((node) => node.props["data-manage-action"] === "filter")!);
+    const filterModal = lastModal<{
+      onApply: (filter: { search: string; source: string; activity: string; minSeconds: number }, scope: string) => void;
+    }>();
+    filterModal.props.onApply({ search: "no-such-title", source: "all", activity: "any", minSeconds: 0 }, "all");
     tree = nodes(renderOnce(() => ManualAdjustPage()));
     const pageHeader = tree.find((node) => String(node.props.className ?? "").includes("__header"))!;
     expect(nodes(pageHeader).some((node) => node.props["data-manage-action"] === "cleanup-all")).toBe(false);
@@ -2277,7 +2297,8 @@ describe("PlayTime screens", () => {
       name: string;
       render: () => React.ReactNode;
       firstControlType: string;
-      firstControlLabel: string;
+      firstControlLabel?: string;
+      firstControlAction?: string;
       firstControlScopeClass?: string;
     }> = [
       {
@@ -2295,9 +2316,9 @@ describe("PlayTime screens", () => {
       {
         name: "ManualAdjustPage",
         render: () => ManualAdjustPage(),
-        firstControlType: "TextField",
-        firstControlLabel: "playtimeScreens.filterSearchLabel",
-        // Header carries cleanup/add buttons; the page body's search field is the entry control.
+        firstControlType: "DialogButton",
+        firstControlAction: "filter",
+        // Report-style list header carries Filter/Sort controls at the top of the page body.
         firstControlScopeClass: "__body",
       },
     ];
@@ -2343,7 +2364,12 @@ describe("PlayTime screens", () => {
         node.type === "DropdownItem" || node.type === "ButtonItem" || node.type === "DialogButton" || node.type === "TextField",
       )!;
       expect(firstControl.type, `${page.name} first control type`).toBe(page.firstControlType);
-      expect(firstControl.props.label, `${page.name} first control label`).toBe(page.firstControlLabel);
+      if (page.firstControlLabel) {
+        expect(firstControl.props.label, `${page.name} first control label`).toBe(page.firstControlLabel);
+      }
+      if (page.firstControlAction) {
+        expect(firstControl.props["data-manage-action"], `${page.name} first control action`).toBe(page.firstControlAction);
+      }
       expect(firstControl.props.disabled, `${page.name} first control enabled`).not.toBe(true);
       state.ui.navigateBack.mockClear();
       (loadedRoot.props.onCancelButton as () => void)();

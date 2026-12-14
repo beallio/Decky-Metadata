@@ -177,4 +177,16 @@ describe("ReportsFilterModal and filter helpers", () => {
     );
     expect(closeModal).toHaveBeenCalledOnce();
   });
+
+  it("omits the scope dropdown when showScope is false", () => {
+    mocks.hookCursor = 0;
+    const tree = nodes(ReportsFilterModal({
+      initialFilter: DEFAULT_REPORTS_FILTER,
+      initialScope: "all",
+      showScope: false,
+      onApply: vi.fn(),
+    }));
+    expect(tree.some((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.scope")).toBe(false);
+    expect(tree.some((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.filterSourceHeading")).toBe(true);
+  });
 });

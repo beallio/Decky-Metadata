@@ -34,6 +34,7 @@ import {
   getGamesDictionary,
   perGameOverallStatistics,
   resolveCovers,
+  statisticsForLastTwoWeeks,
   syncStatus as fetchSyncStatus,
 } from "../api";
 import type { PlaytimeGame, PlaytimeOverallStats, PlaytimeSession } from "../api";
@@ -43,7 +44,7 @@ import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { isNativeNonSteamShortcut, isNativeSteamGame, steamInternals } from "../../steam/core";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
-import { inlineStatusStyle } from "../../styles";
+import { FocusableButton, inlineStatusStyle } from "../../styles";
 import { currentRouteHistoryKey } from "../../settingsRoute";
 import { DurationControls } from "../components/DurationControls";
 import { classifyGameSource, PlayTimeCover, PlayTimeGameRow, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
@@ -55,6 +56,15 @@ import {
   formatSessionWindowLabel,
   SessionEditModal,
 } from "../components/SessionEditModal";
+import {
+  applyReportFilters,
+  countActiveReportFilters,
+  DEFAULT_REPORTS_FILTER,
+  minSecondsLabelKey,
+  ReportsFilterModal,
+  type ReportsFilterState,
+} from "../components/ReportsFilterModal";
+import { assignGameColors, rankedGameColors } from "../gameColors";
 import {
   playtimeReportsClass,
   playtimeReportsCss,
@@ -89,93 +99,27 @@ export function olderSessionsRequest(shown: number, readOffset: number): { offse
 const routeModalEntries = new Set<string>();
 const MAX_ROUTE_MODAL_ENTRIES = 50;
 
+const filterIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" />
+  </svg>
+);
+
 const sortArrowIcon = (
   <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
     <path d="M1.5 3.5h9L6 9.5 1.5 3.5Z" />
   </svg>
 );
 
-const MANAGE_FOCUS_PREFIX = "playtime-manage-";
+const sortLinesIcon = (
+  <svg width="16" height="14" viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="1" width="18" height="2.2" rx="1" />
+    <rect x="0" y="6" width="13" height="2.2" rx="1" />
+    <rect x="0" y="11" width="8" height="2.2" rx="1" />
+  </svg>
+);
 
-/** Manage picker additions; reportsStyles owns the shared header, list and row rules. */
-const managePickerCss = `
-.${playtimeReportsClass}__picker-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  min-width: 0;
-}
-.${playtimeReportsClass}__picker-search {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.${playtimeReportsClass}__picker-tools [data-manage-action="clear-search"].DialogButton {
-  height: 40px !important;
-}
-.${playtimeReportsClass}__picker-sort-label,
-.${playtimeReportsClass}__picker-total-label {
-  color: #8b929a;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.${playtimeReportsClass}__game-row--picker {
-  box-sizing: border-box;
-  min-height: 68px;
-  padding: 6px 10px;
-  background: #23262e;
-  border-radius: 2px;
-}
-.${playtimeReportsClass}__game-row--picker:hover:not(.gpfocus):not(:focus) {
-  background: #2d323c;
-}
-/* Match SteamOS native Field.gpfocus light-gray row highlight (#3d4450, white text). */
-.${playtimeReportsClass}__game-row--picker.gpfocus,
-.${playtimeReportsClass}__game-row--picker:focus {
-  background: #3d4450;
-}
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__row-name,
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__row-duration {
-  color: #ffffff;
-  font-size: 18px;
-}
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__row-meta {
-  gap: 2px 6px;
-}
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__picker-meta-item,
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__picker-meta-dot {
-  color: #8b929a;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.${playtimeReportsClass}__game-row--picker .${playtimeReportsClass}__row-chevron {
-  color: #8b929a;
-  opacity: 1;
-  transform: none;
-}
-.${playtimeReportsClass}__game-row--picker.gpfocus .${playtimeReportsClass}__row-name,
-.${playtimeReportsClass}__game-row--picker:focus .${playtimeReportsClass}__row-name,
-.${playtimeReportsClass}__game-row--picker.gpfocus .${playtimeReportsClass}__row-duration,
-.${playtimeReportsClass}__game-row--picker:focus .${playtimeReportsClass}__row-duration {
-  color: #ffffff;
-}
-.${playtimeReportsClass}__game-row--picker.gpfocus .${playtimeReportsClass}__picker-meta-item,
-.${playtimeReportsClass}__game-row--picker:focus .${playtimeReportsClass}__picker-meta-item,
-.${playtimeReportsClass}__game-row--picker.gpfocus .${playtimeReportsClass}__picker-meta-dot,
-.${playtimeReportsClass}__game-row--picker:focus .${playtimeReportsClass}__picker-meta-dot {
-  color: #dcdedf;
-}
-.${playtimeReportsClass}__game-row--picker.gpfocus .${playtimeReportsClass}__row-chevron,
-.${playtimeReportsClass}__game-row--picker:focus .${playtimeReportsClass}__row-chevron {
-  color: #ffffff;
-}
-`;
+const MANAGE_FOCUS_PREFIX = "playtime-manage-";
 
 /** The picker reorders rows, so hand gamepad focus back to the same game by id. */
 function manageRowElement(root: Element | null | undefined, gameId: string): HTMLElement | null {
@@ -1055,8 +999,9 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
+  const [recentIds, setRecentIds] = useState<Set<string>>(() => new Set());
   const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
-  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<ReportsFilterState>(() => ({ ...DEFAULT_REPORTS_FILTER }));
   const [sortBy, setSortBy] = useState<ManageSortOption>("mostPlayed");
   const [loading, setLoading] = useState(true);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -1107,7 +1052,10 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     void Promise.all([
       fetchPlaytimeInformation("all"), perGameOverallStatistics("all"),
       getGamesDictionary(), getAllTrackingConfigs(), getAllGameAssociations(),
-    ]).then(([information, items, dictionary, configs, associations]) => {
+      typeof statisticsForLastTwoWeeks === "function"
+        ? statisticsForLastTwoWeeks("all").catch(() => [])
+        : Promise.resolve([]),
+    ]).then(([information, items, dictionary, configs, associations, recent]) => {
       if (cancelled) return;
       // Both reports exclude hidden/ignored identities. Absence from totals alone never means zero.
       const unique = new Map<string, PlaytimeGame>();
@@ -1137,6 +1085,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
       setGames(sortedGames);
       setOverall(items);
+      setRecentIds(new Set((recent ?? []).map((entry) => entry.game.id)));
       setLoadedFor(account);
       setLoading(false);
     }).catch((cause: unknown) => {
@@ -1167,7 +1116,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         onChanged={(message) => {
           if (!entry) {
             addedGame.current = targetGame.id;
-            setSearch("");
+            setFilters({ ...DEFAULT_REPORTS_FILTER });
           }
           cleanup.reset();
           setStatusMessage(message);
@@ -1217,10 +1166,27 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     () => games.filter((game) => !trackedIds.has(game.id)),
     [games, trackedIds],
   );
+  const barColorByGameId = useMemo(() => {
+    const ranked = rankedGameColors(overall);
+    const byTime = overall.slice().sort((left, right) => right.totalTime - left.totalTime);
+    return assignGameColors(byTime.map((item) => item.game.id), ranked);
+  }, [overall]);
+  const totalTime = useMemo(
+    () => overall.reduce((sum, item) => sum + Math.max(0, item.totalTime), 0),
+    [overall],
+  );
+  const maxGameTime = useMemo(
+    () => overall.reduce((max, item) => (item.totalTime > max ? item.totalTime : max), 0),
+    [overall],
+  );
+  const activeFilterCount = countActiveReportFilters(filters);
 
   const filteredOverall = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const list = overall.filter((item) => !query || item.game.name.toLowerCase().includes(query));
+    const filterable = overall.map((item) => ({
+      ...item,
+      sessions: item.totalSessions,
+    }));
+    const list = applyReportFilters(filterable, filters, recentIds);
     return list.slice().sort((left, right) => {
       if (sortBy === "name") return left.game.name.localeCompare(right.game.name);
       if (sortBy === "recentlyLaunched") {
@@ -1229,7 +1195,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       }
       return (right.totalTime - left.totalTime) || left.game.name.localeCompare(right.game.name);
     });
-  }, [overall, search, sortBy]);
+  }, [overall, filters, recentIds, sortBy]);
 
   useEffect(() => {
     if (initialFocusDoneRef.current || loading || !account || loadedFor !== account) return;
@@ -1265,6 +1231,30 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, loading, shownCoverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
+
+  const openFilterModal = () => {
+    let modal: { Close: () => void } | undefined;
+    modal = showOwned(
+      <ReportsFilterModal
+        initialFilter={filters}
+        initialScope="all"
+        showScope={false}
+        onApply={(nextFilter) => setFilters(nextFilter)}
+        closeModal={() => modal?.Close()}
+      />,
+    );
+  };
 
   const openSortMenu = (target?: EventTarget | null) => {
     const focusedKey = nativeFocusedElement()?.closest?.("[data-playtime-focus-key]")?.getAttribute("data-playtime-focus-key") ?? "";
@@ -1346,7 +1336,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   } else {
     topBar = (
       <>
-        <style>{playtimeReportsCss}{managePickerCss}</style>
+        <style>{playtimeReportsCss}</style>
         <div className={`${playtimeReportsClass}__header`}>
           <div className={`${playtimeReportsClass}__header-inner`}>
             <div className={`${playtimeReportsClass}__activity-header-row`}>
@@ -1376,59 +1366,92 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
           {cleanup.error ? <PlayTimeMessage error>{cleanup.error}</PlayTimeMessage> : null}
 
-          <Focusable flow-children="row" className={`${playtimeReportsClass}__picker-tools`}>
-            <div className={`${playtimeReportsClass}__picker-search`}>
-              <TextField
-                label={t("playtimeScreens.filterSearchLabel")}
-                value={search}
-                onChange={(event) => setSearch(event.currentTarget.value)}
-              />
-            </div>
-            <DialogButton
-              data-manage-action="clear-search"
-              className={`${playtimeReportsClass}__header-btn`}
-              disabled={!search}
-              focusable={!!search}
-              onClick={() => {
-                takeNativeFocus(shellRef.current?.querySelector(`.${playtimeReportsClass}__picker-search input`) ?? null);
-                setSearch("");
-              }}
-            >
-              {t("playtimeSetup.clearSearch")}
-            </DialogButton>
-            <span className={`${playtimeReportsClass}__picker-sort-label`}>{t("playtimeSetup.sortBy")}</span>
-            <DialogButton
-              data-manage-action="sort"
-              className={`${playtimeReportsClass}__header-btn`}
-              onClick={(event) => openSortMenu(event.currentTarget)}
-              onOKActionDescription={t("playtimeScreens.sortActionHint")}
-            >
-              {sortArrowIcon}
-              <span>{t(`playtimeSetup.sort_${sortBy}`)}</span>
-            </DialogButton>
-          </Focusable>
-
           <Focusable flow-children="column">
             <div className={`${playtimeReportsClass}__list-header`}>
               <span className={`${playtimeReportsClass}__list-title`}>{t("playtimeScreens.trackedGames")}</span>
               <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(filteredOverall.length)}</span>
               <div className={`${playtimeReportsClass}__list-rule`} />
-              <span className={`${playtimeReportsClass}__picker-total-label`}>{t("playtimeScreens.total")}</span>
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
+                <FocusableButton
+                  data-manage-action="filter"
+                  className={`${playtimeReportsClass}__header-btn`}
+                  onClick={openFilterModal}
+                  onOKActionDescription={t("editor.artwork.filterActionHint")}
+                >
+                  {filterIcon}
+                  <span>{t("editor.artwork.filterButton")}</span>
+                  {activeFilterCount > 0 ? (
+                    <span className={`${playtimeReportsClass}__header-badge`}>{formatNumber(activeFilterCount)}</span>
+                  ) : null}
+                </FocusableButton>
+                <FocusableButton
+                  data-manage-action="sort"
+                  className={`${playtimeReportsClass}__header-btn`}
+                  onClick={(event) => openSortMenu(event.currentTarget)}
+                  onOKActionDescription={t("playtimeScreens.sortActionHint")}
+                >
+                  {sortArrowIcon}
+                  <span>{t(`playtimeSetup.sort_${sortBy}`)}</span>
+                  {sortLinesIcon}
+                </FocusableButton>
+              </Focusable>
             </div>
+
+            {activeFilterCount > 0 ? (
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__active-filters`}>
+                {filters.search.trim() ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {t("playtimeScreens.searchChip", { query: filters.search.trim() })}
+                  </span>
+                ) : null}
+                {filters.source !== "all" ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {filters.source === "steam"
+                      ? t("playtimeScreens.filterSourceSteam")
+                      : t("playtimeScreens.filterSourceNonSteam")}
+                  </span>
+                ) : null}
+                {filters.activity !== "any" ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {filters.activity === "recent"
+                      ? t("playtimeScreens.filterActivityRecent")
+                      : t("playtimeScreens.filterActivityMulti")}
+                  </span>
+                ) : null}
+                {filters.minSeconds > 0 ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {t(minSecondsLabelKey(filters.minSeconds))}
+                  </span>
+                ) : null}
+                <FocusableButton
+                  data-manage-action="clear-filters"
+                  className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
+                  onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                  onOKActionDescription={t("playtimeScreens.clearFilters")}
+                >
+                  {t("playtimeScreens.clearFilters")}
+                </FocusableButton>
+              </Focusable>
+            ) : null}
 
             <Focusable flow-children="column" className={`${playtimeReportsClass}__game-list`}>
               {filteredOverall.length > 0 ? filteredOverall.map((item, index) => (
                 <PlayTimeGameRow
                   key={item.game.id}
-                  variant="picker"
                   gameId={item.game.id}
                   title={item.game.name}
                   seconds={item.totalTime}
+                  maxSeconds={maxGameTime}
+                  totalPeriodSeconds={totalTime}
+                  sharePeriod="allTime"
                   sessions={item.totalSessions}
                   lastPlayedLabel={item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined}
                   displayTime={snapshot.settings.displayTime}
                   coverScale={snapshot.settings.coverScale}
+                  recent={recentIds.has(item.game.id)}
+                  barColor={barColorByGameId.get(item.game.id)}
                   resolvedCoverUrl={resolvedCovers[item.game.id]}
+                  onCoverMissing={handleCoverMissing}
                   focusKey={`${MANAGE_FOCUS_PREFIX}${item.game.id}`}
                   initialFocus={index === 0}
                   actionDescription={t("playtimeScreens.adjustTimeHeading")}
@@ -1438,9 +1461,19 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                     openManageModal(item.game, null, opener);
                   }}
                 />
-              )) : (
+              )) : activeFilterCount > 0 && overall.length > 0 ? (
                 <PlayTimeMessage>
-                  <div>{search.trim() ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.noGameActivity")}</div>
+                  <div>{t("playtimeScreens.noMatchingGames")}</div>
+                  <DialogButton
+                    className={`${playtimeReportsClass}__action-btn`}
+                    onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                  >
+                    {t("playtimeScreens.clearFilters")}
+                  </DialogButton>
+                </PlayTimeMessage>
+              ) : (
+                <PlayTimeMessage>
+                  <div>{t("playtimeScreens.noGameActivity")}</div>
                 </PlayTimeMessage>
               )}
             </Focusable>
@@ -1483,6 +1516,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       shellRef={shellRef}
       hideHeader={showChrome}
       topBar={topBar}
+      onSecondaryButton={showChrome ? openFilterModal : undefined}
+      onSecondaryActionDescription={showChrome ? t("editor.artwork.filterActionHint") : undefined}
       onOptionsButton={showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined}
       onOptionsActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
       onMenuButton={showChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined}

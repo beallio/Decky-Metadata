@@ -37,6 +37,7 @@ import {
   applyReportFilters,
   countActiveReportFilters,
   DEFAULT_REPORTS_FILTER,
+  minSecondsLabelKey,
   ReportsFilterModal,
   type ReportsFilterState,
 } from "../components/ReportsFilterModal";
@@ -222,13 +223,6 @@ const sortLinesIcon = (
     <rect x="0" y="11" width="8" height="2.2" rx="1" />
   </svg>
 );
-
-const minSecondsLabelKey = (minSeconds: ReportsFilterState["minSeconds"]): string => {
-  if (minSeconds === 1800) return "playtimeScreens.filterMinTime30m";
-  if (minSeconds === 3600) return "playtimeScreens.filterMinTime1h";
-  if (minSeconds === 10800) return "playtimeScreens.filterMinTime3h";
-  return "playtimeScreens.filterMinTimeAny";
-};
 
 export function ReportsPage(): JSX.Element {
   const t = useT();
