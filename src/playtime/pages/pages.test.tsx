@@ -2497,7 +2497,10 @@ describe("PlayTime screens", () => {
 
     state.hookCursor = 0;
     state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
     state.effectDeps = [];
+    state.effectCleanup = [];
     const associations = nodes(await renderWithEffects(() => AssociationsPage()));
     const create = associations.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
     expect(create.props.children).toBe("playtimeScreens.createAction");
@@ -2505,32 +2508,46 @@ describe("PlayTime screens", () => {
     await Promise.resolve();
     await Promise.resolve();
     const closeAssociations = vi.fn();
-    const associationModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+    const associationWrapper = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>;
+    const associationModal = associationWrapper.props.modal;
     state.hookCursor = 0;
     state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
     state.effectDeps = [];
-    const associationTree = nodes(React.cloneElement(associationModal, { closeModal: closeAssociations }));
-    const associationConfirm = associationTree.find((node) => node.type === "ConfirmModal")!;
-    expect(associationConfirm.props.strTitle).toBe("playtimeScreens.createGroup");
-    expect(associationConfirm.props.closeModal).toBeUndefined();
+    state.effectCleanup = [];
+    const associationTree = nodes((associationModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...associationModal.props,
+      closeModal: closeAssociations,
+    }));
+    const associationRoot = associationTree.find((node) => node.type === "ModalRoot")!;
+    expect(associationTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.createGroup");
     expect(associationTree.some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
-    const associationSelect = associationTree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.selectGame")!;
-    expect(associationSelect.props.strDefaultLabel).toBe("playtimeScreens.selectGame");
-    (associationConfirm.props.onCancel as () => void)();
+    expect(associationTree.some((node) => node.props["data-assoc-action"] === "filter")).toBe(true);
+    expect(associationTree.some((node) => typeof node.props["data-assoc-pick"] === "string")).toBe(true);
+    (associationRoot.props.onCancel as () => void)();
     expect(closeAssociations).toHaveBeenCalledOnce();
 
-    // Opening the editor via Change parent uses the changeParent modal title.
+    // Opening the editor via Change parent uses the changeParent modal title and radio cards.
     const changeParent = associations.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.changeParent")!;
     (changeParent.props.onClick as () => void)();
     await Promise.resolve();
     await Promise.resolve();
-    const editModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+    const editWrapper = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>;
+    const editModal = editWrapper.props.modal;
     state.hookCursor = 0;
     state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
     state.effectDeps = [];
-    const editTree = nodes(React.cloneElement(editModal, { closeModal: vi.fn() }));
-    expect(editTree.find((node) => node.type === "ConfirmModal")?.props.strTitle).toBe("playtimeScreens.changeParent");
+    state.effectCleanup = [];
+    const editTree = nodes(await renderWithEffects(() => (editModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...editModal.props,
+      closeModal: vi.fn(),
+    })));
+    expect(editTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.changeParent");
+    expect(editTree.some((node) => node.props.role === "radiogroup")).toBe(true);
   });
 
   it("shows SteamSpinner without a Back button while pages are loading", () => {
@@ -3767,6 +3784,19 @@ describe("PlayTime screens", () => {
     expect(child.props.description).toBe("30 min · 25%");
   });
 
+  it("makes Tracking rules default and mode explanation cards focusable so controller D-pad scrolls to the bottom", async () => {
+    const tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    const defaultCard = tree.find((node) => node.type === "Field" && (
+      node.props.label === "playtimeScreens.trackingAllGames" || node.props.label === "playtimeScreens.trackingOtherGames"
+    ));
+    expect(defaultCard?.props.focusable).toBe(true);
+    const modeCards = tree.filter((node) => node.type === "Field" && typeof node.props["data-tracking-mode-info"] === "string");
+    expect(modeCards.map((node) => node.props["data-tracking-mode-info"])).toEqual(["pause", "hidden", "ignore"]);
+    for (const card of modeCards) {
+      expect(card.props.focusable).toBe(true);
+    }
+  });
+
   it("adds only unlinked candidates and never duplicates a group's existing members", async () => {
     state.api.getAllGameAssociations.mockResolvedValue([
       { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
@@ -3790,6 +3820,9 @@ describe("PlayTime screens", () => {
         aliases: [],
       },
     });
+    state.api.resolveCovers.mockResolvedValue({
+      covers: { n1: "https://cdn.example/newcomer.jpg" },
+    });
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     const add = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeSetup.addMembers")!;
     (add.props.onClick as () => void)();
@@ -3806,25 +3839,29 @@ describe("PlayTime screens", () => {
     const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({ ...modal.props, closeModal }) as React.ReactNode;
     const modalTree = nodes(await renderWithEffects(renderEditor));
     expect(state.api.getGameAssociationComponent).toHaveBeenCalledWith("p1");
-    const toggles = modalTree.filter((node) => node.type === "ToggleField").map((node) => node.props.label);
-    // Parent and child are already members of this group, so they get no add toggle even though candidates include them.
-    expect(toggles).toEqual(["Newcomer"]);
-    expect(modalTree.some((node) => node.type === "Field" && node.props.label === "Parent One")).toBe(true);
-    expect(modalTree.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("2 h");
+    expect(state.api.resolveCovers).toHaveBeenCalled();
+    const checkboxes = modalTree
+      .filter((node) => node.props.role === "checkbox" && typeof node.props["data-assoc-member"] === "string")
+      .map((node) => node.props["data-assoc-member"]);
+    // Parent and child are already members of this group, so they get no add checkbox even though candidates include them.
+    expect(checkboxes).toEqual(["n1"]);
+    expect(modalTree.some((node) => node.props["data-assoc-existing"] === "p1")).toBe(true);
+    expect(modalTree.some((node) => node.props["data-assoc-existing"] === "c1")).toBe(true);
+    expect(modalTree.find((node) => node.props["data-assoc-combined"] !== undefined)!.props.children).toBe("2 h");
     // Unselected newcomers show only their duration; a share of the selected total would mislead.
-    expect(modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h");
+    expect(modalTree.find((node) => node.props["data-assoc-member-meta"] === "n1")!.props.children).toBe("1 h");
 
-    // Confirming with only the existing members linked would save nothing, so Add games stays disabled.
-    expect(modalTree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+    // Confirming with only the existing members linked would save nothing, so Add stays disabled.
+    expect(modalTree.find((node) => node.props["data-assoc-confirm"] !== undefined)!.props.disabled).toBe(true);
 
-    (modalTree.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.onChange as (checked: boolean) => void)(true);
+    press(modalTree.find((node) => node.props["data-assoc-member"] === "n1")!);
     const updated = nodes(renderOnce(renderEditor));
-    expect(updated.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!.props.children).toBe("3 h");
-    expect(updated.find((node) => node.type === "ToggleField" && node.props.label === "Newcomer")!.props.description).toBe("1 h · 33%");
-    expect(updated.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+    expect(updated.find((node) => node.props["data-assoc-combined"] !== undefined)!.props.children).toBe("3 h");
+    expect(updated.find((node) => node.props["data-assoc-member-meta"] === "n1")!.props.children).toBe("1 h · 33%");
+    expect(updated.find((node) => node.props["data-assoc-confirm"] !== undefined)!.props.disabled).toBe(false);
 
     // Confirming saves the original members plus the newcomer against the loaded fingerprint.
-    await (updated.find((node) => node.type === "ConfirmModal")!.props.onOK as () => Promise<void>)();
+    await (updated.find((node) => node.props["data-assoc-confirm"] !== undefined)!.props.onClick as () => Promise<void>)();
     expect(state.api.confirmGameAssociationComponent).toHaveBeenCalledWith({
       anchor_game_id: "p1",
       proposed_parent_game_id: "p1",
@@ -3838,5 +3875,91 @@ describe("PlayTime screens", () => {
       ],
     });
     expect(closeModal).toHaveBeenCalled();
+  });
+
+  it("supports two-step group creation with Filter modal, back navigation, and Change parent radio selection", async () => {
+    state.api.getAllGameAssociations.mockResolvedValue([]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "502500", name: "Ace Combat 7" }, duration: 5400 },
+      { game: { id: "nonsteam-1", name: "Ace Combat Zero" }, duration: 1800 },
+      { game: { id: "48190", name: "Assassin's Creed" }, duration: 3600 },
+    ]);
+    state.api.getGameAssociationComponent.mockResolvedValue({
+      success: true,
+      data: {
+        anchorGameId: "502500",
+        expectedParentGameId: null,
+        existingMembers: [{ gameId: "502500", gameName: "Ace Combat 7" }],
+        fingerprint: "fp-create",
+        status: "unassociated",
+        aliases: [],
+      },
+    });
+    const pageTree = nodes(await renderWithEffects(() => AssociationsPage()));
+    const createBtn = pageTree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    (createBtn.props.onClick as () => void)();
+    const modal = lastModal();
+
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const closeModal = vi.fn();
+    const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({ ...modal.props, closeModal }) as React.ReactNode;
+    let modalTree = nodes(await renderWithEffects(renderEditor));
+
+    // Step 1: open shared Filter modal to narrow to Steam games matching "ace".
+    const savedStates = state.states;
+    const savedMemos = state.memoValues;
+    const savedMemoDeps = state.memoDeps;
+    const savedEffectDeps = state.effectDeps;
+    const savedEffectCleanup = state.effectCleanup;
+    press(modalTree.find((node) => node.props["data-assoc-action"] === "filter")!);
+    const filterModal = lastModal();
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    const renderFilter = () => (filterModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...filterModal.props,
+      closeModal: vi.fn(),
+    });
+    let filterTree = nodes(renderFilter());
+    (filterTree.find((node) => node.type === "DropdownItem")!.props.onChange as (option: SelectEvent) => void)({ data: "steam" });
+    (filterTree.find((node) => node.type === "TextField")!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "ace" } });
+    state.hookCursor = 0;
+    filterTree = nodes(renderFilter());
+    const filterConfirm = filterTree.find((node) => node.type === "ConfirmModal")!;
+    state.states = savedStates;
+    state.memoValues = savedMemos;
+    state.memoDeps = savedMemoDeps;
+    state.effectDeps = savedEffectDeps;
+    state.effectCleanup = savedEffectCleanup;
+    (filterConfirm.props.onOK as () => void)();
+    modalTree = nodes(renderOnce(renderEditor));
+    expect(modalTree.filter((node) => typeof node.props["data-assoc-pick"] === "string").map((node) => node.props["data-assoc-pick"])).toEqual(["502500"]);
+
+    // Pick Ace Combat 7 as main game -> advances to Step 2 and clears Step 1 filters.
+    press(modalTree.find((node) => node.props["data-assoc-pick"] === "502500")!);
+    modalTree = nodes(await renderWithEffects(renderEditor));
+    expect(state.api.getGameAssociationComponent).toHaveBeenCalledWith("502500");
+    expect(modalTree.find((node) => node.props["data-assoc-confirm"] !== undefined)!.props.disabled).toBe(true);
+    expect(modalTree.filter((node) => typeof node.props["data-assoc-member"] === "string").map((node) => node.props["data-assoc-member"])).toEqual(["nonsteam-1", "48190"]);
+
+    // Select a second game -> enables Create and updates Combined time.
+    press(modalTree.find((node) => node.props["data-assoc-member"] === "nonsteam-1")!);
+    modalTree = nodes(renderOnce(renderEditor));
+    expect(modalTree.find((node) => node.props["data-assoc-combined"] !== undefined)!.props.children).toBe("2 h");
+    expect(modalTree.find((node) => node.props["data-assoc-confirm"] !== undefined)!.props.disabled).toBe(false);
+
+    // Pressing B / Cancel on ModalRoot in Step 2 returns to Step 1 without closing the modal.
+    (modalTree.find((node) => node.type === "ModalRoot")!.props.onCancel as () => void)();
+    modalTree = nodes(renderOnce(renderEditor));
+    expect(closeModal).not.toHaveBeenCalled();
+    expect(modalTree.some((node) => node.props["data-assoc-pick"] === "502500")).toBe(true);
   });
 });

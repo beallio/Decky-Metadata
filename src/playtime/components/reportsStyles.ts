@@ -2152,4 +2152,98 @@ export const playtimeReportsCss = `
   border-top: 0;
   flex-shrink: 0;
 }
+
+/* ======================== LINKED GAMES MODAL (STEAMOS SETTINGS) ======================== */
+.${playtimeReportsClass}__assoc-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.${playtimeReportsClass}__assoc-kpi-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8b929a;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__assoc-kpi-value {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__session-item.is-selected {
+  background: rgba(26, 159, 255, 0.14);
+}
+
+.${playtimeReportsClass}__session-item.is-selected.gpfocus,
+.${playtimeReportsClass}__session-item.is-selected:focus {
+  background: #3d4450;
+}
+
+.${playtimeReportsClass}__assoc-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 2px solid #67707b;
+  background: rgba(0, 0, 0, 0.22);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-checkbox.is-checked {
+  border-color: #1a9fff;
+  background: #1a9fff;
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__session-item.gpfocus .${playtimeReportsClass}__assoc-checkbox:not(.is-checked),
+.${playtimeReportsClass}__session-item:focus .${playtimeReportsClass}__assoc-checkbox:not(.is-checked) {
+  border-color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-existing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 12px;
+  border-radius: 2px;
+  background: rgba(35, 38, 46, 0.65);
+  color: #b8bcbf;
+  box-sizing: border-box;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-existing-row.gpfocus,
+.${playtimeReportsClass}__assoc-existing-row:focus {
+  background: #3d4450;
+  color: #ffffff;
+  outline: none;
+}
+
+.${playtimeReportsClass}__tracking-mode-card--media {
+  align-items: center;
+}
+
+.${playtimeReportsClass}__tracking-mode-card--media .${playtimeReportsClass}__tracking-pip {
+  margin-top: 0;
+}
 `;

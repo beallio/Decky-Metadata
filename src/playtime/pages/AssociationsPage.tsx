@@ -1,10 +1,14 @@
 import {
   ButtonItem,
   ConfirmModal,
+  DialogButton,
+  DialogButtonPrimary,
   DialogControlsSection,
-  DropdownItem,
+  DialogFooter,
+  DialogHeader,
   Field,
-  ToggleField,
+  Focusable,
+  ModalRoot,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -15,6 +19,7 @@ import {
   getAllGameAssociations,
   getAssociationCandidates,
   getGameAssociationComponent,
+  resolveCovers,
 } from "../api";
 import type {
   GameAssociationCandidate,
@@ -27,9 +32,16 @@ import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { BusySpinner, FocusableButton } from "../../styles";
-import { useOwnedModals } from "../components/ownedModals";
+import {
+  GAME_PICKER_SOURCE_LABEL_KEYS,
+  GamePickerFilterModal,
+  type GamePickerSourceFilter,
+} from "../components/GamePickerFilterModal";
+import { classifyGameSource, PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
+import { focusWhenRendered, useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
-import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
+import { PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
+import { playtimeReportsClass, playtimeReportsCss } from "../components/reportsStyles";
 
 type AssociationGroup = {
   parentGameId: string;
@@ -38,6 +50,18 @@ type AssociationGroup = {
 };
 type AssociationMember = { gameId: string; gameName: string };
 type AssociationEditorMode = "create" | "add" | "changeParent";
+
+const filterIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" />
+  </svg>
+);
+
+const checkIcon = (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 8.5l3.2 3.2L13 4.5" />
+  </svg>
+);
 
 function groupsFromRecords(records: GameAssociationRecord[]): AssociationGroup[] {
   const groups = new Map<string, AssociationGroup>();
@@ -76,16 +100,23 @@ function AssociationEditorModal({
   closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
+  const showOwned = useOwnedModals();
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const requestedCoversRef = useRef<Set<string>>(new Set());
+  const autoFocusedRef = useRef(false);
+  const pendingFilterFocusRef = useRef(false);
   const [anchorId, setAnchorId] = useState(group?.parentGameId ?? "");
   const [component, setComponent] = useState<GameAssociationComponent | null>(null);
   const [members, setMembers] = useState<AssociationMember[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [parentId, setParentId] = useState(group?.parentGameId ?? "");
+  const [search, setSearch] = useState("");
+  const [source, setSource] = useState<GamePickerSourceFilter>("all");
+  const [limit, setLimit] = useState(50);
+  const [covers, setCovers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const focusRef = useRef<HTMLDivElement>(null);
-  const autoFocusedRef = useRef(false);
 
   useEffect(() => {
     if (!anchorId) {
@@ -125,37 +156,197 @@ function AssociationEditorModal({
     return () => { cancelled = true; };
   }, [anchorId, candidates, blockedIds]);
 
-  // Steam can settle on Confirm while the members are still loading; move into the editable
-  // controls once they arrive, unless focus already reached them.
-  useEffect(() => {
-    if (!component || mode === "create" || autoFocusedRef.current) return;
-    autoFocusedRef.current = true;
-    const root = focusRef.current;
-    if (!root) return;
-    const move = () => {
-      const focused = nativeFocusedElement();
-      if (focused && root.contains(focused)) return;
-      for (const candidate of Array.from(root.querySelectorAll<HTMLElement>("*"))) {
-        if (takeNativeFocus(candidate)) return;
-      }
-    };
-    move();
-    const timer = setTimeout(move, 25);
-    return () => clearTimeout(timer);
-  }, [component, mode]);
+  const isCreateStep1 = mode === "create" && !anchorId;
+  const query = search.trim().toLowerCase();
+  const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
 
   const existingIds = new Set(component?.existingMembers.map((member) => member.gameId) ?? []);
   const memberById = new Map(members.map((member) => [member.gameId, member]));
+  const existingMembers = members.filter((member) => existingIds.has(member.gameId));
   const selected = members.filter((member) => selectedIds.has(member.gameId));
   const linkable = members.filter((member) => !existingIds.has(member.gameId));
   const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+  const candidateNameById = new Map(candidates.map(({ game }) => [game.id, game.name]));
   const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
   const parentChanged = parentId !== component?.expectedParentGameId;
   const newMemberSelected = selected.some((member) => !existingIds.has(member.gameId));
   const canSave = Boolean(component) && !loading && !saving && selectedIds.has(parentId) && (
     mode === "add" ? newMemberSelected : mode === "create" ? selected.length >= 2 : parentChanged
   );
+
+  const step1Matches = useMemo(
+    () => candidates.filter(({ game }) => {
+      if (blockedIds.has(game.id)) return false;
+      if (source !== "all" && classifyGameSource(game.id) !== source) return false;
+      if (query && !game.name.toLowerCase().includes(query)) return false;
+      return true;
+    }),
+    [candidates, blockedIds, source, query],
+  );
+
+  const filteredLinkable = useMemo(
+    () => linkable.filter((member) => {
+      if (source !== "all" && classifyGameSource(member.gameId) !== source) return false;
+      if (query && !member.gameName.toLowerCase().includes(query)) return false;
+      return true;
+    }),
+    [linkable, source, query],
+  );
+
+  const visibleCoverGames = useMemo(() => {
+    const byId = new Map<string, string>();
+    if (isCreateStep1) {
+      for (const item of step1Matches.slice(0, limit)) byId.set(item.game.id, item.game.name);
+    } else {
+      if (anchorId) byId.set(anchorId, group?.parentGameName ?? candidateNameById.get(anchorId) ?? anchorId);
+      for (const member of existingMembers) byId.set(member.gameId, member.gameName);
+      for (const member of filteredLinkable.slice(0, limit)) byId.set(member.gameId, member.gameName);
+    }
+    return [...byId.entries()].map(([id, name]) => ({ id, name }));
+  }, [isCreateStep1, step1Matches, limit, anchorId, group?.parentGameName, existingMembers, filteredLinkable]);
+
+  const visibleCoverKey = visibleCoverGames.map((game) => `${game.id}\0${game.name}`).join("\n");
+  useEffect(() => {
+    if (typeof resolveCovers !== "function") return;
+    const missing = visibleCoverGames
+      .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && resolveLandscapeCoverUrls(game.id).length === 0)
+      .map((game) => ({ game_id: game.id, name: game.name, allow_online: true }));
+    if (missing.length === 0) return;
+    for (const item of missing) requestedCoversRef.current.add(item.game_id);
+    let cancelled = false;
+    void resolveCovers(missing).then((result) => {
+      if (cancelled || !result?.covers) return;
+      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+      if (entries.length === 0) return;
+      setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [visibleCoverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
+
+  // Land initial focus on Step 1's first candidate game.
+  useEffect(() => {
+    if (!isCreateStep1) return;
+    const root = modalRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const target = root.querySelector<HTMLElement>("[data-assoc-pick]")
+        ?? root.querySelector<HTMLElement>('[data-assoc-action="clear-filters"]')
+        ?? root.querySelector<HTMLElement>('[data-assoc-action="filter"]');
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 30);
+    return () => view.clearTimeout(timer);
+  }, [isCreateStep1]);
+
+  // Steam can settle on footer buttons while members load; move focus to the primary editable
+  // list once the component arrives.
+  useEffect(() => {
+    if (!component || isCreateStep1 || autoFocusedRef.current) return;
+    autoFocusedRef.current = true;
+    const root = modalRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const move = () => {
+      const target = mode === "changeParent"
+        ? (root.querySelector<HTMLElement>(`[data-assoc-parent="${parentId}"]`)
+          ?? root.querySelector<HTMLElement>("[data-assoc-parent]"))
+        : (root.querySelector<HTMLElement>("[data-assoc-member]")
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="clear-filters"]')
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="filter"]'));
+      if (target?.isConnected) takeNativeFocus(target);
+    };
+    move();
+    const timer = view.setTimeout(move, 30);
+    return () => view.clearTimeout(timer);
+  }, [component, isCreateStep1, mode]);
+
+  // Re-focus the list after applying or clearing filters.
+  useEffect(() => {
+    if (!pendingFilterFocusRef.current) return;
+    pendingFilterFocusRef.current = false;
+    const root = modalRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const target = isCreateStep1
+        ? (root.querySelector<HTMLElement>("[data-assoc-pick]")
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="clear-filters"]')
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="filter"]'))
+        : (root.querySelector<HTMLElement>("[data-assoc-member]")
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="clear-filters"]')
+          ?? root.querySelector<HTMLElement>('[data-assoc-action="filter"]'));
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 50);
+    return () => view.clearTimeout(timer);
+  }, [search, source, isCreateStep1, step1Matches.length, filteredLinkable.length]);
+
+  const applyFilters = (nextSearch: string, nextSource: GamePickerSourceFilter) => {
+    pendingFilterFocusRef.current = true;
+    setSearch(nextSearch);
+    setSource(nextSource);
+    setLimit(50);
+  };
+
+  const openFilterModal = () => {
+    if (saving) return;
+    let handle: { Close: () => void } | undefined;
+    handle = showOwned(
+      <GamePickerFilterModal
+        initialSearch={search}
+        initialSource={source}
+        onApply={applyFilters}
+        closeModal={() => handle?.Close()}
+      />,
+    );
+  };
+
+  const pickMainGame = (gameId: string) => {
+    autoFocusedRef.current = false;
+    setAnchorId(gameId);
+    setParentId(gameId);
+    setSelectedIds(new Set([gameId]));
+    setSearch("");
+    setSource("all");
+    setLimit(50);
+    setError("");
+  };
+
+  const backToStep1 = () => {
+    if (saving) return;
+    autoFocusedRef.current = false;
+    setAnchorId("");
+    setComponent(null);
+    setMembers([]);
+    setSelectedIds(new Set());
+    setParentId("");
+    setSearch("");
+    setSource("all");
+    setLimit(50);
+    setError("");
+  };
+
+  const handleBackOrClose = () => {
+    if (saving) return;
+    if (mode === "create" && anchorId) {
+      backToStep1();
+      return;
+    }
+    closeModal?.();
+  };
+
   const toggleMember = (gameId: string, checked: boolean) => {
+    if (saving) return;
     setSelectedIds((previous) => {
       const next = new Set(previous);
       if (checked) next.add(gameId);
@@ -163,6 +354,7 @@ function AssociationEditorModal({
       return next;
     });
   };
+
   const confirm = async () => {
     if (!canSave || !component || saving) return;
     const parent = memberById.get(parentId);
@@ -194,90 +386,427 @@ function AssociationEditorModal({
   const title = mode === "changeParent"
     ? t("playtimeScreens.changeParent")
     : mode === "add" ? t("playtimeSetup.addMembers") : t("playtimeScreens.createGroup");
+  const confirmLabel = mode === "changeParent"
+    ? t("playtimeScreens.changeParent")
+    : mode === "add" ? t("playtimeScreens.addAction") : t("playtimeScreens.createAction");
 
-  return <ConfirmModal
-    strTitle={title}
-    onOK={confirm}
-    onCancel={() => { if (!saving) closeModal?.(); }}
-    onEscKeypress={() => { if (!saving) closeModal?.(); }}
-    bOKDisabled={!canSave}
-    bCancelDisabled={saving}
-    bDisableBackgroundDismiss={saving}
-  >
-    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
-      {mode === "create" ? (
-        <DropdownItem
-          label={t("playtimeScreens.selectGame")}
-          strDefaultLabel={t("playtimeScreens.selectGame")}
-          selectedOption={anchorId}
-          disabled={loading || saving}
-          rgOptions={candidates
-            .filter(({ game }) => !blockedIds.has(game.id))
-            .map(({ game }) => ({ data: game.id, label: game.name }))}
-          onChange={(option) => {
-            const nextId = String(option.data);
-            setAnchorId(nextId);
-            setParentId(nextId);
-            setSelectedIds(new Set([nextId]));
-          }}
-        />
-      ) : (
-        <Field label={t("playtimeScreens.selectGame")} focusable={false}>
-          {group?.parentGameName ?? anchorId}
-        </Field>
-      )}
-      {loading ? <BusySpinner /> : null}
-      {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
-      {component ? <>
-        {mode === "changeParent" ? (
-          <div ref={focusRef}>
-            <DropdownItem
-              label={t("playtimeScreens.parent")}
-              selectedOption={parentId}
-              disabled={saving}
-              rgOptions={members
-                .filter((member) => existingIds.has(member.gameId))
-                .map((member) => ({ data: member.gameId, label: member.gameName }))}
-              onChange={(option) => setParentId(String(option.data))}
-            />
-          </div>
-        ) : null}
-        <DialogControlsSection>
-          <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
-          <Field label={t("playtimeSetup.combinedTime")} focusable={false}>
-            {formatPlaytimeDuration(combined, displayTime)}
-          </Field>
-          {members.filter((member) => existingIds.has(member.gameId)).map((member) => (
-            <Field
-              key={member.gameId}
-              label={member.gameName}
-              description={contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
-              focusable={false}
-            />
-          ))}
-          {mode !== "changeParent" ? (
-            <div ref={focusRef}>
-              {linkable.map((member) => (
-                <ToggleField
-                  key={member.gameId}
-                  label={member.gameName}
-                  description={selectedIds.has(member.gameId)
-                    ? contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)
-                    : formatPlaytimeDuration(durationById.get(member.gameId) ?? 0, displayTime)}
-                  checked={selectedIds.has(member.gameId)}
-                  disabled={saving}
-                  onChange={(checked) => toggleMember(member.gameId, checked)}
-                />
-              ))}
-            </div>
+  const sourceLabelFor = (gameId: string) => (
+    classifyGameSource(gameId) === "steam"
+      ? t("playtimeScreens.filterSourceSteam")
+      : t("playtimeScreens.filterSourceNonSteam")
+  );
+  const coverUrlsFor = (gameId: string) => resolveLandscapeCoverUrls(
+    gameId,
+    covers[gameId] ? [covers[gameId]] : undefined,
+  );
+  const anchorDisplayName = group?.parentGameName
+    ?? memberById.get(anchorId)?.gameName
+    ?? candidateNameById.get(anchorId)
+    ?? anchorId;
+
+  const renderFilterHeader = (heading: string, count: number) => (
+    <>
+      <div className={`${playtimeReportsClass}__list-header`}>
+        <span className={`${playtimeReportsClass}__list-title`}>{heading}</span>
+        <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(count)}</span>
+        <div className={`${playtimeReportsClass}__list-rule`} />
+        <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
+          <FocusableButton
+            data-assoc-action="filter"
+            className={`${playtimeReportsClass}__header-btn`}
+            disabled={saving}
+            onClick={openFilterModal}
+            onOKActionDescription={t("editor.artwork.filterActionHint")}
+          >
+            {filterIcon}
+            <span>{t("editor.artwork.filterButton")}</span>
+            {activeFilterCount > 0 ? (
+              <span className={`${playtimeReportsClass}__header-badge`}>{formatNumber(activeFilterCount)}</span>
+            ) : null}
+          </FocusableButton>
+        </Focusable>
+      </div>
+      {activeFilterCount > 0 ? (
+        <Focusable flow-children="row" className={`${playtimeReportsClass}__active-filters`}>
+          {search.trim() ? (
+            <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+              {t("playtimeScreens.searchChip", { query: search.trim() })}
+            </span>
           ) : null}
-          {mode !== "changeParent" && linkable.length === 0
-            ? <PlayTimeMessage>{t("playtimeScreens.emptyCandidates")}</PlayTimeMessage>
-            : null}
-        </DialogControlsSection>
-      </> : null}
-    </PlayTimeScrollPanel>
-  </ConfirmModal>;
+          {source !== "all" ? (
+            <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+              {t(GAME_PICKER_SOURCE_LABEL_KEYS[source])}
+            </span>
+          ) : null}
+          <FocusableButton
+            data-assoc-action="clear-filters"
+            className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
+            onClick={() => applyFilters("", "all")}
+            onOKActionDescription={t("playtimeScreens.clearFilters")}
+          >
+            {t("playtimeScreens.clearFilters")}
+          </FocusableButton>
+        </Focusable>
+      ) : null}
+    </>
+  );
+
+  return (
+    <ModalRoot
+      onCancel={handleBackOrClose}
+      onEscKeypress={handleBackOrClose}
+      bDisableBackgroundDismiss={saving}
+    >
+      <style>{playtimeReportsCss}</style>
+      <div ref={modalRef} className={`${playtimeReportsClass}__manage-modal`}>
+        <DialogHeader>{title}</DialogHeader>
+
+        {isCreateStep1 ? (
+          <Focusable
+            flow-children="column"
+            onSecondaryButton={openFilterModal}
+            onSecondaryActionDescription={t("editor.artwork.filterActionHint")}
+            style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
+          >
+            {renderFilterHeader(t("playtimeScreens.parent"), step1Matches.length)}
+            {step1Matches.length === 0 ? (
+              <PlayTimeMessage>
+                <div>{activeFilterCount > 0 ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.emptyCandidates")}</div>
+                {activeFilterCount > 0 ? (
+                  <DialogButton
+                    className={`${playtimeReportsClass}__action-btn`}
+                    onClick={() => applyFilters("", "all")}
+                  >
+                    {t("playtimeScreens.clearFilters")}
+                  </DialogButton>
+                ) : null}
+              </PlayTimeMessage>
+            ) : (
+              <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
+                <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {step1Matches.slice(0, limit).map(({ game, duration }, index) => {
+                    const timeLabel = duration > 0
+                      ? formatPlaytimeDuration(duration, displayTime)
+                      : t("playtimeScreens.trackingUnplayedLabel");
+                    const pick = () => pickMainGame(game.id);
+                    return (
+                      <Focusable
+                        key={game.id}
+                        noFocusRing
+                        {...{ "data-assoc-pick": game.id, "data-assoc-pick-index": index }}
+                        className={`${playtimeReportsClass}__session-item`}
+                        onActivate={pick}
+                        onClick={pick}
+                        onOKActionDescription={t("playtimeScreens.selectGame")}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }}>
+                          <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                            <PlayTimeCover
+                              gameId={game.id}
+                              title={game.name}
+                              coverUrls={coverUrlsFor(game.id)}
+                              onCoverMissing={handleCoverMissing}
+                              lazy
+                            />
+                          </div>
+                          <div className={`${playtimeReportsClass}__session-item-main`}>
+                            <div className={`${playtimeReportsClass}__session-item-title`}>{game.name}</div>
+                            <div className={`${playtimeReportsClass}__session-item-meta`}>
+                              <span>{sourceLabelFor(game.id)}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className={`${playtimeReportsClass}__session-item-right`}>
+                          <span className={`${playtimeReportsClass}__session-item-meta`}>{timeLabel}</span>
+                          <span className={`${playtimeReportsClass}__session-item-affordance`} aria-hidden="true">›</span>
+                        </div>
+                      </Focusable>
+                    );
+                  })}
+                  {step1Matches.length > limit ? (
+                    <DialogButton
+                      key={`pick-next-${limit}`}
+                      data-assoc-pick-next={limit}
+                      onClick={() => {
+                        setLimit(limit + 50);
+                        focusWhenRendered(
+                          nativeFocusedElement()?.ownerDocument,
+                          `[data-assoc-pick-next="${limit}"]`,
+                          [`[data-assoc-pick-index="${limit}"]`],
+                        );
+                      }}
+                    >
+                      {t("playtimeScreens.next")}
+                    </DialogButton>
+                  ) : null}
+                </Focusable>
+              </PlayTimeScrollPanel>
+            )}
+          </Focusable>
+        ) : (
+          <Focusable
+            flow-children="column"
+            onSecondaryButton={mode !== "changeParent" ? openFilterModal : undefined}
+            onSecondaryActionDescription={mode !== "changeParent" ? t("editor.artwork.filterActionHint") : undefined}
+            style={{ display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
+          >
+            <div className={`${playtimeReportsClass}__tracking-row ${playtimeReportsClass}__tracking-row--compact`}>
+              <div className={`${playtimeReportsClass}__tracking-row-left`}>
+                <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                  <PlayTimeCover
+                    gameId={anchorId}
+                    title={anchorDisplayName}
+                    coverUrls={coverUrlsFor(anchorId)}
+                    onCoverMissing={handleCoverMissing}
+                  />
+                </div>
+                <div className={`${playtimeReportsClass}__tracking-row-text`}>
+                  <div className={`${playtimeReportsClass}__tracking-row-name`}>{anchorDisplayName}</div>
+                  <div className={`${playtimeReportsClass}__tracking-row-desc`}>
+                    {t("playtimeScreens.parent")}
+                    {component ? ` · ${t("playtimeSetup.gameCount", { count: selected.length, value: formatNumber(selected.length) })}` : ""}
+                  </div>
+                </div>
+              </div>
+              <div className={`${playtimeReportsClass}__tracking-row-actions`}>
+                {component ? (
+                  <div className={`${playtimeReportsClass}__assoc-kpi`}>
+                    <span className={`${playtimeReportsClass}__assoc-kpi-label`}>
+                      {t("playtimeSetup.combinedTime")}
+                    </span>
+                    <span data-assoc-combined="" className={`${playtimeReportsClass}__assoc-kpi-value`}>
+                      {formatPlaytimeDuration(combined, displayTime)}
+                    </span>
+                  </div>
+                ) : null}
+                {mode === "create" ? (
+                  <DialogButton
+                    data-assoc-action="change-parent"
+                    disabled={saving}
+                    style={{ width: "auto", minWidth: 0, padding: "6px 14px", minHeight: 34 }}
+                    onClick={backToStep1}
+                  >
+                    {t("playtimeScreens.trackingChangeGameAction")}
+                  </DialogButton>
+                ) : null}
+              </div>
+            </div>
+
+            {loading ? <BusySpinner /> : null}
+            {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+
+            {component && mode === "changeParent" ? (
+              <>
+                <SettingsSectionHeader>{t("playtimeScreens.parent")}</SettingsSectionHeader>
+                <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
+                  <Focusable
+                    flow-children="column"
+                    role="radiogroup"
+                    aria-label={t("playtimeScreens.parent")}
+                    className={`${playtimeReportsClass}__tracking-mode-list`}
+                  >
+                    {existingMembers.map((member) => {
+                      const active = parentId === member.gameId;
+                      const choose = () => { if (!saving) setParentId(member.gameId); };
+                      return (
+                        <Focusable
+                          key={member.gameId}
+                          noFocusRing
+                          role="radio"
+                          aria-checked={active}
+                          {...{ "data-assoc-parent": member.gameId }}
+                          className={`${playtimeReportsClass}__tracking-mode-card ${playtimeReportsClass}__tracking-mode-card--media ${active ? "is-active" : ""}`}
+                          onActivate={choose}
+                          onClick={choose}
+                        >
+                          <span className={`${playtimeReportsClass}__tracking-pip`} aria-hidden="true" />
+                          <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                            <PlayTimeCover
+                              gameId={member.gameId}
+                              title={member.gameName}
+                              coverUrls={coverUrlsFor(member.gameId)}
+                              onCoverMissing={handleCoverMissing}
+                            />
+                          </div>
+                          <div className={`${playtimeReportsClass}__tracking-row-text`}>
+                            <div className={`${playtimeReportsClass}__tracking-mode-title`}>{member.gameName}</div>
+                            <div className={`${playtimeReportsClass}__tracking-mode-desc`}>
+                              {sourceLabelFor(member.gameId)} · {contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
+                            </div>
+                          </div>
+                        </Focusable>
+                      );
+                    })}
+                  </Focusable>
+                </PlayTimeScrollPanel>
+              </>
+            ) : null}
+
+            {component && mode !== "changeParent" ? (
+              <>
+                {renderFilterHeader(
+                  mode === "add" ? t("playtimeScreens.eligibleGamesHeading") : t("playtimeScreens.members"),
+                  filteredLinkable.length,
+                )}
+                <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
+                  <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {linkable.length === 0 ? (
+                      <PlayTimeMessage>{t("playtimeScreens.emptyCandidates")}</PlayTimeMessage>
+                    ) : filteredLinkable.length === 0 ? (
+                      <PlayTimeMessage>
+                        <div>{t("playtimeScreens.noMatchingGames")}</div>
+                        {activeFilterCount > 0 ? (
+                          <DialogButton
+                            className={`${playtimeReportsClass}__action-btn`}
+                            onClick={() => applyFilters("", "all")}
+                          >
+                            {t("playtimeScreens.clearFilters")}
+                          </DialogButton>
+                        ) : null}
+                      </PlayTimeMessage>
+                    ) : (
+                      <>
+                        {filteredLinkable.slice(0, limit).map((member, index) => {
+                          const checked = selectedIds.has(member.gameId);
+                          const duration = durationById.get(member.gameId) ?? 0;
+                          const durationText = checked
+                            ? contributionLabel(duration, combined, displayTime)
+                            : formatPlaytimeDuration(duration, displayTime);
+                          const toggle = () => toggleMember(member.gameId, !checked);
+                          return (
+                            <Focusable
+                              key={member.gameId}
+                              noFocusRing
+                              role="checkbox"
+                              aria-checked={checked}
+                              {...{ "data-assoc-member": member.gameId, "data-assoc-member-index": index }}
+                              className={`${playtimeReportsClass}__session-item ${checked ? "is-selected" : ""}`}
+                              onActivate={toggle}
+                              onClick={toggle}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }}>
+                                <span
+                                  className={`${playtimeReportsClass}__assoc-checkbox ${checked ? "is-checked" : ""}`}
+                                  aria-hidden="true"
+                                >
+                                  {checked ? checkIcon : null}
+                                </span>
+                                <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                                  <PlayTimeCover
+                                    gameId={member.gameId}
+                                    title={member.gameName}
+                                    coverUrls={coverUrlsFor(member.gameId)}
+                                    onCoverMissing={handleCoverMissing}
+                                    lazy
+                                  />
+                                </div>
+                                <div className={`${playtimeReportsClass}__session-item-main`}>
+                                  <div className={`${playtimeReportsClass}__session-item-title`}>{member.gameName}</div>
+                                  <div className={`${playtimeReportsClass}__session-item-meta`}>
+                                    <span>{sourceLabelFor(member.gameId)}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className={`${playtimeReportsClass}__session-item-right`}>
+                                <span data-assoc-member-meta={member.gameId} className={`${playtimeReportsClass}__session-item-meta`}>
+                                  {durationText}
+                                </span>
+                              </div>
+                            </Focusable>
+                          );
+                        })}
+                        {filteredLinkable.length > limit ? (
+                          <DialogButton
+                            key={`member-next-${limit}`}
+                            data-assoc-member-next={limit}
+                            onClick={() => {
+                              setLimit(limit + 50);
+                              focusWhenRendered(
+                                nativeFocusedElement()?.ownerDocument,
+                                `[data-assoc-member-next="${limit}"]`,
+                                [`[data-assoc-member-index="${limit}"]`],
+                              );
+                            }}
+                          >
+                            {t("playtimeScreens.next")}
+                          </DialogButton>
+                        ) : null}
+                      </>
+                    )}
+
+                    {mode === "add" && existingMembers.length > 0 ? (
+                      <>
+                        <SettingsSectionHeader>{t("playtimeScreens.members")}</SettingsSectionHeader>
+                        {existingMembers.map((member) => (
+                          <Focusable
+                            key={`existing-${member.gameId}`}
+                            noFocusRing
+                            {...{ "data-assoc-existing": member.gameId }}
+                            className={`${playtimeReportsClass}__assoc-existing-row`}
+                          >
+                            <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }}>
+                              <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
+                                <PlayTimeCover
+                                  gameId={member.gameId}
+                                  title={member.gameName}
+                                  coverUrls={coverUrlsFor(member.gameId)}
+                                  onCoverMissing={handleCoverMissing}
+                                  lazy
+                                />
+                              </div>
+                              <div className={`${playtimeReportsClass}__session-item-main`}>
+                                <div className={`${playtimeReportsClass}__session-item-title`}>{member.gameName}</div>
+                                <div className={`${playtimeReportsClass}__session-item-meta`}>
+                                  <span>{member.gameId === parentId ? t("playtimeScreens.parent") : sourceLabelFor(member.gameId)}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className={`${playtimeReportsClass}__session-item-right`}>
+                              <span className={`${playtimeReportsClass}__session-item-meta`}>
+                                {contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
+                              </span>
+                            </div>
+                          </Focusable>
+                        ))}
+                      </>
+                    ) : null}
+                  </Focusable>
+                </PlayTimeScrollPanel>
+              </>
+            ) : null}
+          </Focusable>
+        )}
+
+        <DialogFooter className={`${playtimeReportsClass}__modal-footer--flat`}>
+          {isCreateStep1 ? (
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__modal-footer-single`}>
+              <DialogButton disabled={saving} onClick={() => { if (!saving) closeModal?.(); }}>
+                {t("editor.artwork.cancelAction")}
+              </DialogButton>
+            </Focusable>
+          ) : (
+            <Focusable flow-children="row" className={`${playtimeReportsClass}__modal-footer-two`}>
+              <DialogButtonPrimary
+                {...{ "data-assoc-confirm": "" }}
+                style={{ width: "100%" }}
+                disabled={!canSave}
+                onClick={confirm}
+              >
+                {confirmLabel}
+              </DialogButtonPrimary>
+              <DialogButton
+                style={{ width: "100%" }}
+                disabled={saving}
+                onClick={() => { if (!saving) closeModal?.(); }}
+              >
+                {t("editor.artwork.cancelAction")}
+              </DialogButton>
+            </Focusable>
+          )}
+        </DialogFooter>
+      </div>
+    </ModalRoot>
+  );
 }
 
 export function AssociationsPage(): JSX.Element {

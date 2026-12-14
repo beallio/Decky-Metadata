@@ -6,14 +6,12 @@ import {
   DialogControlsSection,
   DialogFooter,
   DialogHeader,
-  DropdownItem,
   Field,
   Focusable,
   Menu,
   MenuItem,
   MenuSeparator,
   ModalRoot,
-  TextField,
   showContextMenu,
 } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
@@ -33,6 +31,11 @@ import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { BusySpinner, FocusableButton } from "../../styles";
+import {
+  GAME_PICKER_SOURCE_LABEL_KEYS,
+  GamePickerFilterModal,
+  type GamePickerSourceFilter,
+} from "../components/GamePickerFilterModal";
 import { classifyGameSource, PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { focusWhenRendered, restoreFocusAfterModal, useOwnedModals } from "../components/ownedModals";
 import { PlayTimeEmptyFocus, PlayTimeLoadingState, PlayTimeMessage, PlayTimePageShell } from "../components/PlayTimePageShell";
@@ -42,11 +45,10 @@ import { playtimeReportsClass, playtimeReportsCss } from "../components/reportsS
 type RuleMode = Exclude<TrackingStatus, "default">;
 type RuleFilter = "all" | RuleMode;
 type RuleSort = "name" | "status" | "playtime";
-type SourceFilter = "all" | "steam" | "nonSteam";
+type SourceFilter = GamePickerSourceFilter;
 
 const NEW_RULE_OPTIONS: readonly RuleMode[] = ["pause", "hidden", "ignore"];
 const RULE_SORT_OPTIONS: readonly RuleSort[] = ["name", "status", "playtime"];
-const SOURCE_OPTIONS: readonly SourceFilter[] = ["all", "steam", "nonSteam"];
 const STATUS_ORDER: Record<RuleMode, number> = { pause: 0, hidden: 1, ignore: 2 };
 
 const MODE_LABEL_KEYS: Record<RuleMode, string> = {
@@ -67,11 +69,7 @@ const MODE_SHORT_KEYS: Record<RuleMode, string> = {
   ignore: "playtimeScreens.ignore",
 };
 
-const SOURCE_LABEL_KEYS: Record<SourceFilter, string> = {
-  all: "playtimeScreens.filterSourceAll",
-  steam: "playtimeScreens.filterSourceSteam",
-  nonSteam: "playtimeScreens.filterSourceNonSteam",
-};
+const SOURCE_LABEL_KEYS = GAME_PICKER_SOURCE_LABEL_KEYS;
 
 const SORT_LABEL_KEYS: Record<RuleSort, string> = {
   name: "playtimeSetup.sort_name",
@@ -113,73 +111,6 @@ const trashIcon = (
     <path d="M10 11v6M14 11v6" />
   </svg>
 );
-
-function RuleGameFilterModal({
-  initialSearch,
-  initialSource,
-  onApply,
-  closeModal,
-}: {
-  initialSearch: string;
-  initialSource: SourceFilter;
-  onApply(search: string, source: SourceFilter): void;
-  closeModal?: () => void;
-}): JSX.Element {
-  const t = useT();
-  const [draftSearch, setDraftSearch] = useState(initialSearch);
-  const [draftSource, setDraftSource] = useState<SourceFilter>(initialSource);
-
-  const canReset = draftSearch.trim().length > 0 || draftSource !== "all";
-  const sourceOptions = SOURCE_OPTIONS.map((option) => ({
-    data: option,
-    label: t(SOURCE_LABEL_KEYS[option]),
-  }));
-
-  const apply = () => {
-    onApply(draftSearch.trim(), draftSource);
-    closeModal?.();
-  };
-
-  return (
-    <ConfirmModal
-      strTitle={t("editor.artwork.filterButton")}
-      strOKButtonText={t("editor.artwork.applyFilters")}
-      strCancelButtonText={t("editor.artwork.cancelAction")}
-      onOK={apply}
-      onCancel={closeModal}
-      onEscKeypress={closeModal}
-    >
-      <DialogControlsSection style={{ marginTop: 0 }}>
-        <TextField
-          label={t("playtimeScreens.filterSearchLabel")}
-          description={t("playtimeScreens.filterSearchPlaceholder")}
-          bShowClearAction
-          value={draftSearch}
-          onChange={(event) => {
-            const next = event.currentTarget?.value ?? event.target?.value ?? "";
-            setDraftSearch(next);
-          }}
-        />
-        <DropdownItem
-          label={t("playtimeScreens.filterSourceHeading")}
-          selectedOption={draftSource}
-          rgOptions={sourceOptions}
-          onChange={(option) => setDraftSource(option.data as SourceFilter)}
-        />
-        <ButtonItem
-          layout="inline"
-          disabled={!canReset}
-          onClick={() => {
-            setDraftSearch("");
-            setDraftSource("all");
-          }}
-        >
-          {t("editor.artwork.resetFilters")}
-        </ButtonItem>
-      </DialogControlsSection>
-    </ConfirmModal>
-  );
-}
 
 function AddRuleModal({
   games,
@@ -298,7 +229,7 @@ function AddRuleModal({
     if (busy) return;
     let handle: { Close: () => void } | undefined;
     handle = showOwned(
-      <RuleGameFilterModal
+      <GamePickerFilterModal
         initialSearch={search}
         initialSource={source}
         onApply={applyFilters}
@@ -1193,7 +1124,8 @@ export function TrackingStatusPage(): JSX.Element {
             <Field
               label={configs.length > 0 ? t("playtimeScreens.trackingOtherGames") : t("playtimeScreens.trackingAllGames")}
               description={t("playtimeScreens.trackingDefaultHintSimple")}
-              focusable={false}
+              focusable
+              highlightOnFocus
             >
               <span className={`${playtimeReportsClass}__tracking-status-val`}>
                 <span className={`${playtimeReportsClass}__tracking-dot ${playtimeReportsClass}__tracking-dot--default`} aria-hidden="true" />
@@ -1207,9 +1139,11 @@ export function TrackingStatusPage(): JSX.Element {
             {NEW_RULE_OPTIONS.map((mode) => (
               <Field
                 key={mode}
+                {...{ "data-tracking-mode-info": mode }}
                 label={t(MODE_LABEL_KEYS[mode])}
                 description={t(MODE_DESC_KEYS[mode])}
-                focusable={false}
+                focusable
+                highlightOnFocus
               >
                 <div className={`${playtimeReportsClass}__tracking-effects`}>
                   <span
