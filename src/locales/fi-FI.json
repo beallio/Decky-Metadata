@@ -815,7 +815,11 @@
     "linkedOneGroupDesc": "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
     "linkedCountSummary": "{{count}} linked",
     "linkedUnlinkedSummary": "{{count}} unlinked",
-    "linkedShareLabel": "{{share}} share"
+    "linkedShareLabel": "{{share}} share",
+    "linkedExpandAction": "Show games",
+    "linkedCollapseAction": "Hide games",
+    "linkedExpandAllAction": "Expand all",
+    "linkedCollapseAllAction": "Collapse all"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-ajat",

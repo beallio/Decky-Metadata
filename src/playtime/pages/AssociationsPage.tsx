@@ -59,6 +59,42 @@ type GroupSort = "combined" | "name" | "members";
 
 const GROUP_SORT_OPTIONS: readonly GroupSort[] = ["combined", "name", "members"];
 const MEMBER_SEGMENT_COLORS = ["#1a9fff", "#a45cff", "#ffc53d", "#5ba32b", "#ff6b8b", "#2dd4bf"] as const;
+// Matches backend MAX_ONLINE_LOOKUPS_PER_CALL so batch cover lookups never silently drop games 9+.
+const COVER_BATCH_SIZE = 8;
+
+function requestCoverBatches(
+  items: ReadonlyArray<{ game_id: string; name: string; allow_online: boolean }>,
+  requestedRef: { current: Set<string> },
+  isAlive: () => boolean,
+  onCovers: (entries: Record<string, string>) => void,
+): void {
+  if (typeof resolveCovers !== "function" || items.length === 0) return;
+  const pending: Array<{ game_id: string; name: string; allow_online: boolean }> = [];
+  for (const item of items) {
+    if (requestedRef.current.has(item.game_id)) continue;
+    requestedRef.current.add(item.game_id);
+    pending.push(item);
+  }
+  if (pending.length === 0) return;
+  void (async () => {
+    for (let offset = 0; offset < pending.length; offset += COVER_BATCH_SIZE) {
+      if (!isAlive()) return;
+      const chunk = pending.slice(offset, offset + COVER_BATCH_SIZE);
+      try {
+        const result = await resolveCovers(chunk);
+        if (!isAlive() || !result?.covers) continue;
+        const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+        if (entries.length > 0) onCovers(Object.fromEntries(entries));
+      } catch {
+        // Keep other chunks moving even if one lookup fails.
+      }
+    }
+  })();
+}
+
+function needsProactiveCoverLookup(gameId: string): boolean {
+  return resolveLandscapeCoverUrls(gameId).length === 0 || classifyGameSource(gameId) === "nonSteam";
+}
 
 const SORT_LABEL_KEYS: Record<GroupSort, string> = {
   combined: "playtimeScreens.linkedSortCombined",
@@ -89,6 +125,12 @@ const sortLinesIcon = (
 const chevronDownIcon = (
   <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
     <path d="M2 4l4 4.5L10 4H2z" />
+  </svg>
+);
+
+const expandChevronIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
   </svg>
 );
 
@@ -147,6 +189,7 @@ function AssociationEditorModal({
   const t = useT();
   const showOwned = useOwnedModals();
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const autoFocusedRef = useRef(false);
   const pendingFilterFocusRef = useRef(false);
@@ -162,6 +205,11 @@ function AssociationEditorModal({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   useEffect(() => {
     if (!anchorId) {
@@ -253,33 +301,35 @@ function AssociationEditorModal({
     return [...byId.entries()].map(([id, name]) => ({ id, name }));
   }, [isCreateStep1, step1Matches, limit, anchorId, group?.parentGameName, existingMembers, filteredLinkable]);
 
+  const mergeModalCovers = (entries: Record<string, string>) => {
+    setCovers((previous) => {
+      const next = { ...previous };
+      let changed = false;
+      for (const [id, url] of Object.entries(entries)) {
+        if (next[id] !== url) {
+          next[id] = url;
+          changed = true;
+        }
+      }
+      return changed ? next : previous;
+    });
+  };
+
   const visibleCoverKey = visibleCoverGames.map((game) => `${game.id}\0${game.name}`).join("\n");
   useEffect(() => {
-    if (typeof resolveCovers !== "function") return;
     const missing = visibleCoverGames
-      .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && resolveLandscapeCoverUrls(game.id).length === 0)
+      .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && needsProactiveCoverLookup(game.id))
       .map((game) => ({ game_id: game.id, name: game.name, allow_online: true }));
-    if (missing.length === 0) return;
-    for (const item of missing) requestedCoversRef.current.add(item.game_id);
-    let cancelled = false;
-    void resolveCovers(missing).then((result) => {
-      if (cancelled || !result?.covers) return;
-      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-      if (entries.length === 0) return;
-      setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    requestCoverBatches(missing, requestedCoversRef, () => mountedRef.current, mergeModalCovers);
   }, [visibleCoverKey]);
 
   const handleCoverMissing = (gameId: string, name: string) => {
-    if (typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
-    requestedCoversRef.current.add(gameId);
-    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-      const url = result?.covers?.[gameId];
-      if (typeof url === "string" && url.length > 0) {
-        setCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-      }
-    }).catch(() => undefined);
+    requestCoverBatches(
+      [{ game_id: gameId, name, allow_online: true }],
+      requestedCoversRef,
+      () => mountedRef.current,
+      mergeModalCovers,
+    );
   };
 
   // Land initial focus on Step 1's first candidate game.
@@ -862,12 +912,14 @@ export function AssociationsPage(): JSX.Element {
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
   const initialFocusDoneRef = useRef(false);
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const [records, setRecords] = useState<GameAssociationRecord[]>([]);
   const [candidates, setCandidates] = useState<GameAssociationCandidate[]>([]);
   const [candidatesReady, setCandidatesReady] = useState(false);
   const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
+  const [expandedGroupIds, setExpandedGroupIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -883,6 +935,17 @@ export function AssociationsPage(): JSX.Element {
     && snapshot.settings.enabled
     && !snapshot.conflict.pluginName
     && Boolean(account);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  useEffect(() => {
+    requestedCoversRef.current = new Set();
+    setResolvedCovers({});
+    setExpandedGroupIds([]);
+  }, [account]);
   const groups = useMemo(() => groupsFromRecords(records), [records]);
   const groupedIds = useMemo(
     () => new Set(records.flatMap((record) => [record.parentGameId, record.childGameId])),
@@ -952,59 +1015,66 @@ export function AssociationsPage(): JSX.Element {
     const view = root?.ownerDocument?.defaultView;
     if (!root || !view || view.closed) return;
     const timer = view.setTimeout(() => {
-      const target = root.querySelector<HTMLElement>("[data-assoc-manage]")
+      const target = root.querySelector<HTMLElement>("[data-assoc-group-toggle]")
         ?? root.querySelector<HTMLElement>("[data-assoc-create]");
       if (target?.isConnected) takeNativeFocus(target);
     }, 50);
     return () => view.clearTimeout(timer);
   }, [loading, loadedFor, account, groups.length]);
 
-  // Resolve non-Steam covers for visible linked group members at page level.
-  const memberCoverKey = useMemo(() => {
-    const entries: string[] = [];
+  const mergeResolvedCovers = (entries: Record<string, string>) => {
+    setResolvedCovers((previous) => {
+      const next = { ...previous };
+      let changed = false;
+      for (const [id, url] of Object.entries(entries)) {
+        if (next[id] !== url) {
+          next[id] = url;
+          changed = true;
+        }
+      }
+      return changed ? next : previous;
+    });
+  };
+
+  // Resolve covers for linked group headers immediately and for member rows as groups expand,
+  // using the same resolveLandscapeCoverUrls + resolveCovers pipeline as Reports/Daily/Manage.
+  const coverTargets = useMemo(() => {
+    const byId = new Map<string, string>();
     for (const group of groups) {
-      entries.push(`${group.parentGameId}\0${group.parentGameName}`);
-      for (const child of group.children) {
-        entries.push(`${child.childGameId}\0${child.childGameName}`);
+      byId.set(group.parentGameId, group.parentGameName);
+      if (expandedGroupIds.includes(group.parentGameId)) {
+        for (const child of group.children) byId.set(child.childGameId, child.childGameName);
       }
     }
-    return entries.join("\n");
-  }, [groups]);
+    return [...byId.entries()].map(([id, name]) => ({ id, name }));
+  }, [groups, expandedGroupIds]);
+
+  const memberCoverKey = coverTargets.map((item) => `${item.id}\0${item.name}`).join("\n");
 
   useEffect(() => {
-    if (!available || loading || typeof resolveCovers !== "function") return;
-    const seen = new Set<string>();
-    const missing: Array<{ game_id: string; name: string; allow_online: boolean }> = [];
-    const consider = (gameId: string, name: string) => {
-      if (seen.has(gameId) || requestedCoversRef.current.has(gameId) || resolveLandscapeCoverUrls(gameId).length > 0) return;
-      seen.add(gameId);
-      missing.push({ game_id: gameId, name, allow_online: true });
-    };
-    for (const group of groups) {
-      consider(group.parentGameId, group.parentGameName);
-      for (const child of group.children) consider(child.childGameId, child.childGameName);
-    }
-    if (missing.length === 0) return;
-    for (const item of missing) requestedCoversRef.current.add(item.game_id);
-    let cancelled = false;
-    void resolveCovers(missing).then((result) => {
-      if (cancelled || !result?.covers) return;
-      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-      if (entries.length === 0) return;
-      setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    if (!available || loading) return;
+    const missing = coverTargets
+      .filter((item) => !resolvedCovers[item.id] && !requestedCoversRef.current.has(item.id) && needsProactiveCoverLookup(item.id))
+      .map((item) => ({ game_id: item.id, name: item.name, allow_online: true }));
+    requestCoverBatches(missing, requestedCoversRef, () => mountedRef.current, mergeResolvedCovers);
   }, [available, loading, memberCoverKey]);
 
   const handleCoverMissing = (gameId: string, name: string) => {
-    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
-    requestedCoversRef.current.add(gameId);
-    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-      const url = result?.covers?.[gameId];
-      if (typeof url === "string" && url.length > 0) {
-        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-      }
-    }).catch(() => undefined);
+    if (!available) return;
+    requestCoverBatches(
+      [{ game_id: gameId, name, allow_online: true }],
+      requestedCoversRef,
+      () => mountedRef.current,
+      mergeResolvedCovers,
+    );
+  };
+
+  const toggleGroupExpanded = (parentGameId: string) => {
+    setExpandedGroupIds((current) => (
+      current.includes(parentGameId)
+        ? current.filter((id) => id !== parentGameId)
+        : [...current, parentGameId]
+    ));
   };
 
   const refresh = () => setRefreshCount((count) => count + 1);
@@ -1260,6 +1330,8 @@ export function AssociationsPage(): JSX.Element {
   };
 
   const openMoreMenu = (target?: EventTarget | null) => {
+    const anyCollapsed = groups.some((group) => !expandedGroupIds.includes(group.parentGameId));
+    const anyExpanded = groups.some((group) => expandedGroupIds.includes(group.parentGameId));
     showContextMenu(
       <Menu label={t("playtimeSetup.otherActions")}>
         {candidatesReady && ungroupedCandidates.length > 0 ? (
@@ -1269,6 +1341,24 @@ export function AssociationsPage(): JSX.Element {
             onSelected={() => openEditor("create")}
           >
             {t("playtimeScreens.linkGamesAction")}
+          </MenuItem>
+        ) : null}
+        {anyCollapsed ? (
+          <MenuItem
+            disabled={busy}
+            {...{ "data-assoc-more": "expandAll" }}
+            onSelected={() => setExpandedGroupIds(groups.map((group) => group.parentGameId))}
+          >
+            {t("playtimeScreens.linkedExpandAllAction")}
+          </MenuItem>
+        ) : null}
+        {anyExpanded ? (
+          <MenuItem
+            disabled={busy}
+            {...{ "data-assoc-more": "collapseAll" }}
+            onSelected={() => setExpandedGroupIds([])}
+          >
+            {t("playtimeScreens.linkedCollapseAllAction")}
           </MenuItem>
         ) : null}
         <MenuItem
@@ -1534,206 +1624,230 @@ export function AssociationsPage(): JSX.Element {
               </PlayTimeMessage>
             ) : (
               <Focusable flow-children="column" className={`${playtimeReportsClass}__assoc-groups`}>
-                {visibleGroups.map(({ group, members, combined }) => (
-                  <div
-                    key={group.parentGameId}
-                    data-assoc-group={group.parentGameId}
-                    className={`${playtimeReportsClass}__assoc-card`}
-                  >
-                    <Focusable
-                      flow-children="row"
-                      noFocusRing
-                      className={`${playtimeReportsClass}__assoc-card-header`}
-                      onSecondaryButton={(event) => openGroupMenu(group, event?.currentTarget ?? null)}
-                      onSecondaryActionDescription={t("playtimeScreens.linkedManageAction")}
+                {visibleGroups.map(({ group, members, combined }) => {
+                  const isOpen = expandedGroupIds.includes(group.parentGameId);
+                  return (
+                    <div
+                      key={group.parentGameId}
+                      data-assoc-group={group.parentGameId}
+                      className={`${playtimeReportsClass}__assoc-card`}
                     >
-                      <div className={`${playtimeReportsClass}__assoc-card-identity`}>
-                        <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-lg`}>
-                          <PlayTimeCover
-                            gameId={group.parentGameId}
-                            title={group.parentGameName}
-                            coverUrls={coverUrlsFor(group.parentGameId)}
-                            onCoverMissing={handleCoverMissing}
-                            lazy
-                          />
-                        </div>
-                        <div className={`${playtimeReportsClass}__tracking-row-text`}>
-                          <div className={`${playtimeReportsClass}__assoc-title-row`}>
-                            <span className={`${playtimeReportsClass}__assoc-title`}>{group.parentGameName}</span>
-                            <span className={`${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--main`}>
-                              {t("playtimeScreens.linkedMainBadge")}
-                            </span>
-                            {snapshot.settings.isMergedPlaytimeEnabled ? (
-                              <span className={`${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--merged`}>
-                                {t("playtimeScreens.linkedMergedBadge")}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className={`${playtimeReportsClass}__assoc-meta`}>
-                            {`${t("playtimeSetup.gameCount", { count: members.length, value: formatNumber(members.length) })} · ${sourceMixLabel(members)}`}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className={`${playtimeReportsClass}__assoc-card-right`}>
-                        <div className={`${playtimeReportsClass}__assoc-kpi`}>
-                          <span
-                            data-assoc-group-combined={group.parentGameId}
-                            className={`${playtimeReportsClass}__assoc-kpi-value`}
-                          >
-                            {formatPlaytimeDuration(combined, displayTime)}
-                          </span>
-                          <span className={`${playtimeReportsClass}__assoc-kpi-label`}>
-                            {t("playtimeScreens.linkedCombinedLabel")}
-                          </span>
-                        </div>
-                        <DialogButton
-                          {...{ "data-assoc-manage": group.parentGameId }}
-                          className={`${playtimeReportsClass}__assoc-manage-btn`}
-                          disabled={busy}
-                          onClick={(event) => openGroupMenu(group, event.currentTarget)}
+                      <Focusable
+                        flow-children="row"
+                        noFocusRing
+                        className={`${playtimeReportsClass}__assoc-card-header-row`}
+                      >
+                        <Focusable
+                          noFocusRing
+                          aria-expanded={isOpen}
+                          {...{ "data-assoc-group-toggle": group.parentGameId }}
+                          className={`${playtimeReportsClass}__assoc-card-toggle`}
+                          onActivate={() => toggleGroupExpanded(group.parentGameId)}
+                          onClick={() => toggleGroupExpanded(group.parentGameId)}
+                          onOKActionDescription={isOpen
+                            ? t("playtimeScreens.linkedCollapseAction")
+                            : t("playtimeScreens.linkedExpandAction")}
+                          onSecondaryButton={(event) => openGroupMenu(group, event?.currentTarget ?? null)}
+                          onSecondaryActionDescription={t("playtimeScreens.linkedManageAction")}
                         >
-                          <span>{t("playtimeScreens.linkedManageAction")}</span>
-                          {chevronDownIcon}
-                        </DialogButton>
-                      </div>
-                    </Focusable>
-
-                    <div className={`${playtimeReportsClass}__assoc-share-strip`}>
-                      <div className={`${playtimeReportsClass}__assoc-share-bar`} aria-hidden="true">
-                        {members.map((member, index) => {
-                          const duration = durationById.get(member.gameId) ?? 0;
-                          const flex = combined > 0 ? Math.max(duration, combined * 0.015) : 1;
-                          return (
-                            <span
-                              key={member.gameId}
-                              className={`${playtimeReportsClass}__assoc-share-seg`}
-                              style={{
-                                flex,
-                                background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length],
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                      <div className={`${playtimeReportsClass}__assoc-share-legend`}>
-                        {members.map((member, index) => {
-                          const duration = durationById.get(member.gameId) ?? 0;
-                          return (
-                            <span key={member.gameId} className={`${playtimeReportsClass}__assoc-legend-item`}>
-                              <span
-                                className={`${playtimeReportsClass}__assoc-dot`}
-                                style={{ background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length] }}
-                                aria-hidden="true"
+                          <div className={`${playtimeReportsClass}__assoc-card-identity`}>
+                            <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-lg`}>
+                              <PlayTimeCover
+                                gameId={group.parentGameId}
+                                title={group.parentGameName}
+                                coverUrls={coverUrlsFor(group.parentGameId)}
+                                onCoverMissing={handleCoverMissing}
                               />
-                              <span className={`${playtimeReportsClass}__assoc-legend-name`}>{member.gameName}</span>
-                              <span className={`${playtimeReportsClass}__assoc-legend-val`}>
-                                {sharePercentText(duration, combined)}
-                              </span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <Focusable flow-children="column" className={`${playtimeReportsClass}__assoc-members`}>
-                      {members.map((member, index) => {
-                        const isMain = member.gameId === group.parentGameId;
-                        const childRecord = isMain
-                          ? undefined
-                          : group.children.find((record) => record.childGameId === member.gameId);
-                        const duration = durationById.get(member.gameId) ?? 0;
-                        const share = sharePercentText(duration, combined);
-                        const color = MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length];
-                        return (
-                          <Focusable
-                            key={member.gameId}
-                            flow-children="row"
-                            noFocusRing
-                            {...{ "data-assoc-member-row": member.gameId }}
-                            className={`${playtimeReportsClass}__assoc-member-row`}
-                            onSecondaryButton={childRecord
-                              ? (event) => openMemberMenu(group, childRecord, event?.currentTarget ?? null)
-                              : (event) => openGroupMenu(group, event?.currentTarget ?? null)}
-                            onSecondaryActionDescription={childRecord
-                              ? t("playtimeScreens.linkedManageAction")
-                              : t("playtimeScreens.linkedManageAction")}
-                          >
-                            <div className={`${playtimeReportsClass}__assoc-member-left`}>
-                              <span
-                                className={`${playtimeReportsClass}__assoc-dot`}
-                                style={{ background: color }}
-                                aria-hidden="true"
-                              />
-                              <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-sm`}>
-                                <PlayTimeCover
-                                  gameId={member.gameId}
-                                  title={member.gameName}
-                                  coverUrls={coverUrlsFor(member.gameId)}
-                                  onCoverMissing={handleCoverMissing}
-                                  lazy
-                                />
-                              </div>
-                              <div className={`${playtimeReportsClass}__assoc-member-text`}>
-                                <div className={`${playtimeReportsClass}__assoc-member-name`}>
-                                  <span className={`${playtimeReportsClass}__assoc-member-name-text`}>{member.gameName}</span>
-                                  <span
-                                    className={`${playtimeReportsClass}__assoc-badge ${isMain
-                                      ? `${playtimeReportsClass}__assoc-badge--main`
-                                      : `${playtimeReportsClass}__assoc-badge--linked`}`}
-                                  >
-                                    {isMain ? t("playtimeScreens.linkedMainShort") : t("playtimeScreens.linkedMemberShort")}
+                            </div>
+                            <div className={`${playtimeReportsClass}__tracking-row-text`}>
+                              <div className={`${playtimeReportsClass}__assoc-title-row`}>
+                                <span className={`${playtimeReportsClass}__assoc-title`}>{group.parentGameName}</span>
+                                <span className={`${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--main`}>
+                                  {t("playtimeScreens.linkedMainBadge")}
+                                </span>
+                                {snapshot.settings.isMergedPlaytimeEnabled ? (
+                                  <span className={`${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--merged`}>
+                                    {t("playtimeScreens.linkedMergedBadge")}
                                   </span>
-                                </div>
-                                <div className={`${playtimeReportsClass}__assoc-member-sub`}>
-                                  {isMain
-                                    ? `${sourceLabelFor(member.gameId)} · ${t("playtimeScreens.linkedReceivesCombined")}`
-                                    : sourceLabelFor(member.gameId)}
-                                </div>
+                                ) : null}
+                              </div>
+                              <div className={`${playtimeReportsClass}__assoc-meta`}>
+                                {`${t("playtimeSetup.gameCount", { count: members.length, value: formatNumber(members.length) })} · ${sourceMixLabel(members)}`}
                               </div>
                             </div>
+                          </div>
 
-                            <div className={`${playtimeReportsClass}__assoc-member-right`}>
-                              <div className={`${playtimeReportsClass}__assoc-member-metric`}>
-                                <span
-                                  data-assoc-member-time={member.gameId}
-                                  className={`${playtimeReportsClass}__assoc-member-time`}
-                                >
-                                  {formatPlaytimeDuration(duration, displayTime)}
-                                </span>
-                                <span
-                                  data-assoc-member-share={member.gameId}
-                                  className={`${playtimeReportsClass}__assoc-member-share`}
-                                >
-                                  {t("playtimeScreens.linkedShareLabel", { share })}
-                                </span>
-                              </div>
-                              {isMain ? (
-                                <DialogButton
-                                  {...{ "data-assoc-swap": group.parentGameId }}
-                                  className={`${playtimeReportsClass}__assoc-member-btn`}
-                                  disabled={busy}
-                                  onClick={() => openEditor("changeParent", group)}
-                                >
-                                  {t("playtimeScreens.linkedSwapAction")}
-                                </DialogButton>
-                              ) : childRecord ? (
-                                <DialogButton
-                                  {...{ "data-assoc-detach": childRecord.childGameId }}
-                                  className={`${playtimeReportsClass}__assoc-member-btn`}
-                                  disabled={busy}
-                                  onClick={() => detach(group, childRecord)}
-                                >
-                                  {t("playtimeScreens.detach")}
-                                </DialogButton>
-                              ) : null}
+                          <div className={`${playtimeReportsClass}__assoc-card-right`}>
+                            <div className={`${playtimeReportsClass}__assoc-kpi`}>
+                              <span
+                                data-assoc-group-combined={group.parentGameId}
+                                className={`${playtimeReportsClass}__assoc-kpi-value`}
+                              >
+                                {formatPlaytimeDuration(combined, displayTime)}
+                              </span>
+                              <span className={`${playtimeReportsClass}__assoc-kpi-label`}>
+                                {t("playtimeScreens.linkedCombinedLabel")}
+                              </span>
                             </div>
-                          </Focusable>
-                        );
-                      })}
-                    </Focusable>
-                  </div>
-                ))}
+                            <span
+                              className={`${playtimeReportsClass}__assoc-chevron${isOpen ? " is-open" : ""}`}
+                              aria-hidden="true"
+                            >
+                              {expandChevronIcon}
+                            </span>
+                          </div>
+                        </Focusable>
+
+                        <div className={`${playtimeReportsClass}__assoc-card-manage-slot`}>
+                          <DialogButton
+                            {...{ "data-assoc-manage": group.parentGameId }}
+                            className={`${playtimeReportsClass}__assoc-manage-btn`}
+                            disabled={busy}
+                            onClick={(event) => openGroupMenu(group, event.currentTarget)}
+                          >
+                            <span>{t("playtimeScreens.linkedManageAction")}</span>
+                            {chevronDownIcon}
+                          </DialogButton>
+                        </div>
+                      </Focusable>
+
+                      <div className={`${playtimeReportsClass}__assoc-share-strip${isOpen ? "" : ` ${playtimeReportsClass}__assoc-share-strip--compact`}`}>
+                        <div className={`${playtimeReportsClass}__assoc-share-bar`} aria-hidden="true">
+                          {members.map((member, index) => {
+                            const duration = durationById.get(member.gameId) ?? 0;
+                            const flex = combined > 0 ? Math.max(duration, combined * 0.015) : 1;
+                            return (
+                              <span
+                                key={member.gameId}
+                                className={`${playtimeReportsClass}__assoc-share-seg`}
+                                style={{
+                                  flex,
+                                  background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length],
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                        {isOpen ? (
+                          <div className={`${playtimeReportsClass}__assoc-share-legend`}>
+                            {members.map((member, index) => {
+                              const duration = durationById.get(member.gameId) ?? 0;
+                              return (
+                                <span key={member.gameId} className={`${playtimeReportsClass}__assoc-legend-item`}>
+                                  <span
+                                    className={`${playtimeReportsClass}__assoc-dot`}
+                                    style={{ background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length] }}
+                                    aria-hidden="true"
+                                  />
+                                  <span className={`${playtimeReportsClass}__assoc-legend-name`}>{member.gameName}</span>
+                                  <span className={`${playtimeReportsClass}__assoc-legend-val`}>
+                                    {sharePercentText(duration, combined)}
+                                  </span>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {isOpen ? (
+                        <Focusable flow-children="column" className={`${playtimeReportsClass}__assoc-members`}>
+                          {members.map((member, index) => {
+                            const isMain = member.gameId === group.parentGameId;
+                            const childRecord = isMain
+                              ? undefined
+                              : group.children.find((record) => record.childGameId === member.gameId);
+                            const duration = durationById.get(member.gameId) ?? 0;
+                            const share = sharePercentText(duration, combined);
+                            const color = MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length];
+                            return (
+                              <Focusable
+                                key={member.gameId}
+                                flow-children="row"
+                                noFocusRing
+                                {...{ "data-assoc-member-row": member.gameId }}
+                                className={`${playtimeReportsClass}__assoc-member-row`}
+                                onSecondaryButton={childRecord
+                                  ? (event) => openMemberMenu(group, childRecord, event?.currentTarget ?? null)
+                                  : (event) => openGroupMenu(group, event?.currentTarget ?? null)}
+                                onSecondaryActionDescription={t("playtimeScreens.linkedManageAction")}
+                              >
+                                <div className={`${playtimeReportsClass}__assoc-member-left`}>
+                                  <span
+                                    className={`${playtimeReportsClass}__assoc-dot`}
+                                    style={{ background: color }}
+                                    aria-hidden="true"
+                                  />
+                                  <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-sm`}>
+                                    <PlayTimeCover
+                                      gameId={member.gameId}
+                                      title={member.gameName}
+                                      coverUrls={coverUrlsFor(member.gameId)}
+                                      onCoverMissing={handleCoverMissing}
+                                    />
+                                  </div>
+                                  <div className={`${playtimeReportsClass}__assoc-member-text`}>
+                                    <div className={`${playtimeReportsClass}__assoc-member-name`}>
+                                      <span className={`${playtimeReportsClass}__assoc-member-name-text`}>{member.gameName}</span>
+                                      <span
+                                        className={`${playtimeReportsClass}__assoc-badge ${isMain
+                                          ? `${playtimeReportsClass}__assoc-badge--main`
+                                          : `${playtimeReportsClass}__assoc-badge--linked`}`}
+                                      >
+                                        {isMain ? t("playtimeScreens.linkedMainShort") : t("playtimeScreens.linkedMemberShort")}
+                                      </span>
+                                    </div>
+                                    <div className={`${playtimeReportsClass}__assoc-member-sub`}>
+                                      {isMain
+                                        ? `${sourceLabelFor(member.gameId)} · ${t("playtimeScreens.linkedReceivesCombined")}`
+                                        : sourceLabelFor(member.gameId)}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className={`${playtimeReportsClass}__assoc-member-right`}>
+                                  <div className={`${playtimeReportsClass}__assoc-member-metric`}>
+                                    <span
+                                      data-assoc-member-time={member.gameId}
+                                      className={`${playtimeReportsClass}__assoc-member-time`}
+                                    >
+                                      {formatPlaytimeDuration(duration, displayTime)}
+                                    </span>
+                                    <span
+                                      data-assoc-member-share={member.gameId}
+                                      className={`${playtimeReportsClass}__assoc-member-share`}
+                                    >
+                                      {t("playtimeScreens.linkedShareLabel", { share })}
+                                    </span>
+                                  </div>
+                                  {isMain ? (
+                                    <DialogButton
+                                      {...{ "data-assoc-swap": group.parentGameId }}
+                                      className={`${playtimeReportsClass}__assoc-member-btn`}
+                                      disabled={busy}
+                                      onClick={() => openEditor("changeParent", group)}
+                                    >
+                                      {t("playtimeScreens.linkedSwapAction")}
+                                    </DialogButton>
+                                  ) : childRecord ? (
+                                    <DialogButton
+                                      {...{ "data-assoc-detach": childRecord.childGameId }}
+                                      className={`${playtimeReportsClass}__assoc-member-btn`}
+                                      disabled={busy}
+                                      onClick={() => detach(group, childRecord)}
+                                    >
+                                      {t("playtimeScreens.detach")}
+                                    </DialogButton>
+                                  ) : null}
+                                </div>
+                              </Focusable>
+                            );
+                          })}
+                        </Focusable>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </Focusable>
             )}
           </Focusable>

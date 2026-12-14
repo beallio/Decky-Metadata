@@ -2346,7 +2346,9 @@ describe("PlayTime screens", () => {
         name: "AssociationsPage",
         render: () => AssociationsPage(),
         open: (tree) => {
-          press(tree.find((node) => node.props["data-assoc-detach"] === "child")!);
+          press(tree.find((node) => node.props["data-assoc-group-toggle"] === "parent")!);
+          const expanded = nodes(renderOnce(() => AssociationsPage()));
+          press(expanded.find((node) => node.props["data-assoc-detach"] === "child")!);
         },
       },
     ];
@@ -2536,9 +2538,10 @@ describe("PlayTime screens", () => {
     (associationRoot.props.onCancel as () => void)();
     expect(closeAssociations).toHaveBeenCalledOnce();
 
-    // Opening the editor via Swap button uses the changeParent modal title and radio cards.
-    const changeParent = associations.find((node) => node.props["data-assoc-swap"] === "parent")!;
-    press(changeParent);
+    // Opening the editor via the group Manage menu -> Change main game uses the changeParent modal title and radio cards.
+    press(associations.find((node) => node.props["data-assoc-manage"] === "parent")!);
+    const assocMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (assocMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "changeParent")!.props.onSelected as () => void)();
     await Promise.resolve();
     await Promise.resolve();
     const editWrapper = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>;
@@ -3778,7 +3781,7 @@ describe("PlayTime screens", () => {
     expect(after.find((node) => node.props.role === "alert")?.props.children).toBe("playtimeScreens.emptyCandidates");
   });
 
-  it("renders SteamOS Linked Games cards with proportional share bar, covers, Library merge toggle, sort/filter, and focusable help rows", async () => {
+  it("renders collapsed SteamOS Linked Games cards by default, expands/collapses on selection, supports Library merge toggle, sort, and focusable help rows", async () => {
     state.snapshot.settings.isMergedPlaytimeEnabled = true;
     state.api.getAllGameAssociations.mockResolvedValue([
       { parentGameId: "1145350", parentGameName: "Hades II", childGameId: "3430092508", childGameName: "Hades II (Epic)", createdAt: null },
@@ -3815,11 +3818,33 @@ describe("PlayTime screens", () => {
     expect(tree.find((node) => node.props["data-assoc-group-combined"] === "1145350")!.props.children).toBe("2 h");
     expect(tree.find((node) => node.props["data-assoc-group-combined"] === "292030")!.props.children).toBe("3 h 30 min");
 
-    // Proportional Storage-style share segments and per-member share percentages render cleanly.
+    // Groups start collapsed: proportional bars render on cards, but member rows stay hidden until selected.
+    const hadesToggle = tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!;
+    expect(hadesToggle.props["aria-expanded"]).toBe(false);
+    expect(tree.some((node) => node.props["data-assoc-member-row"] === "3430092508")).toBe(false);
     expect(tree.filter((node) => String(node.props.className ?? "").includes("__assoc-share-seg"))).toHaveLength(5);
+
+    // Selecting a group expands it and reveals its member rows + triggers cover lookup for expanded members.
+    press(hadesToggle);
+    tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!.props["aria-expanded"]).toBe(true);
     expect(tree.find((node) => node.props["data-assoc-member-time"] === "1145350")!.props.children).toBe("1 h 30 min");
     expect(tree.find((node) => node.props["data-assoc-member-time"] === "3430092508")!.props.children).toBe("30 min");
     expect(state.api.resolveCovers).toHaveBeenCalled();
+
+    // Selecting the expanded group again collapses it back cleanly.
+    press(tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!);
+    tree = nodes(renderOnce(() => AssociationsPage()));
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!.props["aria-expanded"]).toBe(false);
+    expect(tree.some((node) => node.props["data-assoc-member-row"] === "3430092508")).toBe(false);
+
+    // More actions menu supports Expand all and Collapse all.
+    press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
+    const expandAllMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (expandAllMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-more"] === "expandAll")!.props.onSelected as () => void)();
+    tree = nodes(renderOnce(() => AssociationsPage()));
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === "1145350")!.props["aria-expanded"]).toBe(true);
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === "292030")!.props["aria-expanded"]).toBe(true);
 
     // Sort menu switches to Alphabetical (Hades II before The Witcher 3).
     press(tree.find((node) => node.props["data-assoc-action"] === "sort")!);
@@ -3844,6 +3869,35 @@ describe("PlayTime screens", () => {
     const helpCards = tree.filter((node) => node.type === "Field" && typeof node.props["data-assoc-help"] === "string");
     expect(helpCards).toHaveLength(2);
     for (const card of helpCards) expect(card.props.focusable).toBe(true);
+  });
+
+  it("batches resolveCovers calls in chunks of 8 and retains covers across re-renders without dropping in-flight lookups", async () => {
+    const records = Array.from({ length: 10 }, (_, idx) => ({
+      parentGameId: `nonsteam-p-${idx}`,
+      parentGameName: `NonSteam Parent ${idx}`,
+      childGameId: `nonsteam-c-${idx}`,
+      childGameName: `NonSteam Child ${idx}`,
+      createdAt: null,
+    }));
+    const candidatesList = records.flatMap((rec) => [
+      { game: { id: rec.parentGameId, name: rec.parentGameName }, duration: 3600 },
+      { game: { id: rec.childGameId, name: rec.childGameName }, duration: 1800 },
+    ]);
+    state.api.getAllGameAssociations.mockResolvedValue(records);
+    state.api.getAssociationCandidates.mockResolvedValue(candidatesList);
+    state.api.resolveCovers.mockImplementation(async (reqs: Array<{ game_id: string }>) => ({
+      covers: Object.fromEntries(reqs.map((r) => [r.game_id, `https://cdn.example/${r.game_id}.jpg`])),
+    }));
+
+    const tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    await settleAsync();
+    // 10 non-Steam parent covers split cleanly into <= 8 per backend call (8 + 2) so online cap never drops items.
+    const batchSizes = state.api.resolveCovers.mock.calls.map((call) => (call[0] as unknown[]).length);
+    expect(batchSizes.every((size) => size <= 8)).toBe(true);
+    expect(batchSizes.reduce((sum, n) => sum + n, 0)).toBeGreaterThanOrEqual(10);
+    const updated = nodes(renderOnce(() => AssociationsPage()));
+    expect(updated.some((node) => node.type === "img" && node.props.src === "https://cdn.example/nonsteam-p-9.jpg")).toBe(true);
+    expect(tree.length).toBeGreaterThan(0);
   });
 
   it("supports Dissolve all groups from the More actions menu with destructive confirmation", async () => {

@@ -3611,7 +3611,11 @@ var playtimeScreens$o = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -5064,7 +5068,11 @@ var playtimeScreens$n = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -6499,7 +6507,11 @@ var playtimeScreens$m = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -7942,7 +7954,11 @@ var playtimeScreens$l = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -9375,7 +9391,11 @@ var playtimeScreens$k = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -10808,7 +10828,11 @@ var playtimeScreens$j = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -12242,7 +12266,11 @@ var playtimeScreens$i = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -13680,7 +13708,11 @@ var playtimeScreens$h = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -15114,7 +15146,11 @@ var playtimeScreens$g = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -16553,7 +16589,11 @@ var playtimeScreens$f = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -17990,7 +18030,11 @@ var playtimeScreens$e = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -19418,7 +19462,11 @@ var playtimeScreens$d = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -20850,7 +20898,11 @@ var playtimeScreens$c = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -22278,7 +22330,11 @@ var playtimeScreens$b = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -23713,7 +23769,11 @@ var playtimeScreens$a = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -25157,7 +25217,11 @@ var playtimeScreens$9 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -26596,7 +26660,11 @@ var playtimeScreens$8 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -28035,7 +28103,11 @@ var playtimeScreens$7 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -29475,7 +29547,11 @@ var playtimeScreens$6 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -30918,7 +30994,11 @@ var playtimeScreens$5 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -32351,7 +32431,11 @@ var playtimeScreens$4 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -33784,7 +33868,11 @@ var playtimeScreens$3 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -35219,7 +35307,11 @@ var playtimeScreens$2 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -36661,7 +36753,11 @@ var playtimeScreens$1 = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -38088,7 +38184,11 @@ var playtimeScreens = {
 	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
 	linkedCountSummary: "{{count}} linked",
 	linkedUnlinkedSummary: "{{count}} unlinked",
-	linkedShareLabel: "{{share}} share"
+	linkedShareLabel: "{{share}} share",
+	linkedExpandAction: "Show games",
+	linkedCollapseAction: "Hide games",
+	linkedExpandAllAction: "Expand all",
+	linkedCollapseAllAction: "Collapse all"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -71612,19 +71712,33 @@ const playtimeReportsCss = `
   overflow: hidden;
 }
 
-.${playtimeReportsClass}__assoc-card-header {
+.${playtimeReportsClass}__assoc-card-header-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__assoc-card-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 2px;
+  cursor: pointer;
   box-sizing: border-box;
   transition: background-color 110ms ease;
 }
 
-.${playtimeReportsClass}__assoc-card-header.gpfocuswithin,
-.${playtimeReportsClass}__assoc-card-header:focus-within {
-  background: rgba(61, 68, 80, 0.55);
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus,
+.${playtimeReportsClass}__assoc-card-toggle:focus,
+.${playtimeReportsClass}__assoc-card-toggle:hover {
+  background: #3d4450;
+  outline: none;
 }
 
 .${playtimeReportsClass}__assoc-card-identity {
@@ -71674,6 +71788,30 @@ const playtimeReportsCss = `
   text-overflow: ellipsis;
 }
 
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-meta,
+.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-meta {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8b929a;
+  flex-shrink: 0;
+  transition: transform 140ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-chevron.is-open {
+  transform: rotate(180deg);
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-chevron,
+.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-chevron {
+  color: #ffffff;
+}
+
 .${playtimeReportsClass}__assoc-badge {
   display: inline-flex;
   align-items: center;
@@ -71705,7 +71843,13 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__assoc-card-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-card-manage-slot {
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
 }
 
@@ -71715,7 +71859,7 @@ const playtimeReportsCss = `
   justify-content: space-between !important;
   gap: 8px !important;
   width: auto !important;
-  min-width: 108px !important;
+  min-width: 104px !important;
   min-height: 36px !important;
   padding: 6px 12px !important;
   font-size: 14px !important;
@@ -71729,13 +71873,21 @@ const playtimeReportsCss = `
   padding: 0 14px 10px;
 }
 
+.${playtimeReportsClass}__assoc-share-strip--compact {
+  padding: 0 14px 8px;
+}
+
 .${playtimeReportsClass}__assoc-share-bar {
   display: flex;
   width: 100%;
-  height: 8px;
+  height: 6px;
   border-radius: 10px;
   overflow: hidden;
   background: #313640;
+}
+
+.${playtimeReportsClass}__assoc-share-strip:not(.${playtimeReportsClass}__assoc-share-strip--compact) .${playtimeReportsClass}__assoc-share-bar {
+  height: 8px;
 }
 
 .${playtimeReportsClass}__assoc-share-seg {
@@ -72186,6 +72338,42 @@ function PlayTimeEmptyFocus({ children }) {
 
 const GROUP_SORT_OPTIONS = ["combined", "name", "members"];
 const MEMBER_SEGMENT_COLORS = ["#1a9fff", "#a45cff", "#ffc53d", "#5ba32b", "#ff6b8b", "#2dd4bf"];
+// Matches backend MAX_ONLINE_LOOKUPS_PER_CALL so batch cover lookups never silently drop games 9+.
+const COVER_BATCH_SIZE = 8;
+function requestCoverBatches(items, requestedRef, isAlive, onCovers) {
+    if (typeof resolveCovers !== "function" || items.length === 0)
+        return;
+    const pending = [];
+    for (const item of items) {
+        if (requestedRef.current.has(item.game_id))
+            continue;
+        requestedRef.current.add(item.game_id);
+        pending.push(item);
+    }
+    if (pending.length === 0)
+        return;
+    void (async () => {
+        for (let offset = 0; offset < pending.length; offset += COVER_BATCH_SIZE) {
+            if (!isAlive())
+                return;
+            const chunk = pending.slice(offset, offset + COVER_BATCH_SIZE);
+            try {
+                const result = await resolveCovers(chunk);
+                if (!isAlive() || !result?.covers)
+                    continue;
+                const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+                if (entries.length > 0)
+                    onCovers(Object.fromEntries(entries));
+            }
+            catch {
+                // Keep other chunks moving even if one lookup fails.
+            }
+        }
+    })();
+}
+function needsProactiveCoverLookup(gameId) {
+    return resolveLandscapeCoverUrls(gameId).length === 0 || classifyGameSource(gameId) === "nonSteam";
+}
 const SORT_LABEL_KEYS$1 = {
     combined: "playtimeScreens.linkedSortCombined",
     name: "playtimeSetup.sort_name",
@@ -72195,6 +72383,7 @@ const filterIcon$3 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0
 const sortArrowIcon$4 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
 const sortLinesIcon$3 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
 const chevronDownIcon$1 = (SP_JSX.jsx("svg", { width: "11", height: "11", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M2 4l4 4.5L10 4H2z" }) }));
+const expandChevronIcon = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "m6 9 6 6 6-6" }) }));
 const checkIcon = (SP_JSX.jsx("svg", { width: "12", height: "12", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 8.5l3.2 3.2L13 4.5" }) }));
 function groupsFromRecords(records) {
     const groups = new Map();
@@ -72223,6 +72412,7 @@ function AssociationEditorModal({ candidates, mode, group, initialParentId, init
     const t = useT();
     const showOwned = useOwnedModals();
     const modalRef = SP_REACT.useRef(null);
+    const mountedRef = SP_REACT.useRef(true);
     const requestedCoversRef = SP_REACT.useRef(new Set());
     const autoFocusedRef = SP_REACT.useRef(false);
     const pendingFilterFocusRef = SP_REACT.useRef(false);
@@ -72238,6 +72428,10 @@ function AssociationEditorModal({ candidates, mode, group, initialParentId, init
     const [loading, setLoading] = SP_REACT.useState(false);
     const [saving, setSaving] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
+    SP_REACT.useEffect(() => {
+        mountedRef.current = true;
+        return () => { mountedRef.current = false; };
+    }, []);
     SP_REACT.useEffect(() => {
         if (!anchorId) {
             setComponent(null);
@@ -72326,38 +72520,28 @@ function AssociationEditorModal({ candidates, mode, group, initialParentId, init
         }
         return [...byId.entries()].map(([id, name]) => ({ id, name }));
     }, [isCreateStep1, step1Matches, limit, anchorId, group?.parentGameName, existingMembers, filteredLinkable]);
+    const mergeModalCovers = (entries) => {
+        setCovers((previous) => {
+            const next = { ...previous };
+            let changed = false;
+            for (const [id, url] of Object.entries(entries)) {
+                if (next[id] !== url) {
+                    next[id] = url;
+                    changed = true;
+                }
+            }
+            return changed ? next : previous;
+        });
+    };
     const visibleCoverKey = visibleCoverGames.map((game) => `${game.id}\0${game.name}`).join("\n");
     SP_REACT.useEffect(() => {
-        if (typeof resolveCovers !== "function")
-            return;
         const missing = visibleCoverGames
-            .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && resolveLandscapeCoverUrls(game.id).length === 0)
+            .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && needsProactiveCoverLookup(game.id))
             .map((game) => ({ game_id: game.id, name: game.name, allow_online: true }));
-        if (missing.length === 0)
-            return;
-        for (const item of missing)
-            requestedCoversRef.current.add(item.game_id);
-        let cancelled = false;
-        void resolveCovers(missing).then((result) => {
-            if (cancelled || !result?.covers)
-                return;
-            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-            if (entries.length === 0)
-                return;
-            setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-        }).catch(() => undefined);
-        return () => { cancelled = true; };
+        requestCoverBatches(missing, requestedCoversRef, () => mountedRef.current, mergeModalCovers);
     }, [visibleCoverKey]);
     const handleCoverMissing = (gameId, name) => {
-        if (typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
-            return;
-        requestedCoversRef.current.add(gameId);
-        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0) {
-                setCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-            }
-        }).catch(() => undefined);
+        requestCoverBatches([{ game_id: gameId, name, allow_online: true }], requestedCoversRef, () => mountedRef.current, mergeModalCovers);
     };
     // Land initial focus on Step 1's first candidate game.
     SP_REACT.useEffect(() => {
@@ -72559,12 +72743,14 @@ function AssociationsPage() {
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
     const shellRef = SP_REACT.useRef(null);
+    const mountedRef = SP_REACT.useRef(true);
     const initialFocusDoneRef = SP_REACT.useRef(false);
     const requestedCoversRef = SP_REACT.useRef(new Set());
     const [records, setRecords] = SP_REACT.useState([]);
     const [candidates, setCandidates] = SP_REACT.useState([]);
     const [candidatesReady, setCandidatesReady] = SP_REACT.useState(false);
     const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
+    const [expandedGroupIds, setExpandedGroupIds] = SP_REACT.useState([]);
     const [loading, setLoading] = SP_REACT.useState(true);
     const [loadedFor, setLoadedFor] = SP_REACT.useState(null);
     const [loadFailed, setLoadFailed] = SP_REACT.useState(false);
@@ -72579,6 +72765,15 @@ function AssociationsPage() {
         && snapshot.settings.enabled
         && !snapshot.conflict.pluginName
         && Boolean(account);
+    SP_REACT.useEffect(() => {
+        mountedRef.current = true;
+        return () => { mountedRef.current = false; };
+    }, []);
+    SP_REACT.useEffect(() => {
+        requestedCoversRef.current = new Set();
+        setResolvedCovers({});
+        setExpandedGroupIds([]);
+    }, [account]);
     const groups = SP_REACT.useMemo(() => groupsFromRecords(records), [records]);
     const groupedIds = SP_REACT.useMemo(() => new Set(records.flatMap((record) => [record.parentGameId, record.childGameId])), [records]);
     const ungroupedCandidates = SP_REACT.useMemo(() => candidates.filter(({ game }) => !groupedIds.has(game.id)), [candidates, groupedIds]);
@@ -72642,65 +72837,57 @@ function AssociationsPage() {
         if (!root || !view || view.closed)
             return;
         const timer = view.setTimeout(() => {
-            const target = root.querySelector("[data-assoc-manage]")
+            const target = root.querySelector("[data-assoc-group-toggle]")
                 ?? root.querySelector("[data-assoc-create]");
             if (target?.isConnected)
                 takeNativeFocus(target);
         }, 50);
         return () => view.clearTimeout(timer);
     }, [loading, loadedFor, account, groups.length]);
-    // Resolve non-Steam covers for visible linked group members at page level.
-    const memberCoverKey = SP_REACT.useMemo(() => {
-        const entries = [];
+    const mergeResolvedCovers = (entries) => {
+        setResolvedCovers((previous) => {
+            const next = { ...previous };
+            let changed = false;
+            for (const [id, url] of Object.entries(entries)) {
+                if (next[id] !== url) {
+                    next[id] = url;
+                    changed = true;
+                }
+            }
+            return changed ? next : previous;
+        });
+    };
+    // Resolve covers for linked group headers immediately and for member rows as groups expand,
+    // using the same resolveLandscapeCoverUrls + resolveCovers pipeline as Reports/Daily/Manage.
+    const coverTargets = SP_REACT.useMemo(() => {
+        const byId = new Map();
         for (const group of groups) {
-            entries.push(`${group.parentGameId}\0${group.parentGameName}`);
-            for (const child of group.children) {
-                entries.push(`${child.childGameId}\0${child.childGameName}`);
+            byId.set(group.parentGameId, group.parentGameName);
+            if (expandedGroupIds.includes(group.parentGameId)) {
+                for (const child of group.children)
+                    byId.set(child.childGameId, child.childGameName);
             }
         }
-        return entries.join("\n");
-    }, [groups]);
+        return [...byId.entries()].map(([id, name]) => ({ id, name }));
+    }, [groups, expandedGroupIds]);
+    const memberCoverKey = coverTargets.map((item) => `${item.id}\0${item.name}`).join("\n");
     SP_REACT.useEffect(() => {
-        if (!available || loading || typeof resolveCovers !== "function")
+        if (!available || loading)
             return;
-        const seen = new Set();
-        const missing = [];
-        const consider = (gameId, name) => {
-            if (seen.has(gameId) || requestedCoversRef.current.has(gameId) || resolveLandscapeCoverUrls(gameId).length > 0)
-                return;
-            seen.add(gameId);
-            missing.push({ game_id: gameId, name, allow_online: true });
-        };
-        for (const group of groups) {
-            consider(group.parentGameId, group.parentGameName);
-            for (const child of group.children)
-                consider(child.childGameId, child.childGameName);
-        }
-        if (missing.length === 0)
-            return;
-        for (const item of missing)
-            requestedCoversRef.current.add(item.game_id);
-        let cancelled = false;
-        void resolveCovers(missing).then((result) => {
-            if (cancelled || !result?.covers)
-                return;
-            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-            if (entries.length === 0)
-                return;
-            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-        }).catch(() => undefined);
-        return () => { cancelled = true; };
+        const missing = coverTargets
+            .filter((item) => !resolvedCovers[item.id] && !requestedCoversRef.current.has(item.id) && needsProactiveCoverLookup(item.id))
+            .map((item) => ({ game_id: item.id, name: item.name, allow_online: true }));
+        requestCoverBatches(missing, requestedCoversRef, () => mountedRef.current, mergeResolvedCovers);
     }, [available, loading, memberCoverKey]);
     const handleCoverMissing = (gameId, name) => {
-        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+        if (!available)
             return;
-        requestedCoversRef.current.add(gameId);
-        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0) {
-                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-            }
-        }).catch(() => undefined);
+        requestCoverBatches([{ game_id: gameId, name, allow_online: true }], requestedCoversRef, () => mountedRef.current, mergeResolvedCovers);
+    };
+    const toggleGroupExpanded = (parentGameId) => {
+        setExpandedGroupIds((current) => (current.includes(parentGameId)
+            ? current.filter((id) => id !== parentGameId)
+            : [...current, parentGameId]));
     };
     const refresh = () => setRefreshCount((count) => count + 1);
     const performAction = async (action) => {
@@ -72816,7 +73003,9 @@ function AssociationsPage() {
         DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: GROUP_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: sortBy === option, tone: sortBy === option ? "emphasis" : undefined, "data-assoc-sort": option, onSelected: () => setSortBy(option), children: sortBy === option ? `✓ ${t(SORT_LABEL_KEYS$1[option])}` : t(SORT_LABEL_KEYS$1[option]) }, option))) }), menuTarget(target));
     };
     const openMoreMenu = (target) => {
-        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: [candidatesReady && ungroupedCandidates.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "create", onSelected: () => openEditor("create"), children: t("playtimeScreens.linkGamesAction") })) : null, SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "refresh", onSelected: refresh, children: t("settings.action.refresh") }), groups.length > 0 ? SP_JSX.jsx(DFL.MenuSeparator, {}) : null, groups.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, tone: "destructive", "data-assoc-more": "dissolveAll", onSelected: dissolveAll, children: t("playtimeScreens.linkedDissolveAllAction") })) : null] }), menuTarget(target));
+        const anyCollapsed = groups.some((group) => !expandedGroupIds.includes(group.parentGameId));
+        const anyExpanded = groups.some((group) => expandedGroupIds.includes(group.parentGameId));
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: [candidatesReady && ungroupedCandidates.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "create", onSelected: () => openEditor("create"), children: t("playtimeScreens.linkGamesAction") })) : null, anyCollapsed ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "expandAll", onSelected: () => setExpandedGroupIds(groups.map((group) => group.parentGameId)), children: t("playtimeScreens.linkedExpandAllAction") })) : null, anyExpanded ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "collapseAll", onSelected: () => setExpandedGroupIds([]), children: t("playtimeScreens.linkedCollapseAllAction") })) : null, SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "refresh", onSelected: refresh, children: t("settings.action.refresh") }), groups.length > 0 ? SP_JSX.jsx(DFL.MenuSeparator, {}) : null, groups.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, tone: "destructive", "data-assoc-more": "dissolveAll", onSelected: dissolveAll, children: t("playtimeScreens.linkedDissolveAllAction") })) : null] }), menuTarget(target));
     };
     const query = search.trim().toLowerCase();
     const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
@@ -72894,34 +73083,37 @@ function AssociationsPage() {
                                         }, onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, groups.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoGroupsTitle") }), SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoGroupsDesc") })] })) : visibleGroups.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoMatchingGroups") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => {
                                             setSearch("");
                                             setSource("all");
-                                        }, children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-groups`, children: visibleGroups.map(({ group, members, combined }) => (SP_JSX.jsxs("div", { "data-assoc-group": group.parentGameId, className: `${playtimeReportsClass}__assoc-card`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, className: `${playtimeReportsClass}__assoc-card-header`, onSecondaryButton: (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-identity`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-lg`, children: SP_JSX.jsx(PlayTimeCover, { gameId: group.parentGameId, title: group.parentGameName, coverUrls: coverUrlsFor(group.parentGameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-title`, children: group.parentGameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--main`, children: t("playtimeScreens.linkedMainBadge") }), snapshot.settings.isMergedPlaytimeEnabled ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--merged`, children: t("playtimeScreens.linkedMergedBadge") })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-meta`, children: `${t("playtimeSetup.gameCount", { count: members.length, value: formatNumber(members.length) })} · ${sourceMixLabel(members)}` })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-kpi`, children: [SP_JSX.jsx("span", { "data-assoc-group-combined": group.parentGameId, className: `${playtimeReportsClass}__assoc-kpi-value`, children: formatPlaytimeDuration(combined, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-kpi-label`, children: t("playtimeScreens.linkedCombinedLabel") })] }), SP_JSX.jsxs(DFL.DialogButton, { "data-assoc-manage": group.parentGameId, className: `${playtimeReportsClass}__assoc-manage-btn`, disabled: busy, onClick: (event) => openGroupMenu(group, event.currentTarget), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedManageAction") }), chevronDownIcon$1] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-share-strip`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-bar`, "aria-hidden": "true", children: members.map((member, index) => {
-                                                        const duration = durationById.get(member.gameId) ?? 0;
-                                                        const flex = combined > 0 ? Math.max(duration, combined * 0.015) : 1;
-                                                        return (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-share-seg`, style: {
-                                                                flex,
-                                                                background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length],
-                                                            } }, member.gameId));
-                                                    }) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-legend`, children: members.map((member, index) => {
-                                                        const duration = durationById.get(member.gameId) ?? 0;
-                                                        return (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__assoc-legend-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length] }, "aria-hidden": "true" }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-name`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-val`, children: sharePercentText(duration, combined) })] }, member.gameId));
-                                                    }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-members`, children: members.map((member, index) => {
-                                                const isMain = member.gameId === group.parentGameId;
-                                                const childRecord = isMain
-                                                    ? undefined
-                                                    : group.children.find((record) => record.childGameId === member.gameId);
-                                                const duration = durationById.get(member.gameId) ?? 0;
-                                                const share = sharePercentText(duration, combined);
-                                                const color = MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length];
-                                                return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-assoc-member-row": member.gameId, className: `${playtimeReportsClass}__assoc-member-row`, onSecondaryButton: childRecord
-                                                        ? (event) => openMemberMenu(group, childRecord, event?.currentTarget ?? null)
-                                                        : (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: childRecord
-                                                        ? t("playtimeScreens.linkedManageAction")
-                                                        : t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-left`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: color }, "aria-hidden": "true" }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-sm`, children: SP_JSX.jsx(PlayTimeCover, { gameId: member.gameId, title: member.gameName, coverUrls: coverUrlsFor(member.gameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-name`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-member-name-text`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${isMain
-                                                                                        ? `${playtimeReportsClass}__assoc-badge--main`
-                                                                                        : `${playtimeReportsClass}__assoc-badge--linked`}`, children: isMain ? t("playtimeScreens.linkedMainShort") : t("playtimeScreens.linkedMemberShort") })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-member-sub`, children: isMain
-                                                                                ? `${sourceLabelFor(member.gameId)} · ${t("playtimeScreens.linkedReceivesCombined")}`
-                                                                                : sourceLabelFor(member.gameId) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-metric`, children: [SP_JSX.jsx("span", { "data-assoc-member-time": member.gameId, className: `${playtimeReportsClass}__assoc-member-time`, children: formatPlaytimeDuration(duration, displayTime) }), SP_JSX.jsx("span", { "data-assoc-member-share": member.gameId, className: `${playtimeReportsClass}__assoc-member-share`, children: t("playtimeScreens.linkedShareLabel", { share }) })] }), isMain ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-swap": group.parentGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => openEditor("changeParent", group), children: t("playtimeScreens.linkedSwapAction") })) : childRecord ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-detach": childRecord.childGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => detach(group, childRecord), children: t("playtimeScreens.detach") })) : null] })] }, member.gameId));
-                                            }) })] }, group.parentGameId))) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.linkedHowItWorksHeading") }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "sessions", label: t("playtimeScreens.linkedSessionsSafeTitle"), description: t("playtimeScreens.linkedSessionsSafeDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedCountSummary", { count: formatNumber(groupedIds.size) }) }) }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "oneGroup", label: t("playtimeScreens.linkedOneGroupTitle"), description: t("playtimeScreens.linkedOneGroupDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedUnlinkedSummary", { count: formatNumber(ungroupedCandidates.length) }) }) })] })] }) }));
+                                        }, children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-groups`, children: visibleGroups.map(({ group, members, combined }) => {
+                                    const isOpen = expandedGroupIds.includes(group.parentGameId);
+                                    return (SP_JSX.jsxs("div", { "data-assoc-group": group.parentGameId, className: `${playtimeReportsClass}__assoc-card`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, className: `${playtimeReportsClass}__assoc-card-header-row`, children: [SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, "aria-expanded": isOpen, "data-assoc-group-toggle": group.parentGameId, className: `${playtimeReportsClass}__assoc-card-toggle`, onActivate: () => toggleGroupExpanded(group.parentGameId), onClick: () => toggleGroupExpanded(group.parentGameId), onOKActionDescription: isOpen
+                                                            ? t("playtimeScreens.linkedCollapseAction")
+                                                            : t("playtimeScreens.linkedExpandAction"), onSecondaryButton: (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-identity`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-lg`, children: SP_JSX.jsx(PlayTimeCover, { gameId: group.parentGameId, title: group.parentGameName, coverUrls: coverUrlsFor(group.parentGameId), onCoverMissing: handleCoverMissing }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-title`, children: group.parentGameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--main`, children: t("playtimeScreens.linkedMainBadge") }), snapshot.settings.isMergedPlaytimeEnabled ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--merged`, children: t("playtimeScreens.linkedMergedBadge") })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-meta`, children: `${t("playtimeSetup.gameCount", { count: members.length, value: formatNumber(members.length) })} · ${sourceMixLabel(members)}` })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-kpi`, children: [SP_JSX.jsx("span", { "data-assoc-group-combined": group.parentGameId, className: `${playtimeReportsClass}__assoc-kpi-value`, children: formatPlaytimeDuration(combined, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-kpi-label`, children: t("playtimeScreens.linkedCombinedLabel") })] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-chevron${isOpen ? " is-open" : ""}`, "aria-hidden": "true", children: expandChevronIcon })] })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-card-manage-slot`, children: SP_JSX.jsxs(DFL.DialogButton, { "data-assoc-manage": group.parentGameId, className: `${playtimeReportsClass}__assoc-manage-btn`, disabled: busy, onClick: (event) => openGroupMenu(group, event.currentTarget), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedManageAction") }), chevronDownIcon$1] }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-share-strip${isOpen ? "" : ` ${playtimeReportsClass}__assoc-share-strip--compact`}`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-bar`, "aria-hidden": "true", children: members.map((member, index) => {
+                                                            const duration = durationById.get(member.gameId) ?? 0;
+                                                            const flex = combined > 0 ? Math.max(duration, combined * 0.015) : 1;
+                                                            return (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-share-seg`, style: {
+                                                                    flex,
+                                                                    background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length],
+                                                                } }, member.gameId));
+                                                        }) }), isOpen ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-legend`, children: members.map((member, index) => {
+                                                            const duration = durationById.get(member.gameId) ?? 0;
+                                                            return (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__assoc-legend-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length] }, "aria-hidden": "true" }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-name`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-val`, children: sharePercentText(duration, combined) })] }, member.gameId));
+                                                        }) })) : null] }), isOpen ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-members`, children: members.map((member, index) => {
+                                                    const isMain = member.gameId === group.parentGameId;
+                                                    const childRecord = isMain
+                                                        ? undefined
+                                                        : group.children.find((record) => record.childGameId === member.gameId);
+                                                    const duration = durationById.get(member.gameId) ?? 0;
+                                                    const share = sharePercentText(duration, combined);
+                                                    const color = MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length];
+                                                    return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-assoc-member-row": member.gameId, className: `${playtimeReportsClass}__assoc-member-row`, onSecondaryButton: childRecord
+                                                            ? (event) => openMemberMenu(group, childRecord, event?.currentTarget ?? null)
+                                                            : (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-left`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: color }, "aria-hidden": "true" }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-sm`, children: SP_JSX.jsx(PlayTimeCover, { gameId: member.gameId, title: member.gameName, coverUrls: coverUrlsFor(member.gameId), onCoverMissing: handleCoverMissing }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-name`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-member-name-text`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${isMain
+                                                                                            ? `${playtimeReportsClass}__assoc-badge--main`
+                                                                                            : `${playtimeReportsClass}__assoc-badge--linked`}`, children: isMain ? t("playtimeScreens.linkedMainShort") : t("playtimeScreens.linkedMemberShort") })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-member-sub`, children: isMain
+                                                                                    ? `${sourceLabelFor(member.gameId)} · ${t("playtimeScreens.linkedReceivesCombined")}`
+                                                                                    : sourceLabelFor(member.gameId) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-metric`, children: [SP_JSX.jsx("span", { "data-assoc-member-time": member.gameId, className: `${playtimeReportsClass}__assoc-member-time`, children: formatPlaytimeDuration(duration, displayTime) }), SP_JSX.jsx("span", { "data-assoc-member-share": member.gameId, className: `${playtimeReportsClass}__assoc-member-share`, children: t("playtimeScreens.linkedShareLabel", { share }) })] }), isMain ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-swap": group.parentGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => openEditor("changeParent", group), children: t("playtimeScreens.linkedSwapAction") })) : childRecord ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-detach": childRecord.childGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => detach(group, childRecord), children: t("playtimeScreens.detach") })) : null] })] }, member.gameId));
+                                                }) })) : null] }, group.parentGameId));
+                                }) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.linkedHowItWorksHeading") }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "sessions", label: t("playtimeScreens.linkedSessionsSafeTitle"), description: t("playtimeScreens.linkedSessionsSafeDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedCountSummary", { count: formatNumber(groupedIds.size) }) }) }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "oneGroup", label: t("playtimeScreens.linkedOneGroupTitle"), description: t("playtimeScreens.linkedOneGroupDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedUnlinkedSummary", { count: formatNumber(ungroupedCandidates.length) }) }) })] })] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeSetup.linkedGames"), shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onOptionsButton: canCreateShortcut ? () => openEditor("create") : undefined, onOptionsActionDescription: canCreateShortcut ? t("playtimeScreens.linkGamesAction") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }

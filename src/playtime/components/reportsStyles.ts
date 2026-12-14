@@ -2270,19 +2270,33 @@ export const playtimeReportsCss = `
   overflow: hidden;
 }
 
-.${playtimeReportsClass}__assoc-card-header {
+.${playtimeReportsClass}__assoc-card-header-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__assoc-card-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 2px;
+  cursor: pointer;
   box-sizing: border-box;
   transition: background-color 110ms ease;
 }
 
-.${playtimeReportsClass}__assoc-card-header.gpfocuswithin,
-.${playtimeReportsClass}__assoc-card-header:focus-within {
-  background: rgba(61, 68, 80, 0.55);
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus,
+.${playtimeReportsClass}__assoc-card-toggle:focus,
+.${playtimeReportsClass}__assoc-card-toggle:hover {
+  background: #3d4450;
+  outline: none;
 }
 
 .${playtimeReportsClass}__assoc-card-identity {
@@ -2332,6 +2346,30 @@ export const playtimeReportsCss = `
   text-overflow: ellipsis;
 }
 
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-meta,
+.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-meta {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8b929a;
+  flex-shrink: 0;
+  transition: transform 140ms ease, color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-chevron.is-open {
+  transform: rotate(180deg);
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-card-toggle.gpfocus .${playtimeReportsClass}__assoc-chevron,
+.${playtimeReportsClass}__assoc-card-toggle:focus .${playtimeReportsClass}__assoc-chevron {
+  color: #ffffff;
+}
+
 .${playtimeReportsClass}__assoc-badge {
   display: inline-flex;
   align-items: center;
@@ -2363,7 +2401,13 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__assoc-card-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-card-manage-slot {
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
 }
 
@@ -2373,7 +2417,7 @@ export const playtimeReportsCss = `
   justify-content: space-between !important;
   gap: 8px !important;
   width: auto !important;
-  min-width: 108px !important;
+  min-width: 104px !important;
   min-height: 36px !important;
   padding: 6px 12px !important;
   font-size: 14px !important;
@@ -2387,13 +2431,21 @@ export const playtimeReportsCss = `
   padding: 0 14px 10px;
 }
 
+.${playtimeReportsClass}__assoc-share-strip--compact {
+  padding: 0 14px 8px;
+}
+
 .${playtimeReportsClass}__assoc-share-bar {
   display: flex;
   width: 100%;
-  height: 8px;
+  height: 6px;
   border-radius: 10px;
   overflow: hidden;
   background: #313640;
+}
+
+.${playtimeReportsClass}__assoc-share-strip:not(.${playtimeReportsClass}__assoc-share-strip--compact) .${playtimeReportsClass}__assoc-share-bar {
+  height: 8px;
 }
 
 .${playtimeReportsClass}__assoc-share-seg {
