@@ -726,7 +726,8 @@
     "resetSessionHint": "Restore the original date, start time, and duration.",
     "deleteSessionHint": "Remove this session from all synced devices.",
     "eligibleGamesHeading": "Eligible games",
-    "addUnplayedGameHint": "Choose a library game with no recorded playtime yet."
+    "addUnplayedGameHint": "Choose a library game with no recorded playtime yet.",
+    "cleanupAllHint": "Preview and remove recorded sessions under 60 seconds across all games."
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-Zeiten",

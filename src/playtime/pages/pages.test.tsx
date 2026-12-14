@@ -74,7 +74,16 @@ const state = vi.hoisted(() => ({
     }),
     refreshOverview: vi.fn(async () => undefined),
   },
-  gamepadButton: { TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, BUMPER_LEFT: 9, BUMPER_RIGHT: 10 },
+  gamepadButton: {
+    BUMPER_LEFT: 5,
+    BUMPER_RIGHT: 6,
+    TRIGGER_LEFT: 7,
+    TRIGGER_RIGHT: 8,
+    DIR_UP: 9,
+    DIR_DOWN: 10,
+    DIR_LEFT: 11,
+    DIR_RIGHT: 12,
+  },
   historyKey: null as string | null,
   routePath: null as string | null,
 }));
@@ -243,23 +252,21 @@ function activeReportTab(tree: TestElement[]): string | undefined {
   return active ? String(active.props["data-reports-tab"]) : undefined;
 }
 
-function manageTabs(tree: TestElement[]): TestElement {
-  const tabs = tree.find((node) => node.type === "Tabs");
-  if (!tabs) throw new Error("Manage tabs missing");
-  return tabs;
+function manageTabButtons(tree: TestElement[]): TestElement[] {
+  return tree.filter((node) => node.type === "Focusable" && typeof node.props["data-manage-tab"] === "string");
 }
 
 function manageTabIds(tree: TestElement[]): string[] {
-  return (manageTabs(tree).props.tabs as Array<{ id: string }>).map((tab) => tab.id);
+  return manageTabButtons(tree).map((tab) => String(tab.props["data-manage-tab"]));
 }
 
-// Native Tabs keeps every tab's content in its props; only the active tab is on screen.
+function activeManageTab(tree: TestElement[]): string | undefined {
+  const active = manageTabButtons(tree).find((tab) => String(tab.props.className ?? "").includes("is-active"));
+  return active ? String(active.props["data-manage-tab"]) : undefined;
+}
+
 function activeManageContent(tree: TestElement[]): TestElement[] {
-  const tabs = manageTabs(tree);
-  const entries = tabs.props.tabs as Array<{ id: string; content: React.ReactNode }>;
-  const active = entries.find((entry) => entry.id === tabs.props.activeTab);
-  if (!active) throw new Error(`Manage tab ${String(tabs.props.activeTab)} missing`);
-  return nodes(active.content);
+  return tree;
 }
 
 function manageApplyButton(tree: TestElement[]): TestElement {
@@ -285,7 +292,9 @@ async function showManageTab(render: () => React.ReactNode, id: string): Promise
   runPendingEffects();
   const tree = nodes(renderOnce(render));
   runPendingEffects();
-  (manageTabs(tree).props.onShowTab as (tab: string) => void)(id);
+  const tab = manageTabButtons(tree).find((candidate) => candidate.props["data-manage-tab"] === id);
+  if (!tab) throw new Error(`Manage tab ${id} missing`);
+  press(tab);
   return nodes(await renderWithEffects(render));
 }
 
@@ -1076,8 +1085,13 @@ describe("PlayTime screens", () => {
 
     let modalTree = nodes(renderOnce(renderModal));
     expect(modalTree.some((node) => node.type === "DialogHeader" && node.props.children === game.name)).toBe(true);
+    // Avoids Steam's full-screen <Tabs> (which slides content off-screen inside a centered modal and nests scrolls).
+    expect(modalTree.some((node) => node.type === "Tabs")).toBe(false);
+    expect(modalTree.filter((node) => node.type === "ScrollPanel")).toHaveLength(1);
+    const scrollPanelNode = modalTree.find((node) => node.type === "ScrollPanel")!;
+    expect(nodes(scrollPanelNode).some((node) => node.type === "DialogFooter")).toBe(false);
     expect(manageTabIds(modalTree)).toEqual(["adjust", "sessions"]);
-    expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
+    expect(activeManageTab(modalTree)).toBe("adjust");
     // Adjust total uses SteamOS Settings sections, ToggleField for exact time, ButtonItem for reset,
     // and a pinned DialogFooter with DialogButtonPrimary for Apply adjustment.
     const adjustContent = activeManageContent(modalTree);
@@ -1100,9 +1114,16 @@ describe("PlayTime screens", () => {
     expect(manageApplyButton(modalTree).props.disabled).toBe(false);
     expect(activeManageContent(modalTree).find((node) => node.type === "ButtonItem" && node.props["data-adjust-action"] === "reset")?.props.disabled).toBe(false);
 
-    // Sessions carries Maintenance ButtonItems and a single-action DialogFooter with Close; the draft survives the round trip.
-    modalTree = await showManageTab(renderModal, "sessions");
-    expect(manageTabs(modalTree).props.activeTab).toBe("sessions");
+    // Pressing R1 switches directly to Sessions without sliding off-screen; the draft survives the round trip.
+    const modalFocusable = modalTree.find((node) => node.type === "Focusable" && typeof node.props.onButtonDown === "function")!;
+    const bumperPrevent = vi.fn();
+    (modalFocusable.props.onButtonDown as (event: ButtonDownEvent) => void)({
+      detail: { button: state.gamepadButton.BUMPER_RIGHT },
+      preventDefault: bumperPrevent,
+    });
+    expect(bumperPrevent).toHaveBeenCalledOnce();
+    modalTree = nodes(await renderWithEffects(renderModal));
+    expect(activeManageTab(modalTree)).toBe("sessions");
     expect(state.api.gameSessions).toHaveBeenCalledWith(game.id, null, null, "all", 0, 50, "newest");
     const sessionsContent = activeManageContent(modalTree);
     expect(sessionsContent.some((node) => node.props["data-adjust-action"] === "apply")).toBe(false);
@@ -1115,7 +1136,7 @@ describe("PlayTime screens", () => {
     expect(sessionsContent.some((node) => node.type === "ButtonItem" && node.props["data-manage-action"] === "cleanup-game")).toBe(true);
 
     modalTree = await showManageTab(renderModal, "adjust");
-    expect(manageTabs(modalTree).props.activeTab).toBe("adjust");
+    expect(activeManageTab(modalTree)).toBe("adjust");
     expect(activeManageContent(modalTree).some((node) => node.props.children === "playtimeScreens.closeAction")).toBe(false);
     const apply = manageApplyButton(modalTree);
     expect(apply.props.disabled).toBe(false);
@@ -1821,8 +1842,13 @@ describe("PlayTime screens", () => {
       { currentTarget: { value: "no-such-title" } },
     );
     tree = nodes(renderOnce(() => ManualAdjustPage()));
-    expect(cleanupAction(tree, "cleanup-all").props.children).toBe("playtimeScreens.cleanupAll");
-    press(cleanupAction(tree, "cleanup-all"));
+    const pageHeader = tree.find((node) => String(node.props.className ?? "").includes("__header"))!;
+    expect(nodes(pageHeader).some((node) => node.props["data-manage-action"] === "cleanup-all")).toBe(false);
+    expect(nodes(pageHeader).some((node) => node.props["data-manage-action"] === "add-unplayed")).toBe(false);
+    const cleanupAll = cleanupAction(tree, "cleanup-all");
+    expect(cleanupAll.type).toBe("ButtonItem");
+    expect(cleanupAll.props.label).toBe("playtimeScreens.cleanupAll");
+    press(cleanupAll);
     await settleAsync();
 
     // An explicit null game means every game for this account, not the filtered rows.
@@ -2886,6 +2912,78 @@ describe("PlayTime screens", () => {
     const bottom = (block: TestElement) => top(block) + stylePx(styleValue(block, "height"));
     expect(blocks).toHaveLength(2);
     expect(top(blocks[1]!)).toBeGreaterThanOrEqual(bottom(blocks[0]!));
+  });
+
+  it("steps Daily timeline blocks chronologically on Left/Right and exits cleanly Up/Down", async () => {
+    const game2 = { id: "99", name: "Balatro" };
+    const s1 = { sessionId: "tl-1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const s2 = { sessionId: "tl-2", date: "2026-12-09T10:30:00", duration: 1800, migrated: null, checksum: null, deviceId: "local-device-id" };
+    const s3 = { sessionId: "tl-3", date: "2026-12-09T14:00:00", duration: 1800, migrated: null, checksum: null, deviceId: "local-device-id" };
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{
+        date: "2026-12-09",
+        games: [
+          { game, totalTime: 5400, sessions: [s1, s3], lastSession: s3 },
+          { game: game2, totalTime: 1800, sessions: [s2], lastSession: s2 },
+        ],
+        total: 7200,
+      }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    const tree = nodes(await renderWithEffects(() => DailyReportPage({ date: "2026-12-09" })));
+    const blocks = tree.filter((node) => node.type === "Focusable" && typeof node.props["data-timeline-session"] === "string");
+    expect(blocks.map((b) => b.props["data-timeline-session"])).toEqual(["tl-1", "tl-2", "tl-3"]);
+
+    const blockEls: Record<string, HTMLElement> = {
+      "tl-1": { id: "tl-1", isConnected: true } as HTMLElement,
+      "tl-2": { id: "tl-2", isConnected: true } as HTMLElement,
+      "tl-3": { id: "tl-3", isConnected: true } as HTMLElement,
+    };
+    const scopeEl = { id: "scope-device", isConnected: true } as HTMLElement;
+    const gameRowEl = { id: "game-row-0", isConnected: true } as HTMLElement;
+    const shell = tree.find((node) => node.type === "Focusable"
+      && String(node.props.className ?? "").includes("GamepadDialogContent")
+      && node.props.ref)!;
+    (shell.props.ref as { current: unknown }).current = {
+      querySelector: (selector: string) => {
+        const tlMatch = /\[data-timeline-session="([^"]+)"\]/.exec(selector);
+        if (tlMatch) return blockEls[tlMatch[1]!] ?? null;
+        if (selector.includes("data-daily-scope")) return scopeEl;
+        if (selector.includes("data-daily-game-toggle")) return gameRowEl;
+        return null;
+      },
+    };
+
+    const dirEvent = (button: number) => ({
+      detail: { button },
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    });
+
+    // Right from lane-0 block 0 steps chronologically into overlapping lane-1 block 1.
+    const right0 = dirEvent(state.gamepadButton.DIR_RIGHT);
+    (blocks[0]!.props.onGamepadDirection as (evt: ReturnType<typeof dirEvent>) => void)(right0);
+    expect(right0.preventDefault).toHaveBeenCalledOnce();
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(blockEls["tl-2"]);
+
+    // Left from block 0 clamps instead of falling off the timeline.
+    state.nativeFocus.takeNativeFocus.mockClear();
+    const left0 = dirEvent(state.gamepadButton.DIR_LEFT);
+    (blocks[0]!.props.onGamepadDirection as (evt: ReturnType<typeof dirEvent>) => void)(left0);
+    expect(left0.preventDefault).toHaveBeenCalledOnce();
+    expect(state.nativeFocus.takeNativeFocus).not.toHaveBeenCalled();
+
+    // Up exits cleanly to the active scope pill; Down exits cleanly to the first game row.
+    const up1 = dirEvent(state.gamepadButton.DIR_UP);
+    (blocks[1]!.props.onGamepadDirection as (evt: ReturnType<typeof dirEvent>) => void)(up1);
+    expect(up1.preventDefault).toHaveBeenCalledOnce();
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(scopeEl);
+
+    const down1 = dirEvent(state.gamepadButton.DIR_DOWN);
+    (blocks[1]!.props.onGamepadDirection as (evt: ReturnType<typeof dirEvent>) => void)(down1);
+    expect(down1.preventDefault).toHaveBeenCalledOnce();
+    expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(gameRowEl);
   });
 
   it("stacks per-device month contributions and keeps unattributed time in the month total", async () => {

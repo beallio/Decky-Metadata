@@ -1,7 +1,7 @@
-// Lane geometry shared with reportsStyles: pitch 16px, block 12px, 4px first offset.
-export const TIMELINE_LANE_PITCH = 16;
-export const TIMELINE_BLOCK_HEIGHT = 12;
-export const TIMELINE_TRACK_PADDING = 4;
+// Lane geometry shared with reportsStyles: pitch 22px, block 18px, 5px first offset.
+export const TIMELINE_LANE_PITCH = 22;
+export const TIMELINE_BLOCK_HEIGHT = 18;
+export const TIMELINE_TRACK_PADDING = 5;
 // Blocks render at least 0.8% of the day wide; reserve that width when packing lanes.
 export const TIMELINE_MIN_BLOCK_MIN = 0.008 * 1440;
 

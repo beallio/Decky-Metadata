@@ -9,17 +9,20 @@ import {
   DialogHeader,
   Field,
   Focusable,
+  GamepadButton,
   Menu,
   MenuItem,
   ModalRoot,
-  Tabs,
+  NavEntryPositionPreferences,
   TextField,
   ToggleField,
   showContextMenu,
   showModal,
 } from "@decky/ui";
+import type { GamepadEvent } from "@decky/ui";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { SteamActionButton, SteamActionGlyph } from "../../steam/steamGlyph";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   applyManualTimeCorrection,
   cleanupShortSessions,
@@ -80,22 +83,6 @@ export function olderSessionsRequest(shown: number, readOffset: number): { offse
     ? { offset: 0, limit: wanted, replace: true }
     : { offset: readOffset, limit: 50, replace: false };
 }
-
-const TAB_BODY_SCROLL_STYLE: CSSProperties = {
-  flex: "1 1 auto",
-  minHeight: 0,
-  overflowY: "auto",
-  padding: "2px 4px 10px",
-  boxSizing: "border-box",
-};
-
-const PICKER_MODAL_SCROLL_STYLE: CSSProperties = {
-  maxHeight: "48vh",
-  minHeight: 0,
-  overflowY: "auto",
-  padding: "2px 4px 6px",
-  boxSizing: "border-box",
-};
 
 // Steam history entries whose route-opened Manage window was already shown. Returning to one does
 // not reopen it unless the page unmounted while the window was still open (then it is restored once).
@@ -397,7 +384,29 @@ export function ManageGamePlaytimeModal({
 
   const modalRootRef = useRef<HTMLDivElement>(null);
 
-  // Native Tabs mount the older rows after this render; move focus to the first one that appeared.
+  // Move focus cleanly to +5m on initial open so controller users start on a safe nudge.
+  useEffect(() => {
+    const view = modalRootRef.current?.ownerDocument?.defaultView;
+    if (!view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const root = modalRootRef.current;
+      if (!root) return;
+      const focused = nativeFocusedElement();
+      if (focused && root.contains(focused)) return;
+      const target = root.querySelector<HTMLElement>('[data-adjust-nudge="5"]')
+        ?? root.querySelector<HTMLElement>("[data-adjust-nudge]");
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 25);
+    return () => view.clearTimeout(timer);
+  }, []);
+
+  // Always reset the single modal scroll pane to the top when switching tabs or finishing initial session load.
+  useEffect(() => {
+    const scrollEl = modalRootRef.current?.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
+    if (scrollEl) scrollEl.scrollTop = 0;
+  }, [activeTab, sessionsLoadedFor]);
+
+  // Move focus to the first older session row after Load older appends rows.
   useEffect(() => {
     const sessionId = pendingSessionFocusRef.current;
     if (!sessionId) return;
@@ -405,6 +414,47 @@ export function ManageGamePlaytimeModal({
     const doc = modalRootRef.current?.ownerDocument;
     takeNativeFocus(doc?.querySelector(`[data-manage-session-edit="${sessionId}"], [data-manage-session-delete="${sessionId}"]`) ?? null);
   }, [sessions]);
+
+  const switchTab = (next: ManageModalTab, fromTabBar = false) => {
+    if (next === activeTab) return;
+    const focused = nativeFocusedElement();
+    const keepOnTabBar = fromTabBar || Boolean(focused?.closest?.("[data-manage-tab]"));
+    setActiveTab(next);
+    setError("");
+    const scrollEl = modalRootRef.current?.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
+    if (scrollEl) scrollEl.scrollTop = 0;
+    const view = modalRootRef.current?.ownerDocument?.defaultView;
+    if (!view || view.closed) return;
+    view.setTimeout(() => {
+      const root = modalRootRef.current;
+      if (!root) return;
+      if (keepOnTabBar) {
+        const tabEl = root.querySelector<HTMLElement>(`[data-manage-tab="${next}"]`);
+        if (tabEl?.isConnected) takeNativeFocus(tabEl);
+        const nextScroll = root.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
+        if (nextScroll) nextScroll.scrollTop = 0;
+        return;
+      }
+      const target = next === "adjust"
+        ? root.querySelector<HTMLElement>('[data-adjust-nudge="5"]')
+          ?? root.querySelector<HTMLElement>("[data-adjust-nudge]")
+        : root.querySelector<HTMLElement>("[data-manage-session-edit], [data-manage-session-delete]")
+          ?? root.querySelector<HTMLElement>('[data-manage-tab="sessions"]')
+          ?? root.querySelector<HTMLElement>('[data-manage-action="close"]');
+      if (target?.isConnected) takeNativeFocus(target);
+      const nextScroll = root.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
+      if (nextScroll) nextScroll.scrollTop = 0;
+    }, 20);
+  };
+
+  const handleModalButtonDown = (event: GamepadEvent) => {
+    const button = event.detail?.button;
+    if (button === GamepadButton.BUMPER_LEFT || button === GamepadButton.BUMPER_RIGHT) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      switchTab(activeTab === "adjust" ? "sessions" : "adjust");
+    }
+  };
 
   const loadMoreSessions = async () => {
     if (loadingMoreSessions) return;
@@ -570,17 +620,12 @@ export function ManageGamePlaytimeModal({
   return (
     <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
       <style>{playtimeReportsCss}</style>
-      <div
+      <Focusable
         ref={modalRootRef}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-          minWidth: 0,
-          width: "min(650px, 88vw)",
-          maxWidth: "100%",
-          boxSizing: "border-box",
-        }}
+        flow-children="column"
+        noFocusRing
+        onButtonDown={handleModalButtonDown}
+        className={`${playtimeReportsClass}__manage-modal`}
       >
         <DialogHeader>{game.name}</DialogHeader>
         <DialogBodyText className={`${playtimeReportsClass}__modal-subtitle`}>
@@ -589,289 +634,313 @@ export function ManageGamePlaytimeModal({
             : t("playtimeScreens.adjustSyncNotice")}
         </DialogBodyText>
 
-        {/* Steam Tabs sizes its panes from an explicit parent height. */}
-        <div style={{ height: "min(560px, 70vh)", minHeight: 0, display: "flex", flexDirection: "column" }}>
-          <Tabs
-            activeTab={activeTab}
-            autoFocusContents
-            onShowTab={(tabId: string) => {
-              setActiveTab(tabId === "sessions" ? "sessions" : "adjust");
-              setError("");
-            }}
-            tabs={[
-              {
-                id: "adjust",
-                title: t("playtimeScreens.adjustTotalTab"),
-                content: (
-                  <Focusable
-                    flow-children="column"
-                    style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, minWidth: 0 }}
+        {/* Pinned zero-slide tab bar with native L1/R1 glyphs (avoids full-screen <Tabs> off-screen slide & double scroll). */}
+        <Focusable
+          flow-children="row"
+          navEntryPreferPosition={NavEntryPositionPreferences?.PREFERRED_CHILD}
+          className={`${playtimeReportsClass}__modal-tabs`}
+        >
+          <span
+            className={`${playtimeReportsClass}__bumper`}
+            aria-hidden="true"
+            onClick={() => switchTab(activeTab === "adjust" ? "sessions" : "adjust")}
+          >
+            <SteamActionGlyph button={SteamActionButton.LeftBumper} />
+          </span>
+          <div className={`${playtimeReportsClass}__modal-tabs-center`}>
+            <Focusable
+              data-manage-tab="adjust"
+              noFocusRing
+              preferredFocus={activeTab === "adjust"}
+              className={`${playtimeReportsClass}__tab${activeTab === "adjust" ? " is-active" : ""}`}
+              onActivate={() => switchTab("adjust", true)}
+              onClick={() => switchTab("adjust", true)}
+              onOKActionDescription={t("playtimeScreens.adjustTotalTab")}
+            >
+              {t("playtimeScreens.adjustTotalTab")}
+            </Focusable>
+            <Focusable
+              data-manage-tab="sessions"
+              noFocusRing
+              preferredFocus={activeTab === "sessions"}
+              className={`${playtimeReportsClass}__tab${activeTab === "sessions" ? " is-active" : ""}`}
+              onActivate={() => switchTab("sessions", true)}
+              onClick={() => switchTab("sessions", true)}
+              onOKActionDescription={t("playtimeScreens.sessionsTab")}
+            >
+              {`${t("playtimeScreens.sessionsTab")} (${formatNumber(sessionsTotal)})`}
+            </Focusable>
+          </div>
+          <span
+            className={`${playtimeReportsClass}__bumper`}
+            aria-hidden="true"
+            onClick={() => switchTab(activeTab === "adjust" ? "sessions" : "adjust")}
+          >
+            <SteamActionGlyph button={SteamActionButton.RightBumper} />
+          </span>
+        </Focusable>
+
+        {/* Single scrollable body; key={activeTab} gives each tab a clean scrollTop=0 container while header, tabs and footer stay pinned. */}
+        <PlayTimeScrollPanel
+          key={activeTab}
+          flow-children="column"
+          className={`${playtimeReportsClass}__manage-scroll`}
+        >
+          {activeTab === "adjust" ? (
+            <>
+              <DialogControlsSection style={{ marginTop: 0 }}>
+                <div className={`${playtimeReportsClass}__adj-summary`}>
+                  <div>
+                    <div className={`${playtimeReportsClass}__adj-summary-label`}>
+                      {t("playtimeScreens.currentTotal")}
+                    </div>
+                    <div className={`${playtimeReportsClass}__adj-summary-value`}>
+                      {formatPlaytimeDuration(baseSeconds, displayTime)}
+                    </div>
+                  </div>
+                  <div
+                    className={`${playtimeReportsClass}__adj-summary-delta${deltaSeconds > 0 ? " is-positive" : deltaSeconds < 0 ? " is-negative" : ""}`}
                   >
-                    <PlayTimeScrollPanel flow-children="column" style={TAB_BODY_SCROLL_STYLE}>
-                      <DialogControlsSection style={{ marginTop: 0 }}>
-                        <div className={`${playtimeReportsClass}__adj-summary`}>
-                          <div>
-                            <div className={`${playtimeReportsClass}__adj-summary-label`}>
-                              {t("playtimeScreens.currentTotal")}
+                    {deltaLabel}
+                  </div>
+                  <div className={`${playtimeReportsClass}__adj-summary-right`}>
+                    <div className={`${playtimeReportsClass}__adj-summary-label`}>
+                      {t("playtimeScreens.newTotal")}
+                    </div>
+                    <div className={`${playtimeReportsClass}__adj-summary-value`}>
+                      {formatPlaytimeDuration(draftSeconds, displayTime)}
+                    </div>
+                  </div>
+                </div>
+              </DialogControlsSection>
+
+              <DialogControlsSection>
+                <DurationControls
+                  seconds={draftSeconds}
+                  onChange={(next) => {
+                    setDraftSeconds(next);
+                    setError("");
+                  }}
+                  nudgeAttribute="data-adjust-nudge"
+                  exact={exactMode}
+                  showSectionHeaders
+                  disabled={busy}
+                />
+              </DialogControlsSection>
+
+              <DialogControlsSection>
+                <SettingsSectionHeader>{t("playtimeScreens.inputOptionsHeading")}</SettingsSectionHeader>
+                <ToggleField
+                  {...{ "data-adjust-action": "toggle-exact" }}
+                  label={t("playtimeScreens.typeExactTime")}
+                  description={t("playtimeScreens.typeExactTimeHint")}
+                  checked={exactMode}
+                  disabled={busy}
+                  onChange={(checked) => setExactMode(checked)}
+                />
+                <ButtonItem
+                  {...{ "data-adjust-action": "reset" }}
+                  layout="inline"
+                  label={t("playtimeScreens.resetAction")}
+                  description={t("playtimeScreens.resetDraftHint", {
+                    duration: formatPlaytimeDuration(baseSeconds, displayTime),
+                  })}
+                  disabled={deltaSeconds === 0 || busy}
+                  onClick={() => setDraftSeconds(baseSeconds)}
+                >
+                  {t("playtimeScreens.resetAction")}
+                </ButtonItem>
+              </DialogControlsSection>
+
+              {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+            </>
+          ) : (
+            <>
+              <DialogControlsSection style={{ marginTop: 0 }}>
+                <SettingsSectionHeader>{t("playtimeScreens.recordedSessionsHeading")}</SettingsSectionHeader>
+                {sessionsLoading && sessionsLoadedFor !== game.id ? (
+                  <PlayTimeLoadingState />
+                ) : sessions.length > 0 ? (
+                  <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {sessions.map((item, index) => {
+                      const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
+                      const deviceLabel = !item.deviceId
+                        ? ""
+                        : isRemote
+                          ? t("playtimeScreens.otherDevice")
+                          : t("playtimeScreens.thisDevice");
+                      const isManual = item.migrated === "manually-changed";
+                      const isNegative = item.duration < 0;
+                      const absSeconds = Math.abs(item.duration);
+                      const isShortSession = !isManual && absSeconds > 0 && absSeconds < 60;
+                      const rowDisplayTime = absSeconds > 0 && absSeconds < 60
+                        ? { ...displayTime, showSeconds: true }
+                        : displayTime;
+                      const durationText = isNegative
+                        ? `−${formatPlaytimeDuration(absSeconds, rowDisplayTime)}`
+                        : formatPlaytimeDuration(item.duration, rowDisplayTime);
+                      const key = item.sessionId ?? `${item.date}-${item.duration}-${index}`;
+                      const rowContent = (
+                        <>
+                          <div className={`${playtimeReportsClass}__session-item-main`}>
+                            <div className={`${playtimeReportsClass}__session-item-title`}>
+                              {formatSessionWindowLabel(item.date, item.duration)}
                             </div>
-                            <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                              {formatPlaytimeDuration(baseSeconds, displayTime)}
+                            <div className={`${playtimeReportsClass}__session-item-meta`}>
+                              {deviceLabel ? <span>{deviceLabel}</span> : null}
+                              {deviceLabel && (isManual || isShortSession) ? <span aria-hidden="true">·</span> : null}
+                              {isManual ? (
+                                <span className={`${playtimeReportsClass}__session-tag`}>
+                                  {t("playtimeScreens.manual")}
+                                </span>
+                              ) : null}
+                              {isShortSession ? (
+                                <span className={`${playtimeReportsClass}__session-tag ${playtimeReportsClass}__session-tag--short`}>
+                                  {t("playtimeScreens.shortSessionTag")}
+                                </span>
+                              ) : null}
                             </div>
                           </div>
-                          <div
-                            className={`${playtimeReportsClass}__adj-summary-delta${deltaSeconds > 0 ? " is-positive" : deltaSeconds < 0 ? " is-negative" : ""}`}
-                          >
-                            {deltaLabel}
+                          <div className={`${playtimeReportsClass}__session-item-right`}>
+                            <span className={`${playtimeReportsClass}__session-item-duration`}>
+                              {durationText}
+                            </span>
+                            {item.sessionId ? (
+                              <span className={`${playtimeReportsClass}__session-item-affordance`} aria-hidden="true">
+                                {isManual ? "×" : "›"}
+                              </span>
+                            ) : null}
                           </div>
-                          <div className={`${playtimeReportsClass}__adj-summary-right`}>
-                            <div className={`${playtimeReportsClass}__adj-summary-label`}>
-                              {t("playtimeScreens.newTotal")}
-                            </div>
-                            <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                              {formatPlaytimeDuration(draftSeconds, displayTime)}
-                            </div>
+                        </>
+                      );
+                      if (!item.sessionId) {
+                        return (
+                          <div key={key} className={`${playtimeReportsClass}__session-item`}>
+                            {rowContent}
                           </div>
-                        </div>
-                      </DialogControlsSection>
-
-                      <DialogControlsSection>
-                        <DurationControls
-                          seconds={draftSeconds}
-                          onChange={(next) => {
-                            setDraftSeconds(next);
-                            setError("");
-                          }}
-                          nudgeAttribute="data-adjust-nudge"
-                          exact={exactMode}
-                          showSectionHeaders
-                          disabled={busy}
-                        />
-                      </DialogControlsSection>
-
-                      <DialogControlsSection>
-                        <SettingsSectionHeader>{t("playtimeScreens.inputOptionsHeading")}</SettingsSectionHeader>
-                        <ToggleField
-                          {...{ "data-adjust-action": "toggle-exact" }}
-                          label={t("playtimeScreens.typeExactTime")}
-                          description={t("playtimeScreens.typeExactTimeHint")}
-                          checked={exactMode}
-                          disabled={busy}
-                          onChange={(checked) => setExactMode(checked)}
-                        />
-                        <ButtonItem
-                          {...{ "data-adjust-action": "reset" }}
-                          layout="inline"
-                          label={t("playtimeScreens.resetAction")}
-                          description={t("playtimeScreens.resetDraftHint", {
-                            duration: formatPlaytimeDuration(baseSeconds, displayTime),
-                          })}
-                          disabled={deltaSeconds === 0 || busy}
-                          onClick={() => setDraftSeconds(baseSeconds)}
+                        );
+                      }
+                      return isManual ? (
+                        <Focusable
+                          key={key}
+                          noFocusRing
+                          {...{ "data-manage-session-delete": item.sessionId }}
+                          className={`${playtimeReportsClass}__session-item`}
+                          onActivate={() => deleteSingleSession(item)}
+                          onClick={() => deleteSingleSession(item)}
+                          onOKActionDescription={t("playtimeScreens.deleteCorrectionAction")}
                         >
-                          {t("playtimeScreens.resetAction")}
-                        </ButtonItem>
-                      </DialogControlsSection>
-
-                      {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
-                    </PlayTimeScrollPanel>
-
-                    <DialogFooter className={`${playtimeReportsClass}__modal-footer`}>
-                      <Focusable
-                        flow-children="row"
-                        className={`${playtimeReportsClass}__modal-footer-two`}
-                      >
-                        <DialogButtonPrimary
-                          {...{ "data-adjust-action": "apply" }}
-                          style={{ width: "100%" }}
-                          disabled={deltaSeconds === 0 || busy}
-                          onClick={() => { void applyTime(); }}
+                          {rowContent}
+                        </Focusable>
+                      ) : (
+                        <Focusable
+                          key={key}
+                          noFocusRing
+                          {...{ "data-manage-session-edit": item.sessionId }}
+                          className={`${playtimeReportsClass}__session-item`}
+                          onActivate={() => openSessionEditor(item)}
+                          onClick={() => openSessionEditor(item)}
+                          onOKActionDescription={t("playtimeScreens.editSessionTitle")}
                         >
-                          {t("playtimeScreens.applyAdjustment")}
-                        </DialogButtonPrimary>
-                        <DialogButton
-                          style={{ width: "100%" }}
-                          disabled={busy}
-                          onClick={closeModal}
-                        >
-                          {t("editor.artwork.cancelAction")}
-                        </DialogButton>
-                      </Focusable>
-                    </DialogFooter>
+                          {rowContent}
+                        </Focusable>
+                      );
+                    })}
                   </Focusable>
-                ),
-              },
-              {
-                id: "sessions",
-                title: `${t("playtimeScreens.sessionsTab")} (${formatNumber(sessionsTotal)})`,
-                content: (
-                  <Focusable
-                    flow-children="column"
-                    style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, minWidth: 0 }}
+                ) : (
+                  <PlayTimeMessage>{t("playtimeScreens.editorNoSessionsRecorded")}</PlayTimeMessage>
+                )}
+
+                {sessionsHasMore && !sessionsLoading ? (
+                  <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", paddingTop: 6 }}>
+                    <DialogButton
+                      {...{ "data-manage-action": "load-more-sessions" }}
+                      style={{ width: "auto", minWidth: 0 }}
+                      disabled={loadingMoreSessions}
+                      onClick={() => { void loadMoreSessions(); }}
+                    >
+                      {t("playtimeScreens.loadMoreSessions")}
+                    </DialogButton>
+                  </Focusable>
+                ) : null}
+              </DialogControlsSection>
+
+              {!(sessionsLoading && sessionsLoadedFor !== game.id) ? (
+                <DialogControlsSection>
+                  <SettingsSectionHeader>{t("playtimeScreens.maintenanceHeading")}</SettingsSectionHeader>
+                  <ButtonItem
+                    {...{ "data-manage-action": "cleanup-game" }}
+                    layout="inline"
+                    label={t("playtimeScreens.cleanupGame")}
+                    description={t("playtimeScreens.cleanupGameHint")}
+                    disabled={cleanup.busy}
+                    onClick={() => cleanup.start(game.id, game.name)}
                   >
-                    <PlayTimeScrollPanel flow-children="column" style={TAB_BODY_SCROLL_STYLE}>
-                      <DialogControlsSection style={{ marginTop: 0 }}>
-                        <SettingsSectionHeader>{t("playtimeScreens.recordedSessionsHeading")}</SettingsSectionHeader>
-                        {sessionsLoading && sessionsLoadedFor !== game.id ? (
-                          <PlayTimeLoadingState />
-                        ) : sessions.length > 0 ? (
-                          <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                            {sessions.map((item, index) => {
-                              const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-                              const deviceLabel = !item.deviceId
-                                ? ""
-                                : isRemote
-                                  ? t("playtimeScreens.otherDevice")
-                                  : t("playtimeScreens.thisDevice");
-                              const isManual = item.migrated === "manually-changed";
-                              const isNegative = item.duration < 0;
-                              const absSeconds = Math.abs(item.duration);
-                              const isShortSession = !isManual && absSeconds > 0 && absSeconds < 60;
-                              const rowDisplayTime = absSeconds > 0 && absSeconds < 60
-                                ? { ...displayTime, showSeconds: true }
-                                : displayTime;
-                              const durationText = isNegative
-                                ? `−${formatPlaytimeDuration(absSeconds, rowDisplayTime)}`
-                                : formatPlaytimeDuration(item.duration, rowDisplayTime);
-                              const key = item.sessionId ?? `${item.date}-${item.duration}-${index}`;
-                              const rowContent = (
-                                <>
-                                  <div className={`${playtimeReportsClass}__session-item-main`}>
-                                    <div className={`${playtimeReportsClass}__session-item-title`}>
-                                      {formatSessionWindowLabel(item.date, item.duration)}
-                                    </div>
-                                    <div className={`${playtimeReportsClass}__session-item-meta`}>
-                                      {deviceLabel ? <span>{deviceLabel}</span> : null}
-                                      {deviceLabel && (isManual || isShortSession) ? <span aria-hidden="true">·</span> : null}
-                                      {isManual ? (
-                                        <span className={`${playtimeReportsClass}__session-tag`}>
-                                          {t("playtimeScreens.manual")}
-                                        </span>
-                                      ) : null}
-                                      {isShortSession ? (
-                                        <span className={`${playtimeReportsClass}__session-tag ${playtimeReportsClass}__session-tag--short`}>
-                                          {t("playtimeScreens.shortSessionTag")}
-                                        </span>
-                                      ) : null}
-                                    </div>
-                                  </div>
-                                  <div className={`${playtimeReportsClass}__session-item-right`}>
-                                    <span className={`${playtimeReportsClass}__session-item-duration`}>
-                                      {durationText}
-                                    </span>
-                                    {item.sessionId ? (
-                                      <span className={`${playtimeReportsClass}__session-item-affordance`} aria-hidden="true">
-                                        {isManual ? "×" : "›"}
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                </>
-                              );
-                              if (!item.sessionId) {
-                                return (
-                                  <div key={key} className={`${playtimeReportsClass}__session-item`}>
-                                    {rowContent}
-                                  </div>
-                                );
-                              }
-                              return isManual ? (
-                                <Focusable
-                                  key={key}
-                                  noFocusRing
-                                  {...{ "data-manage-session-delete": item.sessionId }}
-                                  className={`${playtimeReportsClass}__session-item`}
-                                  onActivate={() => deleteSingleSession(item)}
-                                  onClick={() => deleteSingleSession(item)}
-                                  onOKActionDescription={t("playtimeScreens.deleteCorrectionAction")}
-                                >
-                                  {rowContent}
-                                </Focusable>
-                              ) : (
-                                <Focusable
-                                  key={key}
-                                  noFocusRing
-                                  {...{ "data-manage-session-edit": item.sessionId }}
-                                  className={`${playtimeReportsClass}__session-item`}
-                                  onActivate={() => openSessionEditor(item)}
-                                  onClick={() => openSessionEditor(item)}
-                                  onOKActionDescription={t("playtimeScreens.editSessionTitle")}
-                                >
-                                  {rowContent}
-                                </Focusable>
-                              );
-                            })}
-                          </Focusable>
-                        ) : (
-                          <PlayTimeMessage>{t("playtimeScreens.editorNoSessionsRecorded")}</PlayTimeMessage>
-                        )}
-
-                        {sessionsHasMore && !sessionsLoading ? (
-                          <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", paddingTop: 6 }}>
-                            <DialogButton
-                              {...{ "data-manage-action": "load-more-sessions" }}
-                              style={{ width: "auto", minWidth: 0 }}
-                              disabled={loadingMoreSessions}
-                              onClick={() => { void loadMoreSessions(); }}
-                            >
-                              {t("playtimeScreens.loadMoreSessions")}
-                            </DialogButton>
-                          </Focusable>
-                        ) : null}
-                      </DialogControlsSection>
-
-                      <DialogControlsSection>
-                        <SettingsSectionHeader>{t("playtimeScreens.maintenanceHeading")}</SettingsSectionHeader>
-                        <ButtonItem
-                          {...{ "data-manage-action": "cleanup-game" }}
-                          layout="inline"
-                          label={t("playtimeScreens.cleanupGame")}
-                          description={t("playtimeScreens.cleanupGameHint")}
-                          disabled={cleanup.busy}
-                          onClick={() => cleanup.start(game.id, game.name)}
-                        >
-                          {t("playtimeScreens.cleanupConfirm")}
-                        </ButtonItem>
-                        {sessions.length > 0 ? (
-                          <div className={`${playtimeReportsClass}__adj-danger-field`}>
-                            <ButtonItem
-                              {...{ "data-adjust-action": "delete-game" }}
-                              layout="inline"
-                              label={t("playtimeScreens.deleteGameHistory")}
-                              description={t("playtimeScreens.deleteGameHistoryHint")}
-                              disabled={busy}
-                              onClick={confirmDeleteEntireGame}
-                            >
-                              {t("playtimeScreens.deleteAction")}
-                            </ButtonItem>
-                          </div>
-                        ) : null}
-                      </DialogControlsSection>
-
-                      {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
-                      {cleanup.notice ? <div style={inlineStatusStyle("success")}>{cleanup.notice}</div> : null}
-                      {cleanup.error ? <PlayTimeMessage error>{cleanup.error}</PlayTimeMessage> : null}
-                    </PlayTimeScrollPanel>
-
-                    <DialogFooter className={`${playtimeReportsClass}__modal-footer`}>
-                      <Focusable
-                        flow-children="row"
-                        className={`${playtimeReportsClass}__modal-footer-single`}
+                    {t("playtimeScreens.cleanupConfirm")}
+                  </ButtonItem>
+                  {sessions.length > 0 ? (
+                    <div className={`${playtimeReportsClass}__adj-danger-field`}>
+                      <ButtonItem
+                        {...{ "data-adjust-action": "delete-game" }}
+                        layout="inline"
+                        label={t("playtimeScreens.deleteGameHistory")}
+                        description={t("playtimeScreens.deleteGameHistoryHint")}
+                        disabled={busy}
+                        onClick={confirmDeleteEntireGame}
                       >
-                        <DialogButton
-                          {...{ "data-manage-action": "close" }}
-                          disabled={busy}
-                          onClick={closeModal}
-                        >
-                          {t("playtimeScreens.closeAction")}
-                        </DialogButton>
-                      </Focusable>
-                    </DialogFooter>
-                  </Focusable>
-                ),
-              },
-            ]}
-          />
-        </div>
-      </div>
+                        {t("playtimeScreens.deleteAction")}
+                      </ButtonItem>
+                    </div>
+                  ) : null}
+                </DialogControlsSection>
+              ) : null}
+
+              {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+              {cleanup.notice ? <div style={inlineStatusStyle("success")}>{cleanup.notice}</div> : null}
+              {cleanup.error ? <PlayTimeMessage error>{cleanup.error}</PlayTimeMessage> : null}
+            </>
+          )}
+        </PlayTimeScrollPanel>
+
+        {/* Pinned footer stays outside the scroll panel so Apply/Cancel/Close never drift. */}
+        <DialogFooter className={`${playtimeReportsClass}__modal-footer`}>
+          {activeTab === "adjust" ? (
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__modal-footer-two`}
+            >
+              <DialogButtonPrimary
+                {...{ "data-adjust-action": "apply" }}
+                style={{ width: "100%" }}
+                disabled={deltaSeconds === 0 || busy}
+                onClick={() => { void applyTime(); }}
+              >
+                {t("playtimeScreens.applyAdjustment")}
+              </DialogButtonPrimary>
+              <DialogButton
+                style={{ width: "100%" }}
+                disabled={busy}
+                onClick={closeModal}
+              >
+                {t("editor.artwork.cancelAction")}
+              </DialogButton>
+            </Focusable>
+          ) : (
+            <Focusable
+              flow-children="row"
+              className={`${playtimeReportsClass}__modal-footer-single`}
+            >
+              <DialogButton
+                {...{ "data-manage-action": "close" }}
+                disabled={busy}
+                onClick={closeModal}
+              >
+                {t("playtimeScreens.closeAction")}
+              </DialogButton>
+            </Focusable>
+          )}
+        </DialogFooter>
+      </Focusable>
     </ModalRoot>
   );
 }
@@ -890,22 +959,15 @@ function LibraryGamePicker({ games, onSelect, closeModal }: {
   return (
     <ModalRoot onCancel={closeModal} onEscKeypress={closeModal}>
       <style>{playtimeReportsCss}</style>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-          minWidth: 0,
-          width: "min(620px, 88vw)",
-          maxWidth: "100%",
-          boxSizing: "border-box",
-        }}
-      >
+      <div className={`${playtimeReportsClass}__manage-modal`}>
         <DialogHeader>{t("playtimeScreens.addUnplayedGameTitle")}</DialogHeader>
         <DialogBodyText className={`${playtimeReportsClass}__modal-subtitle`}>
           {t("playtimeScreens.addUnplayedGameHint")}
         </DialogBodyText>
-        <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+        <Focusable
+          flow-children="column"
+          style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
+        >
           <TextField
             label={t("playtimeScreens.filterSearchLabel")}
             value={search}
@@ -918,7 +980,7 @@ function LibraryGamePicker({ games, onSelect, closeModal }: {
             {`${t("playtimeScreens.eligibleGamesHeading")} · ${formatNumber(matches.length)}`}
           </SettingsSectionHeader>
           {matches.length === 0 ? <PlayTimeMessage>{t("playtimeScreens.noMatchingGames")}</PlayTimeMessage> : (
-            <PlayTimeScrollPanel flow-children="column" style={PICKER_MODAL_SCROLL_STYLE}>
+            <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
               <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {matches.slice(0, limit).map((game, index) => {
                   const sourceLabel = classifyGameSource(game.id) === "steam"
@@ -1229,6 +1291,36 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     );
   };
 
+  const openLibraryPicker = () => {
+    const opener = nativeFocusedElement();
+    showOwned(<LibraryGamePicker games={unplayedGames} onSelect={(game) => openManageModal(game, null, opener)} />);
+  };
+
+  const openMoreMenu = (target?: EventTarget | null) => {
+    showContextMenu(
+      <Menu label={t("playtimeSetup.otherActions")}>
+        {unplayedGames.length > 0 ? (
+          <MenuItem
+            disabled={loading || loadedFor !== account || !!error}
+            onSelected={openLibraryPicker}
+          >
+            {t("playtimeScreens.addUnplayedGame")}
+          </MenuItem>
+        ) : null}
+        <MenuItem
+          disabled={loading || loadedFor !== account || cleanup.busy}
+          onSelected={() => startCleanup(null)}
+        >
+          {t("playtimeScreens.cleanupAll")}
+        </MenuItem>
+        <MenuItem onSelected={() => setRefreshCount((count) => count + 1)}>
+          {t("settings.action.refresh")}
+        </MenuItem>
+      </Menu>,
+      target ?? (typeof window !== "undefined" ? window : (globalThis as unknown as EventTarget)),
+    );
+  };
+
   const showChrome = snapshot.settingsLoaded && available;
   let topBar: JSX.Element | undefined;
   let content: JSX.Element;
@@ -1257,36 +1349,9 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         <style>{playtimeReportsCss}{managePickerCss}</style>
         <div className={`${playtimeReportsClass}__header`}>
           <div className={`${playtimeReportsClass}__header-inner`}>
-            <Focusable flow-children="row" className={`${playtimeReportsClass}__activity-header-row`}>
+            <div className={`${playtimeReportsClass}__activity-header-row`}>
               <span className={`${playtimeReportsClass}__activity-title`}>{t("playtimeScreens.managePlaytime")}</span>
-              <Focusable
-                flow-children="row"
-                style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", justifyContent: "flex-end", minWidth: 0 }}
-              >
-                {unplayedGames.length > 0 ? (
-                  <DialogButton
-                    data-manage-action="add-unplayed"
-                    className={`${playtimeReportsClass}__header-btn`}
-                    disabled={loading || loadedFor !== account || !!error}
-                    onClick={() => {
-                      const opener = nativeFocusedElement();
-                      showOwned(<LibraryGamePicker games={unplayedGames} onSelect={(game) => openManageModal(game, null, opener)} />);
-                    }}
-                    onOKActionDescription={t("playtimeScreens.addUnplayedGame")}
-                  >
-                    {`+ ${t("playtimeScreens.addUnplayedGame")}`}
-                  </DialogButton>
-                ) : null}
-                <DialogButton
-                  data-manage-action="cleanup-all"
-                  className={`${playtimeReportsClass}__header-btn`}
-                  disabled={loading || loadedFor !== account || cleanup.busy}
-                  onClick={() => startCleanup(null)}
-                >
-                  {t("playtimeScreens.cleanupAll")}
-                </DialogButton>
-              </Focusable>
-            </Focusable>
+            </div>
           </div>
         </div>
       </>
@@ -1380,6 +1445,32 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
               )}
             </Focusable>
           </Focusable>
+
+          <DialogControlsSection>
+            <SettingsSectionHeader>{t("playtimeScreens.maintenanceHeading")}</SettingsSectionHeader>
+            {unplayedGames.length > 0 ? (
+              <ButtonItem
+                {...{ "data-manage-action": "add-unplayed" }}
+                layout="inline"
+                label={t("playtimeScreens.addUnplayedGame")}
+                description={t("playtimeScreens.addUnplayedGameHint")}
+                disabled={loading || loadedFor !== account || !!error}
+                onClick={openLibraryPicker}
+              >
+                {t("playtimeScreens.addAction")}
+              </ButtonItem>
+            ) : null}
+            <ButtonItem
+              {...{ "data-manage-action": "cleanup-all" }}
+              layout="inline"
+              label={t("playtimeScreens.cleanupAll")}
+              description={t("playtimeScreens.cleanupAllHint")}
+              disabled={loading || loadedFor !== account || cleanup.busy}
+              onClick={() => startCleanup(null)}
+            >
+              {t("playtimeScreens.cleanupConfirm")}
+            </ButtonItem>
+          </DialogControlsSection>
         </Focusable>
       </div>
     );
@@ -1394,8 +1485,8 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
       topBar={topBar}
       onOptionsButton={showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined}
       onOptionsActionDescription={showChrome ? t("playtimeScreens.sortActionHint") : undefined}
-      onMenuButton={showChrome ? () => setRefreshCount((count) => count + 1) : undefined}
-      onMenuActionDescription={showChrome ? t("playtimeScreens.refreshActionHint") : undefined}
+      onMenuButton={showChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined}
+      onMenuActionDescription={showChrome ? t("playtimeSetup.otherActions") : undefined}
     >
       {content}
     </PlayTimePageShell>

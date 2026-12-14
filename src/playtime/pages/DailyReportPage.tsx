@@ -401,6 +401,39 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     setExpandedGameIds((current) => (current.includes(item.game.id) ? current : [...current, item.game.id]));
   };
 
+  // Position-absolute blocks across vertical lanes confuse Steam's spatial solver; step Left/Right
+  // chronologically across every session and exit Up/Down cleanly to Scope pills or Games played.
+  const handleTimelineDirection = (index: number, event: GamepadEvent) => {
+    const button = event.detail?.button;
+    const root = shellRef.current;
+    if (button === GamepadButton.DIR_LEFT || button === GamepadButton.DIR_RIGHT) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      const target = timelineSessions[button === GamepadButton.DIR_LEFT ? index - 1 : index + 1];
+      if (!target) return;
+      setSelectedSessionKey(target.key);
+      const escapedKey = target.key.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      const el = root?.querySelector<HTMLElement>(`[data-timeline-session="${escapedKey}"]`) ?? null;
+      if (el) takeNativeFocus(el);
+      return;
+    }
+    if (button === GamepadButton.DIR_UP) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      const scopeEl = root?.querySelector<HTMLElement>(`[data-daily-scope="${snapshot.scope}"]`)
+        ?? root?.querySelector<HTMLElement>("[data-daily-scope]")
+        ?? null;
+      if (scopeEl) takeNativeFocus(scopeEl);
+      return;
+    }
+    if (button === GamepadButton.DIR_DOWN) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      const firstGameEl = root?.querySelector<HTMLElement>("[data-daily-game-toggle]") ?? null;
+      if (firstGameEl) takeNativeFocus(firstGameEl);
+    }
+  };
+
   // The edited or deleted row is replaced on refresh: land on its replacement, else its game's drawer.
   const refocusAfterSessionChange = (item: DaySessionItem, newSessionId?: string) => {
     focusWhenRendered(shellRef.current?.ownerDocument, `[data-daily-session-delete="${item.session.sessionId}"]`, [
@@ -667,6 +700,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                   </div>
                   <Focusable
                     flow-children="row"
+                    navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
                     className={`${playtimeReportsClass}__timeline-track`}
                     style={{
                       height: `${Math.max(1, timelineLaneCount) * TIMELINE_LANE_PITCH + TIMELINE_TRACK_PADDING * 2}px`,
@@ -680,10 +714,11 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                         aria-hidden="true"
                       />
                     ))}
-                    {timelineSessions.map((item) => {
+                    {timelineSessions.map((item, index) => {
                       const leftPct = Math.max(0, Math.min(100 - TIMELINE_MIN_BLOCK_PCT, (item.startMin / 1440) * 100));
                       const widthPct = Math.min(100 - leftPct, Math.max(TIMELINE_MIN_BLOCK_PCT, (item.durMin / 1440) * 100));
                       const isSelected = activeTimelineItem?.key === item.key;
+                      const isPreferred = item.key === (activeTimelineItem?.key ?? timelineSessions[0]?.key);
                       return (
                         <Focusable
                           key={item.key}
@@ -697,7 +732,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                             background: item.color,
                           }}
                           noFocusRing
+                          preferredFocus={isPreferred}
                           onGamepadFocus={() => selectTimelineSession(item)}
+                          onGamepadDirection={(event) => handleTimelineDirection(index, event)}
                           onMouseEnter={() => selectTimelineSession(item)}
                           onActivate={() => activateTimelineSession(item)}
                           onClick={() => activateTimelineSession(item)}

@@ -1412,11 +1412,11 @@ export const playtimeReportsCss = `
    offsets (inline top/height) on each block. */
 .${playtimeReportsClass}__timeline-track {
   position: relative;
-  height: 20px;
-  border-radius: 5px;
+  height: 28px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  overflow: hidden;
+  overflow: visible;
   transition: height 160ms ease;
 }
 
@@ -1431,25 +1431,29 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__timeline-block {
   position: absolute;
-  top: 4px;
-  height: calc(100% - 8px);
-  min-width: 6px;
+  top: 5px;
+  height: 18px;
+  min-width: 10px;
   box-sizing: border-box;
   border-radius: 3px;
   cursor: pointer;
   z-index: 1;
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 1px rgba(8, 12, 17, 0.4);
-  transition: filter 120ms ease, outline-color 120ms ease;
+  box-shadow: inset 0 0 0 1px rgba(8, 12, 17, 0.45);
+  transition: filter 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
-.${playtimeReportsClass}__timeline-block.is-selected,
+.${playtimeReportsClass}__timeline-block.is-selected {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.82);
+  filter: brightness(1.16);
+  z-index: 2;
+}
+
 .${playtimeReportsClass}__timeline-block.gpfocus,
 .${playtimeReportsClass}__timeline-block:focus {
-  outline-color: #ffffff;
-  filter: brightness(1.24) saturate(1.08);
-  z-index: 2;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 10px rgba(255, 255, 255, 0.35);
+  filter: brightness(1.26) saturate(1.08);
+  outline: none;
+  z-index: 3;
 }
 
 .${playtimeReportsClass}__timeline-axis {
@@ -1513,38 +1517,103 @@ export const playtimeReportsCss = `
 }
 
 /* ======================== MANAGE PLAYTIME & SESSION EDITOR MODALS ======================== */
+.${playtimeReportsClass}__manage-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(660px, 88vw);
+  max-width: 100%;
+  /* Reserve Steam's top/bottom chrome (~80px) plus ModalPosition + DialogContent padding (~88px). */
+  height: min(460px, calc(100vh - 168px));
+  max-height: calc(100vh - 168px);
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__manage-modal .DialogHeader {
+  margin-bottom: 2px !important;
+  line-height: 24px !important;
+  font-size: 20px !important;
+  flex-shrink: 0;
+}
+
 .${playtimeReportsClass}__modal-subtitle {
-  margin: 0 0 8px 0;
-  font-size: 13px;
-  line-height: 1.4;
+  margin: 0 0 4px 0 !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  color: #8b929a !important;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__modal-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__modal-tabs-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__manage-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 4px 6px;
+  scroll-padding-top: 10px;
+  scroll-padding-bottom: 14px;
+  box-sizing: border-box;
+}
+
+.${playtimeReportsClass}__manage-modal .DialogControlsSection:not(:first-child) {
+  margin-top: 8px !important;
+}
+
+.${playtimeReportsClass}__manage-modal .SettingsDialogSubHeader {
+  line-height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: #8b929a;
+  margin-bottom: 4px;
 }
 
 .${playtimeReportsClass}__adj-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px 14px;
-  padding: 12px 16px;
+  gap: 6px 12px;
+  padding: 7px 14px;
   border-radius: 2px;
   background: #23262e;
 }
 
 .${playtimeReportsClass}__adj-summary-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #8b929a;
 }
 
 .${playtimeReportsClass}__adj-summary-value {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .${playtimeReportsClass}__adj-summary-delta {
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 2px;
   font-size: 12px;
   font-weight: 700;
@@ -1575,6 +1644,8 @@ export const playtimeReportsCss = `
   width: 100%;
   box-sizing: border-box;
   padding-inline: 3px !important;
+  min-height: 34px !important;
+  padding-block: 5px !important;
 }
 
 .${playtimeReportsClass}__adj-nudges {
@@ -1598,15 +1669,15 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__stepper-box {
   background: #23262e;
   border-radius: 2px;
-  padding: 10px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .${playtimeReportsClass}__stepper-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #8b929a;
   text-align: center;
@@ -1614,14 +1685,14 @@ export const playtimeReportsCss = `
 
 .${playtimeReportsClass}__stepper-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(34px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(30px, auto) minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .${playtimeReportsClass}__stepper-value {
   text-align: center;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
@@ -1757,8 +1828,8 @@ export const playtimeReportsCss = `
 }
 
 .${playtimeReportsClass}__modal-footer {
-  margin-top: auto;
-  padding-top: 14px;
+  margin-top: 0 !important;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
