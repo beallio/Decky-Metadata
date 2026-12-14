@@ -43,6 +43,7 @@ const state = vi.hoisted(() => ({
     updateSession: vi.fn(),
     deleteGame: vi.fn(),
     getGamesDictionary: vi.fn(),
+    fetchPlaytimeInformation: vi.fn(),
     getAllTrackingConfigs: vi.fn(),
     removeGameTrackingStatus: vi.fn(),
     setGameTrackingStatus: vi.fn(),
@@ -360,6 +361,7 @@ beforeEach(() => {
   state.api.updateSession.mockResolvedValue({ sessionId: "sess-1", replacedRemote: false });
   state.api.deleteGame.mockResolvedValue({ deleted: 2 });
   state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }]);
+  state.api.fetchPlaytimeInformation.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date }]);
   state.api.getAllTrackingConfigs.mockResolvedValue([{ gameId: game.id, gameName: game.name, status: "pause" }]);
   state.api.removeGameTrackingStatus.mockResolvedValue(true);
   state.api.setGameTrackingStatus.mockResolvedValue(true);
@@ -1215,9 +1217,19 @@ describe("PlayTime screens", () => {
     expect(clear().props.disabled).toBe(true);
   });
 
+  it("does not offer a zero-total editor for excluded dictionary games or a missing report row", async () => {
+    const hidden = { id: "hidden", name: "Hidden game" };
+    const ignored = { id: "ignored", name: "Ignored game" };
+    state.api.getGamesDictionary.mockResolvedValue([hidden, ignored, game].map((game) => ({ game, files: [] })));
+    state.api.perGameOverallStatistics.mockResolvedValue([]);
+    const tree = nodes(await renderWithEffects(() => ManualAdjustPage({ initialGameId: hidden.id })));
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+    expect(tree.some((node) => node.props["data-manage-action"] === "add-unplayed")).toBe(false);
+  });
+
   it("lists every unplayed library game in Add game", async () => {
     const unplayed = Array.from({ length: 45 }, (_, index) => ({ game: { id: `u${index}`, name: `Unplayed ${index}` }, files: [] }));
-    state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }, ...unplayed]);
+    state.api.fetchPlaytimeInformation.mockResolvedValue(unplayed.map(({ game }) => ({ game, totalTime: 0, lastPlayedDate: null })));
     const tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
     (tree.find((node) => node.props["data-manage-action"] === "add-unplayed")!.props.onClick as (event: { currentTarget: null }) => void)({ currentTarget: null });
     const menu = lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement;
@@ -1232,7 +1244,7 @@ describe("PlayTime screens", () => {
   it("sorts the Manage picker by most played by default and re-sorts by the chosen option", async () => {
     const zeta = { id: "7", name: "Zeta" };
     const alpha = { id: "8", name: "Alpha" };
-    state.api.getGamesDictionary.mockResolvedValue([{ game: zeta, files: [] }, { game: alpha, files: [] }]);
+    state.api.fetchPlaytimeInformation.mockResolvedValue([]);
     state.api.perGameOverallStatistics.mockResolvedValue([
       { game: alpha, totalTime: 3600, totalSessions: 1, lastSession: { ...session, date: "2026-01-02T10:00:00" } },
       { game: zeta, totalTime: 7200, totalSessions: 2, lastSession: { ...session, date: "2025-12-01T10:00:00" } },

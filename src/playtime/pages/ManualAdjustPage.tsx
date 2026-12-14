@@ -16,7 +16,7 @@ import {
   applyManualTimeCorrection,
   deleteGame,
   gameSessions,
-  getGamesDictionary,
+  fetchPlaytimeInformation,
   perGameOverallStatistics,
   resolveCovers,
   syncStatus as fetchSyncStatus,
@@ -732,10 +732,13 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all([getGamesDictionary(), perGameOverallStatistics("all")]).then(([dictionary, items]) => {
+    void Promise.all([fetchPlaytimeInformation("all"), perGameOverallStatistics("all")]).then(([information, items]) => {
       if (cancelled) return;
+      // Both reports exclude hidden/ignored identities. Absence from totals alone never means zero.
       const unique = new Map<string, PlaytimeGame>();
-      for (const entry of dictionary) unique.set(entry.game.id, entry.game);
+      for (const entry of information) {
+        if (entry.lastPlayedDate == null && entry.totalTime === 0) unique.set(entry.game.id, entry.game);
+      }
       for (const item of items) unique.set(item.game.id, item.game);
       const sortedGames = [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
       setGames(sortedGames);
