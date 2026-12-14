@@ -4,7 +4,7 @@ import type * as ReactModule from "react";
 
 type TestSnapshot = {
   settingsLoaded: boolean;
-  settings: { enabled: boolean; scope: "device" | "all"; weekStartsOn: number; displayTime: { showTimeInHours: boolean; showSeconds: boolean }; coverScale: number; selectedSortByOption: string; skipEmptyDays?: boolean };
+  settings: { enabled: boolean; scope: "device" | "all"; weekStartsOn: number; displayTime: { showTimeInHours: boolean; showSeconds: boolean }; coverScale: number; selectedSortByOption: string; isMergedPlaytimeEnabled?: boolean; skipEmptyDays?: boolean };
   conflict: { pluginName: string | null; detectionAvailable: boolean };
   currentUser: string;
   scope: "device" | "all";
@@ -1604,16 +1604,23 @@ describe("PlayTime screens", () => {
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("30");
   });
 
-  it("requires confirmation before dissolving an association", async () => {
+  it("requires confirmation before dissolving an association from the group Manage menu", async () => {
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
-    const dissolve = tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.dissolve")!;
-    (dissolve.props.onClick as () => void)();
+    press(tree.find((node) => node.props["data-assoc-manage"] === "parent")!);
+    expect(state.ui.showContextMenu).toHaveBeenCalledOnce();
+    const menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const dissolveItem = menu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "dissolve")!;
+    expect(dissolveItem.props.tone).toBe("destructive");
+    (dissolveItem.props.onSelected as () => void)();
     const modal = lastModal<ConfirmProps>();
     expect(state.api.dissolveGameAssociationComponent).not.toHaveBeenCalled();
     expect(modal.props.bDestructiveWarning).toBe(true);
+    expect(modal.props.focusButton).toBe("secondary");
     modal.props.onOK();
     await Promise.resolve();
+    await Promise.resolve();
     expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("parent");
+    expect(state.controller.refreshOverview).toHaveBeenCalled();
   });
   it("sorts report games by the selected PlayTime option and persists changes", async () => {
     const earlier = { date: "2026-01-01T10:00:00", duration: 120, migrated: null, checksum: null, deviceId: "device-a" };
@@ -2339,7 +2346,7 @@ describe("PlayTime screens", () => {
         name: "AssociationsPage",
         render: () => AssociationsPage(),
         open: (tree) => {
-          (tree.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.dissolve")!.props.onClick as () => void)();
+          press(tree.find((node) => node.props["data-assoc-detach"] === "child")!);
         },
       },
     ];
@@ -2387,7 +2394,7 @@ describe("PlayTime screens", () => {
     const pending = Promise.withResolvers<Array<{ game: typeof game; duration: number }>>();
     state.api.getAssociationCandidates.mockImplementationOnce(() => pending.promise);
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
-    (tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!.props.onClick as () => void)();
+    (tree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!.props.onClick as () => void)();
     for (const cleanup of state.effectCleanup) cleanup?.();
     pending.resolve([{ game, duration: 3600 }]);
     await Promise.resolve();
@@ -2502,8 +2509,8 @@ describe("PlayTime screens", () => {
     state.effectDeps = [];
     state.effectCleanup = [];
     const associations = nodes(await renderWithEffects(() => AssociationsPage()));
-    const create = associations.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
-    expect(create.props.children).toBe("playtimeScreens.createAction");
+    const create = associations.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!;
+    expect(create.props.children).toBe("playtimeScreens.linkGamesAction");
     (create.props.onClick as () => void)();
     await Promise.resolve();
     await Promise.resolve();
@@ -2521,7 +2528,7 @@ describe("PlayTime screens", () => {
       closeModal: closeAssociations,
     }));
     const associationRoot = associationTree.find((node) => node.type === "ModalRoot")!;
-    expect(associationTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.createGroup");
+    expect(associationTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.linkGamesAction");
     expect(associationTree.some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(associationTree.some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(associationTree.some((node) => node.props["data-assoc-action"] === "filter")).toBe(true);
@@ -2529,9 +2536,9 @@ describe("PlayTime screens", () => {
     (associationRoot.props.onCancel as () => void)();
     expect(closeAssociations).toHaveBeenCalledOnce();
 
-    // Opening the editor via Change parent uses the changeParent modal title and radio cards.
-    const changeParent = associations.find((node) => node.type === "ButtonItem" && node.props.children === "playtimeScreens.changeParent")!;
-    (changeParent.props.onClick as () => void)();
+    // Opening the editor via Swap button uses the changeParent modal title and radio cards.
+    const changeParent = associations.find((node) => node.props["data-assoc-swap"] === "parent")!;
+    press(changeParent);
     await Promise.resolve();
     await Promise.resolve();
     const editWrapper = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>;
@@ -2546,7 +2553,7 @@ describe("PlayTime screens", () => {
       ...editModal.props,
       closeModal: vi.fn(),
     })));
-    expect(editTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.changeParent");
+    expect(editTree.find((node) => node.type === "DialogHeader")?.props.children).toBe("playtimeScreens.linkedChangeMainAction");
     expect(editTree.some((node) => node.props.role === "radiogroup")).toBe(true);
   });
 
@@ -2577,7 +2584,8 @@ describe("PlayTime screens", () => {
         name: "AssociationsPage",
         render: () => AssociationsPage(),
         firstControlType: "ButtonItem",
-        firstControlLabel: "playtimeScreens.createGroup",
+        firstControlLabel: "playtimeScreens.linkGamesAction",
+        firstControlScopeClass: "__body",
       },
       {
         name: "ManualAdjustPage",
@@ -3729,19 +3737,23 @@ describe("PlayTime screens", () => {
     expect(buildSessionIso("2026-12-09", "25:00", 0)).toBeNull();
   });
 
-  it("fetches association candidates once at page level, not per editor, and refetches on refresh", async () => {
+  it("fetches association candidates once at page level, not per editor, and refetches via More actions menu", async () => {
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     expect(state.api.getAssociationCandidates).toHaveBeenCalledOnce();
 
-    const create = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    const create = tree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!;
     (create.props.onClick as () => void)();
     await Promise.resolve();
     expect(state.ui.showModal).toHaveBeenCalledOnce();
     // The editor receives the page-level candidate list; opening it must not fetch again.
     expect(state.api.getAssociationCandidates).toHaveBeenCalledOnce();
 
-    const refresh = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.refreshList")!;
-    (refresh.props.onClick as () => void)();
+    // Refresh lives in the SteamOS More actions menu instead of a standalone Settings row.
+    expect(tree.some((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.refreshList")).toBe(false);
+    press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
+    const moreMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const refreshItem = moreMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-more"] === "refresh")!;
+    (refreshItem.props.onSelected as () => void)();
     nodes(await renderWithEffects(() => AssociationsPage()));
     expect(state.api.getAssociationCandidates).toHaveBeenCalledTimes(2);
   });
@@ -3750,7 +3762,7 @@ describe("PlayTime screens", () => {
     state.snapshot.settings.enabled = false;
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     expect(state.api.getAssociationCandidates).not.toHaveBeenCalled();
-    expect(tree.some((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")).toBe(false);
+    expect(tree.some((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)).toBe(false);
     expect(tree.some((node) => node.type === "Field" && node.props.description === "playtimeScreens.disabledNotice")).toBe(true);
   });
 
@@ -3759,29 +3771,106 @@ describe("PlayTime screens", () => {
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     expect(tree.find((node) => node.props.role === "alert")?.props.children).toBe("candidates unavailable");
 
-    const create = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    const create = tree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!;
     (create.props.onClick as () => void)();
     expect(state.ui.showModal).not.toHaveBeenCalled();
     const after = nodes(renderOnce(() => AssociationsPage()));
     expect(after.find((node) => node.props.role === "alert")?.props.children).toBe("playtimeScreens.emptyCandidates");
   });
 
-  it("shows each game's share of the combined group total on the associations page", async () => {
+  it("renders SteamOS Linked Games cards with proportional share bar, covers, Library merge toggle, sort/filter, and focusable help rows", async () => {
+    state.snapshot.settings.isMergedPlaytimeEnabled = true;
     state.api.getAllGameAssociations.mockResolvedValue([
-      { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
+      { parentGameId: "1145350", parentGameName: "Hades II", childGameId: "3430092508", childGameName: "Hades II (Epic)", createdAt: null },
+      { parentGameId: "292030", parentGameName: "The Witcher 3", childGameId: "3430092512", childGameName: "Witcher 3 (GOG)", createdAt: null },
+      { parentGameId: "292030", parentGameName: "The Witcher 3", childGameId: "3430092513", childGameName: "Witcher 3 (Beta)", createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "p1", name: "Parent One" }, duration: 5400 },
+      { game: { id: "1145350", name: "Hades II" }, duration: 5400 },
+      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800 },
+      { game: { id: "292030", name: "The Witcher 3" }, duration: 7200 },
+      { game: { id: "3430092512", name: "Witcher 3 (GOG)" }, duration: 3600 },
+      { game: { id: "3430092513", name: "Witcher 3 (Beta)" }, duration: 1800 },
+      { game: { id: "413150", name: "Stardew Valley" }, duration: 900 },
+    ]);
+    state.api.resolveCovers.mockResolvedValue({
+      covers: { "3430092508": "https://cdn.example/hades-epic.jpg" },
+    });
+
+    let tree = nodes(await renderWithEffects(() => AssociationsPage()));
+
+    // Pinned SteamOS title uses Linked games (matching Settings entry, no double heading).
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__activity-title") && node.props.children === "playtimeSetup.linkedGames")).toBe(true);
+
+    // Governing Library merge ToggleField updates playtimeController.setSettings directly.
+    const mergeToggle = tree.find((node) => node.type === "ToggleField" && node.props["data-assoc-merge-toggle"] !== undefined)!;
+    expect(mergeToggle.props.checked).toBe(true);
+    (mergeToggle.props.onChange as (value: boolean) => void)(false);
+    expect(state.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ isMergedPlaytimeEnabled: false }));
+
+    // Default sort is combined playtime descending: Witcher 3 (3h 30m) before Hades II (2h).
+    const groupOrder = (nodesList: TestElement[]) =>
+      nodesList.filter((node) => typeof node.props["data-assoc-group"] === "string").map((node) => node.props["data-assoc-group"]);
+    expect(groupOrder(tree)).toEqual(["292030", "1145350"]);
+    expect(tree.find((node) => node.props["data-assoc-group-combined"] === "1145350")!.props.children).toBe("2 h");
+    expect(tree.find((node) => node.props["data-assoc-group-combined"] === "292030")!.props.children).toBe("3 h 30 min");
+
+    // Proportional Storage-style share segments and per-member share percentages render cleanly.
+    expect(tree.filter((node) => String(node.props.className ?? "").includes("__assoc-share-seg"))).toHaveLength(5);
+    expect(tree.find((node) => node.props["data-assoc-member-time"] === "1145350")!.props.children).toBe("1 h 30 min");
+    expect(tree.find((node) => node.props["data-assoc-member-time"] === "3430092508")!.props.children).toBe("30 min");
+    expect(state.api.resolveCovers).toHaveBeenCalled();
+
+    // Sort menu switches to Alphabetical (Hades II before The Witcher 3).
+    press(tree.find((node) => node.props["data-assoc-action"] === "sort")!);
+    const sortMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (sortMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-sort"] === "name")!.props.onSelected as () => void)();
+    tree = nodes(renderOnce(() => AssociationsPage()));
+    expect(groupOrder(tree)).toEqual(["1145350", "292030"]);
+
+    // Detaching the sole linked game from a 2-game group warns that it also dissolves the group;
+    // detaching from a 3-game group uses the standard named detach copy.
+    press(tree.find((node) => node.props["data-assoc-detach"] === "3430092508")!);
+    const twoGameDetach = lastModal<ConfirmProps>();
+    expect(twoGameDetach.props.strDescription).toBe("playtimeScreens.linkedDetachDissolvesBody");
+    expect(twoGameDetach.props.bDestructiveWarning).toBe(true);
+    expect(twoGameDetach.props.focusButton).toBe("secondary");
+
+    press(tree.find((node) => node.props["data-assoc-detach"] === "3430092512")!);
+    const threeGameDetach = lastModal<ConfirmProps>();
+    expect(threeGameDetach.props.strDescription).toBe("playtimeScreens.linkedDetachNamedBody");
+
+    // How linking works cards are focusable so controller D-pad scrolls to the bottom cleanly.
+    const helpCards = tree.filter((node) => node.type === "Field" && typeof node.props["data-assoc-help"] === "string");
+    expect(helpCards).toHaveLength(2);
+    for (const card of helpCards) expect(card.props.focusable).toBe(true);
+  });
+
+  it("supports Dissolve all groups from the More actions menu with destructive confirmation", async () => {
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
+      { parentGameId: "p2", parentGameName: "Parent Two", childGameId: "c2", childGameName: "Child Two", createdAt: null },
+    ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "p1", name: "Parent One" }, duration: 3600 },
       { game: { id: "c1", name: "Child One" }, duration: 1800 },
+      { game: { id: "p2", name: "Parent Two" }, duration: 3600 },
+      { game: { id: "c2", name: "Child Two" }, duration: 1800 },
     ]);
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
-    const combined = tree.find((node) => node.type === "Field" && node.props.label === "playtimeSetup.combinedTime")!;
-    expect(combined.props.children).toBe("2 h");
-    const parent = tree.find((node) => node.type === "Field" && node.props.label === "playtimeScreens.parent")!;
-    expect(parent.props.children).toBe("Parent One");
-    expect(parent.props.description).toBe("1 h 30 min · 75%");
-    const child = tree.find((node) => node.type === "Field" && node.props.label === "Child One")!;
-    expect(child.props.description).toBe("30 min · 25%");
+    press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
+    const menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const dissolveAll = menu.find((node) => node.type === "MenuItem" && node.props["data-assoc-more"] === "dissolveAll")!;
+    expect(dissolveAll.props.tone).toBe("destructive");
+    (dissolveAll.props.onSelected as () => void)();
+    const confirm = lastModal<ConfirmProps>();
+    expect(confirm.props.bDestructiveWarning).toBe(true);
+    expect(confirm.props.focusButton).toBe("secondary");
+    confirm.props.onOK();
+    await settleAsync();
+    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("p1");
+    expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("p2");
+    expect(state.controller.refreshOverview).toHaveBeenCalled();
   });
 
   it("makes Tracking rules default and mode explanation cards focusable so controller D-pad scrolls to the bottom", async () => {
@@ -3824,8 +3913,9 @@ describe("PlayTime screens", () => {
       covers: { n1: "https://cdn.example/newcomer.jpg" },
     });
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
-    const add = tree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeSetup.addMembers")!;
-    (add.props.onClick as () => void)();
+    press(tree.find((node) => node.props["data-assoc-manage"] === "p1")!);
+    const groupMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (groupMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "add")!.props.onSelected as () => void)();
     const modal = lastModal();
 
     state.hookCursor = 0;
@@ -3896,7 +3986,7 @@ describe("PlayTime screens", () => {
       },
     });
     const pageTree = nodes(await renderWithEffects(() => AssociationsPage()));
-    const createBtn = pageTree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.createGroup")!;
+    const createBtn = pageTree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!;
     (createBtn.props.onClick as () => void)();
     const modal = lastModal();
 

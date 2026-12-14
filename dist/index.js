@@ -3568,7 +3568,50 @@ var playtimeScreens$o = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -4978,7 +5021,50 @@ var playtimeScreens$n = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -6370,7 +6456,50 @@ var playtimeScreens$m = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -7770,7 +7899,50 @@ var playtimeScreens$l = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -9160,7 +9332,50 @@ var playtimeScreens$k = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -10550,7 +10765,50 @@ var playtimeScreens$j = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -11941,7 +12199,50 @@ var playtimeScreens$i = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -13336,7 +13637,50 @@ var playtimeScreens$h = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -14727,7 +15071,50 @@ var playtimeScreens$g = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -16123,7 +16510,50 @@ var playtimeScreens$f = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -17517,7 +17947,50 @@ var playtimeScreens$e = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -18902,7 +19375,50 @@ var playtimeScreens$d = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -20291,7 +20807,50 @@ var playtimeScreens$c = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -21676,7 +22235,50 @@ var playtimeScreens$b = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -23068,7 +23670,50 @@ var playtimeScreens$a = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -24469,7 +25114,50 @@ var playtimeScreens$9 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -25865,7 +26553,50 @@ var playtimeScreens$8 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -27261,7 +27992,50 @@ var playtimeScreens$7 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -28658,7 +29432,50 @@ var playtimeScreens$6 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -30058,7 +30875,50 @@ var playtimeScreens$5 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -31448,7 +32308,50 @@ var playtimeScreens$4 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -32838,7 +33741,50 @@ var playtimeScreens$3 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -34230,7 +35176,50 @@ var playtimeScreens$2 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -35629,7 +36618,50 @@ var playtimeScreens$1 = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -37013,7 +38045,50 @@ var playtimeScreens = {
 	trackingRecordingOff: "Recording: Off",
 	trackingReportsShown: "Reports: Shown",
 	trackingReportsHidden: "Reports: Hidden",
-	trackingReportsExcluded: "Reports: Excluded"
+	trackingReportsExcluded: "Reports: Excluded",
+	linkedGamesIntro: "Combine playtime from demos, alternate editions, or non-Steam shortcuts under one main game. Original sessions stay separate and unlinking never deletes playtime.",
+	linkGamesAction: "Link games",
+	linkGamesHint: "Choose a main game and attach one or more versions ({{count}} unlinked available).",
+	linkGamesNeedTwo: "At least two unlinked games are needed to create a new group.",
+	linkedMergeOffHint: "Steam Library shows each game's own time. Reports still combine linked games.",
+	linkedGroupsHeading: "Linked groups",
+	linkedNoGroupsTitle: "No linked games",
+	linkedNoGroupsDesc: "Combine demos, alternate editions, or non-Steam shortcuts under one main game so your reports and library reflect your full playtime.",
+	linkedNoMatchingGroups: "No linked groups match the active filters.",
+	linkedMainBadge: "Main game",
+	linkedMainShort: "Main",
+	linkedMemberShort: "Linked",
+	linkedMergedBadge: "Library merged",
+	linkedCombinedLabel: "Combined",
+	linkedSourceMixBoth: "Steam + Non-Steam",
+	linkedReceivesCombined: "Receives combined total",
+	linkedManageAction: "Manage",
+	linkedSwapAction: "Swap",
+	linkedAddGamesDesc: "Attach another unlinked game to this group.",
+	linkedChangeMainAction: "Change main game",
+	linkedChangeMainDesc: "Choose which game displays the combined playtime.",
+	linkedMakeMainAction: "Make main game",
+	linkedMakeMainDesc: "Show combined playtime under {{game}}.",
+	linkedDissolveAction: "Dissolve group",
+	linkedDissolveDesc: "Unlink all games in this group without deleting sessions.",
+	linkedDissolveNamedTitle: "Dissolve {{game}} group?",
+	linkedDissolveNamedBody: "All games in this group will appear separately in reports and your Steam Library. Recorded sessions stay unchanged.",
+	linkedDetachNamedTitle: "Detach {{game}}?",
+	linkedDetachNamedBody: "{{game}} will appear separately with its own playtime. No recorded sessions will be deleted.",
+	linkedDetachDissolvesBody: "{{game}} will appear separately with its own playtime. Because only two games are in this group, detaching will also dissolve the group. No recorded sessions will be deleted.",
+	linkedSortCombined: "Combined time",
+	linkedSortMostGames: "Most games",
+	linkedDissolveAllAction: "Dissolve all groups",
+	linkedDissolveAllTitle: "Dissolve all linked groups?",
+	linkedDissolveAllBody: "All {{count}} linked groups will be unlinked so every game displays separately. No recorded sessions will be deleted.",
+	linkedHowItWorksHeading: "How linking works",
+	linkedSessionsSafeTitle: "Sessions stay untouched",
+	linkedSessionsSafeDesc: "Linking combines totals in reports and Library views without altering recorded sessions. Detaching restores each game's original total immediately.",
+	linkedOneGroupTitle: "One group per game",
+	linkedOneGroupDesc: "Each game can belong to only one linked group at a time. Swap the main game whenever you switch editions.",
+	linkedCountSummary: "{{count}} linked",
+	linkedUnlinkedSummary: "{{count}} unlinked",
+	linkedShareLabel: "{{share}} share"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -70513,6 +71588,325 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-mode-card--media .${playtimeReportsClass}__tracking-pip {
   margin-top: 0;
 }
+
+/* ======================== LINKED GAMES PAGE (STEAMOS SETTINGS) ======================== */
+.${playtimeReportsClass}__assoc-intro {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #b8bcbf;
+  max-width: 74ch;
+}
+
+.${playtimeReportsClass}__assoc-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.${playtimeReportsClass}__assoc-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 2px;
+  background: #23262e;
+  overflow: hidden;
+}
+
+.${playtimeReportsClass}__assoc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 10px;
+  box-sizing: border-box;
+  transition: background-color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-card-header.gpfocuswithin,
+.${playtimeReportsClass}__assoc-card-header:focus-within {
+  background: rgba(61, 68, 80, 0.55);
+}
+
+.${playtimeReportsClass}__assoc-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__assoc-cover-lg {
+  width: 92px;
+  height: 43px;
+}
+
+.${playtimeReportsClass}__assoc-cover-sm {
+  width: 64px;
+  height: 30px;
+}
+
+.${playtimeReportsClass}__assoc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__assoc-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.${playtimeReportsClass}__assoc-meta {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #b8bcbf;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__assoc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-badge--main {
+  background: rgba(26, 159, 255, 0.18);
+  color: #66c0f4;
+}
+
+.${playtimeReportsClass}__assoc-badge--linked {
+  background: rgba(255, 255, 255, 0.09);
+  color: #b8bcbf;
+}
+
+.${playtimeReportsClass}__assoc-badge--merged {
+  background: rgba(91, 163, 43, 0.22);
+  color: #b5e674;
+}
+
+.${playtimeReportsClass}__assoc-card-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-manage-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: auto !important;
+  min-width: 108px !important;
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.${playtimeReportsClass}__assoc-share-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.${playtimeReportsClass}__assoc-share-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #313640;
+}
+
+.${playtimeReportsClass}__assoc-share-seg {
+  height: 100%;
+  min-width: 4px;
+}
+
+.${playtimeReportsClass}__assoc-share-seg + .${playtimeReportsClass}__assoc-share-seg {
+  box-shadow: inset 1.5px 0 0 rgba(26, 28, 33, 0.85);
+}
+
+.${playtimeReportsClass}__assoc-share-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: #8b929a;
+}
+
+.${playtimeReportsClass}__assoc-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+}
+
+.${playtimeReportsClass}__assoc-legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #b8bcbf;
+  font-weight: 600;
+}
+
+.${playtimeReportsClass}__assoc-legend-val {
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__assoc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-members {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #1e2128;
+}
+
+.${playtimeReportsClass}__assoc-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 7px 14px;
+  box-sizing: border-box;
+  transition: background-color 110ms ease;
+}
+
+.${playtimeReportsClass}__assoc-member-row + .${playtimeReportsClass}__assoc-member-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.${playtimeReportsClass}__assoc-member-row.gpfocuswithin,
+.${playtimeReportsClass}__assoc-member-row:focus-within,
+.${playtimeReportsClass}__assoc-member-row.gpfocus,
+.${playtimeReportsClass}__assoc-member-row:focus {
+  background: #3d4450;
+  outline: none;
+}
+
+.${playtimeReportsClass}__assoc-member-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__assoc-member-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__assoc-member-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #dcdedf;
+  min-width: 0;
+}
+
+.${playtimeReportsClass}__assoc-member-row.gpfocuswithin .${playtimeReportsClass}__assoc-member-name,
+.${playtimeReportsClass}__assoc-member-row:focus-within .${playtimeReportsClass}__assoc-member-name {
+  color: #ffffff;
+}
+
+.${playtimeReportsClass}__assoc-member-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__assoc-member-sub {
+  font-size: 11.5px;
+  color: #8b929a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__assoc-member-row.gpfocuswithin .${playtimeReportsClass}__assoc-member-sub,
+.${playtimeReportsClass}__assoc-member-row:focus-within .${playtimeReportsClass}__assoc-member-sub {
+  color: #dcdedf;
+}
+
+.${playtimeReportsClass}__assoc-member-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.${playtimeReportsClass}__assoc-member-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  min-width: 72px;
+}
+
+.${playtimeReportsClass}__assoc-member-time {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #dcdedf;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__assoc-member-share {
+  font-size: 11px;
+  color: #8b929a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.${playtimeReportsClass}__assoc-member-btn.DialogButton {
+  width: auto !important;
+  min-width: 78px !important;
+  min-height: 32px !important;
+  padding: 5px 12px !important;
+  font-size: 13px !important;
+}
+
+.${playtimeReportsClass}__assoc-help-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #dcdedf;
+  white-space: nowrap;
+}
 `;
 
 const NavFocusable = DFL.Focusable;
@@ -70790,7 +72184,17 @@ function PlayTimeEmptyFocus({ children }) {
     return (SP_JSX.jsx(ShellFocusable, { autoFocus: true, noFocusRing: true, style: emptyFocusStyle, children: children }));
 }
 
+const GROUP_SORT_OPTIONS = ["combined", "name", "members"];
+const MEMBER_SEGMENT_COLORS = ["#1a9fff", "#a45cff", "#ffc53d", "#5ba32b", "#ff6b8b", "#2dd4bf"];
+const SORT_LABEL_KEYS$1 = {
+    combined: "playtimeScreens.linkedSortCombined",
+    name: "playtimeSetup.sort_name",
+    members: "playtimeScreens.linkedSortMostGames",
+};
 const filterIcon$3 = (SP_JSX.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 5h18l-7 8v6l-4-2v-4L3 5Z" }) }));
+const sortArrowIcon$4 = (SP_JSX.jsx("svg", { width: "10", height: "10", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M1.5 3.5h9L6 9.5 1.5 3.5Z" }) }));
+const sortLinesIcon$3 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox: "0 0 18 14", fill: "currentColor", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "0", y: "1", width: "18", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "6", width: "13", height: "2.2", rx: "1" }), SP_JSX.jsx("rect", { x: "0", y: "11", width: "8", height: "2.2", rx: "1" })] }));
+const chevronDownIcon$1 = (SP_JSX.jsx("svg", { width: "11", height: "11", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M2 4l4 4.5L10 4H2z" }) }));
 const checkIcon = (SP_JSX.jsx("svg", { width: "12", height: "12", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 8.5l3.2 3.2L13 4.5" }) }));
 function groupsFromRecords(records) {
     const groups = new Map();
@@ -70805,11 +72209,17 @@ function groupsFromRecords(records) {
     }
     return [...groups.values()].sort((left, right) => left.parentGameName.localeCompare(right.parentGameName));
 }
+function sharePercentText(duration, combined) {
+    if (combined <= 0 || duration <= 0)
+        return `${formatNumber(0)}%`;
+    const pct = Math.round((duration / combined) * 100);
+    return pct === 0 ? `<${formatNumber(1)}%` : `${formatNumber(pct)}%`;
+}
 function contributionLabel(duration, combined, displayTime) {
     const share = combined > 0 ? Math.round((duration / combined) * 100) : 0;
     return `${formatPlaytimeDuration(duration, displayTime)} · ${formatNumber(share)}%`;
 }
-function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTime, onSaved, closeModal, }) {
+function AssociationEditorModal({ candidates, mode, group, initialParentId, initialCovers, blockedIds, displayTime, onSaved, closeModal, }) {
     const t = useT();
     const showOwned = useOwnedModals();
     const modalRef = SP_REACT.useRef(null);
@@ -70820,11 +72230,11 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
     const [component, setComponent] = SP_REACT.useState(null);
     const [members, setMembers] = SP_REACT.useState([]);
     const [selectedIds, setSelectedIds] = SP_REACT.useState(new Set());
-    const [parentId, setParentId] = SP_REACT.useState(group?.parentGameId ?? "");
+    const [parentId, setParentId] = SP_REACT.useState(initialParentId ?? group?.parentGameId ?? "");
     const [search, setSearch] = SP_REACT.useState("");
     const [source, setSource] = SP_REACT.useState("all");
     const [limit, setLimit] = SP_REACT.useState(50);
-    const [covers, setCovers] = SP_REACT.useState({});
+    const [covers, setCovers] = SP_REACT.useState(() => ({ ...(initialCovers ?? {}) }));
     const [loading, setLoading] = SP_REACT.useState(false);
     const [saving, setSaving] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
@@ -70856,7 +72266,10 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
                     .filter(({ game }) => !existing.some((member) => member.gameId === game.id) && !blockedIds.has(game.id))
                     .map(({ game }) => ({ gameId: game.id, gameName: game.name }))]);
             setSelectedIds(new Set(existing.map((member) => member.gameId)));
-            setParentId(result.data.expectedParentGameId ?? anchorId);
+            const preferredParent = initialParentId && existing.some((member) => member.gameId === initialParentId)
+                ? initialParentId
+                : (result.data.expectedParentGameId ?? anchorId);
+            setParentId(preferredParent);
             setLoading(false);
         }).catch((cause) => {
             if (cancelled)
@@ -70866,7 +72279,7 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [anchorId, candidates, blockedIds]);
+    }, [anchorId, candidates, blockedIds, initialParentId]);
     const isCreateStep1 = mode === "create" && !anchorId;
     const query = search.trim().toLowerCase();
     const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
@@ -71098,10 +72511,10 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
         }
     };
     const title = mode === "changeParent"
-        ? t("playtimeScreens.changeParent")
-        : mode === "add" ? t("playtimeSetup.addMembers") : t("playtimeScreens.createGroup");
+        ? t("playtimeScreens.linkedChangeMainAction")
+        : mode === "add" ? t("playtimeSetup.addMembers") : t("playtimeScreens.linkGamesAction");
     const confirmLabel = mode === "changeParent"
-        ? t("playtimeScreens.changeParent")
+        ? t("playtimeScreens.linkedChangeMainAction")
         : mode === "add" ? t("playtimeScreens.addAction") : t("playtimeScreens.createAction");
     const sourceLabelFor = (gameId) => (classifyGameSource(gameId) === "steam"
         ? t("playtimeScreens.filterSourceSteam")
@@ -71112,7 +72525,7 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
         ?? candidateNameById.get(anchorId)
         ?? anchorId;
     const renderFilterHeader = (heading, count) => (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: heading }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(count) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: SP_JSX.jsxs(FocusableButton, { "data-assoc-action": "filter", className: `${playtimeReportsClass}__header-btn`, disabled: saving, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$3, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }) })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: search.trim() }) })) : null, source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(GAME_PICKER_SOURCE_LABEL_KEYS[source]) })) : null, SP_JSX.jsx(FocusableButton, { "data-assoc-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => applyFilters("", "all"), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null] }));
-    return (SP_JSX.jsxs(DFL.ModalRoot, { onCancel: handleBackOrClose, onEscKeypress: handleBackOrClose, bDisableBackgroundDismiss: saving, children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs("div", { ref: modalRef, className: `${playtimeReportsClass}__manage-modal`, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), isCreateStep1 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", onSecondaryButton: openFilterModal, onSecondaryActionDescription: t("editor.artwork.filterActionHint"), style: { display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [renderFilterHeader(t("playtimeScreens.parent"), step1Matches.length), step1Matches.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: activeFilterCount > 0 ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.emptyCandidates") }), activeFilterCount > 0 ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyFilters("", "all"), children: t("playtimeScreens.clearFilters") })) : null] })) : (SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: [step1Matches.slice(0, limit).map(({ game, duration }, index) => {
+    return (SP_JSX.jsxs(DFL.ModalRoot, { onCancel: handleBackOrClose, onEscKeypress: handleBackOrClose, bDisableBackgroundDismiss: saving, children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsxs("div", { ref: modalRef, className: `${playtimeReportsClass}__manage-modal`, children: [SP_JSX.jsx(DFL.DialogHeader, { children: title }), isCreateStep1 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", onSecondaryButton: openFilterModal, onSecondaryActionDescription: t("editor.artwork.filterActionHint"), style: { display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [renderFilterHeader(t("playtimeScreens.linkedMainBadge"), step1Matches.length), step1Matches.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: activeFilterCount > 0 ? t("playtimeScreens.noMatchingGames") : t("playtimeScreens.emptyCandidates") }), activeFilterCount > 0 ? (SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyFilters("", "all"), children: t("playtimeScreens.clearFilters") })) : null] })) : (SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", style: { display: "flex", flexDirection: "column", gap: 6 }, children: [step1Matches.slice(0, limit).map(({ game, duration }, index) => {
                                             const timeLabel = duration > 0
                                                 ? formatPlaytimeDuration(duration, displayTime)
                                                 : t("playtimeScreens.trackingUnplayedLabel");
@@ -71121,7 +72534,7 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
                                         }), step1Matches.length > limit ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-pick-next": limit, onClick: () => {
                                                 setLimit(limit + 50);
                                                 focusWhenRendered(nativeFocusedElement()?.ownerDocument, `[data-assoc-pick-next="${limit}"]`, [`[data-assoc-pick-index="${limit}"]`]);
-                                            }, children: t("playtimeScreens.next") }, `pick-next-${limit}`)) : null] }) }))] })) : (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", onSecondaryButton: mode !== "changeParent" ? openFilterModal : undefined, onSecondaryActionDescription: mode !== "changeParent" ? t("editor.artwork.filterActionHint") : undefined, style: { display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row ${playtimeReportsClass}__tracking-row--compact`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: anchorId, title: anchorDisplayName, coverUrls: coverUrlsFor(anchorId), onCoverMissing: handleCoverMissing }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: anchorDisplayName }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: [t("playtimeScreens.parent"), component ? ` · ${t("playtimeSetup.gameCount", { count: selected.length, value: formatNumber(selected.length) })}` : ""] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-actions`, children: [component ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-kpi-label`, children: t("playtimeSetup.combinedTime") }), SP_JSX.jsx("span", { "data-assoc-combined": "", className: `${playtimeReportsClass}__assoc-kpi-value`, children: formatPlaytimeDuration(combined, displayTime) })] })) : null, mode === "create" ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-action": "change-parent", disabled: saving, style: { width: "auto", minWidth: 0, padding: "6px 14px", minHeight: 34 }, onClick: backToStep1, children: t("playtimeScreens.trackingChangeGameAction") })) : null] })] }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component && mode === "changeParent" ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.parent") }), SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", role: "radiogroup", "aria-label": t("playtimeScreens.parent"), className: `${playtimeReportsClass}__tracking-mode-list`, children: existingMembers.map((member) => {
+                                            }, children: t("playtimeScreens.next") }, `pick-next-${limit}`)) : null] }) }))] })) : (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", onSecondaryButton: mode !== "changeParent" ? openFilterModal : undefined, onSecondaryActionDescription: mode !== "changeParent" ? t("editor.artwork.filterActionHint") : undefined, style: { display: "flex", flexDirection: "column", gap: 8, flex: "1 1 auto", minHeight: 0, minWidth: 0 }, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row ${playtimeReportsClass}__tracking-row--compact`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: anchorId, title: anchorDisplayName, coverUrls: coverUrlsFor(anchorId), onCoverMissing: handleCoverMissing }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__tracking-row-name`, children: anchorDisplayName }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-desc`, children: [t("playtimeScreens.linkedMainBadge"), component ? ` · ${t("playtimeSetup.gameCount", { count: selected.length, value: formatNumber(selected.length) })}` : ""] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-actions`, children: [component ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-kpi-label`, children: t("playtimeSetup.combinedTime") }), SP_JSX.jsx("span", { "data-assoc-combined": "", className: `${playtimeReportsClass}__assoc-kpi-value`, children: formatPlaytimeDuration(combined, displayTime) })] })) : null, mode === "create" ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-action": "change-parent", disabled: saving, style: { width: "auto", minWidth: 0, padding: "6px 14px", minHeight: 34 }, onClick: backToStep1, children: t("playtimeScreens.trackingChangeGameAction") })) : null] })] }), loading ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, component && mode === "changeParent" ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.linkedMainBadge") }), SP_JSX.jsx(PlayTimeScrollPanel, { "flow-children": "column", className: `${playtimeReportsClass}__manage-scroll`, children: SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", role: "radiogroup", "aria-label": t("playtimeScreens.linkedMainBadge"), className: `${playtimeReportsClass}__tracking-mode-list`, children: existingMembers.map((member) => {
                                                 const active = parentId === member.gameId;
                                                 const choose = () => { if (!saving)
                                                     setParentId(member.gameId); };
@@ -71137,7 +72550,7 @@ function AssociationEditorModal({ candidates, mode, group, blockedIds, displayTi
                                                         }), filteredLinkable.length > limit ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-member-next": limit, onClick: () => {
                                                                 setLimit(limit + 50);
                                                                 focusWhenRendered(nativeFocusedElement()?.ownerDocument, `[data-assoc-member-next="${limit}"]`, [`[data-assoc-member-index="${limit}"]`]);
-                                                            }, children: t("playtimeScreens.next") }, `member-next-${limit}`)) : null] })), mode === "add" && existingMembers.length > 0 ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), existingMembers.map((member) => (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, "data-assoc-existing": member.gameId, className: `${playtimeReportsClass}__assoc-existing-row`, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: member.gameId, title: member.gameName, coverUrls: coverUrlsFor(member.gameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-item-main`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-title`, children: member.gameName }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-meta`, children: SP_JSX.jsx("span", { children: member.gameId === parentId ? t("playtimeScreens.parent") : sourceLabelFor(member.gameId) }) })] })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-right`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-item-meta`, children: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime) }) })] }, `existing-${member.gameId}`)))] })) : null] }) })] })) : null] })), SP_JSX.jsx(DFL.DialogFooter, { className: `${playtimeReportsClass}__modal-footer--flat`, children: isCreateStep1 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-single`, children: SP_JSX.jsx(DFL.DialogButton, { disabled: saving, onClick: () => { if (!saving)
+                                                            }, children: t("playtimeScreens.next") }, `member-next-${limit}`)) : null] })), mode === "add" && existingMembers.length > 0 ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.members") }), existingMembers.map((member) => (SP_JSX.jsxs(DFL.Focusable, { noFocusRing: true, "data-assoc-existing": member.gameId, className: `${playtimeReportsClass}__assoc-existing-row`, children: [SP_JSX.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`, children: SP_JSX.jsx(PlayTimeCover, { gameId: member.gameId, title: member.gameName, coverUrls: coverUrlsFor(member.gameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__session-item-main`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-title`, children: member.gameName }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-meta`, children: SP_JSX.jsx("span", { children: member.gameId === parentId ? t("playtimeScreens.linkedMainBadge") : sourceLabelFor(member.gameId) }) })] })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__session-item-right`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__session-item-meta`, children: contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime) }) })] }, `existing-${member.gameId}`)))] })) : null] }) })] })) : null] })), SP_JSX.jsx(DFL.DialogFooter, { className: `${playtimeReportsClass}__modal-footer--flat`, children: isCreateStep1 ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-single`, children: SP_JSX.jsx(DFL.DialogButton, { disabled: saving, onClick: () => { if (!saving)
                                     closeModal?.(); }, children: t("editor.artwork.cancelAction") }) })) : (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__modal-footer-two`, children: [SP_JSX.jsx(DFL.DialogButtonPrimary, { "data-assoc-confirm": "", style: { width: "100%" }, disabled: !canSave, onClick: confirm, children: confirmLabel }), SP_JSX.jsx(DFL.DialogButton, { style: { width: "100%" }, disabled: saving, onClick: () => { if (!saving)
                                         closeModal?.(); }, children: t("editor.artwork.cancelAction") })] })) })] })] }));
 }
@@ -71145,40 +72558,58 @@ function AssociationsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
     const showOwned = useOwnedModals();
+    const shellRef = SP_REACT.useRef(null);
+    const initialFocusDoneRef = SP_REACT.useRef(false);
+    const requestedCoversRef = SP_REACT.useRef(new Set());
     const [records, setRecords] = SP_REACT.useState([]);
     const [candidates, setCandidates] = SP_REACT.useState([]);
     const [candidatesReady, setCandidatesReady] = SP_REACT.useState(false);
+    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
     const [loading, setLoading] = SP_REACT.useState(true);
+    const [loadedFor, setLoadedFor] = SP_REACT.useState(null);
+    const [loadFailed, setLoadFailed] = SP_REACT.useState(false);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
+    const [search, setSearch] = SP_REACT.useState("");
+    const [source, setSource] = SP_REACT.useState("all");
+    const [sortBy, setSortBy] = SP_REACT.useState("combined");
     const [error, setError] = SP_REACT.useState("");
     const [busy, setBusy] = SP_REACT.useState(false);
-    const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
-    const groups = groupsFromRecords(records);
+    const account = snapshot.currentUser ?? null;
+    const available = snapshot.settingsLoaded
+        && snapshot.settings.enabled
+        && !snapshot.conflict.pluginName
+        && Boolean(account);
+    const groups = SP_REACT.useMemo(() => groupsFromRecords(records), [records]);
     const groupedIds = SP_REACT.useMemo(() => new Set(records.flatMap((record) => [record.parentGameId, record.childGameId])), [records]);
-    const ungroupedCandidates = candidates.filter(({ game }) => !groupedIds.has(game.id));
-    const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+    const ungroupedCandidates = SP_REACT.useMemo(() => candidates.filter(({ game }) => !groupedIds.has(game.id)), [candidates, groupedIds]);
+    const durationById = SP_REACT.useMemo(() => new Map(candidates.map(({ game, duration }) => [game.id, duration])), [candidates]);
     const displayTime = snapshot.settings.displayTime;
     SP_REACT.useEffect(() => {
         if (!available) {
             setLoading(false);
+            setLoadedFor(null);
+            setLoadFailed(false);
             return;
         }
         let cancelled = false;
         setLoading(true);
+        setLoadFailed(false);
         setError("");
         void getAllGameAssociations().then((result) => {
             if (cancelled)
                 return;
             setRecords(result);
+            setLoadedFor(account);
             setLoading(false);
         }).catch((cause) => {
             if (cancelled)
                 return;
             setError(translateBackendError(cause));
+            setLoadFailed(true);
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, refreshCount, snapshot.currentUser]);
+    }, [available, refreshCount, account]);
     SP_REACT.useEffect(() => {
         if (!available) {
             setCandidates([]);
@@ -71200,7 +72631,77 @@ function AssociationsPage() {
             setError(translateBackendError(cause));
         });
         return () => { cancelled = true; };
-    }, [available, refreshCount, snapshot.currentUser]);
+    }, [available, refreshCount, account]);
+    // Land native gamepad focus once the initial page data arrives.
+    SP_REACT.useEffect(() => {
+        if (initialFocusDoneRef.current || loading || !account || loadedFor !== account)
+            return;
+        initialFocusDoneRef.current = true;
+        const root = shellRef.current;
+        const view = root?.ownerDocument?.defaultView;
+        if (!root || !view || view.closed)
+            return;
+        const timer = view.setTimeout(() => {
+            const target = root.querySelector("[data-assoc-manage]")
+                ?? root.querySelector("[data-assoc-create]");
+            if (target?.isConnected)
+                takeNativeFocus(target);
+        }, 50);
+        return () => view.clearTimeout(timer);
+    }, [loading, loadedFor, account, groups.length]);
+    // Resolve non-Steam covers for visible linked group members at page level.
+    const memberCoverKey = SP_REACT.useMemo(() => {
+        const entries = [];
+        for (const group of groups) {
+            entries.push(`${group.parentGameId}\0${group.parentGameName}`);
+            for (const child of group.children) {
+                entries.push(`${child.childGameId}\0${child.childGameName}`);
+            }
+        }
+        return entries.join("\n");
+    }, [groups]);
+    SP_REACT.useEffect(() => {
+        if (!available || loading || typeof resolveCovers !== "function")
+            return;
+        const seen = new Set();
+        const missing = [];
+        const consider = (gameId, name) => {
+            if (seen.has(gameId) || requestedCoversRef.current.has(gameId) || resolveLandscapeCoverUrls(gameId).length > 0)
+                return;
+            seen.add(gameId);
+            missing.push({ game_id: gameId, name, allow_online: true });
+        };
+        for (const group of groups) {
+            consider(group.parentGameId, group.parentGameName);
+            for (const child of group.children)
+                consider(child.childGameId, child.childGameName);
+        }
+        if (missing.length === 0)
+            return;
+        for (const item of missing)
+            requestedCoversRef.current.add(item.game_id);
+        let cancelled = false;
+        void resolveCovers(missing).then((result) => {
+            if (cancelled || !result?.covers)
+                return;
+            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+            if (entries.length === 0)
+                return;
+            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        }).catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [available, loading, memberCoverKey]);
+    const handleCoverMissing = (gameId, name) => {
+        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+            return;
+        requestedCoversRef.current.add(gameId);
+        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+            const url = result?.covers?.[gameId];
+            if (typeof url === "string" && url.length > 0) {
+                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+            }
+        }).catch(() => undefined);
+    };
     const refresh = () => setRefreshCount((count) => count + 1);
     const performAction = async (action) => {
         if (busy)
@@ -71209,6 +72710,7 @@ function AssociationsPage() {
         setError("");
         try {
             await action();
+            await playtimeController.refreshOverview();
         }
         catch (cause) {
             setError(translateBackendError(cause));
@@ -71217,7 +72719,11 @@ function AssociationsPage() {
             setBusy(false);
         }
     };
-    const openEditor = (mode, group) => {
+    const handleEditorSaved = () => {
+        void playtimeController.refreshOverview();
+        refresh();
+    };
+    const openEditor = (mode, group, initialParentId) => {
         if (busy)
             return;
         if (mode !== "changeParent" && !candidatesReady)
@@ -71227,24 +72733,141 @@ function AssociationsPage() {
             return;
         }
         setError("");
-        showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, mode: mode, group: group, blockedIds: groupedIds, displayTime: displayTime, onSaved: refresh }));
+        showOwned(SP_JSX.jsx(AssociationEditorModal, { candidates: candidates, mode: mode, group: group, initialParentId: initialParentId, initialCovers: resolvedCovers, blockedIds: groupedIds, displayTime: displayTime, onSaved: handleEditorSaved }));
     };
-    const detach = (record) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.detachTitle"), strDescription: t("playtimeScreens.detachBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
-            void performAction(async () => {
-                const result = await detachGameAssociationMember(record.childGameId);
-                if (result.success === false)
-                    throw new Error(result.error.message);
-                refresh();
+    const detach = (group, record) => {
+        const opener = nativeFocusedElement();
+        const doc = opener?.ownerDocument;
+        const dissolves = group.children.length <= 1;
+        showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.linkedDetachNamedTitle", { game: record.childGameName }), strDescription: dissolves
+                ? t("playtimeScreens.linkedDetachDissolvesBody", { game: record.childGameName })
+                : t("playtimeScreens.linkedDetachNamedBody", { game: record.childGameName }), strOKButtonText: t("playtimeScreens.detach"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+                void performAction(async () => {
+                    const result = await detachGameAssociationMember(record.childGameId);
+                    if (result.success === false)
+                        throw new Error(result.error.message);
+                    refresh();
+                    focusWhenRendered(doc, `[data-assoc-detach="${record.childGameId}"]`, [
+                        `[data-assoc-manage="${group.parentGameId}"]`,
+                        "[data-assoc-manage]",
+                        "[data-assoc-create]",
+                    ]);
+                });
+            }, onCancel: () => restoreFocusAfterModal(opener) }));
+    };
+    const dissolve = (group) => {
+        const opener = nativeFocusedElement();
+        const doc = opener?.ownerDocument;
+        showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.linkedDissolveNamedTitle", { game: group.parentGameName }), strDescription: t("playtimeScreens.linkedDissolveNamedBody"), strOKButtonText: t("playtimeScreens.linkedDissolveAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+                void performAction(async () => {
+                    const result = await dissolveGameAssociationComponent(group.parentGameId);
+                    if (result.success === false)
+                        throw new Error(result.error.message);
+                    refresh();
+                    focusWhenRendered(doc, `[data-assoc-group="${group.parentGameId}"]`, [
+                        "[data-assoc-manage]",
+                        "[data-assoc-create]",
+                    ]);
+                });
+            }, onCancel: () => restoreFocusAfterModal(opener) }));
+    };
+    const dissolveAll = () => {
+        if (busy || groups.length === 0)
+            return;
+        const opener = nativeFocusedElement();
+        const targets = groups.map((group) => group.parentGameId);
+        showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.linkedDissolveAllTitle"), strDescription: t("playtimeScreens.linkedDissolveAllBody", { count: formatNumber(targets.length) }), strOKButtonText: t("playtimeScreens.linkedDissolveAllAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
+                void performAction(async () => {
+                    for (const parentId of targets) {
+                        const result = await dissolveGameAssociationComponent(parentId);
+                        if (result.success === false)
+                            throw new Error(result.error.message);
+                    }
+                    setSearch("");
+                    setSource("all");
+                    refresh();
+                });
+            }, onCancel: () => restoreFocusAfterModal(opener) }));
+    };
+    const openFilterModal = () => {
+        if (busy)
+            return;
+        let handle;
+        handle = showOwned(SP_JSX.jsx(GamePickerFilterModal, { initialSearch: search, initialSource: source, onApply: (nextSearch, nextSource) => {
+                setSearch(nextSearch);
+                setSource(nextSource);
+            }, closeModal: () => handle?.Close() }));
+    };
+    const menuTarget = (target) => target ?? (typeof window !== "undefined" ? window : globalThis);
+    const openGroupMenu = (group, target) => {
+        if (busy)
+            return;
+        const canAdd = candidatesReady && ungroupedCandidates.length > 0;
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: group.parentGameName, children: [SP_JSX.jsx(DFL.MenuItem, { disabled: !canAdd, "data-assoc-group-action": "add", onSelected: () => openEditor("add", group), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeSetup.addMembers") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: canAdd ? t("playtimeScreens.linkedAddGamesDesc") : t("playtimeScreens.emptyCandidates") })] }) }), SP_JSX.jsx(DFL.MenuItem, { "data-assoc-group-action": "changeParent", onSelected: () => openEditor("changeParent", group), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedChangeMainAction") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t("playtimeScreens.linkedChangeMainDesc") })] }) }), SP_JSX.jsx(DFL.MenuSeparator, {}), SP_JSX.jsx(DFL.MenuItem, { tone: "destructive", "data-assoc-group-action": "dissolve", onSelected: () => dissolve(group), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedDissolveAction") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t("playtimeScreens.linkedDissolveDesc") })] }) })] }), menuTarget(target));
+    };
+    const openMemberMenu = (group, record, target) => {
+        if (busy)
+            return;
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: record.childGameName, children: [SP_JSX.jsx(DFL.MenuItem, { "data-assoc-member-action": "makeMain", onSelected: () => openEditor("changeParent", group, record.childGameId), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedMakeMainAction") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: t("playtimeScreens.linkedMakeMainDesc", { game: record.childGameName }) })] }) }), SP_JSX.jsx(DFL.MenuSeparator, {}), SP_JSX.jsx(DFL.MenuItem, { tone: "destructive", "data-assoc-member-action": "detach", onSelected: () => detach(group, record), children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-menu-item`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.detach") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__tracking-menu-desc`, children: group.children.length <= 1
+                                    ? t("playtimeScreens.linkedDetachDissolvesBody", { game: record.childGameName })
+                                    : t("playtimeScreens.linkedDetachNamedBody", { game: record.childGameName }) })] }) })] }), menuTarget(target));
+    };
+    const openSortMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t("playtimeSetup.sortBy"), children: GROUP_SORT_OPTIONS.map((option) => (SP_JSX.jsx(DFL.MenuItem, { selected: sortBy === option, tone: sortBy === option ? "emphasis" : undefined, "data-assoc-sort": option, onSelected: () => setSortBy(option), children: sortBy === option ? `✓ ${t(SORT_LABEL_KEYS$1[option])}` : t(SORT_LABEL_KEYS$1[option]) }, option))) }), menuTarget(target));
+    };
+    const openMoreMenu = (target) => {
+        DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t("playtimeSetup.otherActions"), children: [candidatesReady && ungroupedCandidates.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "create", onSelected: () => openEditor("create"), children: t("playtimeScreens.linkGamesAction") })) : null, SP_JSX.jsx(DFL.MenuItem, { disabled: busy, "data-assoc-more": "refresh", onSelected: refresh, children: t("settings.action.refresh") }), groups.length > 0 ? SP_JSX.jsx(DFL.MenuSeparator, {}) : null, groups.length > 0 ? (SP_JSX.jsx(DFL.MenuItem, { disabled: busy, tone: "destructive", "data-assoc-more": "dissolveAll", onSelected: dissolveAll, children: t("playtimeScreens.linkedDissolveAllAction") })) : null] }), menuTarget(target));
+    };
+    const query = search.trim().toLowerCase();
+    const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
+    const visibleGroups = SP_REACT.useMemo(() => {
+        const decorated = groups.map((group) => {
+            const sortedChildren = [...group.children].sort((left, right) => {
+                const diff = (durationById.get(right.childGameId) ?? 0) - (durationById.get(left.childGameId) ?? 0);
+                return diff || left.childGameName.localeCompare(right.childGameName);
             });
-        } }));
-    const dissolve = (group) => showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeScreens.dissolveTitle"), strDescription: t("playtimeScreens.dissolveBody"), bDestructiveWarning: true, focusButton: "secondary", bOKDisabled: busy, bCancelDisabled: busy, onOK: () => {
-            void performAction(async () => {
-                const result = await dissolveGameAssociationComponent(group.parentGameId);
-                if (result.success === false)
-                    throw new Error(result.error.message);
-                refresh();
-            });
-        } }));
+            const members = [
+                { gameId: group.parentGameId, gameName: group.parentGameName },
+                ...sortedChildren.map((record) => ({ gameId: record.childGameId, gameName: record.childGameName })),
+            ];
+            const combined = members.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
+            return { group: { ...group, children: sortedChildren }, members, combined };
+        });
+        const filtered = decorated.filter(({ members }) => {
+            if (source !== "all" && !members.some((member) => classifyGameSource(member.gameId) === source))
+                return false;
+            if (query && !members.some((member) => member.gameName.toLowerCase().includes(query)))
+                return false;
+            return true;
+        });
+        filtered.sort((left, right) => {
+            if (sortBy === "name")
+                return left.group.parentGameName.localeCompare(right.group.parentGameName);
+            if (sortBy === "members") {
+                return (right.members.length - left.members.length)
+                    || (right.combined - left.combined)
+                    || left.group.parentGameName.localeCompare(right.group.parentGameName);
+            }
+            return (right.combined - left.combined) || left.group.parentGameName.localeCompare(right.group.parentGameName);
+        });
+        return filtered;
+    }, [groups, durationById, source, query, sortBy]);
+    const sourceLabelFor = (gameId) => (classifyGameSource(gameId) === "steam"
+        ? t("playtimeScreens.filterSourceSteam")
+        : t("playtimeScreens.filterSourceNonSteam"));
+    const sourceMixLabel = (members) => {
+        const hasSteam = members.some((member) => classifyGameSource(member.gameId) === "steam");
+        const hasNonSteam = members.some((member) => classifyGameSource(member.gameId) !== "steam");
+        if (hasSteam && hasNonSteam)
+            return t("playtimeScreens.linkedSourceMixBoth");
+        return hasSteam ? t("playtimeScreens.filterSourceSteam") : t("playtimeScreens.filterSourceNonSteam");
+    };
+    const coverUrlsFor = (gameId) => resolveLandscapeCoverUrls(gameId, resolvedCovers[gameId] ? [resolvedCovers[gameId]] : undefined);
+    const initialLoading = loading && loadedFor !== account;
+    const showChrome = snapshot.settingsLoaded && available;
+    const showInteractiveChrome = showChrome && !initialLoading && !(loadFailed && loadedFor !== account);
+    const canCreateShortcut = showInteractiveChrome && candidatesReady && ungroupedCandidates.length > 0 && !busy;
+    let topBar;
     let content;
     if (!snapshot.settingsLoaded) {
         content = snapshot.lastError ? (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: snapshot.lastError }) })) : SP_JSX.jsx(PlayTimeLoadingState, {});
@@ -71254,20 +72877,53 @@ function AssociationsPage() {
                     ? featureConflictNotice(snapshot.conflict, t("playtimeScreens.featureName"), snapshot.settings.enabled)
                     : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
-    else if (loading) {
-        content = SP_JSX.jsx(PlayTimeLoadingState, {});
-    }
     else {
-        content = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.linkedGames") }), SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeSetup.mergeHint") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.createGroup"), layout: "inline", disabled: busy || !candidatesReady, onClick: () => openEditor("create"), children: t("playtimeScreens.createAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null] }), groups.length ? groups.map((group) => {
-                    const members = [
-                        { gameId: group.parentGameId, gameName: group.parentGameName },
-                        ...group.children.map((record) => ({ gameId: record.childGameId, gameName: record.childGameName })),
-                    ];
-                    const combined = members.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
-                    return SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: group.parentGameName }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.combinedTime"), focusable: false, children: formatPlaytimeDuration(combined, displayTime) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.parent"), description: contributionLabel(durationById.get(group.parentGameId) ?? 0, combined, displayTime), focusable: false, children: group.parentGameName }), group.children.map((record) => (SP_JSX.jsx(DFL.Field, { label: record.childGameName, description: contributionLabel(durationById.get(record.childGameId) ?? 0, combined, displayTime), childrenLayout: "inline", focusable: false, children: SP_JSX.jsx(FocusableButton, { disabled: busy, onClick: () => detach(record), children: t("playtimeScreens.detach") }) }, record.childGameId))), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeSetup.addMembers"), layout: "inline", disabled: busy || !candidatesReady || !ungroupedCandidates.length, onClick: () => openEditor("add", group), children: t("playtimeScreens.addAction") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.groupParent"), layout: "inline", disabled: busy, onClick: () => openEditor("changeParent", group), children: t("playtimeScreens.changeParent") }), SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.removeGroup"), layout: "inline", disabled: busy, onClick: () => dissolve(group), children: t("playtimeScreens.dissolve") })] }, group.parentGameId);
-                }) : !error && !loading ? SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noAssociations") }) : null, error && !groups.length ? SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsx(DFL.ButtonItem, { label: t("playtimeScreens.refreshList"), layout: "inline", disabled: busy, onClick: refresh, children: t("settings.action.refresh") }) }) : null] });
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-header-row`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeSetup.linkedGames") }) }) }) })] }));
+        content = initialLoading ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : loadFailed && loadedFor !== account ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refresh, children: t("playtimeSetup.retry") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsx("p", { className: `${playtimeReportsClass}__assoc-intro`, children: t("playtimeScreens.linkedGamesIntro") }), busy ? SP_JSX.jsx(BusySpinner, {}) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ButtonItem, { "data-assoc-create": "", label: t("playtimeScreens.linkGamesAction"), description: ungroupedCandidates.length >= 2
+                                    ? t("playtimeScreens.linkGamesHint", { count: formatNumber(ungroupedCandidates.length) })
+                                    : t("playtimeScreens.linkGamesNeedTwo"), layout: "inline", disabled: busy || !candidatesReady, onClick: () => openEditor("create"), children: t("playtimeScreens.linkGamesAction") }), SP_JSX.jsx(DFL.ToggleField, { "data-assoc-merge-toggle": "", label: t("playtimeSetup.mergedPlaytime"), description: snapshot.settings.isMergedPlaytimeEnabled
+                                    ? t("playtimeSetup.mergeHint")
+                                    : t("playtimeScreens.linkedMergeOffHint"), checked: Boolean(snapshot.settings.isMergedPlaytimeEnabled), disabled: busy, onChange: (checked) => {
+                                    void playtimeController.setSettings({
+                                        ...snapshot.settings,
+                                        isMergedPlaytimeEnabled: checked,
+                                    });
+                                } })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.linkedGroupsHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(visibleGroups.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__list-controls`, children: [groups.length > 0 ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(FocusableButton, { "data-assoc-action": "filter", className: `${playtimeReportsClass}__header-btn`, disabled: busy, onClick: openFilterModal, onOKActionDescription: t("editor.artwork.filterActionHint"), children: [filterIcon$3, SP_JSX.jsx("span", { children: t("editor.artwork.filterButton") }), activeFilterCount > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__header-badge`, children: formatNumber(activeFilterCount) })) : null] }), SP_JSX.jsxs(FocusableButton, { "data-assoc-action": "sort", className: `${playtimeReportsClass}__header-btn`, disabled: busy, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon$4, SP_JSX.jsx("span", { children: t(SORT_LABEL_KEYS$1[sortBy]) }), sortLinesIcon$3] })] })) : null, SP_JSX.jsx(FocusableButton, { "data-assoc-action": "more", className: `${playtimeReportsClass}__header-btn`, disabled: busy, onClick: (event) => openMoreMenu(event.currentTarget), onOKActionDescription: t("playtimeSetup.otherActions"), children: SP_JSX.jsx("span", { children: "\u2022\u2022\u2022" }) })] })] }), activeFilterCount > 0 ? (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__active-filters`, children: [search.trim() ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t("playtimeScreens.searchChip", { query: search.trim() }) })) : null, source !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(GAME_PICKER_SOURCE_LABEL_KEYS[source]) })) : null, SP_JSX.jsx(FocusableButton, { "data-assoc-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => {
+                                            setSearch("");
+                                            setSource("all");
+                                        }, onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, groups.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoGroupsTitle") }), SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoGroupsDesc") })] })) : visibleGroups.length === 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.linkedNoMatchingGroups") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => {
+                                            setSearch("");
+                                            setSource("all");
+                                        }, children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-groups`, children: visibleGroups.map(({ group, members, combined }) => (SP_JSX.jsxs("div", { "data-assoc-group": group.parentGameId, className: `${playtimeReportsClass}__assoc-card`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, className: `${playtimeReportsClass}__assoc-card-header`, onSecondaryButton: (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-identity`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-lg`, children: SP_JSX.jsx(PlayTimeCover, { gameId: group.parentGameId, title: group.parentGameName, coverUrls: coverUrlsFor(group.parentGameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tracking-row-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-title`, children: group.parentGameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--main`, children: t("playtimeScreens.linkedMainBadge") }), snapshot.settings.isMergedPlaytimeEnabled ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${playtimeReportsClass}__assoc-badge--merged`, children: t("playtimeScreens.linkedMergedBadge") })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-meta`, children: `${t("playtimeSetup.gameCount", { count: members.length, value: formatNumber(members.length) })} · ${sourceMixLabel(members)}` })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-card-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-kpi`, children: [SP_JSX.jsx("span", { "data-assoc-group-combined": group.parentGameId, className: `${playtimeReportsClass}__assoc-kpi-value`, children: formatPlaytimeDuration(combined, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-kpi-label`, children: t("playtimeScreens.linkedCombinedLabel") })] }), SP_JSX.jsxs(DFL.DialogButton, { "data-assoc-manage": group.parentGameId, className: `${playtimeReportsClass}__assoc-manage-btn`, disabled: busy, onClick: (event) => openGroupMenu(group, event.currentTarget), children: [SP_JSX.jsx("span", { children: t("playtimeScreens.linkedManageAction") }), chevronDownIcon$1] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-share-strip`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-bar`, "aria-hidden": "true", children: members.map((member, index) => {
+                                                        const duration = durationById.get(member.gameId) ?? 0;
+                                                        const flex = combined > 0 ? Math.max(duration, combined * 0.015) : 1;
+                                                        return (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-share-seg`, style: {
+                                                                flex,
+                                                                background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length],
+                                                            } }, member.gameId));
+                                                    }) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-share-legend`, children: members.map((member, index) => {
+                                                        const duration = durationById.get(member.gameId) ?? 0;
+                                                        return (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__assoc-legend-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length] }, "aria-hidden": "true" }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-name`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-legend-val`, children: sharePercentText(duration, combined) })] }, member.gameId));
+                                                    }) })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__assoc-members`, children: members.map((member, index) => {
+                                                const isMain = member.gameId === group.parentGameId;
+                                                const childRecord = isMain
+                                                    ? undefined
+                                                    : group.children.find((record) => record.childGameId === member.gameId);
+                                                const duration = durationById.get(member.gameId) ?? 0;
+                                                const share = sharePercentText(duration, combined);
+                                                const color = MEMBER_SEGMENT_COLORS[index % MEMBER_SEGMENT_COLORS.length];
+                                                return (SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", noFocusRing: true, "data-assoc-member-row": member.gameId, className: `${playtimeReportsClass}__assoc-member-row`, onSecondaryButton: childRecord
+                                                        ? (event) => openMemberMenu(group, childRecord, event?.currentTarget ?? null)
+                                                        : (event) => openGroupMenu(group, event?.currentTarget ?? null), onSecondaryActionDescription: childRecord
+                                                        ? t("playtimeScreens.linkedManageAction")
+                                                        : t("playtimeScreens.linkedManageAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-left`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-dot`, style: { background: color }, "aria-hidden": "true" }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__assoc-cover-sm`, children: SP_JSX.jsx(PlayTimeCover, { gameId: member.gameId, title: member.gameName, coverUrls: coverUrlsFor(member.gameId), onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-text`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-name`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-member-name-text`, children: member.gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-badge ${isMain
+                                                                                        ? `${playtimeReportsClass}__assoc-badge--main`
+                                                                                        : `${playtimeReportsClass}__assoc-badge--linked`}`, children: isMain ? t("playtimeScreens.linkedMainShort") : t("playtimeScreens.linkedMemberShort") })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__assoc-member-sub`, children: isMain
+                                                                                ? `${sourceLabelFor(member.gameId)} · ${t("playtimeScreens.linkedReceivesCombined")}`
+                                                                                : sourceLabelFor(member.gameId) })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__assoc-member-metric`, children: [SP_JSX.jsx("span", { "data-assoc-member-time": member.gameId, className: `${playtimeReportsClass}__assoc-member-time`, children: formatPlaytimeDuration(duration, displayTime) }), SP_JSX.jsx("span", { "data-assoc-member-share": member.gameId, className: `${playtimeReportsClass}__assoc-member-share`, children: t("playtimeScreens.linkedShareLabel", { share }) })] }), isMain ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-swap": group.parentGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => openEditor("changeParent", group), children: t("playtimeScreens.linkedSwapAction") })) : childRecord ? (SP_JSX.jsx(DFL.DialogButton, { "data-assoc-detach": childRecord.childGameId, className: `${playtimeReportsClass}__assoc-member-btn`, disabled: busy, onClick: () => detach(group, childRecord), children: t("playtimeScreens.detach") })) : null] })] }, member.gameId));
+                                            }) })] }, group.parentGameId))) }))] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.linkedHowItWorksHeading") }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "sessions", label: t("playtimeScreens.linkedSessionsSafeTitle"), description: t("playtimeScreens.linkedSessionsSafeDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedCountSummary", { count: formatNumber(groupedIds.size) }) }) }), SP_JSX.jsx(DFL.Field, { "data-assoc-help": "oneGroup", label: t("playtimeScreens.linkedOneGroupTitle"), description: t("playtimeScreens.linkedOneGroupDesc"), focusable: true, highlightOnFocus: true, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__assoc-help-value`, children: t("playtimeScreens.linkedUnlinkedSummary", { count: formatNumber(ungroupedCandidates.length) }) }) })] })] }) }));
     }
-    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.associations"), children: content }));
+    return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeSetup.linkedGames"), shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onOptionsButton: canCreateShortcut ? () => openEditor("create") : undefined, onOptionsActionDescription: canCreateShortcut ? t("playtimeScreens.linkGamesAction") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
 // L2/R2 page through periods. Like the L1/R1 bumpers, the glyphs are tap targets, not focus stops.
