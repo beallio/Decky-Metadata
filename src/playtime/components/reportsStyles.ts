@@ -2066,50 +2066,6 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__tracking-effect-tag--hidden { color: #66c0f4; }
 .${playtimeReportsClass}__tracking-effect-tag--excluded { color: #ffb1a7; }
 
-/* Compact segmented RadioGroup inside AddRuleModal (overrides Steam DialogButton min-width) */
-.${playtimeReportsClass}__tracking-radiogroup {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  background: #23262e;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.${playtimeReportsClass}__tracking-radiobtn.DialogButton {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  min-height: 30px !important;
-  height: 30px !important;
-  padding: 0 8px !important;
-  margin: 0 !important;
-  border-radius: 2px !important;
-  background: transparent !important;
-  color: #b8bcbf !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  box-shadow: none !important;
-}
-
-.${playtimeReportsClass}__tracking-radiobtn.DialogButton.is-active {
-  background: #3d4450 !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-}
-
-.${playtimeReportsClass}__tracking-radiobtn.DialogButton.gpfocus,
-.${playtimeReportsClass}__tracking-radiobtn.DialogButton:focus {
-  background: #ffffff !important;
-  color: #0e141b !important;
-  font-weight: 600 !important;
-  outline: none !important;
-}
-
 /* Valve GameRecording RecordingModeOption cards (compact for 854x534 Steam Deck viewport) */
 .${playtimeReportsClass}__tracking-mode-list {
   display: flex;

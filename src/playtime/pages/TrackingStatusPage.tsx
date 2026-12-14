@@ -6,6 +6,7 @@ import {
   DialogControlsSection,
   DialogFooter,
   DialogHeader,
+  DropdownItem,
   Field,
   Focusable,
   Menu,
@@ -113,11 +114,78 @@ const trashIcon = (
   </svg>
 );
 
+function RuleGameFilterModal({
+  initialSearch,
+  initialSource,
+  onApply,
+  closeModal,
+}: {
+  initialSearch: string;
+  initialSource: SourceFilter;
+  onApply(search: string, source: SourceFilter): void;
+  closeModal?: () => void;
+}): JSX.Element {
+  const t = useT();
+  const [draftSearch, setDraftSearch] = useState(initialSearch);
+  const [draftSource, setDraftSource] = useState<SourceFilter>(initialSource);
+
+  const canReset = draftSearch.trim().length > 0 || draftSource !== "all";
+  const sourceOptions = SOURCE_OPTIONS.map((option) => ({
+    data: option,
+    label: t(SOURCE_LABEL_KEYS[option]),
+  }));
+
+  const apply = () => {
+    onApply(draftSearch.trim(), draftSource);
+    closeModal?.();
+  };
+
+  return (
+    <ConfirmModal
+      strTitle={t("editor.artwork.filterButton")}
+      strOKButtonText={t("editor.artwork.applyFilters")}
+      strCancelButtonText={t("editor.artwork.cancelAction")}
+      onOK={apply}
+      onCancel={closeModal}
+      onEscKeypress={closeModal}
+    >
+      <DialogControlsSection style={{ marginTop: 0 }}>
+        <TextField
+          label={t("playtimeScreens.filterSearchLabel")}
+          description={t("playtimeScreens.filterSearchPlaceholder")}
+          bShowClearAction
+          value={draftSearch}
+          onChange={(event) => {
+            const next = event.currentTarget?.value ?? event.target?.value ?? "";
+            setDraftSearch(next);
+          }}
+        />
+        <DropdownItem
+          label={t("playtimeScreens.filterSourceHeading")}
+          selectedOption={draftSource}
+          rgOptions={sourceOptions}
+          onChange={(option) => setDraftSource(option.data as SourceFilter)}
+        />
+        <ButtonItem
+          layout="inline"
+          disabled={!canReset}
+          onClick={() => {
+            setDraftSearch("");
+            setDraftSource("all");
+          }}
+        >
+          {t("editor.artwork.resetFilters")}
+        </ButtonItem>
+      </DialogControlsSection>
+    </ConfirmModal>
+  );
+}
+
 function AddRuleModal({
   games,
   playtimeByGame,
   displayTime,
-  resolvedCovers,
+  resolvedCovers: initialCovers,
   onSave,
   closeModal,
 }: {
@@ -129,17 +197,22 @@ function AddRuleModal({
   closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
+  const showOwned = useOwnedModals();
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const requestedCoversRef = useRef<Set<string>>(new Set());
+  const pendingFilterFocusRef = useRef(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<SourceFilter>("all");
   const [limit, setLimit] = useState(50);
+  const [covers, setCovers] = useState<Record<string, string>>(() => ({ ...initialCovers }));
   const [selectedGame, setSelectedGame] = useState<PlaytimeGame | null>(null);
   const [status, setStatus] = useState<RuleMode>("pause");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const query = search.trim().toLowerCase();
+  const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
   const matches = useMemo(
     () => games.filter((game) => {
       if (source !== "all" && classifyGameSource(game.id) !== source) return false;
@@ -149,18 +222,90 @@ function AddRuleModal({
     [games, source, query],
   );
 
-  // Move focus directly to the active mode option on Step 2 instead of landing on "Change".
+  // Resolve backend covers for visible eligible games (matches ReportsPage / ManualAdjustPage).
+  const shownCoverKey = matches.slice(0, limit).map((game) => `${game.id}\0${game.name}`).join("\n");
   useEffect(() => {
-    if (step !== 2) return;
+    if (typeof resolveCovers !== "function") return;
+    const missing = matches
+      .slice(0, limit)
+      .filter((game) => !covers[game.id] && !requestedCoversRef.current.has(game.id) && resolveLandscapeCoverUrls(game.id).length === 0)
+      .map((game) => ({ game_id: game.id, name: game.name, allow_online: true }));
+    if (missing.length === 0) return;
+    for (const item of missing) requestedCoversRef.current.add(item.game_id);
+    let cancelled = false;
+    void resolveCovers(missing).then((result) => {
+      if (cancelled || !result?.covers) return;
+      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+      if (entries.length === 0) return;
+      setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [shownCoverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
+
+  // Land focus on the first eligible game when Step 1 opens (or after filtering), and on the active mode on Step 2.
+  useEffect(() => {
     const root = modalRef.current;
     const view = root?.ownerDocument?.defaultView;
     if (!root || !view || view.closed) return;
     const timer = view.setTimeout(() => {
-      const target = root.querySelector<HTMLElement>(`[data-tracking-option="${status}"]`);
+      if (step === 2) {
+        const target = root.querySelector<HTMLElement>(`[data-tracking-option="${status}"]`);
+        if (target?.isConnected) takeNativeFocus(target);
+        return;
+      }
+      const target = root.querySelector<HTMLElement>("[data-tracking-pick]")
+        ?? root.querySelector<HTMLElement>('[data-tracking-action="clear-pick-filters"]')
+        ?? root.querySelector<HTMLElement>('[data-tracking-action="pick-filter"]');
       if (target?.isConnected) takeNativeFocus(target);
     }, 30);
     return () => view.clearTimeout(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (!pendingFilterFocusRef.current || step !== 1) return;
+    pendingFilterFocusRef.current = false;
+    const root = modalRef.current;
+    const view = root?.ownerDocument?.defaultView;
+    if (!root || !view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const target = root.querySelector<HTMLElement>("[data-tracking-pick]")
+        ?? root.querySelector<HTMLElement>('[data-tracking-action="clear-pick-filters"]')
+        ?? root.querySelector<HTMLElement>('[data-tracking-action="pick-filter"]');
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 50);
+    return () => view.clearTimeout(timer);
+  }, [search, source, step, matches.length]);
+
+  const applyFilters = (nextSearch: string, nextSource: SourceFilter) => {
+    pendingFilterFocusRef.current = true;
+    setSearch(nextSearch);
+    setSource(nextSource);
+    setLimit(50);
+  };
+
+  const openFilterModal = () => {
+    if (busy) return;
+    let handle: { Close: () => void } | undefined;
+    handle = showOwned(
+      <RuleGameFilterModal
+        initialSearch={search}
+        initialSource={source}
+        onApply={applyFilters}
+        closeModal={() => handle?.Close()}
+      />,
+    );
+  };
 
   const handleBackOrClose = () => {
     if (busy) return;
@@ -206,45 +351,67 @@ function AddRuleModal({
         {step === 1 ? (
           <Focusable
             flow-children="column"
+            onSecondaryButton={openFilterModal}
+            onSecondaryActionDescription={t("editor.artwork.filterActionHint")}
             style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, minWidth: 0 }}
           >
-            <TextField
-              label={t("playtimeScreens.filterSearchLabel")}
-              bShowClearAction
-              value={search}
-              onChange={(event) => {
-                const next = event.currentTarget?.value ?? event.target?.value ?? "";
-                setSearch(next);
-                setLimit(50);
-              }}
-            />
-            <Focusable
-              flow-children="row"
-              role="radiogroup"
-              aria-label={t("playtimeScreens.filterSourceHeading")}
-              className={`${playtimeReportsClass}__tracking-radiogroup`}
-            >
-              {SOURCE_OPTIONS.map((option) => (
+            <div className={`${playtimeReportsClass}__list-header`}>
+              <span className={`${playtimeReportsClass}__list-title`}>
+                {t("playtimeScreens.eligibleGamesHeading")}
+              </span>
+              <span className={`${playtimeReportsClass}__list-count`}>{formatNumber(matches.length)}</span>
+              <div className={`${playtimeReportsClass}__list-rule`} />
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__list-controls`}>
                 <FocusableButton
-                  key={option}
-                  role="radio"
-                  aria-checked={source === option}
-                  data-tracking-source={option}
-                  className={`${playtimeReportsClass}__tracking-radiobtn ${source === option ? "is-active" : ""}`}
-                  onClick={() => {
-                    setSource(option);
-                    setLimit(50);
-                  }}
+                  data-tracking-action="pick-filter"
+                  className={`${playtimeReportsClass}__header-btn`}
+                  onClick={openFilterModal}
+                  onOKActionDescription={t("editor.artwork.filterActionHint")}
                 >
-                  {t(SOURCE_LABEL_KEYS[option])}
+                  {filterIcon}
+                  <span>{t("editor.artwork.filterButton")}</span>
+                  {activeFilterCount > 0 ? (
+                    <span className={`${playtimeReportsClass}__header-badge`}>{formatNumber(activeFilterCount)}</span>
+                  ) : null}
                 </FocusableButton>
-              ))}
-            </Focusable>
-            <SettingsSectionHeader>
-              {`${t("playtimeScreens.eligibleGamesHeading")} · ${formatNumber(matches.length)}`}
-            </SettingsSectionHeader>
+              </Focusable>
+            </div>
+
+            {activeFilterCount > 0 ? (
+              <Focusable flow-children="row" className={`${playtimeReportsClass}__active-filters`}>
+                {search.trim() ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {t("playtimeScreens.searchChip", { query: search.trim() })}
+                  </span>
+                ) : null}
+                {source !== "all" ? (
+                  <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                    {t(SOURCE_LABEL_KEYS[source])}
+                  </span>
+                ) : null}
+                <FocusableButton
+                  data-tracking-action="clear-pick-filters"
+                  className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
+                  onClick={() => applyFilters("", "all")}
+                  onOKActionDescription={t("playtimeScreens.clearFilters")}
+                >
+                  {t("playtimeScreens.clearFilters")}
+                </FocusableButton>
+              </Focusable>
+            ) : null}
+
             {matches.length === 0 ? (
-              <PlayTimeMessage>{t("playtimeScreens.noMatchingGames")}</PlayTimeMessage>
+              <PlayTimeMessage>
+                <div>{t("playtimeScreens.noMatchingGames")}</div>
+                {activeFilterCount > 0 ? (
+                  <DialogButton
+                    className={`${playtimeReportsClass}__action-btn`}
+                    onClick={() => applyFilters("", "all")}
+                  >
+                    {t("playtimeScreens.clearFilters")}
+                  </DialogButton>
+                ) : null}
+              </PlayTimeMessage>
             ) : (
               <PlayTimeScrollPanel flow-children="column" className={`${playtimeReportsClass}__manage-scroll`}>
                 <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -258,7 +425,7 @@ function AddRuleModal({
                       : t("playtimeScreens.trackingUnplayedLabel");
                     const coverUrls = resolveLandscapeCoverUrls(
                       game.id,
-                      resolvedCovers[game.id] ? [resolvedCovers[game.id]] : undefined,
+                      covers[game.id] ? [covers[game.id]] : undefined,
                     );
                     const pick = () => {
                       setSelectedGame(game);
@@ -278,7 +445,13 @@ function AddRuleModal({
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "1 1 0", minWidth: 0 }}>
                           <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
-                            <PlayTimeCover gameId={game.id} title={game.name} coverUrls={coverUrls} lazy />
+                            <PlayTimeCover
+                              gameId={game.id}
+                              title={game.name}
+                              coverUrls={coverUrls}
+                              onCoverMissing={handleCoverMissing}
+                              lazy
+                            />
                           </div>
                           <div className={`${playtimeReportsClass}__session-item-main`}>
                             <div className={`${playtimeReportsClass}__session-item-title`}>{game.name}</div>
@@ -328,8 +501,9 @@ function AddRuleModal({
                       title={selectedGame.name}
                       coverUrls={resolveLandscapeCoverUrls(
                         selectedGame.id,
-                        resolvedCovers[selectedGame.id] ? [resolvedCovers[selectedGame.id]] : undefined,
+                        covers[selectedGame.id] ? [covers[selectedGame.id]] : undefined,
                       )}
+                      onCoverMissing={handleCoverMissing}
                     />
                   </div>
                   <div className={`${playtimeReportsClass}__tracking-row-text`}>
@@ -520,6 +694,17 @@ export function TrackingStatusPage(): JSX.Element {
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, loading, coverKey]);
+
+  const handleCoverMissing = (gameId: string, name: string) => {
+    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    requestedCoversRef.current.add(gameId);
+    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
+      const url = result?.covers?.[gameId];
+      if (typeof url === "string" && url.length > 0) {
+        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
+      }
+    }).catch(() => undefined);
+  };
 
   const refresh = () => setRefreshCount((count) => count + 1);
 
@@ -947,7 +1132,13 @@ export function TrackingStatusPage(): JSX.Element {
                     >
                       <div className={`${playtimeReportsClass}__tracking-row-left`}>
                         <div className={`${playtimeReportsClass}__cover-wrap ${playtimeReportsClass}__picker-thumb`}>
-                          <PlayTimeCover gameId={config.gameId} title={displayName} coverUrls={coverUrls} lazy />
+                          <PlayTimeCover
+                            gameId={config.gameId}
+                            title={displayName}
+                            coverUrls={coverUrls}
+                            onCoverMissing={handleCoverMissing}
+                            lazy
+                          />
                         </div>
                         <div className={`${playtimeReportsClass}__tracking-row-text`}>
                           <div className={`${playtimeReportsClass}__tracking-row-name`}>{displayName}</div>

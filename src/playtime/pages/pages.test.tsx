@@ -2403,45 +2403,84 @@ describe("PlayTime screens", () => {
       { game: steamGame, files: [] },
       { game: nonSteamGame, files: [] },
     ]);
+    state.api.resolveCovers.mockResolvedValue({
+      covers: { [nonSteamGame.id]: "https://cdn.example/heroic-header.jpg" },
+    });
     const tracking = nodes(await renderWithEffects(() => TrackingStatusPage()));
     const addRule = tracking.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.addGameRule")!;
     expect(addRule.props.children).toBe("playtimeScreens.addAction");
     (addRule.props.onClick as () => void)();
     const closeTracking = vi.fn();
-    const trackingModal = lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<Record<string, unknown>>;
+    const trackingModal = (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>).props.modal;
     state.hookCursor = 0;
     state.states = [];
     state.memoValues = [];
     state.memoDeps = [];
-    let trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    // Step 1 uses SteamOS ModalRoot + TextField search + RadioGroup source filter + ScrollPanel.
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const renderAddRule = () => (trackingModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...trackingModal.props,
+      closeModal: closeTracking,
+    });
+    let trackingTree = nodes(await renderWithEffects(renderAddRule));
+    // Step 1 uses ModalRoot + ScrollPanel with a condensed Filter button (no inline TextField).
     expect(trackingTree.some((node) => node.type === "ModalRoot")).toBe(true);
     expect(trackingTree.some((node) => node.type === "ScrollPanel")).toBe(true);
-    const searchField = trackingTree.find((node) => node.type === "TextField")!;
-    // Source filter narrows to Non-Steam only.
-    press(trackingTree.find((node) => node.props["data-tracking-source"] === "nonSteam")!);
+    expect(trackingTree.some((node) => node.type === "TextField")).toBe(false);
+    // Cover resolution runs for eligible non-Steam games in the picker just like ReportsPage.
+    expect(state.api.resolveCovers).toHaveBeenCalledWith([
+      { game_id: nonSteamGame.id, name: nonSteamGame.name, allow_online: true },
+    ]);
+    expect(trackingTree.some((node) => node.type === "img" && node.props.src === "https://cdn.example/heroic-header.jpg")).toBe(true);
+    // Clicking Filter opens a native SteamOS Filter modal with search + library source dropdown.
+    const savedStates = state.states;
+    const savedMemos = state.memoValues;
+    const savedMemoDeps = state.memoDeps;
+    const savedEffectDeps = state.effectDeps;
+    const savedEffectCleanup = state.effectCleanup;
+    press(trackingTree.find((node) => node.props["data-tracking-action"] === "pick-filter")!);
+    const filterModal = (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>).props.modal;
     state.hookCursor = 0;
-    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
-    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === steamGame.id)).toBe(false);
-    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === nonSteamGame.id)).toBe(true);
-    // Search by name works across All games.
-    press(trackingTree.find((node) => node.props["data-tracking-source"] === "all")!);
-    (searchField.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "port" } });
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    const renderFilter = () => (filterModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...filterModal.props,
+      closeModal: vi.fn(),
+    });
+    let filterTree = nodes(renderFilter());
+    const filterSearch = filterTree.find((node) => node.type === "TextField")!;
+    const filterSource = filterTree.find((node) => node.type === "DropdownItem")!;
+    (filterSource.props.onChange as (option: SelectEvent) => void)({ data: "steam" });
+    (filterSearch.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "port" } });
     state.hookCursor = 0;
-    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    filterTree = nodes(renderFilter());
+    const filterConfirm = filterTree.find((node) => node.type === "ConfirmModal")!;
+    // Restore AddRuleModal hook state before invoking onOK so its setSearch/setSource target AddRuleModal's slots.
+    state.states = savedStates;
+    state.memoValues = savedMemos;
+    state.memoDeps = savedMemoDeps;
+    state.effectDeps = savedEffectDeps;
+    state.effectCleanup = savedEffectCleanup;
+    (filterConfirm.props.onOK as () => void)();
+    state.hookCursor = 0;
+    trackingTree = nodes(renderAddRule());
     const pickPortal = trackingTree.find((node) => node.props["data-tracking-pick"] === steamGame.id)!;
     expect(trackingTree.some((node) => node.props["data-tracking-pick"] === nonSteamGame.id)).toBe(false);
+    expect(trackingTree.some((node) => node.props["data-tracking-action"] === "clear-pick-filters")).toBe(true);
     // Selecting a game advances to Step 2 (Valve-style mode radio cards, never offering "default").
     press(pickPortal);
     state.hookCursor = 0;
-    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    trackingTree = nodes(renderAddRule());
     const modeOptions = trackingTree
       .filter((node) => typeof node.props["data-tracking-option"] === "string")
       .map((node) => node.props["data-tracking-option"]);
     expect(modeOptions).toEqual(["pause", "hidden", "ignore"]);
     press(trackingTree.find((node) => node.props["data-tracking-option"] === "hidden")!);
     state.hookCursor = 0;
-    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    trackingTree = nodes(renderAddRule());
     // Failed save keeps modal open.
     state.api.setGameTrackingStatus.mockResolvedValueOnce(false);
     let confirmBtn = trackingTree.find((node) => node.props["data-tracking-confirm"] !== undefined)!;
@@ -2450,7 +2489,7 @@ describe("PlayTime screens", () => {
     // Retry succeeds -> saves chosen game & status and closes modal.
     state.api.setGameTrackingStatus.mockResolvedValueOnce(true);
     state.hookCursor = 0;
-    trackingTree = nodes(React.cloneElement(trackingModal, { closeModal: closeTracking }));
+    trackingTree = nodes(renderAddRule());
     confirmBtn = trackingTree.find((node) => node.props["data-tracking-confirm"] !== undefined)!;
     await (confirmBtn.props.onClick as () => Promise<void>)();
     expect(state.api.setGameTrackingStatus).toHaveBeenCalledWith({ game_id: steamGame.id, status: "hidden" });
