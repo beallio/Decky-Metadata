@@ -1027,6 +1027,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const openModalRef = useRef<{ handle: { Close: () => void }; historyEntry: string | null } | null>(null);
   // Big Picture starts on the search field; the first game gets focus once, on the initial load only.
   const initialFocusDoneRef = useRef(false);
+  const pendingFilterFocusRef = useRef(false);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const account = String(snapshot.currentUser ?? "");
@@ -1212,6 +1213,23 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     addedGame.current = "";
   }, [loading, overall]);
 
+  useEffect(() => {
+    if (!pendingFilterFocusRef.current) return;
+    pendingFilterFocusRef.current = false;
+    const root = shellRef.current;
+    if (!root) return;
+    const view = root.ownerDocument?.defaultView;
+    if (!view || view.closed) return;
+    const timer = view.setTimeout(() => {
+      const first = filteredOverall[0];
+      const target = (first ? manageRowElement(root, first.game.id) : null)
+        ?? root.querySelector<HTMLElement>('[data-manage-action="clear-filters"]')
+        ?? root.querySelector<HTMLElement>('[data-manage-action="filter"]');
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 50);
+    return () => view.clearTimeout(timer);
+  }, [filters, filteredOverall]);
+
   const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
 
   useEffect(() => {
@@ -1243,6 +1261,11 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
     }).catch(() => undefined);
   };
 
+  const applyManageFilters = (nextFilter: ReportsFilterState) => {
+    pendingFilterFocusRef.current = true;
+    setFilters(nextFilter);
+  };
+
   const openFilterModal = () => {
     let modal: { Close: () => void } | undefined;
     modal = showOwned(
@@ -1250,7 +1273,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         initialFilter={filters}
         initialScope="all"
         showScope={false}
-        onApply={(nextFilter) => setFilters(nextFilter)}
+        onApply={(nextFilter) => applyManageFilters(nextFilter)}
         closeModal={() => modal?.Close()}
       />,
     );
@@ -1426,7 +1449,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                 <FocusableButton
                   data-manage-action="clear-filters"
                   className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
-                  onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                  onClick={() => applyManageFilters({ ...DEFAULT_REPORTS_FILTER })}
                   onOKActionDescription={t("playtimeScreens.clearFilters")}
                 >
                   {t("playtimeScreens.clearFilters")}
@@ -1466,7 +1489,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
                   <div>{t("playtimeScreens.noMatchingGames")}</div>
                   <DialogButton
                     className={`${playtimeReportsClass}__action-btn`}
-                    onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                    onClick={() => applyManageFilters({ ...DEFAULT_REPORTS_FILTER })}
                   >
                     {t("playtimeScreens.clearFilters")}
                   </DialogButton>

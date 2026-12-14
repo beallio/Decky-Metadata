@@ -260,6 +260,7 @@ export function ReportsPage(): JSX.Element {
   );
   const returnScrollTopRef = useRef<number | null>(initialReturn?.scrollTop ?? null);
   const pendingPageScrollResetRef = useRef(false);
+  const pendingFilterFocusRef = useRef(false);
   const didMountGamePageResetRef = useRef(false);
   // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
   const activeTabRef = useRef<ReportTab>(tab);
@@ -309,6 +310,23 @@ export function ReportsPage(): JSX.Element {
     const timer = setTimeout(resetScrollAndFocus, 25);
     return () => clearTimeout(timer);
   }, [gamePage]);
+
+  useEffect(() => {
+    if (!pendingFilterFocusRef.current) return;
+    pendingFilterFocusRef.current = false;
+    const root = shellRef.current;
+    if (!root || typeof root.querySelector !== "function") return;
+    const view = root.ownerDocument?.defaultView;
+    const schedule = view && !view.closed ? view.setTimeout.bind(view) : setTimeout;
+    const cancel = view && !view.closed ? view.clearTimeout.bind(view) : clearTimeout;
+    const timer = schedule(() => {
+      const target = root.querySelector<HTMLElement>("[data-reports-initial-focus]")
+        ?? root.querySelector<HTMLElement>('[data-reports-action="clear-filters"]')
+        ?? root.querySelector<HTMLElement>('[data-reports-action="filter"]');
+      if (target?.isConnected) takeNativeFocus(target);
+    }, 50);
+    return () => cancel(timer);
+  }, [filters]);
 
   useEffect(() => {
     const focusKey = returnFocusKeyRef.current;
@@ -481,6 +499,11 @@ export function ReportsPage(): JSX.Element {
     setRefreshCount((value) => value + 1);
   };
 
+  const applyReportFiltersState = (nextFilter: ReportsFilterState) => {
+    pendingFilterFocusRef.current = true;
+    setFilters(nextFilter);
+  };
+
   const openFilterModal = () => {
     returnFocusKeyRef.current = null;
     let modal: ModalHandle | undefined;
@@ -489,7 +512,7 @@ export function ReportsPage(): JSX.Element {
         initialFilter={filters}
         initialScope={snapshot.scope}
         onApply={(nextFilter, nextScope) => {
-          setFilters(nextFilter);
+          applyReportFiltersState(nextFilter);
           if (nextScope !== snapshot.scope) {
             void playtimeController.setScope(nextScope);
           }
@@ -1113,7 +1136,7 @@ export function ReportsPage(): JSX.Element {
                     <FocusableButton
                       data-reports-action="clear-filters"
                       className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`}
-                      onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                      onClick={() => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER })}
                       onOKActionDescription={t("playtimeScreens.clearFilters")}
                     >
                       {t("playtimeScreens.clearFilters")}
@@ -1149,7 +1172,7 @@ export function ReportsPage(): JSX.Element {
                       <div>{t("playtimeScreens.noMatchingGames")}</div>
                       <DialogButton
                         className={`${playtimeReportsClass}__action-btn`}
-                        onClick={() => setFilters({ ...DEFAULT_REPORTS_FILTER })}
+                        onClick={() => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER })}
                       >
                         {t("playtimeScreens.clearFilters")}
                       </DialogButton>

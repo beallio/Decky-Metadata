@@ -70690,6 +70690,7 @@ function ReportsPage() {
             : null);
     const returnScrollTopRef = SP_REACT.useRef(initialReturn?.scrollTop ?? null);
     const pendingPageScrollResetRef = SP_REACT.useRef(false);
+    const pendingFilterFocusRef = SP_REACT.useRef(false);
     const didMountGamePageResetRef = SP_REACT.useRef(false);
     // L1/R1 can fire twice before a re-render; read the latest tab, not the render's closure.
     const activeTabRef = SP_REACT.useRef(tab);
@@ -70741,6 +70742,25 @@ function ReportsPage() {
         const timer = setTimeout(resetScrollAndFocus, 25);
         return () => clearTimeout(timer);
     }, [gamePage]);
+    SP_REACT.useEffect(() => {
+        if (!pendingFilterFocusRef.current)
+            return;
+        pendingFilterFocusRef.current = false;
+        const root = shellRef.current;
+        if (!root || typeof root.querySelector !== "function")
+            return;
+        const view = root.ownerDocument?.defaultView;
+        const schedule = view && !view.closed ? view.setTimeout.bind(view) : setTimeout;
+        const cancel = view && !view.closed ? view.clearTimeout.bind(view) : clearTimeout;
+        const timer = schedule(() => {
+            const target = root.querySelector("[data-reports-initial-focus]")
+                ?? root.querySelector('[data-reports-action="clear-filters"]')
+                ?? root.querySelector('[data-reports-action="filter"]');
+            if (target?.isConnected)
+                takeNativeFocus(target);
+        }, 50);
+        return () => cancel(timer);
+    }, [filters]);
     SP_REACT.useEffect(() => {
         const focusKey = returnFocusKeyRef.current;
         if (!focusKey || loading || !available)
@@ -70904,11 +70924,15 @@ function ReportsPage() {
         returnFocusKeyRef.current = null;
         setRefreshCount((value) => value + 1);
     };
+    const applyReportFiltersState = (nextFilter) => {
+        pendingFilterFocusRef.current = true;
+        setFilters(nextFilter);
+    };
     const openFilterModal = () => {
         returnFocusKeyRef.current = null;
         let modal;
         modal = showOwned(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: snapshot.scope, onApply: (nextFilter, nextScope) => {
-                setFilters(nextFilter);
+                applyReportFiltersState(nextFilter);
                 if (nextScope !== snapshot.scope) {
                     void playtimeController.setScope(nextScope);
                 }
@@ -71168,7 +71192,7 @@ function ReportsPage() {
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
-                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: tab, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noGameActivity") })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
+                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: tab, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noGameActivity") })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
                                                 returnFocusKeyRef.current = null;
                                                 pendingPageScrollResetRef.current = true;
                                                 setGamePage(safeGamePage - 1);
@@ -72369,6 +72393,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     const openModalRef = SP_REACT.useRef(null);
     // Big Picture starts on the search field; the first game gets focus once, on the initial load only.
     const initialFocusDoneRef = SP_REACT.useRef(false);
+    const pendingFilterFocusRef = SP_REACT.useRef(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
     const account = String(snapshot.currentUser ?? "");
     const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
@@ -72540,6 +72565,26 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
         focusManageRow(shellRef.current, addedGame.current);
         addedGame.current = "";
     }, [loading, overall]);
+    SP_REACT.useEffect(() => {
+        if (!pendingFilterFocusRef.current)
+            return;
+        pendingFilterFocusRef.current = false;
+        const root = shellRef.current;
+        if (!root)
+            return;
+        const view = root.ownerDocument?.defaultView;
+        if (!view || view.closed)
+            return;
+        const timer = view.setTimeout(() => {
+            const first = filteredOverall[0];
+            const target = (first ? manageRowElement(root, first.game.id) : null)
+                ?? root.querySelector('[data-manage-action="clear-filters"]')
+                ?? root.querySelector('[data-manage-action="filter"]');
+            if (target?.isConnected)
+                takeNativeFocus(target);
+        }, 50);
+        return () => view.clearTimeout(timer);
+    }, [filters, filteredOverall]);
     const shownCoverKey = filteredOverall.slice(0, 50).map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
     SP_REACT.useEffect(() => {
         if (!available || loading || typeof resolveCovers !== "function")
@@ -72574,9 +72619,13 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
             }
         }).catch(() => undefined);
     };
+    const applyManageFilters = (nextFilter) => {
+        pendingFilterFocusRef.current = true;
+        setFilters(nextFilter);
+    };
     const openFilterModal = () => {
         let modal;
-        modal = showOwned(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: "all", showScope: false, onApply: (nextFilter) => setFilters(nextFilter), closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(ReportsFilterModal, { initialFilter: filters, initialScope: "all", showScope: false, onApply: (nextFilter) => applyManageFilters(nextFilter), closeModal: () => modal?.Close() }));
     };
     const openSortMenu = (target) => {
         const focusedKey = nativeFocusedElement()?.closest?.("[data-playtime-focus-key]")?.getAttribute("data-playtime-focus-key") ?? "";
@@ -72612,10 +72661,10 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
                                             ? t("playtimeScreens.filterSourceSteam")
                                             : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                             ? t("playtimeScreens.filterActivityRecent")
-                                            : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-manage-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: "allTime", sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, recent: recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: `${MANAGE_FOCUS_PREFIX}${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onFocus: () => { focusedGameRef.current = item.game.id; }, onActivate: (opener) => {
+                                            : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-manage-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => applyManageFilters({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: "allTime", sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, recent: recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: `${MANAGE_FOCUS_PREFIX}${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onFocus: () => { focusedGameRef.current = item.game.id; }, onActivate: (opener) => {
                                         focusedGameRef.current = item.game.id;
                                         openManageModal(item.game, null, opener);
-                                    } }, item.game.id))) : activeFilterCount > 0 && overall.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.maintenanceHeading") }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.ButtonItem, { "data-manage-action": "add-unplayed", layout: "inline", label: t("playtimeScreens.addUnplayedGame"), description: t("playtimeScreens.addUnplayedGameHint"), disabled: loading || loadedFor !== account || !!error, onClick: openLibraryPicker, children: t("playtimeScreens.addAction") })) : null, SP_JSX.jsx(DFL.ButtonItem, { "data-manage-action": "cleanup-all", layout: "inline", label: t("playtimeScreens.cleanupAll"), description: t("playtimeScreens.cleanupAllHint"), disabled: loading || loadedFor !== account || cleanup.busy, onClick: () => startCleanup(null), children: t("playtimeScreens.cleanupConfirm") })] })] }) }));
+                                    } }, item.game.id))) : activeFilterCount > 0 && overall.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyManageFilters({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: SP_JSX.jsx("div", { children: t("playtimeScreens.noGameActivity") }) })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.maintenanceHeading") }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.ButtonItem, { "data-manage-action": "add-unplayed", layout: "inline", label: t("playtimeScreens.addUnplayedGame"), description: t("playtimeScreens.addUnplayedGameHint"), disabled: loading || loadedFor !== account || !!error, onClick: openLibraryPicker, children: t("playtimeScreens.addAction") })) : null, SP_JSX.jsx(DFL.ButtonItem, { "data-manage-action": "cleanup-all", layout: "inline", label: t("playtimeScreens.cleanupAll"), description: t("playtimeScreens.cleanupAllHint"), disabled: loading || loadedFor !== account || cleanup.busy, onClick: () => startCleanup(null), children: t("playtimeScreens.cleanupConfirm") })] })] }) }));
     }
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeScreens.manualAdjust"), scrollable: true, shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onSecondaryButton: showChrome ? openFilterModal : undefined, onSecondaryActionDescription: showChrome ? t("editor.artwork.filterActionHint") : undefined, onOptionsButton: showChrome ? (event) => openSortMenu(event?.currentTarget ?? null) : undefined, onOptionsActionDescription: showChrome ? t("playtimeScreens.sortActionHint") : undefined, onMenuButton: showChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }

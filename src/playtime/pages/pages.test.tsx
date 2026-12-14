@@ -1335,6 +1335,109 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.props["data-manage-action"] === "clear-filters")).toBe(false);
   });
 
+  it("focuses the first matching game (or Clear filters when empty) after applying or clearing filters on Manage and Reports", async () => {
+    vi.useFakeTimers();
+    try {
+      const steamGame = { id: "1145350", name: "Hades II" };
+      const nonSteamGame = { id: "2147483649", name: "Retro Shortcut" };
+      state.api.fetchPlaytimeInformation.mockResolvedValue([]);
+      state.api.perGameOverallStatistics.mockResolvedValue([
+        { game: steamGame, totalTime: 7200, totalSessions: 3, lastSession: session },
+        { game: nonSteamGame, totalTime: 3600, totalSessions: 1, lastSession: session },
+      ]);
+      const renderManage = () => ManualAdjustPage();
+      let tree = nodes(await renderWithEffects(renderManage));
+      const shell = tree.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.ref)!;
+      const steamRowEl = { isConnected: true } as HTMLElement;
+      const nonSteamRowEl = { isConnected: true } as HTMLElement;
+      const clearBtnEl = { isConnected: true } as HTMLElement;
+      (shell.props.ref as { current: unknown }).current = {
+        ownerDocument: { defaultView: { closed: false, setTimeout, clearTimeout } },
+        querySelector: (selector: string) => {
+          if (selector === '[data-playtime-focus-key="playtime-manage-1145350"]') return steamRowEl;
+          if (selector === '[data-playtime-focus-key="playtime-manage-2147483649"]') return nonSteamRowEl;
+          if (selector === '[data-manage-action="clear-filters"]') return clearBtnEl;
+          return null;
+        },
+      };
+      vi.advanceTimersByTime(100);
+      state.nativeFocus.takeNativeFocus.mockClear();
+
+      // Apply Non-Steam filter -> focuses first matching game (Retro Shortcut), not a random row.
+      press(tree.find((node) => node.props["data-manage-action"] === "filter")!);
+      lastModal<{ onApply: (f: { search: string; source: string; activity: string; minSeconds: number }, s: string) => void }>()
+        .props.onApply({ search: "", source: "nonSteam", activity: "any", minSeconds: 0 }, "all");
+      tree = nodes(await renderWithEffects(renderManage));
+      vi.advanceTimersByTime(100);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(nonSteamRowEl);
+
+      // Apply filter with 0 matches -> focuses Clear filters chip.
+      state.nativeFocus.takeNativeFocus.mockClear();
+      press(tree.find((node) => node.props["data-manage-action"] === "filter")!);
+      lastModal<{ onApply: (f: { search: string; source: string; activity: string; minSeconds: number }, s: string) => void }>()
+        .props.onApply({ search: "no-match", source: "all", activity: "any", minSeconds: 0 }, "all");
+      tree = nodes(await renderWithEffects(renderManage));
+      vi.advanceTimersByTime(100);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(clearBtnEl);
+
+      // Clear filters -> focuses first restored game (Hades II).
+      state.nativeFocus.takeNativeFocus.mockClear();
+      press(tree.find((node) => node.props["data-manage-action"] === "clear-filters")!);
+      tree = nodes(await renderWithEffects(renderManage));
+      vi.advanceTimersByTime(100);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(steamRowEl);
+
+      // Same deterministic post-filter focus on ReportsPage.
+      resetHooks();
+      state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => ({
+        data: [{
+          date: start_date,
+          games: [
+            { game: steamGame, totalTime: 7200, sessions: [session], lastSession: session },
+            { game: nonSteamGame, totalTime: 3600, sessions: [session], lastSession: session },
+          ],
+          total: 10800,
+        }],
+        hasPrev: false,
+        hasNext: false,
+      }));
+      const renderReports = () => ReportsPage();
+      let rTree = nodes(await renderWithEffects(renderReports));
+      const rShell = rTree.find((node) => node.type === "Focusable" && String(node.props.className).includes("GamepadDialogContent") && node.props.ref)!;
+      const firstReportRowEl = { isConnected: true } as HTMLElement;
+      const reportClearBtnEl = { isConnected: true } as HTMLElement;
+      let hasReportRow = true;
+      (rShell.props.ref as { current: unknown }).current = {
+        ownerDocument: { defaultView: { closed: false, setTimeout, clearTimeout } },
+        querySelector: (selector: string) => {
+          if (selector === "[data-reports-initial-focus]" && hasReportRow) return firstReportRowEl;
+          if (selector === '[data-reports-action="clear-filters"]') return reportClearBtnEl;
+          return null;
+        },
+        querySelectorAll: () => [],
+      };
+      state.nativeFocus.takeNativeFocus.mockClear();
+      press(rTree.find((node) => node.props["data-reports-action"] === "filter")!);
+      lastModal<{ onApply: (f: { search: string; source: string; activity: string; minSeconds: number }, s: string) => void }>()
+        .props.onApply({ search: "", source: "nonSteam", activity: "any", minSeconds: 0 }, "all");
+      rTree = nodes(await renderWithEffects(renderReports));
+      vi.advanceTimersByTime(100);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(firstReportRowEl);
+
+      // Empty filter on ReportsPage -> focuses Clear filters.
+      hasReportRow = false;
+      state.nativeFocus.takeNativeFocus.mockClear();
+      press(rTree.find((node) => node.props["data-reports-action"] === "filter")!);
+      lastModal<{ onApply: (f: { search: string; source: string; activity: string; minSeconds: number }, s: string) => void }>()
+        .props.onApply({ search: "no-match", source: "all", activity: "any", minSeconds: 0 }, "all");
+      rTree = nodes(await renderWithEffects(renderReports));
+      vi.advanceTimersByTime(100);
+      expect(state.nativeFocus.takeNativeFocus).toHaveBeenLastCalledWith(reportClearBtnEl);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("does not offer a zero-total editor for excluded dictionary games or a missing report row", async () => {
     const hidden = { id: "hidden", name: "Hidden game" };
     const ignored = { id: "ignored", name: "Ignored game" };
