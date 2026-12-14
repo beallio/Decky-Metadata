@@ -6,6 +6,13 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
+- **Clean up short sessions.** Manage playtime can now remove the brief sessions
+  accidental launches leave behind. A preview shows the session count and total
+  time before you confirm. Cleanup covers recorded sessions under 60 seconds on
+  every device, including linked, imported, and synced sessions; cleaning all
+  games also includes hidden and ignored games, manual corrections are kept, and
+  synced deletions cannot be undone.
+
 - **Manage playtime** now lets you search your library to add time to a game.
   Hidden and ignored games no longer appear as games with no recorded time.
 

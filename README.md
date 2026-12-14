@@ -77,6 +77,8 @@ In a report, use the D-pad to select a day or game. Press **A** to open it and *
 
 Open a game to switch between **Adjust total** and **Sessions** with **L1**/**R1**. Corrections use hour, minute, and second steppers, with 5, 15, and 60-minute shortcuts, optional exact typing, and the difference shown before you save; recorded sessions stay intact. A correction appears in **Sessions** marked **Manual**. It can be removed, but not edited. Select a recorded session to fix its date, start time, or duration. Deleting a session or all game history asks for confirmation first, starts on **Cancel**, and applies to your synced devices — deletions cannot be undone.
 
+Select **Clean up short sessions** in **Manage playtime**, or **Remove short sessions** in a game, to preview and remove recorded sessions under 60 seconds from this account on all devices. Cleanup includes linked, imported, and synced sessions and keeps manual corrections; cleaning all games also covers hidden and ignored games. Totals decrease, and synced deletions cannot be undone.
+
 ### Game trailers
 
 Turn on **Enable trailers** under **Settings → Game trailers** (off by default) to play game trailers over hero artwork on game pages and muted previews behind the Home carousel. Trailers stream from Steam first (with IGN fallback) and never alter your saved artwork. See [watching game trailers](docs/help/game-trailers.md).

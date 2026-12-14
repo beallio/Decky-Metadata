@@ -15,6 +15,7 @@ import {
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   applyManualTimeCorrection,
+  cleanupShortSessions,
   deleteGame,
   gameSessions,
   fetchPlaytimeInformation,
@@ -189,6 +190,122 @@ function focusManageRow(root: Element | null | undefined, gameId: string): void 
   }, 50);
 }
 
+const CLEANUP_DISPLAY_TIME: PlaytimeDisplayTime = { showTimeInHours: true, showSeconds: true };
+
+type ShortSessionCleanupResult = { count: number; seconds: number; token: string };
+
+function cleanupChanged(cause: unknown): boolean {
+  const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code ?? "") : "";
+  const detail = cause instanceof Error ? cause.message : String(cause);
+  return `${code} ${detail}`.includes("playtime_cleanup_changed");
+}
+
+/**
+ * Previews a short-session cleanup, asks before removing anything, then applies that preview's token.
+ * A stale token means synced sessions changed; nothing was removed and the player can preview again.
+ */
+function useShortSessionCleanup(onApplied: (result: ShortSessionCleanupResult, message: string) => void | Promise<void>) {
+  const t = useT();
+  const showOwned = useOwnedModals();
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const busyRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const release = () => {
+    busyRef.current = false;
+    if (mountedRef.current) setBusy(false);
+  };
+
+  const fail = (cause: unknown) => {
+    if (!mountedRef.current) return;
+    setError(cleanupChanged(cause)
+      ? t("playtimeScreens.cleanupChanged")
+      : translateBackendError(cause));
+  };
+
+  const start = (gameId: string | null, gameName = "") => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setNotice("");
+    setError("");
+    const opener = nativeFocusedElement();
+    void cleanupShortSessions(gameId, null).then((preview) => {
+      if (!mountedRef.current) return;
+      if (preview.count === 0) {
+        setNotice(t("playtimeScreens.cleanupEmpty"));
+        release();
+        return;
+      }
+      const seconds = formatPlaytimeDuration(preview.seconds, CLEANUP_DISPLAY_TIME);
+      let applying = false;
+      let confirm: { Close: () => void } | undefined;
+      confirm = showOwned(
+        <ConfirmModal
+          {...{ focusButton: "secondary" }}
+          strTitle={gameId
+            ? t("playtimeScreens.cleanupGameTitle", { game: gameName })
+            : t("playtimeScreens.cleanupAllTitle")}
+          strDescription={t("playtimeScreens.cleanupWarning", { count: preview.count, seconds })}
+          strOKButtonText={t("playtimeScreens.cleanupConfirm")}
+          strCancelButtonText={t("editor.artwork.cancelAction")}
+          bDestructiveWarning
+          onOK={async () => {
+            if (applying) return;
+            applying = true;
+            try {
+              const result = await cleanupShortSessions(gameId, preview.token);
+              if (!mountedRef.current) return;
+              confirm?.Close();
+              const message = t("playtimeScreens.cleanupDone", {
+                count: result.count,
+                seconds: formatPlaytimeDuration(result.seconds, CLEANUP_DISPLAY_TIME),
+              });
+              setNotice(message);
+              await onApplied(result, message);
+              await playtimeController.refreshOverview();
+              restoreFocusAfterModal(opener);
+            } catch (cause) {
+              confirm?.Close();
+              fail(cause);
+              if (mountedRef.current) restoreFocusAfterModal(opener);
+            } finally {
+              release();
+            }
+          }}
+          onCancel={() => {
+            confirm?.Close();
+            release();
+            restoreFocusAfterModal(opener);
+          }}
+          onEscKeypress={() => {
+            confirm?.Close();
+            release();
+            restoreFocusAfterModal(opener);
+          }}
+        />,
+      );
+    }).catch((cause) => {
+      fail(cause);
+      release();
+    });
+  };
+
+  const reset = () => {
+    setNotice("");
+    setError("");
+  };
+
+  return { busy, notice, error, start, reset };
+}
+
 export type ManageGamePlaytimeModalProps = {
   game: PlaytimeGame;
   currentTotalSeconds: number;
@@ -214,6 +331,10 @@ export function ManageGamePlaytimeModal({
   const t = useT();
   useEffect(() => () => onClosed?.(), []);
   const showOwned = useOwnedModals();
+  const cleanup = useShortSessionCleanup(async (_result, message) => {
+    closeModal?.();
+    await onChanged(message);
+  });
   const [activeTab, setActiveTab] = useState<ManageModalTab>("adjust");
   const [baseSeconds, setBaseSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
   const [draftSeconds, setDraftSeconds] = useState(Math.max(0, Math.round(currentTotalSeconds)));
@@ -653,6 +774,8 @@ export function ManageGamePlaytimeModal({
                   </PlayTimeScrollPanel>
 
                   {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+                  {cleanup.notice ? <div style={inlineStatusStyle("success")}>{cleanup.notice}</div> : null}
+                  {cleanup.error ? <PlayTimeMessage error>{cleanup.error}</PlayTimeMessage> : null}
 
                   <Focusable
                     flow-children="row"
@@ -668,6 +791,14 @@ export function ManageGamePlaytimeModal({
                         {t("playtimeScreens.deleteGameHistory")}
                       </DialogButton>
                     ) : null}
+                    <DialogButton
+                      {...{ "data-manage-action": "cleanup-game" }}
+                      style={{ width: "auto", minWidth: 0 }}
+                      disabled={cleanup.busy}
+                      onClick={() => cleanup.start(game.id, game.name)}
+                    >
+                      {t("playtimeScreens.cleanupGame")}
+                    </DialogButton>
                     <DialogButton
                       {...{ "data-manage-action": "close" }}
                       style={{ width: "auto", minWidth: 0, marginLeft: "auto" }}
@@ -765,6 +896,13 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const [statusMessage, setStatusMessage] = useState("");
   const openedInitialRef = useRef<string>("");
   const showOwned = useOwnedModals();
+  const cleanup = useShortSessionCleanup(async () => {
+    setRefreshCount((count) => count + 1);
+  });
+  const startCleanup = (gameId: string | null, gameName?: string) => {
+    setStatusMessage("");
+    cleanup.start(gameId, gameName);
+  };
   const addedGame = useRef("");
   const requestedCoversRef = useRef<Set<string>>(new Set());
   // Last game row the user focused, so a sort menu opened from the toolbar can return to it.
@@ -862,6 +1000,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
             addedGame.current = targetGame.id;
             setSearch("");
           }
+          cleanup.reset();
           setStatusMessage(message);
           setRefreshCount((count) => count + 1);
         }}
@@ -1013,20 +1152,33 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           <div className={`${playtimeReportsClass}__header-inner`}>
             <Focusable flow-children="row" className={`${playtimeReportsClass}__activity-header-row`}>
               <span className={`${playtimeReportsClass}__activity-title`}>{t("playtimeScreens.managePlaytime")}</span>
-              {unplayedGames.length > 0 ? (
+              <Focusable
+                flow-children="row"
+                style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", justifyContent: "flex-end", minWidth: 0 }}
+              >
+                {unplayedGames.length > 0 ? (
+                  <DialogButton
+                    data-manage-action="add-unplayed"
+                    className={`${playtimeReportsClass}__header-btn`}
+                    disabled={loading || loadedFor !== account || !!error}
+                    onClick={() => {
+                      const opener = nativeFocusedElement();
+                      showOwned(<LibraryGamePicker games={unplayedGames} onSelect={(game) => openManageModal(game, null, opener)} />);
+                    }}
+                    onOKActionDescription={t("playtimeScreens.addUnplayedGame")}
+                  >
+                    {`+ ${t("playtimeScreens.addUnplayedGame")}`}
+                  </DialogButton>
+                ) : null}
                 <DialogButton
-                  data-manage-action="add-unplayed"
+                  data-manage-action="cleanup-all"
                   className={`${playtimeReportsClass}__header-btn`}
-                  disabled={loading || loadedFor !== account || !!error}
-                  onClick={() => {
-                    const opener = nativeFocusedElement();
-                    showOwned(<LibraryGamePicker games={unplayedGames} onSelect={(game) => openManageModal(game, null, opener)} />);
-                  }}
-                  onOKActionDescription={t("playtimeScreens.addUnplayedGame")}
+                  disabled={loading || loadedFor !== account || cleanup.busy}
+                  onClick={() => startCleanup(null)}
                 >
-                  {`+ ${t("playtimeScreens.addUnplayedGame")}`}
+                  {t("playtimeScreens.cleanupAll")}
                 </DialogButton>
-              ) : null}
+              </Focusable>
             </Focusable>
           </div>
         </div>
@@ -1048,7 +1200,9 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
           {statusMessage ? (
             <div style={inlineStatusStyle("success")}>{statusMessage}</div>
           ) : null}
+          {cleanup.notice ? <div style={inlineStatusStyle("success")}>{cleanup.notice}</div> : null}
           {error ? <PlayTimeMessage error>{error}</PlayTimeMessage> : null}
+          {cleanup.error ? <PlayTimeMessage error>{cleanup.error}</PlayTimeMessage> : null}
 
           <Focusable flow-children="row" className={`${playtimeReportsClass}__picker-tools`}>
             <div className={`${playtimeReportsClass}__picker-search`}>

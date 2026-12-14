@@ -85,6 +85,20 @@ more. **Delete game history** removes every session and cannot be undone.
 **L1** and **R1** switch between **Adjust total** and **Sessions**. If sync is
 on, changes and deletions here also apply on your other synced devices.
 
+## Clean up short sessions
+
+Accidental launches can leave sessions only a few seconds long. Open
+**Settings → PlayTime → Manage playtime**, then select **Clean up short
+sessions** to clean every game, or open a game and select **Remove short
+sessions** to clean only that game.
+
+A preview shows how many sessions and how much time will be removed. Confirm
+with **Remove sessions**; the confirmation starts on **Cancel**. Cleanup counts
+recorded sessions under 60 seconds on every device, including linked, imported,
+and synced sessions. Cleaning all games also includes hidden and ignored games.
+Manual corrections are kept. Totals decrease everywhere, and synced deletions
+cannot be undone.
+
 ## Link games
 
 Open **Settings → PlayTime → Linked games**. The **Game associations** page

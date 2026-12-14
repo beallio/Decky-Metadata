@@ -12,7 +12,7 @@ type TestSnapshot = {
   busy: boolean;
 };
 type TestElement = React.ReactElement<Record<string, unknown>>;
-type ConfirmProps = { onOK: () => void; bDestructiveWarning?: boolean; closeModal?: () => void };
+type ConfirmProps = { onOK: () => void; bDestructiveWarning?: boolean; closeModal?: () => void; focusButton?: string; strTitle?: string; strDescription?: string; strOKButtonText?: string; strCancelButtonText?: string; onCancel?: () => void };
 type ButtonDownEvent = { detail: { button: number }; preventDefault: () => void };
 type SelectEvent = { data: string };
 
@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   effectDeps: [] as Array<readonly unknown[] | undefined>,
   effectCleanup: [] as Array<(() => void) | undefined>,
   pendingEffects: [] as Array<{ index: number; effect: () => void | (() => void) }>,
+  tCalls: [] as Array<{ key: string; options?: Record<string, unknown> }>,
   snapshot: {
     settings: { enabled: true, scope: "device", weekStartsOn: 1, displayTime: { showTimeInHours: true, showSeconds: false }, coverScale: 1, selectedSortByOption: "mostPlayed" },
     conflict: { pluginName: null, detectionAvailable: true },
@@ -42,6 +43,7 @@ const state = vi.hoisted(() => ({
     deleteSession: vi.fn(),
     updateSession: vi.fn(),
     deleteGame: vi.fn(),
+    cleanupShortSessions: vi.fn(),
     getGamesDictionary: vi.fn(),
     fetchPlaytimeInformation: vi.fn(),
     getAllTrackingConfigs: vi.fn(),
@@ -153,7 +155,13 @@ vi.mock("../../steam/steamGlyph", () => ({
 vi.mock("../../steam/nativeFocus", () => state.nativeFocus);
 vi.mock("../../i18n", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
-  return { ...original, useT: () => (key: string) => key };
+  return {
+    ...original,
+    useT: () => (key: string, options?: Record<string, unknown>) => {
+      state.tCalls.push({ key, options });
+      return key;
+    },
+  };
 });
 vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
@@ -278,6 +286,28 @@ async function showManageTab(render: () => React.ReactNode, id: string): Promise
   return nodes(await renderWithEffects(render));
 }
 
+// Lets preview/apply promises from an action handler settle before asserting on the next render.
+async function settleAsync(): Promise<void> {
+  for (let index = 0; index < 6; index += 1) await Promise.resolve();
+}
+
+function cleanupAction(tree: TestElement[], action: "cleanup-all" | "cleanup-game"): TestElement {
+  const button = tree.find((node) => node.props["data-manage-action"] === action);
+  if (!button) throw new Error(`${action} action missing`);
+  return button;
+}
+
+// A different component must not read the previous component's hook slots.
+function resetHooks(): void {
+  state.hookCursor = 0;
+  state.states = [];
+  state.memoValues = [];
+  state.memoDeps = [];
+  state.effectDeps = [];
+  state.effectCleanup = [];
+  state.pendingEffects = [];
+}
+
 function reportGameRows(tree: TestElement[]): TestElement[] {
   return tree.filter((node) => node.type === "Focusable" && String(node.props.className ?? "").includes("__game-row"));
 }
@@ -340,6 +370,7 @@ beforeEach(() => {
   state.effectDeps = [];
   state.effectCleanup = [];
   state.pendingEffects = [];
+  state.tCalls = [];
   state.snapshot = {
     settingsLoaded: true,
     settings: { enabled: true, scope: "device", weekStartsOn: 1, displayTime: { showTimeInHours: true, showSeconds: false }, coverScale: 1, selectedSortByOption: "mostPlayed" },
@@ -360,6 +391,7 @@ beforeEach(() => {
   state.api.deleteSession.mockResolvedValue(true);
   state.api.updateSession.mockResolvedValue({ sessionId: "sess-1", replacedRemote: false });
   state.api.deleteGame.mockResolvedValue({ deleted: 2 });
+  state.api.cleanupShortSessions.mockResolvedValue({ count: 0, seconds: 0, token: "preview-token" });
   state.api.getGamesDictionary.mockResolvedValue([{ game, files: [] }]);
   state.api.fetchPlaytimeInformation.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date }]);
   state.api.getAllTrackingConfigs.mockResolvedValue([{ gameId: game.id, gameName: game.name, status: "pause" }]);
@@ -1646,6 +1678,213 @@ describe("PlayTime screens", () => {
     expect(closeModal).toHaveBeenCalledOnce();
   });
 
+  it("previews a game's short sessions with a cancel-first confirmation and deletes nothing on cancel", async () => {
+    state.api.cleanupShortSessions.mockResolvedValueOnce({ count: 3, seconds: 87, token: "game-preview" });
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    expect(cleanupAction(activeManageContent(tree), "cleanup-game").props.children).toBe("playtimeScreens.cleanupGame");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+
+    // Preview leaves the data alone and asks the backend for a token for this game only.
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledOnce();
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledWith(game.id, null);
+    const confirm = lastModal<ConfirmProps>();
+    expect(confirm.type).toBe("ConfirmModal");
+    expect(confirm.props.bDestructiveWarning).toBe(true);
+    expect(confirm.props.focusButton).toBe("secondary");
+    expect(confirm.props.strTitle).toBe("playtimeScreens.cleanupGameTitle");
+    expect(confirm.props.strDescription).toBe("playtimeScreens.cleanupWarning");
+    expect(confirm.props.strOKButtonText).toBe("playtimeScreens.cleanupConfirm");
+    expect(confirm.props.strCancelButtonText).toBe("editor.artwork.cancelAction");
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.cleanupGameTitle")!.options).toEqual({ game: game.name });
+    const warning = state.tCalls.find((call) => call.key === "playtimeScreens.cleanupWarning")!;
+    // Count plus the exact duration removed, second-precise even when the page hides seconds.
+    expect(warning.options).toEqual({ count: 3, seconds: "1 min 27 s" });
+    expect(state.api.cleanupShortSessions).not.toHaveBeenCalledWith(game.id, "game-preview");
+
+    // Cancelling the cancel-first confirmation deletes nothing and keeps the window open.
+    confirm.props.onCancel?.();
+    await settleAsync();
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledOnce();
+    expect(state.api.cleanupShortSessions).not.toHaveBeenCalledWith(game.id, "game-preview");
+    expect(state.controller.refreshOverview).not.toHaveBeenCalled();
+    expect(closeModal).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  it("removes a game's short sessions with the preview token, then closes before refreshing", async () => {
+    state.api.cleanupShortSessions
+      .mockResolvedValueOnce({ count: 3, seconds: 87, token: "game-preview" })
+      .mockResolvedValueOnce({ count: 3, seconds: 87, token: "game-preview" });
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+    await lastModal<ConfirmProps>().props.onOK();
+    await settleAsync();
+
+    expect(lastCall(state.api.cleanupShortSessions.mock.calls)).toEqual([game.id, "game-preview"]);
+    expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
+    // The window closes before the page refresh so the old draft can never overwrite the cleanup.
+    expect(closeModal).toHaveBeenCalledOnce();
+    expect(onChanged).toHaveBeenCalledWith("playtimeScreens.cleanupDone");
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.cleanupDone")!.options).toEqual({ count: 3, seconds: "1 min 27 s" });
+  });
+
+  it("previews and cleans short sessions across all games from the Manage page header", async () => {
+    state.api.cleanupShortSessions
+      .mockResolvedValueOnce({ count: 4, seconds: 190, token: "all-preview" })
+      .mockResolvedValueOnce({ count: 4, seconds: 190, token: "all-preview" });
+    let tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    const pageLoads = state.api.fetchPlaytimeInformation.mock.calls.length;
+    // A message left by an earlier game window must not outlive the account-wide cleanup.
+    (reportGameRows(tree)[0]!.props.onActivate as (opener: Element) => void)({} as Element);
+    (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ onChanged: (message: string) => void }>)
+      .props.onChanged("old result");
+    tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(tree.some((node) => node.props.children === "old result")).toBe(true);
+    // The account-wide action is independent of the search filter: hide every row and it stays available.
+    (tree.find((node) => node.type === "TextField")!.props.onChange as (event: { currentTarget: { value: string } }) => void)(
+      { currentTarget: { value: "no-such-title" } },
+    );
+    tree = nodes(renderOnce(() => ManualAdjustPage()));
+    expect(cleanupAction(tree, "cleanup-all").props.children).toBe("playtimeScreens.cleanupAll");
+    press(cleanupAction(tree, "cleanup-all"));
+    await settleAsync();
+
+    // An explicit null game means every game for this account, not the filtered rows.
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledWith(null, null);
+    const confirm = lastModal<ConfirmProps>();
+    expect(confirm.props.bDestructiveWarning).toBe(true);
+    expect(confirm.props.focusButton).toBe("secondary");
+    expect(confirm.props.strTitle).toBe("playtimeScreens.cleanupAllTitle");
+    expect(confirm.props.strDescription).toBe("playtimeScreens.cleanupWarning");
+    expect(confirm.props.strOKButtonText).toBe("playtimeScreens.cleanupConfirm");
+    expect(state.api.cleanupShortSessions).not.toHaveBeenCalledWith(null, "all-preview");
+
+    await confirm.props.onOK();
+    await settleAsync();
+    expect(lastCall(state.api.cleanupShortSessions.mock.calls)).toEqual([null, "all-preview"]);
+    expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.cleanupDone")!.options).toEqual({ count: 4, seconds: "3 min 10 s" });
+
+    // The refresh counter reloads the list (and its totals) on the next render.
+    tree = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(state.api.fetchPlaytimeInformation.mock.calls.length).toBeGreaterThan(pageLoads);
+    expect(tree.some((node) => node.props.children === "playtimeScreens.cleanupDone")).toBe(true);
+    // The new result replaces the old one instead of stacking beneath it.
+    expect(tree.some((node) => node.props.children === "old result")).toBe(false);
+  });
+
+  it("shows the empty cleanup state without opening a confirmation or deleting anything", async () => {
+    state.api.cleanupShortSessions.mockResolvedValue({ count: 0, seconds: 0, token: "empty-preview" });
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    });
+    let tree = await showManageTab(renderModal, "sessions");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledOnce();
+    tree = nodes(await renderWithEffects(renderModal));
+    expect(tree.some((node) => node.props.children === "playtimeScreens.cleanupEmpty")).toBe(true);
+    expect(closeModal).not.toHaveBeenCalled();
+
+    // Same for the account-wide action: nothing to remove, nothing to confirm.
+    resetHooks();
+    const page = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    press(cleanupAction(page, "cleanup-all"));
+    await settleAsync();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledTimes(2);
+    expect(state.api.cleanupShortSessions).toHaveBeenLastCalledWith(null, null);
+    const emptyPage = nodes(await renderWithEffects(() => ManualAdjustPage()));
+    expect(emptyPage.some((node) => node.props.children === "playtimeScreens.cleanupEmpty")).toBe(true);
+  });
+
+  it("keeps every session when the preview token went stale and surfaces the change", async () => {
+    state.api.cleanupShortSessions
+      .mockResolvedValueOnce({ count: 2, seconds: 30, token: "stale-preview" })
+      .mockRejectedValueOnce(new Error("playtime_cleanup_changed"));
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+    const confirm = lastModal<ConfirmProps>();
+    await confirm.props.onOK();
+    await settleAsync();
+
+    // The backend rejected the stale token: no refresh, no close, no success message.
+    expect(lastCall(state.api.cleanupShortSessions.mock.calls)).toEqual([game.id, "stale-preview"]);
+    expect(state.controller.refreshOverview).not.toHaveBeenCalled();
+    expect(closeModal).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+    const after = nodes(await renderWithEffects(renderModal));
+    expect(after.some((node) => node.props.children === "playtimeScreens.cleanupChanged")).toBe(true);
+    expect(activeManageContent(after).some((node) => node.props["data-manage-session-delete"] === session.sessionId)).toBe(true);
+  });
+
+  it("shows a preview failure and never opens a destructive confirmation", async () => {
+    state.api.cleanupShortSessions.mockRejectedValueOnce(new Error("preview unavailable"));
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged: vi.fn(),
+      closeModal: vi.fn(),
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledOnce();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+    const after = nodes(await renderWithEffects(renderModal));
+    expect(after.some((node) => typeof node.props.children === "string" && node.props.children.includes("preview unavailable"))).toBe(true);
+  });
+
   it("removes the final session from Manage and leaves no pending total change", async () => {
     state.api.gameSessions
       .mockResolvedValueOnce({ sessions: [session], offset: 0, limit: 50, total: 1, hasPrev: false, hasNext: false })
@@ -1961,6 +2200,7 @@ describe("PlayTime screens", () => {
       render: () => React.ReactNode;
       firstControlType: string;
       firstControlLabel: string;
+      firstControlScopeClass?: string;
     }> = [
       {
         name: "TrackingStatusPage",
@@ -1979,6 +2219,8 @@ describe("PlayTime screens", () => {
         render: () => ManualAdjustPage(),
         firstControlType: "TextField",
         firstControlLabel: "playtimeScreens.filterSearchLabel",
+        // Header carries cleanup/add buttons; the page body's search field is the entry control.
+        firstControlScopeClass: "__body",
       },
     ];
 
@@ -2016,7 +2258,10 @@ describe("PlayTime screens", () => {
       const loadedRoot = loadedTree.find((node) => node.type === "Focusable")!;
       expect(loadedRoot.props.autoFocus, `${page.name} loaded autoFocus`).toBe(true);
       expect(loadedRoot.props.focusableIfEmpty, `${page.name} loaded focusableIfEmpty`).toBe(true);
-      const firstControl = loadedTree.find((node) =>
+      const scopeClass = page.firstControlScopeClass;
+      const scopeIndex = scopeClass ? loadedTree.findIndex((node) => String(node.props.className ?? "").includes(scopeClass)) : 0;
+      expect(scopeIndex, `${page.name} control scope`).toBeGreaterThan(-1);
+      const firstControl = loadedTree.slice(scopeIndex).find((node) =>
         node.type === "DropdownItem" || node.type === "ButtonItem" || node.type === "DialogButton" || node.type === "TextField",
       )!;
       expect(firstControl.type, `${page.name} first control type`).toBe(page.firstControlType);

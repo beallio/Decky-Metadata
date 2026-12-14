@@ -548,6 +548,139 @@ impl DbState {
         }
         result
     }
+
+    /// Previews (`token` None) or removes every synced session shorter than a minute.
+    pub async fn cleanup_short_sessions(
+        &self,
+        game_id: Option<String>,
+        token: Option<String>,
+    ) -> Result<Value, String> {
+        let game_id = match game_id {
+            Some(game_id) => {
+                let game_id = game_id.trim().to_owned();
+                if game_id.is_empty() {
+                    return Err("game_id must be a non-empty string".to_owned());
+                }
+                Some(game_id)
+            }
+            None => None,
+        };
+        let token = token.map(|token| token.trim().to_owned());
+        let account = self
+            .current_user()
+            .ok_or_else(|| "playtime_no_current_user".to_owned())?;
+        let device_id = self.device_id();
+        if device_id.is_empty() {
+            return Err("playtime_device_unknown".to_owned());
+        }
+        let deleted_at = Local::now().timestamp();
+        let result = self
+            .with_conn_for_user(account.clone(), move |connection| {
+                let tx = connection
+                    .unchecked_transaction()
+                    .map_err(|error| error.to_string())?;
+                let identities = super::identity::load(&tx)?;
+                let member_ids: Vec<String> = game_id.as_ref().map_or_else(Vec::new, |game_id| {
+                    identities
+                        .component(game_id)
+                        .map(|component| component.members.clone())
+                        .unwrap_or_else(|| vec![game_id.clone()])
+                });
+                let filter = if game_id.is_none() {
+                    String::new()
+                } else {
+                    format!(
+                        " AND game_id IN ({})",
+                        (1..=member_ids.len())
+                            .map(|index| format!("?{index}"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    )
+                };
+                let predicate =
+                    format!("duration >= 0 AND duration < 60 AND migrated IS NULL{filter}");
+                let rows: Vec<ShortSessionRow> = {
+                    let mut statement = tx
+                        .prepare(&format!(
+                            "SELECT session_id, duration, game_id FROM play_time
+                             WHERE {predicate}
+                             ORDER BY session_id, game_id, duration"
+                        ))
+                        .map_err(|error| error.to_string())?;
+                    statement
+                        .query_map(params_from_iter(member_ids.iter()), |row| {
+                            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                        })
+                        .map_err(|error| error.to_string())?
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_err(|error| error.to_string())?
+                };
+                let count = rows.len() as i64;
+                // fold with 0.0 keeps an empty preview at +0.0 (Iterator::sum starts at -0.0)
+                let seconds: f64 = rows.iter().fold(0.0, |total, row| total + row.1);
+                let expected = cleanup_token(&account, game_id.as_deref(), &rows);
+                let apply = match token.as_deref() {
+                    Some(token) if token == expected.as_str() => true,
+                    Some(_) => return Err("playtime_cleanup_changed".to_owned()),
+                    None => false,
+                };
+                if apply {
+                    for session_id in rows.iter().filter_map(|row| row.0.as_deref()) {
+                        if session_id.is_empty() {
+                            continue;
+                        }
+                        tx.execute(
+                            "INSERT OR IGNORE INTO play_time_tombstone(session_id, deleted_at, deleted_by_device_id)
+                             VALUES (?1, ?2, ?3)",
+                            params![session_id, deleted_at, device_id],
+                        )
+                        .map_err(|error| error.to_string())?;
+                    }
+                    tx.execute(
+                        &format!("DELETE FROM play_time WHERE {predicate}"),
+                        params_from_iter(member_ids.iter()),
+                    )
+                    .map_err(|error| error.to_string())?;
+                    tx.commit().map_err(|error| error.to_string())?;
+                }
+                Ok((
+                    json!({ "count": count, "seconds": seconds, "token": expected }),
+                    apply && count > 0,
+                ))
+            })
+            .await;
+        match result {
+            Ok((value, true)) => {
+                self.write_notify.notify_one();
+                Ok(value)
+            }
+            Ok((value, false)) => Ok(value),
+            Err(error) => Err(error),
+        }
+    }
+}
+
+type ShortSessionRow = (Option<String>, f64, Option<String>);
+
+/// Token over the exact rows a preview would remove, bound to the account and scope.
+fn cleanup_token(account: &str, game_id: Option<&str>, rows: &[ShortSessionRow]) -> String {
+    let mut payload = format!("playtime-cleanup-v1\n{account}\n");
+    match game_id {
+        Some(game_id) => payload.push_str(&format!("game:{game_id}\n")),
+        None => payload.push_str("all\n"),
+    }
+    for (session_id, duration, game_id) in rows {
+        let session_id = session_id.as_deref().unwrap_or("");
+        let game_id = game_id.as_deref().unwrap_or("");
+        // Length-prefixed fields keep IDs with separators from colliding; bits pin the value.
+        payload.push_str(&format!(
+            "{}:{session_id}|{}:{game_id}|{:016x}\n",
+            session_id.len(),
+            game_id.len(),
+            duration.to_bits()
+        ));
+    }
+    hex_id(ring::digest::digest(&ring::digest::SHA256, payload.as_bytes()).as_ref())
 }
 
 fn checkpoint(connection: &Connection) -> Result<(), String> {
@@ -1374,6 +1507,292 @@ mod tests {
             .await
             .unwrap();
         assert_eq!((rows_left, dict_left, tombstone_count), (0, 0, 4));
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    async fn cleanup_fixture() -> (PathBuf, DbState) {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        db.with_conn(|connection| {
+            connection
+                .execute_batch(
+                    "INSERT INTO game_dict VALUES
+                         ('parent', 'Parent'), ('child', 'Child'), ('solo', 'Solo'),
+                         ('ignored', 'Ignored'), ('other', 'Other');
+                     INSERT INTO game_association(parent_game_id, child_game_id)
+                         VALUES ('parent', 'child');
+                     INSERT INTO game_tracking_status(game_id, status)
+                         VALUES ('solo', 'hidden'), ('ignored', 'ignore');
+                     INSERT INTO play_time(date_time, duration, game_id, migrated, session_id, device_id)
+                         VALUES ('2026-03-01T10:00:00', 0, 'parent', NULL, 'zero', 'local-device'),
+                                ('2026-03-01T10:01:00', 30.5, 'child', NULL, 'fraction', 'remote-device'),
+                                ('2026-03-01T10:02:00', 59.5, 'parent', NULL, 'almost', 'local-device'),
+                                ('2026-03-01T10:03:00', 60, 'parent', NULL, 'exact60', 'local-device'),
+                                ('2026-03-01T10:04:00', 120, 'parent', NULL, 'full', 'local-device'),
+                                ('2026-03-01T10:05:00', -5, 'parent', NULL, 'negative', 'local-device'),
+                                ('2026-03-01T10:06:00', 10, 'parent', 'manually-changed', 'manual', 'local-device'),
+                                ('2026-03-01T10:07:00', 5, 'solo', NULL, 'solo-short', 'remote-device'),
+                                ('2026-03-01T10:08:00', 7, 'ignored', NULL, 'ignored-short', 'local-device'),
+                                ('2026-03-01T10:09:00', 1.5, 'other', NULL, 'other-short', 'remote-device');",
+                )
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap();
+        (root, db)
+    }
+
+    async fn playtime_total(db: &DbState) -> f64 {
+        db.with_conn(|connection| {
+            connection
+                .query_row(
+                    "SELECT COALESCE(SUM(duration), 0) FROM play_time",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap()
+    }
+
+    async fn session_ids(db: &DbState) -> Vec<String> {
+        db.with_conn(|connection| {
+            let mut statement = connection
+                .prepare("SELECT session_id FROM play_time ORDER BY session_id")
+                .map_err(|error| error.to_string())?;
+            statement
+                .query_map([], |row| row.get(0))
+                .map_err(|error| error.to_string())?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap()
+    }
+
+    async fn tombstoned_sessions(db: &DbState) -> Vec<(String, String)> {
+        db.with_conn(|connection| {
+            let mut statement = connection
+                .prepare(
+                    "SELECT session_id, deleted_by_device_id FROM play_time_tombstone
+                     ORDER BY session_id",
+                )
+                .map_err(|error| error.to_string())?;
+            statement
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                .map_err(|error| error.to_string())?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap()
+    }
+
+    async fn seed_cleanup_row(db: &DbState) {
+        db.with_conn(|connection| {
+            connection
+                .execute(
+                    "INSERT INTO play_time(date_time, duration, game_id, session_id, device_id)
+                     VALUES ('2026-03-01T10:00:00', 5, 'game', 'shared', 'local-device')",
+                    [],
+                )
+                .map_err(|error| error.to_string())?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_short_sessions_previews_removals_and_rejects_stale_tokens() {
+        let (root, db) = cleanup_fixture().await;
+        let total_before = playtime_total(&db).await;
+
+        let preview = db
+            .cleanup_short_sessions(Some("parent".into()), None)
+            .await
+            .unwrap();
+        assert_eq!(preview["count"], json!(3));
+        assert_eq!(preview["seconds"], json!(90.0));
+        let token = preview["token"].as_str().unwrap().to_owned();
+        assert_eq!(token.len(), 64);
+        assert_eq!(
+            db.cleanup_short_sessions(Some("parent".into()), None)
+                .await
+                .unwrap(),
+            preview
+        );
+        assert_eq!(playtime_total(&db).await, total_before);
+
+        db.with_conn(|connection| {
+            connection
+                .execute(
+                    "INSERT INTO play_time(date_time, duration, game_id, session_id, device_id)
+                     VALUES ('2026-03-01T10:10:00', 3, 'parent', 'late', 'local-device')",
+                    [],
+                )
+                .map_err(|error| error.to_string())?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+        assert_eq!(
+            db.cleanup_short_sessions(Some("parent".into()), Some(token))
+                .await
+                .unwrap_err(),
+            "playtime_cleanup_changed"
+        );
+        assert_eq!(playtime_total(&db).await, total_before + 3.0);
+        assert_eq!(session_ids(&db).await.len(), 11);
+
+        let preview = db
+            .cleanup_short_sessions(Some("parent".into()), None)
+            .await
+            .unwrap();
+        assert_eq!(preview["count"], json!(4));
+        assert_eq!(preview["seconds"], json!(93.0));
+        let applied = db
+            .cleanup_short_sessions(
+                Some("parent".into()),
+                Some(preview["token"].as_str().unwrap().to_owned()),
+            )
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(4));
+        assert_eq!(applied["seconds"], json!(93.0));
+        assert_eq!(playtime_total(&db).await, total_before + 3.0 - 93.0);
+        // The linked child counts as the game; other games stay even when hidden or ignored.
+        assert_eq!(
+            session_ids(&db).await,
+            vec![
+                "exact60",
+                "full",
+                "ignored-short",
+                "manual",
+                "negative",
+                "other-short",
+                "solo-short"
+            ]
+        );
+        assert_eq!(
+            tombstoned_sessions(&db).await,
+            vec![
+                ("almost".to_owned(), "local-device".to_owned()),
+                ("fraction".to_owned(), "local-device".to_owned()),
+                ("late".to_owned(), "local-device".to_owned()),
+                ("zero".to_owned(), "local-device".to_owned()),
+            ]
+        );
+
+        // The applied token no longer matches the remaining rows.
+        assert_eq!(
+            db.cleanup_short_sessions(
+                Some("parent".into()),
+                Some(applied["token"].as_str().unwrap().to_owned())
+            )
+            .await
+            .unwrap_err(),
+            "playtime_cleanup_changed"
+        );
+        assert_eq!(session_ids(&db).await.len(), 7);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_all_removes_hidden_and_ignored_short_sessions_and_handles_no_matches() {
+        let (root, db) = cleanup_fixture().await;
+        let total_before = playtime_total(&db).await;
+        assert_eq!(
+            db.cleanup_short_sessions(Some("  ".into()), None)
+                .await
+                .unwrap_err(),
+            "game_id must be a non-empty string"
+        );
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(6));
+        assert_eq!(preview["seconds"], json!(103.5));
+        let applied = db
+            .cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(6));
+        assert_eq!(applied["seconds"], json!(103.5));
+        assert_eq!(playtime_total(&db).await, total_before - 103.5);
+        assert_eq!(
+            session_ids(&db).await,
+            vec!["exact60", "full", "manual", "negative"]
+        );
+        assert_eq!(tombstoned_sessions(&db).await.len(), 6);
+
+        let empty = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(empty["count"], json!(0));
+        assert_eq!(empty["seconds"], json!(0.0));
+        assert_ne!(empty["token"], preview["token"]);
+        let noop = db
+            .cleanup_short_sessions(None, Some(empty["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(noop["count"], json!(0));
+        assert_eq!(playtime_total(&db).await, total_before - 103.5);
+        assert_eq!(tombstoned_sessions(&db).await.len(), 6);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_tokens_are_stable_and_bound_to_account_and_scope() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        seed_cleanup_row(&db).await;
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(1));
+        assert_eq!(preview["seconds"], json!(5.0));
+        assert_eq!(
+            db.cleanup_short_sessions(None, None).await.unwrap()["token"],
+            preview["token"]
+        );
+        let scoped = db
+            .cleanup_short_sessions(Some("game".into()), None)
+            .await
+            .unwrap();
+        assert_eq!(scoped["count"], json!(1));
+        assert_ne!(scoped["token"], preview["token"]);
+
+        // Identical rows and scope under another account still invalidate the old token.
+        db.set_current_user(&root, "200").await.unwrap();
+        seed_cleanup_row(&db).await;
+        let other = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(other["count"], json!(1));
+        assert_ne!(other["token"], preview["token"]);
+        assert_eq!(
+            db.cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+                .await
+                .unwrap_err(),
+            "playtime_cleanup_changed"
+        );
+        assert_eq!(session_ids(&db).await, vec!["shared"]);
+        let applied = db
+            .cleanup_short_sessions(None, Some(other["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(1));
+        assert!(session_ids(&db).await.is_empty());
+        assert_eq!(
+            tombstoned_sessions(&db).await,
+            vec![("shared".to_owned(), "local-device".to_owned())]
+        );
 
         db.clear_current_user().await.unwrap();
         fs::remove_dir_all(root).unwrap();

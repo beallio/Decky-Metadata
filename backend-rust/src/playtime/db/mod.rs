@@ -18,6 +18,7 @@ pub const METHODS: &[&str] = &[
     "playtime_delete_session",
     "playtime_update_session",
     "playtime_delete_game",
+    "playtime_cleanup_short_sessions",
     "playtime_get_games_dictionary",
     "playtime_get_all_tracking_configs",
     "playtime_set_game_tracking_status",

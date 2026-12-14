@@ -3477,6 +3477,15 @@ var playtimeScreens$o = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -4813,6 +4822,15 @@ var playtimeScreens$n = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -6131,6 +6149,15 @@ var playtimeScreens$m = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -7457,6 +7484,15 @@ var playtimeScreens$l = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -8773,6 +8809,15 @@ var playtimeScreens$k = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -10089,6 +10134,15 @@ var playtimeScreens$j = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -11406,6 +11460,15 @@ var playtimeScreens$i = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -12727,6 +12790,15 @@ var playtimeScreens$h = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -14044,6 +14116,15 @@ var playtimeScreens$g = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -15366,6 +15447,15 @@ var playtimeScreens$f = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -16686,6 +16776,15 @@ var playtimeScreens$e = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -17997,6 +18096,15 @@ var playtimeScreens$d = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -19312,6 +19420,15 @@ var playtimeScreens$c = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -20623,6 +20740,15 @@ var playtimeScreens$b = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -21941,6 +22067,15 @@ var playtimeScreens$a = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -23268,6 +23403,15 @@ var playtimeScreens$9 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -24590,6 +24734,15 @@ var playtimeScreens$8 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -25912,6 +26065,15 @@ var playtimeScreens$7 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -27235,6 +27397,15 @@ var playtimeScreens$6 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -28561,6 +28732,15 @@ var playtimeScreens$5 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -29877,6 +30057,15 @@ var playtimeScreens$4 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -31193,6 +31382,15 @@ var playtimeScreens$3 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -32511,6 +32709,15 @@ var playtimeScreens$2 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -33836,6 +34043,15 @@ var playtimeScreens$1 = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -35146,6 +35362,15 @@ var playtimeScreens = {
 	deleteGameHistory: "Delete game history",
 	deleteGameTitle: "Delete all playtime for {{game}}?",
 	deleteGameBody: "This permanently removes {{duration}} across {{sessions}} and clears this game's history on your other synced devices. This cannot be undone.",
+	cleanupAll: "Clean up short sessions",
+	cleanupGame: "Remove short sessions",
+	cleanupAllTitle: "Remove short sessions from all games?",
+	cleanupGameTitle: "Remove short sessions from {{game}}?",
+	cleanupWarning: "Sessions under 60 seconds: {{count}}. Time to remove: {{seconds}}. This includes linked, imported and synced sessions. All-games cleanup also includes hidden and ignored games. Manual corrections stay. Totals decrease and deletions sync to other devices. This cannot be undone.",
+	cleanupEmpty: "No sessions under 60 seconds were found.",
+	cleanupDone: "Sessions removed: {{count}}. Time removed: {{seconds}}.",
+	cleanupChanged: "Playtime changed since the preview. Review the sessions again.",
+	cleanupConfirm: "Remove sessions",
 	sessionUpdated: "Session updated.",
 	sessionUpdatedSynced: "Session updated across synced devices.",
 	sessionDeleted: "Session deleted.",
@@ -43749,6 +43974,7 @@ const applyManualTimeCorrection = callable("playtime_apply_manual_time_correctio
 const deleteSession = callable("playtime_delete_session");
 const updateSession = callable("playtime_update_session");
 const deleteGame = callable("playtime_delete_game");
+const cleanupShortSessions = callable("playtime_cleanup_short_sessions");
 const getGamesDictionary = callable("playtime_get_games_dictionary");
 const getAllTrackingConfigs = callable("playtime_get_all_tracking_configs");
 const setGameTrackingStatus = callable("playtime_set_game_tracking_status");
@@ -71005,10 +71231,116 @@ function focusManageRow(root, gameId) {
             takeNativeFocus(target);
     }, 50);
 }
+const CLEANUP_DISPLAY_TIME = { showTimeInHours: true, showSeconds: true };
+function cleanupChanged(cause) {
+    const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code ?? "") : "";
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    return `${code} ${detail}`.includes("playtime_cleanup_changed");
+}
+/**
+ * Previews a short-session cleanup, asks before removing anything, then applies that preview's token.
+ * A stale token means synced sessions changed; nothing was removed and the player can preview again.
+ */
+function useShortSessionCleanup(onApplied) {
+    const t = useT();
+    const showOwned = useOwnedModals();
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [notice, setNotice] = SP_REACT.useState("");
+    const [error, setError] = SP_REACT.useState("");
+    const busyRef = SP_REACT.useRef(false);
+    const mountedRef = SP_REACT.useRef(true);
+    SP_REACT.useEffect(() => {
+        mountedRef.current = true;
+        return () => { mountedRef.current = false; };
+    }, []);
+    const release = () => {
+        busyRef.current = false;
+        if (mountedRef.current)
+            setBusy(false);
+    };
+    const fail = (cause) => {
+        if (!mountedRef.current)
+            return;
+        setError(cleanupChanged(cause)
+            ? t("playtimeScreens.cleanupChanged")
+            : translateBackendError(cause));
+    };
+    const start = (gameId, gameName = "") => {
+        if (busyRef.current)
+            return;
+        busyRef.current = true;
+        setBusy(true);
+        setNotice("");
+        setError("");
+        const opener = nativeFocusedElement();
+        void cleanupShortSessions(gameId, null).then((preview) => {
+            if (!mountedRef.current)
+                return;
+            if (preview.count === 0) {
+                setNotice(t("playtimeScreens.cleanupEmpty"));
+                release();
+                return;
+            }
+            const seconds = formatPlaytimeDuration(preview.seconds, CLEANUP_DISPLAY_TIME);
+            let applying = false;
+            let confirm;
+            confirm = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { focusButton: "secondary", strTitle: gameId
+                    ? t("playtimeScreens.cleanupGameTitle", { game: gameName })
+                    : t("playtimeScreens.cleanupAllTitle"), strDescription: t("playtimeScreens.cleanupWarning", { count: preview.count, seconds }), strOKButtonText: t("playtimeScreens.cleanupConfirm"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, onOK: async () => {
+                    if (applying)
+                        return;
+                    applying = true;
+                    try {
+                        const result = await cleanupShortSessions(gameId, preview.token);
+                        if (!mountedRef.current)
+                            return;
+                        confirm?.Close();
+                        const message = t("playtimeScreens.cleanupDone", {
+                            count: result.count,
+                            seconds: formatPlaytimeDuration(result.seconds, CLEANUP_DISPLAY_TIME),
+                        });
+                        setNotice(message);
+                        await onApplied(result, message);
+                        await playtimeController.refreshOverview();
+                        restoreFocusAfterModal(opener);
+                    }
+                    catch (cause) {
+                        confirm?.Close();
+                        fail(cause);
+                        if (mountedRef.current)
+                            restoreFocusAfterModal(opener);
+                    }
+                    finally {
+                        release();
+                    }
+                }, onCancel: () => {
+                    confirm?.Close();
+                    release();
+                    restoreFocusAfterModal(opener);
+                }, onEscKeypress: () => {
+                    confirm?.Close();
+                    release();
+                    restoreFocusAfterModal(opener);
+                } }));
+        }).catch((cause) => {
+            fail(cause);
+            release();
+        });
+    };
+    const reset = () => {
+        setNotice("");
+        setError("");
+    };
+    return { busy, notice, error, start, reset };
+}
 function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, displayTime, localDeviceId, onChanged, closeModal, onClosed, }) {
     const t = useT();
     SP_REACT.useEffect(() => () => onClosed?.(), []);
     const showOwned = useOwnedModals();
+    const cleanup = useShortSessionCleanup(async (_result, message) => {
+        closeModal?.();
+        await onChanged(message);
+    });
     const [activeTab, setActiveTab] = SP_REACT.useState("adjust");
     const [baseSeconds, setBaseSeconds] = SP_REACT.useState(Math.max(0, Math.round(currentTotalSeconds)));
     const [draftSeconds, setDraftSeconds] = SP_REACT.useState(Math.max(0, Math.round(currentTotalSeconds)));
@@ -71238,7 +71570,7 @@ function ManageGamePlaytimeModal({ game, currentTotalSeconds, totalSessions, dis
                                                             return (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__drawer-row`, children: rowContent }, key));
                                                         }
                                                         return isManual ? (SP_JSX.jsx(DFL.DialogButton, { "data-manage-session-delete": item.sessionId, className: `${playtimeReportsClass}__drawer-row`, style: { textAlign: "left", width: "100%" }, onClick: () => deleteSingleSession(item), children: rowContent }, key)) : (SP_JSX.jsx(DFL.DialogButton, { "data-manage-session-edit": item.sessionId, className: `${playtimeReportsClass}__drawer-row`, style: { textAlign: "left", width: "100%" }, onClick: () => openSessionEditor(item), children: rowContent }, key));
-                                                    }) })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.editorNoSessionsRecorded") })), sessionsHasMore && !sessionsLoading ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "center", paddingTop: 6 }, children: SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "load-more-sessions", style: { width: "auto", minWidth: 0 }, disabled: loadingMoreSessions, onClick: () => { void loadMoreSessions(); }, children: t("playtimeScreens.loadMoreSessions") }) })) : null] }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }, children: [sessions.length > 0 ? (SP_JSX.jsx(DFL.DialogButton, { "data-adjust-action": "delete-game", style: { width: "auto", minWidth: 0 }, disabled: busy, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") })) : null, SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "close", style: { width: "auto", minWidth: 0, marginLeft: "auto" }, disabled: busy, onClick: closeModal, children: t("playtimeScreens.closeAction") })] })] })),
+                                                    }) })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.editorNoSessionsRecorded") })), sessionsHasMore && !sessionsLoading ? (SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "center", paddingTop: 6 }, children: SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "load-more-sessions", style: { width: "auto", minWidth: 0 }, disabled: loadingMoreSessions, onClick: () => { void loadMoreSessions(); }, children: t("playtimeScreens.loadMoreSessions") }) })) : null] }), error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }, children: [sessions.length > 0 ? (SP_JSX.jsx(DFL.DialogButton, { "data-adjust-action": "delete-game", style: { width: "auto", minWidth: 0 }, disabled: busy, onClick: confirmDeleteEntireGame, children: t("playtimeScreens.deleteGameHistory") })) : null, SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "cleanup-game", style: { width: "auto", minWidth: 0 }, disabled: cleanup.busy, onClick: () => cleanup.start(game.id, game.name), children: t("playtimeScreens.cleanupGame") }), SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "close", style: { width: "auto", minWidth: 0, marginLeft: "auto" }, disabled: busy, onClick: closeModal, children: t("playtimeScreens.closeAction") })] })] })),
                             },
                         ] }) })] }) }));
 }
@@ -71276,6 +71608,13 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
     const [statusMessage, setStatusMessage] = SP_REACT.useState("");
     const openedInitialRef = SP_REACT.useRef("");
     const showOwned = useOwnedModals();
+    const cleanup = useShortSessionCleanup(async () => {
+        setRefreshCount((count) => count + 1);
+    });
+    const startCleanup = (gameId, gameName) => {
+        setStatusMessage("");
+        cleanup.start(gameId, gameName);
+    };
     const addedGame = SP_REACT.useRef("");
     const requestedCoversRef = SP_REACT.useRef(new Set());
     // Last game row the user focused, so a sort menu opened from the toolbar can return to it.
@@ -71367,6 +71706,7 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
                     addedGame.current = targetGame.id;
                     setSearch("");
                 }
+                cleanup.reset();
                 setStatusMessage(message);
                 setRefreshCount((count) => count + 1);
             }, closeModal: () => modal?.Close(), onClosed: () => {
@@ -71486,11 +71826,11 @@ function ManualAdjustPage({ initialGameId = "" } = {}) {
                     : t("playtimeScreens.disabledNotice"), focusable: false }) }));
     }
     else {
-        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("style", { children: [playtimeReportsCss, managePickerCss] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, disabled: loading || loadedFor !== account || !!error, onClick: () => {
-                                        const opener = nativeFocusedElement();
-                                        showOwned(SP_JSX.jsx(LibraryGamePicker, { games: unplayedGames, onSelect: (game) => openManageModal(game, null, opener) }));
-                                    }, onOKActionDescription: t("playtimeScreens.addUnplayedGame"), children: `+ ${t("playtimeScreens.addUnplayedGame")}` })) : null] }) }) })] }));
-        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__picker-tools`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__picker-search`, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }) }), SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__header-btn`, disabled: !search, focusable: !!search, onClick: () => {
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("style", { children: [playtimeReportsCss, managePickerCss] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: t("playtimeScreens.managePlaytime") }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", style: { display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", justifyContent: "flex-end", minWidth: 0 }, children: [unplayedGames.length > 0 ? (SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "add-unplayed", className: `${playtimeReportsClass}__header-btn`, disabled: loading || loadedFor !== account || !!error, onClick: () => {
+                                                const opener = nativeFocusedElement();
+                                                showOwned(SP_JSX.jsx(LibraryGamePicker, { games: unplayedGames, onSelect: (game) => openManageModal(game, null, opener) }));
+                                            }, onOKActionDescription: t("playtimeScreens.addUnplayedGame"), children: `+ ${t("playtimeScreens.addUnplayedGame")}` })) : null, SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "cleanup-all", className: `${playtimeReportsClass}__header-btn`, disabled: loading || loadedFor !== account || cleanup.busy, onClick: () => startCleanup(null), children: t("playtimeScreens.cleanupAll") })] })] }) }) })] }));
+        content = loading && loadedFor !== account ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error && overall.length === 0 ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__body`, children: SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("div", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] }) })) : (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [statusMessage ? (SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: statusMessage })) : null, cleanup.notice ? SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: cleanup.notice }) : null, error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: error }) : null, cleanup.error ? SP_JSX.jsx(PlayTimeMessage, { error: true, children: cleanup.error }) : null, SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__picker-tools`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__picker-search`, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), value: search, onChange: (event) => setSearch(event.currentTarget.value) }) }), SP_JSX.jsx(DFL.DialogButton, { "data-manage-action": "clear-search", className: `${playtimeReportsClass}__header-btn`, disabled: !search, focusable: !!search, onClick: () => {
                                     takeNativeFocus(shellRef.current?.querySelector(`.${playtimeReportsClass}__picker-search input`) ?? null);
                                     setSearch("");
                                 }, children: t("playtimeSetup.clearSearch") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__picker-sort-label`, children: t("playtimeSetup.sortBy") }), SP_JSX.jsxs(DFL.DialogButton, { "data-manage-action": "sort", className: `${playtimeReportsClass}__header-btn`, onClick: (event) => openSortMenu(event.currentTarget), onOKActionDescription: t("playtimeScreens.sortActionHint"), children: [sortArrowIcon, SP_JSX.jsx("span", { children: t(`playtimeSetup.sort_${sortBy}`) })] })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__list-header`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-title`, children: t("playtimeScreens.trackedGames") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__list-count`, children: formatNumber(filteredOverall.length) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__list-rule` }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__picker-total-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: filteredOverall.length > 0 ? filteredOverall.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { variant: "picker", gameId: item.game.id, title: item.game.name, seconds: item.totalTime, sessions: item.totalSessions, lastPlayedLabel: item.lastSession?.date ? formatPlaytimeDate(item.lastSession.date) : undefined, displayTime: snapshot.settings.displayTime, coverScale: snapshot.settings.coverScale, resolvedCoverUrl: resolvedCovers[item.game.id], focusKey: `${MANAGE_FOCUS_PREFIX}${item.game.id}`, initialFocus: index === 0, actionDescription: t("playtimeScreens.adjustTimeHeading"), onFocus: () => { focusedGameRef.current = item.game.id; }, onActivate: (opener) => {

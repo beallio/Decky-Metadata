@@ -22,6 +22,11 @@ export type UpdateSessionResult = {
 export type DeleteGameResult = {
   deleted: number;
 };
+export type CleanupShortSessionsResult = {
+  count: number;
+  seconds: number;
+  token: string;
+};
 export type AddTimeRequest = {
   steam_user_id: string;
   started_at: number;
@@ -114,6 +119,10 @@ export const applyManualTimeCorrection = callable<[
 export const deleteSession = callable<[sessionId: string], boolean>("playtime_delete_session");
 export const updateSession = callable<[request: UpdateSessionRequest], UpdateSessionResult>("playtime_update_session");
 export const deleteGame = callable<[gameId: string], DeleteGameResult>("playtime_delete_game");
+export const cleanupShortSessions = callable<[
+  gameId: string | null,
+  token: string | null,
+], CleanupShortSessionsResult>("playtime_cleanup_short_sessions");
 export const getGamesDictionary = callable<[], Array<{
   game: PlaytimeGame;
   files: string[];

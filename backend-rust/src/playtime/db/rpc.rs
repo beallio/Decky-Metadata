@@ -95,6 +95,11 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             let deleted = db.delete_game(game_id).await?;
             Ok(json!({ "deleted": deleted }))
         }
+        "playtime_cleanup_short_sessions" => {
+            let game_id = optional_non_empty_string(&args, 0, "game_id")?;
+            let token = optional_non_empty_string(&args, 1, "token")?;
+            db.cleanup_short_sessions(game_id, token).await
+        }
         "playtime_get_games_dictionary" => db.with_conn(get_games_dictionary).await,
         "playtime_get_all_tracking_configs" => db.with_conn(get_all_tracking_configs).await,
         "playtime_set_game_tracking_status" => {
@@ -427,6 +432,18 @@ fn optional_u64(args: &[Value], index: usize, field: &str, default: u64) -> Resu
             .ok_or_else(|| format!("{field} must be a non-negative integer")),
     }
 }
+fn optional_non_empty_string(
+    args: &[Value],
+    index: usize,
+    field: &str,
+) -> Result<Option<String>, String> {
+    match arg(args, index)? {
+        Value::Null => Ok(None),
+        Value::String(value) if !value.trim().is_empty() => Ok(Some(value.trim().to_owned())),
+        _ => Err(format!("{field} must be a non-empty string or null")),
+    }
+}
+
 fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
     args.get(index)
         .ok_or_else(|| format!("missing positional argument {index}"))
@@ -458,6 +475,40 @@ fn field_f64(value: &Value, field: &str) -> Result<f64, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cleanup_scope_rejects_missing_empty_and_non_string_arguments() {
+        let parse = |args: &[Value], index: usize| {
+            optional_non_empty_string(args, index, "game_id")
+        };
+        assert_eq!(parse(&[Value::Null], 0), Ok(None));
+        assert_eq!(parse(&[json!("440")], 0), Ok(Some("440".to_owned())));
+        assert_eq!(parse(&[], 0), Err("missing positional argument 0".to_owned()));
+        assert_eq!(
+            parse(&[json!("")], 0),
+            Err("game_id must be a non-empty string or null".to_owned())
+        );
+        assert_eq!(
+            parse(&[json!("   ")], 0),
+            Err("game_id must be a non-empty string or null".to_owned())
+        );
+        assert_eq!(
+            parse(&[json!(440)], 0),
+            Err("game_id must be a non-empty string or null".to_owned())
+        );
+        assert_eq!(
+            optional_non_empty_string(&[json!("440")], 1, "token"),
+            Err("missing positional argument 1".to_owned())
+        );
+        assert_eq!(
+            optional_non_empty_string(&[Value::Null, json!("tok")], 1, "token"),
+            Ok(Some("tok".to_owned()))
+        );
+        assert_eq!(
+            optional_non_empty_string(&[Value::Null, json!("")], 1, "token"),
+            Err("token must be a non-empty string or null".to_owned())
+        );
+    }
 
     #[test]
     fn game_dictionary_uses_canonical_identity_and_retains_checksum_files() {
