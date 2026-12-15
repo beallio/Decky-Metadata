@@ -71,7 +71,7 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
 }));
 vi.mock("react-icons/fa", () => ({
-  FaBars: "FaBars", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaHistory: "FaHistory", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
+  FaBars: "FaBars", FaCheckCircle: "FaCheckCircle", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaHistory: "FaHistory", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
   FaPlayCircle: "FaPlayCircle", FaSyncAlt: "FaSyncAlt", FaTrophy: "FaTrophy",
 }));
 vi.mock("react-icons/fa6", () => ({ FaTags: "FaTags" }));
@@ -90,6 +90,7 @@ vi.mock("./components/qam/MetadataSection", () => ({
 vi.mock("./components/qam/MiniAchievementsSection", () => ({ MiniAchievementsBody: "MiniAchievementsBody" }));
 vi.mock("./components/qam/PluginUpdateSection", () => ({ PluginUpdateBody: "PluginUpdateBody" }));
 vi.mock("./components/qam/ProtonDbBadgesSection", () => ({ ProtonDbBadgesBody: "ProtonDbBadgesBody" }));
+vi.mock("./components/qam/FinishedBadgesSection", () => ({ FinishedBadgesBody: "FinishedBadgesBody" }));
 vi.mock("./components/qam/TestingSection", () => ({ TestingBody: "TestingBody" }));
 vi.mock("./components/qam/VersionsSection", () => ({ VersionsBody: "VersionsBody" }));
 vi.mock("./playtime/settings/PlayTimeSection", () => ({ PlayTimeSection: "PlayTimeSection" }));
@@ -115,6 +116,7 @@ vi.mock("./steam/miniAchievementsController", () => ({
   get miniAchievementsController() { return controllers.miniAchievements; },
 }));
 vi.mock("./protondb/controller", () => ({ get protonDbBadgeController() { return controllers.protonDb; } }));
+vi.mock("./finished/controller", () => ({ get finishedBadgeController() { return controllers.finished; } }));
 vi.mock("./artwork/controller", () => ({ get artworkController() { return controllers.artwork; } }));
 vi.mock("./hltb/gameView", () => ({ get hltbController() { return controllers.hltb; } }));
 
@@ -162,7 +164,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   harness.slots = [];
   hooks.updates.testingTabEnabled = false;
-  for (const name of ["trailers", "miniAchievements", "protonDb", "hltb", "artwork"]) controllers[name] = controller(name);
+  for (const name of ["trailers", "miniAchievements", "protonDb", "finished", "hltb", "artwork"]) controllers[name] = controller(name);
   (controllers.artwork as any).refreshSummary = vi.fn();
   (controllers.artwork as any).setSettings = vi.fn();
   (controllers.artwork as any).runBulk = vi.fn();
@@ -173,7 +175,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "finished", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "versions",
     ]);
     expect(pages.filter((page) => page.separatorBefore).map((page) => page.id)).toEqual(["logs"]);
@@ -184,7 +186,7 @@ describe("SettingsPage", () => {
     const pages = layout(render()).pages;
 
     expect(pages.map((page) => page.id)).toEqual([
-      "metadata", "artwork", "compat", "protondb", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
+      "metadata", "artwork", "compat", "protondb", "finished", "hltb", "trailers", "miniAchievements", "playtime", "contextMenu",
       "logs", "updates", "testing", "versions",
     ]);
 

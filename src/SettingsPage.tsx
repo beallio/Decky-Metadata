@@ -1,6 +1,6 @@
 import { Focusable } from "@decky/ui";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { FaBars, FaClock, FaFileAlt, FaFlask, FaHistory, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import { FaBars, FaCheckCircle, FaClock, FaFileAlt, FaFlask, FaHistory, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
@@ -14,6 +14,7 @@ import { MetadataMaintenanceBody, MetadataScanBody } from "./components/qam/Meta
 import { MiniAchievementsBody } from "./components/qam/MiniAchievementsSection";
 import { PluginUpdateBody } from "./components/qam/PluginUpdateSection";
 import { ProtonDbBadgesBody } from "./components/qam/ProtonDbBadgesSection";
+import { FinishedBadgesBody } from "./components/qam/FinishedBadgesSection";
 import { TestingBody } from "./components/qam/TestingSection";
 import { PlayTimeSection } from "./playtime/settings/PlayTimeSection";
 import { VersionsBody } from "./components/qam/VersionsSection";
@@ -21,6 +22,7 @@ import { hltbController } from "./hltb/gameView";
 import { currentSteamLanguage, refreshLanguage, useT } from "./i18n";
 import { metadataScanStore } from "./metadataScan";
 import { protonDbBadgeController } from "./protondb/controller";
+import { finishedBadgeController } from "./finished/controller";
 import { ProtonDbIcon } from "./protondb/Icon";
 import { useCompatibilityPolicy } from "./settings/useCompatibilityPolicy";
 import { useContextMenuSettings } from "./settings/useContextMenuSettings";
@@ -50,6 +52,7 @@ const icons = {
   artwork: <FaImage />,
   compat: <SiSteamdeck />,
   protondb: <ProtonDbIcon />,
+  finished: <FaCheckCircle />,
   hltb: <FaClock />,
   trailers: <FaPlayCircle />,
   miniAchievements: <FaTrophy />,
@@ -102,6 +105,16 @@ function ProtonDbTab() {
       onCoverPositionChange={(coverPosition) => protonDbBadgeController.setSettings({
         ...protonDbBadgeController.getSnapshot().settings, coverPosition,
       })}
+    />
+  );
+}
+
+function FinishedTab() {
+  const finished = useStoreSnapshot(finishedBadgeController);
+  return (
+    <FinishedBadgesBody
+      snapshot={finished}
+      onSettingsChange={(update) => finishedBadgeController.setSettings(update(finishedBadgeController.getSnapshot().settings))}
     />
   );
 }
@@ -247,6 +260,7 @@ export function SettingsPage() {
     },
     { id: "compat", label: t("qam.compat.title"), icon: icons.compat, content: <CompatibilityBody {...compatibility} /> },
     { id: "protondb", label: t("qam.protondb.title"), icon: icons.protondb, content: <ProtonDbTab /> },
+    { id: "finished", label: t("qam.finished.title"), icon: icons.finished, content: <FinishedTab /> },
     { id: "hltb", label: t("qam.hltb.title"), icon: icons.hltb, content: <HltbTab /> },
     { id: "trailers", label: t("qam.trailers.title"), icon: icons.trailers, content: <TrailersTab visible={activePage === "trailers"} /> },
     {

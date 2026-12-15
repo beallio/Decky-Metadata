@@ -106,6 +106,7 @@ type CompatibilityRuntime = {
   metadataState: CompatibilityMetadataState;
   revisionListeners: Set<() => void>;
   matchRevisionListeners: Set<(appId: number, revision: number) => void>;
+  finishedRevisionListeners: Set<(appId: number) => void>;
 };
 
 const COMPATIBILITY_RUNTIME_KEY = "__deckyMetadataCompatibilityRuntime";
@@ -176,6 +177,9 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
     if (!(existing.matchRevisionListeners instanceof Set)) {
       existing.matchRevisionListeners = new Set();
     }
+    if (!(existing.finishedRevisionListeners instanceof Set)) {
+      existing.finishedRevisionListeners = new Set();
+    }
     return existing as CompatibilityRuntime;
   }
   const runtime: CompatibilityRuntime = {
@@ -183,6 +187,7 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
     metadataState: newCompatibilityMetadataState(),
     revisionListeners: new Set<() => void>(),
     matchRevisionListeners: new Set<(appId: number, revision: number) => void>(),
+    finishedRevisionListeners: new Set<(appId: number) => void>(),
   };
   host[COMPATIBILITY_RUNTIME_KEY] = runtime;
   return runtime;
@@ -203,6 +208,19 @@ export const subscribeMetadataMatchChanges = (
   return () => metadataMatchRevisionListeners.delete(listener);
 };
 
+export const subscribeMetadataFinishedChanges = (
+  listener: (appId: number) => void,
+): Unpatch => {
+  metadataFinishedRevisionListeners.add(listener);
+  return () => metadataFinishedRevisionListeners.delete(listener);
+};
+
+export const notifyMetadataFinishedChanged = (appId: number) => {
+  metadataFinishedRevisionListeners.forEach((listener) => {
+    try { listener(appId); } catch { /* A finished-badge update cannot block metadata. */ }
+  });
+};
+
 const normalizedSavedSteamAppId = (value: unknown): number | null => {
   if (typeof value !== "number" && !(typeof value === "string" && /^\d{1,10}$/.test(value))) return null;
   const appId = Number(value);
@@ -220,9 +238,12 @@ export const notifyMetadataMatchChanged = (appId: number) => {
 export const setMetadataCacheEntry = (appId: number, value: MetadataData) => {
   const key = String(appId);
   const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+  const previousFinished = metadataCache[key]?.finished === true;
   metadataCache[key] = value;
   const nextMatch = normalizedSavedSteamAppId(value?.steam_appid);
+  const nextFinished = value?.finished === true;
   if (previousMatch !== nextMatch) notifyMetadataMatchChanged(appId);
+  if (previousFinished !== nextFinished) notifyMetadataFinishedChanged(appId);
 };
 
 // Plugin replies can arrive out of commit order, so a background result taken before a removal
@@ -236,15 +257,20 @@ const countRemoval = (key: string) => metadataRemovals.set(key, (metadataRemoval
 export const removeMetadataCacheEntry = (appId: number) => {
   const key = String(appId);
   const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+  const previousFinished = metadataCache[key]?.finished === true;
   delete metadataCache[key];
   countRemoval(key);
   if (previousMatch !== null) notifyMetadataMatchChanged(appId);
+  if (previousFinished) notifyMetadataFinishedChanged(appId);
 };
 
 export const replaceMetadataCacheEntries = (records: Record<string, MetadataData>) => {
   const nextRecords = records || {};
   const previous = new Map(
-    Object.entries(metadataCache).map(([key, value]) => [key, normalizedSavedSteamAppId(value?.steam_appid)]),
+    Object.entries(metadataCache).map(([key, value]) => [
+      key,
+      { match: normalizedSavedSteamAppId(value?.steam_appid), finished: value?.finished === true },
+    ]),
   );
   Object.keys(metadataCache).forEach((key) => {
     if (!(key in nextRecords)) countRemoval(key);
@@ -253,17 +279,22 @@ export const replaceMetadataCacheEntries = (records: Record<string, MetadataData
   Object.assign(metadataCache, nextRecords);
   const appIds = new Set([...previous.keys(), ...Object.keys(nextRecords)]);
   for (const key of appIds) {
-    const previousMatch = previous.get(key) ?? null;
+    const prev = previous.get(key);
+    const previousMatch = prev?.match ?? null;
+    const previousFinished = prev?.finished ?? false;
     const nextMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-    if (previousMatch !== nextMatch) {
-      const appId = Number(key);
-      if (Number.isInteger(appId) && appId > 0) notifyMetadataMatchChanged(appId);
+    const nextFinished = metadataCache[key]?.finished === true;
+    const appId = Number(key);
+    if (Number.isInteger(appId) && appId > 0) {
+      if (previousMatch !== nextMatch) notifyMetadataMatchChanged(appId);
+      if (previousFinished !== nextFinished) notifyMetadataFinishedChanged(appId);
     }
   }
 };
 
 const compatibilityRevisionListeners = runtime.revisionListeners;
 const metadataMatchRevisionListeners = runtime.matchRevisionListeners;
+const metadataFinishedRevisionListeners = runtime.finishedRevisionListeners;
 
 export const compatibilityRevisionSnapshot = () =>
   metadataState.compatibilityRevision;

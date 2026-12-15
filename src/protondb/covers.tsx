@@ -1,26 +1,25 @@
-import { createModuleMapping, findClassModule, Router } from "@decky/ui";
 import { createElement, memo } from "react";
-import type { ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useT } from "../i18n";
 import { getNativeOverview, getOverview, subscribeMetadataMatchChanges } from "../steam/core";
-import { getNativeCssClass, subscribeNativeCssClasses } from "../steam/nativeCssClasses";
-import { findSteamUiDocumentMatch } from "../steam/steamUiHost";
+import { subscribeNativeCssClasses } from "../steam/nativeCssClasses";
+import {
+  appIdFromCover,
+  buildCoverFocusSelector,
+  currentCoverSurface,
+  findBigPictureCoverDocument,
+  resolveCoverClasses,
+  resolveNativeCreateRoot,
+  type CoverSurface,
+  type NativeRoot,
+} from "../steam/coverOverlay";
 import type { ProtonDbBadgeSettings, ProtonDbTier } from "../types";
 import { protonDbBadgeController } from "./controller";
 import { getResolvedProtonDbAppId, resolveProtonDbAppId } from "./identity";
 import { protonDbTierLabel, ProtonDbIcon } from "./Icon";
-import { protonDbCoverSurface, type CoverSurface } from "./coverSurface";
 
-// Classic classes are the stable fallback when neither the runtime module nor
-// CSS Loader translations resolve.
-const CLASSIC_BOX_CLASS = "WYgDg9NyCcMIVuMyZ_NBC";
-const CLASSIC_COVER_CLASS = "_1pwP4eeP1zQD7PEgmsep0W";
-const CLASSIC_FOOTER_CLASS = "_3BPFqWN5T-x8njyrRYM1CX";
-const CLASSIC_OVERLAY_CLASS = "_2GRcKrPZsMSF6glMPRMZei";
 const HOST_CLASS = "decky-metadata-protondb-cover-host";
 const STYLE_ID = "decky-metadata-protondb-covers-style";
-const APP_ID_FROM_SRC = /\/(?:assets|customimages)\/(\d+)/;
 
 type CoverSelectors = {
   cover: string;
@@ -29,49 +28,13 @@ type CoverSelectors = {
   css: string;
 };
 
-type CoverClassModule = {
-  LibraryItemBox?: string;
-  Draggable?: string;
-  LibraryItemIcons?: string;
-  LibraryItemOverlayInnerArea?: string;
-};
-
-let libraryClassModule: CoverClassModule | undefined;
-const getLibraryClassModule = (): CoverClassModule | undefined => {
-  if (!libraryClassModule) {
-    try {
-      const found = findClassModule(module => module.LibraryItemBox && module.LibraryItemIcons);
-      if (found && typeof found === "object") libraryClassModule = found as CoverClassModule;
-    } catch {
-      // Steam's class registry may not be ready yet; retry on the next build.
-    }
-  }
-  return libraryClassModule;
-};
-
-const classSelector = (classes: Array<string | undefined>): string =>
-  Array.from(new Set(classes.filter((value): value is string => Boolean(value))))
-    .map(value => `.${value}`)
-    .join(", ");
-
 export const buildCoverSelectors = (): CoverSelectors => {
-  const moduleClasses = getLibraryClassModule();
-  const boxClasses = Array.from(new Set([moduleClasses?.LibraryItemBox, getNativeCssClass("libraryItemBox"), CLASSIC_BOX_CLASS].filter((value): value is string => Boolean(value))));
-  const coverClasses = Array.from(new Set([moduleClasses?.Draggable, getNativeCssClass("libraryItemDraggable"), CLASSIC_COVER_CLASS].filter((value): value is string => Boolean(value))));
-  const footerClasses = [moduleClasses?.LibraryItemIcons, getNativeCssClass("libraryItemIcons"), CLASSIC_FOOTER_CLASS];
-  const overlayClasses = [moduleClasses?.LibraryItemOverlayInnerArea, getNativeCssClass("libraryItemOverlayInnerArea"), CLASSIC_OVERLAY_CLASS];
-  const focusRules = [
-    ...boxClasses.map(box => `.${box}.gpfocus .decky-metadata-protondb-cover--focus`),
-    ...coverClasses.flatMap(cover => [
-      `.${cover}.gpfocuswithin .decky-metadata-protondb-cover--focus`,
-      `.${cover}:focus-within .decky-metadata-protondb-cover--focus`,
-      `.${cover}:hover .decky-metadata-protondb-cover--focus`,
-    ]),
-  ].join(",\n");
+  const resolved = resolveCoverClasses();
+  const focusRules = buildCoverFocusSelector(resolved, "decky-metadata-protondb-cover--focus");
   return {
-    cover: classSelector(coverClasses),
-    footer: classSelector(footerClasses),
-    overlay: classSelector(overlayClasses),
+    cover: resolved.cover,
+    footer: resolved.footer,
+    overlay: resolved.overlay,
     css: `
 .${HOST_CLASS}{display:contents}
 .decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1}
@@ -84,8 +47,6 @@ ${focusRules}{opacity:1;transition:opacity .6s cubic-bezier(0,.73,.48,1)}
   };
 };
 
-type NativeRoot = { render(children: ReactNode): void; unmount(): void };
-type NativeRootCreator = (container: HTMLElement) => NativeRoot;
 type HostEntry = {
   host: HTMLElement; footer: Element; appId: number; key: number;
   name: string; surface: CoverSurface; sourceId: number | null; revision: number;
@@ -108,27 +69,8 @@ const CoverIcon = memo(function CoverIcon({ appId, sourceId, tier, position, foc
   );
 });
 
-const appIdFromCover = (cover: Element): number | null => {
-  const tileId = cover.closest("[data-id]")?.getAttribute("data-id");
-  const imageId = cover.querySelector("img")?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
-  const id = Number(tileId || imageId);
-  return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
-};
-
-const currentSurface = (): CoverSurface | null => {
-  const mainWindow = Router.WindowStore?.GamepadUIMainWindowInstance as unknown as {
-    m_history?: { location?: { pathname?: string } };
-  } | undefined;
-  return protonDbCoverSurface(mainWindow?.m_history?.location?.pathname);
-};
-
 export const installProtonDbCoverBadges = (): (() => void) => {
-  const creators = new Set<NativeRootCreator>();
-  for (const module of createModuleMapping(value => typeof value?.createRoot === "function").values()) {
-    creators.add(module.createRoot);
-  }
-  if (creators.size !== 1) throw new Error(`Expected one native React createRoot export; found ${creators.size}`);
-  const createRoot = creators.values().next().value as NativeRootCreator;
+  const createRoot = resolveNativeCreateRoot();
   const hosts = new Map<Element, HostEntry>();
   const surfaces = new WeakMap<Element, CoverSurface>();
   const affected = new Set<Element>();
@@ -214,7 +156,7 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     const appId = appIdFromCover(cover);
     const footer = cover.querySelector(selectors.footer);
     const overlay = footer?.closest(selectors.overlay);
-    const surface = existing?.surface ?? surfaces.get(cover) ?? currentSurface();
+    const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
     if (surface !== null) surfaces.set(cover, surface);
     const valid = cover.isConnected && cover.ownerDocument === document && appId !== null &&
       footer && overlay && cover.contains(overlay) && surfaceEnabled(surface);
@@ -282,9 +224,7 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     // Observe Steam's main document even on Game Info so the next cover mount
     // is handled in the same turn, not by the one-second discovery fallback.
     const nextDocument = snapshot.effectiveEnabled && (settings.home || settings.library)
-      ? findSteamUiDocumentMatch(candidate =>
-        candidate.querySelector("title")?.textContent === "Steam Big Picture Mode" || candidate.querySelector(selectors.cover)
-          ? candidate as Document : undefined) ?? null
+      ? findBigPictureCoverDocument(selectors.cover)
       : null;
     if (nextDocument === document) {
       if (selectorsChanged) scan();

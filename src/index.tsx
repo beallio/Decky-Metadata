@@ -19,6 +19,8 @@ import { pluginUpdateController } from "./updater/pluginUpdateController";
 import { startTrailerController } from "./trailers/controller";
 import { startMiniAchievementsController } from "./steam/miniAchievementsController";
 import { protonDbBadgeController } from "./protondb/controller";
+import { finishedBadgeController } from "./finished/controller";
+import { installFinishedCoverBadges } from "./finished/covers";
 import { artworkController } from "./artwork/controller";
 import { installProtonDbCoverBadges } from "./protondb/covers";
 import { resetProtonDbAppIdResolution } from "./protondb/identity";
@@ -116,6 +118,7 @@ export default definePlugin(() => {
 
   resetProtonDbAppIdResolution();
   protonDbBadgeController.mount();
+  finishedBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
   playtimeController.start();
@@ -138,6 +141,7 @@ export default definePlugin(() => {
     noCleanup,
   );
   const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
+  const stopFinishedCovers = setupOptional("installFinishedCoverBadges", installFinishedCoverBadges, noCleanup);
   const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
   const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
   const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
@@ -166,9 +170,11 @@ export default definePlugin(() => {
       stopTrailerController();
       stopMiniAchievementsController();
       stopProtonDbCovers();
+      stopFinishedCovers();
       stopStoreInfoRow();
       stopProtonDbGameView();
       protonDbBadgeController.stop();
+      finishedBadgeController.stop();
       artworkController.stop();
       hltbController.stop();
       playtimeController.stop();

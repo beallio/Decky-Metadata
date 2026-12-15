@@ -496,6 +496,40 @@
       "matchRecentsCapsuleLabel": "Matching recents capsule",
       "matchRecentsCapsuleDescription": "Make the most recently played game on the Home screen match the rest of the capsules.",
       "recentsCapsuleConflictFeature": "matching recents capsule"
+    },
+    "finished": {
+      "title": "Finished badges",
+      "enableLabel": "Enable finished badges",
+      "enableDescription": "Show a visual indicator on covers for games you have marked as finished.",
+      "loadingPreferences": "Loading finished badge preferences...",
+      "gameCoversHeading": "Game covers",
+      "homeLabel": "Home game covers",
+      "homeDescription": "Show a finished indicator on Home covers.",
+      "libraryLabel": "Library game covers",
+      "libraryDescription": "Show a finished indicator on Library covers.",
+      "focusOnlyLabel": "Covers only on focus or hover",
+      "focusOnlyDescription": "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+      "styleLabel": "Indicator style",
+      "styleDescription": "Choose how finished games are marked on covers.",
+      "styleMedallion": "Corner medallion",
+      "styleBanner": "Top banner",
+      "styleSash": "Corner sash",
+      "stylePill": "Frosted pill",
+      "styleBookmark": "Award ribbon tab",
+      "positionLabel": "Cover badge position",
+      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionTopLeft": "Top left",
+      "positionTopRight": "Top right",
+      "accentLabel": "Accent color",
+      "accentDescription": "Choose the indicator highlight color.",
+      "accentGreen": "Steam green",
+      "accentGold": "Trophy gold",
+      "accentBlue": "Steam blue",
+      "accentPlatinum": "Platinum",
+      "iconLabel": "Indicator icon",
+      "iconDescription": "Choose the icon shown inside the indicator.",
+      "iconCheck": "Checkmark",
+      "iconTrophy": "Trophy"
     }
   },
   "playtimeScreens": {
@@ -930,7 +964,9 @@
     "testingTabSaveError": "Testing tab setting could not be saved"
   },
   "contextMenu": {
-    "editMetadata": "메타데이터 편집..."
+    "editMetadata": "메타데이터 편집...",
+    "markFinished": "Mark as Finished",
+    "unmarkFinished": "Unmark Finished"
   },
   "playtimeSetup": {
     "displayHeading": "표시",
@@ -1097,7 +1133,9 @@
       "releaseDate": "출시일",
       "rating": "등급",
       "categories": "카테고리",
-      "steamData": "양식에 표시되지 않는 Steam 데이터"
+      "steamData": "양식에 표시되지 않는 Steam 데이터",
+      "finished": "Finished game",
+      "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
       "statusLabel": "상태",
@@ -1401,5 +1439,11 @@
       "failedTitle": "Artwork update failed",
       "clearedTitle": "Artwork cleared"
     }
+  },
+  "finished": {
+    "coverLabel": "Finished",
+    "coverAriaLabel": "Finished game",
+    "settingsLoadError": "Unable to load finished badge settings.",
+    "settingsSaveError": "Unable to save finished badge settings."
   }
 }

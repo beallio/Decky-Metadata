@@ -17,6 +17,10 @@ const LAYOUT_KEY: &str = "metadata_layout";
 const LAYOUT_FILES: &str = "files-v1";
 const TRAILER_QUALITIES: &[i64] = &[720, 1080, 1440, 2160];
 const PROTONDB_COVER_POSITIONS: &[&str] = &["bottom-left", "top-left", "top-right"];
+const FINISHED_BADGE_STYLES: &[&str] = &["medallion", "banner", "sash", "pill", "bookmark"];
+const FINISHED_BADGE_POSITIONS: &[&str] = &["top-left", "top-right"];
+const FINISHED_BADGE_ACCENTS: &[&str] = &["green", "gold", "blue", "platinum"];
+const FINISHED_BADGE_ICONS: &[&str] = &["check", "trophy"];
 
 /// Settings file and records directory modification times, used to detect external changes.
 type Stamp = (Option<i128>, Option<i128>);
@@ -423,6 +427,7 @@ pub fn default_settings() -> Value {
         "game_trailers": default_trailer_settings(),
         "mini_achievements_enabled": false,
         "protondb_badges": default_protondb_badge_settings(),
+        "finished_badges": default_finished_badge_settings(),
         "editor_header": default_editor_header_settings(),
         "steam_artwork": default_artwork_settings(),
         "playtime": default_playtime_settings(),
@@ -451,6 +456,19 @@ pub fn default_protondb_badge_settings() -> Value {
         "store": true,
         "focusOnly": false,
         "coverPosition": "bottom-left",
+    })
+}
+
+pub fn default_finished_badge_settings() -> Value {
+    json!({
+        "enabled": true,
+        "home": true,
+        "library": true,
+        "focusOnly": false,
+        "style": "medallion",
+        "coverPosition": "top-left",
+        "accent": "green",
+        "icon": "check",
     })
 }
 
@@ -562,6 +580,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let compatibility = saved.remove("deck_compat_default");
     let mini_achievements = saved.remove("mini_achievements_enabled");
     let protondb = saved.remove("protondb_badges");
+    let finished_badges = saved.remove("finished_badges");
     let editor_header = saved.remove("editor_header");
     let steam_artwork = saved.remove("steam_artwork");
     let hltb = saved.remove("hltb");
@@ -605,6 +624,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
         );
     } else {
         normalized.remove("protondb_badges");
+    }
+    if let Some(value) = finished_badges {
+        normalized.insert(
+            "finished_badges".to_owned(),
+            normalize_finished_badge_settings(&value),
+        );
+    } else {
+        normalized.remove("finished_badges");
     }
     if let Some(value) = editor_header {
         normalized.insert(
@@ -715,6 +742,37 @@ pub fn normalize_protondb_badge_settings(value: &Value) -> Value {
             "coverPosition".to_owned(),
             Value::String(position.to_owned()),
         );
+    }
+    Value::Object(normalized)
+}
+
+pub fn normalize_finished_badge_settings(value: &Value) -> Value {
+    let source = value.as_object();
+    let mut normalized = default_finished_badge_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    for key in ["enabled", "home", "library", "focusOnly"] {
+        if let Some(value) = source
+            .and_then(|source| source.get(key))
+            .and_then(Value::as_bool)
+        {
+            normalized.insert(key.to_owned(), Value::Bool(value));
+        }
+    }
+    for (key, allowed) in [
+        ("style", FINISHED_BADGE_STYLES),
+        ("coverPosition", FINISHED_BADGE_POSITIONS),
+        ("accent", FINISHED_BADGE_ACCENTS),
+        ("icon", FINISHED_BADGE_ICONS),
+    ] {
+        if let Some(choice) = source
+            .and_then(|source| source.get(key))
+            .and_then(Value::as_str)
+            .filter(|choice| allowed.contains(choice))
+        {
+            normalized.insert(key.to_owned(), Value::String(choice.to_owned()));
+        }
     }
     Value::Object(normalized)
 }
@@ -1189,6 +1247,41 @@ pub fn validate_protondb_badge_settings(value: &Value) -> Result<Value, String> 
     Ok(normalize_protondb_badge_settings(value))
 }
 
+pub fn validate_finished_badge_settings(value: &Value) -> Result<Value, String> {
+    let source = value
+        .as_object()
+        .ok_or_else(|| "invalid finished badge settings".to_owned())?;
+    let expected = default_finished_badge_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    if source.len() != expected.len()
+        || expected.keys().any(|key| !source.contains_key(key))
+        || ["enabled", "home", "library", "focusOnly"]
+            .iter()
+            .any(|key| !source.get(*key).is_some_and(Value::is_boolean))
+        || !source
+            .get("style")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_STYLES.contains(&choice))
+        || !source
+            .get("coverPosition")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_POSITIONS.contains(&choice))
+        || !source
+            .get("accent")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_ACCENTS.contains(&choice))
+        || !source
+            .get("icon")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_ICONS.contains(&choice))
+    {
+        return Err("invalid finished badge settings".to_owned());
+    }
+    Ok(normalize_finished_badge_settings(value))
+}
+
 pub fn validate_mini_achievements_enabled(value: &Value) -> Result<bool, String> {
     value
         .as_bool()
@@ -1400,6 +1493,16 @@ pub fn validate_steam_override(value: &Value) -> Result<Option<Value>, String> {
             let id = positive_steam_app_id(raw_hltb)
                 .ok_or_else(|| "invalid HowLongToBeat game ID".to_owned())?;
             normalized.insert("hltb_game_id".to_owned(), json!(id));
+        }
+    }
+    if let Some(raw_finished) = source.get("finished") {
+        if !raw_finished.is_null() {
+            let finished = raw_finished
+                .as_bool()
+                .ok_or_else(|| "invalid finished flag".to_owned())?;
+            if finished {
+                normalized.insert("finished".to_owned(), Value::Bool(true));
+            }
         }
     }
     if normalized.is_empty() {
@@ -2563,6 +2666,52 @@ mod tests {
             normalize_protondb_badge_settings(&json!({"enabled": "true", "focusOnly": true}))["enabled"],
             false
         );
+
+        let finished = default_finished_badge_settings();
+        assert_eq!(validate_finished_badge_settings(&finished).unwrap(), finished);
+        assert!(validate_finished_badge_settings(&json!({"enabled": true})).is_err());
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "unknown",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check"
+        })).is_err());
+        assert_eq!(
+            normalize_finished_badge_settings(&json!({
+                "enabled": "false",
+                "style": "banner",
+                "coverPosition": "bottom-right",
+                "accent": "gold",
+                "icon": "trophy"
+            })),
+            json!({
+                "enabled": true,
+                "home": true,
+                "library": true,
+                "focusOnly": false,
+                "style": "banner",
+                "coverPosition": "top-left",
+                "accent": "gold",
+                "icon": "trophy"
+            })
+        );
+        assert_eq!(
+            validate_steam_override(&json!({"hltb_game_id": 42, "finished": true})).unwrap(),
+            Some(json!({"hltb_game_id": 42, "finished": true}))
+        );
+        assert_eq!(
+            validate_steam_override(&json!({"finished": true})).unwrap(),
+            Some(json!({"finished": true}))
+        );
+        assert_eq!(
+            validate_steam_override(&json!({"finished": false})).unwrap(),
+            None
+        );
+        assert!(validate_steam_override(&json!({"finished": "yes"})).is_err());
     }
 
     #[test]

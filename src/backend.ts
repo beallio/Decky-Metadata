@@ -23,6 +23,8 @@ import {
   UpdateSettings,
   TrailerSettings,
   ProtonDbBadgeSettings,
+  FinishedBadgeSettings,
+  SetGameFinishedResult,
   EditorHeaderSettings,
   ArtworkSettings,
   ArtworkSlot,
@@ -240,6 +242,17 @@ export const setProtonDbBadgeSettings = callable<
   [settings: ProtonDbBadgeSettings],
   ProtonDbBadgeSettings
 >("set_protondb_badge_settings");
+export const getFinishedBadgeSettings = callable<[], FinishedBadgeSettings>(
+  "get_finished_badge_settings"
+);
+export const setFinishedBadgeSettings = callable<
+  [settings: FinishedBadgeSettings],
+  FinishedBadgeSettings
+>("set_finished_badge_settings");
+export const setGameFinished = callable<
+  [appId: number, finished: boolean, titleHint?: string],
+  SetGameFinishedResult
+>("set_game_finished");
 export const getEditorHeaderSettings = callable<[], EditorHeaderSettings>(
   "get_editor_header_settings"
 );

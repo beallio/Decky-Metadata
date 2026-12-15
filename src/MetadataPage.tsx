@@ -588,7 +588,7 @@ export const MetadataPage = () => {
     const baselineSteamAppIdText = steamAppIdTextRef.current;
     if (!nonSteam) {
       recordShortcutSettled(requestedEntry, true);
-      let override: { hltb_game_id?: number | null } | null;
+      let override: { hltb_game_id?: number | null; finished?: boolean } | null;
       try {
         override = await getSteamOverride(appId);
       } catch {
@@ -613,6 +613,7 @@ export const MetadataPage = () => {
       const saved: MetadataData = {
         ...metadataTemplate(appName(appId)),
         hltb_game_id: override?.hltb_game_id ?? null,
+        finished: override?.finished === true ? true : undefined,
       };
       savedRecordRef.current = saved;
       previewedSteamAppIdRef.current = null;
@@ -1211,13 +1212,17 @@ export const MetadataPage = () => {
       if (formRevisionRef.current !== requestedRevision) return false;
       if (!nonSteam) {
         const nextHltbId = hltb ? hltb.id : (normalizedMetadata.hltb_game_id ?? null);
-        const savedOverride = await saveSteamOverride(appId, { hltb_game_id: nextHltbId });
+        const nextOverride = normalizedMetadata.finished === true
+          ? { hltb_game_id: nextHltbId, finished: true }
+          : { hltb_game_id: nextHltbId };
+        const savedOverride = await saveSteamOverride(appId, nextOverride);
         setSteamOverrideCached(appId, savedOverride);
         hltbStore.forget(appId);
         if (!isCurrentEditorEntry(requestedEntry)) return false;
         const saved: MetadataData = {
           ...metadataTemplate(appName(appId)),
           hltb_game_id: savedOverride?.hltb_game_id ?? null,
+          finished: savedOverride?.finished === true ? true : undefined,
         };
         savedRecordRef.current = saved;
         previewedSteamAppIdRef.current = null;
@@ -1714,16 +1719,29 @@ export const MetadataPage = () => {
   };
 
   function renderDetailsPage() {
+    const finishedToggle = (
+      <ToggleField
+        label={markedLabel("finished", "editor.field.finished")}
+        description={t("editor.field.finishedDescription")}
+        checked={Boolean(metadata.finished)}
+        disabled={entryBusy}
+        onChange={(finished) => {
+          clearPreviewMarker("finished");
+          updateMetadata((prev) => ({ ...prev, finished }));
+        }}
+      />
+    );
+    if (!nonSteam) {
+      return (
+        <DialogControlsSection>
+          {finishedToggle}
+        </DialogControlsSection>
+      );
+    }
     return (
       <>
         <DialogControlsSection>
-          {!nonSteam ? (
-            <Field
-              focusable={false}
-              description={t("editor.nonSteamOnly")}
-              bottomSeparator="none"
-            />
-          ) : null}
+          {finishedToggle}
           {stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
             clearPreviewMarker("title");
             updateMetadata((prev) => ({ ...prev, title: value }));
@@ -2296,7 +2314,8 @@ export const MetadataPage = () => {
   const pages = EDITOR_PAGE_ORDER.map((id) => {
     const visible = nonSteam
       ? (id === "playtime" ? playtimeAvailable : true)
-      : id === "artwork"
+      : id === "details"
+        || id === "artwork"
         || (hltbSnapshot.effectiveEnabled && id === "hltb")
         || (playtimeAvailable && id === "playtime");
     return {
@@ -2312,11 +2331,13 @@ export const MetadataPage = () => {
   });
   const activePage: EditorPageId = nonSteam
     ? (page === "playtime" && !playtimeAvailable ? "details" : page)
-    : page === "hltb" && hltbSnapshot.effectiveEnabled
-      ? "hltb"
-      : page === "playtime" && playtimeAvailable
-        ? "playtime"
-        : "artwork";
+    : page === "details"
+      ? "details"
+      : page === "hltb" && hltbSnapshot.effectiveEnabled
+        ? "hltb"
+        : page === "playtime" && playtimeAvailable
+          ? "playtime"
+          : "artwork";
 
   return (
     <Focusable

@@ -43,6 +43,7 @@ export {
   metadataCache,
   metadataMatchRevisionSnapshot,
   subscribeMetadataMatchChanges,
+  subscribeMetadataFinishedChanges,
   setMetadataCacheEntry,
   removeMetadataCacheEntry,
   patchInstallStatus,
