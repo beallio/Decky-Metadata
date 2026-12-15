@@ -947,7 +947,7 @@ export const playtimeReportsCss = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px 16px;
   min-width: 0;
 }
@@ -959,10 +959,10 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__activity-identity {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 14px;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
 .${playtimeReportsClass}__activity-mini-cover {
@@ -980,7 +980,7 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__activity-title-block {
   display: flex;
   flex-direction: column;
-  flex: 1 1 240px;
+  flex: 1 1 0;
   min-width: 0;
   gap: 4px;
 }
@@ -2651,12 +2651,12 @@ export const playtimeReportsCss = `
 .${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-fin--focus,
 .${playtimeReportsClass}__game-row:hover .${playtimeReportsClass}__cover-fin--focus {
   opacity: var(--dm-pt-fin-opacity, 1);
-  transition: opacity 150ms ease-out 120ms;
+  transition: opacity 180ms cubic-bezier(0, 0.73, 0.48, 1);
 }
 
 .${playtimeReportsClass}__cover-fin-banner {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   max-width: 90%;
@@ -2665,7 +2665,7 @@ export const playtimeReportsCss = `
   justify-content: center;
   gap: 3px;
   padding: 1px 8px;
-  border-radius: 0 0 2px 2px;
+  border-radius: 999px;
   background-color: var(--dm-pt-fin-accent, #59bf40);
   color: var(--dm-pt-fin-fg, #0b160a);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
@@ -2711,43 +2711,59 @@ export const playtimeReportsCss = `
   transform: rotate(45deg);
 }
 
-.${playtimeReportsClass}__activity-fin-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: #dcdedf;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
+.${playtimeReportsClass}__activity-fin-btn,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #dcdedf !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
   cursor: pointer;
-  flex: 0 0 auto;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  flex: 0 0 auto !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, filter 140ms ease;
 }
 
 .${playtimeReportsClass}__activity-fin-btn.gpfocus,
 .${playtimeReportsClass}__activity-fin-btn:focus,
-.${playtimeReportsClass}__activity-fin-btn:hover {
-  background: #3d4450;
-  color: #ffffff;
+.${playtimeReportsClass}__activity-fin-btn:hover,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton:focus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0e141b !important;
   outline: none;
 }
 
-.${playtimeReportsClass}__activity-fin-btn.is-finished {
-  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.22);
-  border-color: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.55);
-  color: var(--dm-pt-fin-accent, #59bf40);
+.${playtimeReportsClass}__activity-fin-btn.is-finished,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished {
+  background: var(--dm-pt-fin-accent, #59bf40) !important;
+  border-color: var(--dm-pt-fin-accent, #59bf40) !important;
+  color: var(--dm-pt-fin-fg, #0b160a) !important;
 }
 
 .${playtimeReportsClass}__activity-fin-btn.is-finished.gpfocus,
 .${playtimeReportsClass}__activity-fin-btn.is-finished:focus,
-.${playtimeReportsClass}__activity-fin-btn.is-finished:hover {
-  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.34);
-  border-color: var(--dm-pt-fin-accent, #59bf40);
+.${playtimeReportsClass}__activity-fin-btn.is-finished:hover,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished:focus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished:hover {
+  background: var(--dm-pt-fin-accent, #59bf40) !important;
+  border-color: #ffffff !important;
+  color: var(--dm-pt-fin-fg, #0b160a) !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+  filter: brightness(1.08);
 }
 
 .${playtimeReportsClass}__activity-fin-btn svg {

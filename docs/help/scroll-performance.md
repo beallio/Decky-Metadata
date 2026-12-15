@@ -14,7 +14,7 @@ Profiling rapid D-pad scrolling on `/library/tab/AllApps` on a Steam Deck (CEF `
   - `106.6 ms` in `Decode Image` + `84.9 ms` in `ImageDecodeTask` as virtualized rows entered view
   - `99.2 ms` in layerizing and `92.4 ms` in paint
 
-Decky Metadata already minimizes its own overhead during scrolling by sharing one incremental `MutationObserver` across cover overlays (scanning newly added rows instead of the whole grid), avoiding empty DOM hosts for unresolved ProtonDB ratings or unfinished games, isolating badges with CSS containment (`contain`), and delaying focus-only badge fades by `120 ms` so rapidly scrolled-past tiles never start opacity animations.
+Decky Metadata already minimizes its own overhead during scrolling by sharing one incremental `MutationObserver` across cover overlays (scanning newly added rows instead of the whole grid), avoiding empty DOM hosts for unresolved ProtonDB ratings or unfinished games, isolating badges with CSS containment (`contain`), and using short `180 ms` focus-only transitions synced with SteamOS's compatibility badge.
 
 ---
 
@@ -60,7 +60,7 @@ Image decoding (`Decode Image` / `ImageDecodeTask`) was one of the largest singl
 ### 5. Decky Metadata badge settings that reduce compositor cost
 
 - **Style choice on large finished libraries:** **Corner medallion**, **Top banner**, **Corner sash**, and **Award ribbon tab** use no `backdrop-filter`. **Frosted pill** intentionally uses `backdrop-filter: blur(10px)` for frosted glass translucency — negligible for a handful of visible finished games, but worth switching away from if most visible tiles in a grid are marked finished.
-- **Focus only mode:** Showing Finished or ProtonDB badges only on the focused cover keeps idle tiles cleaner and avoids drawing badges on every off-focus cover during scrolling (and with the `120 ms` focus-settle delay, fast scrolling skips badge fade-ins altogether).
+- **Focus only mode:** Showing Finished or ProtonDB badges only on the focused cover keeps idle tiles cleaner and avoids drawing badges on every off-focus cover during scrolling.
 
 ---
 

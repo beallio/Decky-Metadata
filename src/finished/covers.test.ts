@@ -97,9 +97,11 @@ describe("Finished cover badges", () => {
     expect(classic.overlay).toBe("._2GRcKrPZsMSF6glMPRMZei");
     expect(classic.css).toContain("backdrop-filter:blur(10px)");
     expect(classic.css).toContain("translateZ(28px)");
+    expect(classic.css).toContain(".decky-metadata-finished-banner{");
+    expect(classic.css).toContain("border-radius:999px");
     expect(classic.css).toContain("contain:layout style");
     expect(classic.css).toContain("contain:layout style paint");
-    expect(classic.css).toContain("transition:opacity .15s ease-out .12s");
+    expect(classic.css).toContain("transition:opacity .18s cubic-bezier(0,.73,.48,1)");
     expect(classic.css).not.toContain("backdrop-filter:blur(8px)");
     expect(classic.css).not.toContain("decky-metadata-finished-offset");
 

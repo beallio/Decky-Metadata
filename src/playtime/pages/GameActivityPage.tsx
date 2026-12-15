@@ -195,6 +195,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const finishedBtnStyle = {
     "--dm-pt-fin-accent": finishedPalette.hex,
     "--dm-pt-fin-rgb": finishedPalette.rgb,
+    "--dm-pt-fin-fg": finishedPalette.fg,
   } as CSSProperties;
   const year = new Date().getFullYear() + periodOffset;
   const weekStartsOn = snapshot.settings.weekStartsOn;

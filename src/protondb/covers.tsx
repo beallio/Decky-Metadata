@@ -46,7 +46,7 @@ export const buildCoverSelectors = (): CoverSelectors => {
 .decky-metadata-protondb-cover--top-left{position:absolute;top:4px;left:4px}
 .decky-metadata-protondb-cover--top-right{position:absolute;top:4px;right:4px}
 .decky-metadata-protondb-cover--focus{opacity:0}
-${focusRules}{opacity:1;transition:opacity .15s ease-out .12s}
+${focusRules}{opacity:1;transition:opacity .18s cubic-bezier(0,.73,.48,1)}
 `,
   };
 };
@@ -125,23 +125,32 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     }
   };
 
+  let renderDirty = false;
+  let inFrameBatch = false;
+
+  const flushRenderNow = (): void => {
+    cancelRender?.();
+    cancelRender = null;
+    renderDirty = false;
+    if (disposed || !root) return;
+    const portals = [];
+    for (const entry of hosts.values()) {
+      if (!entry.host || !entry.tier || entry.sourceId === null) continue;
+      portals.push(createPortal(
+        createElement(CoverIcon, {
+          appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
+          position: settings.coverPosition, focusOnly: settings.focusOnly,
+        }), entry.host, String(entry.key),
+      ));
+    }
+    root.render(portals);
+  };
+
   const queueRender = (): void => {
-    if (disposed || !root || cancelRender !== null) return;
-    cancelRender = scheduleCoverFrame(document, () => {
-      cancelRender = null;
-      if (disposed || !root) return;
-      const portals = [];
-      for (const entry of hosts.values()) {
-        if (!entry.host || !entry.tier || entry.sourceId === null) continue;
-        portals.push(createPortal(
-          createElement(CoverIcon, {
-            appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
-            position: settings.coverPosition, focusOnly: settings.focusOnly,
-          }), entry.host, String(entry.key),
-        ));
-      }
-      root.render(portals);
-    });
+    if (disposed || !root) return;
+    renderDirty = true;
+    if (inFrameBatch || cancelRender !== null) return;
+    cancelRender = scheduleCoverFrame(document, flushRenderNow);
   };
 
   const releaseEntry = (cover: Element, entry: HostEntry): void => {
@@ -290,8 +299,14 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     document.head.appendChild(style);
     stopMutations = subscribeCoverMutations(document, selectors.cover, HOST_CLASS, (covers) => {
       if (disposed || !document) return;
-      pruneDisconnected();
-      for (const cover of covers) reconcile(cover);
+      inFrameBatch = true;
+      try {
+        pruneDisconnected();
+        for (const cover of covers) reconcile(cover);
+      } finally {
+        inFrameBatch = false;
+      }
+      if (renderDirty) flushRenderNow();
     });
     scan();
   };

@@ -70998,11 +70998,11 @@ ${bannerFocusTransform}{transform:translateZ(28px)}
 .decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--dm-fin-opacity,1);font-family:${fontFamily};contain:layout style}
 .decky-metadata-finished-cover--banner{position:static;inset:auto;width:100%;display:flex;justify-content:center;z-index:20}
 .decky-metadata-finished-cover--focus{opacity:0}
-${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .12s}
+${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .18s cubic-bezier(0,.73,.48,1)}
 .decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.76);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
-.decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
+.decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);border-radius:999px;max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px;contain:layout style paint}
 .decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
 .decky-metadata-finished-sash--top-left{left:-28px;transform:rotate(-45deg)}
@@ -71118,28 +71118,36 @@ const installFinishedCoverBadges = () => {
         return true;
     };
     const surfaceEnabled = (surface) => settings.enabled && surface !== null && settings[surface];
-    const queueRender = () => {
-        if (disposed || !root || cancelRender !== null)
+    let renderDirty = false;
+    let inFrameBatch = false;
+    const flushRenderNow = () => {
+        cancelRender?.();
+        cancelRender = null;
+        renderDirty = false;
+        if (disposed || !root)
             return;
-        cancelRender = scheduleCoverFrame(document, () => {
-            cancelRender = null;
-            if (disposed || !root)
-                return;
-            root.render(Array.from(hosts.values(), (entry) => {
-                const position = resolveFinishedPosition(settings, entry.surface);
-                return SP_REACTDOM.createPortal(SP_REACT.createElement(FinishedCoverBadge, {
-                    appId: entry.appId,
-                    finished: true,
-                    style: settings.style,
-                    position,
-                    accent: settings.accent,
-                    customAccentColor: settings.customAccentColor,
-                    icon: settings.icon,
-                    opacity: settings.opacity,
-                    focusOnly: settings.focusOnly,
-                }), entry.host, String(entry.key));
-            }));
-        });
+        root.render(Array.from(hosts.values(), (entry) => {
+            const position = resolveFinishedPosition(settings, entry.surface);
+            return SP_REACTDOM.createPortal(SP_REACT.createElement(FinishedCoverBadge, {
+                appId: entry.appId,
+                finished: true,
+                style: settings.style,
+                position,
+                accent: settings.accent,
+                customAccentColor: settings.customAccentColor,
+                icon: settings.icon,
+                opacity: settings.opacity,
+                focusOnly: settings.focusOnly,
+            }), entry.host, String(entry.key));
+        }));
+    };
+    const queueRender = () => {
+        if (disposed || !root)
+            return;
+        renderDirty = true;
+        if (inFrameBatch || cancelRender !== null)
+            return;
+        cancelRender = scheduleCoverFrame(document, flushRenderNow);
     };
     const releaseEntry = (cover, entry) => {
         entry.host.remove();
@@ -71245,9 +71253,17 @@ const installFinishedCoverBadges = () => {
         stopMutations = subscribeCoverMutations(document, selectors.cover, [HOST_CLASS$1, BANNER_HOST_CLASS], (covers) => {
             if (disposed || !document)
                 return;
-            pruneDisconnected();
-            for (const cover of covers)
-                reconcile(cover);
+            inFrameBatch = true;
+            try {
+                pruneDisconnected();
+                for (const cover of covers)
+                    reconcile(cover);
+            }
+            finally {
+                inFrameBatch = false;
+            }
+            if (renderDirty)
+                flushRenderNow();
         });
         scan();
     };
@@ -71310,7 +71326,7 @@ const buildCoverSelectors = () => {
 .decky-metadata-protondb-cover--top-left{position:absolute;top:4px;left:4px}
 .decky-metadata-protondb-cover--top-right{position:absolute;top:4px;right:4px}
 .decky-metadata-protondb-cover--focus{opacity:0}
-${focusRules}{opacity:1;transition:opacity .15s ease-out .12s}
+${focusRules}{opacity:1;transition:opacity .18s cubic-bezier(0,.73,.48,1)}
 `,
     };
 };
@@ -71367,24 +71383,32 @@ const installProtonDbCoverBadges = () => {
             entry.host = null;
         }
     };
-    const queueRender = () => {
-        if (disposed || !root || cancelRender !== null)
+    let renderDirty = false;
+    let inFrameBatch = false;
+    const flushRenderNow = () => {
+        cancelRender?.();
+        cancelRender = null;
+        renderDirty = false;
+        if (disposed || !root)
             return;
-        cancelRender = scheduleCoverFrame(document, () => {
-            cancelRender = null;
-            if (disposed || !root)
-                return;
-            const portals = [];
-            for (const entry of hosts.values()) {
-                if (!entry.host || !entry.tier || entry.sourceId === null)
-                    continue;
-                portals.push(SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
-                    appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
-                    position: settings.coverPosition, focusOnly: settings.focusOnly,
-                }), entry.host, String(entry.key)));
-            }
-            root.render(portals);
-        });
+        const portals = [];
+        for (const entry of hosts.values()) {
+            if (!entry.host || !entry.tier || entry.sourceId === null)
+                continue;
+            portals.push(SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
+                appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
+                position: settings.coverPosition, focusOnly: settings.focusOnly,
+            }), entry.host, String(entry.key)));
+        }
+        root.render(portals);
+    };
+    const queueRender = () => {
+        if (disposed || !root)
+            return;
+        renderDirty = true;
+        if (inFrameBatch || cancelRender !== null)
+            return;
+        cancelRender = scheduleCoverFrame(document, flushRenderNow);
     };
     const releaseEntry = (cover, entry) => {
         entry.revision += 1;
@@ -71540,9 +71564,17 @@ const installProtonDbCoverBadges = () => {
         stopMutations = subscribeCoverMutations(document, selectors.cover, HOST_CLASS, (covers) => {
             if (disposed || !document)
                 return;
-            pruneDisconnected();
-            for (const cover of covers)
-                reconcile(cover);
+            inFrameBatch = true;
+            try {
+                pruneDisconnected();
+                for (const cover of covers)
+                    reconcile(cover);
+            }
+            finally {
+                inFrameBatch = false;
+            }
+            if (renderDirty)
+                flushRenderNow();
         });
         scan();
     };
@@ -73703,7 +73735,7 @@ const playtimeReportsCss = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px 16px;
   min-width: 0;
 }
@@ -73715,10 +73747,10 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__activity-identity {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 14px;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
 .${playtimeReportsClass}__activity-mini-cover {
@@ -73736,7 +73768,7 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__activity-title-block {
   display: flex;
   flex-direction: column;
-  flex: 1 1 240px;
+  flex: 1 1 0;
   min-width: 0;
   gap: 4px;
 }
@@ -75407,12 +75439,12 @@ const playtimeReportsCss = `
 .${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-fin--focus,
 .${playtimeReportsClass}__game-row:hover .${playtimeReportsClass}__cover-fin--focus {
   opacity: var(--dm-pt-fin-opacity, 1);
-  transition: opacity 150ms ease-out 120ms;
+  transition: opacity 180ms cubic-bezier(0, 0.73, 0.48, 1);
 }
 
 .${playtimeReportsClass}__cover-fin-banner {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   max-width: 90%;
@@ -75421,7 +75453,7 @@ const playtimeReportsCss = `
   justify-content: center;
   gap: 3px;
   padding: 1px 8px;
-  border-radius: 0 0 2px 2px;
+  border-radius: 999px;
   background-color: var(--dm-pt-fin-accent, #59bf40);
   color: var(--dm-pt-fin-fg, #0b160a);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
@@ -75467,43 +75499,59 @@ const playtimeReportsCss = `
   transform: rotate(45deg);
 }
 
-.${playtimeReportsClass}__activity-fin-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: #dcdedf;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
+.${playtimeReportsClass}__activity-fin-btn,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #dcdedf !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
   cursor: pointer;
-  flex: 0 0 auto;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  flex: 0 0 auto !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, filter 140ms ease;
 }
 
 .${playtimeReportsClass}__activity-fin-btn.gpfocus,
 .${playtimeReportsClass}__activity-fin-btn:focus,
-.${playtimeReportsClass}__activity-fin-btn:hover {
-  background: #3d4450;
-  color: #ffffff;
+.${playtimeReportsClass}__activity-fin-btn:hover,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton:focus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0e141b !important;
   outline: none;
 }
 
-.${playtimeReportsClass}__activity-fin-btn.is-finished {
-  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.22);
-  border-color: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.55);
-  color: var(--dm-pt-fin-accent, #59bf40);
+.${playtimeReportsClass}__activity-fin-btn.is-finished,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished {
+  background: var(--dm-pt-fin-accent, #59bf40) !important;
+  border-color: var(--dm-pt-fin-accent, #59bf40) !important;
+  color: var(--dm-pt-fin-fg, #0b160a) !important;
 }
 
 .${playtimeReportsClass}__activity-fin-btn.is-finished.gpfocus,
 .${playtimeReportsClass}__activity-fin-btn.is-finished:focus,
-.${playtimeReportsClass}__activity-fin-btn.is-finished:hover {
-  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.34);
-  border-color: var(--dm-pt-fin-accent, #59bf40);
+.${playtimeReportsClass}__activity-fin-btn.is-finished:hover,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished:focus,
+.${playtimeReportsClass}__activity-fin-btn.DialogButton.is-finished:hover {
+  background: var(--dm-pt-fin-accent, #59bf40) !important;
+  border-color: #ffffff !important;
+  color: var(--dm-pt-fin-fg, #0b160a) !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+  filter: brightness(1.08);
 }
 
 .${playtimeReportsClass}__activity-fin-btn svg {
@@ -78487,6 +78535,7 @@ function GameActivityPage({ gameId }) {
     const finishedBtnStyle = {
         "--dm-pt-fin-accent": finishedPalette.hex,
         "--dm-pt-fin-rgb": finishedPalette.rgb,
+        "--dm-pt-fin-fg": finishedPalette.fg,
     };
     const year = new Date().getFullYear() + periodOffset;
     const weekStartsOn = snapshot.settings.weekStartsOn;

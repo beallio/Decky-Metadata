@@ -4788,7 +4788,14 @@ describe("PlayTime screens", () => {
     await settleAsync();
     expect(state.finishedController.toggleGameFinished).toHaveBeenCalledWith(removedSnes.id, removedSnes.name);
     activityTree = nodes(renderOnce(activityRender));
-    expect(String(activityTree.find((node) => node.props["data-activity-action"] === "toggle-finished")!.props.className)).toContain("is-finished");
+    const finishedBtn = activityTree.find((node) => node.props["data-activity-action"] === "toggle-finished")!;
+    expect(String(finishedBtn.props.className)).toContain("is-finished");
+    expect((finishedBtn.props.style as Record<string, string>)["--dm-pt-fin-accent"]).toBe("#5ba32b");
+    expect((finishedBtn.props.style as Record<string, string>)["--dm-pt-fin-fg"]).toBe("#ffffff");
+    expect(playtimeReportsCss).toContain("__activity-fin-btn.DialogButton");
+    expect(playtimeReportsCss).toContain("width: auto !important;");
+    expect(playtimeReportsCss).toContain("background: var(--dm-pt-fin-accent, #59bf40) !important;");
+    expect(playtimeReportsCss).toContain("border-radius: 999px;");
 
     // 2. Reports row renders the cover banner for the finished removed SNES game and opens Options (☰) menu to unmark it.
     resetHooks();

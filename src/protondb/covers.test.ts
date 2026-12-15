@@ -124,7 +124,7 @@ describe("ProtonDB cover selectors", () => {
     expect(resolved.overlay).toBe("._2lU-ntI3l8M-, ._2GRcKrPZsMSF6glMPRMZei");
     expect(resolved.css).toContain("._8yMpZzQWXLQ-.gpfocus");
     expect(resolved.css).toContain("contain:layout style paint");
-    expect(resolved.css).toContain("transition:opacity .15s ease-out .12s");
+    expect(resolved.css).toContain("transition:opacity .18s cubic-bezier(0,.73,.48,1)");
   });
 
   it("defers DOM host mounting until a tier resolves, mounts top corners on overlay instead of footer, and skips repeated overview reads", async () => {

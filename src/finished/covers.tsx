@@ -65,11 +65,11 @@ ${bannerFocusTransform}{transform:translateZ(28px)}
 .decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--dm-fin-opacity,1);font-family:${fontFamily};contain:layout style}
 .decky-metadata-finished-cover--banner{position:static;inset:auto;width:100%;display:flex;justify-content:center;z-index:20}
 .decky-metadata-finished-cover--focus{opacity:0}
-${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .12s}
+${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .18s cubic-bezier(0,.73,.48,1)}
 .decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.76);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
-.decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
+.decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);border-radius:999px;max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px;contain:layout style paint}
 .decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
 .decky-metadata-finished-sash--top-left{left:-28px;transform:rotate(-45deg)}
@@ -268,32 +268,41 @@ export const installFinishedCoverBadges = (): (() => void) => {
   const surfaceEnabled = (surface: CoverSurface | null): boolean =>
     settings.enabled && surface !== null && settings[surface];
 
+  let renderDirty = false;
+  let inFrameBatch = false;
+
+  const flushRenderNow = (): void => {
+    cancelRender?.();
+    cancelRender = null;
+    renderDirty = false;
+    if (disposed || !root) return;
+    root.render(
+      Array.from(hosts.values(), (entry) => {
+        const position = resolveFinishedPosition(settings, entry.surface);
+        return createPortal(
+          createElement(FinishedCoverBadge, {
+            appId: entry.appId,
+            finished: true,
+            style: settings.style,
+            position,
+            accent: settings.accent,
+            customAccentColor: settings.customAccentColor,
+            icon: settings.icon,
+            opacity: settings.opacity,
+            focusOnly: settings.focusOnly,
+          }),
+          entry.host,
+          String(entry.key),
+        );
+      }),
+    );
+  };
+
   const queueRender = (): void => {
-    if (disposed || !root || cancelRender !== null) return;
-    cancelRender = scheduleCoverFrame(document, () => {
-      cancelRender = null;
-      if (disposed || !root) return;
-      root.render(
-        Array.from(hosts.values(), (entry) => {
-          const position = resolveFinishedPosition(settings, entry.surface);
-          return createPortal(
-            createElement(FinishedCoverBadge, {
-              appId: entry.appId,
-              finished: true,
-              style: settings.style,
-              position,
-              accent: settings.accent,
-              customAccentColor: settings.customAccentColor,
-              icon: settings.icon,
-              opacity: settings.opacity,
-              focusOnly: settings.focusOnly,
-            }),
-            entry.host,
-            String(entry.key),
-          );
-        }),
-      );
-    });
+    if (disposed || !root) return;
+    renderDirty = true;
+    if (inFrameBatch || cancelRender !== null) return;
+    cancelRender = scheduleCoverFrame(document, flushRenderNow);
   };
 
   const releaseEntry = (cover: Element, entry: HostEntry): void => {
@@ -404,8 +413,14 @@ export const installFinishedCoverBadges = (): (() => void) => {
       [HOST_CLASS, BANNER_HOST_CLASS],
       (covers) => {
         if (disposed || !document) return;
-        pruneDisconnected();
-        for (const cover of covers) reconcile(cover);
+        inFrameBatch = true;
+        try {
+          pruneDisconnected();
+          for (const cover of covers) reconcile(cover);
+        } finally {
+          inFrameBatch = false;
+        }
+        if (renderDirty) flushRenderNow();
       },
     );
     scan();
