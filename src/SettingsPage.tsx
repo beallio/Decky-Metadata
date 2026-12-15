@@ -23,6 +23,10 @@ import { currentSteamLanguage, refreshLanguage, useT } from "./i18n";
 import { metadataScanStore } from "./metadataScan";
 import { protonDbBadgeController } from "./protondb/controller";
 import { finishedBadgeController } from "./finished/controller";
+import {
+  autoSwapFinishedForProtonDbChange,
+  resolveFinishedChangeWithProtonDb,
+} from "./steam/badgeCorners";
 import { ProtonDbIcon } from "./protondb/Icon";
 import { useCompatibilityPolicy } from "./settings/useCompatibilityPolicy";
 import { useContextMenuSettings } from "./settings/useContextMenuSettings";
@@ -98,11 +102,24 @@ function ArtworkTab({ games, listReady }: { games: ReturnType<typeof useScanGame
 // The feature controllers are module singletons, so their state survives a tab switch without a page-level hook.
 function ProtonDbTab() {
   const protonDb = useStoreSnapshot(protonDbBadgeController);
+  const saveProtonDb = async (next: typeof protonDb.settings): Promise<boolean> => {
+    const saved = await protonDbBadgeController.setSettings(next);
+    if (saved) {
+      const nextEffective = next.enabled && !protonDbBadgeController.getSnapshot().conflict.pluginName;
+      const finishedSwap = autoSwapFinishedForProtonDbChange(
+        next,
+        nextEffective,
+        finishedBadgeController.getSnapshot().settings,
+      );
+      if (finishedSwap) void finishedBadgeController.setSettings(finishedSwap);
+    }
+    return saved;
+  };
   return (
     <ProtonDbBadgesBody
       snapshot={protonDb}
-      onSettingsChange={(update) => protonDbBadgeController.setSettings(update(protonDbBadgeController.getSnapshot().settings))}
-      onCoverPositionChange={(coverPosition) => protonDbBadgeController.setSettings({
+      onSettingsChange={(update) => saveProtonDb(update(protonDbBadgeController.getSnapshot().settings))}
+      onCoverPositionChange={(coverPosition) => saveProtonDb({
         ...protonDbBadgeController.getSnapshot().settings, coverPosition,
       })}
     />
@@ -114,7 +131,20 @@ function FinishedTab() {
   return (
     <FinishedBadgesBody
       snapshot={finished}
-      onSettingsChange={(update) => finishedBadgeController.setSettings(update(finishedBadgeController.getSnapshot().settings))}
+      onSettingsChange={async (update) => {
+        const previous = finishedBadgeController.getSnapshot().settings;
+        const requested = update(previous);
+        const protonSnap = protonDbBadgeController.getSnapshot();
+        const { finished: nextFinished, protonSwap } = resolveFinishedChangeWithProtonDb(
+          previous,
+          requested,
+          protonSnap.settings,
+          protonSnap.effectiveEnabled,
+        );
+        const saved = await finishedBadgeController.setSettings(nextFinished);
+        if (saved && protonSwap) void protonDbBadgeController.setSettings(protonSwap);
+        return saved;
+      }}
     />
   );
 }

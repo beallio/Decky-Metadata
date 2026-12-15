@@ -268,7 +268,8 @@
       "positionTopRight": "Oikeassa yläkulmassa",
       "loadingPreferences": "Ladataan ProtonDB-tunnusten asetuksia...",
       "footnote": "Arviot tulevat suoraan ProtonDB:stä. Ne kuvaavat yhteisön kokemusta, eivät Valven yhteensopivuusarvioita; pelit, joita ei ole sovitettu, ja pelit, joilla ei ole ProtonDB-tasoa, piilotetaan.",
-      "gameCoversHeading": "Pelien kannet"
+      "gameCoversHeading": "Pelien kannet",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "Minisaavutukset",
@@ -518,7 +519,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

@@ -267,7 +267,8 @@
       "positionTopRight": "右上",
       "loadingPreferences": "正在載入 ProtonDB 徽章偏好設定...",
       "footnote": "評分直接來自 ProtonDB。它們代表社群體驗，而非 Valve 的相容性評級；未比對到的遊戲與沒有 ProtonDB 分級的遊戲會隱藏徽章。",
-      "gameCoversHeading": "遊戲封面"
+      "gameCoversHeading": "遊戲封面",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "迷你成就",
@@ -517,7 +518,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

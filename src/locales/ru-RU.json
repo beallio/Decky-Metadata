@@ -270,7 +270,8 @@
       "positionTopRight": "Сверху справа",
       "loadingPreferences": "Загрузка настроек значков ProtonDB...",
       "footnote": "Оценки берутся напрямую из ProtonDB. Они отражают опыт сообщества, а не оценку совместимости Valve; для несопоставленных игр и игр без уровня ProtonDB значок скрывается.",
-      "gameCoversHeading": "Обложки игр"
+      "gameCoversHeading": "Обложки игр",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "Мини-достижения",
@@ -520,7 +521,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

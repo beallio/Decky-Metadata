@@ -270,7 +270,8 @@
       "positionTopRight": "Vpravo nahoře",
       "loadingPreferences": "Načítání předvoleb odznaků ProtonDB...",
       "footnote": "Hodnocení pocházejí přímo z ProtonDB. Popisují zkušenosti komunity, nikoli hodnocení kompatibility od Valve; nespárované hry a hry bez úrovně ProtonDB se skrývají.",
-      "gameCoversHeading": "Obaly her"
+      "gameCoversHeading": "Obaly her",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "Mini achievementy",
@@ -520,7 +521,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

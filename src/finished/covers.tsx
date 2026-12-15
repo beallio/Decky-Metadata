@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { FaCheck, FaCrown, FaFlag, FaMedal, FaStar, FaTrophy } from "react-icons/fa";
 import { useT } from "../i18n";
 import { protonDbBadgeController } from "../protondb/controller";
+import { oppositeTopCorner } from "../steam/badgeCorners";
 import {
   appIdFromCover,
   buildCoverFocusSelector,
@@ -68,8 +69,6 @@ ${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .
 .decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.76);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
-.decky-metadata-finished-medallion--top-left.decky-metadata-finished-offset{left:28px}
-.decky-metadata-finished-medallion--top-right.decky-metadata-finished-offset{right:28px}
 .decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px;contain:layout style paint}
 .decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
@@ -79,38 +78,31 @@ ${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .
 .decky-metadata-finished-pill--no-icon{padding:4px 9px}
 .decky-metadata-finished-pill--top-left{left:4px}
 .decky-metadata-finished-pill--top-right{right:4px}
-.decky-metadata-finished-pill--top-left.decky-metadata-finished-offset{left:28px}
-.decky-metadata-finished-pill--top-right.decky-metadata-finished-offset{right:28px}
 .decky-metadata-finished-pill-dot{width:13px;height:13px;border-radius:50%;background:var(--dm-fin-accent);color:var(--dm-fin-fg);display:flex;align-items:center;justify-content:center;flex:none}
 .decky-metadata-finished-bookmark{position:absolute;top:-1px;width:24px;height:32px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.62));display:flex;align-items:flex-start;justify-content:center;padding-top:5px;box-sizing:border-box}
 .decky-metadata-finished-bookmark--top-left{left:8px}
 .decky-metadata-finished-bookmark--top-right{right:8px}
-.decky-metadata-finished-bookmark--top-left.decky-metadata-finished-offset{left:30px}
-.decky-metadata-finished-bookmark--top-right.decky-metadata-finished-offset{right:30px}
 .decky-metadata-finished-bookmark-bg{position:absolute;inset:0;width:100%;height:100%}
 .decky-metadata-finished-bookmark-ico{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:var(--dm-fin-fg)}
 `,
   };
 };
 
-export const resolveFinishedPlacement = (
+/**
+ * Settings auto-swap keeps ProtonDB and Finished on opposite top corners; this
+ * lightweight fallback prevents overlap even if legacy saved settings collide.
+ */
+export const resolveFinishedPosition = (
   settings: Pick<FinishedBadgeSettings, "style" | "coverPosition">,
   surface: CoverSurface,
-): { position: FinishedBadgePosition; offset: boolean } => {
+): FinishedBadgePosition => {
   const protonDb = protonDbBadgeController.getSnapshot();
   const sameCorner =
     settings.style !== "banner" &&
     protonDb.effectiveEnabled &&
     protonDb.settings[surface] &&
     protonDb.settings.coverPosition === settings.coverPosition;
-  if (!sameCorner) return { position: settings.coverPosition, offset: false };
-  if (settings.style === "sash") {
-    return {
-      position: settings.coverPosition === "top-left" ? "top-right" : "top-left",
-      offset: false,
-    };
-  }
-  return { position: settings.coverPosition, offset: true };
+  return sameCorner ? oppositeTopCorner(settings.coverPosition) : settings.coverPosition;
 };
 
 export const effectiveFinishedIcon = (
@@ -146,7 +138,6 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
   finished,
   style,
   position,
-  offset,
   accent,
   customAccentColor,
   icon,
@@ -157,7 +148,6 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
   finished: boolean;
   style: FinishedBadgeStyle;
   position: FinishedBadgePosition;
-  offset: boolean;
   accent: FinishedBadgeAccent;
   customAccentColor?: string | null;
   icon: FinishedBadgeIcon;
@@ -168,7 +158,6 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
   if (!finished) return null;
   const label = t("finished.coverLabel");
   const ariaLabel = t("finished.coverAriaLabel");
-  const offsetClass = offset ? " decky-metadata-finished-offset" : "";
   const resolvedIcon = effectiveFinishedIcon(style, icon);
   const palette = resolveAccentPalette(accent, customAccentColor);
   const clampedOpacity = Math.max(20, Math.min(100, Number.isFinite(opacity) ? opacity : 100)) / 100;
@@ -201,7 +190,7 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
     const iconNode = renderIcon(resolvedIcon, 8);
     content = (
       <div
-        className={`decky-metadata-finished-pill decky-metadata-finished-pill--${position}${offsetClass}${iconNode ? "" : " decky-metadata-finished-pill--no-icon"}`}
+        className={`decky-metadata-finished-pill decky-metadata-finished-pill--${position}${iconNode ? "" : " decky-metadata-finished-pill--no-icon"}`}
       >
         {iconNode ? <span className="decky-metadata-finished-pill-dot">{iconNode}</span> : null}
         <span>{label}</span>
@@ -210,7 +199,7 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
   } else if (style === "bookmark") {
     const iconNode = renderIcon(resolvedIcon, 12);
     content = (
-      <div className={`decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}${offsetClass}`}>
+      <div className={`decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}`}>
         <svg className="decky-metadata-finished-bookmark-bg" viewBox="0 0 24 32" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0 H24 V31 L12 24.5 L0 31 Z" fill="var(--dm-fin-accent)" />
           <path d="M1 1 H23 V29.2 L12 23.2 L1 29.2 Z" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
@@ -220,7 +209,7 @@ export const FinishedCoverBadge = memo(function FinishedCoverBadge({
     );
   } else {
     content = (
-      <div className={`decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}${offsetClass}`}>
+      <div className={`decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}`}>
         {renderIcon(resolvedIcon, 12)}
       </div>
     );
@@ -286,14 +275,13 @@ export const installFinishedCoverBadges = (): (() => void) => {
       if (disposed || !root) return;
       root.render(
         Array.from(hosts.values(), (entry) => {
-          const { position, offset } = resolveFinishedPlacement(settings, entry.surface);
+          const position = resolveFinishedPosition(settings, entry.surface);
           return createPortal(
             createElement(FinishedCoverBadge, {
               appId: entry.appId,
               finished: true,
               style: settings.style,
               position,
-              offset,
               accent: settings.accent,
               customAccentColor: settings.customAccentColor,
               icon: settings.icon,

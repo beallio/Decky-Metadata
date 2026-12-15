@@ -268,7 +268,8 @@
       "positionTopRight": "ზედა მარჯვენა",
       "loadingPreferences": "ProtonDB-ის ნიშნის პარამეტრები იტვირთება...",
       "footnote": "შეფასებები მოდის უშუალოდ ProtonDB-იდან. ისინი აღწერენ საზოგადოების გამოცდილებას და არა Valve-ის თავსებადობის შეფასებას; შესატყვისის არმქონე თამაშები და თამაშები ProtonDB-ის დონის გარეშე იმალება.",
-      "gameCoversHeading": "თამაშის ყდები"
+      "gameCoversHeading": "თამაშის ყდები",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "მინი მიღწევები",
@@ -518,7 +519,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

@@ -3064,7 +3064,8 @@ var qam$o = {
 		positionTopRight: "أعلى اليمين",
 		loadingPreferences: "جارٍ تحميل تفضيلات شارات ProtonDB...",
 		footnote: "التقييمات تأتي مباشرة من ProtonDB. وهي تصف تجربة المجتمع، لا تقييم التوافق من Valve؛ تُخفى الألعاب غير المطابقة والألعاب التي ليس لها تصنيف ProtonDB.",
-		gameCoversHeading: "أغلفة الألعاب"
+		gameCoversHeading: "أغلفة الألعاب",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "الإنجازات المصغّرة",
@@ -3314,7 +3315,7 @@ var qam$o = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -4582,7 +4583,8 @@ var qam$n = {
 		positionTopRight: "Горе вдясно",
 		loadingPreferences: "Зареждане на предпочитанията за значките на ProtonDB...",
 		footnote: "Оценките идват директно от ProtonDB. Те описват общностния опит, а не оценката за съвместимост на Valve; игрите без съвпадение и игрите без ниво в ProtonDB се скриват.",
-		gameCoversHeading: "Обложки на игри"
+		gameCoversHeading: "Обложки на игри",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Мини постижения",
@@ -4832,7 +4834,7 @@ var qam$n = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -6082,7 +6084,8 @@ var qam$m = {
 		positionTopRight: "Vpravo nahoře",
 		loadingPreferences: "Načítání předvoleb odznaků ProtonDB...",
 		footnote: "Hodnocení pocházejí přímo z ProtonDB. Popisují zkušenosti komunity, nikoli hodnocení kompatibility od Valve; nespárované hry a hry bez úrovně ProtonDB se skrývají.",
-		gameCoversHeading: "Obaly her"
+		gameCoversHeading: "Obaly her",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini achievementy",
@@ -6332,7 +6335,7 @@ var qam$m = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -7590,7 +7593,8 @@ var qam$l = {
 		positionTopRight: "Oben rechts",
 		loadingPreferences: "ProtonDB-Abzeichen-Einstellungen werden geladen...",
 		footnote: "Bewertungen stammen direkt von ProtonDB. Sie beschreiben die Community-Erfahrung, nicht Valves Kompatibilitätsbewertung; nicht zugeordnete Spiele und Spiele ohne ProtonDB-Stufe werden ausgeblendet.",
-		gameCoversHeading: "Spielcover"
+		gameCoversHeading: "Spielcover",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini-Errungenschaften",
@@ -7840,7 +7844,7 @@ var qam$l = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -9088,7 +9092,8 @@ var qam$k = {
 		positionTopRight: "Πάνω δεξιά",
 		loadingPreferences: "Φόρτωση προτιμήσεων σημάτων ProtonDB...",
 		footnote: "Οι αξιολογήσεις προέρχονται απευθείας από το ProtonDB. Περιγράφουν την εμπειρία της κοινότητας, όχι την αξιολόγηση συμβατότητας της Valve· τα παιχνίδια χωρίς αντιστοίχιση και όσα δεν έχουν βαθμίδα ProtonDB κρύβονται.",
-		gameCoversHeading: "Εξώφυλλα παιχνιδιών"
+		gameCoversHeading: "Εξώφυλλα παιχνιδιών",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Μίνι επιτεύγματα",
@@ -9338,7 +9343,7 @@ var qam$k = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -10586,7 +10591,8 @@ var qam$j = {
 		positionTopRight: "Top right",
 		loadingPreferences: "Loading ProtonDB badge preferences...",
 		footnote: "Ratings come directly from ProtonDB. They describe community experience, not Valve's compatibility rating; unmatched games and games without a ProtonDB tier are hidden.",
-		gameCoversHeading: "Game covers"
+		gameCoversHeading: "Game covers",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini achievements",
@@ -10836,7 +10842,7 @@ var qam$j = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -12085,7 +12091,8 @@ var qam$i = {
 		positionTopRight: "Arriba a la derecha",
 		loadingPreferences: "Cargando las preferencias de las insignias de ProtonDB...",
 		footnote: "Las valoraciones proceden directamente de ProtonDB. Describen la experiencia de la comunidad, no la valoración de compatibilidad de Valve; los juegos sin coincidencia y los que no tienen nivel de ProtonDB se ocultan.",
-		gameCoversHeading: "Carátulas de juegos"
+		gameCoversHeading: "Carátulas de juegos",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Minilogros",
@@ -12335,7 +12342,7 @@ var qam$i = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -13588,7 +13595,8 @@ var qam$h = {
 		positionTopRight: "Oikeassa yläkulmassa",
 		loadingPreferences: "Ladataan ProtonDB-tunnusten asetuksia...",
 		footnote: "Arviot tulevat suoraan ProtonDB:stä. Ne kuvaavat yhteisön kokemusta, eivät Valven yhteensopivuusarvioita; pelit, joita ei ole sovitettu, ja pelit, joilla ei ole ProtonDB-tasoa, piilotetaan.",
-		gameCoversHeading: "Pelien kannet"
+		gameCoversHeading: "Pelien kannet",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Minisaavutukset",
@@ -13838,7 +13846,7 @@ var qam$h = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -15087,7 +15095,8 @@ var qam$g = {
 		positionTopRight: "En haut à droite",
 		loadingPreferences: "Chargement des préférences de badges ProtonDB...",
 		footnote: "Les notes proviennent directement de ProtonDB. Elles décrivent l'expérience de la communauté, pas la note de compatibilité de Valve ; les jeux non associés et ceux sans niveau ProtonDB sont masqués.",
-		gameCoversHeading: "Jaquettes de jeux"
+		gameCoversHeading: "Jaquettes de jeux",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini-succès",
@@ -15337,7 +15346,7 @@ var qam$g = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -16591,7 +16600,8 @@ var qam$f = {
 		positionTopRight: "In alto a destra",
 		loadingPreferences: "Caricamento delle preferenze dei badge ProtonDB...",
 		footnote: "Le valutazioni provengono direttamente da ProtonDB. Descrivono l'esperienza della community, non il giudizio di compatibilità di Valve; i giochi senza corrispondenza e quelli senza livello ProtonDB vengono nascosti.",
-		gameCoversHeading: "Copertine dei giochi"
+		gameCoversHeading: "Copertine dei giochi",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini obiettivi",
@@ -16841,7 +16851,7 @@ var qam$f = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -18093,7 +18103,8 @@ var qam$e = {
 		positionTopRight: "右上",
 		loadingPreferences: "ProtonDB バッジの設定を読み込み中...",
 		footnote: "評価は ProtonDB から直接取得されます。これはコミュニティの体験を示すもので、Valve の互換性評価ではありません。一致しないゲームや ProtonDB ティアのないゲームでは表示されません。",
-		gameCoversHeading: "ゲームカバー"
+		gameCoversHeading: "ゲームカバー",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "ミニ実績",
@@ -18343,7 +18354,7 @@ var qam$e = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -19586,7 +19597,8 @@ var qam$d = {
 		positionTopRight: "ზედა მარჯვენა",
 		loadingPreferences: "ProtonDB-ის ნიშნის პარამეტრები იტვირთება...",
 		footnote: "შეფასებები მოდის უშუალოდ ProtonDB-იდან. ისინი აღწერენ საზოგადოების გამოცდილებას და არა Valve-ის თავსებადობის შეფასებას; შესატყვისის არმქონე თამაშები და თამაშები ProtonDB-ის დონის გარეშე იმალება.",
-		gameCoversHeading: "თამაშის ყდები"
+		gameCoversHeading: "თამაშის ყდები",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "მინი მიღწევები",
@@ -19836,7 +19848,7 @@ var qam$d = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -21083,7 +21095,8 @@ var qam$c = {
 		positionTopRight: "오른쪽 위",
 		loadingPreferences: "ProtonDB 배지 환경설정을 불러오는 중...",
 		footnote: "평가는 ProtonDB에서 직접 제공됩니다. 이는 커뮤니티 경험을 나타내며 Valve의 호환성 평가가 아닙니다. 일치하지 않거나 ProtonDB 등급이 없는 게임에서는 숨겨집니다.",
-		gameCoversHeading: "게임 커버"
+		gameCoversHeading: "게임 커버",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "미니 도전 과제",
@@ -21333,7 +21346,7 @@ var qam$c = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -22576,7 +22589,8 @@ var qam$b = {
 		positionTopRight: "Rechtsboven",
 		loadingPreferences: "ProtonDB-badgevoorkeuren laden...",
 		footnote: "Beoordelingen komen rechtstreeks van ProtonDB. Ze beschrijven de ervaring van de community, niet de compatibiliteitsbeoordeling van Valve; games zonder match en games zonder ProtonDB-niveau worden verborgen.",
-		gameCoversHeading: "Gamehoezen"
+		gameCoversHeading: "Gamehoezen",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini-prestaties",
@@ -22826,7 +22840,7 @@ var qam$b = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -24076,7 +24090,8 @@ var qam$a = {
 		positionTopRight: "Prawy górny róg",
 		loadingPreferences: "Wczytywanie ustawień odznak ProtonDB...",
 		footnote: "Oceny pochodzą bezpośrednio z ProtonDB. Opisują doświadczenia społeczności, a nie ocenę kompatybilności Valve; niedopasowane gry i gry bez poziomu ProtonDB są ukrywane.",
-		gameCoversHeading: "Okładki gier"
+		gameCoversHeading: "Okładki gier",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini osiągnięcia",
@@ -24326,7 +24341,7 @@ var qam$a = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -25585,7 +25600,8 @@ var qam$9 = {
 		positionTopRight: "Superior direita",
 		loadingPreferences: "Carregando preferências do selo ProtonDB...",
 		footnote: "As avaliações vêm diretamente do ProtonDB. Elas descrevem a experiência da comunidade, não a classificação de compatibilidade da Valve; jogos sem correspondência e jogos sem classificação no ProtonDB ficam ocultos.",
-		gameCoversHeading: "Capas de jogos"
+		gameCoversHeading: "Capas de jogos",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini conquistas",
@@ -25835,7 +25851,7 @@ var qam$9 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -27089,7 +27105,8 @@ var qam$8 = {
 		positionTopRight: "Superior direito",
 		loadingPreferences: "A carregar preferências do selo ProtonDB...",
 		footnote: "As avaliações vêm diretamente do ProtonDB. Descrevem a experiência da comunidade, não a classificação de compatibilidade da Valve; jogos sem correspondência e jogos sem classificação no ProtonDB ficam ocultos.",
-		gameCoversHeading: "Capas de jogos"
+		gameCoversHeading: "Capas de jogos",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Miniconquistas",
@@ -27339,7 +27356,7 @@ var qam$8 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -28593,7 +28610,8 @@ var qam$7 = {
 		positionTopRight: "Sus dreapta",
 		loadingPreferences: "Se încarcă preferințele pentru insignele ProtonDB...",
 		footnote: "Evaluările provin direct de la ProtonDB. Ele descriu experiența comunității, nu ratingul de compatibilitate al Valve; jocurile fără potrivire și cele fără nivel ProtonDB sunt ascunse.",
-		gameCoversHeading: "Coperți de jocuri"
+		gameCoversHeading: "Coperți de jocuri",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Realizări mini",
@@ -28843,7 +28861,7 @@ var qam$7 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -30098,7 +30116,8 @@ var qam$6 = {
 		positionTopRight: "Сверху справа",
 		loadingPreferences: "Загрузка настроек значков ProtonDB...",
 		footnote: "Оценки берутся напрямую из ProtonDB. Они отражают опыт сообщества, а не оценку совместимости Valve; для несопоставленных игр и игр без уровня ProtonDB значок скрывается.",
-		gameCoversHeading: "Обложки игр"
+		gameCoversHeading: "Обложки игр",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Мини-достижения",
@@ -30348,7 +30367,7 @@ var qam$6 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -31606,7 +31625,8 @@ var qam$5 = {
 		positionTopRight: "Lart djathtas",
 		loadingPreferences: "Po ngarkohen preferencat e distinktivëve ProtonDB...",
 		footnote: "Vlerësimet vijnë drejtpërdrejt nga ProtonDB. Ato përshkruajnë përvojën e komunitetit, jo vlerësimin e përputhshmërisë së Valve; lojërat pa përputhje dhe ato pa nivel ProtonDB fshihen.",
-		gameCoversHeading: "Kopertinat e lojërave"
+		gameCoversHeading: "Kopertinat e lojërave",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Arritjet mini",
@@ -31856,7 +31876,7 @@ var qam$5 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -33104,7 +33124,8 @@ var qam$4 = {
 		positionTopRight: "Övre höger",
 		loadingPreferences: "Läser in ProtonDB-märkesinställningar...",
 		footnote: "Betygen kommer direkt från ProtonDB. De beskriver gemenskapens erfarenhet, inte Valves kompatibilitetsbetyg; spel utan matchning och spel utan ProtonDB-nivå döljs.",
-		gameCoversHeading: "Spelomslag"
+		gameCoversHeading: "Spelomslag",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Miniprestationer",
@@ -33354,7 +33375,7 @@ var qam$4 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -34602,7 +34623,8 @@ var qam$3 = {
 		positionTopRight: "Sağ üst",
 		loadingPreferences: "ProtonDB rozet tercihleri yükleniyor...",
 		footnote: "Derecelendirmeler doğrudan ProtonDB'den gelir. Valve'ın uyumluluk derecelendirmesini değil, topluluk deneyimini yansıtırlar; eşleşmeyen oyunlar ve ProtonDB kademesi olmayan oyunlar gizlenir.",
-		gameCoversHeading: "Oyun kapakları"
+		gameCoversHeading: "Oyun kapakları",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Mini başarımlar",
@@ -34852,7 +34874,7 @@ var qam$3 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -36102,7 +36124,8 @@ var qam$2 = {
 		positionTopRight: "Зверху праворуч",
 		loadingPreferences: "Завантаження налаштувань значків ProtonDB...",
 		footnote: "Оцінки надходять безпосередньо з ProtonDB. Вони описують досвід спільноти, а не оцінку сумісності Valve; ігри без збігу та ігри без рівня ProtonDB приховуються.",
-		gameCoversHeading: "Обкладинки ігор"
+		gameCoversHeading: "Обкладинки ігор",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "Мінідосягнення",
@@ -36352,7 +36375,7 @@ var qam$2 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -37609,7 +37632,8 @@ var qam$1 = {
 		positionTopRight: "右上",
 		loadingPreferences: "正在加载 ProtonDB 徽章偏好设置...",
 		footnote: "评分直接来自 ProtonDB。它们反映社区体验，而非 Valve 的兼容性评级；未匹配或没有 ProtonDB 分级的游戏不会显示徽章。",
-		gameCoversHeading: "游戏封面"
+		gameCoversHeading: "游戏封面",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "迷你成就",
@@ -37859,7 +37883,7 @@ var qam$1 = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -39101,7 +39125,8 @@ var qam = {
 		positionTopRight: "右上",
 		loadingPreferences: "正在載入 ProtonDB 徽章偏好設定...",
 		footnote: "評分直接來自 ProtonDB。它們代表社群體驗，而非 Valve 的相容性評級；未比對到的遊戲與沒有 ProtonDB 分級的遊戲會隱藏徽章。",
-		gameCoversHeading: "遊戲封面"
+		gameCoversHeading: "遊戲封面",
+		positionDescription: "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
 	},
 	miniAchievements: {
 		title: "迷你成就",
@@ -39351,7 +39376,7 @@ var qam = {
 		stylePill: "Frosted pill",
 		styleBookmark: "Award ribbon tab",
 		positionLabel: "Cover badge position",
-		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionDescription: "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
 		positionTopLeft: "Top left",
 		positionTopRight: "Top right",
 		accentLabel: "Accent color",
@@ -62834,7 +62859,7 @@ function ProtonDbBadgesBody({ snapshot, onSettingsChange, onCoverPositionChange,
     const updateSetting = (key, value) => {
         void onSettingsChange(current => ({ ...current, [key]: value }));
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), description: t("qam.protondb.positionDescription"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
 }
 
 const dropdownValueStyle = { whiteSpace: "normal" };
@@ -64999,6 +65024,69 @@ class ProtonDbBadgeController {
     }
 }
 const protonDbBadgeController = new ProtonDbBadgeController();
+
+const oppositeTopCorner = (pos) => pos === "top-left" ? "top-right" : "top-left";
+const isTopCorner = (pos) => pos === "top-left" || pos === "top-right";
+/**
+ * True when both ProtonDB and Finished badges can render on the same cover surface
+ * and Finished uses a corner style (Top banner is centered and never collides).
+ */
+const badgesShareCoverCornerSpace = (proton, protonEffectiveEnabled, finished) => {
+    if (!protonEffectiveEnabled || !proton.enabled || !finished.enabled)
+        return false;
+    if (finished.style === "banner")
+        return false;
+    return (proton.home && finished.home) || (proton.library && finished.library);
+};
+/**
+ * When ProtonDB settings change, return an updated Finished settings object if
+ * both badges now occupy the same top corner on a shared cover surface (auto-swapping
+ * Finished to the opposite top corner), or null if no swap is needed.
+ */
+const autoSwapFinishedForProtonDbChange = (nextProton, protonEffectiveEnabled, currentFinished) => {
+    if (!badgesShareCoverCornerSpace(nextProton, protonEffectiveEnabled, currentFinished)) {
+        return null;
+    }
+    if (!isTopCorner(nextProton.coverPosition))
+        return null;
+    if (currentFinished.coverPosition !== nextProton.coverPosition)
+        return null;
+    return {
+        ...currentFinished,
+        coverPosition: oppositeTopCorner(nextProton.coverPosition),
+    };
+};
+/**
+ * When Finished settings change:
+ * - If the user explicitly changed `coverPosition` to the top corner ProtonDB currently uses,
+ *   keep Finished in the chosen corner and auto-swap ProtonDB to the opposite top corner.
+ * - Otherwise (e.g. enabling Finished, enabling Home/Library, or switching away from Top banner),
+ *   auto-move Finished to the free top corner so ProtonDB stays where the user placed it.
+ */
+const resolveFinishedChangeWithProtonDb = (previousFinished, nextFinished, currentProton, protonEffectiveEnabled) => {
+    if (!badgesShareCoverCornerSpace(currentProton, protonEffectiveEnabled, nextFinished)) {
+        return { finished: nextFinished, protonSwap: null };
+    }
+    if (!isTopCorner(currentProton.coverPosition) || nextFinished.coverPosition !== currentProton.coverPosition) {
+        return { finished: nextFinished, protonSwap: null };
+    }
+    if (previousFinished.coverPosition !== nextFinished.coverPosition) {
+        return {
+            finished: nextFinished,
+            protonSwap: {
+                ...currentProton,
+                coverPosition: oppositeTopCorner(nextFinished.coverPosition),
+            },
+        };
+    }
+    return {
+        finished: {
+            ...nextFinished,
+            coverPosition: oppositeTopCorner(currentProton.coverPosition),
+        },
+        protonSwap: null,
+    };
+};
 
 const PROTONDB_COLORS = {
     platinum: "#b4c7dc",
@@ -69982,13 +70070,32 @@ function ArtworkTab({ games, listReady }) {
 // The feature controllers are module singletons, so their state survives a tab switch without a page-level hook.
 function ProtonDbTab() {
     const protonDb = useStoreSnapshot(protonDbBadgeController);
-    return (SP_JSX.jsx(ProtonDbBadgesBody, { snapshot: protonDb, onSettingsChange: (update) => protonDbBadgeController.setSettings(update(protonDbBadgeController.getSnapshot().settings)), onCoverPositionChange: (coverPosition) => protonDbBadgeController.setSettings({
+    const saveProtonDb = async (next) => {
+        const saved = await protonDbBadgeController.setSettings(next);
+        if (saved) {
+            const nextEffective = next.enabled && !protonDbBadgeController.getSnapshot().conflict.pluginName;
+            const finishedSwap = autoSwapFinishedForProtonDbChange(next, nextEffective, finishedBadgeController.getSnapshot().settings);
+            if (finishedSwap)
+                void finishedBadgeController.setSettings(finishedSwap);
+        }
+        return saved;
+    };
+    return (SP_JSX.jsx(ProtonDbBadgesBody, { snapshot: protonDb, onSettingsChange: (update) => saveProtonDb(update(protonDbBadgeController.getSnapshot().settings)), onCoverPositionChange: (coverPosition) => saveProtonDb({
             ...protonDbBadgeController.getSnapshot().settings, coverPosition,
         }) }));
 }
 function FinishedTab() {
     const finished = useStoreSnapshot(finishedBadgeController);
-    return (SP_JSX.jsx(FinishedBadgesBody, { snapshot: finished, onSettingsChange: (update) => finishedBadgeController.setSettings(update(finishedBadgeController.getSnapshot().settings)) }));
+    return (SP_JSX.jsx(FinishedBadgesBody, { snapshot: finished, onSettingsChange: async (update) => {
+            const previous = finishedBadgeController.getSnapshot().settings;
+            const requested = update(previous);
+            const protonSnap = protonDbBadgeController.getSnapshot();
+            const { finished: nextFinished, protonSwap } = resolveFinishedChangeWithProtonDb(previous, requested, protonSnap.settings, protonSnap.effectiveEnabled);
+            const saved = await finishedBadgeController.setSettings(nextFinished);
+            if (saved && protonSwap)
+                void protonDbBadgeController.setSettings(protonSwap);
+            return saved;
+        } }));
 }
 function HltbTab() {
     const hltb = useStoreSnapshot(hltbController);
@@ -70462,8 +70569,6 @@ ${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .
 .decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.76);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
-.decky-metadata-finished-medallion--top-left.decky-metadata-finished-offset{left:28px}
-.decky-metadata-finished-medallion--top-right.decky-metadata-finished-offset{right:28px}
 .decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px;contain:layout style paint}
 .decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
@@ -70473,34 +70578,26 @@ ${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .
 .decky-metadata-finished-pill--no-icon{padding:4px 9px}
 .decky-metadata-finished-pill--top-left{left:4px}
 .decky-metadata-finished-pill--top-right{right:4px}
-.decky-metadata-finished-pill--top-left.decky-metadata-finished-offset{left:28px}
-.decky-metadata-finished-pill--top-right.decky-metadata-finished-offset{right:28px}
 .decky-metadata-finished-pill-dot{width:13px;height:13px;border-radius:50%;background:var(--dm-fin-accent);color:var(--dm-fin-fg);display:flex;align-items:center;justify-content:center;flex:none}
 .decky-metadata-finished-bookmark{position:absolute;top:-1px;width:24px;height:32px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.62));display:flex;align-items:flex-start;justify-content:center;padding-top:5px;box-sizing:border-box}
 .decky-metadata-finished-bookmark--top-left{left:8px}
 .decky-metadata-finished-bookmark--top-right{right:8px}
-.decky-metadata-finished-bookmark--top-left.decky-metadata-finished-offset{left:30px}
-.decky-metadata-finished-bookmark--top-right.decky-metadata-finished-offset{right:30px}
 .decky-metadata-finished-bookmark-bg{position:absolute;inset:0;width:100%;height:100%}
 .decky-metadata-finished-bookmark-ico{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:var(--dm-fin-fg)}
 `,
     };
 };
-const resolveFinishedPlacement = (settings, surface) => {
+/**
+ * Settings auto-swap keeps ProtonDB and Finished on opposite top corners; this
+ * lightweight fallback prevents overlap even if legacy saved settings collide.
+ */
+const resolveFinishedPosition = (settings, surface) => {
     const protonDb = protonDbBadgeController.getSnapshot();
     const sameCorner = settings.style !== "banner" &&
         protonDb.effectiveEnabled &&
         protonDb.settings[surface] &&
         protonDb.settings.coverPosition === settings.coverPosition;
-    if (!sameCorner)
-        return { position: settings.coverPosition, offset: false };
-    if (settings.style === "sash") {
-        return {
-            position: settings.coverPosition === "top-left" ? "top-right" : "top-left",
-            offset: false,
-        };
-    }
-    return { position: settings.coverPosition, offset: true };
+    return sameCorner ? oppositeTopCorner(settings.coverPosition) : settings.coverPosition;
 };
 const effectiveFinishedIcon = (style, icon) => {
     if (style === "medallion" && icon === "none")
@@ -70526,13 +70623,12 @@ const renderIcon = (icon, size) => {
             return SP_JSX.jsx(FaCheck, { size: size });
     }
 };
-const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, finished, style, position, offset, accent, customAccentColor, icon, opacity = 100, focusOnly, }) {
+const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, finished, style, position, accent, customAccentColor, icon, opacity = 100, focusOnly, }) {
     const t = useT();
     if (!finished)
         return null;
     const label = t("finished.coverLabel");
     const ariaLabel = t("finished.coverAriaLabel");
-    const offsetClass = offset ? " decky-metadata-finished-offset" : "";
     const resolvedIcon = effectiveFinishedIcon(style, icon);
     const palette = resolveAccentPalette(accent, customAccentColor);
     const clampedOpacity = Math.max(20, Math.min(100, Number.isFinite(opacity) ? opacity : 100)) / 100;
@@ -70553,14 +70649,14 @@ const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, fi
     }
     else if (style === "pill") {
         const iconNode = renderIcon(resolvedIcon, 8);
-        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-pill decky-metadata-finished-pill--${position}${offsetClass}${iconNode ? "" : " decky-metadata-finished-pill--no-icon"}`, children: [iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-pill-dot", children: iconNode }) : null, SP_JSX.jsx("span", { children: label })] }));
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-pill decky-metadata-finished-pill--${position}${iconNode ? "" : " decky-metadata-finished-pill--no-icon"}`, children: [iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-pill-dot", children: iconNode }) : null, SP_JSX.jsx("span", { children: label })] }));
     }
     else if (style === "bookmark") {
         const iconNode = renderIcon(resolvedIcon, 12);
-        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}${offsetClass}`, children: [SP_JSX.jsxs("svg", { className: "decky-metadata-finished-bookmark-bg", viewBox: "0 0 24 32", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M0 0 H24 V31 L12 24.5 L0 31 Z", fill: "var(--dm-fin-accent)" }), SP_JSX.jsx("path", { d: "M1 1 H23 V29.2 L12 23.2 L1 29.2 Z", fill: "none", stroke: "rgba(255,255,255,0.28)", strokeWidth: "1" })] }), iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-bookmark-ico", children: iconNode }) : null] }));
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}`, children: [SP_JSX.jsxs("svg", { className: "decky-metadata-finished-bookmark-bg", viewBox: "0 0 24 32", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M0 0 H24 V31 L12 24.5 L0 31 Z", fill: "var(--dm-fin-accent)" }), SP_JSX.jsx("path", { d: "M1 1 H23 V29.2 L12 23.2 L1 29.2 Z", fill: "none", stroke: "rgba(255,255,255,0.28)", strokeWidth: "1" })] }), iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-bookmark-ico", children: iconNode }) : null] }));
     }
     else {
-        content = (SP_JSX.jsx("div", { className: `decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}${offsetClass}`, children: renderIcon(resolvedIcon, 12) }));
+        content = (SP_JSX.jsx("div", { className: `decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}`, children: renderIcon(resolvedIcon, 12) }));
     }
     return (SP_JSX.jsx("div", { className: `decky-metadata-finished-cover${style === "banner" ? " decky-metadata-finished-cover--banner" : ""}${focusOnly ? " decky-metadata-finished-cover--focus" : ""}`, style: cssVars, "data-appid": appId, "data-finished-style": style, "data-finished-position": style === "banner" ? "top-center" : position, "data-finished-accent": palette.hex, role: "img", "aria-label": ariaLabel, children: content }));
 });
@@ -70597,13 +70693,12 @@ const installFinishedCoverBadges = () => {
             if (disposed || !root)
                 return;
             root.render(Array.from(hosts.values(), (entry) => {
-                const { position, offset } = resolveFinishedPlacement(settings, entry.surface);
+                const position = resolveFinishedPosition(settings, entry.surface);
                 return SP_REACTDOM.createPortal(SP_REACT.createElement(FinishedCoverBadge, {
                     appId: entry.appId,
                     finished: true,
                     style: settings.style,
                     position,
-                    offset,
                     accent: settings.accent,
                     customAccentColor: settings.customAccentColor,
                     icon: settings.icon,

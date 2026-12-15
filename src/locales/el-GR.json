@@ -268,7 +268,8 @@
       "positionTopRight": "Πάνω δεξιά",
       "loadingPreferences": "Φόρτωση προτιμήσεων σημάτων ProtonDB...",
       "footnote": "Οι αξιολογήσεις προέρχονται απευθείας από το ProtonDB. Περιγράφουν την εμπειρία της κοινότητας, όχι την αξιολόγηση συμβατότητας της Valve· τα παιχνίδια χωρίς αντιστοίχιση και όσα δεν έχουν βαθμίδα ProtonDB κρύβονται.",
-      "gameCoversHeading": "Εξώφυλλα παιχνιδιών"
+      "gameCoversHeading": "Εξώφυλλα παιχνιδιών",
+      "positionDescription": "Choose a cover corner. Picking a top corner used by Finished badges swaps them automatically."
     },
     "miniAchievements": {
       "title": "Μίνι επιτεύγματα",
@@ -518,7 +519,7 @@
       "stylePill": "Frosted pill",
       "styleBookmark": "Award ribbon tab",
       "positionLabel": "Cover badge position",
-      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionDescription": "Choose top left or top right for corner styles. Picking a corner used by ProtonDB swaps them automatically.",
       "positionTopLeft": "Top left",
       "positionTopRight": "Top right",
       "accentLabel": "Accent color",

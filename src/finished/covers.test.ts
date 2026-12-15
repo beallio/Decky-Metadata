@@ -64,7 +64,7 @@ import {
   buildFinishedCoverSelectors,
   effectiveFinishedIcon,
   FinishedCoverBadge,
-  resolveFinishedPlacement,
+  resolveFinishedPosition,
 } from "./covers";
 
 function nodes(node: React.ReactNode): React.ReactElement<any>[] {
@@ -100,6 +100,7 @@ describe("Finished cover badges", () => {
     expect(classic.css).toContain("contain:layout style paint");
     expect(classic.css).toContain("transition:opacity .15s ease-out .12s");
     expect(classic.css).not.toContain("backdrop-filter:blur(8px)");
+    expect(classic.css).not.toContain("decky-metadata-finished-offset");
 
     const resolved = buildFinishedCoverSelectors();
     expect(resolved.cover).toBe(".E6FHi-jyiIw-, ._1pwP4eeP1zQD7PEgmsep0W");
@@ -108,22 +109,14 @@ describe("Finished cover badges", () => {
     expect(resolved.css).toContain("._8yMpZzQWXLQ-.gpfocus ~ .decky-metadata-finished-banner-host");
   });
 
-  it("auto-avoids ProtonDB when both badges target the same top corner", () => {
+  it("falls back to the opposite top corner if legacy saved settings collide with ProtonDB", () => {
     protonDbState.effectiveEnabled = true;
     protonDbState.settings.coverPosition = "top-left";
 
-    expect(resolveFinishedPlacement({ style: "medallion", coverPosition: "top-left" }, "home")).toEqual({
-      position: "top-left",
-      offset: true,
-    });
-    expect(resolveFinishedPlacement({ style: "sash", coverPosition: "top-left" }, "home")).toEqual({
-      position: "top-right",
-      offset: false,
-    });
-    expect(resolveFinishedPlacement({ style: "banner", coverPosition: "top-left" }, "home")).toEqual({
-      position: "top-left",
-      offset: false,
-    });
+    expect(resolveFinishedPosition({ style: "medallion", coverPosition: "top-left" }, "home")).toBe("top-right");
+    expect(resolveFinishedPosition({ style: "sash", coverPosition: "top-left" }, "home")).toBe("top-right");
+    expect(resolveFinishedPosition({ style: "banner", coverPosition: "top-left" }, "home")).toBe("top-left");
+    expect(resolveFinishedPosition({ style: "medallion", coverPosition: "top-right" }, "home")).toBe("top-right");
   });
 
   it("prevents icon=none on medallion while allowing icon=none on banner, pill, and bookmark", () => {
@@ -141,7 +134,6 @@ describe("Finished cover badges", () => {
         finished: false,
         style: "medallion",
         position: "top-left",
-        offset: false,
         accent: "green",
         icon: "check",
         focusOnly: false,
@@ -155,7 +147,6 @@ describe("Finished cover badges", () => {
         finished: true,
         style,
         position: "top-right",
-        offset: style === "medallion",
         accent: "gold",
         customAccentColor: "#cc44ff",
         icon: style === "pill" ? "none" : "crown",

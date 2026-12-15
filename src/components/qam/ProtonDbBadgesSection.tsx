@@ -101,6 +101,7 @@ export function ProtonDbBadgesBody({
         />
         <DropdownItem
           label={t("qam.protondb.positionLabel")}
+          description={t("qam.protondb.positionDescription")}
           rgOptions={coverPositionOptions}
           selectedOption={settings.coverPosition}
           disabled={coverOptionsDisabled}
