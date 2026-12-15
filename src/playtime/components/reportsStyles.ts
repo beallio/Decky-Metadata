@@ -1433,7 +1433,6 @@ export const playtimeReportsCss = `
   position: absolute;
   top: 5px;
   height: 18px;
-  min-width: 10px;
   box-sizing: border-box;
   border-radius: 3px;
   cursor: pointer;

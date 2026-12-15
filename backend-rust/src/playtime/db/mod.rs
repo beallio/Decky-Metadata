@@ -29,6 +29,7 @@ pub const METHODS: &[&str] = &[
     "playtime_fetch_playtime_information",
     "playtime_all_time_summary",
     "playtime_per_game_overall_statistics",
+    "playtime_tracking_game_totals",
     "playtime_game_sessions",
     "playtime_get_association_candidates",
     "playtime_create_game_association",

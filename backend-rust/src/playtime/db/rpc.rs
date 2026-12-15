@@ -225,6 +225,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             })
             .await
         }
+        "playtime_tracking_game_totals" => {
+            db.with_conn(stats::playtime_tracking_game_totals).await
+        }
         "playtime_game_sessions" => {
             let game_id = arg(&args, 0)?
                 .as_str()

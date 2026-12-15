@@ -303,6 +303,70 @@ describe("PlayTimeEditorTab", () => {
     expect(tree.some((node) => node.type === "span" && node.props.children === "1 h")).toBe(true);
   });
 
+  it("ignores stale tracking rule saves after the selected game changes", async () => {
+    const firstProps = { appId: 1145350, steamAppId: 1145350, onOpenPlaytimeSettings: vi.fn() };
+    const secondProps = { appId: 2222222, steamAppId: null, onOpenPlaytimeSettings: vi.fn() };
+    const thirdProps = { appId: 3333333, steamAppId: null, onOpenPlaytimeSettings: vi.fn() };
+    const findDropdown = (tree: TestElement[]) =>
+      tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.trackingStatus")!;
+    const change = (tree: TestElement[], data: string) =>
+      (findDropdown(tree).props.onChange as (option: { data: string }) => void)({ data });
+
+    let tree = nodes(await renderWithEffects(() => PlayTimeEditorTab(firstProps)));
+    const staleSave = Promise.withResolvers<boolean>();
+    state.api.setGameTrackingStatus.mockReturnValueOnce(staleSave.promise);
+    change(tree, "pause");
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(firstProps)));
+    expect(findDropdown(tree).props.disabled).toBe(true);
+
+    state.api.getGameTrackingStatus.mockResolvedValue("hidden");
+    tree = nodes(await renderWithEffects(() => PlayTimeEditorTab(secondProps)));
+    expect(findDropdown(tree).props.selectedOption).toBe("hidden");
+    expect(findDropdown(tree).props.disabled).toBe(false);
+
+    const currentSave = Promise.withResolvers<boolean>();
+    state.api.setGameTrackingStatus.mockReturnValueOnce(currentSave.promise);
+    change(tree, "ignore");
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(secondProps)));
+    expect(findDropdown(tree).props.disabled).toBe(true);
+    expect(state.api.setGameTrackingStatus).toHaveBeenLastCalledWith({ game_id: "2222222", status: "ignore" });
+
+    staleSave.resolve(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(secondProps)));
+    expect(findDropdown(tree).props.selectedOption).toBe("hidden");
+    expect(findDropdown(tree).props.disabled).toBe(true);
+    expect(state.controller.refreshOverview).not.toHaveBeenCalled();
+
+    currentSave.resolve(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(secondProps)));
+    expect(findDropdown(tree).props.selectedOption).toBe("ignore");
+    expect(findDropdown(tree).props.disabled).toBe(false);
+    expect(state.controller.refreshOverview).toHaveBeenCalledOnce();
+
+    const staleError = Promise.withResolvers<boolean>();
+    state.api.setGameTrackingStatus.mockReturnValueOnce(staleError.promise);
+    change(tree, "pause");
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(secondProps)));
+    expect(findDropdown(tree).props.disabled).toBe(true);
+
+    state.api.getGameTrackingStatus.mockResolvedValue("default");
+    tree = nodes(await renderWithEffects(() => PlayTimeEditorTab(thirdProps)));
+    expect(findDropdown(tree).props.selectedOption).toBe("default");
+    expect(findDropdown(tree).props.disabled).toBe(false);
+
+    staleError.reject(new Error("stale failure"));
+    await Promise.resolve();
+    await Promise.resolve();
+    tree = nodes(renderOnce(() => PlayTimeEditorTab(thirdProps)));
+    expect(findDropdown(tree).props.selectedOption).toBe("default");
+    expect(findDropdown(tree).props.disabled).toBe(false);
+    expect(tree.some((node) => node.props.children === "stale failure")).toBe(false);
+  });
+
   it("renders empty-state summary copy cleanly when no playtime is recorded yet", async () => {
     state.api.perGameOverallStatistics.mockResolvedValue([]);
     state.api.allTimeSummary.mockResolvedValue({ active_days: 0, first_sessions: {} });

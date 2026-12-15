@@ -78,10 +78,13 @@ export function PlayTimeSection() {
   const pickerAbort = useRef<AbortController | null>(null);
   const activeUser = useRef(snapshot.currentUser);
   const feedbackUser = useRef(snapshot.currentUser);
+  const accountUser = useRef(snapshot.currentUser);
+  const previousSyncMode = useRef<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncResult, setSyncResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
   const [r2Busy, setR2Busy] = useState(false);
   activeUser.current = snapshot.currentUser;
+  if (snapshot.currentUser) accountUser.current = snapshot.currentUser;
   useEffect(() => () => pickerAbort.current?.abort(), []);
   useEffect(() => {
     if (feedbackUser.current !== snapshot.currentUser) {
@@ -103,7 +106,8 @@ export function PlayTimeSection() {
   const settings = snapshot.settings;
   const notice = featureConflictNotice(snapshot.conflict, t("playtimeSetup.title"), settings.enabled);
   const toolsDisabled = controlsDisabled || Boolean(snapshot.conflict.pluginName);
-  const accountDisplayName = snapshot.currentUser ? steamUserDisplayName(snapshot.currentUser) : "";
+  const accountDisplayUser = snapshot.currentUser || accountUser.current;
+  const accountDisplayName = accountDisplayUser ? steamUserDisplayName(accountDisplayUser) : "";
   const refreshSyncStatus = playtimeSetupStore.refreshSyncStatus;
   const refreshImportScan = playtimeSetupStore.refreshImportScan;
   const missingCredentials = Boolean(syncStatus && syncStatus.mode === "r2" && !syncStatus.r2.configured);
@@ -220,7 +224,7 @@ export function PlayTimeSection() {
       if (activeUser.current !== user) return;
       // Keep the local failure visible; refreshing still picks up the persisted last_error.
       setSyncResult({
-        text: missingCredentials ? credentialFailure : translateBackendError(error),
+        text: translateBackendError(error),
         tone: "error",
       });
       await refreshSyncStatus();
@@ -243,6 +247,8 @@ export function PlayTimeSection() {
         try {
           await syncDisconnect();
           if (activeUser.current !== user) { modal?.Close(); return; }
+          setSyncResult(null);
+          playtimeSetupStore.setSyncError("");
           await refreshSyncStatus();
           modal?.Close();
         } catch (error) {
@@ -255,11 +261,19 @@ export function PlayTimeSection() {
     />);
   };
 
+  useEffect(() => {
+    const mode = syncStatus?.mode ?? null;
+    if (mode === "none" && previousSyncMode.current !== "none") {
+      setSyncResult(null);
+      playtimeSetupStore.setSyncError("");
+    }
+    previousSyncMode.current = mode;
+  }, [syncStatus]);
   const persistedFailure = syncStatus?.last_error
     ? missingCredentials ? credentialFailure : translateBackendError(syncStatus.last_error)
     : "";
   const manualFailure = syncResult?.tone === "error" ? syncResult.text : "";
-  const syncFailure = syncError || manualFailure || (syncResult ? "" : persistedFailure);
+  const syncFailure = syncError || manualFailure || persistedFailure;
   const canImport = Boolean(scan?.available && (
     scan.accounts.some((account) => !account.already_imported)
     || Boolean(scan.legacy?.present && !scan.legacy.already_imported)
@@ -283,9 +297,9 @@ export function PlayTimeSection() {
 
   return <>
     <DialogControlsSection>
-      {snapshot.currentUser ? <Field
+      {accountDisplayUser ? <Field
         label={t("playtimeSetup.activeAccount")}
-        description={accountDisplayName !== snapshot.currentUser ? snapshot.currentUser : undefined}
+        description={accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined}
         focusable={false}
       >
         {accountDisplayName}

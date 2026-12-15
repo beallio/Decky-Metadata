@@ -556,6 +556,46 @@ pub fn per_game_overall_statistics(
     Ok(Value::Array(result))
 }
 
+pub fn playtime_tracking_game_totals(connection: &Connection) -> Result<Value, String> {
+    let identities = identity(connection)?;
+    let mut statement = connection
+        .prepare(
+            "SELECT game_id, SUM(duration) FROM play_time
+             WHERE game_id IS NOT NULL AND duration IS NOT NULL
+             GROUP BY game_id ORDER BY game_id",
+        )
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?))
+        })
+        .map_err(|error| error.to_string())?;
+    let mut component_totals: BTreeMap<String, f64> = BTreeMap::new();
+    for row in rows {
+        let (game_id, total) = row.map_err(|error| error.to_string())?;
+        let key = identities
+            .component(&game_id)
+            .map_or_else(|| game_id.clone(), |component| component.canonical_id.clone());
+        *component_totals.entry(key).or_insert(0.0) += total;
+    }
+    let mut totals: BTreeMap<String, f64> = BTreeMap::new();
+    for (canonical_id, total) in component_totals {
+        if let Some(component) = identities.component(&canonical_id) {
+            for member in &component.members {
+                totals.insert(member.clone(), total);
+            }
+        } else {
+            totals.insert(canonical_id, total);
+        }
+    }
+    Ok(Value::Array(
+        totals
+            .into_iter()
+            .map(|(game_id, total_time)| json!({ "gameId": game_id, "totalTime": total_time }))
+            .collect(),
+    ))
+}
+
 pub fn playtime_information(
     connection: &Connection,
     scope: &str,
@@ -1545,6 +1585,48 @@ mod tests {
                 "active_days": 1,
                 "first_sessions": {"visible": "2025-01-05T10:00:00"}
             })
+        );
+    }
+    #[test]
+    fn tracking_game_totals_include_hidden_ignored_and_linked_members() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES
+                     ('hidden', 'Hidden'), ('ignored', 'Ignored'),
+                     ('linked-parent', 'Linked parent'), ('linked-child', 'Linked child'),
+                     ('unplayed', 'Unplayed');
+                 INSERT INTO game_association(parent_game_id, child_game_id)
+                     VALUES ('linked-parent', 'linked-child');
+                 INSERT INTO game_tracking_status(game_id, status)
+                     VALUES ('hidden', 'hidden'), ('ignored', 'ignore');
+                 INSERT INTO play_time(date_time, duration, game_id, device_id)
+                     VALUES ('2025-01-01T10:00:00', 5, 'hidden', 'device-a'),
+                            ('2025-01-01T11:00:00', 7, 'ignored', 'device-a'),
+                            ('2025-01-02T10:00:00', 20, 'linked-child', 'device-a'),
+                            ('2025-01-02T11:00:00', 14, 'linked-child', 'device-b');",
+            )
+            .unwrap();
+        let totals = playtime_tracking_game_totals(&connection).unwrap();
+        let totals: BTreeMap<String, f64> = totals
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| {
+                (
+                    entry["gameId"].as_str().unwrap().to_owned(),
+                    entry["totalTime"].as_f64().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            totals,
+            BTreeMap::from([
+                ("hidden".to_owned(), 5.0),
+                ("ignored".to_owned(), 7.0),
+                ("linked-parent".to_owned(), 34.0),
+                ("linked-child".to_owned(), 34.0),
+            ])
         );
     }
     #[test]

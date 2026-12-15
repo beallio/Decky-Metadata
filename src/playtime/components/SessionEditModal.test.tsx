@@ -54,9 +54,21 @@ vi.mock("../../i18n", () => {
     const date = new Date(value);
     return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
   };
+  const templates: Record<string, string> = {
+    "playtimeCore.units.daysShort": "{{value}} d",
+    "playtimeCore.units.hoursShort": "{{value}} h",
+    "playtimeCore.units.minutesShort": "{{value}} min",
+    "playtimeCore.units.secondsShort": "{{value}} s",
+  };
+  const translate = (key: string, options?: Record<string, unknown>) => {
+    const template = templates[key] ?? key;
+    return template.replace(/\{\{(\w+)\}\}/g, (match, name: string) => (
+      options && name in options ? String(options[name]) : match
+    ));
+  };
   return {
-    useT: () => (key: string) => key,
-    t: (key: string) => key,
+    useT: () => translate,
+    t: translate,
     formatNumber: (value: number) => String(value),
     formatDate: (value: Date | number) => `D(${stamp(value)})`,
     formatTime: (value: Date | number) => `T(${clock(value)})`,
@@ -168,6 +180,57 @@ describe("SessionEditModal", () => {
     });
     tree = view(props);
     expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(false);
+  });
+
+  it("enables Reset after an invalid date or time edit while keeping Save disabled", () => {
+    const props = makeProps();
+    let tree = view(props);
+    const date = () => tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.sessionDateLabel")!;
+    const start = () => tree.find((node) => node.type === "TextField" && node.props.label === "playtimeScreens.sessionStartTimeLabel")!;
+    const reset = () => tree.find((node) => node.type === "ButtonItem" && node.props["data-session-action"] === "reset")!;
+    expect(reset().props.disabled).toBe(true);
+
+    (date().props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "2026-02-30" } });
+    tree = view(props);
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+    expect(reset().props.disabled).toBe(false);
+
+    (reset().props.onClick as () => void)();
+    tree = view(props);
+    expect(date().props.value).toBe("2026-01-02");
+    expect(start().props.value).toBe("10:00");
+    expect(reset().props.disabled).toBe(true);
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+
+    (start().props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "25:00" } });
+    tree = view(props);
+    expect(tree.find((node) => node.type === "ConfirmModal")!.props.bOKDisabled).toBe(true);
+    expect(reset().props.disabled).toBe(false);
+  });
+
+  it("preserves seconds in original, delta and new duration summaries", () => {
+    const props = makeProps({ session: { ...session, duration: 45 } });
+    let tree = view(props);
+    const summaryValues = () => tree
+      .filter((node) => String(node.props.className ?? "").includes("__adj-summary-value"))
+      .map((node) => node.props.children);
+    const delta = () => tree.find((node) => String(node.props.className ?? "").includes("__adj-summary-delta"))!.props.children;
+    expect(summaryValues()).toEqual(["45 s", "45 s"]);
+    expect(delta()).toBe("playtimeScreens.noChange");
+
+    (tree.find((node) => node.type === "ToggleField" && node.props["data-session-action"] === "toggle-exact")!.props.onChange as (checked: boolean) => void)(true);
+    tree = view(props);
+    const setExact = (label: string, value: string) => {
+      (tree.find((node) => node.type === "TextField" && node.props.label === label)!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value } });
+      tree = view(props);
+    };
+    setExact("playtimeScreens.seconds", "0");
+    setExact("playtimeScreens.minutes", "1");
+    expect(summaryValues()).toEqual(["45 s", "1 min"]);
+    expect(delta()).toBe("+15 s");
+    setExact("playtimeScreens.seconds", "15");
+    expect(summaryValues()).toEqual(["45 s", "1 min 15 s"]);
+    expect(delta()).toBe("+30 s");
   });
 
   it("resets the original date, start time and duration together", async () => {

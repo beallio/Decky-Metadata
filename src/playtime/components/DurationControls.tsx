@@ -40,7 +40,7 @@ export function DurationControls({
   disabled = false,
 }: DurationControlsProps): JSX.Element {
   const t = useT();
-  const value = Math.max(minSeconds, Math.min(MAX_DURATION_SECONDS, Math.round(seconds)));
+  const value = Math.max(0, Math.min(MAX_DURATION_SECONDS, Math.round(seconds)));
   const parts = [Math.floor(value / 3600), Math.floor(value / 60) % 60, value % 60];
 
   // Shared by every edit path so nudges, steppers and typing keep the same bounds.
@@ -49,9 +49,14 @@ export function DurationControls({
 
   const setPart = (index: number, raw: string) => {
     const part = Math.max(0, Math.min(UNIT_MAX[index]!, Math.floor(Number(raw || "0") || 0)));
-    const next = [parts[0], parts[1], parts[2]];
-    next[index] = part;
-    onChange(clamp(next[0]! * 3600 + next[1]! * 60 + next[2]!));
+    onChange((current) => {
+      const currentValue = Math.max(0, Math.min(MAX_DURATION_SECONDS, Math.round(current)));
+      const next = [Math.floor(currentValue / 3600), Math.floor(currentValue / 60) % 60, currentValue % 60];
+      next[index] = part;
+      const total = Math.max(0, Math.min(MAX_DURATION_SECONDS, Math.round(next[0]! * 3600 + next[1]! * 60 + next[2]!)));
+      // Exact entry may pass through zero while clearing a unit.
+      return total === 0 ? 0 : clamp(total);
+    });
   };
 
   return (

@@ -153,6 +153,14 @@ export function confirmDeletePlaytimeSession({
 /** Mirrors the backend's MAX_SESSION_SECONDS so an invalid draft never reaches it. */
 const MAX_SESSION_SECONDS = 7 * 24 * 60 * 60;
 
+function formatSessionSummaryDuration(seconds: number, displayTime: PlaytimeDisplayTime): string {
+  const total = Math.max(0, Math.floor(seconds));
+  return formatPlaytimeDuration(total, {
+    ...displayTime,
+    showSeconds: displayTime.showSeconds || total % 60 !== 0,
+  });
+}
+
 export type SessionEditModalProps = {
   gameName: string;
   session: PlaytimeSession;
@@ -186,7 +194,8 @@ export function SessionEditModal({
   const builtIso = buildSessionIso(datePart, timePart, initialParsed.secondsPart);
   const deltaSeconds = draftSeconds - origSeconds;
   const origIso = buildSessionIso(initialParsed.datePart, initialParsed.timePart, initialParsed.secondsPart);
-  const changed = deltaSeconds !== 0 || (builtIso !== null && builtIso !== origIso);
+  const rawDateTimeChanged = datePart !== initialParsed.datePart || timePart !== initialParsed.timePart;
+  const changed = deltaSeconds !== 0 || rawDateTimeChanged || (builtIso !== null && builtIso !== origIso);
   const canSave = Boolean(session.sessionId && builtIso && draftSeconds > 0 && changed && !busy);
   const handleSave = async () => {
     if (!session.sessionId || !builtIso || !canSave) {
@@ -239,7 +248,7 @@ export function SessionEditModal({
 
   const deltaText = deltaSeconds === 0
     ? (changed ? t("playtimeScreens.timeMoved") : t("playtimeScreens.noChange"))
-    : `${deltaSeconds > 0 ? "+" : "−"}${formatPlaytimeDuration(Math.abs(deltaSeconds), displayTime)}`;
+    : `${deltaSeconds > 0 ? "+" : "−"}${formatSessionSummaryDuration(Math.abs(deltaSeconds), displayTime)}`;
 
   return (
     <ConfirmModal
@@ -266,7 +275,7 @@ export function SessionEditModal({
                   {t("playtimeScreens.originalDuration")}
                 </div>
                 <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                  {formatPlaytimeDuration(origSeconds, displayTime)}
+                  {formatSessionSummaryDuration(origSeconds, displayTime)}
                 </div>
               </div>
               <div
@@ -279,7 +288,7 @@ export function SessionEditModal({
                   {t("playtimeScreens.newDuration")}
                 </div>
                 <div className={`${playtimeReportsClass}__adj-summary-value`}>
-                  {formatPlaytimeDuration(draftSeconds, displayTime)}
+                  {formatSessionSummaryDuration(draftSeconds, displayTime)}
                 </div>
               </div>
             </div>

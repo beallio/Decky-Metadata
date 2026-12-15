@@ -214,6 +214,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
       setLoading(false);
     }).catch((cause: unknown) => {
       if (cancelled) return;
+      setDaily(null);
+      setLoadedFor(null);
       setError(translateBackendError(cause));
       setLoading(false);
     });

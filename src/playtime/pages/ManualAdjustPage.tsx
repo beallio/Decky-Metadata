@@ -291,6 +291,7 @@ export function ManageGamePlaytimeModal({
   const [sessionsTotal, setSessionsTotal] = useState(totalSessions);
   const [sessionsLoading, setSessionsLoading] = useState(false);
   const [sessionsLoadedFor, setSessionsLoadedFor] = useState<string | null>(null);
+  const [sessionsError, setSessionsError] = useState("");
   const [sessionsRefresh, setSessionsRefresh] = useState(0);
   const [sessionsHasMore, setSessionsHasMore] = useState(false);
   const [loadingMoreSessions, setLoadingMoreSessions] = useState(false);
@@ -305,7 +306,7 @@ export function ManageGamePlaytimeModal({
   useEffect(() => {
     let cancelled = false;
     setSessionsLoading(true);
-    setError("");
+    setSessionsError("");
     void gameSessions(game.id, null, null, "all", 0, 50, "newest")
       .then((page) => {
         if (cancelled) return;
@@ -314,11 +315,12 @@ export function ManageGamePlaytimeModal({
         setSessionsHasMore(Boolean(page.hasNext));
         setSessionsTotal(page.total ?? page.sessions?.length ?? 0);
         setSessionsLoadedFor(game.id);
+        setSessionsError("");
         setSessionsLoading(false);
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setError(translateBackendError(cause));
+        setSessionsError(translateBackendError(cause));
         setSessionsLoading(false);
       });
     return () => { cancelled = true; };
@@ -345,8 +347,9 @@ export function ManageGamePlaytimeModal({
     return () => view.clearTimeout(timer);
   }, []);
 
-  // Always reset the single modal scroll pane to the top when switching tabs or finishing initial session load.
+  // Reset the modal scroll pane on tab switches and when the sessions tab finishes loading, never from a background prefetch.
   useEffect(() => {
+    if (activeTab !== "sessions") return;
     const scrollEl = modalRootRef.current?.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
     if (scrollEl) scrollEl.scrollTop = 0;
   }, [activeTab, sessionsLoadedFor]);
@@ -366,6 +369,9 @@ export function ManageGamePlaytimeModal({
     const keepOnTabBar = fromTabBar || Boolean(focused?.closest?.("[data-manage-tab]"));
     setActiveTab(next);
     setError("");
+    if (next === "sessions" && sessionsLoadedFor !== game.id && sessionsError && !sessionsLoading) {
+      setSessionsRefresh((count) => count + 1);
+    }
     const scrollEl = modalRootRef.current?.querySelector<HTMLElement>(`.${playtimeReportsClass}__manage-scroll`);
     if (scrollEl) scrollEl.scrollTop = 0;
     const view = modalRootRef.current?.ownerDocument?.defaultView;
@@ -408,6 +414,7 @@ export function ManageGamePlaytimeModal({
     const rowButtons = root?.querySelectorAll("[data-manage-session-edit]");
     takeNativeFocus(rowButtons?.[rowButtons.length - 1] ?? root?.querySelector('[data-manage-action="close"]') ?? null);
     setLoadingMoreSessions(true);
+    setSessionsError("");
     try {
       const request = olderSessionsRequest(sessions.length, sessionsOffsetRef.current);
       const page = await gameSessions(game.id, null, null, "all", request.offset, request.limit, "newest");
@@ -431,7 +438,7 @@ export function ManageGamePlaytimeModal({
       }
       setSessionsHasMore(Boolean(page.hasNext) && received.length > 0);
     } catch (cause) {
-      setError(translateBackendError(cause));
+      setSessionsError(translateBackendError(cause));
     } finally {
       setLoadingMoreSessions(false);
     }
@@ -703,6 +710,7 @@ export function ManageGamePlaytimeModal({
             <>
               <DialogControlsSection style={{ marginTop: 0 }}>
                 <SettingsSectionHeader>{t("playtimeScreens.recordedSessionsHeading")}</SettingsSectionHeader>
+                {sessionsError ? <PlayTimeMessage error>{sessionsError}</PlayTimeMessage> : null}
                 {sessionsLoading && sessionsLoadedFor !== game.id ? (
                   <PlayTimeMessage>{t("playtimeSetup.loading")}</PlayTimeMessage>
                 ) : sessions.length > 0 ? (
@@ -717,7 +725,7 @@ export function ManageGamePlaytimeModal({
                       const isManual = item.migrated === "manually-changed";
                       const isNegative = item.duration < 0;
                       const absSeconds = Math.abs(item.duration);
-                      const isShortSession = !isManual && absSeconds > 0 && absSeconds < 60;
+                      const isShortSession = !isManual && item.duration >= 0 && item.duration < 60;
                       const rowDisplayTime = absSeconds > 0 && absSeconds < 60
                         ? { ...displayTime, showSeconds: true }
                         : displayTime;
@@ -792,7 +800,7 @@ export function ManageGamePlaytimeModal({
                       );
                     })}
                   </Focusable>
-                ) : (
+                ) : sessionsError ? null : (
                   <PlayTimeMessage>{t("playtimeScreens.editorNoSessionsRecorded")}</PlayTimeMessage>
                 )}
 

@@ -964,4 +964,85 @@ describe("PlayTime settings setup", () => {
     expect(banner).toBeDefined();
     expect(nodes(next).find((node) => node.type === "ButtonLabel")?.props?.children).toBe("playtimeSetup.retry");
   });
+
+  it("clears the successful sync result when R2 is disconnected and sync mode becomes none", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "r2",
+      r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    await settle();
+    const synced = await mountedSection();
+    const success = nodes(synced).find((node) => node.type === "div" && node.props?.style?.status === "success");
+    expect(success?.props?.children).toContain("playtimeSetup.syncPublished");
+    const oldSuccessText = String(success?.props?.children);
+
+    harness.api.syncDisconnect.mockImplementationOnce(async () => {
+      harness.syncStatusValue = {
+        ...harness.syncStatusValue,
+        mode: "none",
+        r2: { configured: false, bucket: null, endpoint_host: null },
+      };
+      return { mode: "none" as const };
+    });
+    const parentSlots = harness.slots;
+    const parentCursor = harness.cursor;
+    control(synced, "ButtonItem", "playtimeSetup.disconnectR2")!.props?.onClick();
+    // ConfirmModal is a stub string, so restore the section's hook state that showModal reset for the dialog.
+    harness.slots = parentSlots;
+    harness.cursor = parentCursor;
+    const confirm = nodes(harness.modal).find((node) => node.type === "ConfirmModal")!;
+    await confirm.props?.onOK();
+    await settle();
+
+    const after = await mountedSection();
+    expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
+    expect(nodes(after).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(false);
+    expect(nodes(after).some((node) => node.type === "div" && String(node.props?.children).includes("playtimeSetup.syncPublished"))).toBe(false);
+    expect(nodes(after).some((node) => node.type === "div" && String(node.props?.children).includes(oldSuccessText))).toBe(false);
+  });
+
+  it("keeps a persisted sync failure visible alongside a successful sync result", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "syncthing",
+      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      last_error: "disk full",
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    const tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.manualSync")!.props?.onClick();
+    await settle();
+    await settle();
+
+    const after = await mountedSection();
+    expect(nodes(after).find((node) => node.type === "div" && node.props?.style?.status === "success")?.props?.children)
+      .toContain("playtimeSetup.syncPublished");
+    const failures = syncErrorBanners(after);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]?.props?.children).toBe("disk full");
+  });
+
+  it("keeps the active account visible when the snapshot user briefly clears after enabling", async () => {
+    harness.snapshot.settings.enabled = false;
+    const tree = await mountedSection();
+    const toggle = control(tree, "ToggleField", "playtimeSetup.enableLabel")!;
+    toggle.props?.onChange(true);
+    expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
+
+    harness.snapshot = { ...harness.snapshot, currentUser: null };
+    const duringSwitch = await mountedSection();
+    const account = nodes(duringSwitch).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount");
+    expect(account).toBeDefined();
+    expect(account?.props?.children).toBe("76561198000000001");
+
+    harness.snapshot = { ...harness.snapshot, currentUser: "76561198000000001" };
+    const restored = await mountedSection();
+    expect(nodes(restored).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount")?.props?.children)
+      .toBe("76561198000000001");
+  });
 });

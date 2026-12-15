@@ -37,6 +37,7 @@ const state = vi.hoisted(() => ({
     dailyStatisticsForPeriod: vi.fn(),
     allTimeSummary: vi.fn(),
     perGameOverallStatistics: vi.fn(),
+    trackingGameTotals: vi.fn(),
     statisticsForLastTwoWeeks: vi.fn(),
     gameSessions: vi.fn(),
     applyManualTimeCorrection: vi.fn(),
@@ -399,6 +400,7 @@ beforeEach(() => {
   state.api.dailyStatisticsForPeriod.mockImplementation(async ({ start_date }: { start_date: string }) => daily(start_date));
   state.api.allTimeSummary.mockResolvedValue({ active_days: 3, first_sessions: { "42": session.date } });
   state.api.perGameOverallStatistics.mockResolvedValue(overall);
+  state.api.trackingGameTotals.mockResolvedValue([{ gameId: game.id, totalTime: 7200 }]);
   state.api.statisticsForLastTwoWeeks.mockResolvedValue([{ game, totalTime: 3600, lastPlayedDate: session.date, aliasesId: null }]);
   state.api.gameSessions.mockResolvedValue({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: true });
   state.api.applyManualTimeCorrection.mockResolvedValue(null);
@@ -957,6 +959,79 @@ describe("PlayTime screens", () => {
     expect(tree.some((node) => node.props["data-manage-session-edit"] === "sess-1" || node.props["data-manage-session-delete"] === "sess-1")).toBe(true);
   });
 
+  it("shows a failed sessions prefetch in Sessions and retries when switching tabs", async () => {
+    state.api.gameSessions
+      .mockRejectedValueOnce(new Error("sessions prefetch failed"))
+      .mockResolvedValueOnce({ sessions: [session], offset: 0, limit: 50, total: 1, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    let tree = nodes(await renderWithEffects(renderModal));
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(1);
+    expect(activeManageTab(tree)).toBe("adjust");
+    // Prefetch failures belong to Sessions, not the Adjust action error.
+    expect(activeManageContent(tree).some((node) => node.props.children === "sessions prefetch failed")).toBe(false);
+    expect(activeManageContent(tree).some((node) => node.props.children === "playtimeScreens.editorNoSessionsRecorded")).toBe(false);
+
+    // Switching to Sessions shows the session error instead of claiming no sessions exist.
+    press(manageTabButtons(tree).find((tab) => tab.props["data-manage-tab"] === "sessions")!);
+    tree = nodes(renderOnce(renderModal));
+    expect(activeManageTab(tree)).toBe("sessions");
+    expect(activeManageContent(tree).some((node) => node.props.children === "sessions prefetch failed")).toBe(true);
+    expect(activeManageContent(tree).some((node) => node.props.children === "playtimeScreens.editorNoSessionsRecorded")).toBe(false);
+
+    // Switching to Sessions retries the prefetch and recovers the recorded rows.
+    for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+    await settleAsync();
+    tree = nodes(renderOnce(renderModal));
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(2);
+    expect(activeManageContent(tree).some((node) => node.props.children === "sessions prefetch failed")).toBe(false);
+    expect(activeManageContent(tree).some((node) => node.props["data-manage-session-delete"] === session.sessionId)).toBe(true);
+  });
+
+  it("does not reset the Adjust scroll position when the background sessions prefetch completes", async () => {
+    const pendingSessions = Promise.withResolvers<{
+      sessions: PlaytimeSession[];
+      offset: number;
+      limit: number;
+      hasPrev: boolean;
+      hasNext: boolean;
+    }>();
+    state.api.gameSessions.mockImplementationOnce(() => pendingSessions.promise);
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 3600,
+      totalSessions: 1,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    let view = renderOnce(renderModal);
+    runPendingEffects();
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(1);
+    let tree = nodes(view);
+    const host = tree.find((node) => node.type === "Focusable"
+      && typeof node.props.onButtonDown === "function"
+      && typeof node.props.ref === "object"
+      && node.props.ref !== null)!;
+    const scrollEl = { scrollTop: 260 } as HTMLElement;
+    (host.props.ref as { current: unknown }).current = {
+      querySelector: (selector: string) => selector.includes("__manage-scroll") ? scrollEl : null,
+    };
+    pendingSessions.resolve({ sessions: [session], offset: 0, limit: 50, hasPrev: false, hasNext: false });
+    await settleAsync();
+    view = renderOnce(renderModal);
+    runPendingEffects();
+    tree = nodes(view);
+    expect(activeManageTab(tree)).toBe("adjust");
+    expect(scrollEl.scrollTop).toBe(260);
+  });
+
   it("highlights the entire Linked games group row on focus instead of only the toggle sub-region", async () => {
     state.api.getAllGameAssociations.mockResolvedValue([
       { parentGameId: "1145350", parentGameName: "Hades II", childGameId: "3430092508", childGameName: "Hades II (Epic)", createdAt: null },
@@ -1372,6 +1447,30 @@ describe("PlayTime screens", () => {
     expect(rowText).toContain("playtimeScreens.shortSessionTag");
   });
 
+  it("tags zero-second non-manual sessions as short without tagging manual or negative rows", async () => {
+    const zero = { sessionId: "sess-zero", date: "2026-01-02T10:00:00", duration: 0, migrated: null, checksum: null, deviceId: "local" };
+    const manual = { sessionId: "sess-manual", date: "2026-01-02T11:00:00", duration: 30, migrated: "manually-changed", checksum: null, deviceId: "local" };
+    const negative = { sessionId: "sess-negative", date: "2026-01-02T12:00:00", duration: -30, migrated: null, checksum: null, deviceId: "local" };
+    state.api.gameSessions.mockResolvedValue({ sessions: [zero, manual, negative], offset: 0, limit: 50, total: 3, hasPrev: false, hasNext: false });
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 0,
+      totalSessions: 3,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      localDeviceId: "local",
+      onChanged: vi.fn(),
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    const content = activeManageContent(tree);
+    const zeroRow = content.find((node) => node.props["data-manage-session-edit"] === "sess-zero")!;
+    expect(JSON.stringify(nodes(zeroRow))).toContain("playtimeScreens.shortSessionTag");
+    const manualRow = content.find((node) => node.props["data-manage-session-delete"] === "sess-manual")!;
+    expect(JSON.stringify(nodes(manualRow))).not.toContain("playtimeScreens.shortSessionTag");
+    expect(JSON.stringify(nodes(manualRow))).toContain("playtimeScreens.manual");
+    const negativeRow = content.find((node) => node.props["data-manage-session-edit"] === "sess-negative")!;
+    expect(JSON.stringify(nodes(negativeRow))).not.toContain("playtimeScreens.shortSessionTag");
+  });
+
   it("keeps advancing past the backend's one-page limit even when synced newer rows repeat shown ones", () => {
     expect(olderSessionsRequest(4950, 4950)).toEqual({ offset: 0, limit: 5000, replace: true });
     // 5000 shown; sync inserted 50 newer rows, so OFFSET 5000 returns 50 rows already shown.
@@ -1392,10 +1491,10 @@ describe("PlayTime screens", () => {
     // Report-style list header: no inline TextField or Clear search button at the top.
     expect(tree.some((node) => node.type === "TextField")).toBe(false);
     expect(tree.some((node) => node.props["data-manage-action"] === "clear-search")).toBe(false);
-    // Game rows match the Game Report styling (default report variant, bar/share metadata, not picker variant).
+    // Game rows use the shared report-style row with bar/share metadata.
     const initialRows = reportGameRows(tree);
     expect(initialRows).toHaveLength(1);
-    expect(String(initialRows[0]!.props.className ?? "")).not.toContain("__game-row--picker");
+    expect(String(initialRows[0]!.props.className ?? "")).toContain("__game-row");
     const rowNodes = nodes(initialRows[0]!);
     expect(rowNodes.some((node) => String(node.props.className ?? "").includes("__row-bar-fill"))).toBe(true);
     expect(rowNodes.some((node) => String(node.props.className ?? "").includes("__row-share") && node.props.children === "playtimeScreens.allTimeShare")).toBe(true);
@@ -1627,10 +1726,10 @@ describe("PlayTime screens", () => {
       { game: beta, files: [] },
       { game: gamma, files: [] },
     ]);
-    state.api.perGameOverallStatistics.mockResolvedValue([
-      { game: alpha, totalTime: 600, totalSessions: 1, lastSession: null },
-      { game: beta, totalTime: 7200, totalSessions: 4, lastSession: null },
-      { game: gamma, totalTime: 0, totalSessions: 0, lastSession: null },
+    state.api.trackingGameTotals.mockResolvedValue([
+      { gameId: alpha.id, totalTime: 600 },
+      { gameId: beta.id, totalTime: 7200 },
+      { gameId: gamma.id, totalTime: 0 },
     ]);
     state.api.getAllTrackingConfigs.mockResolvedValue([
       { gameId: alpha.id, gameName: alpha.name, status: "pause" },
@@ -1686,6 +1785,112 @@ describe("PlayTime screens", () => {
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("10");
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("20");
     expect(state.api.removeGameTrackingStatus).toHaveBeenCalledWith("30");
+  });
+
+  it("shows and sorts tracking rule playtime from trackingGameTotals for hidden, ignored and linked member games", async () => {
+    const hiddenGame = { id: "hidden", name: "Hidden Game" };
+    const ignoredGame = { id: "ignored", name: "Ignored Game" };
+    const linkedChild = { id: "linked-child", name: "Linked Child" };
+    state.api.getGamesDictionary.mockResolvedValue([hiddenGame, ignoredGame, linkedChild].map((entry) => ({ game: entry, files: [] })));
+    state.api.getAllTrackingConfigs.mockResolvedValue([
+      { gameId: hiddenGame.id, gameName: hiddenGame.name, status: "hidden" },
+      { gameId: ignoredGame.id, gameName: ignoredGame.name, status: "ignore" },
+      { gameId: linkedChild.id, gameName: linkedChild.name, status: "pause" },
+    ]);
+    state.api.trackingGameTotals.mockResolvedValue([
+      { gameId: hiddenGame.id, totalTime: 300 },
+      { gameId: ignoredGame.id, totalTime: 420 },
+      { gameId: linkedChild.id, totalTime: 2040 },
+    ]);
+    let tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    expect(state.api.trackingGameTotals).toHaveBeenCalledOnce();
+    // Linked members and hidden/ignored rules still receive real totals instead of stats that hide them.
+    const descText = (gameId: string) => nodes(tree.find((node) => node.props["data-tracking-rule"] === gameId)!)
+      .find((node) => String(node.props.className ?? "").includes("__tracking-row-desc"))?.props.children;
+    expect(descText(hiddenGame.id)).toBe("playtimeScreens.trackingRowHiddenWithTime · playtimeScreens.filterSourceNonSteam");
+    expect(descText(ignoredGame.id)).toBe("playtimeScreens.trackingRowIgnoreWithTime · playtimeScreens.filterSourceNonSteam");
+    expect(descText(linkedChild.id)).toBe("playtimeScreens.trackingRowPauseWithTime · playtimeScreens.filterSourceNonSteam");
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.trackingRowHiddenWithTime")!.options).toEqual({ duration: "5 min" });
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.trackingRowIgnoreWithTime")!.options).toEqual({ duration: "7 min" });
+    expect(state.tCalls.find((call) => call.key === "playtimeScreens.trackingRowPauseWithTime")!.options).toEqual({ duration: "34 min" });
+
+    // Playtime sort orders by those totals.
+    press(tree.find((node) => node.props["data-tracking-action"] === "sort")!);
+    const sortMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (sortMenu.find((node) => node.type === "MenuItem" && node.props["data-tracking-sort"] === "playtime")!.props.onSelected as () => void)();
+    tree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    const ruleIds = tree
+      .filter((node) => typeof node.props["data-tracking-rule"] === "string")
+      .map((node) => node.props["data-tracking-rule"]);
+    expect(ruleIds).toEqual(["linked-child", "ignored", "hidden"]);
+  });
+
+  it("applies a pending AddRule cover reply after the picker filter changes", async () => {
+    const firstGame = { id: "3000000001", name: "Heroic One" };
+    const secondGame = { id: "3000000002", name: "Heroic Two" };
+    state.api.getAllTrackingConfigs.mockResolvedValue([]);
+    state.api.getGamesDictionary.mockResolvedValue([firstGame, secondGame].map((entry) => ({ game: entry, files: [] })));
+    const pendingCovers = Promise.withResolvers<{ covers: Record<string, string> }>();
+    state.api.resolveCovers.mockImplementationOnce(() => pendingCovers.promise);
+    const pageTree = nodes(await renderWithEffects(() => TrackingStatusPage()));
+    const addRule = pageTree.find((node) => node.type === "ButtonItem" && node.props.label === "playtimeScreens.addGameRule")!;
+    (addRule.props.onClick as () => void)();
+    const trackingModal = (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>).props.modal;
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const closeTracking = vi.fn();
+    const renderAddRule = () => (trackingModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...trackingModal.props,
+      closeModal: closeTracking,
+    });
+    let trackingTree = nodes(await renderWithEffects(renderAddRule));
+    expect(state.api.resolveCovers).toHaveBeenCalledWith([
+      { game_id: firstGame.id, name: firstGame.name, allow_online: true },
+      { game_id: secondGame.id, name: secondGame.name, allow_online: true },
+    ]);
+    expect(trackingTree.some((node) => node.type === "img" && node.props.src === "https://cdn.example/heroic-one.jpg")).toBe(false);
+
+    // Narrow the picker while the cover lookup is still in flight; the reply must still land.
+    const savedStates = state.states;
+    const savedMemos = state.memoValues;
+    const savedMemoDeps = state.memoDeps;
+    const savedEffectDeps = state.effectDeps;
+    const savedEffectCleanup = state.effectCleanup;
+    press(trackingTree.find((node) => node.props["data-tracking-action"] === "pick-filter")!);
+    const filterModal = (lastCall(state.ui.showModal.mock.calls)[0] as React.ReactElement<{ modal: React.ReactElement<Record<string, unknown>> }>).props.modal;
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    const renderFilter = () => (filterModal.type as (props: Record<string, unknown>) => React.ReactNode)({
+      ...filterModal.props,
+      closeModal: vi.fn(),
+    });
+    let filterTree = nodes(renderFilter());
+    (filterTree.find((node) => node.type === "TextField")!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "one" } });
+    state.hookCursor = 0;
+    filterTree = nodes(renderFilter());
+    const filterConfirm = filterTree.find((node) => node.type === "ConfirmModal")!;
+    state.states = savedStates;
+    state.memoValues = savedMemos;
+    state.memoDeps = savedMemoDeps;
+    state.effectDeps = savedEffectDeps;
+    state.effectCleanup = savedEffectCleanup;
+    (filterConfirm.props.onOK as () => void)();
+    trackingTree = nodes(await renderWithEffects(renderAddRule));
+    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === firstGame.id)).toBe(true);
+    expect(trackingTree.some((node) => node.props["data-tracking-pick"] === secondGame.id)).toBe(false);
+
+    pendingCovers.resolve({ covers: { [firstGame.id]: "https://cdn.example/heroic-one.jpg" } });
+    await settleAsync();
+    trackingTree = nodes(renderOnce(renderAddRule));
+    expect(trackingTree.some((node) => node.type === "img" && node.props.src === "https://cdn.example/heroic-one.jpg")).toBe(true);
   });
 
   it("requires confirmation before dissolving an association from the group Manage menu", async () => {
@@ -2233,6 +2438,43 @@ describe("PlayTime screens", () => {
     const after = nodes(await renderWithEffects(renderModal));
     expect(after.some((node) => node.props.children === "playtimeScreens.cleanupChanged")).toBe(true);
     expect(activeManageContent(after).some((node) => node.props["data-manage-session-delete"] === session.sessionId)).toBe(true);
+  });
+
+  it("releases cleanup busy after a coded stale-token failure so the preview can be retried", async () => {
+    const staleError = Object.assign(new Error("cleanup preview expired"), { code: "playtime_cleanup_changed" });
+    state.api.cleanupShortSessions
+      .mockResolvedValueOnce({ count: 2, seconds: 30, token: "stale-preview" })
+      .mockRejectedValueOnce(staleError)
+      .mockResolvedValueOnce({ count: 0, seconds: 0, token: "empty-preview" });
+    const closeModal = vi.fn();
+    const onChanged = vi.fn();
+    const renderModal = () => ManageGamePlaytimeModal({
+      game,
+      currentTotalSeconds: 7200,
+      totalSessions: 2,
+      displayTime: state.snapshot.settings.displayTime,
+      localDeviceId: "local-device-id",
+      onChanged,
+      closeModal,
+    });
+    const tree = await showManageTab(renderModal, "sessions");
+    press(cleanupAction(activeManageContent(tree), "cleanup-game"));
+    await settleAsync();
+    await lastModal<ConfirmProps>().props.onOK();
+    await settleAsync();
+
+    expect(lastCall(state.api.cleanupShortSessions.mock.calls)).toEqual([game.id, "stale-preview"]);
+    expect(state.controller.refreshOverview).not.toHaveBeenCalled();
+    expect(closeModal).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+    const after = nodes(await renderWithEffects(renderModal));
+    expect(after.some((node) => node.props.children === "playtimeScreens.cleanupChanged")).toBe(true);
+    const cleanupBtn = cleanupAction(activeManageContent(after), "cleanup-game");
+    expect(cleanupBtn.props.disabled).toBe(false);
+    press(cleanupBtn);
+    await settleAsync();
+    expect(state.api.cleanupShortSessions).toHaveBeenCalledTimes(3);
+    expect(lastCall(state.api.cleanupShortSessions.mock.calls)).toEqual([game.id, null]);
   });
 
   it("shows a preview failure and never opens a destructive confirmation", async () => {
@@ -3231,6 +3473,30 @@ describe("PlayTime screens", () => {
     expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-10");
   });
 
+  it("drops stale day bounds when skipping empty days and a day load fails", async () => {
+    state.snapshot.settings.skipEmptyDays = true;
+    state.api.dailyStatisticsForPeriod
+      .mockResolvedValueOnce({ ...daily("2026-01-10"), hasNext: true, prevDay: "2026-01-03", nextDay: "2026-01-14" })
+      .mockRejectedValueOnce(new Error("day read failed"));
+    const nav = (view: React.ReactNode, which: string) => nodes(view).find((node) => node.props["data-daily-nav"] === which)!;
+    let view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    (nav(view, "next").props.onClick as () => void)();
+    view = await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(2);
+    expect(lastCall(state.api.dailyStatisticsForPeriod.mock.calls)[0].start_date).toBe("2026-01-14");
+    // The failed day must not keep the old day's skip bounds or step to its prevDay/nextDay.
+    expect(nodes(view).some((node) => node.props.children === "day read failed")).toBe(true);
+    expect(nav(view, "prev").props["aria-disabled"]).toBe("true");
+    expect(nav(view, "next").props["aria-disabled"]).toBe("true");
+    const shell = nodes(view).find((node) => node.type === "Focusable" && node.props.onButtonDown)!;
+    const preventDefault = vi.fn();
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_LEFT }, preventDefault });
+    (shell.props.onButtonDown as (event: ButtonDownEvent) => void)({ detail: { button: state.gamepadButton.TRIGGER_RIGHT }, preventDefault });
+    await renderWithEffects(() => DailyReportPage({ date: "2026-01-10" }));
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps non-overlapping timeline sessions in one lane and stacks only overlapping sessions", async () => {
     const game2 = { id: "99", name: "Balatro" };
     const first = { sessionId: "lane-1", date: "2026-12-09T10:00:00", duration: 3600, migrated: null, checksum: null, deviceId: "local-device-id" };
@@ -4009,6 +4275,270 @@ describe("PlayTime screens", () => {
     expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("p1");
     expect(state.api.dissolveGameAssociationComponent).toHaveBeenCalledWith("p2");
     expect(state.controller.refreshOverview).toHaveBeenCalled();
+  });
+
+  it("blocks Change main game, Swap and Make main game until candidates load, then opens with real durations", async () => {
+    const parentGame = { id: "3000000010", name: "Parent Game" };
+    const childGame = { id: "3000000011", name: "Child Game" };
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: parentGame.id, parentGameName: parentGame.name, childGameId: childGame.id, childGameName: childGame.name, createdAt: null },
+    ]);
+    const pendingCandidates = Promise.withResolvers<Array<{ game: typeof parentGame; duration: number }>>();
+    state.api.getAssociationCandidates.mockImplementationOnce(() => pendingCandidates.promise);
+    state.api.getGameAssociationComponent.mockResolvedValue({
+      success: true,
+      data: {
+        anchorGameId: parentGame.id,
+        expectedParentGameId: parentGame.id,
+        existingMembers: [
+          { gameId: parentGame.id, gameName: parentGame.name },
+          { gameId: childGame.id, gameName: childGame.name },
+        ],
+        fingerprint: "fp",
+        status: "associated",
+        aliases: [],
+      },
+    });
+    let tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.getAssociationCandidates).toHaveBeenCalledOnce();
+    expect(tree.find((node) => node.props["data-assoc-create"] !== undefined)!.props.disabled).toBe(true);
+    press(tree.find((node) => node.props["data-assoc-group-toggle"] === parentGame.id)!);
+    tree = nodes(renderOnce(() => AssociationsPage()));
+
+    const swapButton = tree.find((node) => node.props["data-assoc-swap"] === parentGame.id)!;
+    expect(swapButton.props.disabled).toBe(true);
+    press(swapButton);
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+
+    press(tree.find((node) => node.props["data-assoc-manage"] === parentGame.id)!);
+    let groupMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    let changeMain = groupMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "changeParent")!;
+    expect(changeMain.props.disabled).toBe(true);
+    (changeMain.props.onSelected as () => void)();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+
+    (tree.find((node) => node.props["data-assoc-member-row"] === childGame.id)!.props.onSecondaryButton as (event: { currentTarget: unknown }) => void)({ currentTarget: null });
+    const memberMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    const makeMain = memberMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-member-action"] === "makeMain")!;
+    expect(makeMain.props.disabled).toBe(true);
+    (makeMain.props.onSelected as () => void)();
+    expect(state.ui.showModal).not.toHaveBeenCalled();
+
+    pendingCandidates.resolve([
+      { game: parentGame, duration: 5400 },
+      { game: childGame, duration: 1800 },
+    ]);
+    await settleAsync();
+    tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(tree.find((node) => node.props["data-assoc-swap"] === parentGame.id)!.props.disabled).toBe(false);
+
+    press(tree.find((node) => node.props["data-assoc-manage"] === parentGame.id)!);
+    groupMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    changeMain = groupMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "changeParent")!;
+    expect(changeMain.props.disabled).toBe(false);
+    (changeMain.props.onSelected as () => void)();
+    const modal = lastModal();
+
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({
+      ...modal.props,
+      closeModal: vi.fn(),
+    }) as React.ReactNode;
+    const editorTree = nodes(await renderWithEffects(renderEditor));
+    expect(state.api.getGameAssociationComponent).toHaveBeenCalledWith(parentGame.id);
+    expect(editorTree.find((node) => node.props["data-assoc-combined"] !== undefined)!.props.children).toBe("2 h");
+    const parentDurations = JSON.stringify(nodes(editorTree.find((node) => node.props["data-assoc-parent"] === parentGame.id)!));
+    const childDurations = JSON.stringify(nodes(editorTree.find((node) => node.props["data-assoc-parent"] === childGame.id)!));
+    expect(parentDurations).toContain("1 h 30 min · 75%");
+    expect(childDurations).toContain("30 min · 25%");
+  });
+
+  it("refreshes records after a partial Dissolve all failure and retries only remaining groups", async () => {
+    const firstRecord = { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null };
+    const secondRecord = { parentGameId: "p2", parentGameName: "Parent Two", childGameId: "c2", childGameName: "Child Two", createdAt: null };
+    state.api.getAllGameAssociations
+      .mockResolvedValueOnce([firstRecord, secondRecord])
+      .mockResolvedValueOnce([secondRecord])
+      .mockResolvedValue([]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: { id: "p1", name: "Parent One" }, duration: 3600 },
+      { game: { id: "c1", name: "Child One" }, duration: 1800 },
+      { game: { id: "p2", name: "Parent Two" }, duration: 3600 },
+      { game: { id: "c2", name: "Child Two" }, duration: 1800 },
+    ]);
+    state.api.dissolveGameAssociationComponent
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: false, error: { code: "busy", message: "group busy" } });
+    let tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    const groupIds = (items: TestElement[]) => items
+      .filter((node) => typeof node.props["data-assoc-group"] === "string")
+      .map((node) => node.props["data-assoc-group"]);
+    expect(groupIds(tree)).toEqual(["p1", "p2"]);
+    press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
+    let menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (menu.find((node) => node.type === "MenuItem" && node.props["data-assoc-more"] === "dissolveAll")!.props.onSelected as () => void)();
+    lastModal<ConfirmProps>().props.onOK();
+    await settleAsync();
+    tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.dissolveGameAssociationComponent.mock.calls).toEqual([["p1"], ["p2"]]);
+    expect(state.api.getAllGameAssociations).toHaveBeenCalledTimes(2);
+    expect(groupIds(tree)).toEqual(["p2"]);
+    expect(tree.some((node) => node.props.role === "alert" && node.props.children === "group busy")).toBe(true);
+
+    press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
+    menu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (menu.find((node) => node.type === "MenuItem" && node.props["data-assoc-more"] === "dissolveAll")!.props.onSelected as () => void)();
+    lastModal<ConfirmProps>().props.onOK();
+    await settleAsync();
+    tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(state.api.dissolveGameAssociationComponent.mock.calls).toEqual([["p1"], ["p2"], ["p2"]]);
+    expect(state.api.getAllGameAssociations).toHaveBeenCalledTimes(3);
+    expect(groupIds(tree)).toEqual([]);
+    expect(tree.some((node) => node.props.role === "alert")).toBe(false);
+  });
+
+  it("does not resolve covers for unlinked candidates hidden in changeParent mode", async () => {
+    const parentGame = { id: "3000000020", name: "Linked Entry" };
+    const childGame = { id: "3000000021", name: "Linked Member" };
+    const unlinkedGame = { id: "3000000022", name: "Hidden Unlinked" };
+    state.api.getAllGameAssociations.mockResolvedValue([
+      { parentGameId: parentGame.id, parentGameName: parentGame.name, childGameId: childGame.id, childGameName: childGame.name, createdAt: null },
+    ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: parentGame, duration: 5400 },
+      { game: childGame, duration: 1800 },
+      { game: unlinkedGame, duration: 1200 },
+    ]);
+    state.api.getGameAssociationComponent.mockResolvedValue({
+      success: true,
+      data: {
+        anchorGameId: parentGame.id,
+        expectedParentGameId: parentGame.id,
+        existingMembers: [
+          { gameId: parentGame.id, gameName: parentGame.name },
+          { gameId: childGame.id, gameName: childGame.name },
+        ],
+        fingerprint: "fp",
+        status: "associated",
+        aliases: [],
+      },
+    });
+    state.api.resolveCovers.mockResolvedValue({ covers: {} });
+    const pageTree = nodes(await renderWithEffects(() => AssociationsPage()));
+    press(pageTree.find((node) => node.props["data-assoc-manage"] === parentGame.id)!);
+    const groupMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (groupMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "changeParent")!.props.onSelected as () => void)();
+    const modal = lastModal();
+    state.hookCursor = 0;
+    state.states = [];
+    state.memoValues = [];
+    state.memoDeps = [];
+    state.effectDeps = [];
+    state.effectCleanup = [];
+    state.pendingEffects = [];
+    state.api.resolveCovers.mockClear();
+    const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({
+      ...modal.props,
+      closeModal: vi.fn(),
+    }) as React.ReactNode;
+    const editorTree = nodes(await renderWithEffects(renderEditor));
+    const requestedGameIds = state.api.resolveCovers.mock.calls.flatMap((call) =>
+      (call[0] as Array<{ game_id: string }>).map((item) => item.game_id));
+    expect(requestedGameIds).toContain(parentGame.id);
+    expect(requestedGameIds).toContain(childGame.id);
+    expect(requestedGameIds).not.toContain(unlinkedGame.id);
+    expect(editorTree.find((node) => node.props["data-assoc-combined"] !== undefined)!.props.children).toBe("2 h");
+  });
+
+  it("keeps an expanded group expanded under its new main game after swapping", async () => {
+    const oldMain = { id: "3000000030", name: "Old Main" };
+    const newMain = { id: "3000000031", name: "New Main" };
+    state.api.getAllGameAssociations
+      .mockResolvedValueOnce([
+        { parentGameId: oldMain.id, parentGameName: oldMain.name, childGameId: newMain.id, childGameName: newMain.name, createdAt: null },
+      ])
+      .mockResolvedValue([
+        { parentGameId: newMain.id, parentGameName: newMain.name, childGameId: oldMain.id, childGameName: oldMain.name, createdAt: null },
+      ]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: oldMain, duration: 5400 },
+      { game: newMain, duration: 1800 },
+    ]);
+    state.api.getGameAssociationComponent.mockResolvedValue({
+      success: true,
+      data: {
+        anchorGameId: oldMain.id,
+        expectedParentGameId: oldMain.id,
+        existingMembers: [
+          { gameId: oldMain.id, gameName: oldMain.name },
+          { gameId: newMain.id, gameName: newMain.name },
+        ],
+        fingerprint: "fp",
+        status: "associated",
+        aliases: [],
+      },
+    });
+    let tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    press(tree.find((node) => node.props["data-assoc-group-toggle"] === oldMain.id)!);
+    const expandedView = await renderWithEffects(() => AssociationsPage());
+    const pageSlots = state.hookCursor;
+    const trimModalSlots = () => {
+      state.states.length = pageSlots;
+      state.memoValues.length = pageSlots;
+      state.memoDeps.length = pageSlots;
+      state.effectDeps.length = pageSlots;
+      state.effectCleanup.length = pageSlots;
+    };
+    trimModalSlots();
+    state.pendingEffects = [];
+    tree = nodes(expandedView);
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === oldMain.id)!.props["aria-expanded"]).toBe(true);
+
+    press(tree.find((node) => node.props["data-assoc-manage"] === oldMain.id)!);
+    const groupMenu = nodes(lastCall(state.ui.showContextMenu.mock.calls)[0] as React.ReactElement);
+    (groupMenu.find((node) => node.type === "MenuItem" && node.props["data-assoc-group-action"] === "changeParent")!.props.onSelected as () => void)();
+    const modal = lastModal();
+    trimModalSlots();
+
+    const closeModal = vi.fn();
+    const renderEditorOnce = () => {
+      state.hookCursor = pageSlots;
+      state.pendingEffects = [];
+      return (modal.type as React.FunctionComponent<Record<string, unknown>>)({
+        ...modal.props,
+        closeModal,
+      }) as React.ReactNode;
+    };
+    let editorView = renderEditorOnce();
+    for (let pass = 0; pass < 3; pass += 1) {
+      for (const { index, effect } of state.pendingEffects.splice(0)) state.effectCleanup[index] = effect() || undefined;
+      await Promise.resolve();
+      await Promise.resolve();
+      editorView = renderEditorOnce();
+    }
+    let editorTree = nodes(editorView);
+    press(editorTree.find((node) => node.props["data-assoc-parent"] === newMain.id)!);
+    editorTree = nodes(renderEditorOnce());
+    const confirmButton = editorTree.find((node) => node.props["data-assoc-confirm"] !== undefined)!;
+    expect(confirmButton.props.disabled).toBe(false);
+    await (confirmButton.props.onClick as () => Promise<void>)();
+    expect(state.api.confirmGameAssociationComponent).toHaveBeenCalledWith(expect.objectContaining({
+      anchor_game_id: oldMain.id,
+      proposed_parent_game_id: newMain.id,
+    }));
+
+    trimModalSlots();
+    tree = nodes(await renderWithEffects(() => AssociationsPage()));
+    expect(tree.find((node) => node.props["data-assoc-group"] === newMain.id)).toBeDefined();
+    expect(tree.find((node) => node.props["data-assoc-group-toggle"] === newMain.id)!.props["aria-expanded"]).toBe(true);
+    expect(tree.some((node) => node.props["data-assoc-member-row"] === oldMain.id)).toBe(true);
+    expect(tree.some((node) => node.props["data-assoc-group"] === oldMain.id)).toBe(false);
   });
 
   it("makes Tracking rules default and mode explanation cards focusable so controller D-pad scrolls to the bottom", async () => {

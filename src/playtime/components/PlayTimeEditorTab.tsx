@@ -9,6 +9,7 @@ import {
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ComponentProps,
@@ -114,9 +115,11 @@ export function PlayTimeEditorTab({
   const [trackingStatus, setTrackingStatus] = useState<TrackingStatus>("default");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const selectionGeneration = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    selectionGeneration.current += 1;
     // Switching game or account must not leave the previous summary, rule or busy state on screen.
     setOverall([]);
     setFirstSessions({});
@@ -142,7 +145,10 @@ export function PlayTimeEditorTab({
       if (cancelled) return;
       setError(translateBackendError(cause));
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      selectionGeneration.current += 1;
+    };
   }, [rawGameId, snapshot.currentUser, snapshot.scope]);
 
   const matchedEntry = overall.find((item) => item.game.id === rawGameId)
@@ -169,12 +175,14 @@ export function PlayTimeEditorTab({
 
   const updateTrackingRule = async (next: TrackingStatus) => {
     if (busy || next === trackingStatus) return;
+    const generation = selectionGeneration.current;
     setBusy(true);
     setError("");
     try {
       const ok = next === "default"
         ? await removeGameTrackingStatus(effectiveGameId)
         : await setGameTrackingStatus({ game_id: effectiveGameId, status: next });
+      if (selectionGeneration.current !== generation) return;
       if (!ok) {
         setError(t("playtimeScreens.ruleFailure"));
       } else {
@@ -182,9 +190,10 @@ export function PlayTimeEditorTab({
         await playtimeController.refreshOverview();
       }
     } catch (cause: unknown) {
+      if (selectionGeneration.current !== generation) return;
       setError(translateBackendError(cause));
     } finally {
-      setBusy(false);
+      if (selectionGeneration.current === generation) setBusy(false);
     }
   };
 

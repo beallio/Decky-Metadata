@@ -19,10 +19,10 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import {
   getAllTrackingConfigs,
   getGamesDictionary,
-  perGameOverallStatistics,
   removeGameTrackingStatus,
   resolveCovers,
   setGameTrackingStatus,
+  trackingGameTotals,
 } from "../api";
 import type { PlaytimeGame, TrackingConfig, TrackingStatus } from "../api";
 import { playtimeController } from "../controller";
@@ -50,6 +50,7 @@ type SourceFilter = GamePickerSourceFilter;
 const NEW_RULE_OPTIONS: readonly RuleMode[] = ["pause", "hidden", "ignore"];
 const RULE_SORT_OPTIONS: readonly RuleSort[] = ["name", "status", "playtime"];
 const STATUS_ORDER: Record<RuleMode, number> = { pause: 0, hidden: 1, ignore: 2 };
+const COVER_BATCH_SIZE = 8;
 
 const MODE_LABEL_KEYS: Record<RuleMode, string> = {
   pause: "playtimeScreens.trackingModePauseLabel",
@@ -130,6 +131,7 @@ function AddRuleModal({
   const t = useT();
   const showOwned = useOwnedModals();
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const pendingFilterFocusRef = useRef(false);
   const [step, setStep] = useState<1 | 2>(1);
@@ -141,6 +143,11 @@ function AddRuleModal({
   const [status, setStatus] = useState<RuleMode>("pause");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const query = search.trim().toLowerCase();
   const activeFilterCount = (query.length > 0 ? 1 : 0) + (source !== "all" ? 1 : 0);
@@ -163,14 +170,20 @@ function AddRuleModal({
       .map((game) => ({ game_id: game.id, name: game.name, allow_online: true }));
     if (missing.length === 0) return;
     for (const item of missing) requestedCoversRef.current.add(item.game_id);
-    let cancelled = false;
-    void resolveCovers(missing).then((result) => {
-      if (cancelled || !result?.covers) return;
-      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-      if (entries.length === 0) return;
-      setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    void (async () => {
+      for (let offset = 0; offset < missing.length; offset += COVER_BATCH_SIZE) {
+        if (!mountedRef.current) return;
+        try {
+          const result = await resolveCovers(missing.slice(offset, offset + COVER_BATCH_SIZE));
+          if (!mountedRef.current || !result?.covers) continue;
+          const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+          if (entries.length === 0) continue;
+          setCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        } catch {
+          // Keep other chunks moving even if one lookup fails.
+        }
+      }
+    })();
   }, [shownCoverKey]);
 
   const handleCoverMissing = (gameId: string, name: string) => {
@@ -534,6 +547,7 @@ export function TrackingStatusPage(): JSX.Element {
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const showOwned = useOwnedModals();
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
   const initialFocusDoneRef = useRef(false);
   const [configs, setConfigs] = useState<TrackingConfig[]>([]);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
@@ -548,6 +562,11 @@ export function TrackingStatusPage(): JSX.Element {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const requestedCoversRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const account = snapshot.currentUser ?? null;
   const available = snapshot.settingsLoaded
@@ -566,19 +585,19 @@ export function TrackingStatusPage(): JSX.Element {
     setLoading(true);
     setLoadFailed(false);
     setError("");
-    const overallPromise = typeof perGameOverallStatistics === "function"
-      ? perGameOverallStatistics("all").catch(() => [])
+    const totalsPromise = typeof trackingGameTotals === "function"
+      ? trackingGameTotals().catch(() => [])
       : Promise.resolve([]);
-    void Promise.all([getAllTrackingConfigs(), getGamesDictionary(), overallPromise])
-      .then(([rules, dictionary, overall]) => {
+    void Promise.all([getAllTrackingConfigs(), getGamesDictionary(), totalsPromise])
+      .then(([rules, dictionary, gameTotals]) => {
         if (cancelled) return;
         setConfigs(rules);
         const unique = new Map(dictionary.map(({ game }) => [game.id, game]));
         setGames([...unique.values()].sort((left, right) => left.name.localeCompare(right.name)));
         const totals = new Map<string, number>();
-        for (const entry of overall) {
-          if (entry?.game?.id && Number.isFinite(entry.totalTime)) {
-            totals.set(entry.game.id, entry.totalTime);
+        for (const entry of gameTotals) {
+          if (entry?.gameId && Number.isFinite(entry.totalTime)) {
+            totals.set(entry.gameId, entry.totalTime);
           }
         }
         setPlaytimeByGame(totals);
@@ -616,14 +635,20 @@ export function TrackingStatusPage(): JSX.Element {
       .map((item) => ({ game_id: item.gameId, name: item.gameName ?? item.gameId, allow_online: true }));
     if (missing.length === 0) return;
     for (const item of missing) requestedCoversRef.current.add(item.game_id);
-    let cancelled = false;
-    void resolveCovers(missing).then((result) => {
-      if (cancelled || !result?.covers) return;
-      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-      if (entries.length === 0) return;
-      setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    void (async () => {
+      for (let offset = 0; offset < missing.length; offset += COVER_BATCH_SIZE) {
+        if (!mountedRef.current) return;
+        try {
+          const result = await resolveCovers(missing.slice(offset, offset + COVER_BATCH_SIZE));
+          if (!mountedRef.current || !result?.covers) continue;
+          const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
+          if (entries.length === 0) continue;
+          setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+        } catch {
+          // Keep other chunks moving even if one lookup fails.
+        }
+      }
+    })();
   }, [available, loading, coverKey]);
 
   const handleCoverMissing = (gameId: string, name: string) => {

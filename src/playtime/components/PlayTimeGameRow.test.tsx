@@ -205,7 +205,7 @@ describe("PlayTimeGameRow", () => {
     expect(customRow.props.onOKActionDescription).toBe("Open daily report");
   });
 
-  it("renders the picker variant without report metrics and reports row focus", () => {
+  it("reports row focus and initial focus state", () => {
     const activate = vi.fn();
     const focused = vi.fn();
     const props: React.ComponentProps<typeof PlayTimeGameRow> = {
@@ -215,7 +215,6 @@ describe("PlayTimeGameRow", () => {
       sessions: 3,
       lastPlayedLabel: "Dec 7, 2026",
       displayTime: { showTimeInHours: true, showSeconds: false },
-      variant: "picker",
       focusKey: "playtime-manage-12345",
       initialFocus: true,
       onFocus: focused,
@@ -223,23 +222,19 @@ describe("PlayTimeGameRow", () => {
     };
     const tree = renderGameRow(props);
     const focusable = tree.find((node) => node.type === "Focusable")!;
-    expect(String(focusable.props.className)).toContain("__game-row--picker");
+    expect(String(focusable.props.className)).toBe("decky-metadata-playtime-reports__game-row");
     expect(focusable.props.navKey).toBe("playtime-manage-12345");
     expect(focusable.props["data-reports-initial-focus"]).toBe("");
     (focusable.props.onFocus as () => void)();
     expect(focused).toHaveBeenCalledOnce();
 
-    // No comparison bar, share, rank color, or recent tag on the picker.
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__row-bar"))).toBe(false);
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__row-share"))).toBe(false);
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__row-tag"))).toBe(false);
-
-    expect(tree.some(
-      (node) => node.type === "span" && node.props.children === "playtimeScreens.lastPlayedMeta:Dec 7, 2026",
-    )).toBe(true);
-    expect(tree.some(
-      (node) => node.type === "span" && node.props.children === "playtimeSetup.sessionCount:3",
-    )).toBe(true);
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__row-bar"))).toBe(true);
+    expect(tree.some((node) => {
+      if (node.type !== "span") return false;
+      const children = node.props.children;
+      return children === "playtimeSetup.sessionCount:3"
+        || (Array.isArray(children) && children.includes("playtimeSetup.sessionCount:3"));
+    })).toBe(true);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__row-duration"))).toBe(true);
     expect(tree.some((node) => String(node.props.className ?? "").includes("__row-chevron"))).toBe(true);
 

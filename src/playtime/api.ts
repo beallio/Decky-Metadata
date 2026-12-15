@@ -146,6 +146,7 @@ export const fetchPlaytimeInformation = callable<[
 export const perGameOverallStatistics = callable<[
   scope?: PlaytimeScope,
 ], PlaytimeOverallStats[]>("playtime_per_game_overall_statistics");
+export const trackingGameTotals = callable<[], Array<{ gameId: string; totalTime: number }>>("playtime_tracking_game_totals");
 export const gameSessions = callable<[
   gameId: string,
   startDate?: string | null,

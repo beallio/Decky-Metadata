@@ -3,6 +3,7 @@ use ring::rand::{SecureRandom, SystemRandom};
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde_json::{Value, json};
 use std::{
+    collections::HashMap,
     fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -597,35 +598,54 @@ impl DbState {
                             .join(", ")
                     )
                 };
-                let predicate =
-                    format!("duration >= 0 AND duration < 60 AND migrated IS NULL{filter}");
-                let rows: Vec<ShortSessionRow> = {
+                let query = format!(
+                    "SELECT rowid, session_id, duration, game_id, device_id,
+                            started_at_utc, tz_offset_min
+                     FROM play_time
+                     WHERE migrated IS NULL AND duration >= 0{filter}
+                     ORDER BY rowid"
+                );
+                let rows: Vec<CleanupRow> = {
                     let mut statement = tx
-                        .prepare(&format!(
-                            "SELECT session_id, duration, game_id FROM play_time
-                             WHERE {predicate}
-                             ORDER BY session_id, game_id, duration"
-                        ))
+                        .prepare(&query)
                         .map_err(|error| error.to_string())?;
                     statement
                         .query_map(params_from_iter(member_ids.iter()), |row| {
-                            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                            Ok(CleanupRow {
+                                rowid: row.get(0)?,
+                                session_id: row.get(1)?,
+                                duration: row.get(2)?,
+                                game_id: row.get(3)?,
+                                device_id: row.get(4)?,
+                                started_at_utc: row.get(5)?,
+                                tz_offset_min: row.get(6)?,
+                            })
                         })
                         .map_err(|error| error.to_string())?
                         .collect::<Result<Vec<_>, _>>()
                         .map_err(|error| error.to_string())?
                 };
-                let count = rows.len() as i64;
+                let selected = select_cleanup_rows(&rows);
+                let token_rows: Vec<ShortSessionRow> = selected
+                    .iter()
+                    .map(|row| (row.session_id.clone(), row.duration, row.game_id.clone()))
+                    .collect();
+                let count = selected.len() as i64;
                 // fold with 0.0 keeps an empty preview at +0.0 (Iterator::sum starts at -0.0)
-                let seconds: f64 = rows.iter().fold(0.0, |total, row| total + row.1);
-                let expected = cleanup_token(&account, game_id.as_deref(), &rows);
+                let seconds: f64 = selected
+                    .iter()
+                    .fold(0.0, |total, row| total + row.duration);
+                let expected = cleanup_token(&account, game_id.as_deref(), &token_rows);
                 let apply = match token.as_deref() {
                     Some(token) if token == expected.as_str() => true,
                     Some(_) => return Err("playtime_cleanup_changed".to_owned()),
                     None => false,
                 };
                 if apply {
-                    for session_id in rows.iter().filter_map(|row| row.0.as_deref()) {
+                    for row in &selected {
+                        let Some(session_id) = row.session_id.as_deref() else {
+                            continue;
+                        };
                         if session_id.is_empty() {
                             continue;
                         }
@@ -636,11 +656,10 @@ impl DbState {
                         )
                         .map_err(|error| error.to_string())?;
                     }
-                    tx.execute(
-                        &format!("DELETE FROM play_time WHERE {predicate}"),
-                        params_from_iter(member_ids.iter()),
-                    )
-                    .map_err(|error| error.to_string())?;
+                    for row in &selected {
+                        tx.execute("DELETE FROM play_time WHERE rowid = ?1", [row.rowid])
+                            .map_err(|error| error.to_string())?;
+                    }
                     tx.commit().map_err(|error| error.to_string())?;
                 }
                 Ok((
@@ -661,6 +680,135 @@ impl DbState {
 }
 
 type ShortSessionRow = (Option<String>, f64, Option<String>);
+
+struct CleanupRow {
+    rowid: i64,
+    session_id: Option<String>,
+    duration: f64,
+    game_id: Option<String>,
+    device_id: Option<String>,
+    started_at_utc: Option<i64>,
+    tz_offset_min: Option<i64>,
+}
+
+fn edit_group_prefix(session_id: Option<&str>) -> Option<&str> {
+    session_id
+        .filter(|id| id.len() == 32 && id.is_ascii())
+        .map(|id| &id[..EDIT_GROUP_PREFIX_LEN])
+}
+
+fn continues_split_session(previous: &CleanupRow, next: &CleanupRow) -> bool {
+    if previous.duration <= 0.0 || next.duration <= 0.0 {
+        return false;
+    }
+    if previous.game_id != next.game_id
+        || previous.device_id != next.device_id
+        || previous.tz_offset_min != next.tz_offset_min
+    {
+        return false;
+    }
+    // Rows are loaded with migrated IS NULL; compare timetable endpoints exactly.
+    match (previous.started_at_utc, next.started_at_utc) {
+        (Some(previous_start), Some(next_start)) => {
+            next_start as f64 == previous_start as f64 + previous.duration
+        }
+        _ => false,
+    }
+}
+
+fn cleanup_root(parents: &mut [usize], index: usize) -> usize {
+    let mut root = index;
+    while parents[root] != root {
+        root = parents[root];
+    }
+    let mut current = index;
+    while parents[current] != current {
+        let next = parents[current];
+        parents[current] = root;
+        current = next;
+    }
+    root
+}
+
+fn cleanup_join(parents: &mut [usize], left: usize, right: usize) {
+    let left = cleanup_root(parents, left);
+    let right = cleanup_root(parents, right);
+    if left != right {
+        if left < right {
+            parents[right] = left;
+        } else {
+            parents[left] = right;
+        }
+    }
+}
+
+/// Selects short rows whose entire logical session is also under a minute.
+fn select_cleanup_rows(rows: &[CleanupRow]) -> Vec<&CleanupRow> {
+    let mut parents: Vec<usize> = (0..rows.len()).collect();
+    let mut edit_groups: HashMap<String, usize> = HashMap::new();
+    for (index, row) in rows.iter().enumerate() {
+        if let Some(prefix) = edit_group_prefix(row.session_id.as_deref()) {
+            let prefix = prefix.to_owned();
+            if let Some(&first) = edit_groups.get(&prefix) {
+                cleanup_join(&mut parents, first, index);
+            } else {
+                edit_groups.insert(prefix, index);
+            }
+        }
+    }
+    let mut ordered: Vec<usize> = (0..rows.len()).collect();
+    ordered.sort_by(|left, right| {
+        let left = &rows[*left];
+        let right = &rows[*right];
+        (
+            &left.game_id,
+            &left.device_id,
+            &left.tz_offset_min,
+            left.started_at_utc,
+            left.rowid,
+        )
+            .cmp(&(
+                &right.game_id,
+                &right.device_id,
+                &right.tz_offset_min,
+                right.started_at_utc,
+                right.rowid,
+            ))
+    });
+    let mut previous: Option<usize> = None;
+    for index in ordered {
+        if let Some(previous_index) = previous
+            && continues_split_session(&rows[previous_index], &rows[index])
+        {
+            cleanup_join(&mut parents, previous_index, index);
+        }
+        previous = Some(index);
+    }
+    let mut group_totals = vec![0.0; rows.len()];
+    for (index, row) in rows.iter().enumerate() {
+        let root = cleanup_root(&mut parents, index);
+        group_totals[root] += row.duration;
+    }
+    let mut selected = Vec::new();
+    for (index, row) in rows.iter().enumerate() {
+        if row.duration >= 0.0 && row.duration < 60.0 {
+            let root = cleanup_root(&mut parents, index);
+            if group_totals[root] < 60.0 {
+                selected.push(index);
+            }
+        }
+    }
+    selected.sort_by(|left, right| {
+        let left = &rows[*left];
+        let right = &rows[*right];
+        left.session_id
+            .cmp(&right.session_id)
+            .then_with(|| left.game_id.cmp(&right.game_id))
+            .then_with(|| left.duration.total_cmp(&right.duration))
+            .then_with(|| left.rowid.cmp(&right.rowid))
+    });
+    selected.into_iter().map(|index| &rows[index]).collect()
+}
 
 /// Token over the exact rows a preview would remove, bound to the account and scope.
 fn cleanup_token(account: &str, game_id: Option<&str>, rows: &[ShortSessionRow]) -> String {
@@ -1793,6 +1941,177 @@ mod tests {
             tombstoned_sessions(&db).await,
             vec![("shared".to_owned(), "local-device".to_owned())]
         );
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    async fn seeded_durations(db: &DbState) -> Vec<f64> {
+        db.with_conn(|connection| {
+            let mut statement = connection
+                .prepare("SELECT duration FROM play_time ORDER BY started_at_utc, rowid")
+                .map_err(|error| error.to_string())?;
+            statement
+                .query_map([], |row| row.get(0))
+                .map_err(|error| error.to_string())?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|error| error.to_string())
+        })
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn cleanup_preserves_long_add_time_session_split_across_midnight() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let started = local_timestamp(day, 23, 59, 30);
+        db.add_time("100", started, started + 70, "game".into(), "Game".into(), 0)
+            .await
+            .unwrap();
+        assert_eq!(seeded_durations(&db).await, vec![30.0, 40.0]);
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(0));
+        assert_eq!(preview["seconds"], json!(0.0));
+        let applied = db
+            .cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(0));
+        assert!(tombstoned_sessions(&db).await.is_empty());
+        assert_eq!(seeded_durations(&db).await, vec![30.0, 40.0]);
+        assert_eq!(playtime_total(&db).await, 70.0);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_removes_short_add_time_session_split_across_midnight() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let started = local_timestamp(day, 23, 59, 50);
+        db.add_time("100", started, started + 30, "game".into(), "Game".into(), 0)
+            .await
+            .unwrap();
+        assert_eq!(seeded_durations(&db).await, vec![10.0, 20.0]);
+        let ids_before = session_ids(&db).await;
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(2));
+        assert_eq!(preview["seconds"], json!(30.0));
+        let applied = db
+            .cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(2));
+        assert_eq!(applied["seconds"], json!(30.0));
+        assert!(session_ids(&db).await.is_empty());
+        let expected_tombstones: Vec<(String, String)> = ids_before
+            .into_iter()
+            .map(|id| (id, "local-device".to_owned()))
+            .collect();
+        assert_eq!(tombstoned_sessions(&db).await, expected_tombstones);
+        assert_eq!(playtime_total(&db).await, 0.0);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_uses_shared_edit_prefix_to_protect_or_remove_pieces() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        let long_ids = [
+            derived_session_id("long-original", 0),
+            derived_session_id("long-original", 1),
+        ];
+        let short_ids = [
+            derived_session_id("short-original", 0),
+            derived_session_id("short-original", 1),
+        ];
+        {
+            let long_ids = long_ids.clone();
+            let short_ids = short_ids.clone();
+            db.with_conn(move |connection| {
+                insert_play_time_with_id(
+                    connection,
+                    &long_ids[0],
+                    "edit-long",
+                    "2025-01-01T10:00:00",
+                    1_000,
+                    30,
+                    None,
+                    "local-device",
+                    0,
+                )?;
+                insert_play_time_with_id(
+                    connection,
+                    &long_ids[1],
+                    "edit-long",
+                    "2025-01-01T11:00:00",
+                    4_600,
+                    40,
+                    None,
+                    "local-device",
+                    0,
+                )?;
+                insert_play_time_with_id(
+                    connection,
+                    &short_ids[0],
+                    "edit-short",
+                    "2025-01-02T10:00:00",
+                    90_000,
+                    10,
+                    None,
+                    "local-device",
+                    0,
+                )?;
+                insert_play_time_with_id(
+                    connection,
+                    &short_ids[1],
+                    "edit-short",
+                    "2025-01-02T11:00:00",
+                    93_600,
+                    20,
+                    None,
+                    "local-device",
+                    0,
+                )?;
+                Ok(())
+            })
+            .await
+            .unwrap();
+        }
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(2));
+        assert_eq!(preview["seconds"], json!(30.0));
+        let applied = db
+            .cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(2));
+        assert_eq!(applied["seconds"], json!(30.0));
+        let mut expected_remaining = long_ids.to_vec();
+        expected_remaining.sort();
+        assert_eq!(session_ids(&db).await, expected_remaining);
+        let mut expected_tombstones: Vec<(String, String)> = short_ids
+            .iter()
+            .map(|id| (id.clone(), "local-device".to_owned()))
+            .collect();
+        expected_tombstones.sort();
+        assert_eq!(tombstoned_sessions(&db).await, expected_tombstones);
+        assert_eq!(playtime_total(&db).await, 70.0);
 
         db.clear_current_user().await.unwrap();
         fs::remove_dir_all(root).unwrap();

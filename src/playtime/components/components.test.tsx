@@ -151,6 +151,28 @@ describe("PlayTime duration controls", () => {
     (fields[0]!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "2" } });
     expect(harness.seconds).toBe(7261);
   });
+
+  it("parses exact hour, minute and second fields independently", () => {
+    const harness = renderDuration(300, { exact: true, minSeconds: 1 });
+    const fields = () => harness.draw().filter((node) => node.type === "TextField");
+    const setField = (index: number, value: string) => {
+      (fields()[index]!.props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value } });
+    };
+
+    setField(1, "");
+    expect(harness.seconds).toBe(0);
+    expect(fields().map((node) => node.props.value)).toEqual(["0", "0", "0"]);
+    setField(1, "5");
+    expect(harness.seconds).toBe(300);
+    expect(fields().map((node) => node.props.value)).toEqual(["0", "5", "0"]);
+
+    setField(0, "1");
+    setField(2, "30");
+    expect(harness.seconds).toBe(3930);
+    setField(1, "");
+    expect(harness.seconds).toBe(3630);
+    expect(fields().map((node) => node.props.value)).toEqual(["1", "0", "30"]);
+  });
 });
 
 describe("PlayTime display components", () => {

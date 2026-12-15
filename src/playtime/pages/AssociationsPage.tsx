@@ -183,7 +183,7 @@ function AssociationEditorModal({
   initialCovers?: Record<string, string>;
   blockedIds: ReadonlySet<string>;
   displayTime: PlaytimeDisplayTime;
-  onSaved(): void;
+  onSaved(parentGameId: string): void;
   closeModal?: () => void;
 }): JSX.Element {
   const t = useT();
@@ -296,10 +296,12 @@ function AssociationEditorModal({
     } else {
       if (anchorId) byId.set(anchorId, group?.parentGameName ?? candidateNameById.get(anchorId) ?? anchorId);
       for (const member of existingMembers) byId.set(member.gameId, member.gameName);
-      for (const member of filteredLinkable.slice(0, limit)) byId.set(member.gameId, member.gameName);
+      if (mode !== "changeParent") {
+        for (const member of filteredLinkable.slice(0, limit)) byId.set(member.gameId, member.gameName);
+      }
     }
     return [...byId.entries()].map(([id, name]) => ({ id, name }));
-  }, [isCreateStep1, step1Matches, limit, anchorId, group?.parentGameName, existingMembers, filteredLinkable]);
+  }, [isCreateStep1, step1Matches, limit, anchorId, group?.parentGameName, existingMembers, filteredLinkable, mode]);
 
   const mergeModalCovers = (entries: Record<string, string>) => {
     setCovers((previous) => {
@@ -472,7 +474,7 @@ function AssociationEditorModal({
         setError(translateBackendError(result.error.message));
         return;
       }
-      onSaved();
+      onSaved(parent.gameId);
       closeModal?.();
     } catch (cause: unknown) {
       setError(translateBackendError(cause));
@@ -914,6 +916,7 @@ export function AssociationsPage(): JSX.Element {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(true);
   const initialFocusDoneRef = useRef(false);
+  const keepErrorOnNextLoadRef = useRef(false);
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const [records, setRecords] = useState<GameAssociationRecord[]>([]);
   const [candidates, setCandidates] = useState<GameAssociationCandidate[]>([]);
@@ -943,6 +946,7 @@ export function AssociationsPage(): JSX.Element {
 
   useEffect(() => {
     requestedCoversRef.current = new Set();
+    keepErrorOnNextLoadRef.current = false;
     setResolvedCovers({});
     setExpandedGroupIds([]);
   }, [account]);
@@ -971,7 +975,11 @@ export function AssociationsPage(): JSX.Element {
     let cancelled = false;
     setLoading(true);
     setLoadFailed(false);
-    setError("");
+    if (keepErrorOnNextLoadRef.current) {
+      keepErrorOnNextLoadRef.current = false;
+    } else {
+      setError("");
+    }
     void getAllGameAssociations().then((result) => {
       if (cancelled) return;
       setRecords(result);
@@ -1093,19 +1101,29 @@ export function AssociationsPage(): JSX.Element {
     }
   };
 
-  const handleEditorSaved = () => {
+  const handleEditorSaved = (parentGameId: string, previousParentId?: string) => {
+    if (previousParentId && previousParentId !== parentGameId) {
+      setExpandedGroupIds((current) => (
+        current.includes(previousParentId)
+          ? [...current.filter((id) => id !== previousParentId && id !== parentGameId), parentGameId]
+          : current
+      ));
+    }
     void playtimeController.refreshOverview();
     refresh();
   };
 
   const openEditor = (mode: AssociationEditorMode, group?: AssociationGroup, initialParentId?: string) => {
-    if (busy) return;
-    if (mode !== "changeParent" && !candidatesReady) return;
+    if (busy || !candidatesReady) return;
     if (mode !== "changeParent" && !ungroupedCandidates.length) {
       setError(t("playtimeScreens.emptyCandidates"));
       return;
     }
     setError("");
+    const previousParentId = mode === "changeParent" ? group?.parentGameId : undefined;
+    const doc = mode === "changeParent"
+      ? (nativeFocusedElement()?.ownerDocument ?? shellRef.current?.ownerDocument)
+      : undefined;
     showOwned(<AssociationEditorModal
       candidates={candidates}
       mode={mode}
@@ -1114,7 +1132,16 @@ export function AssociationsPage(): JSX.Element {
       initialCovers={resolvedCovers}
       blockedIds={groupedIds}
       displayTime={displayTime}
-      onSaved={handleEditorSaved}
+      onSaved={(parentGameId) => {
+        handleEditorSaved(parentGameId, previousParentId);
+        if (previousParentId && parentGameId !== previousParentId) {
+          focusWhenRendered(doc, `[data-assoc-group="${previousParentId}"]`, [
+            `[data-assoc-group-toggle="${parentGameId}"]`,
+            `[data-assoc-manage="${parentGameId}"]`,
+            "[data-assoc-create]",
+          ]);
+        }
+      }}
     />);
   };
 
@@ -1196,13 +1223,29 @@ export function AssociationsPage(): JSX.Element {
         bCancelDisabled={busy}
         onOK={() => {
           void performAction(async () => {
-            for (const parentId of targets) {
-              const result = await dissolveGameAssociationComponent(parentId);
-              if (result.success === false) throw new Error(result.error.message);
+            const dissolvedIds = new Set<string>();
+            let failed = false;
+            let failure: unknown = null;
+            try {
+              for (const parentId of targets) {
+                const result = await dissolveGameAssociationComponent(parentId);
+                if (result.success === false) throw new Error(result.error.message);
+                dissolvedIds.add(parentId);
+              }
+            } catch (cause) {
+              failed = true;
+              failure = cause;
+            } finally {
+              if (dissolvedIds.size > 0) {
+                // Drop dissolved groups immediately so a retry never re-targets them.
+                setRecords((previous) => previous.filter((record) => !dissolvedIds.has(record.parentGameId)));
+              }
+              if (failed) keepErrorOnNextLoadRef.current = true;
+              refresh();
             }
+            if (failed) throw failure;
             setSearch("");
             setSource("all");
-            refresh();
           });
         }}
         onCancel={() => restoreFocusAfterModal(opener)}
@@ -1247,6 +1290,7 @@ export function AssociationsPage(): JSX.Element {
           </div>
         </MenuItem>
         <MenuItem
+          disabled={busy || !candidatesReady}
           {...{ "data-assoc-group-action": "changeParent" }}
           onSelected={() => openEditor("changeParent", group)}
         >
@@ -1280,6 +1324,7 @@ export function AssociationsPage(): JSX.Element {
     showContextMenu(
       <Menu label={record.childGameName}>
         <MenuItem
+          disabled={busy || !candidatesReady}
           {...{ "data-assoc-member-action": "makeMain" }}
           onSelected={() => openEditor("changeParent", group, record.childGameId)}
         >
@@ -1826,7 +1871,7 @@ export function AssociationsPage(): JSX.Element {
                                     <DialogButton
                                       {...{ "data-assoc-swap": group.parentGameId }}
                                       className={`${playtimeReportsClass}__assoc-member-btn`}
-                                      disabled={busy}
+                                      disabled={busy || !candidatesReady}
                                       onClick={() => openEditor("changeParent", group)}
                                     >
                                       {t("playtimeScreens.linkedSwapAction")}
