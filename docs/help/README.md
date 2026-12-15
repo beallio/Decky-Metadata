@@ -27,6 +27,7 @@ setup steps.
 
 ## Keep it working
 
+- [Library scrolling performance on SteamOS](scroll-performance.md) — understand what drives Library scrolling hitches and review SteamOS, CSS Loader, artwork, and badge options.
 - [Updates and troubleshooting](updates-and-troubleshooting.md) — check for updates, find versions and logs, and get help with common problems.
 
 Select **Decky Metadata** in the Decky Quick Access Menu to open **Settings** directly. Settings has tabs for Metadata, Artwork, Compatibility status, ProtonDB badges, HLTB times, Game trailers, Mini achievements, PlayTime, and Context menu. Logs, Updates, and Versions are after a separator. Press **B** to return from a settings page to the tab list; press **B** again to close Settings and return to the Decky Quick Access Menu. Changes apply at once.

@@ -17,8 +17,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   indicator styles (Corner medallion, floating Steam-native Top banner, Corner
   sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
   corner placement, 6 icons + None, an opacity slider, an Advanced custom
-  accent color picker, automatic ProtonDB corner collision avoidance, and a
-  shared frame-coalesced cover observer for smoother scrolling.
+  accent color picker, automatic ProtonDB corner collision avoidance, and
+  incremental frame-coalesced cover scanning with CSS containment and a
+  SteamOS scrolling performance guide (`docs/help/scroll-performance.md`).
 
 - **Clean up short sessions.** Manage playtime can now remove the brief sessions
   accidental launches leave behind. A preview shows the session count and total

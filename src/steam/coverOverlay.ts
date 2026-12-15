@@ -207,34 +207,45 @@ type SharedDocumentObserver = {
   observer: MutationObserver;
   listeners: Set<(covers: Element[]) => void>;
   coverSelector: string;
+  ignoredHostClasses: Set<string>;
   ignoredHostSelectors: Set<string>;
   affected: Set<Element>;
+  needsPrune: boolean;
   cancelFrame: (() => void) | null;
 };
 
 const sharedObservers = new WeakMap<Document, SharedDocumentObserver>();
 
-const isIgnoredHostNode = (node: Element, ignoredSelectors: Set<string>): boolean => {
+const isIgnoredHostNode = (
+  node: Element,
+  ignoredClasses: Set<string>,
+  ignoredSelectors: Set<string>,
+): boolean => {
+  const classList = node.classList;
+  if (classList) {
+    for (const cls of ignoredClasses) {
+      if (classList.contains(cls)) return true;
+    }
+  }
   for (const selector of ignoredSelectors) {
-    const host = node.closest(selector);
-    if (host && host !== node) return true;
-    if (host === node) return true;
+    if (node.closest(selector)) return true;
   }
   return false;
 };
 
 /**
  * Share ONE `document.body` MutationObserver across all cover-badge overlays
- * (ProtonDB + Finished) and coalesce affected covers into a single animation frame
- * so rapid Library/Home scrolling triggers at most one batch per frame.
+ * (ProtonDB + Finished) and coalesce incrementally discovered covers into a single
+ * animation frame so rapid Library/Home scrolling triggers at most one small batch
+ * per frame without full-grid `querySelectorAll` sweeps.
  */
 export const subscribeCoverMutations = (
   doc: Document,
   coverSelector: string,
-  ignoredHostClass: string,
+  ignoredHostClass: string | readonly string[],
   listener: (covers: Element[]) => void,
 ): (() => void) => {
-  const ignoredSelector = `.${ignoredHostClass}`;
+  const hostClasses = Array.isArray(ignoredHostClass) ? ignoredHostClass : [ignoredHostClass];
   let entry = sharedObservers.get(doc);
   if (!entry) {
     const popup = doc.defaultView;
@@ -242,21 +253,36 @@ export const subscribeCoverMutations = (
     const Observer = Reflect.get(popup, "MutationObserver") as typeof MutationObserver;
     const affected = new Set<Element>();
     const listeners = new Set<(covers: Element[]) => void>();
-    const ignoredHostSelectors = new Set<string>([ignoredSelector]);
+    const ignoredHostClasses = new Set<string>(hostClasses);
+    const ignoredHostSelectors = new Set<string>(hostClasses.map((cls) => `.${cls}`));
 
     const state: SharedDocumentObserver = {
       observer: null as unknown as MutationObserver,
       listeners,
       coverSelector,
+      ignoredHostClasses,
       ignoredHostSelectors,
       affected,
+      needsPrune: false,
       cancelFrame: null,
     };
 
-    const collect = (node: Node): void => {
+    const collectTargetCover = (node: Node): boolean => {
+      if (node.nodeType !== 1) return false;
+      const el = node as Element;
+      if (isIgnoredHostNode(el, state.ignoredHostClasses, state.ignoredHostSelectors)) return false;
+      const cover = el.closest(state.coverSelector);
+      if (cover) {
+        state.affected.add(cover);
+        return true;
+      }
+      return false;
+    };
+
+    const collectSubtree = (node: Node): void => {
       if (node.nodeType !== 1) return;
       const el = node as Element;
-      if (isIgnoredHostNode(el, state.ignoredHostSelectors)) return;
+      if (isIgnoredHostNode(el, state.ignoredHostClasses, state.ignoredHostSelectors)) return;
       const cover = el.closest(state.coverSelector);
       if (cover) {
         state.affected.add(cover);
@@ -271,26 +297,48 @@ export const subscribeCoverMutations = (
     };
 
     const observer = new Observer((records) => {
+      const checkedTargets = new Set<Node>();
       for (let i = 0; i < records.length; i += 1) {
         const record = records[i];
         const target = record.target;
-        if (target.nodeType === 1 && isIgnoredHostNode(target as Element, state.ignoredHostSelectors)) {
+        if (target.nodeType === 1 && isIgnoredHostNode(target as Element, state.ignoredHostClasses, state.ignoredHostSelectors)) {
           continue;
         }
         if (record.type === "attributes") {
-          collect(target);
+          if (!checkedTargets.has(target)) {
+            checkedTargets.add(target);
+            collectSubtree(target);
+          }
           continue;
         }
-        collect(target);
-        for (let j = 0; j < record.addedNodes.length; j += 1) collect(record.addedNodes[j]);
-        for (let j = 0; j < record.removedNodes.length; j += 1) collect(record.removedNodes[j]);
+        if (!checkedTargets.has(target)) {
+          checkedTargets.add(target);
+          collectTargetCover(target);
+        }
+        for (let j = 0; j < record.addedNodes.length; j += 1) {
+          collectSubtree(record.addedNodes[j]);
+        }
+        if (!state.needsPrune) {
+          for (let j = 0; j < record.removedNodes.length; j += 1) {
+            const removed = record.removedNodes[j];
+            if (
+              removed.nodeType === 1 &&
+              !isIgnoredHostNode(removed as Element, state.ignoredHostClasses, state.ignoredHostSelectors)
+            ) {
+              state.needsPrune = true;
+              break;
+            }
+          }
+        }
       }
-      if (state.affected.size === 0 || state.cancelFrame !== null) return;
+      if ((state.affected.size === 0 && !state.needsPrune) || state.cancelFrame !== null) return;
       state.cancelFrame = scheduleCoverFrame(doc, () => {
         state.cancelFrame = null;
         const batch = Array.from(state.affected);
+        const prune = state.needsPrune;
         state.affected.clear();
-        if (batch.length === 0) return;
+        state.needsPrune = false;
+        if (batch.length === 0 && !prune) return;
         for (const cb of Array.from(state.listeners)) {
           try {
             cb(batch);
@@ -312,7 +360,10 @@ export const subscribeCoverMutations = (
     entry = state;
   } else {
     entry.coverSelector = coverSelector;
-    entry.ignoredHostSelectors.add(ignoredSelector);
+    for (const cls of hostClasses) {
+      entry.ignoredHostClasses.add(cls);
+      entry.ignoredHostSelectors.add(`.${cls}`);
+    }
   }
 
   entry.listeners.add(listener);
@@ -325,6 +376,7 @@ export const subscribeCoverMutations = (
       current.cancelFrame = null;
       current.observer.disconnect();
       current.affected.clear();
+      current.needsPrune = false;
       sharedObservers.delete(doc);
     }
   };

@@ -70272,23 +70272,28 @@ const scheduleCoverFrame = (doc, callback) => {
     };
 };
 const sharedObservers = new WeakMap();
-const isIgnoredHostNode = (node, ignoredSelectors) => {
+const isIgnoredHostNode = (node, ignoredClasses, ignoredSelectors) => {
+    const classList = node.classList;
+    if (classList) {
+        for (const cls of ignoredClasses) {
+            if (classList.contains(cls))
+                return true;
+        }
+    }
     for (const selector of ignoredSelectors) {
-        const host = node.closest(selector);
-        if (host && host !== node)
-            return true;
-        if (host === node)
+        if (node.closest(selector))
             return true;
     }
     return false;
 };
 /**
  * Share ONE `document.body` MutationObserver across all cover-badge overlays
- * (ProtonDB + Finished) and coalesce affected covers into a single animation frame
- * so rapid Library/Home scrolling triggers at most one batch per frame.
+ * (ProtonDB + Finished) and coalesce incrementally discovered covers into a single
+ * animation frame so rapid Library/Home scrolling triggers at most one small batch
+ * per frame without full-grid `querySelectorAll` sweeps.
  */
 const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener) => {
-    const ignoredSelector = `.${ignoredHostClass}`;
+    const hostClasses = Array.isArray(ignoredHostClass) ? ignoredHostClass : [ignoredHostClass];
     let entry = sharedObservers.get(doc);
     if (!entry) {
         const popup = doc.defaultView;
@@ -70297,20 +70302,36 @@ const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener)
         const Observer = Reflect.get(popup, "MutationObserver");
         const affected = new Set();
         const listeners = new Set();
-        const ignoredHostSelectors = new Set([ignoredSelector]);
+        const ignoredHostClasses = new Set(hostClasses);
+        const ignoredHostSelectors = new Set(hostClasses.map((cls) => `.${cls}`));
         const state = {
             observer: null,
             listeners,
             coverSelector,
+            ignoredHostClasses,
             ignoredHostSelectors,
             affected,
+            needsPrune: false,
             cancelFrame: null,
         };
-        const collect = (node) => {
+        const collectTargetCover = (node) => {
+            if (node.nodeType !== 1)
+                return false;
+            const el = node;
+            if (isIgnoredHostNode(el, state.ignoredHostClasses, state.ignoredHostSelectors))
+                return false;
+            const cover = el.closest(state.coverSelector);
+            if (cover) {
+                state.affected.add(cover);
+                return true;
+            }
+            return false;
+        };
+        const collectSubtree = (node) => {
             if (node.nodeType !== 1)
                 return;
             const el = node;
-            if (isIgnoredHostNode(el, state.ignoredHostSelectors))
+            if (isIgnoredHostNode(el, state.ignoredHostClasses, state.ignoredHostSelectors))
                 return;
             const cover = el.closest(state.coverSelector);
             if (cover) {
@@ -70325,29 +70346,47 @@ const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener)
             }
         };
         const observer = new Observer((records) => {
+            const checkedTargets = new Set();
             for (let i = 0; i < records.length; i += 1) {
                 const record = records[i];
                 const target = record.target;
-                if (target.nodeType === 1 && isIgnoredHostNode(target, state.ignoredHostSelectors)) {
+                if (target.nodeType === 1 && isIgnoredHostNode(target, state.ignoredHostClasses, state.ignoredHostSelectors)) {
                     continue;
                 }
                 if (record.type === "attributes") {
-                    collect(target);
+                    if (!checkedTargets.has(target)) {
+                        checkedTargets.add(target);
+                        collectSubtree(target);
+                    }
                     continue;
                 }
-                collect(target);
-                for (let j = 0; j < record.addedNodes.length; j += 1)
-                    collect(record.addedNodes[j]);
-                for (let j = 0; j < record.removedNodes.length; j += 1)
-                    collect(record.removedNodes[j]);
+                if (!checkedTargets.has(target)) {
+                    checkedTargets.add(target);
+                    collectTargetCover(target);
+                }
+                for (let j = 0; j < record.addedNodes.length; j += 1) {
+                    collectSubtree(record.addedNodes[j]);
+                }
+                if (!state.needsPrune) {
+                    for (let j = 0; j < record.removedNodes.length; j += 1) {
+                        const removed = record.removedNodes[j];
+                        if (removed.nodeType === 1 &&
+                            !isIgnoredHostNode(removed, state.ignoredHostClasses, state.ignoredHostSelectors)) {
+                            state.needsPrune = true;
+                            break;
+                        }
+                    }
+                }
             }
-            if (state.affected.size === 0 || state.cancelFrame !== null)
+            if ((state.affected.size === 0 && !state.needsPrune) || state.cancelFrame !== null)
                 return;
             state.cancelFrame = scheduleCoverFrame(doc, () => {
                 state.cancelFrame = null;
                 const batch = Array.from(state.affected);
+                const prune = state.needsPrune;
                 state.affected.clear();
-                if (batch.length === 0)
+                state.needsPrune = false;
+                if (batch.length === 0 && !prune)
                     return;
                 for (const cb of Array.from(state.listeners)) {
                     try {
@@ -70371,7 +70410,10 @@ const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener)
     }
     else {
         entry.coverSelector = coverSelector;
-        entry.ignoredHostSelectors.add(ignoredSelector);
+        for (const cls of hostClasses) {
+            entry.ignoredHostClasses.add(cls);
+            entry.ignoredHostSelectors.add(`.${cls}`);
+        }
     }
     entry.listeners.add(listener);
     return () => {
@@ -70384,6 +70426,7 @@ const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener)
             current.cancelFrame = null;
             current.observer.disconnect();
             current.affected.clear();
+            current.needsPrune = false;
             sharedObservers.delete(doc);
         }
     };
@@ -70409,20 +70452,20 @@ const buildFinishedCoverSelectors = () => {
         overlay: resolved.overlay,
         css: `
 .${HOST_CLASS$1}{display:contents}
-.${BANNER_HOST_CLASS}{position:absolute;width:100%;top:-2px;left:0;display:flex;justify-content:center;pointer-events:none;z-index:20;transition:transform .32s cubic-bezier(0,.73,.48,1)}
+.${BANNER_HOST_CLASS}{position:absolute;width:100%;top:-2px;left:0;display:flex;justify-content:center;pointer-events:none;z-index:20;contain:layout style;transition:transform .32s cubic-bezier(0,.73,.48,1)}
 ${bannerHoverTransform}{transform:translateZ(12px)}
 ${bannerFocusTransform}{transform:translateZ(28px)}
-.decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--dm-fin-opacity,1);font-family:${fontFamily}}
+.decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--dm-fin-opacity,1);font-family:${fontFamily};contain:layout style}
 .decky-metadata-finished-cover--banner{position:static;inset:auto;width:100%;display:flex;justify-content:center;z-index:20}
 .decky-metadata-finished-cover--focus{opacity:0}
-${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .6s cubic-bezier(0,.73,.48,1)}
-.decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.56);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
+${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .15s ease-out .12s}
+.decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.76);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
 .decky-metadata-finished-medallion--top-left.decky-metadata-finished-offset{left:28px}
 .decky-metadata-finished-medallion--top-right.decky-metadata-finished-offset{right:28px}
 .decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
-.decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px}
+.decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px;contain:layout style paint}
 .decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
 .decky-metadata-finished-sash--top-left{left:-28px;transform:rotate(-45deg)}
 .decky-metadata-finished-sash--top-right{right:-28px;transform:rotate(45deg)}
@@ -70670,19 +70713,14 @@ const installFinishedCoverBadges = () => {
         style.id = STYLE_ID$1;
         style.textContent = selectors.css;
         document.head.appendChild(style);
-        // Register both host classes so neither embedded nor floating banner hosts re-trigger mutations.
-        const stop1 = subscribeCoverMutations(document, selectors.cover, HOST_CLASS$1, (covers) => {
+        // Register both host classes on one shared listener so neither embedded nor floating banner hosts re-trigger mutations.
+        stopMutations = subscribeCoverMutations(document, selectors.cover, [HOST_CLASS$1, BANNER_HOST_CLASS], (covers) => {
             if (disposed || !document)
                 return;
             pruneDisconnected();
             for (const cover of covers)
                 reconcile(cover);
         });
-        const stop2 = subscribeCoverMutations(document, selectors.cover, BANNER_HOST_CLASS, () => undefined);
-        stopMutations = () => {
-            stop1();
-            stop2();
-        };
         scan();
     };
     const refreshSettings = () => {
@@ -70739,12 +70777,12 @@ const buildCoverSelectors = () => {
         overlay: resolved.overlay,
         css: `
 .${HOST_CLASS}{display:contents}
-.decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1}
+.decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1;contain:layout style paint}
 .decky-metadata-protondb-cover--bottom-left{flex-shrink:0}
 .decky-metadata-protondb-cover--top-left{position:absolute;top:4px;left:4px}
 .decky-metadata-protondb-cover--top-right{position:absolute;top:4px;right:4px}
 .decky-metadata-protondb-cover--focus{opacity:0}
-${focusRules}{opacity:1;transition:opacity .6s cubic-bezier(0,.73,.48,1)}
+${focusRules}{opacity:1;transition:opacity .15s ease-out .12s}
 `,
     };
 };
@@ -70783,6 +70821,24 @@ const installProtonDbCoverBadges = () => {
         const snapshot = protonDbBadgeController.getSnapshot();
         return snapshot.effectiveEnabled && surface !== null && snapshot.settings[surface];
     };
+    const syncEntryHost = (entry) => {
+        const shouldMount = entry.tier !== null && entry.sourceId !== null && entry.parent.isConnected;
+        if (shouldMount) {
+            if (!entry.host && document) {
+                const host = document.createElement("div");
+                host.className = HOST_CLASS;
+                entry.parent.prepend(host);
+                entry.host = host;
+            }
+            else if (entry.host && entry.host.parentElement !== entry.parent) {
+                entry.parent.prepend(entry.host);
+            }
+        }
+        else if (entry.host) {
+            entry.host.remove();
+            entry.host = null;
+        }
+    };
     const queueRender = () => {
         if (disposed || !root || cancelRender !== null)
             return;
@@ -70790,27 +70846,39 @@ const installProtonDbCoverBadges = () => {
             cancelRender = null;
             if (disposed || !root)
                 return;
-            root.render(Array.from(hosts.values(), entry => SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
-                appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
-                position: settings.coverPosition, focusOnly: settings.focusOnly,
-            }), entry.host, String(entry.key))));
+            const portals = [];
+            for (const entry of hosts.values()) {
+                if (!entry.host || !entry.tier || entry.sourceId === null)
+                    continue;
+                portals.push(SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
+                    appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
+                    position: settings.coverPosition, focusOnly: settings.focusOnly,
+                }), entry.host, String(entry.key)));
+            }
+            root.render(portals);
         });
     };
     const releaseEntry = (cover, entry) => {
         entry.revision += 1;
         entry.disposeRating?.();
         entry.disposeRating = undefined;
-        entry.host.remove();
+        const hadHost = entry.host !== null;
+        entry.host?.remove();
+        entry.host = null;
         hosts.delete(cover);
-        queueRender();
+        if (hadHost)
+            queueRender();
     };
     const loadTier = (cover, entry, overview) => {
         const revision = ++entry.revision;
         entry.disposeRating?.();
         entry.disposeRating = undefined;
+        const hadHost = entry.host !== null;
         entry.sourceId = null;
         entry.tier = null;
-        queueRender();
+        syncEntryHost(entry);
+        if (hadHost)
+            queueRender();
         const applySource = (sourceId) => {
             if (disposed || !surfaceEnabled(entry.surface) || hosts.get(cover) !== entry || entry.revision !== revision || sourceId === null)
                 return;
@@ -70822,6 +70890,7 @@ const installProtonDbCoverBadges = () => {
                 if (entry.tier === tier)
                     return;
                 entry.tier = tier;
+                syncEntryHost(entry);
                 queueRender();
             };
             entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
@@ -70833,36 +70902,51 @@ const installProtonDbCoverBadges = () => {
         else
             void resolveProtonDbAppId(entry.appId, overview).then(applySource);
     };
+    const resolveParent = (cover) => {
+        if (settings.coverPosition === "bottom-left") {
+            const footer = cover.querySelector(selectors.footer);
+            const overlay = footer?.closest(selectors.overlay);
+            return footer && overlay && cover.contains(overlay) ? footer : null;
+        }
+        const overlay = cover.querySelector(selectors.overlay);
+        return overlay && cover.contains(overlay) ? overlay : null;
+    };
     const reconcile = (cover) => {
         const existing = hosts.get(cover);
         const appId = appIdFromCover(cover);
-        const footer = cover.querySelector(selectors.footer);
-        const overlay = footer?.closest(selectors.overlay);
+        const parent = resolveParent(cover);
         const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
         if (surface !== null)
             surfaces.set(cover, surface);
         const valid = cover.isConnected && cover.ownerDocument === document && appId !== null &&
-            footer && overlay && cover.contains(overlay) && surfaceEnabled(surface);
-        if (existing && (!valid || existing.footer !== footer || existing.host.parentElement !== footer)) {
+            parent !== null && surfaceEnabled(surface);
+        if (existing && !valid) {
             releaseEntry(cover, existing);
-        }
-        if (!valid || !document || !footer || appId === null || surface === null)
             return;
-        const overview = getNativeOverview(appId) ?? getOverview(appId);
-        const name = overview?.display_name ?? "";
-        let entry = hosts.get(cover);
-        if (!entry) {
-            const host = document.createElement("div");
-            host.className = HOST_CLASS;
-            footer.prepend(host);
-            entry = { host, footer, appId, name, surface, key: nextKey++, revision: 0, sourceId: null, tier: null };
+        }
+        if (!valid || !document || !parent || appId === null || surface === null)
+            return;
+        if (!existing) {
+            const overview = getNativeOverview(appId) ?? getOverview(appId);
+            const entry = {
+                host: null, parent, appId, surface, key: nextKey++, revision: 0, sourceId: null, tier: null,
+            };
             hosts.set(cover, entry);
             loadTier(cover, entry, overview);
+            return;
         }
-        else if (entry.appId !== appId || entry.name !== name) {
-            entry.appId = appId;
-            entry.name = name;
-            loadTier(cover, entry, overview);
+        if (existing.parent !== parent) {
+            existing.parent = parent;
+            syncEntryHost(existing);
+            if (existing.host)
+                queueRender();
+        }
+        else if (existing.host && existing.host.parentElement !== parent) {
+            syncEntryHost(existing);
+        }
+        if (existing.appId !== appId) {
+            existing.appId = appId;
+            loadTier(cover, existing, getNativeOverview(appId) ?? getOverview(appId));
         }
     };
     const detachDocument = () => {
@@ -70875,7 +70959,8 @@ const installProtonDbCoverBadges = () => {
         for (const entry of hosts.values()) {
             entry.revision += 1;
             entry.disposeRating?.();
-            entry.host.remove();
+            entry.host?.remove();
+            entry.host = null;
         }
         hosts.clear();
         style?.remove();
@@ -70884,7 +70969,10 @@ const installProtonDbCoverBadges = () => {
     };
     const pruneDisconnected = () => {
         for (const [cover, entry] of hosts) {
-            if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer)) {
+            if (!cover.isConnected ||
+                !entry.parent.isConnected ||
+                !cover.contains(entry.parent) ||
+                (entry.host !== null && entry.host.parentElement !== entry.parent)) {
                 releaseEntry(cover, entry);
             }
         }

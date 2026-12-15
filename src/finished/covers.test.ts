@@ -96,6 +96,10 @@ describe("Finished cover badges", () => {
     expect(classic.overlay).toBe("._2GRcKrPZsMSF6glMPRMZei");
     expect(classic.css).toContain("backdrop-filter:blur(10px)");
     expect(classic.css).toContain("translateZ(28px)");
+    expect(classic.css).toContain("contain:layout style");
+    expect(classic.css).toContain("contain:layout style paint");
+    expect(classic.css).toContain("transition:opacity .15s ease-out .12s");
+    expect(classic.css).not.toContain("backdrop-filter:blur(8px)");
 
     const resolved = buildFinishedCoverSelectors();
     expect(resolved.cover).toBe(".E6FHi-jyiIw-, ._1pwP4eeP1zQD7PEgmsep0W");

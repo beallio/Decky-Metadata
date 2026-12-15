@@ -41,20 +41,26 @@ export const buildCoverSelectors = (): CoverSelectors => {
     overlay: resolved.overlay,
     css: `
 .${HOST_CLASS}{display:contents}
-.decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1}
+.decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1;contain:layout style paint}
 .decky-metadata-protondb-cover--bottom-left{flex-shrink:0}
 .decky-metadata-protondb-cover--top-left{position:absolute;top:4px;left:4px}
 .decky-metadata-protondb-cover--top-right{position:absolute;top:4px;right:4px}
 .decky-metadata-protondb-cover--focus{opacity:0}
-${focusRules}{opacity:1;transition:opacity .6s cubic-bezier(0,.73,.48,1)}
+${focusRules}{opacity:1;transition:opacity .15s ease-out .12s}
 `,
   };
 };
 
 type HostEntry = {
-  host: HTMLElement; footer: Element; appId: number; key: number;
-  name: string; surface: CoverSurface; sourceId: number | null; revision: number;
-  tier: ProtonDbTier | null; disposeRating?: () => void;
+  host: HTMLElement | null;
+  parent: Element;
+  appId: number;
+  key: number;
+  surface: CoverSurface;
+  sourceId: number | null;
+  revision: number;
+  tier: ProtonDbTier | null;
+  disposeRating?: () => void;
 };
 
 const CoverIcon = memo(function CoverIcon({ appId, sourceId, tier, position, focusOnly }: {
@@ -102,17 +108,39 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     return snapshot.effectiveEnabled && surface !== null && snapshot.settings[surface];
   };
 
+  const syncEntryHost = (entry: HostEntry): void => {
+    const shouldMount = entry.tier !== null && entry.sourceId !== null && entry.parent.isConnected;
+    if (shouldMount) {
+      if (!entry.host && document) {
+        const host = document.createElement("div");
+        host.className = HOST_CLASS;
+        entry.parent.prepend(host);
+        entry.host = host;
+      } else if (entry.host && entry.host.parentElement !== entry.parent) {
+        entry.parent.prepend(entry.host);
+      }
+    } else if (entry.host) {
+      entry.host.remove();
+      entry.host = null;
+    }
+  };
+
   const queueRender = (): void => {
     if (disposed || !root || cancelRender !== null) return;
     cancelRender = scheduleCoverFrame(document, () => {
       cancelRender = null;
       if (disposed || !root) return;
-      root.render(Array.from(hosts.values(), entry => createPortal(
-        createElement(CoverIcon, {
-          appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
-          position: settings.coverPosition, focusOnly: settings.focusOnly,
-        }), entry.host, String(entry.key),
-      )));
+      const portals = [];
+      for (const entry of hosts.values()) {
+        if (!entry.host || !entry.tier || entry.sourceId === null) continue;
+        portals.push(createPortal(
+          createElement(CoverIcon, {
+            appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
+            position: settings.coverPosition, focusOnly: settings.focusOnly,
+          }), entry.host, String(entry.key),
+        ));
+      }
+      root.render(portals);
     });
   };
 
@@ -120,18 +148,22 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     entry.revision += 1;
     entry.disposeRating?.();
     entry.disposeRating = undefined;
-    entry.host.remove();
+    const hadHost = entry.host !== null;
+    entry.host?.remove();
+    entry.host = null;
     hosts.delete(cover);
-    queueRender();
+    if (hadHost) queueRender();
   };
 
   const loadTier = (cover: Element, entry: HostEntry, overview: unknown): void => {
     const revision = ++entry.revision;
     entry.disposeRating?.();
     entry.disposeRating = undefined;
+    const hadHost = entry.host !== null;
     entry.sourceId = null;
     entry.tier = null;
-    queueRender();
+    syncEntryHost(entry);
+    if (hadHost) queueRender();
     const applySource = (sourceId: number | null): void => {
       if (disposed || !surfaceEnabled(entry.surface) || hosts.get(cover) !== entry || entry.revision !== revision || sourceId === null) return;
       entry.sourceId = sourceId;
@@ -140,6 +172,7 @@ export const installProtonDbCoverBadges = (): (() => void) => {
         const tier = protonDbBadgeController.getRating(sourceId).tier;
         if (entry.tier === tier) return;
         entry.tier = tier;
+        syncEntryHost(entry);
         queueRender();
       };
       entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
@@ -150,33 +183,48 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     else void resolveProtonDbAppId(entry.appId, overview).then(applySource);
   };
 
+  const resolveParent = (cover: Element): Element | null => {
+    if (settings.coverPosition === "bottom-left") {
+      const footer = cover.querySelector(selectors.footer);
+      const overlay = footer?.closest(selectors.overlay);
+      return footer && overlay && cover.contains(overlay) ? footer : null;
+    }
+    const overlay = cover.querySelector(selectors.overlay);
+    return overlay && cover.contains(overlay) ? overlay : null;
+  };
+
   const reconcile = (cover: Element): void => {
     const existing = hosts.get(cover);
     const appId = appIdFromCover(cover);
-    const footer = cover.querySelector(selectors.footer);
-    const overlay = footer?.closest(selectors.overlay);
+    const parent = resolveParent(cover);
     const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
     if (surface !== null) surfaces.set(cover, surface);
     const valid = cover.isConnected && cover.ownerDocument === document && appId !== null &&
-      footer && overlay && cover.contains(overlay) && surfaceEnabled(surface);
-    if (existing && (!valid || existing.footer !== footer || existing.host.parentElement !== footer)) {
+      parent !== null && surfaceEnabled(surface);
+    if (existing && !valid) {
       releaseEntry(cover, existing);
+      return;
     }
-    if (!valid || !document || !footer || appId === null || surface === null) return;
-    const overview = getNativeOverview(appId) ?? getOverview(appId);
-    const name = overview?.display_name ?? "";
-    let entry = hosts.get(cover);
-    if (!entry) {
-      const host = document.createElement("div");
-      host.className = HOST_CLASS;
-      footer.prepend(host);
-      entry = { host, footer, appId, name, surface, key: nextKey++, revision: 0, sourceId: null, tier: null };
+    if (!valid || !document || !parent || appId === null || surface === null) return;
+    if (!existing) {
+      const overview = getNativeOverview(appId) ?? getOverview(appId);
+      const entry: HostEntry = {
+        host: null, parent, appId, surface, key: nextKey++, revision: 0, sourceId: null, tier: null,
+      };
       hosts.set(cover, entry);
       loadTier(cover, entry, overview);
-    } else if (entry.appId !== appId || entry.name !== name) {
-      entry.appId = appId;
-      entry.name = name;
-      loadTier(cover, entry, overview);
+      return;
+    }
+    if (existing.parent !== parent) {
+      existing.parent = parent;
+      syncEntryHost(existing);
+      if (existing.host) queueRender();
+    } else if (existing.host && existing.host.parentElement !== parent) {
+      syncEntryHost(existing);
+    }
+    if (existing.appId !== appId) {
+      existing.appId = appId;
+      loadTier(cover, existing, getNativeOverview(appId) ?? getOverview(appId));
     }
   };
 
@@ -190,7 +238,8 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     for (const entry of hosts.values()) {
       entry.revision += 1;
       entry.disposeRating?.();
-      entry.host.remove();
+      entry.host?.remove();
+      entry.host = null;
     }
     hosts.clear();
     style?.remove();
@@ -200,7 +249,12 @@ export const installProtonDbCoverBadges = (): (() => void) => {
 
   const pruneDisconnected = (): void => {
     for (const [cover, entry] of hosts) {
-      if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer)) {
+      if (
+        !cover.isConnected ||
+        !entry.parent.isConnected ||
+        !cover.contains(entry.parent) ||
+        (entry.host !== null && entry.host.parentElement !== entry.parent)
+      ) {
         releaseEntry(cover, entry);
       }
     }
