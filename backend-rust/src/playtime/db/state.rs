@@ -697,23 +697,12 @@ fn edit_group_prefix(session_id: Option<&str>) -> Option<&str> {
         .map(|id| &id[..EDIT_GROUP_PREFIX_LEN])
 }
 
-fn continues_split_session(previous: &CleanupRow, next: &CleanupRow) -> bool {
-    if previous.duration <= 0.0 || next.duration <= 0.0 {
-        return false;
+fn split_endpoint(row: &CleanupRow) -> Option<u64> {
+    if row.duration <= 0.0 {
+        return None;
     }
-    if previous.game_id != next.game_id
-        || previous.device_id != next.device_id
-        || previous.tz_offset_min != next.tz_offset_min
-    {
-        return false;
-    }
-    // Rows are loaded with migrated IS NULL; compare timetable endpoints exactly.
-    match (previous.started_at_utc, next.started_at_utc) {
-        (Some(previous_start), Some(next_start)) => {
-            next_start as f64 == previous_start as f64 + previous.duration
-        }
-        _ => false,
-    }
+    let start = row.started_at_utc?;
+    Some((start as f64 + row.duration).to_bits())
 }
 
 fn cleanup_root(parents: &mut [usize], index: usize) -> usize {
@@ -775,14 +764,31 @@ fn select_cleanup_rows(rows: &[CleanupRow]) -> Vec<&CleanupRow> {
                 right.rowid,
             ))
     });
-    let mut previous: Option<usize> = None;
+    // Overlapping recordings can sit between the split pieces of one add_time/update_session
+    // session, so match any prior endpoint in the current partition, not only the previous row.
+    let mut endpoint_rows: HashMap<u64, Vec<usize>> = HashMap::new();
+    let mut partition: Option<(Option<String>, Option<String>, Option<i64>)> = None;
     for index in ordered {
-        if let Some(previous_index) = previous
-            && continues_split_session(&rows[previous_index], &rows[index])
-        {
-            cleanup_join(&mut parents, previous_index, index);
+        let row = &rows[index];
+        let current_partition = (row.game_id.clone(), row.device_id.clone(), row.tz_offset_min);
+        if partition.as_ref() != Some(&current_partition) {
+            endpoint_rows.clear();
+            partition = Some(current_partition);
         }
-        previous = Some(index);
+        if row.duration <= 0.0 {
+            continue;
+        }
+        let Some(start) = row.started_at_utc else {
+            continue;
+        };
+        if let Some(matches) = endpoint_rows.get(&(start as f64).to_bits()) {
+            for &prior in matches {
+                cleanup_join(&mut parents, prior, index);
+            }
+        }
+        if let Some(end) = split_endpoint(row) {
+            endpoint_rows.entry(end).or_default().push(index);
+        }
     }
     let mut group_totals = vec![0.0; rows.len()];
     for (index, row) in rows.iter().enumerate() {
@@ -1985,6 +1991,40 @@ mod tests {
         assert!(tombstoned_sessions(&db).await.is_empty());
         assert_eq!(seeded_durations(&db).await, vec![30.0, 40.0]);
         assert_eq!(playtime_total(&db).await, 70.0);
+
+        db.clear_current_user().await.unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn cleanup_preserves_split_session_beside_overlapping_short_recording() {
+        let root = test_root();
+        let db = DbState::default();
+        db.set_device_id("local-device");
+        db.set_current_user(&root, "100").await.unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+        let split_start = local_timestamp(day, 23, 59, 30);
+        db.add_time("100", split_start, split_start + 70, "game".into(), "Game".into(), 0)
+            .await
+            .unwrap();
+        let overlap_start = local_timestamp(day, 23, 59, 45);
+        db.add_time("100", overlap_start, overlap_start + 5, "game".into(), "Game".into(), 0)
+            .await
+            .unwrap();
+        assert_eq!(seeded_durations(&db).await, vec![30.0, 5.0, 40.0]);
+
+        let preview = db.cleanup_short_sessions(None, None).await.unwrap();
+        assert_eq!(preview["count"], json!(1));
+        assert_eq!(preview["seconds"], json!(5.0));
+        let applied = db
+            .cleanup_short_sessions(None, Some(preview["token"].as_str().unwrap().to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(applied["count"], json!(1));
+        assert_eq!(applied["seconds"], json!(5.0));
+        assert_eq!(seeded_durations(&db).await, vec![30.0, 40.0]);
+        assert_eq!(playtime_total(&db).await, 70.0);
+        assert_eq!(tombstoned_sessions(&db).await.len(), 1);
 
         db.clear_current_user().await.unwrap();
         fs::remove_dir_all(root).unwrap();
