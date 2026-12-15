@@ -83,6 +83,11 @@ const hltb = vi.hoisted(() => ({
   effectiveEnabled: false,
 }));
 
+const finishedCtrl = vi.hoisted(() => ({
+  isGameFinished: vi.fn((_appId: number) => false),
+  toggleGameFinished: vi.fn((_appId: number, _title?: string) => Promise.resolve(true)),
+}));
+
 vi.mock("@decky/ui", () => ({
   afterPatch: decky.afterPatch,
   fakeRenderComponent: decky.fakeRenderComponent,
@@ -110,6 +115,10 @@ vi.mock("./hltb/gameView", () => ({
   },
 }));
 
+vi.mock("./finished/controller", () => ({
+  finishedBadgeController: finishedCtrl,
+}));
+
 vi.mock("./log", () => ({ info: vi.fn(), warn: vi.fn() }));
 vi.mock("./backend", () => ({ frontendLog: vi.fn(() => Promise.resolve()) }));
 vi.mock("./i18n", () => ({ t: (key: string) => key }));
@@ -118,6 +127,7 @@ import { frontendLog } from "./backend";
 import contextMenuPatch, { resolveLibraryContextMenu, setContextMenuTraceEnabled } from "./contextMenuPatch";
 
 const ENTRY_KEY = "decky-metadata-edit";
+const FINISHED_KEY = "decky-metadata-finished";
 const LEGACY_COMPATIBILITY_ENTRY_KEY = "decky-metadata-compatibility";
 
 interface MenuRow {
@@ -222,8 +232,8 @@ describe("contextMenuPatch", () => {
     setContextMenuTraceEnabled(true);
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
-    expect(items[0].props?.children).toBe("contextMenu.editMetadata");
+    expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
+    expect(items[1].props?.children).toBe("contextMenu.editMetadata");
     expect(injectedTarget(items)).toBe(`/decky-metadata/${ownerAppId || 200}`);
     expect(frontendLog).toHaveBeenCalledWith("trace", "context-menu", expect.objectContaining({
       isAppContextMenu: true,
@@ -245,7 +255,7 @@ describe("contextMenuPatch", () => {
     new LibraryContextMenu(100).render().type();
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual([artwork.key, ENTRY_KEY, "divider", "properties"]);
+    expect(items.map((item) => item.key)).toEqual([artwork.key, FINISHED_KEY, ENTRY_KEY, "divider", "properties"]);
   });
 
   it.each([
@@ -261,7 +271,7 @@ describe("contextMenuPatch", () => {
     new LibraryContextMenu(100).render().type();
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual(["launch", ENTRY_KEY, "properties", ...tail.map((item) => item.key)]);
+    expect(items.map((item) => item.key)).toEqual(["launch", FINISHED_KEY, ENTRY_KEY, "properties", ...tail.map((item) => item.key)]);
   });
 
   it("keeps one editor entry across repeated render and update passes", () => {
@@ -273,11 +283,11 @@ describe("contextMenuPatch", () => {
 
     for (let pass = 0; pass < 2; pass++) {
       body.render();
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
       body.shouldComponentUpdate({ children: items });
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
       new LibraryContextMenu(100).render();
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
     }
   });
 
@@ -337,6 +347,28 @@ describe("contextMenuPatch", () => {
 
     expect(items.filter((item: any) => item?.key === LEGACY_COMPATIBILITY_ENTRY_KEY)).toHaveLength(0);
     expect(items.filter((item: any) => item?.key === ENTRY_KEY)).toHaveLength(1);
+    expect(items.filter((item: any) => item?.key === "decky-metadata-finished")).toHaveLength(1);
+  });
+
+  it("injects Mark as Finished / Unmark Finished quick-toggle for eligible games", () => {
+    finishedCtrl.isGameFinished.mockReset();
+    finishedCtrl.toggleGameFinished.mockReset();
+    finishedCtrl.toggleGameFinished.mockResolvedValue(true);
+    finishedCtrl.isGameFinished.mockReturnValueOnce(false).mockReturnValueOnce(true);
+
+    const { LibraryContextMenu, MenuBody } = makeMenuStack();
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(100).render().type();
+    const firstItems = new MenuBody().render().props.children[0];
+    const markEntry = firstItems.find((item: any) => item?.key === "decky-metadata-finished");
+    expect(markEntry.props.children).toBe("contextMenu.markFinished");
+    markEntry.props.onSelected();
+    expect(finishedCtrl.toggleGameFinished).toHaveBeenCalledWith(100, undefined);
+
+    const secondItems = new MenuBody().render().props.children[0];
+    const unmarkEntry = secondItems.find((item: any) => item?.key === "decky-metadata-finished");
+    expect(unmarkEntry.props.children).toBe("contextMenu.unmarkFinished");
   });
 
   it("removes the menu body patches on unpatch so a reload installs one fresh layer", () => {

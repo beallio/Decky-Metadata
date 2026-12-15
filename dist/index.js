@@ -3281,6 +3281,40 @@ var qam$o = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$o = {
@@ -3393,7 +3427,9 @@ var panel$o = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$o = {
-	editMetadata: "تحرير البيانات الوصفية..."
+	editMetadata: "تحرير البيانات الوصفية...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$o = {
 	pluginConflict: "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",
@@ -3459,7 +3495,9 @@ var editor$o = {
 		releaseDate: "تاريخ الإصدار",
 		rating: "التقييم",
 		categories: "الفئات",
-		steamData: "بيانات Steam غير المعروضة في النموذج"
+		steamData: "بيانات Steam غير المعروضة في النموذج",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "الحالة",
@@ -3764,6 +3802,12 @@ var artwork$o = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$o = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var arAA = {
 	settings: settings$o,
 	common: common$o,
@@ -3786,7 +3830,8 @@ var arAA = {
 	matchPicker: matchPicker$o,
 	categories: categories$o,
 	controllerLayouts: controllerLayouts$o,
-	artwork: artwork$o
+	artwork: artwork$o,
+	finished: finished$o
 };
 
 var settings$n = {
@@ -4275,6 +4320,40 @@ var qam$n = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$n = {
@@ -4387,7 +4466,9 @@ var panel$n = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$n = {
-	editMetadata: "Редактиране на метаданните..."
+	editMetadata: "Редактиране на метаданните...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$n = {
 	pluginConflict: "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",
@@ -4453,7 +4534,9 @@ var editor$n = {
 		releaseDate: "Дата на излизане",
 		rating: "Оценка",
 		categories: "Категории",
-		steamData: "Данни от Steam, които не се показват във формуляра"
+		steamData: "Данни от Steam, които не се показват във формуляра",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Състояние",
@@ -4758,6 +4841,12 @@ var artwork$n = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$n = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var bgBG = {
 	settings: settings$n,
 	common: common$n,
@@ -4780,7 +4869,8 @@ var bgBG = {
 	matchPicker: matchPicker$n,
 	categories: categories$n,
 	controllerLayouts: controllerLayouts$n,
-	artwork: artwork$n
+	artwork: artwork$n,
+	finished: finished$n
 };
 
 var settings$m = {
@@ -5271,6 +5361,40 @@ var qam$m = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$m = {
@@ -5383,7 +5507,9 @@ var panel$m = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$m = {
-	editMetadata: "Upravit metadata..."
+	editMetadata: "Upravit metadata...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$m = {
 	pluginConflict: "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",
@@ -5449,7 +5575,9 @@ var editor$m = {
 		releaseDate: "Datum vydání",
 		rating: "Hodnocení",
 		categories: "Kategorie",
-		steamData: "Data ze Steamu nezobrazená ve formuláři"
+		steamData: "Data ze Steamu nezobrazená ve formuláři",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Stav",
@@ -5754,6 +5882,12 @@ var artwork$m = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$m = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var csCZ = {
 	settings: settings$m,
 	common: common$m,
@@ -5776,7 +5910,8 @@ var csCZ = {
 	matchPicker: matchPicker$m,
 	categories: categories$m,
 	controllerLayouts: controllerLayouts$m,
-	artwork: artwork$m
+	artwork: artwork$m,
+	finished: finished$m
 };
 
 var settings$l = {
@@ -6265,6 +6400,40 @@ var qam$l = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$l = {
@@ -6377,7 +6546,9 @@ var panel$l = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$l = {
-	editMetadata: "Metadaten bearbeiten..."
+	editMetadata: "Metadaten bearbeiten...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$l = {
 	pluginConflict: "{{pluginName}} ist in Decky Loader aktiviert. Deaktiviere dieses Plugin, um {{feature}} hier zu verwenden.",
@@ -6443,7 +6614,9 @@ var editor$l = {
 		releaseDate: "Veröffentlichungsdatum",
 		rating: "Bewertung",
 		categories: "Kategorien",
-		steamData: "Nicht im Formular angezeigte Steam-Daten"
+		steamData: "Nicht im Formular angezeigte Steam-Daten",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -6748,6 +6921,12 @@ var artwork$l = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$l = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var deDE = {
 	settings: settings$l,
 	common: common$l,
@@ -6770,7 +6949,8 @@ var deDE = {
 	matchPicker: matchPicker$l,
 	categories: categories$l,
 	controllerLayouts: controllerLayouts$l,
-	artwork: artwork$l
+	artwork: artwork$l,
+	finished: finished$l
 };
 
 var settings$k = {
@@ -7259,6 +7439,40 @@ var qam$k = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$k = {
@@ -7371,7 +7585,9 @@ var panel$k = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$k = {
-	editMetadata: "Επεξεργασία μεταδεδομένων..."
+	editMetadata: "Επεξεργασία μεταδεδομένων...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$k = {
 	pluginConflict: "Το {{pluginName}} είναι ενεργό στο Decky Loader. Απενεργοποιήστε αυτό το πρόσθετο για να χρησιμοποιήσετε {{feature}} εδώ.",
@@ -7437,7 +7653,9 @@ var editor$k = {
 		releaseDate: "Ημερομηνία κυκλοφορίας",
 		rating: "Αξιολόγηση",
 		categories: "Κατηγορίες",
-		steamData: "Δεδομένα Steam που δεν εμφανίζονται στη φόρμα"
+		steamData: "Δεδομένα Steam που δεν εμφανίζονται στη φόρμα",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Κατάσταση",
@@ -7742,6 +7960,12 @@ var artwork$k = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$k = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var elGR = {
 	settings: settings$k,
 	common: common$k,
@@ -7764,7 +7988,8 @@ var elGR = {
 	matchPicker: matchPicker$k,
 	categories: categories$k,
 	controllerLayouts: controllerLayouts$k,
-	artwork: artwork$k
+	artwork: artwork$k,
+	finished: finished$k
 };
 
 var settings$j = {
@@ -8253,6 +8478,40 @@ var qam$j = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$j = {
@@ -8365,7 +8624,9 @@ var panel$j = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$j = {
-	editMetadata: "Edit Metadata..."
+	editMetadata: "Edit Metadata...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$j = {
 	pluginConflict: "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",
@@ -8431,7 +8692,9 @@ var editor$j = {
 		releaseDate: "Release date",
 		rating: "Rating",
 		categories: "Categories",
-		steamData: "Steam data not shown in the form"
+		steamData: "Steam data not shown in the form",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -8736,6 +8999,12 @@ var artwork$j = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$j = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var enUS = {
 	settings: settings$j,
 	common: common$j,
@@ -8758,7 +9027,8 @@ var enUS = {
 	matchPicker: matchPicker$j,
 	categories: categories$j,
 	controllerLayouts: controllerLayouts$j,
-	artwork: artwork$j
+	artwork: artwork$j,
+	finished: finished$j
 };
 
 var settings$i = {
@@ -9248,6 +9518,40 @@ var qam$i = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$i = {
@@ -9360,7 +9664,9 @@ var panel$i = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$i = {
-	editMetadata: "Editar metadatos..."
+	editMetadata: "Editar metadatos...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$i = {
 	pluginConflict: "{{pluginName}} está activado en Decky Loader. Desactiva ese plugin para usar {{feature}} aquí.",
@@ -9426,7 +9732,9 @@ var editor$i = {
 		releaseDate: "Fecha de lanzamiento",
 		rating: "Clasificación",
 		categories: "Categorías",
-		steamData: "Datos de Steam no mostrados en el formulario"
+		steamData: "Datos de Steam no mostrados en el formulario",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Estado",
@@ -9731,6 +10039,12 @@ var artwork$i = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$i = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var esES = {
 	settings: settings$i,
 	common: common$i,
@@ -9753,7 +10067,8 @@ var esES = {
 	matchPicker: matchPicker$i,
 	categories: categories$i,
 	controllerLayouts: controllerLayouts$i,
-	artwork: artwork$i
+	artwork: artwork$i,
+	finished: finished$i
 };
 
 var settings$h = {
@@ -10242,6 +10557,40 @@ var qam$h = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$h = {
@@ -10354,7 +10703,9 @@ var panel$h = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$h = {
-	editMetadata: "Muokkaa metatietoja..."
+	editMetadata: "Muokkaa metatietoja...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$h = {
 	pluginConflict: "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",
@@ -10420,7 +10771,9 @@ var editor$h = {
 		releaseDate: "Julkaisupäivä",
 		rating: "Arvosana",
 		categories: "Luokat",
-		steamData: "Steam-tiedot, joita ei näytetä lomakkeessa"
+		steamData: "Steam-tiedot, joita ei näytetä lomakkeessa",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Tila",
@@ -10725,6 +11078,12 @@ var artwork$h = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$h = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var fiFI = {
 	settings: settings$h,
 	common: common$h,
@@ -10747,7 +11106,8 @@ var fiFI = {
 	matchPicker: matchPicker$h,
 	categories: categories$h,
 	controllerLayouts: controllerLayouts$h,
-	artwork: artwork$h
+	artwork: artwork$h,
+	finished: finished$h
 };
 
 var settings$g = {
@@ -11237,6 +11597,40 @@ var qam$g = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$g = {
@@ -11349,7 +11743,9 @@ var panel$g = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$g = {
-	editMetadata: "Modifier les métadonnées..."
+	editMetadata: "Modifier les métadonnées...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$g = {
 	pluginConflict: "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",
@@ -11415,7 +11811,9 @@ var editor$g = {
 		releaseDate: "Date de sortie",
 		rating: "Classification",
 		categories: "Catégories",
-		steamData: "Données Steam non affichées dans le formulaire"
+		steamData: "Données Steam non affichées dans le formulaire",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "État",
@@ -11720,6 +12118,12 @@ var artwork$g = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$g = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var frFR = {
 	settings: settings$g,
 	common: common$g,
@@ -11742,7 +12146,8 @@ var frFR = {
 	matchPicker: matchPicker$g,
 	categories: categories$g,
 	controllerLayouts: controllerLayouts$g,
-	artwork: artwork$g
+	artwork: artwork$g,
+	finished: finished$g
 };
 
 var settings$f = {
@@ -12232,6 +12637,40 @@ var qam$f = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$f = {
@@ -12344,7 +12783,9 @@ var panel$f = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$f = {
-	editMetadata: "Modifica metadati..."
+	editMetadata: "Modifica metadati...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$f = {
 	pluginConflict: "{{pluginName}} è abilitato in Decky Loader. Disattiva quel plugin per usare {{feature}} qui.",
@@ -12410,7 +12851,9 @@ var editor$f = {
 		releaseDate: "Data di uscita",
 		rating: "Classificazione",
 		categories: "Categorie",
-		steamData: "Dati Steam non mostrati nel modulo"
+		steamData: "Dati Steam non mostrati nel modulo",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Stato",
@@ -12715,6 +13158,12 @@ var artwork$f = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$f = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var itIT = {
 	settings: settings$f,
 	common: common$f,
@@ -12737,7 +13186,8 @@ var itIT = {
 	matchPicker: matchPicker$f,
 	categories: categories$f,
 	controllerLayouts: controllerLayouts$f,
-	artwork: artwork$f
+	artwork: artwork$f,
+	finished: finished$f
 };
 
 var settings$e = {
@@ -13225,6 +13675,40 @@ var qam$e = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$e = {
@@ -13337,7 +13821,9 @@ var panel$e = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$e = {
-	editMetadata: "メタデータを編集..."
+	editMetadata: "メタデータを編集...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$e = {
 	pluginConflict: "{{pluginName}} が Decky Loader で有効です。ここで {{feature}} を使用するには、そのプラグインを無効にしてください。",
@@ -13403,7 +13889,9 @@ var editor$e = {
 		releaseDate: "リリース日",
 		rating: "レーティング",
 		categories: "カテゴリ",
-		steamData: "フォームに表示されない Steam データ"
+		steamData: "フォームに表示されない Steam データ",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "ステータス",
@@ -13708,6 +14196,12 @@ var artwork$e = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$e = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var jaJP = {
 	settings: settings$e,
 	common: common$e,
@@ -13730,7 +14224,8 @@ var jaJP = {
 	matchPicker: matchPicker$e,
 	categories: categories$e,
 	controllerLayouts: controllerLayouts$e,
-	artwork: artwork$e
+	artwork: artwork$e,
+	finished: finished$e
 };
 
 var settings$d = {
@@ -14219,6 +14714,40 @@ var qam$d = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$d = {
@@ -14331,7 +14860,9 @@ var panel$d = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$d = {
-	editMetadata: "მეტამონაცემების რედაქტირება..."
+	editMetadata: "მეტამონაცემების რედაქტირება...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$d = {
 	pluginConflict: "{{pluginName}} ჩართულია Decky Loader-ში. გამორთეთ ეს პლაგინი, რომ აქ {{feature}} გამოიყენოთ.",
@@ -14397,7 +14928,9 @@ var editor$d = {
 		releaseDate: "გამოშვების თარიღი",
 		rating: "შეფასება",
 		categories: "კატეგორიები",
-		steamData: "ფორმაში არ ნაჩვენები Steam-ის მონაცემები"
+		steamData: "ფორმაში არ ნაჩვენები Steam-ის მონაცემები",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "სტატუსი",
@@ -14702,6 +15235,12 @@ var artwork$d = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$d = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var kaDZ = {
 	settings: settings$d,
 	common: common$d,
@@ -14724,7 +15263,8 @@ var kaDZ = {
 	matchPicker: matchPicker$d,
 	categories: categories$d,
 	controllerLayouts: controllerLayouts$d,
-	artwork: artwork$d
+	artwork: artwork$d,
+	finished: finished$d
 };
 
 var settings$c = {
@@ -15212,6 +15752,40 @@ var qam$c = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$c = {
@@ -15324,7 +15898,9 @@ var panel$c = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$c = {
-	editMetadata: "메타데이터 편집..."
+	editMetadata: "메타데이터 편집...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$c = {
 	pluginConflict: "{{pluginName}}이(가) Decky Loader에서 활성 상태입니다. 여기서 {{feature}}을(를) 사용하려면 해당 플러그인을 끄세요.",
@@ -15390,7 +15966,9 @@ var editor$c = {
 		releaseDate: "출시일",
 		rating: "등급",
 		categories: "카테고리",
-		steamData: "양식에 표시되지 않는 Steam 데이터"
+		steamData: "양식에 표시되지 않는 Steam 데이터",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "상태",
@@ -15695,6 +16273,12 @@ var artwork$c = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$c = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var koKR = {
 	settings: settings$c,
 	common: common$c,
@@ -15717,7 +16301,8 @@ var koKR = {
 	matchPicker: matchPicker$c,
 	categories: categories$c,
 	controllerLayouts: controllerLayouts$c,
-	artwork: artwork$c
+	artwork: artwork$c,
+	finished: finished$c
 };
 
 var settings$b = {
@@ -16206,6 +16791,40 @@ var qam$b = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$b = {
@@ -16318,7 +16937,9 @@ var panel$b = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$b = {
-	editMetadata: "Metadata bewerken..."
+	editMetadata: "Metadata bewerken...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$b = {
 	pluginConflict: "{{pluginName}} is ingeschakeld in Decky Loader. Schakel die plug-in uit om {{feature}} hier te gebruiken.",
@@ -16384,7 +17005,9 @@ var editor$b = {
 		releaseDate: "Releasedatum",
 		rating: "Beoordeling",
 		categories: "Categorieën",
-		steamData: "Steam-gegevens niet in het formulier"
+		steamData: "Steam-gegevens niet in het formulier",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -16689,6 +17312,12 @@ var artwork$b = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$b = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var nlNL = {
 	settings: settings$b,
 	common: common$b,
@@ -16711,7 +17340,8 @@ var nlNL = {
 	matchPicker: matchPicker$b,
 	categories: categories$b,
 	controllerLayouts: controllerLayouts$b,
-	artwork: artwork$b
+	artwork: artwork$b,
+	finished: finished$b
 };
 
 var settings$a = {
@@ -17202,6 +17832,40 @@ var qam$a = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$a = {
@@ -17314,7 +17978,9 @@ var panel$a = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$a = {
-	editMetadata: "Edytuj metadane..."
+	editMetadata: "Edytuj metadane...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$a = {
 	pluginConflict: "Wtyczka {{pluginName}} jest włączona w Decky Loader. Wyłącz ją, aby używać tutaj {{feature}}.",
@@ -17380,7 +18046,9 @@ var editor$a = {
 		releaseDate: "Data wydania",
 		rating: "Ocena",
 		categories: "Kategorie",
-		steamData: "Dane ze Steam niewyświetlane w formularzu"
+		steamData: "Dane ze Steam niewyświetlane w formularzu",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -17685,6 +18353,12 @@ var artwork$a = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$a = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var plPL = {
 	settings: settings$a,
 	common: common$a,
@@ -17707,7 +18381,8 @@ var plPL = {
 	matchPicker: matchPicker$a,
 	categories: categories$a,
 	controllerLayouts: controllerLayouts$a,
-	artwork: artwork$a
+	artwork: artwork$a,
+	finished: finished$a
 };
 
 var settings$9 = {
@@ -18197,6 +18872,40 @@ var qam$9 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$9 = {
@@ -18309,7 +19018,9 @@ var panel$9 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$9 = {
-	editMetadata: "Editar metadados..."
+	editMetadata: "Editar metadados...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$9 = {
 	pluginConflict: "{{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -18375,7 +19086,9 @@ var editor$9 = {
 		releaseDate: "Data de lançamento",
 		rating: "Classificação",
 		categories: "Categorias",
-		steamData: "Dados da Steam não exibidos no formulário"
+		steamData: "Dados da Steam não exibidos no formulário",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -18680,6 +19393,12 @@ var artwork$9 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$9 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var ptBR = {
 	settings: settings$9,
 	common: common$9,
@@ -18702,7 +19421,8 @@ var ptBR = {
 	matchPicker: matchPicker$9,
 	categories: categories$9,
 	controllerLayouts: controllerLayouts$9,
-	artwork: artwork$9
+	artwork: artwork$9,
+	finished: finished$9
 };
 
 var settings$8 = {
@@ -19192,6 +19912,40 @@ var qam$8 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$8 = {
@@ -19304,7 +20058,9 @@ var panel$8 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$8 = {
-	editMetadata: "Editar metadados..."
+	editMetadata: "Editar metadados...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$8 = {
 	pluginConflict: "O {{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -19370,7 +20126,9 @@ var editor$8 = {
 		releaseDate: "Data de lançamento",
 		rating: "Classificação",
 		categories: "Categorias",
-		steamData: "Dados da Steam não apresentados no formulário"
+		steamData: "Dados da Steam não apresentados no formulário",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Estado",
@@ -19675,6 +20433,12 @@ var artwork$8 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$8 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var ptPT = {
 	settings: settings$8,
 	common: common$8,
@@ -19697,7 +20461,8 @@ var ptPT = {
 	matchPicker: matchPicker$8,
 	categories: categories$8,
 	controllerLayouts: controllerLayouts$8,
-	artwork: artwork$8
+	artwork: artwork$8,
+	finished: finished$8
 };
 
 var settings$7 = {
@@ -20187,6 +20952,40 @@ var qam$7 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$7 = {
@@ -20299,7 +21098,9 @@ var panel$7 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$7 = {
-	editMetadata: "Editează metadatele..."
+	editMetadata: "Editează metadatele...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$7 = {
 	pluginConflict: "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",
@@ -20365,7 +21166,9 @@ var editor$7 = {
 		releaseDate: "Data lansării",
 		rating: "Clasificare",
 		categories: "Categorii",
-		steamData: "Date Steam care nu sunt afișate în formular"
+		steamData: "Date Steam care nu sunt afișate în formular",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Stare",
@@ -20670,6 +21473,12 @@ var artwork$7 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$7 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var roRO = {
 	settings: settings$7,
 	common: common$7,
@@ -20692,7 +21501,8 @@ var roRO = {
 	matchPicker: matchPicker$7,
 	categories: categories$7,
 	controllerLayouts: controllerLayouts$7,
-	artwork: artwork$7
+	artwork: artwork$7,
+	finished: finished$7
 };
 
 var settings$6 = {
@@ -21183,6 +21993,40 @@ var qam$6 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$6 = {
@@ -21295,7 +22139,9 @@ var panel$6 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$6 = {
-	editMetadata: "Редактировать метаданные..."
+	editMetadata: "Редактировать метаданные...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$6 = {
 	pluginConflict: "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",
@@ -21361,7 +22207,9 @@ var editor$6 = {
 		releaseDate: "Дата выхода",
 		rating: "Рейтинг",
 		categories: "Категории",
-		steamData: "Данные Steam, не показанные в форме"
+		steamData: "Данные Steam, не показанные в форме",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Статус",
@@ -21666,6 +22514,12 @@ var artwork$6 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$6 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var ruRU = {
 	settings: settings$6,
 	common: common$6,
@@ -21688,7 +22542,8 @@ var ruRU = {
 	matchPicker: matchPicker$6,
 	categories: categories$6,
 	controllerLayouts: controllerLayouts$6,
-	artwork: artwork$6
+	artwork: artwork$6,
+	finished: finished$6
 };
 
 var settings$5 = {
@@ -22177,6 +23032,40 @@ var qam$5 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$5 = {
@@ -22289,7 +23178,9 @@ var panel$5 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$5 = {
-	editMetadata: "Redakto metadatat..."
+	editMetadata: "Redakto metadatat...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$5 = {
 	pluginConflict: "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",
@@ -22355,7 +23246,9 @@ var editor$5 = {
 		releaseDate: "Data e publikimit",
 		rating: "Vlerësimi",
 		categories: "Kategoritë",
-		steamData: "Të dhënat e Steam që nuk shfaqen në formular"
+		steamData: "Të dhënat e Steam që nuk shfaqen në formular",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Gjendja",
@@ -22660,6 +23553,12 @@ var artwork$5 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$5 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var sqAL = {
 	settings: settings$5,
 	common: common$5,
@@ -22682,7 +23581,8 @@ var sqAL = {
 	matchPicker: matchPicker$5,
 	categories: categories$5,
 	controllerLayouts: controllerLayouts$5,
-	artwork: artwork$5
+	artwork: artwork$5,
+	finished: finished$5
 };
 
 var settings$4 = {
@@ -23171,6 +24071,40 @@ var qam$4 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$4 = {
@@ -23283,7 +24217,9 @@ var panel$4 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$4 = {
-	editMetadata: "Redigera metadata..."
+	editMetadata: "Redigera metadata...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$4 = {
 	pluginConflict: "{{pluginName}} är aktiverat i Decky Loader. Inaktivera det plugin-programmet för att använda {{feature}} här.",
@@ -23349,7 +24285,9 @@ var editor$4 = {
 		releaseDate: "Utgivningsdatum",
 		rating: "Betyg",
 		categories: "Kategorier",
-		steamData: "Steam-data som inte visas i formuläret"
+		steamData: "Steam-data som inte visas i formuläret",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Status",
@@ -23654,6 +24592,12 @@ var artwork$4 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$4 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var svSE = {
 	settings: settings$4,
 	common: common$4,
@@ -23676,7 +24620,8 @@ var svSE = {
 	matchPicker: matchPicker$4,
 	categories: categories$4,
 	controllerLayouts: controllerLayouts$4,
-	artwork: artwork$4
+	artwork: artwork$4,
+	finished: finished$4
 };
 
 var settings$3 = {
@@ -24165,6 +25110,40 @@ var qam$3 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$3 = {
@@ -24277,7 +25256,9 @@ var panel$3 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$3 = {
-	editMetadata: "Meta Verileri Düzenle..."
+	editMetadata: "Meta Verileri Düzenle...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$3 = {
 	pluginConflict: "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
@@ -24343,7 +25324,9 @@ var editor$3 = {
 		releaseDate: "Çıkış tarihi",
 		rating: "Derecelendirme",
 		categories: "Kategoriler",
-		steamData: "Formda gösterilmeyen Steam verileri"
+		steamData: "Formda gösterilmeyen Steam verileri",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Durum",
@@ -24648,6 +25631,12 @@ var artwork$3 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$3 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var trTR = {
 	settings: settings$3,
 	common: common$3,
@@ -24670,7 +25659,8 @@ var trTR = {
 	matchPicker: matchPicker$3,
 	categories: categories$3,
 	controllerLayouts: controllerLayouts$3,
-	artwork: artwork$3
+	artwork: artwork$3,
+	finished: finished$3
 };
 
 var settings$2 = {
@@ -25161,6 +26151,40 @@ var qam$2 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$2 = {
@@ -25273,7 +26297,9 @@ var panel$2 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$2 = {
-	editMetadata: "Редагувати метадані..."
+	editMetadata: "Редагувати метадані...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$2 = {
 	pluginConflict: "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
@@ -25339,7 +26365,9 @@ var editor$2 = {
 		releaseDate: "Дата виходу",
 		rating: "Рейтинг",
 		categories: "Категорії",
-		steamData: "Дані Steam, не показані у формі"
+		steamData: "Дані Steam, не показані у формі",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "Статус",
@@ -25644,6 +26672,12 @@ var artwork$2 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$2 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var ukUA = {
 	settings: settings$2,
 	common: common$2,
@@ -25666,7 +26700,8 @@ var ukUA = {
 	matchPicker: matchPicker$2,
 	categories: categories$2,
 	controllerLayouts: controllerLayouts$2,
-	artwork: artwork$2
+	artwork: artwork$2,
+	finished: finished$2
 };
 
 var settings$1 = {
@@ -26154,6 +27189,40 @@ var qam$1 = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow$1 = {
@@ -26266,7 +27335,9 @@ var panel$1 = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu$1 = {
-	editMetadata: "编辑元数据..."
+	editMetadata: "编辑元数据...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts$1 = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中启用。请禁用该插件以在此处使用{{feature}}。",
@@ -26332,7 +27403,9 @@ var editor$1 = {
 		releaseDate: "发行日期",
 		rating: "分级",
 		categories: "分类",
-		steamData: "表单中未显示的 Steam 数据"
+		steamData: "表单中未显示的 Steam 数据",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "状态",
@@ -26637,6 +27710,12 @@ var artwork$1 = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished$1 = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var zhCN = {
 	settings: settings$1,
 	common: common$1,
@@ -26659,7 +27738,8 @@ var zhCN = {
 	matchPicker: matchPicker$1,
 	categories: categories$1,
 	controllerLayouts: controllerLayouts$1,
-	artwork: artwork$1
+	artwork: artwork$1,
+	finished: finished$1
 };
 
 var settings = {
@@ -27147,6 +28227,40 @@ var qam = {
 		matchRecentsCapsuleLabel: "Matching recents capsule",
 		matchRecentsCapsuleDescription: "Make the most recently played game on the Home screen match the rest of the capsules.",
 		recentsCapsuleConflictFeature: "matching recents capsule"
+	},
+	finished: {
+		title: "Finished badges",
+		enableLabel: "Enable finished badges",
+		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		loadingPreferences: "Loading finished badge preferences...",
+		gameCoversHeading: "Game covers",
+		homeLabel: "Home game covers",
+		homeDescription: "Show a finished indicator on Home covers.",
+		libraryLabel: "Library game covers",
+		libraryDescription: "Show a finished indicator on Library covers.",
+		focusOnlyLabel: "Covers only on focus or hover",
+		focusOnlyDescription: "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+		styleLabel: "Indicator style",
+		styleDescription: "Choose how finished games are marked on covers.",
+		styleMedallion: "Corner medallion",
+		styleBanner: "Top banner",
+		styleSash: "Corner sash",
+		stylePill: "Frosted pill",
+		styleBookmark: "Award ribbon tab",
+		positionLabel: "Cover badge position",
+		positionDescription: "Choose top left or top right for corner indicator styles.",
+		positionTopLeft: "Top left",
+		positionTopRight: "Top right",
+		accentLabel: "Accent color",
+		accentDescription: "Choose the indicator highlight color.",
+		accentGreen: "Steam green",
+		accentGold: "Trophy gold",
+		accentBlue: "Steam blue",
+		accentPlatinum: "Platinum",
+		iconLabel: "Indicator icon",
+		iconDescription: "Choose the icon shown inside the indicator.",
+		iconCheck: "Checkmark",
+		iconTrophy: "Trophy"
 	}
 };
 var storeRow = {
@@ -27259,7 +28373,9 @@ var panel = {
 	testingTabSaveError: "Testing tab setting could not be saved"
 };
 var contextMenu = {
-	editMetadata: "編輯中繼資料..."
+	editMetadata: "編輯中繼資料...",
+	markFinished: "Mark as Finished",
+	unmarkFinished: "Unmark Finished"
 };
 var conflicts = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中啟用。請停用該外掛，才能在此使用{{feature}}。",
@@ -27325,7 +28441,9 @@ var editor = {
 		releaseDate: "發行日期",
 		rating: "分級",
 		categories: "分類",
-		steamData: "表單中未顯示的 Steam 資料"
+		steamData: "表單中未顯示的 Steam 資料",
+		finished: "Finished game",
+		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
 		statusLabel: "狀態",
@@ -27630,6 +28748,12 @@ var artwork = {
 		clearedTitle: "Artwork cleared"
 	}
 };
+var finished = {
+	coverLabel: "Finished",
+	coverAriaLabel: "Finished game",
+	settingsLoadError: "Unable to load finished badge settings.",
+	settingsSaveError: "Unable to save finished badge settings."
+};
 var zhTW = {
 	settings: settings,
 	common: common,
@@ -27652,7 +28776,8 @@ var zhTW = {
 	matchPicker: matchPicker,
 	categories: categories,
 	controllerLayouts: controllerLayouts,
-	artwork: artwork
+	artwork: artwork,
+	finished: finished
 };
 
 /** UI locales this plugin ships, primary fallback first. */
@@ -28115,6 +29240,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"},"child":[]}]})(props);
 }function FaClock (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"},"child":[]}]})(props);
+}function FaCheck (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"},"child":[]}]})(props);
 }function FaCheckCircle (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"},"child":[]}]})(props);
 }function FaCaretDown (props) {
@@ -28185,6 +29312,9 @@ const getMiniAchievementsEnabled = callable("get_mini_achievements_enabled");
 const setMiniAchievementsEnabled = callable("set_mini_achievements_enabled");
 const getProtonDbBadgeSettings = callable("get_protondb_badge_settings");
 const setProtonDbBadgeSettings = callable("set_protondb_badge_settings");
+const getFinishedBadgeSettings = callable("get_finished_badge_settings");
+const setFinishedBadgeSettings = callable("set_finished_badge_settings");
+const setGameFinished = callable("set_game_finished");
 const getEditorHeaderSettings = callable("get_editor_header_settings");
 const setEditorHeaderSettings = callable("set_editor_header_settings");
 const getArtworkSettings = callable("get_artwork_settings");
@@ -28254,6 +29384,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getDebugLogging: getDebugLogging,
     getDelistedIndexStatus: getDelistedIndexStatus,
     getEditorHeaderSettings: getEditorHeaderSettings,
+    getFinishedBadgeSettings: getFinishedBadgeSettings,
     getGameArtworkState: getGameArtworkState,
     getHltbSettings: getHltbSettings,
     getHltbStats: getHltbStats,
@@ -28303,6 +29434,8 @@ var backend = /*#__PURE__*/Object.freeze({
     setCompatibilityDefaultScope: setCompatibilityDefaultScope,
     setDebugLogging: setDebugLogging,
     setEditorHeaderSettings: setEditorHeaderSettings,
+    setFinishedBadgeSettings: setFinishedBadgeSettings,
+    setGameFinished: setGameFinished,
     setHltbSettings: setHltbSettings,
     setMiniAchievementsEnabled: setMiniAchievementsEnabled,
     setProtonDbBadgeSettings: setProtonDbBadgeSettings,
@@ -28643,6 +29776,9 @@ const compatibilityRuntime = () => {
         if (!(existing.matchRevisionListeners instanceof Set)) {
             existing.matchRevisionListeners = new Set();
         }
+        if (!(existing.finishedRevisionListeners instanceof Set)) {
+            existing.finishedRevisionListeners = new Set();
+        }
         return existing;
     }
     const runtime = {
@@ -28650,6 +29786,7 @@ const compatibilityRuntime = () => {
         metadataState: newCompatibilityMetadataState(),
         revisionListeners: new Set(),
         matchRevisionListeners: new Set(),
+        finishedRevisionListeners: new Set(),
     };
     host[COMPATIBILITY_RUNTIME_KEY] = runtime;
     return runtime;
@@ -28661,6 +29798,18 @@ const metadataMatchRevisionSnapshot = () => metadataState.metadataMatchRevision;
 const subscribeMetadataMatchChanges = (listener) => {
     metadataMatchRevisionListeners.add(listener);
     return () => metadataMatchRevisionListeners.delete(listener);
+};
+const subscribeMetadataFinishedChanges = (listener) => {
+    metadataFinishedRevisionListeners.add(listener);
+    return () => metadataFinishedRevisionListeners.delete(listener);
+};
+const notifyMetadataFinishedChanged = (appId) => {
+    metadataFinishedRevisionListeners.forEach((listener) => {
+        try {
+            listener(appId);
+        }
+        catch { /* A finished-badge update cannot block metadata. */ }
+    });
 };
 const normalizedSavedSteamAppId = (value) => {
     if (typeof value !== "number" && !(typeof value === "string" && /^\d{1,10}$/.test(value)))
@@ -28681,10 +29830,14 @@ const notifyMetadataMatchChanged = (appId) => {
 const setMetadataCacheEntry = (appId, value) => {
     const key = String(appId);
     const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+    const previousFinished = metadataCache[key]?.finished === true;
     metadataCache[key] = value;
     const nextMatch = normalizedSavedSteamAppId(value?.steam_appid);
+    const nextFinished = value?.finished === true;
     if (previousMatch !== nextMatch)
         notifyMetadataMatchChanged(appId);
+    if (previousFinished !== nextFinished)
+        notifyMetadataFinishedChanged(appId);
 };
 // Plugin replies can arrive out of commit order, so a background result taken before a removal
 // checks this per-app count before it writes the cache.
@@ -28694,14 +29847,20 @@ const countRemoval = (key) => metadataRemovals.set(key, (metadataRemovals.get(ke
 const removeMetadataCacheEntry = (appId) => {
     const key = String(appId);
     const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+    const previousFinished = metadataCache[key]?.finished === true;
     delete metadataCache[key];
     countRemoval(key);
     if (previousMatch !== null)
         notifyMetadataMatchChanged(appId);
+    if (previousFinished)
+        notifyMetadataFinishedChanged(appId);
 };
 const replaceMetadataCacheEntries = (records) => {
     const nextRecords = records || {};
-    const previous = new Map(Object.entries(metadataCache).map(([key, value]) => [key, normalizedSavedSteamAppId(value?.steam_appid)]));
+    const previous = new Map(Object.entries(metadataCache).map(([key, value]) => [
+        key,
+        { match: normalizedSavedSteamAppId(value?.steam_appid), finished: value?.finished === true },
+    ]));
     Object.keys(metadataCache).forEach((key) => {
         if (!(key in nextRecords))
             countRemoval(key);
@@ -28710,17 +29869,23 @@ const replaceMetadataCacheEntries = (records) => {
     Object.assign(metadataCache, nextRecords);
     const appIds = new Set([...previous.keys(), ...Object.keys(nextRecords)]);
     for (const key of appIds) {
-        const previousMatch = previous.get(key) ?? null;
+        const prev = previous.get(key);
+        const previousMatch = prev?.match ?? null;
+        const previousFinished = prev?.finished ?? false;
         const nextMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-        if (previousMatch !== nextMatch) {
-            const appId = Number(key);
-            if (Number.isInteger(appId) && appId > 0)
+        const nextFinished = metadataCache[key]?.finished === true;
+        const appId = Number(key);
+        if (Number.isInteger(appId) && appId > 0) {
+            if (previousMatch !== nextMatch)
                 notifyMetadataMatchChanged(appId);
+            if (previousFinished !== nextFinished)
+                notifyMetadataFinishedChanged(appId);
         }
     }
 };
 const compatibilityRevisionListeners = runtime$1.revisionListeners;
 const metadataMatchRevisionListeners = runtime$1.matchRevisionListeners;
+const metadataFinishedRevisionListeners = runtime$1.finishedRevisionListeners;
 const compatibilityRevisionSnapshot = () => metadataState.compatibilityRevision;
 const compatibilityDefaultSnapshot = () => metadataState.compatibilityDefault;
 const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
@@ -30579,6 +31744,8 @@ const fontSize = {
 const fontWeight = {
     medium: 500,
     bold: 700};
+// Steam's UI face; Gaming Mode already uses it, set explicitly for parity/Desktop.
+const fontFamily = '"Motiva Sans", Arial, sans-serif';
 const statusColor = (kind) => ({
     active: colors.accent,
     success: colors.success,
@@ -31627,25 +32794,46 @@ const notify = () => {
         }
     }
 };
+const normalizeOverride = (value) => {
+    if (!value || typeof value !== "object")
+        return null;
+    const hltbId = validPositiveId(value.hltb_game_id);
+    const finished = value.finished === true;
+    if (hltbId === null && !finished)
+        return null;
+    const normalized = {};
+    if (hltbId !== null)
+        normalized.hltb_game_id = hltbId;
+    if (finished)
+        normalized.finished = true;
+    return normalized;
+};
+const sameOverride = (a, b) => {
+    if (!a && !b)
+        return true;
+    if (!a || !b)
+        return false;
+    return (a.hltb_game_id ?? null) === (b.hltb_game_id ?? null) && Boolean(a.finished) === Boolean(b.finished);
+};
 const getSteamOverrideCached = (appId) => {
     const id = validPositiveId(appId);
     return id === null ? undefined : overrides.get(id);
 };
 const getSteamHltbOverride = (appId) => validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
+const getSteamFinishedOverride = (appId) => getSteamOverrideCached(appId)?.finished === true;
 const setSteamOverrideCached = (appId, value) => {
     const id = validPositiveId(appId);
     if (id === null)
         return;
-    const hltbId = validPositiveId(value?.hltb_game_id);
-    if (hltbId === null) {
-        if (!overrides.delete(id))
-            return;
+    const normalized = normalizeOverride(value);
+    const previous = overrides.get(id);
+    if (sameOverride(previous, normalized))
+        return;
+    if (normalized === null) {
+        overrides.delete(id);
     }
     else {
-        const previous = overrides.get(id);
-        if (previous?.hltb_game_id === hltbId)
-            return;
-        overrides.set(id, { hltb_game_id: hltbId });
+        overrides.set(id, normalized);
     }
     notify();
 };
@@ -31654,9 +32842,9 @@ const replaceSteamOverrides = (entries) => {
     if (entries && typeof entries === "object") {
         for (const [key, entry] of Object.entries(entries)) {
             const appId = validPositiveId(key);
-            const hltbId = validPositiveId(entry?.hltb_game_id);
-            if (appId !== null && hltbId !== null) {
-                overrides.set(appId, { hltb_game_id: hltbId });
+            const normalized = normalizeOverride(entry);
+            if (appId !== null && normalized !== null) {
+                overrides.set(appId, normalized);
             }
         }
     }
@@ -41402,10 +42590,277 @@ const installHistoryInstanceTrace = (unpatchers) => {
     });
 };
 
+const SHORTCUT_APP_ID_BOUNDARY$1 = 0x80000000;
+const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
+    enabled: true,
+    home: true,
+    library: true,
+    focusOnly: false,
+    style: "medallion",
+    coverPosition: "top-left",
+    accent: "green",
+    icon: "check",
+});
+const backendStore = {
+    get: getFinishedBadgeSettings,
+    set: setFinishedBadgeSettings,
+    getAllSteamOverrides,
+    setGameFinished,
+};
+const copySettings$1 = (settings) => Object.freeze({
+    enabled: settings.enabled,
+    home: settings.home,
+    library: settings.library,
+    focusOnly: settings.focusOnly,
+    style: settings.style,
+    coverPosition: settings.coverPosition,
+    accent: settings.accent,
+    icon: settings.icon,
+});
+const errorText$1 = (error, fallback) => error instanceof Error && error.message ? translateBackendError(error) : fallback;
+class FinishedBadgeController {
+    constructor(store = backendStore) {
+        Object.defineProperty(this, "store", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: store
+        });
+        Object.defineProperty(this, "listeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "finishedListeners", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "lifecycle", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
+        });
+        Object.defineProperty(this, "mounted", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        Object.defineProperty(this, "unsubscribeMetadata", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "unsubscribeSteamOverrides", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "snapshot", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "confirmed", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "queued", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: void 0
+        });
+        Object.defineProperty(this, "saving", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
+        this.snapshot = Object.freeze({
+            settings: copySettings$1(DEFAULT_FINISHED_BADGE_SETTINGS),
+            settingsLoaded: false,
+            busy: false,
+            settingsError: "",
+        });
+    }
+    getSnapshot() {
+        return this.snapshot;
+    }
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+    }
+    subscribeFinishedState(listener) {
+        this.finishedListeners.add(listener);
+        return () => this.finishedListeners.delete(listener);
+    }
+    isGameFinished(appId) {
+        if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 0xffffffff)
+            return false;
+        if (appId >= SHORTCUT_APP_ID_BOUNDARY$1) {
+            return metadataCache[String(appId)]?.finished === true;
+        }
+        return getSteamFinishedOverride(appId);
+    }
+    mount() {
+        if (this.mounted)
+            return;
+        this.mounted = true;
+        const lifecycle = ++this.lifecycle;
+        this.unsubscribeMetadata = subscribeMetadataFinishedChanges(() => this.notifyFinished());
+        this.unsubscribeSteamOverrides = subscribeSteamOverrides(() => this.notifyFinished());
+        this.publish({ busy: true, settingsLoaded: false, settingsError: "" });
+        void this.store.get().then((settings) => {
+            if (!this.isCurrent(lifecycle))
+                return;
+            const saved = copySettings$1(settings);
+            this.confirmed = saved;
+            this.publish({ settings: saved, settingsLoaded: true, busy: false, settingsError: "" });
+        }, (error) => {
+            if (!this.isCurrent(lifecycle))
+                return;
+            this.publish({
+                settingsLoaded: false,
+                busy: false,
+                settingsError: errorText$1(error, t("finished.settingsLoadError")),
+            });
+        });
+        // Ensure Steam game finished overrides load even when HLTB is disabled.
+        if (typeof this.store.getAllSteamOverrides === "function") {
+            void this.store.getAllSteamOverrides().then((entries) => {
+                if (!this.isCurrent(lifecycle))
+                    return;
+                replaceSteamOverrides(entries);
+            }, () => undefined);
+        }
+    }
+    stop() {
+        this.mounted = false;
+        this.lifecycle += 1;
+        this.queued?.settles.forEach((settle) => settle(false));
+        this.queued = undefined;
+        this.saving = false;
+        this.unsubscribeMetadata?.();
+        this.unsubscribeMetadata = undefined;
+        this.unsubscribeSteamOverrides?.();
+        this.unsubscribeSteamOverrides = undefined;
+        this.publish({ settingsLoaded: false, busy: false, settingsError: "" });
+        this.listeners.clear();
+        this.finishedListeners.clear();
+    }
+    async setSettings(settings) {
+        if (!this.mounted || !this.snapshot.settingsLoaded)
+            return false;
+        const requested = copySettings$1(settings);
+        this.publish({ settings: requested, busy: true, settingsError: "" });
+        return new Promise((resolve) => {
+            if (this.queued) {
+                this.queued.settings = requested;
+                this.queued.settles.push(resolve);
+            }
+            else {
+                this.queued = { settings: requested, settles: [resolve] };
+            }
+            if (!this.saving)
+                void this.flushSaves();
+        });
+    }
+    async setGameFinished(appId, finished, titleHint) {
+        const result = await this.store.setGameFinished(appId, finished, titleHint);
+        if (result.kind === "steam_override") {
+            setSteamOverrideCached(appId, result.steam_override);
+        }
+        else if (result.kind === "metadata" && result.metadata) {
+            setMetadataCacheEntry(appId, result.metadata);
+        }
+        this.notifyFinished();
+        return result.finished;
+    }
+    async toggleGameFinished(appId, titleHint) {
+        return this.setGameFinished(appId, !this.isGameFinished(appId), titleHint);
+    }
+    async flushSaves() {
+        const lifecycle = this.lifecycle;
+        this.saving = true;
+        try {
+            while (this.queued && this.isCurrent(lifecycle)) {
+                const batch = this.queued;
+                this.queued = undefined;
+                let savedOk = false;
+                try {
+                    const saved = copySettings$1(await this.store.set(batch.settings));
+                    if (!this.isCurrent(lifecycle)) {
+                        batch.settles.forEach((settle) => settle(false));
+                        return;
+                    }
+                    this.confirmed = saved;
+                    savedOk = true;
+                    this.publish({
+                        settings: this.queued ? this.snapshot.settings : saved,
+                        busy: Boolean(this.queued),
+                        settingsError: "",
+                    });
+                }
+                catch (error) {
+                    if (!this.isCurrent(lifecycle)) {
+                        batch.settles.forEach((settle) => settle(false));
+                        return;
+                    }
+                    this.publish({
+                        settings: this.queued ? this.snapshot.settings : (this.confirmed ?? this.snapshot.settings),
+                        busy: Boolean(this.queued),
+                        settingsError: errorText$1(error, t("finished.settingsSaveError")),
+                    });
+                }
+                batch.settles.forEach((settle) => settle(savedOk));
+            }
+        }
+        finally {
+            this.saving = false;
+        }
+    }
+    isCurrent(lifecycle) {
+        return this.mounted && this.lifecycle === lifecycle;
+    }
+    publish(update) {
+        this.snapshot = Object.freeze({ ...this.snapshot, ...update });
+        for (const listener of Array.from(this.listeners)) {
+            try {
+                listener();
+            }
+            catch {
+                // One unmounting subscriber cannot block other listeners.
+            }
+        }
+    }
+    notifyFinished() {
+        for (const listener of Array.from(this.finishedListeners)) {
+            try {
+                listener();
+            }
+            catch {
+                // One subscriber error cannot block other cover updates.
+            }
+        }
+    }
+}
+const finishedBadgeController = new FinishedBadgeController();
+
 // The edit key is inserted for shortcuts. Keep the legacy keys in the removal
 // set because Steam can reuse menu arrays created by older builds.
 const ENTRY_KEY = "decky-metadata-edit";
-const REMOVAL_KEYS = new Set([ENTRY_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
+const FINISHED_KEY = "decky-metadata-finished";
+const REMOVAL_KEYS = new Set([ENTRY_KEY, FINISHED_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
 let contextMenuTraceEnabled = false;
 const setContextMenuTraceEnabled = (enabled) => {
     contextMenuTraceEnabled = enabled;
@@ -41531,7 +42986,16 @@ const insertOurEntry = (items, appId) => {
     const eligible = isNativeNonSteamShortcut(nativeOverview) || isNativeSteamGame(nativeOverview);
     if (!eligible)
         return null;
-    const entry = (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY));
+    const finished = finishedBadgeController.isGameFinished(appId);
+    const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
+    const entries = [
+        SP_JSX.jsx(DFL.MenuItem, { onSelected: () => {
+                void finishedBadgeController.toggleGameFinished(appId, displayName).catch((error) => {
+                    warn("patch", "context menu finished toggle failed", error);
+                });
+            }, children: finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished") }, FINISHED_KEY),
+        SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY),
+    ];
     const propertiesIndex = items.findIndex((node) => DFL.findInReactTree(node, hasAppPropertiesHandler));
     const artworkIndex = items.findIndex((node, index) => {
         if (propertiesIndex >= 0 && index >= propertiesIndex)
@@ -41542,10 +43006,10 @@ const insertOurEntry = (items, appId) => {
         return visibleText(node?.props?.children) === "Change Artwork...";
     });
     if (artworkIndex >= 0) {
-        items.splice(artworkIndex + 1, 0, entry);
+        items.splice(artworkIndex + 1, 0, ...entries);
         return "change-artwork";
     }
-    items.splice(propertiesIndex >= 0 ? propertiesIndex : items.length, 0, entry);
+    items.splice(propertiesIndex >= 0 ? propertiesIndex : items.length, 0, ...entries);
     return propertiesIndex >= 0 ? "properties" : "end";
 };
 const syncOurEntry = (phase, items, ownerAppId, fallbackAppId) => {
@@ -43774,6 +45238,7 @@ const parseRating = (value) => {
 };
 
 const DRAFT_FIELD_ORDER = [
+    "finished",
     "title",
     "description",
     "developers",
@@ -43788,6 +45253,7 @@ const DRAFT_FIELD_ORDER = [
 ];
 // Keys the editor shows or derives; everything else is Steam-owned persisted data.
 const HIDDEN_KEYS = {
+    finished: true,
     title: true,
     description: true,
     short_description: true,
@@ -43851,6 +45317,7 @@ function changedDraftFields(saved, form) {
     const textAppId = textAppIdText ? parseSteamAppId(textAppIdText) || NaN : null;
     const savedHltbText = saved.hltb_game_id == null ? "" : String(saved.hltb_game_id);
     const changed = {
+        finished: Boolean(form.metadata.finished) !== Boolean(saved.finished),
         title: (form.metadata.title ?? "") !== (saved.title ?? ""),
         description: displayedDescription(form.metadata) !== displayedDescription(saved),
         developers: form.developerText !== personsToText(saved.developers),
@@ -43878,6 +45345,7 @@ function changedFormFields(before, after) {
     const a = before.metadata;
     const b = after.metadata;
     const changed = {
+        finished: Boolean(a.finished) !== Boolean(b.finished),
         title: (a.title ?? "") !== (b.title ?? ""),
         description: displayedDescription(a) !== displayedDescription(b),
         developers: before.developerText !== after.developerText,
@@ -44307,6 +45775,7 @@ const EDITOR_PAGE_ORDER = [
 ];
 // Exhaustive: a new draft field fails typecheck until it has a page.
 const PAGE_OF_FIELD = {
+    finished: "details",
     title: "details",
     description: "details",
     developers: "details",
@@ -44325,6 +45794,7 @@ function dirtyPages(changed) {
 }
 
 const FIELD_LABEL_KEYS = {
+    finished: "editor.field.finished",
     title: "editor.field.title",
     description: "editor.field.description",
     developers: "editor.field.developers",
@@ -44863,6 +46333,7 @@ const MetadataPage = () => {
             const saved = {
                 ...metadataTemplate(appName(appId)),
                 hltb_game_id: override?.hltb_game_id ?? null,
+                finished: override?.finished === true ? true : undefined,
             };
             savedRecordRef.current = saved;
             previewedSteamAppIdRef.current = null;
@@ -45391,7 +46862,10 @@ const MetadataPage = () => {
                 return false;
             if (!nonSteam) {
                 const nextHltbId = hltb ? hltb.id : (normalizedMetadata.hltb_game_id ?? null);
-                const savedOverride = await saveSteamOverride(appId, { hltb_game_id: nextHltbId });
+                const nextOverride = normalizedMetadata.finished === true
+                    ? { hltb_game_id: nextHltbId, finished: true }
+                    : { hltb_game_id: nextHltbId };
+                const savedOverride = await saveSteamOverride(appId, nextOverride);
                 setSteamOverrideCached(appId, savedOverride);
                 hltbStore.forget(appId);
                 if (!isCurrentEditorEntry(requestedEntry))
@@ -45399,6 +46873,7 @@ const MetadataPage = () => {
                 const saved = {
                     ...metadataTemplate(appName(appId)),
                     hltb_game_id: savedOverride?.hltb_game_id ?? null,
+                    finished: savedOverride?.finished === true ? true : undefined,
                 };
                 savedRecordRef.current = saved;
                 previewedSteamAppIdRef.current = null;
@@ -45868,7 +47343,14 @@ const MetadataPage = () => {
         });
     };
     function renderDetailsPage() {
-        return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [!nonSteam ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.nonSteamOnly"), bottomSeparator: "none" })) : null, stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
+        const finishedToggle = (SP_JSX.jsx(DFL.ToggleField, { label: markedLabel("finished", "editor.field.finished"), description: t("editor.field.finishedDescription"), checked: Boolean(metadata.finished), disabled: entryBusy, onChange: (finished) => {
+                clearPreviewMarker("finished");
+                updateMetadata((prev) => ({ ...prev, finished }));
+            } }));
+        if (!nonSteam) {
+            return (SP_JSX.jsx(DFL.DialogControlsSection, { children: finishedToggle }));
+        }
+        return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [finishedToggle, stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
                             clearPreviewMarker("title");
                             updateMetadata((prev) => ({ ...prev, title: value }));
                         }), SP_JSX.jsx(DFL.Field, { label: markedLabel("description", "editor.field.description"), childrenLayout: "below", bottomSeparator: "standard", children: GamepadTextArea ? (SP_JSX.jsx(GamepadTextArea, { className: editorFocusTargetClassName, value: metadata.short_description?.trim() ? metadata.short_description : metadata.description || "", onChange: (e) => {
@@ -46009,7 +47491,7 @@ const MetadataPage = () => {
     const pages = EDITOR_PAGE_ORDER.map((id) => {
         const visible = nonSteam
             ? true
-            : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
+            : id === "details" || id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
         return {
             id,
             label: t(PAGE_LABEL_KEYS[id]),
@@ -46023,8 +47505,8 @@ const MetadataPage = () => {
     });
     const activePage = nonSteam
         ? page
-        : page === "hltb" && hltbSnapshot.effectiveEnabled
-            ? "hltb"
+        : page === "details" || (page === "hltb" && hltbSnapshot.effectiveEnabled)
+            ? page
             : "artwork";
     return (SP_JSX.jsxs(DFL.Focusable, { ref: editorRootRef, className: editorRootClassName, onSecondaryButton: () => {
             if (!saveDisabled)
@@ -46143,7 +47625,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
 
 const compatibilityDefaultData = [null, 3, 2, 1, 0];
 const compatibilityDefaultScopeData = ["steam", "no-steam", "metadata", "all"];
-const dropdownValueStyle$2 = { whiteSpace: "normal" };
+const dropdownValueStyle$3 = { whiteSpace: "normal" };
 function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, compatibilityDefaultBusy, compatibilityDefaultError, compatibilityDefaultScope, compatibilityDefaultScopeBusy, onCompatibilityDefaultChange, onCompatibilityDefaultScopeChange, }) {
     const t = useT();
     const categoryLabel = (category) => {
@@ -46193,10 +47675,10 @@ function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, c
         label: scopeLabel(data),
     }));
     const scopeHelpDescription = `${scopeDescription(compatibilityDefaultScope)} ${t("qam.compat.perGameNote")}`;
-    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded || compatibilityDefaultBusy || compatibilityDefaultScopeBusy, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$2, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
+    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded || compatibilityDefaultBusy || compatibilityDefaultScopeBusy, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
                     compatibilityDefaultBusy ||
                     compatibilityDefaultScopeBusy ||
-                    compatibilityDefault === null, onChange: (option) => onCompatibilityDefaultScopeChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$2, children: compatibilityDefaultScopeOptions.find((option) => option.data === compatibilityDefaultScope)?.label })) }), compatibilityDefaultError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(compatibilityDefaultError) }) })) : null] }));
+                    compatibilityDefault === null, onChange: (option) => onCompatibilityDefaultScopeChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultScopeOptions.find((option) => option.data === compatibilityDefaultScope)?.label })) }), compatibilityDefaultError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(compatibilityDefaultError) }) })) : null] }));
 }
 
 /** Options for the Edit Metadata page that the game context menu opens. */
@@ -47209,7 +48691,7 @@ function canInstallCandidate(candidate, currentVersion) {
 // Matches SteamOS Settings -> System -> Software Updates: briefly show "Up-to-date"
 // disabled right after a clean check before returning the button to "Check For Updates".
 const UP_TO_DATE_COOLDOWN_MS = 4000;
-const dropdownValueStyle$1 = { whiteSpace: "normal" };
+const dropdownValueStyle$2 = { whiteSpace: "normal" };
 function PluginUpdateBody() {
     const t = useT();
     const { pluginVersion, updateChannel, automaticUpdateChecks, testingTabEnabled, settingsLoaded, candidate, checkResult, errorMessage, checkTimedOut, isChecking, isInstalling, isHandoffPending, checkNow, install, setUpdateChannel, setAutomaticUpdateChecks, setTestingTabEnabled, } = usePluginUpdateController();
@@ -47325,10 +48807,10 @@ function PluginUpdateBody() {
     ];
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("qam.update.softwareUpdates"), description: getSoftwareUpdatesDescription(), icon: candidate ? SP_JSX.jsx(FaExclamationTriangle, { style: { color: statusColor("warning") } }) : undefined, childrenContainerWidth: "fixed", children: SP_JSX.jsx(DFL.DialogButton, { onClick: onPrimaryAction, disabled: primaryDisabled, children: SP_JSX.jsx(ButtonLabel, { busy: primaryBusy, children: getPrimaryButtonText() }) }) }), errorMessage && (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsxs("div", { style: inlineStatusStyle("error"), children: [SP_JSX.jsx("span", { style: { flexShrink: 0, marginTop: "2px", display: "inline-flex" }, children: SP_JSX.jsx(FaExclamationTriangle, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { children: errorHeading }), SP_JSX.jsx("div", { children: translateBackendError(errorMessage) }), checkResult?.status === "failed" && checkResult.retry_after && (SP_JSX.jsx("div", { children: t("qam.update.tryAgainAfter", { date: formatDateTime(new Date(checkResult.retry_after)) }) }))] })] }) })), candidate && (SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.update.viewReleaseNotes"), onClick: () => DFL.Navigation.NavigateToExternalWeb(candidate.release_url), children: t("settings.action.view") })), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.update.channelLabel"), description: updateChannel === "development"
                             ? t("qam.update.receiveDevelopmentDescription")
-                            : t("qam.update.channelStableDescription"), rgOptions: channelOptions, selectedOption: updateChannel, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (option) => handleChannelChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: channelOptions.find((option) => option.data === updateChannel)?.label })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.autoCheck"), description: t("qam.update.autoCheckDescription"), checked: automaticUpdateChecks, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setAutomaticUpdateChecks(enabled) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.update.developerHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.enableTestingTab"), description: t("qam.update.enableTestingTabDescription"), checked: testingTabEnabled, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setTestingTabEnabled(enabled) })] })] }));
+                            : t("qam.update.channelStableDescription"), rgOptions: channelOptions, selectedOption: updateChannel, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (option) => handleChannelChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$2, children: channelOptions.find((option) => option.data === updateChannel)?.label })) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.autoCheck"), description: t("qam.update.autoCheckDescription"), checked: automaticUpdateChecks, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setAutomaticUpdateChecks(enabled) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.update.developerHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.update.enableTestingTab"), description: t("qam.update.enableTestingTabDescription"), checked: testingTabEnabled, disabled: !settingsLoaded || isInstalling || isHandoffPending, onChange: (enabled) => void setTestingTabEnabled(enabled) })] })] }));
 }
 
-const dropdownValueStyle = { whiteSpace: "normal" };
+const dropdownValueStyle$1 = { whiteSpace: "normal" };
 function ProtonDbBadgesBody({ snapshot, onSettingsChange, onCoverPositionChange, }) {
     const t = useT();
     const coverPositionOptions = [
@@ -47345,7 +48827,43 @@ function ProtonDbBadgesBody({ snapshot, onSettingsChange, onCoverPositionChange,
     const updateSetting = (key, value) => {
         void onSettingsChange(current => ({ ...current, [key]: value }));
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.enableLabel"), description: `${t("qam.protondb.enableDescription")} ${t("qam.protondb.footnote")}`, checked: settings.enabled, disabled: enableDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.gameViewLabel"), description: t("qam.protondb.gameViewDescription"), checked: settings.gameView, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("gameView", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.storeLabel"), description: t("qam.protondb.storeDescription"), checked: settings.store, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("store", enabled) }), (!snapshot.settingsLoaded || conflictNotice || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.protondb.loadingPreferences") })) : null, conflictNotice ? (SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: conflictNotice })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.protondb.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.homeLabel"), description: t("qam.protondb.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.libraryLabel"), description: t("qam.protondb.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.protondb.focusOnlyLabel"), description: t("qam.protondb.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.protondb.positionLabel"), rgOptions: coverPositionOptions, selectedOption: settings.coverPosition, disabled: coverOptionsDisabled, onChange: (option) => { void onCoverPositionChange(option.data); }, renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$1, children: coverPositionOptions.find((option) => option.data === settings.coverPosition)?.label })) })] })] }));
+}
+
+const dropdownValueStyle = { whiteSpace: "normal" };
+function FinishedBadgesBody({ snapshot, onSettingsChange }) {
+    const t = useT();
+    const { settings } = snapshot;
+    const controlsDisabled = !snapshot.settingsLoaded;
+    const dependentControlsDisabled = controlsDisabled || !settings.enabled;
+    const coverOptionsDisabled = dependentControlsDisabled || (!settings.home && !settings.library);
+    const positionDisabled = coverOptionsDisabled || settings.style === "banner";
+    const iconDisabled = coverOptionsDisabled || settings.style === "sash";
+    const styleOptions = [
+        { data: "medallion", label: t("qam.finished.styleMedallion") },
+        { data: "banner", label: t("qam.finished.styleBanner") },
+        { data: "sash", label: t("qam.finished.styleSash") },
+        { data: "pill", label: t("qam.finished.stylePill") },
+        { data: "bookmark", label: t("qam.finished.styleBookmark") },
+    ];
+    const positionOptions = [
+        { data: "top-left", label: t("qam.finished.positionTopLeft") },
+        { data: "top-right", label: t("qam.finished.positionTopRight") },
+    ];
+    const accentOptions = [
+        { data: "green", label: t("qam.finished.accentGreen") },
+        { data: "gold", label: t("qam.finished.accentGold") },
+        { data: "blue", label: t("qam.finished.accentBlue") },
+        { data: "platinum", label: t("qam.finished.accentPlatinum") },
+    ];
+    const iconOptions = [
+        { data: "check", label: t("qam.finished.iconCheck") },
+        { data: "trophy", label: t("qam.finished.iconTrophy") },
+    ];
+    const updateSetting = (key, value) => {
+        void onSettingsChange((current) => ({ ...current, [key]: value }));
+    };
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DialogControlsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => updateSetting("style", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: coverOptionsDisabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: settings.icon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === settings.icon)?.label })) })] })] }));
 }
 
 const iconButtonStyle = {
@@ -53734,6 +55252,7 @@ const icons = {
     artwork: SP_JSX.jsx(FaImage, {}),
     compat: SP_JSX.jsx(SiSteamdeck, {}),
     protondb: SP_JSX.jsx(ProtonDbIcon, {}),
+    finished: SP_JSX.jsx(FaCheckCircle, {}),
     hltb: SP_JSX.jsx(FaClock, {}),
     trailers: SP_JSX.jsx(FaPlayCircle, {}),
     miniAchievements: SP_JSX.jsx(FaTrophy, {}),
@@ -53767,6 +55286,10 @@ function ProtonDbTab() {
     return (SP_JSX.jsx(ProtonDbBadgesBody, { snapshot: protonDb, onSettingsChange: (update) => protonDbBadgeController.setSettings(update(protonDbBadgeController.getSnapshot().settings)), onCoverPositionChange: (coverPosition) => protonDbBadgeController.setSettings({
             ...protonDbBadgeController.getSnapshot().settings, coverPosition,
         }) }));
+}
+function FinishedTab() {
+    const finished = useStoreSnapshot(finishedBadgeController);
+    return (SP_JSX.jsx(FinishedBadgesBody, { snapshot: finished, onSettingsChange: (update) => finishedBadgeController.setSettings(update(finishedBadgeController.getSnapshot().settings)) }));
 }
 function HltbTab() {
     const hltb = useStoreSnapshot(hltbController);
@@ -53830,6 +55353,7 @@ function SettingsPage() {
         },
         { id: "compat", label: t("qam.compat.title"), icon: icons.compat, content: SP_JSX.jsx(CompatibilityBody, { ...compatibility }) },
         { id: "protondb", label: t("qam.protondb.title"), icon: icons.protondb, content: SP_JSX.jsx(ProtonDbTab, {}) },
+        { id: "finished", label: t("qam.finished.title"), icon: icons.finished, content: SP_JSX.jsx(FinishedTab, {}) },
         { id: "hltb", label: t("qam.hltb.title"), icon: icons.hltb, content: SP_JSX.jsx(HltbTab, {}) },
         { id: "trailers", label: t("qam.trailers.title"), icon: icons.trailers, content: SP_JSX.jsx(TrailersTab, { visible: activePage === "trailers" }) },
         {
@@ -53849,7 +55373,7 @@ function SettingsPage() {
     return (SP_JSX.jsxs(DFL.Focusable, { className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
 }
 
-const protonDbCoverSurface = (path) => {
+const coverSurfaceForPath = (path) => {
     if (/^\/(?:routes\/)?library\/home(?:\/|$)/.test(path ?? ""))
         return "home";
     if (/^\/(?:routes\/)?library(?:\/(?:collections|tab)(?:\/|$)|\/?$)/.test(path ?? ""))
@@ -53863,14 +55387,12 @@ const CLASSIC_BOX_CLASS = "WYgDg9NyCcMIVuMyZ_NBC";
 const CLASSIC_COVER_CLASS = "_1pwP4eeP1zQD7PEgmsep0W";
 const CLASSIC_FOOTER_CLASS = "_3BPFqWN5T-x8njyrRYM1CX";
 const CLASSIC_OVERLAY_CLASS = "_2GRcKrPZsMSF6glMPRMZei";
-const HOST_CLASS = "decky-metadata-protondb-cover-host";
-const STYLE_ID = "decky-metadata-protondb-covers-style";
 const APP_ID_FROM_SRC = /\/(?:assets|customimages)\/(\d+)/;
 let libraryClassModule;
 const getLibraryClassModule = () => {
     if (!libraryClassModule) {
         try {
-            const found = DFL.findClassModule(module => module.LibraryItemBox && module.LibraryItemIcons);
+            const found = DFL.findClassModule((module) => module.LibraryItemBox && module.LibraryItemIcons);
             if (found && typeof found === "object")
                 libraryClassModule = found;
         }
@@ -53880,27 +55402,411 @@ const getLibraryClassModule = () => {
     }
     return libraryClassModule;
 };
-const classSelector = (classes) => Array.from(new Set(classes.filter((value) => Boolean(value))))
-    .map(value => `.${value}`)
-    .join(", ");
-const buildCoverSelectors = () => {
+const uniqueStrings = (values) => Array.from(new Set(values.filter((value) => Boolean(value))));
+const classSelector = (classes) => uniqueStrings(classes).map((value) => `.${value}`).join(", ");
+const resolveCoverClasses = () => {
     const moduleClasses = getLibraryClassModule();
-    const boxClasses = Array.from(new Set([moduleClasses?.LibraryItemBox, getNativeCssClass("libraryItemBox"), CLASSIC_BOX_CLASS].filter((value) => Boolean(value))));
-    const coverClasses = Array.from(new Set([moduleClasses?.Draggable, getNativeCssClass("libraryItemDraggable"), CLASSIC_COVER_CLASS].filter((value) => Boolean(value))));
-    const footerClasses = [moduleClasses?.LibraryItemIcons, getNativeCssClass("libraryItemIcons"), CLASSIC_FOOTER_CLASS];
-    const overlayClasses = [moduleClasses?.LibraryItemOverlayInnerArea, getNativeCssClass("libraryItemOverlayInnerArea"), CLASSIC_OVERLAY_CLASS];
-    const focusRules = [
-        ...boxClasses.map(box => `.${box}.gpfocus .decky-metadata-protondb-cover--focus`),
-        ...coverClasses.flatMap(cover => [
-            `.${cover}.gpfocuswithin .decky-metadata-protondb-cover--focus`,
-            `.${cover}:focus-within .decky-metadata-protondb-cover--focus`,
-            `.${cover}:hover .decky-metadata-protondb-cover--focus`,
-        ]),
-    ].join(",\n");
+    const boxClasses = uniqueStrings([
+        moduleClasses?.LibraryItemBox,
+        getNativeCssClass("libraryItemBox"),
+        CLASSIC_BOX_CLASS,
+    ]);
+    const coverClasses = uniqueStrings([
+        moduleClasses?.Draggable,
+        getNativeCssClass("libraryItemDraggable"),
+        CLASSIC_COVER_CLASS,
+    ]);
+    const footerClasses = [
+        moduleClasses?.LibraryItemIcons,
+        getNativeCssClass("libraryItemIcons"),
+        CLASSIC_FOOTER_CLASS,
+    ];
+    const overlayClasses = [
+        moduleClasses?.LibraryItemOverlayInnerArea,
+        getNativeCssClass("libraryItemOverlayInnerArea"),
+        CLASSIC_OVERLAY_CLASS,
+    ];
     return {
+        boxClasses,
+        coverClasses,
         cover: classSelector(coverClasses),
         footer: classSelector(footerClasses),
         overlay: classSelector(overlayClasses),
+    };
+};
+const buildCoverFocusSelector = (resolved, targetClass) => [
+    ...resolved.boxClasses.map((box) => `.${box}.gpfocus .${targetClass}`),
+    ...resolved.coverClasses.flatMap((cover) => [
+        `.${cover}.gpfocuswithin .${targetClass}`,
+        `.${cover}:focus-within .${targetClass}`,
+        `.${cover}:hover .${targetClass}`,
+    ]),
+].join(",\n");
+const currentCoverSurface = () => {
+    const mainWindow = DFL.Router.WindowStore?.GamepadUIMainWindowInstance;
+    return coverSurfaceForPath(mainWindow?.m_history?.location?.pathname);
+};
+const appIdFromCover = (cover) => {
+    const tileId = cover.closest("[data-id]")?.getAttribute("data-id");
+    const imageId = cover.querySelector("img")?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
+    const id = Number(tileId || imageId);
+    return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+};
+const resolveNativeCreateRoot = () => {
+    const creators = new Set();
+    for (const module of DFL.createModuleMapping((value) => typeof value?.createRoot === "function").values()) {
+        creators.add(module.createRoot);
+    }
+    if (creators.size !== 1) {
+        throw new Error(`Expected one native React createRoot export; found ${creators.size}`);
+    }
+    return creators.values().next().value;
+};
+const findBigPictureCoverDocument = (coverSelector) => findSteamUiDocumentMatch((candidate) => candidate.querySelector("title")?.textContent === "Steam Big Picture Mode" ||
+    candidate.querySelector(coverSelector)
+    ? candidate
+    : undefined) ?? null;
+
+const HOST_CLASS$1 = "decky-metadata-finished-cover-host";
+const STYLE_ID$1 = "decky-metadata-finished-covers-style";
+const ACCENT_TOKENS = {
+    green: { bg: colors.success, rgb: "91,163,43", fg: "#ffffff", glow: "rgba(91,163,43,.42)" },
+    gold: { bg: colors.warning, rgb: "255,197,61", fg: colors.surfaceKnockout, glow: "rgba(255,197,61,.42)" },
+    blue: { bg: colors.accent, rgb: "26,159,255", fg: "#ffffff", glow: "rgba(26,159,255,.45)" },
+    platinum: { bg: "#d8e7ff", rgb: "216,231,255", fg: colors.surfaceKnockout, glow: "rgba(216,231,255,.4)" },
+};
+const buildFinishedCoverSelectors = () => {
+    const resolved = resolveCoverClasses();
+    const focusRules = buildCoverFocusSelector(resolved, "decky-metadata-finished-cover--focus");
+    const accentCss = Object.entries(ACCENT_TOKENS)
+        .map(([key, token]) => `.decky-metadata-finished-cover--${key}{--dm-fin-accent:${token.bg};--dm-fin-rgb:${token.rgb};--dm-fin-fg:${token.fg};--dm-fin-glow:${token.glow}}`)
+        .join("\n");
+    return {
+        cover: resolved.cover,
+        overlay: resolved.overlay,
+        css: `
+.${HOST_CLASS$1}{display:contents}
+.decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:1;font-family:${fontFamily}}
+.decky-metadata-finished-cover--focus{opacity:0}
+${focusRules}{opacity:1;transition:opacity .6s cubic-bezier(0,.73,.48,1)}
+${accentCss}
+.decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(0,0,0,.72);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
+.decky-metadata-finished-medallion--top-left{left:4px}
+.decky-metadata-finished-medallion--top-right{right:4px}
+.decky-metadata-finished-medallion--top-left.decky-metadata-finished-offset{left:28px}
+.decky-metadata-finished-medallion--top-right.decky-metadata-finished-offset{right:28px}
+.decky-metadata-finished-banner-wrap{position:absolute;top:-2px;left:0;width:100%;display:flex;justify-content:center}
+.decky-metadata-finished-banner{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;background:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px}
+.decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.82) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.decky-metadata-finished-sash--top-left{left:-28px;transform:rotate(-45deg)}
+.decky-metadata-finished-sash--top-right{right:-28px;transform:rotate(45deg)}
+.decky-metadata-finished-pill{position:absolute;top:4px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:999px;background:rgba(0,0,0,.76);border:1px solid rgba(var(--dm-fin-rgb),.72);box-shadow:0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1}
+.decky-metadata-finished-pill--top-left{left:4px}
+.decky-metadata-finished-pill--top-right{right:4px}
+.decky-metadata-finished-pill--top-left.decky-metadata-finished-offset{left:28px}
+.decky-metadata-finished-pill--top-right.decky-metadata-finished-offset{right:28px}
+.decky-metadata-finished-pill-dot{width:13px;height:13px;border-radius:50%;background:var(--dm-fin-accent);color:var(--dm-fin-fg);display:flex;align-items:center;justify-content:center;flex:none}
+.decky-metadata-finished-bookmark{position:absolute;top:-1px;width:24px;height:32px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.62));display:flex;align-items:flex-start;justify-content:center;padding-top:5px;box-sizing:border-box}
+.decky-metadata-finished-bookmark--top-left{left:8px}
+.decky-metadata-finished-bookmark--top-right{right:8px}
+.decky-metadata-finished-bookmark--top-left.decky-metadata-finished-offset{left:30px}
+.decky-metadata-finished-bookmark--top-right.decky-metadata-finished-offset{right:30px}
+.decky-metadata-finished-bookmark-bg{position:absolute;inset:0;width:100%;height:100%}
+.decky-metadata-finished-bookmark-ico{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:var(--dm-fin-fg)}
+`,
+    };
+};
+const resolveFinishedPlacement = (settings, surface) => {
+    const protonDb = protonDbBadgeController.getSnapshot();
+    const sameCorner = settings.style !== "banner" &&
+        protonDb.effectiveEnabled &&
+        protonDb.settings[surface] &&
+        protonDb.settings.coverPosition === settings.coverPosition;
+    if (!sameCorner)
+        return { position: settings.coverPosition, offset: false };
+    if (settings.style === "sash") {
+        return {
+            position: settings.coverPosition === "top-left" ? "top-right" : "top-left",
+            offset: false,
+        };
+    }
+    return { position: settings.coverPosition, offset: true };
+};
+const renderIcon = (icon, size) => icon === "trophy" ? SP_JSX.jsx(FaTrophy, { size: size }) : SP_JSX.jsx(FaCheck, { size: size });
+const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, finished, style, position, offset, accent, icon, focusOnly, }) {
+    const t = useT();
+    if (!finished)
+        return null;
+    const label = t("finished.coverLabel");
+    const ariaLabel = t("finished.coverAriaLabel");
+    const offsetClass = offset ? " decky-metadata-finished-offset" : "";
+    let content;
+    if (style === "banner") {
+        content = (SP_JSX.jsx("div", { className: "decky-metadata-finished-banner-wrap", children: SP_JSX.jsxs("div", { className: "decky-metadata-finished-banner", children: [renderIcon(icon, 10), SP_JSX.jsx("span", { children: label })] }) }));
+    }
+    else if (style === "sash") {
+        content = (SP_JSX.jsx("div", { className: "decky-metadata-finished-clip", children: SP_JSX.jsx("div", { className: `decky-metadata-finished-sash decky-metadata-finished-sash--${position}`, children: label }) }));
+    }
+    else if (style === "pill") {
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-pill decky-metadata-finished-pill--${position}${offsetClass}`, children: [SP_JSX.jsx("span", { className: "decky-metadata-finished-pill-dot", children: renderIcon(icon, 8) }), SP_JSX.jsx("span", { children: label })] }));
+    }
+    else if (style === "bookmark") {
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}${offsetClass}`, children: [SP_JSX.jsxs("svg", { className: "decky-metadata-finished-bookmark-bg", viewBox: "0 0 24 32", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M0 0 H24 V31 L12 24.5 L0 31 Z", fill: "var(--dm-fin-accent)" }), SP_JSX.jsx("path", { d: "M1 1 H23 V29.2 L12 23.2 L1 29.2 Z", fill: "none", stroke: "rgba(255,255,255,0.28)", strokeWidth: "1" })] }), SP_JSX.jsx("span", { className: "decky-metadata-finished-bookmark-ico", children: renderIcon(icon, 12) })] }));
+    }
+    else {
+        content = (SP_JSX.jsx("div", { className: `decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}${offsetClass}`, children: renderIcon(icon, 12) }));
+    }
+    return (SP_JSX.jsx("div", { className: `decky-metadata-finished-cover decky-metadata-finished-cover--${accent}${focusOnly ? " decky-metadata-finished-cover--focus" : ""}`, "data-appid": appId, "data-finished-style": style, "data-finished-position": style === "banner" ? "top-center" : position, role: "img", "aria-label": ariaLabel, children: content }));
+});
+const installFinishedCoverBadges = () => {
+    const createRoot = resolveNativeCreateRoot();
+    const hosts = new Map();
+    const surfaces = new WeakMap();
+    const affected = new Set();
+    let disposed = false;
+    let document = null;
+    let root = null;
+    let style = null;
+    let observer = null;
+    let renderQueued = false;
+    let observerQueued = false;
+    let nextKey = 0;
+    let settings = finishedBadgeController.getSnapshot().settings;
+    let selectors = buildFinishedCoverSelectors();
+    const refreshSelectors = () => {
+        const next = buildFinishedCoverSelectors();
+        if (next.cover === selectors.cover && next.overlay === selectors.overlay && next.css === selectors.css) {
+            return false;
+        }
+        selectors = next;
+        if (style)
+            style.textContent = selectors.css;
+        return true;
+    };
+    const surfaceEnabled = (surface) => settings.enabled && surface !== null && settings[surface];
+    const queueRender = () => {
+        if (disposed || !root || renderQueued)
+            return;
+        renderQueued = true;
+        queueMicrotask(() => {
+            renderQueued = false;
+            if (disposed || !root)
+                return;
+            const renderRoot = root;
+            SP_REACTDOM.flushSync(() => renderRoot.render(Array.from(hosts.values(), (entry) => {
+                const { position, offset } = resolveFinishedPlacement(settings, entry.surface);
+                return SP_REACTDOM.createPortal(SP_REACT.createElement(FinishedCoverBadge, {
+                    appId: entry.appId,
+                    finished: entry.finished,
+                    style: settings.style,
+                    position,
+                    offset,
+                    accent: settings.accent,
+                    icon: settings.icon,
+                    focusOnly: settings.focusOnly,
+                }), entry.host, String(entry.key));
+            })));
+        });
+    };
+    const releaseEntry = (cover, entry) => {
+        entry.host.remove();
+        hosts.delete(cover);
+        queueRender();
+    };
+    const reconcile = (cover) => {
+        const existing = hosts.get(cover);
+        const appId = appIdFromCover(cover);
+        const overlay = cover.querySelector(selectors.overlay);
+        const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
+        if (surface !== null)
+            surfaces.set(cover, surface);
+        const valid = cover.isConnected &&
+            cover.ownerDocument === document &&
+            appId !== null &&
+            overlay !== null &&
+            cover.contains(overlay) &&
+            surfaceEnabled(surface);
+        if (existing && (!valid || existing.overlay !== overlay || existing.host.parentElement !== overlay)) {
+            releaseEntry(cover, existing);
+        }
+        if (!valid || !document || !overlay || appId === null || surface === null)
+            return;
+        const finished = finishedBadgeController.isGameFinished(appId);
+        const current = hosts.get(cover);
+        if (!current) {
+            const host = document.createElement("div");
+            host.className = HOST_CLASS$1;
+            overlay.prepend(host);
+            hosts.set(cover, { host, overlay, appId, key: nextKey++, surface, finished });
+            queueRender();
+        }
+        else if (current.appId !== appId || current.finished !== finished) {
+            current.appId = appId;
+            current.finished = finished;
+            queueRender();
+        }
+    };
+    const collect = (node) => {
+        if (node.nodeType !== 1)
+            return;
+        const element = node;
+        if (element.closest(`.${HOST_CLASS$1}`) && !element.classList.contains(HOST_CLASS$1))
+            return;
+        const cover = element.closest(selectors.cover);
+        if (cover)
+            affected.add(cover);
+        for (const child of element.querySelectorAll(selectors.cover))
+            affected.add(child);
+    };
+    const detachDocument = () => {
+        observer?.disconnect();
+        observer = null;
+        affected.clear();
+        root?.unmount();
+        root = null;
+        for (const entry of hosts.values())
+            entry.host.remove();
+        hosts.clear();
+        style?.remove();
+        style = null;
+        document = null;
+    };
+    const scan = () => {
+        if (!document)
+            return;
+        for (const [cover, entry] of hosts) {
+            if (!cover.isConnected ||
+                !entry.overlay.isConnected ||
+                entry.host.parentElement !== entry.overlay ||
+                !cover.contains(entry.overlay)) {
+                releaseEntry(cover, entry);
+            }
+        }
+        for (const cover of document.querySelectorAll(selectors.cover))
+            reconcile(cover);
+    };
+    const syncDocument = () => {
+        if (disposed)
+            return;
+        const selectorsChanged = refreshSelectors();
+        const nextDocument = settings.enabled && (settings.home || settings.library)
+            ? findBigPictureCoverDocument(selectors.cover)
+            : null;
+        if (nextDocument === document) {
+            if (selectorsChanged)
+                scan();
+            return;
+        }
+        detachDocument();
+        if (!nextDocument?.body)
+            return;
+        document = nextDocument;
+        root = createRoot(document.createElement("div"));
+        style = document.createElement("style");
+        style.id = STYLE_ID$1;
+        style.textContent = selectors.css;
+        document.head.appendChild(style);
+        const popup = document.defaultView;
+        if (!popup)
+            return;
+        const Observer = Reflect.get(popup, "MutationObserver");
+        observer = new Observer((records) => {
+            for (const record of records) {
+                const target = record.target;
+                if (target.closest?.(`.${HOST_CLASS$1}`))
+                    continue;
+                collect(target);
+                for (const node of record.addedNodes)
+                    collect(node);
+                for (const node of record.removedNodes)
+                    collect(node);
+            }
+            if (observerQueued || disposed)
+                return;
+            observerQueued = true;
+            queueMicrotask(() => {
+                observerQueued = false;
+                if (disposed || !document)
+                    return;
+                for (const [cover, entry] of hosts) {
+                    if (!cover.isConnected ||
+                        !entry.overlay.isConnected ||
+                        entry.host.parentElement !== entry.overlay ||
+                        !cover.contains(entry.overlay)) {
+                        affected.add(cover);
+                    }
+                }
+                const covers = Array.from(affected);
+                affected.clear();
+                for (const cover of covers)
+                    reconcile(cover);
+            });
+        });
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["src", "data-id"],
+        });
+        scan();
+    };
+    const refreshSettings = () => {
+        if (disposed)
+            return;
+        settings = finishedBadgeController.getSnapshot().settings;
+        syncDocument();
+        scan();
+        queueRender();
+    };
+    const refreshFinishedStates = () => {
+        if (disposed)
+            return;
+        let changed = false;
+        for (const entry of hosts.values()) {
+            const nextFinished = finishedBadgeController.isGameFinished(entry.appId);
+            if (entry.finished !== nextFinished) {
+                entry.finished = nextFinished;
+                changed = true;
+            }
+        }
+        if (changed)
+            queueRender();
+    };
+    const unsubscribeSettings = finishedBadgeController.subscribe(refreshSettings);
+    const unsubscribeFinished = finishedBadgeController.subscribeFinishedState(refreshFinishedStates);
+    const unsubscribeProtonDb = protonDbBadgeController.subscribe(() => {
+        if (!disposed)
+            queueRender();
+    });
+    const unsubscribeClasses = subscribeNativeCssClasses(() => {
+        if (!disposed)
+            syncDocument();
+    });
+    const maintenance = setInterval(syncDocument, 1000);
+    refreshSettings();
+    return () => {
+        if (disposed)
+            return;
+        disposed = true;
+        unsubscribeSettings();
+        unsubscribeFinished();
+        unsubscribeProtonDb();
+        unsubscribeClasses();
+        clearInterval(maintenance);
+        detachDocument();
+    };
+};
+
+const HOST_CLASS = "decky-metadata-protondb-cover-host";
+const STYLE_ID = "decky-metadata-protondb-covers-style";
+const buildCoverSelectors = () => {
+    const resolved = resolveCoverClasses();
+    const focusRules = buildCoverFocusSelector(resolved, "decky-metadata-protondb-cover--focus");
+    return {
+        cover: resolved.cover,
+        footer: resolved.footer,
+        overlay: resolved.overlay,
         css: `
 .${HOST_CLASS}{display:contents}
 .decky-metadata-protondb-cover{width:20px;height:20px;padding:2px;border-radius:20px;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1}
@@ -53919,24 +55825,8 @@ const CoverIcon = SP_REACT.memo(function CoverIcon({ appId, sourceId, tier, posi
     const tierLabel = protonDbTierLabel(tier);
     return (SP_JSX.jsx("div", { className: `decky-metadata-protondb-cover decky-metadata-protondb-cover--${position}${focusOnly ? " decky-metadata-protondb-cover--focus" : ""}`, "data-appid": appId, "data-protondb-appid": sourceId, "data-protondb-tier": tier, role: "img", "aria-label": t("protondb.coverAriaLabel", { tier: tierLabel }), children: SP_JSX.jsx(ProtonDbIcon, { tier: tier, size: 16 }) }));
 });
-const appIdFromCover = (cover) => {
-    const tileId = cover.closest("[data-id]")?.getAttribute("data-id");
-    const imageId = cover.querySelector("img")?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
-    const id = Number(tileId || imageId);
-    return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
-};
-const currentSurface = () => {
-    const mainWindow = DFL.Router.WindowStore?.GamepadUIMainWindowInstance;
-    return protonDbCoverSurface(mainWindow?.m_history?.location?.pathname);
-};
 const installProtonDbCoverBadges = () => {
-    const creators = new Set();
-    for (const module of DFL.createModuleMapping(value => typeof value?.createRoot === "function").values()) {
-        creators.add(module.createRoot);
-    }
-    if (creators.size !== 1)
-        throw new Error(`Expected one native React createRoot export; found ${creators.size}`);
-    const createRoot = creators.values().next().value;
+    const createRoot = resolveNativeCreateRoot();
     const hosts = new Map();
     const surfaces = new WeakMap();
     const affected = new Set();
@@ -54023,7 +55913,7 @@ const installProtonDbCoverBadges = () => {
         const appId = appIdFromCover(cover);
         const footer = cover.querySelector(selectors.footer);
         const overlay = footer?.closest(selectors.overlay);
-        const surface = existing?.surface ?? surfaces.get(cover) ?? currentSurface();
+        const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
         if (surface !== null)
             surfaces.set(cover, surface);
         const valid = cover.isConnected && cover.ownerDocument === document && appId !== null &&
@@ -54097,8 +55987,7 @@ const installProtonDbCoverBadges = () => {
         // Observe Steam's main document even on Game Info so the next cover mount
         // is handled in the same turn, not by the one-second discovery fallback.
         const nextDocument = snapshot.effectiveEnabled && (settings.home || settings.library)
-            ? findSteamUiDocumentMatch(candidate => candidate.querySelector("title")?.textContent === "Steam Big Picture Mode" || candidate.querySelector(selectors.cover)
-                ? candidate : undefined) ?? null
+            ? findBigPictureCoverDocument(selectors.cover)
             : null;
         if (nextDocument === document) {
             if (selectorsChanged)
@@ -55407,6 +57296,7 @@ var index = DFL.definePlugin(() => {
     void ensureCompatibilityDefault().catch((error) => warn("bridge", "compatibility default load failed", error));
     resetProtonDbAppIdResolution();
     protonDbBadgeController.mount();
+    finishedBadgeController.mount();
     artworkController.mount();
     hltbController.mount();
     // Both features started their one shared read of the saved cache.
@@ -55425,6 +57315,7 @@ var index = DFL.definePlugin(() => {
     const stopTrailerController = setupOptional("startTrailerController", startTrailerController, noCleanup);
     const stopMiniAchievementsController = setupOptional("startMiniAchievementsController", startMiniAchievementsController, noCleanup);
     const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
+    const stopFinishedCovers = setupOptional("installFinishedCoverBadges", installFinishedCoverBadges, noCleanup);
     const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
     const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
     const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
@@ -55444,9 +57335,11 @@ var index = DFL.definePlugin(() => {
             stopTrailerController();
             stopMiniAchievementsController();
             stopProtonDbCovers();
+            stopFinishedCovers();
             stopStoreInfoRow();
             stopProtonDbGameView();
             protonDbBadgeController.stop();
+            finishedBadgeController.stop();
             artworkController.stop();
             hltbController.stop();
             stopPluginConflicts();

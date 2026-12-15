@@ -487,6 +487,40 @@
       "matchRecentsCapsuleLabel": "Matching recents capsule",
       "matchRecentsCapsuleDescription": "Make the most recently played game on the Home screen match the rest of the capsules.",
       "recentsCapsuleConflictFeature": "matching recents capsule"
+    },
+    "finished": {
+      "title": "Finished badges",
+      "enableLabel": "Enable finished badges",
+      "enableDescription": "Show a visual indicator on covers for games you have marked as finished.",
+      "loadingPreferences": "Loading finished badge preferences...",
+      "gameCoversHeading": "Game covers",
+      "homeLabel": "Home game covers",
+      "homeDescription": "Show a finished indicator on Home covers.",
+      "libraryLabel": "Library game covers",
+      "libraryDescription": "Show a finished indicator on Library covers.",
+      "focusOnlyLabel": "Covers only on focus or hover",
+      "focusOnlyDescription": "Hide Home and Library finished indicators until a game cover is focused or hovered.",
+      "styleLabel": "Indicator style",
+      "styleDescription": "Choose how finished games are marked on covers.",
+      "styleMedallion": "Corner medallion",
+      "styleBanner": "Top banner",
+      "styleSash": "Corner sash",
+      "stylePill": "Frosted pill",
+      "styleBookmark": "Award ribbon tab",
+      "positionLabel": "Cover badge position",
+      "positionDescription": "Choose top left or top right for corner indicator styles.",
+      "positionTopLeft": "Top left",
+      "positionTopRight": "Top right",
+      "accentLabel": "Accent color",
+      "accentDescription": "Choose the indicator highlight color.",
+      "accentGreen": "Steam green",
+      "accentGold": "Trophy gold",
+      "accentBlue": "Steam blue",
+      "accentPlatinum": "Platinum",
+      "iconLabel": "Indicator icon",
+      "iconDescription": "Choose the icon shown inside the indicator.",
+      "iconCheck": "Checkmark",
+      "iconTrophy": "Trophy"
     }
   },
   "storeRow": {
@@ -599,7 +633,9 @@
     "testingTabSaveError": "Testing tab setting could not be saved"
   },
   "contextMenu": {
-    "editMetadata": "Редагувати метадані..."
+    "editMetadata": "Редагувати метадані...",
+    "markFinished": "Mark as Finished",
+    "unmarkFinished": "Unmark Finished"
   },
   "conflicts": {
     "pluginConflict": "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
@@ -665,7 +701,9 @@
       "releaseDate": "Дата виходу",
       "rating": "Рейтинг",
       "categories": "Категорії",
-      "steamData": "Дані Steam, не показані у формі"
+      "steamData": "Дані Steam, не показані у формі",
+      "finished": "Finished game",
+      "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
       "statusLabel": "Статус",
@@ -969,5 +1007,11 @@
       "failedTitle": "Artwork update failed",
       "clearedTitle": "Artwork cleared"
     }
+  },
+  "finished": {
+    "coverLabel": "Finished",
+    "coverAriaLabel": "Finished game",
+    "settingsLoadError": "Unable to load finished badge settings.",
+    "settingsSaveError": "Unable to save finished badge settings."
   }
 }

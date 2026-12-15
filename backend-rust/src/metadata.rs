@@ -262,6 +262,10 @@ pub fn sanitize(value: &Value, index: &Value) -> Result<Value, String> {
     if let Some(id) = safe_int(&value["hltb_game_id"]).filter(|id| *id > 0) {
         result["hltb_game_id"] = json!(id);
     }
+    // Player-managed completion flag; omitted when false or absent.
+    if value.get("finished").and_then(Value::as_bool) == Some(true) {
+        result["finished"] = Value::Bool(true);
+    }
     Ok(result)
 }
 
@@ -289,6 +293,9 @@ pub fn merge_fetched(existing: &Value, fetched: Value) -> Value {
     }
     if let Some(choice) = existing.get("hltb_game_id") {
         merged["hltb_game_id"] = choice.clone();
+    }
+    if existing.get("finished").and_then(Value::as_bool) == Some(true) {
+        merged["finished"] = Value::Bool(true);
     }
     if safe_int(&existing["steam_appid"]).is_some_and(|id| id > 0) {
         for key in [
@@ -325,6 +332,11 @@ pub fn prepare_save(
         if let Some(choice) = existing.get("deck_compat_override") {
             value["deck_compat_override"] = choice.clone();
         }
+    }
+    if value.get("finished").is_none()
+        && existing.get("finished").and_then(Value::as_bool) == Some(true)
+    {
+        value["finished"] = Value::Bool(true);
     }
     // Only a Steam fetch that writes text sends this field (or an IGN fetch sends null).
     // A user save keeps the stored value that describes the text.
@@ -584,6 +596,90 @@ pub async fn save_guarded(
             Ok(Some(cleaned))
         })
         .await
+}
+
+pub async fn set_finished(
+    state: &crate::state::AppState,
+    app_id: &Value,
+    finished: bool,
+    title_hint: Option<&str>,
+) -> Result<Value, String> {
+    let parsed_id = crate::storage::positive_shortcut_app_id(app_id)
+        .ok_or_else(|| "invalid_app_id".to_owned())?;
+    let key = parsed_id.to_string();
+    if parsed_id < 0x8000_0000 {
+        let saved = state
+            .change(move |transaction| {
+                let mut next = transaction
+                    .get(&["steam_overrides", &key])
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                if finished {
+                    next.insert("finished".to_owned(), Value::Bool(true));
+                } else {
+                    next.remove("finished");
+                }
+                let normalized = crate::storage::validate_steam_override(&Value::Object(next))?;
+                match &normalized {
+                    Some(entry) => {
+                        transaction.set(&["steam_overrides", &key], entry.clone())?;
+                    }
+                    None => {
+                        transaction.remove(&["steam_overrides", &key])?;
+                    }
+                }
+                Ok(normalized.unwrap_or(Value::Null))
+            })
+            .await?;
+        return Ok(json!({
+            "kind": "steam_override",
+            "finished": finished,
+            "steam_override": saved,
+        }));
+    }
+
+    let index = state.delisted.lock().await.clone();
+    let fallback_title = title_hint
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or(&key)
+        .to_owned();
+    let saved = state
+        .change(move |transaction| {
+            let existing = transaction
+                .get(&["metadata", &key])
+                .cloned()
+                .unwrap_or(Value::Null);
+            let mut updated = match existing.as_object() {
+                Some(object) => object.clone(),
+                None => {
+                    if !finished {
+                        return Ok(Value::Null);
+                    }
+                    let mut created = Map::new();
+                    created.insert("title".to_owned(), Value::String(fallback_title.clone()));
+                    created.insert("source".to_owned(), Value::String("manual".to_owned()));
+                    created
+                }
+            };
+            updated.insert("finished".to_owned(), Value::Bool(finished));
+            let cleaned = prepare_save(
+                &existing,
+                Value::Object(updated),
+                true,
+                None,
+                index.as_deref().unwrap_or(&Value::Null),
+            )?;
+            transaction.set(&["metadata", &key], cleaned.clone())?;
+            Ok(cleaned)
+        })
+        .await?;
+    Ok(json!({
+        "kind": "metadata",
+        "finished": finished,
+        "metadata": saved,
+    }))
 }
 
 pub async fn fetch(state: &crate::state::AppState, slug: &str) -> Result<Option<Value>, String> {
@@ -890,6 +986,20 @@ mod tests {
         let existing = json!({"title":"Game","steam_appid":10,"hltb_game_id":42});
         let changed = prepare_save(&existing, json!({"title":"Game","steam_appid":20,"hltb_game_id":42}), false, None, &Value::Null).unwrap();
         assert_eq!(changed["hltb_game_id"], 42);
+    }
+
+    #[test]
+    fn finished_flag_survives_fetches_and_partial_saves_and_clears_explicitly() {
+        let saved = sanitize(&json!({"title":"Game","finished":true}), &Value::Null).unwrap();
+        assert_eq!(saved["finished"], true);
+        for unset in [json!(false), json!(null), json!("true"), json!(1)] {
+            assert!(sanitize(&json!({"title":"Game","finished":unset}), &Value::Null).unwrap().get("finished").is_none());
+        }
+        assert_eq!(merge_fetched(&saved, json!({"title":"Fetched"}))["finished"], true);
+        let preserved = prepare_save(&saved, json!({"title":"Game Updated"}), false, None, &Value::Null).unwrap();
+        assert_eq!(preserved["finished"], true);
+        let cleared = prepare_save(&saved, json!({"title":"Game","finished":false}), false, None, &Value::Null).unwrap();
+        assert!(cleared.get("finished").is_none());
     }
 
     #[test]

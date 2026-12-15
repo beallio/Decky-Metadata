@@ -30,6 +30,9 @@ pub const METHODS: &[&str] = &[
     "set_mini_achievements_enabled",
     "get_protondb_badge_settings",
     "set_protondb_badge_settings",
+    "get_finished_badge_settings",
+    "set_finished_badge_settings",
+    "set_game_finished",
     "get_editor_header_settings",
     "set_editor_header_settings",
     "get_artwork_settings",
@@ -542,6 +545,30 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     storage::validate_protondb_badge_settings(&args[0])?,
                 )
                 .await
+        }
+        "get_finished_badge_settings" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::normalize_finished_badge_settings(
+                &loaded_store(&state, "finished_settings_unavailable").await?.data()["settings"]
+                    ["finished_badges"],
+            ))
+        }
+        "set_finished_badge_settings" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting(
+                    "finished_badges",
+                    storage::validate_finished_badge_settings(&args[0])?,
+                )
+                .await
+        }
+        "set_game_finished" => {
+            arity(&args, 2, 3)?;
+            let finished = args[1]
+                .as_bool()
+                .ok_or_else(|| "invalid finished flag".to_owned())?;
+            let title_hint = args.get(2).and_then(Value::as_str);
+            metadata::set_finished(&state, &args[0], finished, title_hint).await
         }
         "remove_metadata" => {
             arity(&args, 1, 1)?;
@@ -1279,6 +1306,60 @@ mod tests {
             Value::Null
         );
         assert_eq!(call("get_all_steam_overrides", Vec::new()).await.unwrap(), json!({}));
+
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn finished_badge_settings_and_quick_toggle_rpcs_work_for_steam_and_shortcuts() {
+        let (root, state) = test_state(None).await;
+        let call = |method: &'static str, args: Vec<Value>| dispatch(Arc::clone(&state), method, args);
+
+        let initial = call("get_finished_badge_settings", Vec::new()).await.unwrap();
+        assert_eq!(initial, storage::default_finished_badge_settings());
+
+        let updated = json!({
+            "enabled": true,
+            "home": true,
+            "library": false,
+            "focusOnly": true,
+            "style": "banner",
+            "coverPosition": "top-right",
+            "accent": "gold",
+            "icon": "trophy",
+        });
+        assert_eq!(call("set_finished_badge_settings", vec![updated.clone()]).await.unwrap(), updated);
+        assert_eq!(call("get_finished_badge_settings", Vec::new()).await.unwrap(), updated);
+
+        // Native Steam game: preserves existing hltb_game_id when toggling finished.
+        call("save_steam_override", vec![json!(65540), json!({"hltb_game_id": 4031})]).await.unwrap();
+        let marked_steam = call("set_game_finished", vec![json!(65540), json!(true)]).await.unwrap();
+        assert_eq!(marked_steam["kind"], "steam_override");
+        assert_eq!(marked_steam["finished"], true);
+        assert_eq!(marked_steam["steam_override"], json!({"hltb_game_id": 4031, "finished": true}));
+
+        let unmarked_steam = call("set_game_finished", vec![json!(65540), json!(false)]).await.unwrap();
+        assert_eq!(unmarked_steam["steam_override"], json!({"hltb_game_id": 4031}));
+
+        // Non-Steam shortcut without prior metadata creates a minimal manual record and updates cleanly.
+        let shortcut = 0x8000_0042u32;
+        let marked_shortcut = call(
+            "set_game_finished",
+            vec![json!(shortcut), json!(true), json!("Chrono Trigger")],
+        )
+        .await
+        .unwrap();
+        assert_eq!(marked_shortcut["kind"], "metadata");
+        assert_eq!(marked_shortcut["finished"], true);
+        assert_eq!(marked_shortcut["metadata"]["title"], "Chrono Trigger");
+        assert_eq!(marked_shortcut["metadata"]["finished"], true);
+
+        let unmarked_shortcut = call("set_game_finished", vec![json!(shortcut), json!(false)])
+            .await
+            .unwrap();
+        assert_eq!(unmarked_shortcut["finished"], false);
+        assert!(unmarked_shortcut["metadata"].get("finished").is_none());
 
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);

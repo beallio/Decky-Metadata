@@ -22,6 +22,7 @@ export const EDITOR_PAGE_ORDER: readonly EditorPageId[] = [
 
 // Exhaustive: a new draft field fails typecheck until it has a page.
 export const PAGE_OF_FIELD: Record<DraftFieldKey, EditorPageId> = {
+  finished: "details",
   title: "details",
   description: "details",
   developers: "details",

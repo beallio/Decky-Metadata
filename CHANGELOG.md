@@ -4,6 +4,18 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- **Finished game tracking and cover badges.** Players can mark any Steam or
+  non-Steam game as **Finished** from **Edit Metadata → Details** or directly
+  from the game's **Options (`☰`)** context menu. Finished games display an
+  optional visual indicator across the Home Recent Games carousel and Library
+  grid, configurable under **Settings → Finished badges** with Home/Library
+  toggles, focus-only mode, 5 indicator styles (Corner medallion, Steam-native
+  Top banner, Corner sash, Frosted pill, Award ribbon tab), Top-left /
+  Top-right corner placement, 4 accent colors, Checkmark or Trophy icons, and
+  automatic ProtonDB corner collision avoidance.
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix

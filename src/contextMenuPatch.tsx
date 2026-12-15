@@ -45,12 +45,14 @@ import {
 import { findSteamVar } from "./steam/steamUiModules";
 import * as log from "./log";
 import { frontendLog } from "./backend";
+import { finishedBadgeController } from "./finished/controller";
 import { t } from "./i18n";
 
 // The edit key is inserted for shortcuts. Keep the legacy keys in the removal
 // set because Steam can reuse menu arrays created by older builds.
 const ENTRY_KEY = "decky-metadata-edit";
-const REMOVAL_KEYS = new Set([ENTRY_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
+const FINISHED_KEY = "decky-metadata-finished";
+const REMOVAL_KEYS = new Set([ENTRY_KEY, FINISHED_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
 
 let contextMenuTraceEnabled = false;
 export const setContextMenuTraceEnabled = (enabled: boolean) => {
@@ -214,14 +216,26 @@ const insertOurEntry = (
   const eligible =
     isNativeNonSteamShortcut(nativeOverview) || isNativeSteamGame(nativeOverview);
   if (!eligible) return null;
-  const entry = (
+  const finished = finishedBadgeController.isGameFinished(appId);
+  const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
+  const entries = [
+    <MenuItem
+      key={FINISHED_KEY}
+      onSelected={() => {
+        void finishedBadgeController.toggleGameFinished(appId, displayName).catch((error) => {
+          log.warn("patch", "context menu finished toggle failed", error);
+        });
+      }}
+    >
+      {finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished")}
+    </MenuItem>,
     <MenuItem
       key={ENTRY_KEY}
       onSelected={() => Navigation.Navigate(`/decky-metadata/${appId}`)}
     >
       {t("contextMenu.editMetadata")}
-    </MenuItem>
-  );
+    </MenuItem>,
+  ];
 
   const propertiesIndex = items.findIndex((node) => findInReactTree(node, hasAppPropertiesHandler));
   const artworkIndex = items.findIndex((node, index) => {
@@ -231,10 +245,10 @@ const insertOurEntry = (
     return visibleText(node?.props?.children) === "Change Artwork...";
   });
   if (artworkIndex >= 0) {
-    items.splice(artworkIndex + 1, 0, entry);
+    items.splice(artworkIndex + 1, 0, ...entries);
     return "change-artwork";
   }
-  items.splice(propertiesIndex >= 0 ? propertiesIndex : items.length, 0, entry);
+  items.splice(propertiesIndex >= 0 ? propertiesIndex : items.length, 0, ...entries);
   return propertiesIndex >= 0 ? "properties" : "end";
 };
 

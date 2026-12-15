@@ -567,7 +567,7 @@ describe("MetadataPage compatibility status", () => {
     expect(layout.pages.map(({ id }) => id)).toEqual(EDITOR_PAGE_ORDER);
     expect(layout.pages.every(({ icon }) => icon !== undefined)).toBe(true);
     expect(layout.pages.map(({ visible }) => visible)).toEqual(
-      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "artwork" || id === "hltb")),
+      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "details" || id === "artwork" || id === "hltb")),
     );
     expect(layout.pages.filter(({ separatorBefore }) => separatorBefore === true).map(({ id }) => id)).toEqual(
       nonSteam ? ["advanced"] : [],
@@ -1181,7 +1181,7 @@ describe("MetadataPage compatibility status", () => {
     const initialPage = renderPage();
     const initialLayout = layoutProps(initialPage);
     expect(initialLayout.page).toBe("artwork");
-    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "hltb"]);
+    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["details", "artwork", "hltb"]);
 
     const page = openPage("HowLongToBeat");
     const layout = layoutProps(page);
@@ -1217,10 +1217,41 @@ describe("MetadataPage compatibility status", () => {
     try {
       const layout = layoutProps(renderPage());
       expect(layout.page).toBe("artwork");
-      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork"]);
+      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["details", "artwork"]);
     } finally {
       hltbMatch.effectiveEnabled = true;
     }
+  });
+
+  it("lets Steam games toggle and save Finished game via saveSteamOverride", async () => {
+    route.appid = "65540";
+    steam.isNonSteamApp.mockReturnValue(false);
+    steam.getOverview.mockReturnValue({ app_type: 1, BIsShortcut: () => false });
+    steam.appName.mockReturnValue("Gothic 1 - classic");
+    backend.getSteamOverride.mockResolvedValue({ hltb_game_id: 4031 });
+    backend.saveSteamOverride.mockResolvedValue({ hltb_game_id: 4031, finished: true });
+
+    effects.enabled = true;
+    renderPage();
+    for (const effect of effects.callbacks.splice(0)) effect();
+    await flushAsyncWork();
+    effects.enabled = false;
+
+    const details = openPage("Details");
+    const finishedToggle = walk(
+      details,
+      (node) => node.type === "ToggleField" && text(node.props.label).startsWith("Finished game"),
+    )[0];
+    expect(finishedToggle.props.checked).toBe(false);
+
+    finishedToggle.props.onChange(true);
+    const edited = renderPage();
+    expect(layoutProps(edited).saveDisabled).toBe(false);
+    saveButton(edited).props.onClick();
+    await flushAsyncWork();
+
+    expect(backend.saveSteamOverride).toHaveBeenCalledWith(65540, { hltb_game_id: 4031, finished: true });
+    expect(getSteamOverrideCached(65540)).toEqual({ hltb_game_id: 4031, finished: true });
   });
 
   it("keeps IGN Search disabled for blank queries and while busy", async () => {
@@ -2409,6 +2440,7 @@ describe("Steam information toggles", () => {
     const labels = walk(openPage("Details"), (node) => node.type === "ToggleField")
       .map((node) => text(node.props.label));
     expect(labels).toEqual([
+      "Finished game",
       "Multiplayer",
       "Single-player",
       "Co-op",
