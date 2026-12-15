@@ -16,9 +16,14 @@ import {
   dailyStatisticsForPeriod,
   gameSessions,
   perGameOverallStatistics,
-  resolveCovers,
   syncStatus as fetchSyncStatus,
 } from "../api";
+import {
+  fetchAndCachePlayTimeCovers,
+  getPlayTimeCoverCacheSnapshot,
+  subscribePlayTimeCoverCache,
+  syncPlayTimeCoverCacheUser,
+} from "../coverCache";
 import type {
   DailyStatistics,
   GameSessionSort,
@@ -131,6 +136,8 @@ export type GameActivityPageProps = { gameId: string };
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  syncPlayTimeCoverCacheUser(snapshot.currentUser);
+  const resolvedCovers = useSyncExternalStore(subscribePlayTimeCoverCache, getPlayTimeCoverCacheSnapshot);
   const finishedSnapshot = useSyncExternalStore(
     (listener) => finishedBadgeController.subscribe(listener),
     () => finishedBadgeController.getSnapshot(),
@@ -158,7 +165,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [sessions, setSessions] = useState<GameSessionsPage | null>(null);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
   const [firstSessionDate, setFirstSessionDate] = useState<string | null>(null);
-  const [resolvedCoverUrl, setResolvedCoverUrl] = useState<string | undefined>(undefined);
   const [togglingFinished, setTogglingFinished] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -233,7 +239,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     if (shownGameIdRef.current === gameId) return;
     shownGameIdRef.current = gameId;
     setPeriodOffset(0);
-    setResolvedCoverUrl(undefined);
     requestedCoverRef.current = "";
   }, [gameId]);
 
@@ -348,6 +353,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const gameName = game?.game.name ?? gameId;
   const source = classifyGameSource(gameId);
   const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
+  const resolvedCoverUrl = resolvedCovers[gameId];
 
   const miniCoverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
 
@@ -358,26 +364,20 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const heroCoverUrl = heroCoverUrls[heroUrlIndex];
 
   useEffect(() => {
-    if (!available || !gameId || typeof resolveCovers !== "function") return;
+    if (!available || !gameId || resolvedCoverUrl) return;
     if (resolveLandscapeCoverUrls(gameId).length > 0) return;
-    if (requestedCoverRef.current === gameId) return;
-    requestedCoverRef.current = gameId;
-    let cancelled = false;
-    void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
-      if (cancelled) return;
-      const url = result?.covers?.[gameId];
-      if (typeof url === "string" && url.length > 0) setResolvedCoverUrl(url);
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [available, gameId, gameName]);
+    const requestKey = `${gameId}\0${gameName}`;
+    if (requestedCoverRef.current === requestKey) return;
+    requestedCoverRef.current = requestKey;
+    void fetchAndCachePlayTimeCovers([{ game_id: gameId, name: gameName, allow_online: true }]).catch(() => undefined);
+  }, [available, gameId, gameName, resolvedCoverUrl]);
 
   const requestMissingCover = () => {
-    if (!available || !gameId || typeof resolveCovers !== "function" || requestedCoverRef.current === gameId) return;
-    requestedCoverRef.current = gameId;
-    void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
-      const url = result?.covers?.[gameId];
-      if (typeof url === "string" && url.length > 0) setResolvedCoverUrl(url);
-    }).catch(() => undefined);
+    if (!available || !gameId || resolvedCoverUrl) return;
+    const requestKey = `${gameId}\0${gameName}`;
+    if (requestedCoverRef.current === requestKey) return;
+    requestedCoverRef.current = requestKey;
+    void fetchAndCachePlayTimeCovers([{ game_id: gameId, name: gameName, allow_online: true }]).catch(() => undefined);
   };
 
   const {
@@ -896,7 +896,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
               className={`${playtimeReportsClass}__hero-wash-img`}
               src={heroCoverUrl}
               alt=""
-              decoding="async"
+              decoding={heroCoverUrl.startsWith("data:") ? "sync" : "async"}
               onError={() => {
                 const next = heroUrlIndex + 1;
                 setFailedHeroCover({ key: heroCoverKey, index: next });

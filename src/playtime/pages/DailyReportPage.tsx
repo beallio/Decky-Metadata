@@ -13,10 +13,16 @@ import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   dailyStatisticsForPeriod,
-  resolveCovers,
   syncStatus as fetchSyncStatus,
 } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession } from "../api";
+import {
+  fetchAndCachePlayTimeCovers,
+  getCachedPlayTimeCover,
+  getPlayTimeCoverCacheSnapshot,
+  subscribePlayTimeCoverCache,
+  syncPlayTimeCoverCacheUser,
+} from "../coverCache";
 import { playtimeController } from "../controller";
 import { resolveAccentPalette } from "../../finished/colors";
 import { finishedBadgeController } from "../../finished/controller";
@@ -154,6 +160,8 @@ export type DailyReportPageProps = { date: string };
 export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  syncPlayTimeCoverCacheUser(snapshot.currentUser);
+  const resolvedCovers = useSyncExternalStore(subscribePlayTimeCoverCache, getPlayTimeCoverCacheSnapshot);
   const finishedSnapshot = useSyncExternalStore(
     (listener) => finishedBadgeController.subscribe(listener),
     () => finishedBadgeController.getSnapshot(),
@@ -179,7 +187,6 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     sessionKey: string;
     sessionId: string | null;
   } | null>(null);
-  const [resolvedCovers, setResolvedCovers] = useState<Record<string, string>>({});
   const requestedCoversRef = useRef<Set<string>>(new Set());
   const shellRef = useRef<HTMLDivElement | null>(null);
   const pendingReturnRef = useRef(initialReturn);
@@ -335,31 +342,23 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
 
   const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
   useEffect(() => {
-    if (!available || loading || typeof resolveCovers !== "function") return;
+    if (!available || loading) return;
     const missing = gameGroups
-      .filter((group) => !requestedCoversRef.current.has(group.game.id) && resolveLandscapeCoverUrls(group.game.id).length === 0)
+      .filter((group) =>
+        !getCachedPlayTimeCover(group.game.id) &&
+        !requestedCoversRef.current.has(group.game.id) &&
+        resolveLandscapeCoverUrls(group.game.id).length === 0,
+      )
       .map((group) => ({ game_id: group.game.id, name: group.game.name, allow_online: true }));
     if (missing.length === 0) return;
     for (const item of missing) requestedCoversRef.current.add(item.game_id);
-    let cancelled = false;
-    void resolveCovers(missing).then((result) => {
-      if (cancelled || !result?.covers) return;
-      const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-      if (entries.length === 0) return;
-      setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
+    void fetchAndCachePlayTimeCovers(missing).catch(() => undefined);
   }, [available, loading, coverKey]);
 
   const handleCoverMissing = (gameId: string, name: string) => {
-    if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId)) return;
+    if (!available || getCachedPlayTimeCover(gameId) || requestedCoversRef.current.has(gameId)) return;
     requestedCoversRef.current.add(gameId);
-    void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-      const url = result?.covers?.[gameId];
-      if (typeof url === "string" && url.length > 0) {
-        setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-      }
-    }).catch(() => undefined);
+    void fetchAndCachePlayTimeCovers([{ game_id: gameId, name, allow_online: true }]).catch(() => undefined);
   };
 
   const displayTime = snapshot.settings.displayTime;

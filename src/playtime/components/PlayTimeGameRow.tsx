@@ -389,8 +389,8 @@ export function PlayTimeCover({ gameId, title, coverUrls, onCoverMissing, lazy =
           className={`${playtimeReportsClass}__cover-img`}
           src={coverUrl}
           alt=""
-          loading={lazy ? "lazy" : undefined}
-          decoding="async"
+          loading={lazy && !coverUrl.startsWith("data:") ? "lazy" : undefined}
+          decoding={coverUrl.startsWith("data:") ? "sync" : "async"}
           onError={handleCoverError}
         />
       ) : null}

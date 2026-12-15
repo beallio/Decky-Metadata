@@ -36,7 +36,9 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 - **Play-time tracking.** Added optional, per-Steam-account play-time tracking
   for Steam and non-Steam games, with reports, per-game controls, import from
-  the separate PlayTime plugin, and device sync with Syncthing or Cloudflare R2.
+  the separate PlayTime plugin, shared cover artwork caching for removed
+  non-Steam games across Reports and Game Activity, and device sync with
+  Syncthing or Cloudflare R2.
 
 - **Play-time editing and daily reports.** You can now edit or delete a single
   play session from **Manage playtime**, **Game activity**, or the new

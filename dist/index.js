@@ -45031,7 +45031,7 @@ const nativeFocusedElement = () => {
 const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
 const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
 let translatedClasses = {};
-const listeners$2 = new Set();
+const listeners$3 = new Set();
 function isValidCssIdentifier(value) {
     return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
 }
@@ -45063,7 +45063,7 @@ function setNativeCssClasses(raw) {
     }
     translatedClasses = next;
     mirrorToSteamWindow(next);
-    for (const listener of Array.from(listeners$2)) {
+    for (const listener of Array.from(listeners$3)) {
         try {
             listener();
         }
@@ -45082,9 +45082,9 @@ function resolveSteamCssClass(primary, key) {
     return getNativeCssClass(key);
 }
 function subscribeNativeCssClasses(listener) {
-    listeners$2.add(listener);
+    listeners$3.add(listener);
     return () => {
-        listeners$2.delete(listener);
+        listeners$3.delete(listener);
     };
 }
 
@@ -45144,9 +45144,9 @@ const validPositiveId = (value) => {
     return Number.isSafeInteger(id) && id > 0 && id <= MAX_STEAM_APP_ID$1 ? id : null;
 };
 const overrides = new Map();
-const listeners$1 = new Set();
+const listeners$2 = new Set();
 const notify = () => {
-    for (const listener of listeners$1) {
+    for (const listener of listeners$2) {
         try {
             listener();
         }
@@ -45218,9 +45218,9 @@ const clearSteamOverrideCache = () => {
     notify();
 };
 const subscribeSteamOverrides = (listener) => {
-    listeners$1.add(listener);
+    listeners$2.add(listener);
     return () => {
-        listeners$1.delete(listener);
+        listeners$2.delete(listener);
     };
 };
 
@@ -48775,7 +48775,7 @@ const syncDisconnect = callable("playtime_sync_disconnect");
 const syncNow = callable("playtime_sync_now");
 
 let provider = null;
-const listeners = new Set();
+const listeners$1 = new Set();
 /** The tracker registers its data here; `null` (feature off, conflict, logout) restores Steam's values. */
 function setPlaytimeOverviewProvider(next) {
     provider = next;
@@ -48786,12 +48786,12 @@ function getPlaytimeOverviewProvider() {
 }
 /** Call after the provider's data changed so the bridge re-applies overview fields. */
 function notifyPlaytimeOverviewChanged() {
-    for (const listener of [...listeners])
+    for (const listener of [...listeners$1])
         listener();
 }
 function subscribePlaytimeOverview(listener) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
+    listeners$1.add(listener);
+    return () => listeners$1.delete(listener);
 }
 
 /** Reminds once per configured play interval while a game is running. */
@@ -75710,7 +75710,7 @@ function useCoverFallback(gameId, title, coverUrls, onCoverMissing) {
 /** Cover art: fallback tile plus `<img>`; call inside a sized `__cover-wrap`. */
 function PlayTimeCover({ gameId, title, coverUrls, onCoverMissing, lazy = false }) {
     const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${gameId}:${title}`) }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: classifyGameSource(gameId) === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: title.trim() || gameId })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: lazy ? "lazy" : undefined, decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${gameId}:${title}`) }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: classifyGameSource(gameId) === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: title.trim() || gameId })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: lazy && !coverUrl.startsWith("data:") ? "lazy" : undefined, decoding: coverUrl.startsWith("data:") ? "sync" : "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }));
 }
 function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sharePeriod, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, actionDescription, onFocus, onActivate, onMenuAction, menuActionDescription, finished: finishedProp, finishedBadgeSettings, }) {
     const t = useT();
@@ -76666,6 +76666,75 @@ function AssociationsPage() {
     return (SP_JSX.jsx(PlayTimePageShell, { title: t("playtimeSetup.linkedGames"), shellRef: shellRef, hideHeader: showChrome, topBar: topBar, onOptionsButton: canCreateShortcut ? () => openEditor("create") : undefined, onOptionsActionDescription: canCreateShortcut ? t("playtimeScreens.linkGamesAction") : undefined, onMenuButton: showInteractiveChrome ? (event) => openMoreMenu(event?.currentTarget ?? null) : undefined, onMenuActionDescription: showInteractiveChrome ? t("playtimeSetup.otherActions") : undefined, children: content }));
 }
 
+const MAX_CACHED_COVERS = 600;
+let activeUser = "";
+const cache = new Map();
+const listeners = new Set();
+let snapshot = Object.freeze({});
+const publish = () => {
+    const next = {};
+    for (const [id, url] of cache)
+        next[id] = url;
+    snapshot = Object.freeze(next);
+    for (const listener of Array.from(listeners)) {
+        try {
+            listener();
+        }
+        catch {
+            // One unmounting subscriber must not block sibling screens.
+        }
+    }
+};
+/** Clears cached covers when switching Steam accounts so one user's art never bleeds into another. */
+const syncPlayTimeCoverCacheUser = (steamUserId) => {
+    const normalized = steamUserId ?? "";
+    if (normalized === activeUser)
+        return;
+    activeUser = normalized;
+    if (cache.size > 0) {
+        cache.clear();
+        publish();
+    }
+};
+const getCachedPlayTimeCover = (gameId) => cache.get(gameId);
+const getPlayTimeCoverCacheSnapshot = () => snapshot;
+const subscribePlayTimeCoverCache = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+};
+const putPlayTimeCovers = (entries) => {
+    if (!entries)
+        return false;
+    let changed = false;
+    for (const [id, url] of Object.entries(entries)) {
+        if (!id || typeof url !== "string" || url.length === 0)
+            continue;
+        if (cache.get(id) === url)
+            continue;
+        cache.delete(id);
+        cache.set(id, url);
+        changed = true;
+    }
+    while (cache.size > MAX_CACHED_COVERS) {
+        const oldest = cache.keys().next().value;
+        if (oldest === undefined)
+            break;
+        cache.delete(oldest);
+    }
+    if (changed)
+        publish();
+    return changed;
+};
+/** Resolves covers via the backend and populates the shared cache even if the caller unmounts mid-flight. */
+const fetchAndCachePlayTimeCovers = async (requests) => {
+    if (typeof resolveCovers !== "function" || requests.length === 0)
+        return {};
+    const result = await resolveCovers(requests);
+    const covers = result?.covers ?? {};
+    putPlayTimeCovers(covers);
+    return covers;
+};
+
 // L2/R2 page through periods. Like the L1/R1 bumpers, the glyphs are tap targets, not focus stops.
 function TriggerPeriodNav({ dataAttribute, label, hasPrevious, hasNext, onPrevious, onNext }) {
     const t = useT();
@@ -77056,6 +77125,8 @@ function formatClockWindow(session) {
 function DailyReportPage({ date }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    syncPlayTimeCoverCacheUser(snapshot.currentUser);
+    const resolvedCovers = SP_REACT.useSyncExternalStore(subscribePlayTimeCoverCache, getPlayTimeCoverCacheSnapshot);
     const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
     SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
@@ -77072,7 +77143,6 @@ function DailyReportPage({ date }) {
     const [expandedGameIds, setExpandedGameIds] = SP_REACT.useState(() => initialReturn?.expandedGameIds ?? []);
     const [selectedSessionKey, setSelectedSessionKey] = SP_REACT.useState(null);
     const [pendingTimelineFocus, setPendingTimelineFocus] = SP_REACT.useState(null);
-    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
     const requestedCoversRef = SP_REACT.useRef(new Set());
     const shellRef = SP_REACT.useRef(null);
     const pendingReturnRef = SP_REACT.useRef(initialReturn);
@@ -77232,36 +77302,24 @@ function DailyReportPage({ date }) {
     }, [pendingTimelineFocus, loading]);
     const coverKey = gameGroups.map((group) => `${group.game.id}\0${group.game.name}`).join("\n");
     SP_REACT.useEffect(() => {
-        if (!available || loading || typeof resolveCovers !== "function")
+        if (!available || loading)
             return;
         const missing = gameGroups
-            .filter((group) => !requestedCoversRef.current.has(group.game.id) && resolveLandscapeCoverUrls(group.game.id).length === 0)
+            .filter((group) => !getCachedPlayTimeCover(group.game.id) &&
+            !requestedCoversRef.current.has(group.game.id) &&
+            resolveLandscapeCoverUrls(group.game.id).length === 0)
             .map((group) => ({ game_id: group.game.id, name: group.game.name, allow_online: true }));
         if (missing.length === 0)
             return;
         for (const item of missing)
             requestedCoversRef.current.add(item.game_id);
-        let cancelled = false;
-        void resolveCovers(missing).then((result) => {
-            if (cancelled || !result?.covers)
-                return;
-            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-            if (entries.length === 0)
-                return;
-            setResolvedCovers((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
-        }).catch(() => undefined);
-        return () => { cancelled = true; };
+        void fetchAndCachePlayTimeCovers(missing).catch(() => undefined);
     }, [available, loading, coverKey]);
     const handleCoverMissing = (gameId, name) => {
-        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+        if (!available || getCachedPlayTimeCover(gameId) || requestedCoversRef.current.has(gameId))
             return;
         requestedCoversRef.current.add(gameId);
-        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0) {
-                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-            }
-        }).catch(() => undefined);
+        void fetchAndCachePlayTimeCovers([{ game_id: gameId, name, allow_online: true }]).catch(() => undefined);
     };
     const displayTime = snapshot.settings.displayTime;
     const parsedDate = parseIsoDay(currentDate);
@@ -77793,6 +77851,8 @@ const sortLinesIcon$2 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox
 function ReportsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    syncPlayTimeCoverCacheUser(snapshot.currentUser);
+    const resolvedCovers = SP_REACT.useSyncExternalStore(subscribePlayTimeCoverCache, getPlayTimeCoverCacheSnapshot);
     const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
     const finishedRevision = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
@@ -77806,7 +77866,6 @@ function ReportsPage() {
     const [overall, setOverall] = SP_REACT.useState([]);
     const [allTimeSummaryData, setAllTimeSummaryData] = SP_REACT.useState(null);
     const [recentIds, setRecentIds] = SP_REACT.useState(new Set());
-    const [resolvedCovers, setResolvedCovers] = SP_REACT.useState({});
     const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
     const [periodLoading, setPeriodLoading] = SP_REACT.useState(true);
     const [scopeLoading, setScopeLoading] = SP_REACT.useState(true);
@@ -78147,46 +78206,24 @@ function ReportsPage() {
     const shownGames = filteredGames.slice(gameStart, gameStart + GAME_PAGE_SIZE);
     const shownGamesCoverKey = shownGames.map((item) => `${item.game.id}\0${item.game.name}`).join("\n");
     SP_REACT.useEffect(() => {
-        if (!available || loading || typeof resolveCovers !== "function")
+        if (!available || loading)
             return;
         const missing = shownGames
-            .filter((item) => !requestedCoversRef.current.has(item.game.id) && resolveLandscapeCoverUrls(item.game.id).length === 0)
+            .filter((item) => !getCachedPlayTimeCover(item.game.id) &&
+            !requestedCoversRef.current.has(item.game.id) &&
+            resolveLandscapeCoverUrls(item.game.id).length === 0)
             .map((item) => ({ game_id: item.game.id, name: item.game.name, allow_online: true }));
         if (missing.length === 0)
             return;
         for (const item of missing)
             requestedCoversRef.current.add(item.game_id);
-        let cancelled = false;
-        void resolveCovers(missing).then((result) => {
-            if (cancelled || !result?.covers)
-                return;
-            const entries = Object.entries(result.covers).filter(([, url]) => typeof url === "string" && url.length > 0);
-            if (entries.length === 0)
-                return;
-            setResolvedCovers((previous) => {
-                const next = { ...previous };
-                let changed = false;
-                for (const [id, url] of entries) {
-                    if (next[id] !== url) {
-                        next[id] = url;
-                        changed = true;
-                    }
-                }
-                return changed ? next : previous;
-            });
-        }).catch(() => undefined);
-        return () => { cancelled = true; };
+        void fetchAndCachePlayTimeCovers(missing).catch(() => undefined);
     }, [available, loading, shownGamesCoverKey]);
     const handleCoverMissing = (gameId, name) => {
-        if (!available || typeof resolveCovers !== "function" || requestedCoversRef.current.has(gameId))
+        if (!available || getCachedPlayTimeCover(gameId) || requestedCoversRef.current.has(gameId))
             return;
         requestedCoversRef.current.add(gameId);
-        void resolveCovers([{ game_id: gameId, name, allow_online: true }]).then((result) => {
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0) {
-                setResolvedCovers((previous) => (previous[gameId] === url ? previous : { ...previous, [gameId]: url }));
-            }
-        }).catch(() => undefined);
+        void fetchAndCachePlayTimeCovers([{ game_id: gameId, name, allow_online: true }]).catch(() => undefined);
     };
     // Segmented Storage-style share bar: top 4 games by duration + "Other games".
     const gamesByTime = SP_REACT.useMemo(() => allPeriodGames.slice().sort((left, right) => right.totalTime - left.totalTime), [allPeriodGames]);
@@ -78400,6 +78437,8 @@ const sessionSortLabelKey = (sort) => {
 function GameActivityPage({ gameId }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    syncPlayTimeCoverCacheUser(snapshot.currentUser);
+    const resolvedCovers = SP_REACT.useSyncExternalStore(subscribePlayTimeCoverCache, getPlayTimeCoverCacheSnapshot);
     const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
     SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
@@ -78421,7 +78460,6 @@ function GameActivityPage({ gameId }) {
     const [sessions, setSessions] = SP_REACT.useState(null);
     const [overall, setOverall] = SP_REACT.useState([]);
     const [firstSessionDate, setFirstSessionDate] = SP_REACT.useState(null);
-    const [resolvedCoverUrl, setResolvedCoverUrl] = SP_REACT.useState(undefined);
     const [togglingFinished, setTogglingFinished] = SP_REACT.useState(false);
     const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
     const [loading, setLoading] = SP_REACT.useState(true);
@@ -78488,7 +78526,6 @@ function GameActivityPage({ gameId }) {
             return;
         shownGameIdRef.current = gameId;
         setPeriodOffset(0);
-        setResolvedCoverUrl(undefined);
         requestedCoverRef.current = "";
     }, [gameId]);
     SP_REACT.useEffect(() => {
@@ -78607,6 +78644,7 @@ function GameActivityPage({ gameId }) {
     const gameName = game?.game.name ?? gameId;
     const source = classifyGameSource(gameId);
     const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
+    const resolvedCoverUrl = resolvedCovers[gameId];
     const miniCoverUrls = resolveLandscapeCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
     const heroCoverUrls = resolveHeroCoverUrls(gameId, resolvedCoverUrl ? [resolvedCoverUrl] : undefined);
     const heroCoverKey = `${gameId}\0${heroCoverUrls.join("\0")}`;
@@ -78614,32 +78652,24 @@ function GameActivityPage({ gameId }) {
     const heroUrlIndex = failedHeroCover.key === heroCoverKey ? failedHeroCover.index : 0;
     const heroCoverUrl = heroCoverUrls[heroUrlIndex];
     SP_REACT.useEffect(() => {
-        if (!available || !gameId || typeof resolveCovers !== "function")
+        if (!available || !gameId || resolvedCoverUrl)
             return;
         if (resolveLandscapeCoverUrls(gameId).length > 0)
             return;
-        if (requestedCoverRef.current === gameId)
+        const requestKey = `${gameId}\0${gameName}`;
+        if (requestedCoverRef.current === requestKey)
             return;
-        requestedCoverRef.current = gameId;
-        let cancelled = false;
-        void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
-            if (cancelled)
-                return;
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0)
-                setResolvedCoverUrl(url);
-        }).catch(() => undefined);
-        return () => { cancelled = true; };
-    }, [available, gameId, gameName]);
+        requestedCoverRef.current = requestKey;
+        void fetchAndCachePlayTimeCovers([{ game_id: gameId, name: gameName, allow_online: true }]).catch(() => undefined);
+    }, [available, gameId, gameName, resolvedCoverUrl]);
     const requestMissingCover = () => {
-        if (!available || !gameId || typeof resolveCovers !== "function" || requestedCoverRef.current === gameId)
+        if (!available || !gameId || resolvedCoverUrl)
             return;
-        requestedCoverRef.current = gameId;
-        void resolveCovers([{ game_id: gameId, name: gameName, allow_online: true }]).then((result) => {
-            const url = result?.covers?.[gameId];
-            if (typeof url === "string" && url.length > 0)
-                setResolvedCoverUrl(url);
-        }).catch(() => undefined);
+        const requestKey = `${gameId}\0${gameName}`;
+        if (requestedCoverRef.current === requestKey)
+            return;
+        requestedCoverRef.current = requestKey;
+        void fetchAndCachePlayTimeCovers([{ game_id: gameId, name: gameName, allow_online: true }]).catch(() => undefined);
     };
     const { bucketTotals, bucketSessionCounts, periodTotal, periodSessionCount, weekdaySeconds, weekendSeconds, longestSessionSeconds, dailyDeviceTotals, bucketDeviceTotals, } = SP_REACT.useMemo(() => {
         const bucketCount = bucketDates.length;
@@ -78968,7 +78998,7 @@ function GameActivityPage({ gameId }) {
                                                         : item === "monthly"
                                                             ? "playtimeScreens.monthly"
                                                             : "playtimeScreens.weekly") }, item))) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleView(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), SP_JSX.jsx(TriggerPeriodNav, { dataAttribute: "data-activity-period", label: periodLabel, hasPrevious: hasPreviousPeriod, hasNext: hasNextPeriod, onPrevious: () => stepPeriod(-1), onNext: () => stepPeriod(1) })] })] }) })] }));
-        content = (SP_JSX.jsxs("div", { className: `${playtimeReportsClass} ${playtimeReportsClass}__activity-scroll-host`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash`, "aria-hidden": "true", children: heroCoverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__hero-wash-img`, src: heroCoverUrl, alt: "", decoding: "async", onError: () => {
+        content = (SP_JSX.jsxs("div", { className: `${playtimeReportsClass} ${playtimeReportsClass}__activity-scroll-host`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash`, "aria-hidden": "true", children: heroCoverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__hero-wash-img`, src: heroCoverUrl, alt: "", decoding: heroCoverUrl.startsWith("data:") ? "sync" : "async", onError: () => {
                             const next = heroUrlIndex + 1;
                             setFailedHeroCover({ key: heroCoverKey, index: next });
                             if (next >= heroCoverUrls.length)

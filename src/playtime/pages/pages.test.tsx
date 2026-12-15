@@ -232,6 +232,7 @@ import { TrackingStatusPage } from "./TrackingStatusPage";
 import { buildSessionIso, parseSessionDateTime, SessionEditModal } from "../components/SessionEditModal";
 import { playtimeReportsCss } from "../components/reportsStyles";
 import { playtimeAdjustRoute, playtimeDayRoute } from "../routes";
+import { resetPlayTimeCoverCacheForTests } from "../coverCache";
 import type { PlaytimeSession } from "../api";
 
 const session = { sessionId: "sess-1", date: "2026-01-02T10:00:00", duration: 1800, migrated: "manually-changed", checksum: null, deviceId: "12345678abcdef" };
@@ -469,6 +470,7 @@ beforeEach(() => {
   });
   state.api.importScan.mockResolvedValue({ available: false, accounts: [], legacy: null });
   state.api.resolveCovers.mockResolvedValue({ covers: {} });
+  resetPlayTimeCoverCacheForTests();
 });
 
 describe("PlayTime screens", () => {
@@ -4803,5 +4805,46 @@ describe("PlayTime screens", () => {
     (menuItems[0]!.props.onSelected as () => void)();
     await settleAsync();
     expect(state.finishedIds.has(removedSnes.id)).toBe(false);
+  });
+
+  it("keeps removed non-Steam cover artwork across Reports -> Game Activity -> Back without blinking or dropping in-flight lookups", async () => {
+    const deadpool = { id: "3497159354", name: "Deadpool" };
+    const coverDataUrl = "data:image/png;base64,DEADPOOL";
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      { game: deadpool, totalTime: 7200, totalSessions: 3, lastSession: session },
+    ]);
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{ date: "2026-01-02", games: [{ game: deadpool, totalTime: 3600, sessions: [session], lastSession: session }], total: 3600 }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    state.api.gameSessions.mockResolvedValue({ sessions: [session], total: 1, hasMore: false });
+
+    // 1. Cold open of GameActivityPage: first resolveCovers resolves after overall updates gameName from gameId -> "Deadpool".
+    const pendingCover = Promise.withResolvers<{ covers: Record<string, string> }>();
+    state.api.resolveCovers.mockImplementationOnce(() => pendingCover.promise);
+    const activityRender = () => GameActivityPage({ gameId: deadpool.id });
+    let activityTree = nodes(renderOnce(activityRender));
+    runPendingEffects(); // fires resolveCovers with name="3497159354" while overall is still resolving
+    await settleAsync(); // overall resolves -> gameName becomes "Deadpool"
+    activityTree = nodes(renderOnce(activityRender));
+    runPendingEffects();
+    // Now the first in-flight cover resolves: must NOT be discarded by effect cleanup!
+    pendingCover.resolve({ covers: { [deadpool.id]: coverDataUrl } });
+    await settleAsync();
+    activityTree = nodes(renderOnce(activityRender));
+    const activityImgs = activityTree.filter((node) => node.type === "img" && node.props.src === coverDataUrl);
+    expect(activityImgs.length).toBeGreaterThanOrEqual(2); // mini-cover + hero wash
+    expect(activityImgs.every((node) => node.props.decoding === "sync")).toBe(true);
+
+    // 2. Navigating back to ReportsPage renders the cached data: cover immediately with zero extra resolveCovers RPCs.
+    resetHooks();
+    state.api.resolveCovers.mockClear();
+    const reportsTree = nodes(await renderWithEffects(() => ReportsPage()));
+    expect(state.api.resolveCovers).not.toHaveBeenCalled();
+    const reportImg = reportsTree.find((node) => node.type === "img" && node.props.src === coverDataUrl);
+    expect(reportImg).toBeDefined();
+    expect(reportImg?.props.loading).toBeUndefined();
+    expect(reportImg?.props.decoding).toBe("sync");
   });
 });
