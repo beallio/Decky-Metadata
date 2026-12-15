@@ -7,15 +7,18 @@ All notable changes to this project are documented here in Keep a Changelog form
 ### Added
 
 - **Finished game tracking, cover badges, and PlayTime sync.** Players can mark
-  any Steam or non-Steam game as **Finished** from **Edit Metadata → Details**
-  or directly from the game's **Options (`☰`)** context menu. Finished flags
-  sync across devices through PlayTime's Syncthing and Cloudflare R2 snapshots
-  and appear inline on PlayTime rows. Cover indicators display across the Home
-  Recent Games carousel, Library tabs, and individual Library collections (also
-  fixing ProtonDB badges in individual collections), configurable under
-  **Settings → Finished badges** with Home/Library toggles, focus-only mode, 5
-  indicator styles (Corner medallion, floating Steam-native Top banner, Corner
-  sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
+  any Steam, non-Steam, or removed PlayTime game as **Finished** from **Edit
+  Metadata → Details**, the game's **Options (`☰`)** context menu, PlayTime
+  report rows (**Options `☰`**), or the **Game Activity** page header. Finished
+  flags sync across devices through PlayTime's Syncthing and Cloudflare R2
+  snapshots and can be filtered in PlayTime Reports (**All / Finished /
+  Unfinished**). Cover indicators display across the Home Recent Games carousel,
+  Library tabs, individual Library collections (also fixing ProtonDB badges in
+  individual collections), and PlayTime report thumbnails (Steam pill-width Top
+  banner or Corner sash, plus a 3-way inline row tag setting), configurable
+  under **Settings → Finished badges** with Home/Library toggles, focus-only
+  mode, 5 indicator styles (Corner medallion, floating Steam-native Top banner,
+  Corner sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
   corner placement, 6 icons + None, an opacity slider, an Advanced custom
   accent color picker, automatic ProtonDB corner auto-swap, and
   incremental frame-coalesced cover scanning with CSS containment and a

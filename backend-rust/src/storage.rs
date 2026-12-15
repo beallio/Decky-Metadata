@@ -21,6 +21,8 @@ const FINISHED_BADGE_STYLES: &[&str] = &["medallion", "banner", "sash", "pill", 
 const FINISHED_BADGE_POSITIONS: &[&str] = &["top-left", "top-right"];
 const FINISHED_BADGE_ACCENTS: &[&str] = &["green", "gold", "blue", "platinum"];
 const FINISHED_BADGE_ICONS: &[&str] = &["check", "trophy", "star", "crown", "flag", "medal", "none"];
+const PLAYTIME_FINISHED_COVER_STYLES: &[&str] = &["off", "banner", "sash"];
+const PLAYTIME_FINISHED_ROW_TAGS: &[&str] = &["when_no_badge", "always", "off"];
 const FINISHED_BADGE_OPACITY_MIN: u64 = 20;
 const FINISHED_BADGE_OPACITY_MAX: u64 = 100;
 
@@ -485,6 +487,8 @@ pub fn default_finished_badge_settings() -> Value {
         "icon": "check",
         "opacity": 100,
         "customAccentColor": Value::Null,
+        "playtimeCoverStyle": "banner",
+        "playtimeRowTag": "when_no_badge",
     })
 }
 
@@ -781,6 +785,8 @@ pub fn normalize_finished_badge_settings(value: &Value) -> Value {
         ("coverPosition", FINISHED_BADGE_POSITIONS),
         ("accent", FINISHED_BADGE_ACCENTS),
         ("icon", FINISHED_BADGE_ICONS),
+        ("playtimeCoverStyle", PLAYTIME_FINISHED_COVER_STYLES),
+        ("playtimeRowTag", PLAYTIME_FINISHED_ROW_TAGS),
     ] {
         if let Some(choice) = source
             .and_then(|source| source.get(key))
@@ -1306,6 +1312,14 @@ pub fn validate_finished_badge_settings(value: &Value) -> Result<Value, String> 
             .get("icon")
             .and_then(Value::as_str)
             .is_some_and(|choice| FINISHED_BADGE_ICONS.contains(&choice))
+        || !source
+            .get("playtimeCoverStyle")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| PLAYTIME_FINISHED_COVER_STYLES.contains(&choice))
+        || !source
+            .get("playtimeRowTag")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| PLAYTIME_FINISHED_ROW_TAGS.contains(&choice))
         || !source
             .get("opacity")
             .and_then(Value::as_u64)
@@ -2739,7 +2753,9 @@ mod tests {
                 "accent": "gold",
                 "icon": "none",
                 "opacity": 75,
-                "customAccentColor": "#ff8800"
+                "customAccentColor": "#ff8800",
+                "playtimeCoverStyle": "banner",
+                "playtimeRowTag": "when_no_badge"
             })
         );
         assert!(validate_finished_badge_settings(&json!({

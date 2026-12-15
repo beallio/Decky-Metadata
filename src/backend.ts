@@ -250,9 +250,12 @@ export const setFinishedBadgeSettings = callable<
   FinishedBadgeSettings
 >("set_finished_badge_settings");
 export const setGameFinished = callable<
-  [appId: number, finished: boolean, titleHint?: string],
+  [appId: number | string, finished: boolean, titleHint?: string],
   SetGameFinishedResult
 >("set_game_finished");
+export const getPlayTimeFinishedGames = callable<[], Record<string, boolean>>(
+  "playtime_get_finished_games"
+);
 export const getEditorHeaderSettings = callable<[], EditorHeaderSettings>(
   "get_editor_header_settings"
 );

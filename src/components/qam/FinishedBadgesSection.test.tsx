@@ -37,6 +37,8 @@ const baseSettings = (overrides: Partial<FinishedBadgeSettings> = {}): FinishedB
   icon: "check",
   opacity: 100,
   customAccentColor: null,
+  playtimeCoverStyle: "banner",
+  playtimeRowTag: "when_no_badge",
   ...overrides,
 });
 
@@ -53,13 +55,23 @@ const render = (overrides: Partial<FinishedBadgeSettings> = {}, settingsLoaded =
 };
 
 describe("FinishedBadgesBody", () => {
-  it("groups cover controls under Game covers and custom color under Advanced", () => {
+  it("groups cover controls under Game covers, PlayTime options under PlayTime reports, and custom color under Advanced", () => {
     const { tree } = render();
     const sections = tree.filter((node) => node.type === "DialogControlsSection");
-    expect(sections).toHaveLength(3);
+    expect(sections).toHaveLength(4);
 
     const headers = tree.filter((n) => n.type === "SettingsSectionHeader").map((n) => n.props.children);
-    expect(headers).toEqual(["Game covers", "Advanced"]);
+    expect(headers).toEqual(["Game covers", "PlayTime reports", "Advanced"]);
+
+    const playtimeCover = tree.find((n) => n.props.label === "PlayTime report covers")!;
+    expect(playtimeCover.props.rgOptions.map((o: { data: string }) => o.data)).toEqual(["off", "banner", "sash"]);
+
+    const playtimeRowTag = tree.find((n) => n.props.label === "PlayTime row tag")!;
+    expect(playtimeRowTag.props.rgOptions.map((o: { data: string }) => o.data)).toEqual([
+      "when_no_badge",
+      "always",
+      "off",
+    ]);
 
     const posDropdown = tree.find((n) => n.props.label === "Cover badge position")!;
     expect(posDropdown.props.rgOptions.map((o: { data: string }) => o.data)).toEqual(["top-left", "top-right"]);
@@ -82,11 +94,17 @@ describe("FinishedBadgesBody", () => {
       .props.rgOptions.map((o: { data: string }) => o.data);
     expect(bannerIcons).toContain("none");
 
-    const bannerPos = render({ style: "banner" }).tree.find((n) => n.props.label === "Cover badge position")!;
+    const bannerPos = render({ style: "banner", playtimeCoverStyle: "off" }).tree.find((n) => n.props.label === "Cover badge position")!;
     expect(bannerPos.props.disabled).toBe(true);
 
-    const sashIcon = render({ style: "sash" }).tree.find((n) => n.props.label === "Indicator icon")!;
+    const sashIcon = render({ style: "sash", playtimeCoverStyle: "off" }).tree.find((n) => n.props.label === "Indicator icon")!;
     expect(sashIcon.props.disabled).toBe(true);
+
+    // When PlayTime uses sash, corner placement stays enabled even if Library uses banner.
+    const bannerWithPlayTimeSash = render({ style: "banner", playtimeCoverStyle: "sash" }).tree.find(
+      (n) => n.props.label === "Cover badge position",
+    )!;
+    expect(bannerWithPlayTimeSash.props.disabled).toBe(false);
   });
 
   it("reveals HSL sliders and disables preset Accent dropdown when custom accent color is enabled", () => {

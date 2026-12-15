@@ -1355,6 +1355,8 @@ mod tests {
             "icon": "none",
             "opacity": 75,
             "customAccentColor": "#e06c75",
+            "playtimeCoverStyle": "sash",
+            "playtimeRowTag": "always",
         });
         assert_eq!(call("set_finished_badge_settings", vec![updated.clone()]).await.unwrap(), updated);
         assert_eq!(call("get_finished_badge_settings", Vec::new()).await.unwrap(), updated);
@@ -1387,6 +1389,44 @@ mod tests {
             .unwrap();
         assert_eq!(unmarked_shortcut["finished"], false);
         assert!(unmarked_shortcut["metadata"].get("finished").is_none());
+
+        // Non-numeric removed PlayTime game ID writes directly to PlayTime game_finished and reads back.
+        state.playtime.db.set_device_id("33333333333333333333333333333333");
+        state
+            .playtime
+            .db
+            .set_current_user(&state.playtime.runtime_root, "76561198000000099")
+            .await
+            .unwrap();
+        let marked_pt = call(
+            "set_game_finished",
+            vec![json!("snes_super_metroid"), json!(true), json!("Super Metroid")],
+        )
+        .await
+        .unwrap();
+        assert_eq!(marked_pt["kind"], "playtime");
+        assert_eq!(marked_pt["finished"], true);
+        let listed = crate::playtime::db::dispatch(
+            Arc::clone(&state),
+            "playtime_get_finished_games",
+            Vec::new(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(listed["snes_super_metroid"], true);
+
+        let unmarked_pt = call("set_game_finished", vec![json!("snes_super_metroid"), json!(false)])
+            .await
+            .unwrap();
+        assert_eq!(unmarked_pt["finished"], false);
+        let listed_after = crate::playtime::db::dispatch(
+            Arc::clone(&state),
+            "playtime_get_finished_games",
+            Vec::new(),
+        )
+        .await
+        .unwrap();
+        assert!(listed_after.get("snes_super_metroid").is_none());
 
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);

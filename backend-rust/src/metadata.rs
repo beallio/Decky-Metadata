@@ -771,8 +771,32 @@ pub async fn set_finished(
     finished: bool,
     title_hint: Option<&str>,
 ) -> Result<Value, String> {
-    let parsed_id = crate::storage::positive_shortcut_app_id(app_id)
-        .ok_or_else(|| "invalid_app_id".to_owned())?;
+    let Some(parsed_id) = crate::storage::positive_shortcut_app_id(app_id) else {
+        let game_id = app_id
+            .as_str()
+            .map(str::trim)
+            .filter(|id| !id.is_empty() && id.len() <= 128)
+            .ok_or_else(|| "invalid_app_id".to_owned())?
+            .to_owned();
+        if state.playtime.db.current_user().is_none() {
+            return Err("playtime_user_unavailable".to_owned());
+        }
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(1)
+            .max(1);
+        state
+            .playtime
+            .db
+            .set_game_finished(game_id.clone(), finished, now_ms)
+            .await?;
+        return Ok(json!({
+            "kind": "playtime",
+            "finished": finished,
+            "game_id": game_id,
+        }));
+    };
     let key = parsed_id.to_string();
     if parsed_id < 0x8000_0000 {
         let key_for_sync = key.clone();

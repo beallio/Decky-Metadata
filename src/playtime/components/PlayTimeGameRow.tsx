@@ -1,9 +1,15 @@
 import { Focusable } from "@decky/ui";
-import { useState, type ComponentProps, type FC } from "react";
-import { isGameFinished } from "../../finished/state";
+import { useState, type ComponentProps, type CSSProperties, type FC } from "react";
+import { resolveAccentPalette } from "../../finished/colors";
+import {
+  isGameFinished,
+  shouldShowPlayTimeCoverBadge,
+  shouldShowPlayTimeRowTag,
+} from "../../finished/state";
 import { formatNumber, useT } from "../../i18n";
 import { isNativeNonSteamShortcut, isNativeSteamGame } from "../../steam/core";
 import { colors } from "../../tokens";
+import type { FinishedBadgeIcon, FinishedBadgeSettings } from "../../types";
 import { formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { playtimeReportsClass } from "./reportsStyles";
 
@@ -186,7 +192,115 @@ export type PlayTimeGameRowProps = {
   onFocus?: () => void;
   /** Receives the pressed row so callers can hand gamepad focus back after a dialog closes. */
   onActivate: (opener: Element | null) => void;
+  /** Optional Options (☰) handler for quick row actions such as toggling Finished. */
+  onMenuAction?: (opener: Element | null) => void;
+  menuActionDescription?: string;
+  /** Explicit finished override; falls back to reading `isGameFinished(gameId)`. */
+  finished?: boolean;
+  /** Inherited Finished badge settings for PlayTime cover art and row tag visibility. */
+  finishedBadgeSettings?: FinishedBadgeSettings;
 };
+
+const DEFAULT_REPORT_FINISHED_SETTINGS: FinishedBadgeSettings = {
+  enabled: true,
+  home: true,
+  library: true,
+  focusOnly: false,
+  style: "medallion",
+  coverPosition: "top-left",
+  accent: "green",
+  icon: "check",
+  opacity: 100,
+  customAccentColor: null,
+  playtimeCoverStyle: "banner",
+  playtimeRowTag: "when_no_badge",
+};
+
+export function renderFinishedGlyph(icon: FinishedBadgeIcon): JSX.Element | null {
+  switch (icon) {
+    case "none":
+      return null;
+    case "trophy":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 3h12v3h3v3c0 2.8-1.9 5-4.6 5.6A6 6 0 0 1 13 17v2h4v2H7v-2h4v-2a6 6 0 0 1-3.4-2.4C4.9 14 3 11.8 3 9V6h3V3Zm-1 5v1c0 1.6 1 2.9 2.4 3.4A6 6 0 0 1 6 9V8H5Zm14 0h-1v1a6 6 0 0 1-1.4 3.4C18 11.9 19 10.6 19 9V8Z" />
+        </svg>
+      );
+    case "star":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z" />
+        </svg>
+      );
+    case "crown":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 18h18v2H3v-2Zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3Z" />
+        </svg>
+      );
+    case "flag":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5 3h2v18H5V3Zm3 1h11l-2.5 5L19 14H8V4Z" />
+        </svg>
+      );
+    case "medal":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 2h4l1 4 1-4h4l-2.5 7.2a6 6 0 1 1-5 0L7 2Zm5 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+        </svg>
+      );
+    case "check":
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />
+        </svg>
+      );
+  }
+}
+
+export function PlayTimeCoverFinishedBadge({
+  finished,
+  settings,
+}: {
+  finished: boolean;
+  settings: FinishedBadgeSettings;
+}): JSX.Element | null {
+  const t = useT();
+  if (!shouldShowPlayTimeCoverBadge(settings, finished)) return null;
+  const palette = resolveAccentPalette(settings.accent, settings.customAccentColor);
+  const clampedOpacity = Math.max(20, Math.min(100, Number.isFinite(settings.opacity) ? settings.opacity : 100)) / 100;
+  const styleVars = {
+    "--dm-pt-fin-accent": palette.hex,
+    "--dm-pt-fin-rgb": palette.rgb,
+    "--dm-pt-fin-fg": palette.fg,
+    "--dm-pt-fin-opacity": String(clampedOpacity),
+  } as CSSProperties;
+  const label = t("finished.coverLabel");
+
+  return (
+    <div
+      className={`${playtimeReportsClass}__cover-fin${settings.focusOnly ? ` ${playtimeReportsClass}__cover-fin--focus` : ""}`}
+      style={styleVars}
+      data-playtime-finished-style={settings.playtimeCoverStyle}
+      aria-hidden="true"
+    >
+      {settings.playtimeCoverStyle === "sash" ? (
+        <div
+          className={`${playtimeReportsClass}__cover-fin-sash ${playtimeReportsClass}__cover-fin-sash--${settings.coverPosition}`}
+        >
+          {label}
+        </div>
+      ) : (
+        <div className={`${playtimeReportsClass}__cover-fin-banner`}>
+          {renderFinishedGlyph(settings.icon)}
+          <span>{label}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const steamBadgeIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -304,6 +418,10 @@ export function PlayTimeGameRow({
   actionDescription,
   onFocus,
   onActivate,
+  onMenuAction,
+  menuActionDescription,
+  finished: finishedProp,
+  finishedBadgeSettings,
 }: PlayTimeGameRowProps): JSX.Element {
   const t = useT();
   const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
@@ -319,8 +437,12 @@ export function PlayTimeGameRow({
     ? Math.max(1, Math.round((seconds / (totalPeriodSeconds ?? 1)) * 100))
     : 0;
   const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-  const numericGameId = /^\d+$/.test(gameId) ? Number(gameId) : NaN;
-  const finished = Number.isSafeInteger(numericGameId) && isGameFinished(numericGameId);
+  const finished = finishedProp ?? isGameFinished(gameId);
+  const badgeSettings = finishedBadgeSettings ?? DEFAULT_REPORT_FINISHED_SETTINGS;
+  const showRowTag = shouldShowPlayTimeRowTag(badgeSettings, finished);
+  const palette = showRowTag
+    ? resolveAccentPalette(badgeSettings.accent, badgeSettings.customAccentColor)
+    : null;
 
   return (
     <NavFocusable
@@ -333,6 +455,8 @@ export function PlayTimeGameRow({
       onActivate={(event) => onActivate((event?.currentTarget as Element | null) ?? null)}
       onClick={(event) => onActivate(event?.currentTarget ?? null)}
       onOKActionDescription={actionDescription ?? t("playtimeScreens.gameActivityActionHint")}
+      onMenuButton={onMenuAction ? (event) => onMenuAction((event?.currentTarget as Element | null) ?? null) : undefined}
+      onMenuActionDescription={onMenuAction ? menuActionDescription : undefined}
     >
       <div
         className={`${playtimeReportsClass}__cover-wrap`}
@@ -345,16 +469,18 @@ export function PlayTimeGameRow({
           onCoverMissing={onCoverMissing}
           lazy
         />
+        <PlayTimeCoverFinishedBadge finished={finished} settings={badgeSettings} />
       </div>
 
       <div className={`${playtimeReportsClass}__row-info`}>
         <div className={`${playtimeReportsClass}__row-left`}>
           <div className={`${playtimeReportsClass}__row-title-line`}>
             <span className={`${playtimeReportsClass}__row-name`}>{title}</span>
-            {finished ? (
+            {showRowTag && palette ? (
               <span
                 className={`${playtimeReportsClass}__row-tag`}
-                style={{ background: `${colors.success}29`, color: colors.success }}
+                data-playtime-finished-tag="1"
+                style={{ background: `rgba(${palette.rgb}, 0.2)`, color: palette.hex }}
               >
                 {t("finished.coverLabel")}
               </span>

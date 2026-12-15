@@ -158,6 +158,8 @@ export type FinishedBadgeStyle = "medallion" | "banner" | "sash" | "pill" | "boo
 export type FinishedBadgePosition = "top-left" | "top-right";
 export type FinishedBadgeAccent = "green" | "gold" | "blue" | "platinum";
 export type FinishedBadgeIcon = "check" | "trophy" | "star" | "crown" | "flag" | "medal" | "none";
+export type PlayTimeFinishedCoverStyle = "off" | "banner" | "sash";
+export type PlayTimeFinishedRowTag = "when_no_badge" | "always" | "off";
 
 export type FinishedBadgeSettings = {
   enabled: boolean;
@@ -170,11 +172,14 @@ export type FinishedBadgeSettings = {
   icon: FinishedBadgeIcon;
   opacity: number;
   customAccentColor: string | null;
+  playtimeCoverStyle: PlayTimeFinishedCoverStyle;
+  playtimeRowTag: PlayTimeFinishedRowTag;
 };
 
 export type SetGameFinishedResult =
   | { kind: "steam_override"; finished: boolean; steam_override: SteamOverride | null }
-  | { kind: "metadata"; finished: boolean; metadata: MetadataData | null };
+  | { kind: "metadata"; finished: boolean; metadata: MetadataData | null }
+  | { kind: "playtime"; finished: boolean; game_id: string };
 
 /** QAM "Context menu" options for the Edit Metadata page header. */
 export type EditorHeaderSettings = {

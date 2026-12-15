@@ -40,6 +40,7 @@ vi.mock("../backend", () => ({
   getAllMetadata: vi.fn(async () => ({})),
   getAllSteamOverrides: vi.fn(async () => ({})),
   getFinishedBadgeSettings: vi.fn(),
+  getPlayTimeFinishedGames: vi.fn(async () => ({})),
   setFinishedBadgeSettings: vi.fn(),
   setGameFinished: vi.fn(),
   getProtonDbBadgeSettings: vi.fn(),

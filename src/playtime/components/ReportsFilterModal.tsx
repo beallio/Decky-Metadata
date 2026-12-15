@@ -6,6 +6,7 @@ import {
   TextField,
 } from "@decky/ui";
 import { useState, type CSSProperties } from "react";
+import { isGameFinished } from "../../finished/state";
 import { useT } from "../../i18n";
 import type { PlaytimeGame, PlaytimeScope } from "../api";
 import { classifyGameSource } from "./PlayTimeGameRow";
@@ -27,12 +28,14 @@ const FILTER_MODAL_SCROLL_STYLE: CSSProperties = {
 
 export type ReportSourceFilter = "all" | "steam" | "nonSteam";
 export type ReportActivityFilter = "any" | "recent" | "multi";
+export type ReportFinishedFilter = "all" | "finished" | "unfinished";
 export type ReportMinSecondsFilter = 0 | 1800 | 3600 | 10800;
 
 export type ReportsFilterState = {
   search: string;
   source: ReportSourceFilter;
   activity: ReportActivityFilter;
+  finished: ReportFinishedFilter;
   minSeconds: ReportMinSecondsFilter;
 };
 
@@ -40,6 +43,7 @@ export const DEFAULT_REPORTS_FILTER: ReportsFilterState = {
   search: "",
   source: "all",
   activity: "any",
+  finished: "all",
   minSeconds: 0,
 };
 
@@ -54,6 +58,7 @@ export function countActiveReportFilters(filter: ReportsFilterState): number {
   if (filter.search.trim().length > 0) count += 1;
   if (filter.source !== "all") count += 1;
   if (filter.activity !== "any") count += 1;
+  if ((filter.finished ?? "all") !== "all") count += 1;
   if (filter.minSeconds > 0) count += 1;
   return count;
 }
@@ -62,13 +67,17 @@ export function applyReportFilters<T extends FilterableReportGame>(
   games: readonly T[],
   filter: ReportsFilterState,
   recentIds: ReadonlySet<string>,
+  checkFinished: (gameId: string) => boolean = isGameFinished,
 ): T[] {
   const query = filter.search.trim().toLowerCase();
+  const finishedFilter = filter.finished ?? "all";
   return games.filter((item) => {
     if (query && !item.game.name.toLowerCase().includes(query)) return false;
     if (filter.source !== "all" && classifyGameSource(item.game.id) !== filter.source) return false;
     if (filter.activity === "recent" && !recentIds.has(item.game.id)) return false;
     if (filter.activity === "multi" && item.sessions < 2) return false;
+    if (finishedFilter === "finished" && !checkFinished(item.game.id)) return false;
+    if (finishedFilter === "unfinished" && checkFinished(item.game.id)) return false;
     if (filter.minSeconds > 0 && item.totalTime < filter.minSeconds) return false;
     return true;
   });
@@ -127,6 +136,12 @@ export function ReportsFilterModal({
     { data: "any", label: t("playtimeScreens.filterActivityAll") },
     { data: "recent", label: t("playtimeScreens.filterActivityRecent") },
     { data: "multi", label: t("playtimeScreens.filterActivityMulti") },
+  ];
+
+  const finishedOptions: Array<{ data: ReportFinishedFilter; label: string }> = [
+    { data: "all", label: t("playtimeScreens.filterFinishedAll") },
+    { data: "finished", label: t("playtimeScreens.filterFinishedOnly") },
+    { data: "unfinished", label: t("playtimeScreens.filterUnfinishedOnly") },
   ];
 
   const minTimeOptions: Array<{ data: ReportMinSecondsFilter; label: string }> = [
@@ -194,6 +209,12 @@ export function ReportsFilterModal({
             selectedOption={draft.activity}
             rgOptions={activityOptions}
             onChange={(option) => setDraft((prev) => ({ ...prev, activity: option.data as ReportActivityFilter }))}
+          />
+          <DropdownItem
+            label={t("playtimeScreens.filterFinishedHeading")}
+            selectedOption={draft.finished ?? "all"}
+            rgOptions={finishedOptions}
+            onChange={(option) => setDraft((prev) => ({ ...prev, finished: option.data as ReportFinishedFilter }))}
           />
           <DropdownItem
             label={t("playtimeScreens.filterMinTimeHeading")}

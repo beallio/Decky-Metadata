@@ -27,6 +27,16 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             Ok(Value::Null)
         }
         "playtime_get_current_user" => Ok(db.current_user().map_or(Value::Null, Value::String)),
+        "playtime_get_finished_games" => {
+            let rows = db.get_finished_games().await?;
+            let mut map = serde_json::Map::new();
+            for (game_id, finished) in rows {
+                if finished {
+                    map.insert(game_id, Value::Bool(true));
+                }
+            }
+            Ok(Value::Object(map))
+        }
         "playtime_add_time" => {
             let payload = arg(&args, 0)?;
             let steam_user_id = payload

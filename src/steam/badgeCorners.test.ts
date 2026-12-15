@@ -28,6 +28,8 @@ const baseFinished: FinishedBadgeSettings = {
   icon: "check",
   opacity: 100,
   customAccentColor: null,
+  playtimeCoverStyle: "banner",
+  playtimeRowTag: "when_no_badge",
 };
 
 describe("badgeCorners auto-swap", () => {

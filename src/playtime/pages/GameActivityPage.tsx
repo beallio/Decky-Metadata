@@ -10,7 +10,7 @@ import {
   showContextMenu,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   allTimeSummary,
   dailyStatisticsForPeriod,
@@ -28,6 +28,8 @@ import type {
   PlaytimeSession,
 } from "../api";
 import { playtimeController } from "../controller";
+import { resolveAccentPalette } from "../../finished/colors";
+import { finishedBadgeController } from "../../finished/controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
@@ -43,6 +45,7 @@ import {
   classifyGameSource,
   fallbackTileGradient,
   PlayTimeCover,
+  renderFinishedGlyph,
   resolveHeroCoverUrls,
   resolveLandscapeCoverUrls,
 } from "../components/PlayTimeGameRow";
@@ -128,6 +131,14 @@ export type GameActivityPageProps = { gameId: string };
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const finishedSnapshot = useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribe(listener),
+    () => finishedBadgeController.getSnapshot(),
+  );
+  useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribeFinishedState(listener),
+    () => finishedBadgeController.getFinishedRevision(),
+  );
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
@@ -148,6 +159,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
   const [firstSessionDate, setFirstSessionDate] = useState<string | null>(null);
   const [resolvedCoverUrl, setResolvedCoverUrl] = useState<string | undefined>(undefined);
+  const [togglingFinished, setTogglingFinished] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dailyLoading, setDailyLoading] = useState(true);
@@ -165,6 +177,19 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   activeViewRef.current = view;
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  useEffect(() => {
+    if (!available) return;
+    void finishedBadgeController.refreshFromBackend();
+  }, [available, snapshot.currentUser]);
+  const gameFinished = Boolean(gameId) && finishedBadgeController.isGameFinished(gameId);
+  const finishedPalette = resolveAccentPalette(
+    finishedSnapshot.settings.accent,
+    finishedSnapshot.settings.customAccentColor,
+  );
+  const finishedBtnStyle = {
+    "--dm-pt-fin-accent": finishedPalette.hex,
+    "--dm-pt-fin-rgb": finishedPalette.rgb,
+  } as CSSProperties;
   const year = new Date().getFullYear() + periodOffset;
   const weekStartsOn = snapshot.settings.weekStartsOn;
   const range = useMemo(() => (view === "yearly"
@@ -770,6 +795,36 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                   ) : null}
                 </div>
               </div>
+
+              <FocusableButton
+                data-activity-action="toggle-finished"
+                className={`${playtimeReportsClass}__activity-fin-btn${gameFinished ? " is-finished" : ""}`}
+                style={finishedBtnStyle}
+                disabled={togglingFinished}
+                onClick={() => {
+                  if (togglingFinished) return;
+                  setTogglingFinished(true);
+                  void finishedBadgeController
+                    .toggleGameFinished(gameId, gameName)
+                    .finally(() => setTogglingFinished(false));
+                }}
+                onOKActionDescription={gameFinished
+                  ? t("contextMenu.unmarkFinished")
+                  : t("contextMenu.markFinished")}
+              >
+                {gameFinished ? (
+                  renderFinishedGlyph(
+                    finishedSnapshot.settings.icon === "none" ? "check" : finishedSnapshot.settings.icon,
+                  )
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                )}
+                <span>
+                  {gameFinished ? t("finished.coverLabel") : t("contextMenu.markFinished")}
+                </span>
+              </FocusableButton>
             </Focusable>
 
             <Focusable

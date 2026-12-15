@@ -547,7 +547,16 @@
       "customSaturationLabel": "Saturation",
       "customLightnessLabel": "Lightness",
       "customColorResetLabel": "Reset custom accent color",
-      "customColorResetAction": "Reset"
+      "customColorResetAction": "Reset",
+      "playtimeHeading": "PlayTime reports",
+      "playtimeCoverLabel": "PlayTime report covers",
+      "playtimeCoverDescription": "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+      "playtimeCoverOff": "Off",
+      "playtimeRowTagLabel": "PlayTime row tag",
+      "playtimeRowTagDescription": "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+      "playtimeRowTagWhenNoBadge": "When cover badge is off",
+      "playtimeRowTagAlways": "Always",
+      "playtimeRowTagOff": "Off"
     }
   },
   "playtimeScreens": {
@@ -870,7 +879,11 @@
     "linkedExpandAction": "Show games",
     "linkedCollapseAction": "Hide games",
     "linkedExpandAllAction": "Expand all",
-    "linkedCollapseAllAction": "Collapse all"
+    "linkedCollapseAllAction": "Collapse all",
+    "filterFinishedHeading": "Finished status",
+    "filterFinishedAll": "All games",
+    "filterFinishedOnly": "Finished",
+    "filterUnfinishedOnly": "Unfinished"
   },
   "storeRow": {
     "hltbAriaLabel": "HowLongToBeat-tider",

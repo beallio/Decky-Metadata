@@ -17,6 +17,8 @@ import type {
   FinishedBadgePosition,
   FinishedBadgeSettings,
   FinishedBadgeStyle,
+  PlayTimeFinishedCoverStyle,
+  PlayTimeFinishedRowTag,
 } from "../../types";
 
 type FinishedBadgesBodyProps = {
@@ -39,8 +41,10 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
   const controlsDisabled = !snapshot.settingsLoaded;
   const dependentControlsDisabled = controlsDisabled || !settings.enabled;
   const coverOptionsDisabled = dependentControlsDisabled || (!settings.home && !settings.library);
-  const positionDisabled = coverOptionsDisabled || settings.style === "banner";
-  const iconDisabled = coverOptionsDisabled || settings.style === "sash";
+  const hasAnyCoverSurface = settings.home || settings.library || settings.playtimeCoverStyle !== "off";
+  const visualOptionsDisabled = dependentControlsDisabled || !hasAnyCoverSurface;
+  const positionDisabled = visualOptionsDisabled || (settings.style === "banner" && settings.playtimeCoverStyle !== "sash");
+  const iconDisabled = visualOptionsDisabled || (settings.style === "sash" && settings.playtimeCoverStyle !== "banner");
   const customEnabled = normalizeHexColor(settings.customAccentColor) !== null;
   const customHex = normalizeHexColor(settings.customAccentColor) ?? PRESET_ACCENT_HEX[settings.accent];
   const customHsl = hexToHsl(customHex);
@@ -71,6 +75,16 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
     { data: "flag", label: t("qam.finished.iconFlag") },
     { data: "medal", label: t("qam.finished.iconMedal") },
     { data: "none", label: t("qam.finished.iconNone") },
+  ];
+  const playtimeCoverOptions: Array<{ data: PlayTimeFinishedCoverStyle; label: string }> = [
+    { data: "off", label: t("qam.finished.playtimeCoverOff") },
+    { data: "banner", label: t("qam.finished.styleBanner") },
+    { data: "sash", label: t("qam.finished.styleSash") },
+  ];
+  const playtimeRowTagOptions: Array<{ data: PlayTimeFinishedRowTag; label: string }> = [
+    { data: "when_no_badge", label: t("qam.finished.playtimeRowTagWhenNoBadge") },
+    { data: "always", label: t("qam.finished.playtimeRowTagAlways") },
+    { data: "off", label: t("qam.finished.playtimeRowTagOff") },
   ];
   const iconOptions = settings.style === "medallion"
     ? allIconOptions.filter((option) => option.data !== "none")
@@ -140,7 +154,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           label={t("qam.finished.focusOnlyLabel")}
           description={t("qam.finished.focusOnlyDescription")}
           checked={settings.focusOnly}
-          disabled={coverOptionsDisabled}
+          disabled={visualOptionsDisabled}
           onChange={(enabled) => updateSetting("focusOnly", enabled)}
         />
         <DropdownItem
@@ -174,7 +188,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           description={t("qam.finished.accentDescription")}
           rgOptions={accentOptions}
           selectedOption={settings.accent}
-          disabled={coverOptionsDisabled || customEnabled}
+          disabled={visualOptionsDisabled || customEnabled}
           onChange={(option) => updateSetting("accent", option.data)}
           renderButtonValue={() => (
             <span style={dropdownValueStyle}>
@@ -205,8 +219,37 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           showValue
           valueSuffix="%"
           resetValue={100}
-          disabled={coverOptionsDisabled}
+          disabled={visualOptionsDisabled}
           onChange={(opacity) => updateSetting("opacity", opacity)}
+        />
+      </DialogControlsSection>
+      <DialogControlsSection>
+        <SettingsSectionHeader>{t("qam.finished.playtimeHeading")}</SettingsSectionHeader>
+        <DropdownItem
+          label={t("qam.finished.playtimeCoverLabel")}
+          description={t("qam.finished.playtimeCoverDescription")}
+          rgOptions={playtimeCoverOptions}
+          selectedOption={settings.playtimeCoverStyle}
+          disabled={dependentControlsDisabled}
+          onChange={(option) => updateSetting("playtimeCoverStyle", option.data)}
+          renderButtonValue={() => (
+            <span style={dropdownValueStyle}>
+              {playtimeCoverOptions.find((option) => option.data === settings.playtimeCoverStyle)?.label}
+            </span>
+          )}
+        />
+        <DropdownItem
+          label={t("qam.finished.playtimeRowTagLabel")}
+          description={t("qam.finished.playtimeRowTagDescription")}
+          rgOptions={playtimeRowTagOptions}
+          selectedOption={settings.playtimeRowTag}
+          disabled={controlsDisabled}
+          onChange={(option) => updateSetting("playtimeRowTag", option.data)}
+          renderButtonValue={() => (
+            <span style={dropdownValueStyle}>
+              {playtimeRowTagOptions.find((option) => option.data === settings.playtimeRowTag)?.label}
+            </span>
+          )}
         />
       </DialogControlsSection>
       <DialogControlsSection>
@@ -215,7 +258,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           label={t("qam.finished.customColorEnableLabel")}
           description={t("qam.finished.customColorEnableDescription")}
           checked={customEnabled}
-          disabled={coverOptionsDisabled}
+          disabled={visualOptionsDisabled}
           onChange={(enabled) =>
             void onSettingsChange((current) => ({
               ...current,
@@ -260,7 +303,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
               step={5}
               showValue
               valueSuffix="°"
-              disabled={coverOptionsDisabled}
+              disabled={visualOptionsDisabled}
               onChange={(h) => updateCustomHsl({ h })}
             />
             <SliderField
@@ -271,7 +314,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
               step={5}
               showValue
               valueSuffix="%"
-              disabled={coverOptionsDisabled}
+              disabled={visualOptionsDisabled}
               onChange={(s) => updateCustomHsl({ s })}
             />
             <SliderField
@@ -282,13 +325,13 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
               step={5}
               showValue
               valueSuffix="%"
-              disabled={coverOptionsDisabled}
+              disabled={visualOptionsDisabled}
               onChange={(l) => updateCustomHsl({ l })}
             />
             <ButtonItem
               layout="inline"
               label={t("qam.finished.customColorResetLabel")}
-              disabled={coverOptionsDisabled}
+              disabled={visualOptionsDisabled}
               onClick={() => updateSetting("customAccentColor", null)}
             >
               {t("qam.finished.customColorResetAction")}

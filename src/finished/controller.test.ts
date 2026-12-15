@@ -8,6 +8,7 @@ vi.mock("../backend", () => ({
   getAllMetadata: vi.fn(async () => ({})),
   getAllSteamOverrides: vi.fn(async () => ({})),
   getFinishedBadgeSettings: vi.fn(),
+  getPlayTimeFinishedGames: vi.fn(async () => ({})),
   setFinishedBadgeSettings: vi.fn(),
   setGameFinished: vi.fn(),
 }));
@@ -48,10 +49,13 @@ describe("FinishedBadgeController", () => {
       })),
       set: vi.fn(async (next: FinishedBadgeSettings) => next),
       getAllSteamOverrides: vi.fn(async () => ({ "65540": { hltb_game_id: 4031, finished: true } })),
-      setGameFinished: vi.fn(async (appId: number, finished: boolean) =>
-        appId < 0x80000000
-          ? { kind: "steam_override" as const, finished, steam_override: finished ? { hltb_game_id: 4031, finished: true } : { hltb_game_id: 4031 } }
-          : { kind: "metadata" as const, finished, metadata: makeMetadata({ title: "Chrono", finished: finished ? true : undefined }) },
+      getPlayTimeFinishedGames: vi.fn(async () => ({ snes_super_metroid: true })),
+      setGameFinished: vi.fn(async (appId: number | string, finished: boolean) =>
+        typeof appId === "string"
+          ? { kind: "playtime" as const, finished, game_id: appId }
+          : appId < 0x80000000
+            ? { kind: "steam_override" as const, finished, steam_override: finished ? { hltb_game_id: 4031, finished: true } : { hltb_game_id: 4031 } }
+            : { kind: "metadata" as const, finished, metadata: makeMetadata({ title: "Chrono", finished: finished ? true : undefined }) },
       ),
     };
     const controller = new FinishedBadgeController(store);
@@ -97,6 +101,13 @@ describe("FinishedBadgeController", () => {
     setSteamOverrideCached(65540, { hltb_game_id: 4031, finished: true });
     expect(controller.isGameFinished(65540)).toBe(true);
     expect(finishedEvents).toHaveBeenCalledTimes(3);
+
+    // Removed/non-numeric PlayTime game IDs load and toggle cleanly.
+    expect(controller.isGameFinished("snes_super_metroid")).toBe(true);
+    await controller.toggleGameFinished("snes_super_metroid", "Super Metroid");
+    expect(controller.isGameFinished("snes_super_metroid")).toBe(false);
+    await controller.toggleGameFinished("snes_super_metroid", "Super Metroid");
+    expect(controller.isGameFinished("snes_super_metroid")).toBe(true);
 
     controller.stop();
   });

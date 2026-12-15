@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { allTimeSummary, dailyStatisticsForPeriod, perGameOverallStatistics, resolveCovers, statisticsForLastTwoWeeks } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeOverallStats, PlaytimeScope } from "../api";
 import { playtimeController } from "../controller";
+import { finishedBadgeController } from "../../finished/controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
 import { PLAYTIME_ROUTES, playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
@@ -227,6 +228,14 @@ const sortLinesIcon = (
 export function ReportsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const finishedSnapshot = useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribe(listener),
+    () => finishedBadgeController.getSnapshot(),
+  );
+  const finishedRevision = useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribeFinishedState(listener),
+    () => finishedBadgeController.getFinishedRevision(),
+  );
   const showOwned = useOwnedModals();
   const [initialReturn] = useState(() => reportsReturnStore.consume(PLAYTIME_ROUTES.reports));
   const [tab, setTab] = useState<ReportTab>(() => initialReturn?.tab ?? "weekly");
@@ -602,9 +611,19 @@ export function ReportsPage(): JSX.Element {
     return sortPeriodGames(raw, snapshot.settings.selectedSortByOption);
   }, [tab, overall, allTimeSummaryData, aggregatedGames, snapshot.settings.selectedSortByOption]);
 
+  useEffect(() => {
+    if (!available) return;
+    void finishedBadgeController.refreshFromBackend();
+  }, [available, snapshot.currentUser]);
+
   const filteredGames = useMemo(
-    () => applyReportFilters(allPeriodGames, filters, recentIds),
-    [allPeriodGames, filters, recentIds],
+    () => applyReportFilters(
+      allPeriodGames,
+      filters,
+      recentIds,
+      (gameId) => finishedBadgeController.isGameFinished(gameId),
+    ),
+    [allPeriodGames, filters, recentIds, finishedRevision],
   );
 
   const totalTime = tab === "allTime"
@@ -1128,6 +1147,13 @@ export function ReportsPage(): JSX.Element {
                           : t("playtimeScreens.filterActivityMulti")}
                       </span>
                     ) : null}
+                    {(filters.finished ?? "all") !== "all" ? (
+                      <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
+                        {filters.finished === "finished"
+                          ? t("playtimeScreens.filterFinishedOnly")
+                          : t("playtimeScreens.filterUnfinishedOnly")}
+                      </span>
+                    ) : null}
                     {filters.minSeconds > 0 ? (
                       <span className={`${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`}>
                         {t(minSecondsLabelKey(filters.minSeconds))}
@@ -1146,7 +1172,29 @@ export function ReportsPage(): JSX.Element {
 
                 {/* STEAMOS STORAGE-STYLE GAME ROWS */}
                 <Focusable flow-children="column" className={`${playtimeReportsClass}__game-list`}>
-                  {shownGames.length > 0 ? shownGames.map((item, index) => (
+                  {shownGames.length > 0 ? shownGames.map((item, index) => {
+                    const rowFinished = finishedBadgeController.isGameFinished(item.game.id);
+                    const openRowMenu = (opener: Element | null) => {
+                      const currentlyFinished = finishedBadgeController.isGameFinished(item.game.id);
+                      showContextMenu(
+                        <Menu label={item.game.name}>
+                          <MenuItem
+                            onSelected={() => {
+                              void finishedBadgeController.toggleGameFinished(item.game.id, item.game.name);
+                            }}
+                          >
+                            {currentlyFinished
+                              ? t("contextMenu.unmarkFinished")
+                              : t("contextMenu.markFinished")}
+                          </MenuItem>
+                          <MenuItem onSelected={() => openGame(item.game.id)}>
+                            {t("playtimeScreens.gameActivityActionHint")}
+                          </MenuItem>
+                        </Menu>,
+                        opener ?? undefined,
+                      );
+                    };
+                    return (
                     <PlayTimeGameRow
                       key={item.game.id}
                       gameId={item.game.id}
@@ -1165,9 +1213,16 @@ export function ReportsPage(): JSX.Element {
                       onCoverMissing={handleCoverMissing}
                       focusKey={gameFocusKey(item.game.id)}
                       initialFocus={index === 0}
+                      finished={rowFinished}
+                      finishedBadgeSettings={finishedSnapshot.settings}
                       onActivate={() => openGame(item.game.id)}
+                      onMenuAction={openRowMenu}
+                      menuActionDescription={rowFinished
+                        ? t("contextMenu.unmarkFinished")
+                        : t("contextMenu.markFinished")}
                     />
-                  )) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (
+                    );
+                  }) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (
                     <PlayTimeMessage>
                       <div>{t("playtimeScreens.noMatchingGames")}</div>
                       <DialogButton

@@ -3,8 +3,11 @@ import {
   Field,
   Focusable,
   GamepadButton,
+  Menu,
+  MenuItem,
   NavEntryPositionPreferences,
   Navigation,
+  showContextMenu,
 } from "@decky/ui";
 import type { GamepadEvent } from "@decky/ui";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -15,6 +18,9 @@ import {
 } from "../api";
 import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession } from "../api";
 import { playtimeController } from "../controller";
+import { resolveAccentPalette } from "../../finished/colors";
+import { finishedBadgeController } from "../../finished/controller";
+import { shouldShowPlayTimeRowTag } from "../../finished/state";
 import { formatPlaytimeDuration } from "../formatters";
 import { playtimeDayRoute, playtimeGameRoute } from "../routes";
 import { featureConflictNotice } from "../../pluginConflicts";
@@ -22,7 +28,7 @@ import { formatDate, formatNumber, formatTime, translateBackendError, useT } fro
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { TriggerPeriodNav } from "../components/TriggerPeriodNav";
 import { FocusableButton } from "../../styles";
-import { PlayTimeCover, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
+import { PlayTimeCover, PlayTimeCoverFinishedBadge, resolveLandscapeCoverUrls } from "../components/PlayTimeGameRow";
 import { focusWhenRendered, useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { createReturnStateStore, playtimeScrollTop } from "../components/returnState";
 import {
@@ -148,6 +154,14 @@ export type DailyReportPageProps = { date: string };
 export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const finishedSnapshot = useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribe(listener),
+    () => finishedBadgeController.getSnapshot(),
+  );
+  useSyncExternalStore(
+    (listener) => finishedBadgeController.subscribeFinishedState(listener),
+    () => finishedBadgeController.getFinishedRevision(),
+  );
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const routeDate = ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date());
@@ -172,6 +186,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const didMountDateSyncRef = useRef(false);
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  useEffect(() => {
+    if (!available) return;
+    void finishedBadgeController.refreshFromBackend();
+  }, [available, snapshot.currentUser]);
   const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
   const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
 
@@ -773,6 +791,34 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                       resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]!] : undefined,
                     );
                     const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
+                    const groupFinished = finishedBadgeController.isGameFinished(group.game.id);
+                    const showGroupTag = shouldShowPlayTimeRowTag(finishedSnapshot.settings, groupFinished);
+                    const groupPalette = showGroupTag
+                      ? resolveAccentPalette(
+                        finishedSnapshot.settings.accent,
+                        finishedSnapshot.settings.customAccentColor,
+                      )
+                      : null;
+                    const openDailyGameMenu = (opener: Element | null) => {
+                      const currentlyFinished = finishedBadgeController.isGameFinished(group.game.id);
+                      showContextMenu(
+                        <Menu label={group.game.name}>
+                          <MenuItem
+                            onSelected={() => {
+                              void finishedBadgeController.toggleGameFinished(group.game.id, group.game.name);
+                            }}
+                          >
+                            {currentlyFinished
+                              ? t("contextMenu.unmarkFinished")
+                              : t("contextMenu.markFinished")}
+                          </MenuItem>
+                          <MenuItem onSelected={() => openGameActivity(group.game.id)}>
+                            {t("playtimeScreens.gameActivityActionHint")}
+                          </MenuItem>
+                        </Menu>,
+                        opener ?? undefined,
+                      );
+                    };
                     return (
                       <div
                         key={group.game.id}
@@ -786,6 +832,10 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                           onGamepadFocus={() => selectGame(group)}
                           onActivate={() => toggleGameExpanded(group.game.id)}
                           onClick={() => toggleGameExpanded(group.game.id)}
+                          onMenuButton={(event) => openDailyGameMenu((event?.currentTarget as Element | null) ?? null)}
+                          onMenuActionDescription={groupFinished
+                            ? t("contextMenu.unmarkFinished")
+                            : t("contextMenu.markFinished")}
                           onOKActionDescription={isOpen
                             ? t("playtimeScreens.hideSessionsAction")
                             : t("playtimeScreens.showSessionsAction")}
@@ -802,12 +852,25 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                               onCoverMissing={handleCoverMissing}
                               lazy
                             />
+                            <PlayTimeCoverFinishedBadge
+                              finished={groupFinished}
+                              settings={finishedSnapshot.settings}
+                            />
                           </div>
 
                           <div className={`${playtimeReportsClass}__row-info`}>
                             <div className={`${playtimeReportsClass}__row-left`}>
                               <div className={`${playtimeReportsClass}__row-title-line`}>
                                 <span className={`${playtimeReportsClass}__row-name`}>{group.game.name}</span>
+                                {showGroupTag && groupPalette ? (
+                                  <span
+                                    className={`${playtimeReportsClass}__row-tag`}
+                                    data-playtime-finished-tag="1"
+                                    style={{ background: `rgba(${groupPalette.rgb}, 0.2)`, color: groupPalette.hex }}
+                                  >
+                                    {t("finished.coverLabel")}
+                                  </span>
+                                ) : null}
                               </div>
                               <div className={`${playtimeReportsClass}__row-meta`}>
                                 <span className={`${playtimeReportsClass}__meta-item`}>

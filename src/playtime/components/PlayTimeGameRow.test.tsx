@@ -265,4 +265,93 @@ describe("PlayTimeGameRow", () => {
     expect(emptyCover.some((node) => node.type === "img")).toBe(false);
     expect(emptyCover.some((node) => node.type === "span" && node.props.children === "legacy")).toBe(true);
   });
+
+  it("renders Steam pill-width Top banner or Angled sash inheriting Finished settings and respects the 3-way row tag setting", () => {
+    const baseFinishedSettings = {
+      enabled: true,
+      home: true,
+      library: true,
+      focusOnly: true,
+      style: "medallion" as const,
+      coverPosition: "top-right" as const,
+      accent: "gold" as const,
+      icon: "trophy" as const,
+      opacity: 80,
+      customAccentColor: "#cc44ff",
+      playtimeCoverStyle: "banner" as const,
+      playtimeRowTag: "when_no_badge" as const,
+    };
+    const onMenuAction = vi.fn();
+
+    // Banner enabled + when_no_badge -> shows cover banner (with focusOnly + custom accent + opacity) and hides inline tag.
+    const bannerTree = renderGameRow({
+      gameId: "snes_super_metroid",
+      title: "Super Metroid",
+      seconds: 3600,
+      sessions: 4,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      finished: true,
+      finishedBadgeSettings: baseFinishedSettings,
+      onActivate: vi.fn(),
+      onMenuAction,
+      menuActionDescription: "contextMenu.unmarkFinished",
+    });
+    const coverBadge = bannerTree.find((node) => node.props["data-playtime-finished-style"] === "banner");
+    expect(coverBadge).toBeDefined();
+    expect(String(coverBadge?.props.className)).toContain("__cover-fin--focus");
+    expect((coverBadge?.props.style as Record<string, string>)["--dm-pt-fin-accent"]).toBe("#cc44ff");
+    expect((coverBadge?.props.style as Record<string, string>)["--dm-pt-fin-opacity"]).toBe("0.8");
+    expect(bannerTree.some((node) => node.props["data-playtime-finished-tag"] === "1")).toBe(false);
+
+    // Options (☰) menu handler wires cleanly.
+    const rowFocusable = bannerTree.find((node) => node.type === "Focusable")!;
+    (rowFocusable.props.onMenuButton as (e: unknown) => void)({ currentTarget: null });
+    expect(onMenuAction).toHaveBeenCalledTimes(1);
+
+    // Sash + always -> shows top-right sash AND inline tag.
+    mocks.hookCursor = 0;
+    mocks.states = [];
+    const sashAlwaysTree = renderGameRow({
+      gameId: "snes_super_metroid",
+      title: "Super Metroid",
+      seconds: 3600,
+      sessions: 4,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      finished: true,
+      finishedBadgeSettings: { ...baseFinishedSettings, playtimeCoverStyle: "sash", playtimeRowTag: "always" },
+      onActivate: vi.fn(),
+    });
+    expect(sashAlwaysTree.some((node) => String(node.props.className ?? "").includes("__cover-fin-sash--top-right"))).toBe(true);
+    expect(sashAlwaysTree.some((node) => node.props["data-playtime-finished-tag"] === "1")).toBe(true);
+
+    // Cover off + when_no_badge -> hides cover badge and shows inline tag; off -> hides both.
+    mocks.hookCursor = 0;
+    mocks.states = [];
+    const offAutoTree = renderGameRow({
+      gameId: "snes_super_metroid",
+      title: "Super Metroid",
+      seconds: 3600,
+      sessions: 4,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      finished: true,
+      finishedBadgeSettings: { ...baseFinishedSettings, playtimeCoverStyle: "off", playtimeRowTag: "when_no_badge" },
+      onActivate: vi.fn(),
+    });
+    expect(offAutoTree.some((node) => Boolean(node.props["data-playtime-finished-style"]))).toBe(false);
+    expect(offAutoTree.some((node) => node.props["data-playtime-finished-tag"] === "1")).toBe(true);
+
+    mocks.hookCursor = 0;
+    mocks.states = [];
+    const offTagOffTree = renderGameRow({
+      gameId: "snes_super_metroid",
+      title: "Super Metroid",
+      seconds: 3600,
+      sessions: 4,
+      displayTime: { showTimeInHours: true, showSeconds: false },
+      finished: true,
+      finishedBadgeSettings: { ...baseFinishedSettings, playtimeCoverStyle: "off", playtimeRowTag: "off" },
+      onActivate: vi.fn(),
+    });
+    expect(offTagOffTree.some((node) => node.props["data-playtime-finished-tag"] === "1")).toBe(false);
+  });
 });

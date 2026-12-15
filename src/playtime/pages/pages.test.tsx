@@ -75,6 +75,43 @@ const state = vi.hoisted(() => ({
     }),
     refreshOverview: vi.fn(async () => undefined),
   },
+  finishedIds: new Set<string>(),
+  finishedRevision: 0,
+  finishedSettings: {
+    enabled: true,
+    home: true,
+    library: true,
+    focusOnly: false,
+    style: "medallion" as const,
+    coverPosition: "top-left" as const,
+    accent: "green" as const,
+    icon: "check" as const,
+    opacity: 100,
+    customAccentColor: null as string | null,
+    playtimeCoverStyle: "banner" as "off" | "banner" | "sash",
+    playtimeRowTag: "when_no_badge" as "when_no_badge" | "always" | "off",
+  },
+  finishedController: {
+    subscribe: vi.fn(() => () => undefined),
+    getSnapshot: vi.fn(() => ({
+      settings: state.finishedSettings,
+      settingsLoaded: true,
+      busy: false,
+      settingsError: "",
+    })),
+    subscribeFinishedState: vi.fn(() => () => undefined),
+    getFinishedRevision: vi.fn(() => state.finishedRevision),
+    isGameFinished: vi.fn((id: number | string) => state.finishedIds.has(String(id))),
+    toggleGameFinished: vi.fn(async (id: number | string) => {
+      const key = String(id);
+      const next = !state.finishedIds.has(key);
+      if (next) state.finishedIds.add(key);
+      else state.finishedIds.delete(key);
+      state.finishedRevision += 1;
+      return next;
+    }),
+    refreshFromBackend: vi.fn(async () => undefined),
+  },
   gamepadButton: {
     BUMPER_LEFT: 5,
     BUMPER_RIGHT: 6,
@@ -179,6 +216,7 @@ vi.mock("../../i18n", async (importOriginal) => {
 });
 vi.mock("../api", () => state.api);
 vi.mock("../controller", () => ({ playtimeController: state.controller }));
+vi.mock("../../finished/controller", () => ({ finishedBadgeController: state.finishedController }));
 vi.mock("../../settingsRoute", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   // Like Steam's history, only the route that is actually open has a key.
@@ -4719,5 +4757,51 @@ describe("PlayTime screens", () => {
     modalTree = nodes(renderOnce(renderEditor));
     expect(closeModal).not.toHaveBeenCalled();
     expect(modalTree.some((node) => node.props["data-assoc-pick"] === "502500")).toBe(true);
+  });
+
+  it("toggles finished state from Game Activity header (single button, no duplicate mini-cover badge) and Reports Options menu", async () => {
+    state.finishedIds.clear();
+    state.finishedRevision = 0;
+    state.finishedController.toggleGameFinished.mockClear();
+    const removedSnes = { id: "snes_super_metroid", name: "Super Metroid (SNES)" };
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      { game: removedSnes, totalTime: 7200, totalSessions: 3, lastSession: session },
+    ]);
+    state.api.dailyStatisticsForPeriod.mockResolvedValue({
+      data: [{ date: "2026-01-02", games: [{ game: removedSnes, totalTime: 3600, sessions: [session], lastSession: session }], total: 3600 }],
+      hasPrev: false,
+      hasNext: false,
+    });
+    state.api.gameSessions.mockResolvedValue({ sessions: [session], total: 1, hasMore: false });
+
+    // 1. Game Activity header has one clean finished toggle button and NO overlay on the 82x38 mini-cover.
+    const activityRender = () => GameActivityPage({ gameId: removedSnes.id });
+    let activityTree = nodes(await renderWithEffects(activityRender));
+    expect(activityTree.some((node) => Boolean(node.props["data-playtime-finished-style"]))).toBe(false);
+    const finBtn = activityTree.find((node) => node.props["data-activity-action"] === "toggle-finished")!;
+    expect(finBtn).toBeDefined();
+    expect(String(finBtn.props.className)).not.toContain("is-finished");
+
+    press(finBtn);
+    await settleAsync();
+    expect(state.finishedController.toggleGameFinished).toHaveBeenCalledWith(removedSnes.id, removedSnes.name);
+    activityTree = nodes(renderOnce(activityRender));
+    expect(String(activityTree.find((node) => node.props["data-activity-action"] === "toggle-finished")!.props.className)).toContain("is-finished");
+
+    // 2. Reports row renders the cover banner for the finished removed SNES game and opens Options (☰) menu to unmark it.
+    resetHooks();
+    state.ui.showContextMenu.mockClear();
+    const reportsRender = () => ReportsPage();
+    const reportsTree = nodes(await renderWithEffects(reportsRender));
+    expect(reportsTree.some((node) => node.props["data-playtime-finished-style"] === "banner")).toBe(true);
+    const row = reportGameRows(reportsTree)[0]!;
+    (row.props.onMenuButton as (event: { currentTarget: null }) => void)({ currentTarget: null });
+    expect(state.ui.showContextMenu).toHaveBeenCalledTimes(1);
+    const menuItems = nodes(state.ui.showContextMenu.mock.calls[0]![0] as React.ReactNode).filter(
+      (node) => node.type === "MenuItem",
+    );
+    (menuItems[0]!.props.onSelected as () => void)();
+    await settleAsync();
+    expect(state.finishedIds.has(removedSnes.id)).toBe(false);
   });
 });

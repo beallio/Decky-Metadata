@@ -87,10 +87,22 @@ describe("ReportsFilterModal and filter helpers", () => {
       search: "  hades ",
       source: "steam",
       activity: "recent",
+      finished: "finished",
       minSeconds: 3600,
     };
-    expect(countActiveReportFilters(filter)).toBe(4);
-    expect(applyReportFilters(sampleGames, filter, recentIds).map((item) => item.game.name)).toEqual(["Hades II"]);
+    expect(countActiveReportFilters(filter)).toBe(5);
+    expect(
+      applyReportFilters(sampleGames, filter, recentIds, (id) => id === "1145350").map((item) => item.game.name),
+    ).toEqual(["Hades II"]);
+
+    expect(
+      applyReportFilters(
+        sampleGames,
+        { ...DEFAULT_REPORTS_FILTER, finished: "unfinished" },
+        recentIds,
+        (id) => id === "1145350",
+      ).map((item) => item.game.name),
+    ).toEqual(["Super Mario Odyssey", "Hollow Knight"]);
 
     expect(
       applyReportFilters(sampleGames, { ...DEFAULT_REPORTS_FILTER, source: "nonSteam" }, recentIds).map((item) => item.game.name),
@@ -162,6 +174,10 @@ describe("ReportsFilterModal and filter helpers", () => {
     (scopeDropdown.props.onChange as (option: { data: string }) => void)({ data: "device" });
 
     tree = renderModal();
+    const finishedDropdown = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.filterFinishedHeading")!;
+    (finishedDropdown.props.onChange as (option: { data: string }) => void)({ data: "finished" });
+
+    tree = renderModal();
     const minTimeDropdown = tree.find((node) => node.type === "DropdownItem" && node.props.label === "playtimeScreens.filterMinTimeHeading")!;
     (minTimeDropdown.props.onChange as (option: { data: number }) => void)({ data: 1800 });
 
@@ -172,7 +188,7 @@ describe("ReportsFilterModal and filter helpers", () => {
     (confirmSubmit.props.onOK as () => void)();
 
     expect(onApply).toHaveBeenCalledWith(
-      { search: "mario", source: "nonSteam", activity: "any", minSeconds: 1800 },
+      { search: "mario", source: "nonSteam", activity: "any", finished: "finished", minSeconds: 1800 },
       "device",
     );
     expect(closeModal).toHaveBeenCalledOnce();

@@ -2,6 +2,7 @@ import {
   getAllMetadata,
   getAllSteamOverrides,
   getFinishedBadgeSettings,
+  getPlayTimeFinishedGames,
   setFinishedBadgeSettings,
   setGameFinished,
 } from "../backend";
@@ -18,7 +19,11 @@ import {
 } from "../steam/core";
 import type { FinishedBadgeSettings, MetadataData, SetGameFinishedResult } from "../types";
 import { normalizeHexColor } from "./colors";
-import { isGameFinished as readGameFinished } from "./state";
+import {
+  isGameFinished as readGameFinished,
+  replacePlayTimeFinishedStates,
+  setPlayTimeFinishedState,
+} from "./state";
 
 export type FinishedBadgeSnapshot = Readonly<{
   settings: FinishedBadgeSettings;
@@ -32,7 +37,8 @@ export type FinishedBadgeSettingsStore = {
   set: (settings: FinishedBadgeSettings) => Promise<FinishedBadgeSettings>;
   getAllSteamOverrides: () => Promise<Record<string, { hltb_game_id?: number | null; finished?: boolean }>>;
   getAllMetadata?: () => Promise<Record<string, MetadataData>>;
-  setGameFinished: (appId: number, finished: boolean, titleHint?: string) => Promise<SetGameFinishedResult>;
+  getPlayTimeFinishedGames?: () => Promise<Record<string, boolean>>;
+  setGameFinished: (appId: number | string, finished: boolean, titleHint?: string) => Promise<SetGameFinishedResult>;
 };
 
 export const DEFAULT_FINISHED_BADGE_SETTINGS: FinishedBadgeSettings = Object.freeze({
@@ -46,6 +52,8 @@ export const DEFAULT_FINISHED_BADGE_SETTINGS: FinishedBadgeSettings = Object.fre
   icon: "check",
   opacity: 100,
   customAccentColor: null,
+  playtimeCoverStyle: "banner",
+  playtimeRowTag: "when_no_badge",
 });
 
 const backendStore: FinishedBadgeSettingsStore = {
@@ -53,6 +61,7 @@ const backendStore: FinishedBadgeSettingsStore = {
   set: setFinishedBadgeSettings,
   getAllSteamOverrides,
   getAllMetadata,
+  getPlayTimeFinishedGames,
   setGameFinished,
 };
 
@@ -74,6 +83,14 @@ const copySettings = (settings: FinishedBadgeSettings): FinishedBadgeSettings =>
     icon: settings.icon,
     opacity: clampOpacity(settings.opacity),
     customAccentColor: normalizeHexColor(settings.customAccentColor),
+    playtimeCoverStyle:
+      settings.playtimeCoverStyle === "off" || settings.playtimeCoverStyle === "sash"
+        ? settings.playtimeCoverStyle
+        : "banner",
+    playtimeRowTag:
+      settings.playtimeRowTag === "always" || settings.playtimeRowTag === "off"
+        ? settings.playtimeRowTag
+        : "when_no_badge",
   });
 
 const errorText = (error: unknown, fallback: string): string =>
@@ -82,6 +99,7 @@ const errorText = (error: unknown, fallback: string): string =>
 export class FinishedBadgeController {
   private readonly listeners = new Set<() => void>();
   private readonly finishedListeners = new Set<() => void>();
+  private finishedRevision = 0;
   private lifecycle = 0;
   private mounted = false;
   private unsubscribeMetadata: (() => void) | undefined;
@@ -114,8 +132,12 @@ export class FinishedBadgeController {
     return () => this.finishedListeners.delete(listener);
   }
 
-  isGameFinished(appId: number): boolean {
-    return readGameFinished(appId);
+  getFinishedRevision(): number {
+    return this.finishedRevision;
+  }
+
+  isGameFinished(appIdOrGameId: number | string): boolean {
+    return readGameFinished(appIdOrGameId);
   }
 
   mount(): void {
@@ -153,6 +175,16 @@ export class FinishedBadgeController {
         () => undefined,
       );
     }
+    if (typeof this.store.getPlayTimeFinishedGames === "function") {
+      void this.store.getPlayTimeFinishedGames().then(
+        (entries) => {
+          if (!this.isCurrent(lifecycle)) return;
+          replacePlayTimeFinishedStates(entries);
+          this.notifyFinished();
+        },
+        () => undefined,
+      );
+    }
   }
 
   stop(): void {
@@ -185,22 +217,29 @@ export class FinishedBadgeController {
     });
   }
 
-  async setGameFinished(appId: number, finished: boolean, titleHint?: string): Promise<boolean> {
-    const result = await this.store.setGameFinished(appId, finished, titleHint);
-    if (result.kind === "steam_override") {
-      setSteamOverrideCached(appId, result.steam_override);
-    } else if (result.kind === "metadata" && result.metadata) {
-      setMetadataCacheEntry(appId, result.metadata);
+  async setGameFinished(appIdOrGameId: number | string, finished: boolean, titleHint?: string): Promise<boolean> {
+    const result = await this.store.setGameFinished(appIdOrGameId, finished, titleHint);
+    const numericId =
+      typeof appIdOrGameId === "number"
+        ? appIdOrGameId
+        : /^\d+$/.test(appIdOrGameId.trim())
+          ? Number(appIdOrGameId.trim())
+          : NaN;
+    if (result.kind === "steam_override" && Number.isSafeInteger(numericId)) {
+      setSteamOverrideCached(numericId, result.steam_override);
+    } else if (result.kind === "metadata" && result.metadata && Number.isSafeInteger(numericId)) {
+      setMetadataCacheEntry(numericId, result.metadata);
     }
+    setPlayTimeFinishedState(appIdOrGameId, result.finished);
     this.notifyFinished();
     return result.finished;
   }
 
-  async toggleGameFinished(appId: number, titleHint?: string): Promise<boolean> {
-    return this.setGameFinished(appId, !this.isGameFinished(appId), titleHint);
+  async toggleGameFinished(appIdOrGameId: number | string, titleHint?: string): Promise<boolean> {
+    return this.setGameFinished(appIdOrGameId, !this.isGameFinished(appIdOrGameId), titleHint);
   }
 
-  /** Reloads Steam overrides and shortcut metadata after PlayTime sync or account switch. */
+  /** Reloads Steam overrides, shortcut metadata, and PlayTime finished flags after sync or account switch. */
   async refreshFromBackend(): Promise<void> {
     const lifecycle = this.lifecycle;
     const tasks: Array<Promise<void>> = [];
@@ -219,6 +258,16 @@ export class FinishedBadgeController {
         this.store.getAllMetadata().then(
           (records) => {
             if (this.isCurrent(lifecycle)) replaceMetadataCacheEntries(records || {});
+          },
+          () => undefined,
+        ),
+      );
+    }
+    if (typeof this.store.getPlayTimeFinishedGames === "function") {
+      tasks.push(
+        this.store.getPlayTimeFinishedGames().then(
+          (entries) => {
+            if (this.isCurrent(lifecycle)) replacePlayTimeFinishedStates(entries);
           },
           () => undefined,
         ),
@@ -283,6 +332,7 @@ export class FinishedBadgeController {
   }
 
   private notifyFinished(): void {
+    this.finishedRevision += 1;
     for (const listener of Array.from(this.finishedListeners)) {
       try {
         listener();

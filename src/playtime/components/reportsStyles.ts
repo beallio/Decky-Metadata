@@ -2632,4 +2632,127 @@ export const playtimeReportsCss = `
   color: #dcdedf;
   white-space: nowrap;
 }
+
+/* ======================== FINISHED REPORT COVER BADGES & ACTIVITY TOGGLE ======================== */
+.${playtimeReportsClass}__cover-fin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--dm-pt-fin-opacity, 1);
+  contain: layout style paint;
+}
+
+.${playtimeReportsClass}__cover-fin--focus {
+  opacity: 0;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__cover-fin--focus,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-fin--focus,
+.${playtimeReportsClass}__game-row:hover .${playtimeReportsClass}__cover-fin--focus {
+  opacity: var(--dm-pt-fin-opacity, 1);
+  transition: opacity 150ms ease-out 120ms;
+}
+
+.${playtimeReportsClass}__cover-fin-banner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 0 0 2px 2px;
+  background-color: var(--dm-pt-fin-accent, #59bf40);
+  color: var(--dm-pt-fin-fg, #0b160a);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__cover-fin-banner svg {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__cover-fin-sash {
+  position: absolute;
+  top: 9px;
+  width: 76px;
+  padding: 1.5px 0;
+  text-align: center;
+  background: linear-gradient(135deg, var(--dm-pt-fin-accent, #59bf40) 0%, rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.86) 100%);
+  color: var(--dm-pt-fin-fg, #0b160a);
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.${playtimeReportsClass}__cover-fin-sash--top-left {
+  left: -21px;
+  transform: rotate(-45deg);
+}
+
+.${playtimeReportsClass}__cover-fin-sash--top-right {
+  right: -21px;
+  transform: rotate(45deg);
+}
+
+.${playtimeReportsClass}__activity-fin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdedf;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.${playtimeReportsClass}__activity-fin-btn.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn:focus,
+.${playtimeReportsClass}__activity-fin-btn:hover {
+  background: #3d4450;
+  color: #ffffff;
+  outline: none;
+}
+
+.${playtimeReportsClass}__activity-fin-btn.is-finished {
+  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.22);
+  border-color: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.55);
+  color: var(--dm-pt-fin-accent, #59bf40);
+}
+
+.${playtimeReportsClass}__activity-fin-btn.is-finished.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.is-finished:focus,
+.${playtimeReportsClass}__activity-fin-btn.is-finished:hover {
+  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.34);
+  border-color: var(--dm-pt-fin-accent, #59bf40);
+}
+
+.${playtimeReportsClass}__activity-fin-btn svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
 `;

@@ -83,25 +83,56 @@ impl DbState {
         let flag = if finished { 1i64 } else { 0i64 };
         let written = self
             .with_conn(move |connection| {
-                let changed = connection
-                    .execute(
-                        "INSERT INTO game_finished(game_id, finished, updated_at, device_id)
-                         VALUES (?1, ?2, ?3, ?4)
-                         ON CONFLICT(game_id) DO UPDATE SET
-                           finished = excluded.finished,
-                           updated_at = excluded.updated_at,
-                           device_id = excluded.device_id
-                         WHERE excluded.updated_at >= game_finished.updated_at",
-                        params![game_id, flag, updated_at, device_id],
-                    )
-                    .map_err(|error| error.to_string())?;
-                Ok(changed > 0)
+                let identities = super::identity::load(connection)?;
+                let member_ids: Vec<String> = identities
+                    .component(&game_id)
+                    .map(|component| component.members.clone())
+                    .unwrap_or_else(|| vec![game_id.clone()]);
+                let mut any_changed = false;
+                for member_id in member_ids {
+                    let changed = connection
+                        .execute(
+                            "INSERT INTO game_finished(game_id, finished, updated_at, device_id)
+                             VALUES (?1, ?2, ?3, ?4)
+                             ON CONFLICT(game_id) DO UPDATE SET
+                               finished = excluded.finished,
+                               updated_at = excluded.updated_at,
+                               device_id = excluded.device_id
+                             WHERE excluded.updated_at >= game_finished.updated_at",
+                            params![member_id, flag, updated_at, device_id],
+                        )
+                        .map_err(|error| error.to_string())?;
+                    if changed > 0 {
+                        any_changed = true;
+                    }
+                }
+                Ok(any_changed)
             })
             .await?;
         if written {
             self.write_notify.notify_one();
         }
         Ok(written)
+    }
+
+    pub async fn get_finished_games(&self) -> Result<Vec<(String, bool)>, String> {
+        if self.current_user().is_none() {
+            return Ok(Vec::new());
+        }
+        self.with_conn(|connection| {
+            let mut stmt = connection
+                .prepare("SELECT game_id, finished FROM game_finished")
+                .map_err(|error| error.to_string())?;
+            let entries = stmt
+                .query_map([], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? == 1))
+                })
+                .map_err(|error| error.to_string())?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|error| error.to_string())?;
+            Ok(entries)
+        })
+        .await
     }
 
     pub async fn seed_and_read_finished(

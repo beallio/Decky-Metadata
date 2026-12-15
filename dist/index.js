@@ -3343,7 +3343,16 @@ var qam$o = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$o = {
@@ -3666,7 +3675,11 @@ var playtimeScreens$o = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$o = {
 	hltbAriaLabel: "أوقات HowLongToBeat",
@@ -4862,7 +4875,16 @@ var qam$n = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$n = {
@@ -5185,7 +5207,11 @@ var playtimeScreens$n = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$n = {
 	hltbAriaLabel: "Времена от HowLongToBeat",
@@ -6363,7 +6389,16 @@ var qam$m = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$m = {
@@ -6686,7 +6721,11 @@ var playtimeScreens$m = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$m = {
 	hltbAriaLabel: "Časy HowLongToBeat",
@@ -7872,7 +7911,16 @@ var qam$l = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$l = {
@@ -8195,7 +8243,11 @@ var playtimeScreens$l = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$l = {
 	hltbAriaLabel: "HowLongToBeat-Zeiten",
@@ -9371,7 +9423,16 @@ var qam$k = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$k = {
@@ -9694,7 +9755,11 @@ var playtimeScreens$k = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$k = {
 	hltbAriaLabel: "Χρόνοι HowLongToBeat",
@@ -10870,7 +10935,16 @@ var qam$j = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$j = {
@@ -11193,7 +11267,11 @@ var playtimeScreens$j = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$j = {
 	hltbAriaLabel: "HowLongToBeat times",
@@ -12370,7 +12448,16 @@ var qam$i = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$i = {
@@ -12693,7 +12780,11 @@ var playtimeScreens$i = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$i = {
 	hltbAriaLabel: "Tiempos de HowLongToBeat",
@@ -13874,7 +13965,16 @@ var qam$h = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$h = {
@@ -14197,7 +14297,11 @@ var playtimeScreens$h = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$h = {
 	hltbAriaLabel: "HowLongToBeat-ajat",
@@ -15374,7 +15478,16 @@ var qam$g = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$g = {
@@ -15697,7 +15810,11 @@ var playtimeScreens$g = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$g = {
 	hltbAriaLabel: "Temps HowLongToBeat",
@@ -16879,7 +16996,16 @@ var qam$f = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$f = {
@@ -17202,7 +17328,11 @@ var playtimeScreens$f = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$f = {
 	hltbAriaLabel: "Tempi di HowLongToBeat",
@@ -18382,7 +18512,16 @@ var qam$e = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$e = {
@@ -18705,7 +18844,11 @@ var playtimeScreens$e = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$e = {
 	hltbAriaLabel: "HowLongToBeat の時間",
@@ -19876,7 +20019,16 @@ var qam$d = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$d = {
@@ -20199,7 +20351,11 @@ var playtimeScreens$d = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$d = {
 	hltbAriaLabel: "HowLongToBeat-ის დროები",
@@ -21374,7 +21530,16 @@ var qam$c = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$c = {
@@ -21697,7 +21862,11 @@ var playtimeScreens$c = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$c = {
 	hltbAriaLabel: "HowLongToBeat 시간",
@@ -22868,7 +23037,16 @@ var qam$b = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$b = {
@@ -23191,7 +23369,11 @@ var playtimeScreens$b = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$b = {
 	hltbAriaLabel: "HowLongToBeat-tijden",
@@ -24369,7 +24551,16 @@ var qam$a = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$a = {
@@ -24692,7 +24883,11 @@ var playtimeScreens$a = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$a = {
 	hltbAriaLabel: "Czasy HowLongToBeat",
@@ -25879,7 +26074,16 @@ var qam$9 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$9 = {
@@ -26202,7 +26406,11 @@ var playtimeScreens$9 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$9 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -27384,7 +27592,16 @@ var qam$8 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$8 = {
@@ -27707,7 +27924,11 @@ var playtimeScreens$8 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$8 = {
 	hltbAriaLabel: "Tempos do HowLongToBeat",
@@ -28889,7 +29110,16 @@ var qam$7 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$7 = {
@@ -29212,7 +29442,11 @@ var playtimeScreens$7 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$7 = {
 	hltbAriaLabel: "Timpii HowLongToBeat",
@@ -30395,7 +30629,16 @@ var qam$6 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$6 = {
@@ -30718,7 +30961,11 @@ var playtimeScreens$6 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$6 = {
 	hltbAriaLabel: "Время HowLongToBeat",
@@ -31904,7 +32151,16 @@ var qam$5 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$5 = {
@@ -32227,7 +32483,11 @@ var playtimeScreens$5 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$5 = {
 	hltbAriaLabel: "Kohët e HowLongToBeat",
@@ -33403,7 +33663,16 @@ var qam$4 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$4 = {
@@ -33726,7 +33995,11 @@ var playtimeScreens$4 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$4 = {
 	hltbAriaLabel: "HowLongToBeat-tider",
@@ -34902,7 +35175,16 @@ var qam$3 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$3 = {
@@ -35225,7 +35507,11 @@ var playtimeScreens$3 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$3 = {
 	hltbAriaLabel: "HowLongToBeat süreleri",
@@ -36403,7 +36689,16 @@ var qam$2 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$2 = {
@@ -36726,7 +37021,11 @@ var playtimeScreens$2 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$2 = {
 	hltbAriaLabel: "Час HowLongToBeat",
@@ -37911,7 +38210,16 @@ var qam$1 = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens$1 = {
@@ -38234,7 +38542,11 @@ var playtimeScreens$1 = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow$1 = {
 	hltbAriaLabel: "HowLongToBeat 时长",
@@ -39404,7 +39716,16 @@ var qam = {
 		customSaturationLabel: "Saturation",
 		customLightnessLabel: "Lightness",
 		customColorResetLabel: "Reset custom accent color",
-		customColorResetAction: "Reset"
+		customColorResetAction: "Reset",
+		playtimeHeading: "PlayTime reports",
+		playtimeCoverLabel: "PlayTime report covers",
+		playtimeCoverDescription: "Show a finished banner or angled sash on PlayTime report thumbnails. Inherits your accent color, icon, opacity, corner, and focus-only settings.",
+		playtimeCoverOff: "Off",
+		playtimeRowTagLabel: "PlayTime row tag",
+		playtimeRowTagDescription: "Control when the inline Finished tag appears next to game titles in PlayTime reports.",
+		playtimeRowTagWhenNoBadge: "When cover badge is off",
+		playtimeRowTagAlways: "Always",
+		playtimeRowTagOff: "Off"
 	}
 };
 var playtimeScreens = {
@@ -39727,7 +40048,11 @@ var playtimeScreens = {
 	linkedExpandAction: "Show games",
 	linkedCollapseAction: "Hide games",
 	linkedExpandAllAction: "Expand all",
-	linkedCollapseAllAction: "Collapse all"
+	linkedCollapseAllAction: "Collapse all",
+	filterFinishedHeading: "Finished status",
+	filterFinishedAll: "All games",
+	filterFinishedOnly: "Finished",
+	filterUnfinishedOnly: "Unfinished"
 };
 var storeRow = {
 	hltbAriaLabel: "HowLongToBeat 時數",
@@ -40994,6 +41319,7 @@ const setProtonDbBadgeSettings = callable("set_protondb_badge_settings");
 const getFinishedBadgeSettings = callable("get_finished_badge_settings");
 const setFinishedBadgeSettings = callable("set_finished_badge_settings");
 const setGameFinished = callable("set_game_finished");
+const getPlayTimeFinishedGames = callable("playtime_get_finished_games");
 const getEditorHeaderSettings = callable("get_editor_header_settings");
 const setEditorHeaderSettings = callable("set_editor_header_settings");
 const getArtworkSettings = callable("get_artwork_settings");
@@ -41074,6 +41400,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getMiniAchievementsEnabled: getMiniAchievementsEnabled,
     getMissingMetadataCount: getMissingMetadataCount,
     getNativeCssClasses: getNativeCssClasses,
+    getPlayTimeFinishedGames: getPlayTimeFinishedGames,
     getPlaytimeSettings: getPlaytimeSettings,
     getPluginLogs: getPluginLogs,
     getPluginVersion: getPluginVersion,
@@ -56699,13 +57026,68 @@ const resolveAccentPalette = (accent, customAccentColor) => {
 };
 
 const SHORTCUT_APP_ID_BOUNDARY$1 = 0x80000000;
-const isGameFinished = (appId) => {
-    if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 0xffffffff)
-        return false;
-    if (appId >= SHORTCUT_APP_ID_BOUNDARY$1) {
-        return metadataCache[String(appId)]?.finished === true;
+/**
+ * Finished `game_id`s synced from PlayTime's SQLite `game_finished` table.
+ * Covers removed games (e.g. deleted SNES shortcuts) and non-numeric legacy IDs
+ * that no longer exist in Steam's active library.
+ */
+const playtimeFinishedIds = new Set();
+const replacePlayTimeFinishedStates = (entries) => {
+    playtimeFinishedIds.clear();
+    if (!entries)
+        return;
+    for (const [gameId, finished] of Object.entries(entries)) {
+        if (gameId && finished === true)
+            playtimeFinishedIds.add(gameId);
     }
-    return getSteamFinishedOverride(appId);
+};
+const setPlayTimeFinishedState = (gameId, finished) => {
+    const key = String(gameId).trim();
+    if (!key)
+        return;
+    if (finished)
+        playtimeFinishedIds.add(key);
+    else
+        playtimeFinishedIds.delete(key);
+};
+const isGameFinished = (appIdOrGameId) => {
+    if (typeof appIdOrGameId === "string") {
+        const trimmed = appIdOrGameId.trim();
+        if (!trimmed)
+            return false;
+        if (playtimeFinishedIds.has(trimmed))
+            return true;
+        if (!/^\d+$/.test(trimmed))
+            return false;
+        const parsed = Number(trimmed);
+        if (!Number.isSafeInteger(parsed) || parsed <= 0 || parsed > 0xffffffff)
+            return false;
+        if (parsed >= SHORTCUT_APP_ID_BOUNDARY$1) {
+            return metadataCache[trimmed]?.finished === true;
+        }
+        return getSteamFinishedOverride(parsed);
+    }
+    if (!Number.isSafeInteger(appIdOrGameId) || appIdOrGameId <= 0 || appIdOrGameId > 0xffffffff) {
+        return false;
+    }
+    if (appIdOrGameId >= SHORTCUT_APP_ID_BOUNDARY$1) {
+        if (metadataCache[String(appIdOrGameId)]?.finished === true)
+            return true;
+        return playtimeFinishedIds.has(String(appIdOrGameId));
+    }
+    if (getSteamFinishedOverride(appIdOrGameId))
+        return true;
+    return playtimeFinishedIds.has(String(appIdOrGameId));
+};
+const shouldShowPlayTimeCoverBadge = (settings, finished) => finished && settings.enabled && settings.playtimeCoverStyle !== "off";
+const shouldShowPlayTimeRowTag = (settings, finished) => {
+    if (!finished)
+        return false;
+    if (settings.playtimeRowTag === "off")
+        return false;
+    if (settings.playtimeRowTag === "always")
+        return true;
+    return !shouldShowPlayTimeCoverBadge(settings, finished);
 };
 
 const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
@@ -56719,12 +57101,15 @@ const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
     icon: "check",
     opacity: 100,
     customAccentColor: null,
+    playtimeCoverStyle: "banner",
+    playtimeRowTag: "when_no_badge",
 });
 const backendStore = {
     get: getFinishedBadgeSettings,
     set: setFinishedBadgeSettings,
     getAllSteamOverrides,
     getAllMetadata,
+    getPlayTimeFinishedGames,
     setGameFinished,
 };
 const clampOpacity = (value) => {
@@ -56744,6 +57129,12 @@ const copySettings$1 = (settings) => Object.freeze({
     icon: settings.icon,
     opacity: clampOpacity(settings.opacity),
     customAccentColor: normalizeHexColor(settings.customAccentColor),
+    playtimeCoverStyle: settings.playtimeCoverStyle === "off" || settings.playtimeCoverStyle === "sash"
+        ? settings.playtimeCoverStyle
+        : "banner",
+    playtimeRowTag: settings.playtimeRowTag === "always" || settings.playtimeRowTag === "off"
+        ? settings.playtimeRowTag
+        : "when_no_badge",
 });
 const errorText$1 = (error, fallback) => error instanceof Error && error.message ? translateBackendError(error) : fallback;
 class FinishedBadgeController {
@@ -56765,6 +57156,12 @@ class FinishedBadgeController {
             configurable: true,
             writable: true,
             value: new Set()
+        });
+        Object.defineProperty(this, "finishedRevision", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: 0
         });
         Object.defineProperty(this, "lifecycle", {
             enumerable: true,
@@ -56832,8 +57229,11 @@ class FinishedBadgeController {
         this.finishedListeners.add(listener);
         return () => this.finishedListeners.delete(listener);
     }
-    isGameFinished(appId) {
-        return isGameFinished(appId);
+    getFinishedRevision() {
+        return this.finishedRevision;
+    }
+    isGameFinished(appIdOrGameId) {
+        return isGameFinished(appIdOrGameId);
     }
     mount() {
         if (this.mounted)
@@ -56864,6 +57264,14 @@ class FinishedBadgeController {
                 if (!this.isCurrent(lifecycle))
                     return;
                 replaceSteamOverrides(entries);
+            }, () => undefined);
+        }
+        if (typeof this.store.getPlayTimeFinishedGames === "function") {
+            void this.store.getPlayTimeFinishedGames().then((entries) => {
+                if (!this.isCurrent(lifecycle))
+                    return;
+                replacePlayTimeFinishedStates(entries);
+                this.notifyFinished();
             }, () => undefined);
         }
     }
@@ -56898,21 +57306,27 @@ class FinishedBadgeController {
                 void this.flushSaves();
         });
     }
-    async setGameFinished(appId, finished, titleHint) {
-        const result = await this.store.setGameFinished(appId, finished, titleHint);
-        if (result.kind === "steam_override") {
-            setSteamOverrideCached(appId, result.steam_override);
+    async setGameFinished(appIdOrGameId, finished, titleHint) {
+        const result = await this.store.setGameFinished(appIdOrGameId, finished, titleHint);
+        const numericId = typeof appIdOrGameId === "number"
+            ? appIdOrGameId
+            : /^\d+$/.test(appIdOrGameId.trim())
+                ? Number(appIdOrGameId.trim())
+                : NaN;
+        if (result.kind === "steam_override" && Number.isSafeInteger(numericId)) {
+            setSteamOverrideCached(numericId, result.steam_override);
         }
-        else if (result.kind === "metadata" && result.metadata) {
-            setMetadataCacheEntry(appId, result.metadata);
+        else if (result.kind === "metadata" && result.metadata && Number.isSafeInteger(numericId)) {
+            setMetadataCacheEntry(numericId, result.metadata);
         }
+        setPlayTimeFinishedState(appIdOrGameId, result.finished);
         this.notifyFinished();
         return result.finished;
     }
-    async toggleGameFinished(appId, titleHint) {
-        return this.setGameFinished(appId, !this.isGameFinished(appId), titleHint);
+    async toggleGameFinished(appIdOrGameId, titleHint) {
+        return this.setGameFinished(appIdOrGameId, !this.isGameFinished(appIdOrGameId), titleHint);
     }
-    /** Reloads Steam overrides and shortcut metadata after PlayTime sync or account switch. */
+    /** Reloads Steam overrides, shortcut metadata, and PlayTime finished flags after sync or account switch. */
     async refreshFromBackend() {
         const lifecycle = this.lifecycle;
         const tasks = [];
@@ -56926,6 +57340,12 @@ class FinishedBadgeController {
             tasks.push(this.store.getAllMetadata().then((records) => {
                 if (this.isCurrent(lifecycle))
                     replaceMetadataCacheEntries(records || {});
+            }, () => undefined));
+        }
+        if (typeof this.store.getPlayTimeFinishedGames === "function") {
+            tasks.push(this.store.getPlayTimeFinishedGames().then((entries) => {
+                if (this.isCurrent(lifecycle))
+                    replacePlayTimeFinishedStates(entries);
             }, () => undefined));
         }
         await Promise.all(tasks);
@@ -56987,6 +57407,7 @@ class FinishedBadgeController {
         }
     }
     notifyFinished() {
+        this.finishedRevision += 1;
         for (const listener of Array.from(this.finishedListeners)) {
             try {
                 listener();
@@ -62874,8 +63295,10 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
     const controlsDisabled = !snapshot.settingsLoaded;
     const dependentControlsDisabled = controlsDisabled || !settings.enabled;
     const coverOptionsDisabled = dependentControlsDisabled || (!settings.home && !settings.library);
-    const positionDisabled = coverOptionsDisabled || settings.style === "banner";
-    const iconDisabled = coverOptionsDisabled || settings.style === "sash";
+    const hasAnyCoverSurface = settings.home || settings.library || settings.playtimeCoverStyle !== "off";
+    const visualOptionsDisabled = dependentControlsDisabled || !hasAnyCoverSurface;
+    const positionDisabled = visualOptionsDisabled || (settings.style === "banner" && settings.playtimeCoverStyle !== "sash");
+    const iconDisabled = visualOptionsDisabled || (settings.style === "sash" && settings.playtimeCoverStyle !== "banner");
     const customEnabled = normalizeHexColor(settings.customAccentColor) !== null;
     const customHex = normalizeHexColor(settings.customAccentColor) ?? PRESET_ACCENT_HEX[settings.accent];
     const customHsl = hexToHsl(customHex);
@@ -62906,6 +63329,16 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
         { data: "medal", label: t("qam.finished.iconMedal") },
         { data: "none", label: t("qam.finished.iconNone") },
     ];
+    const playtimeCoverOptions = [
+        { data: "off", label: t("qam.finished.playtimeCoverOff") },
+        { data: "banner", label: t("qam.finished.styleBanner") },
+        { data: "sash", label: t("qam.finished.styleSash") },
+    ];
+    const playtimeRowTagOptions = [
+        { data: "when_no_badge", label: t("qam.finished.playtimeRowTagWhenNoBadge") },
+        { data: "always", label: t("qam.finished.playtimeRowTagAlways") },
+        { data: "off", label: t("qam.finished.playtimeRowTagOff") },
+    ];
     const iconOptions = settings.style === "medallion"
         ? allIconOptions.filter((option) => option.data !== "none")
         : allIconOptions;
@@ -62928,7 +63361,7 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
             return { ...current, customAccentColor: nextHex };
         });
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => handleStyleChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: coverOptionsDisabled || customEnabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: selectedIcon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === selectedIcon)?.label })) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.opacityLabel"), description: t("qam.finished.opacityDescription"), value: settings.opacity, min: 20, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: coverOptionsDisabled, onChange: (opacity) => updateSetting("opacity", opacity) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.advancedHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.customColorEnableLabel"), description: t("qam.finished.customColorEnableDescription"), checked: customEnabled, disabled: coverOptionsDisabled, onChange: (enabled) => void onSettingsChange((current) => ({
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: visualOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => handleStyleChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: visualOptionsDisabled || customEnabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: selectedIcon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === selectedIcon)?.label })) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.opacityLabel"), description: t("qam.finished.opacityDescription"), value: settings.opacity, min: 20, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: visualOptionsDisabled, onChange: (opacity) => updateSetting("opacity", opacity) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.playtimeHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeCoverLabel"), description: t("qam.finished.playtimeCoverDescription"), rgOptions: playtimeCoverOptions, selectedOption: settings.playtimeCoverStyle, disabled: dependentControlsDisabled, onChange: (option) => updateSetting("playtimeCoverStyle", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeCoverOptions.find((option) => option.data === settings.playtimeCoverStyle)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeRowTagLabel"), description: t("qam.finished.playtimeRowTagDescription"), rgOptions: playtimeRowTagOptions, selectedOption: settings.playtimeRowTag, disabled: controlsDisabled, onChange: (option) => updateSetting("playtimeRowTag", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeRowTagOptions.find((option) => option.data === settings.playtimeRowTag)?.label })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.advancedHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.customColorEnableLabel"), description: t("qam.finished.customColorEnableDescription"), checked: customEnabled, disabled: visualOptionsDisabled, onChange: (enabled) => void onSettingsChange((current) => ({
                             ...current,
                             customAccentColor: enabled ? PRESET_ACCENT_HEX[current.accent] : null,
                         })) }), customEnabled ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, label: t("qam.finished.customColorPreviewLabel"), description: customHex.toUpperCase(), children: SP_JSX.jsx("div", { style: swatchRowStyle, children: SP_JSX.jsx("span", { style: {
@@ -62945,7 +63378,7 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
                                             textTransform: "uppercase",
                                             opacity: settings.opacity / 100,
                                             border: `1px solid ${colors.textSecondary}33`,
-                                        }, children: t("finished.coverLabel") }) }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customHueLabel"), value: customHsl.h, min: 0, max: 355, step: 5, showValue: true, valueSuffix: "\u00B0", disabled: coverOptionsDisabled, onChange: (h) => updateCustomHsl({ h }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customSaturationLabel"), value: customHsl.s, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", disabled: coverOptionsDisabled, onChange: (s) => updateCustomHsl({ s }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customLightnessLabel"), value: customHsl.l, min: 20, max: 85, step: 5, showValue: true, valueSuffix: "%", disabled: coverOptionsDisabled, onChange: (l) => updateCustomHsl({ l }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.finished.customColorResetLabel"), disabled: coverOptionsDisabled, onClick: () => updateSetting("customAccentColor", null), children: t("qam.finished.customColorResetAction") })] })) : null] })] }));
+                                        }, children: t("finished.coverLabel") }) }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customHueLabel"), value: customHsl.h, min: 0, max: 355, step: 5, showValue: true, valueSuffix: "\u00B0", disabled: visualOptionsDisabled, onChange: (h) => updateCustomHsl({ h }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customSaturationLabel"), value: customHsl.s, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", disabled: visualOptionsDisabled, onChange: (s) => updateCustomHsl({ s }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customLightnessLabel"), value: customHsl.l, min: 20, max: 85, step: 5, showValue: true, valueSuffix: "%", disabled: visualOptionsDisabled, onChange: (l) => updateCustomHsl({ l }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.finished.customColorResetLabel"), disabled: visualOptionsDisabled, onClick: () => updateSetting("customAccentColor", null), children: t("qam.finished.customColorResetAction") })] })) : null] })] }));
 }
 
 const iconButtonStyle = {
@@ -74955,6 +75388,129 @@ const playtimeReportsCss = `
   color: #dcdedf;
   white-space: nowrap;
 }
+
+/* ======================== FINISHED REPORT COVER BADGES & ACTIVITY TOGGLE ======================== */
+.${playtimeReportsClass}__cover-fin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--dm-pt-fin-opacity, 1);
+  contain: layout style paint;
+}
+
+.${playtimeReportsClass}__cover-fin--focus {
+  opacity: 0;
+}
+
+.${playtimeReportsClass}__game-row.gpfocus .${playtimeReportsClass}__cover-fin--focus,
+.${playtimeReportsClass}__game-row:focus .${playtimeReportsClass}__cover-fin--focus,
+.${playtimeReportsClass}__game-row:hover .${playtimeReportsClass}__cover-fin--focus {
+  opacity: var(--dm-pt-fin-opacity, 1);
+  transition: opacity 150ms ease-out 120ms;
+}
+
+.${playtimeReportsClass}__cover-fin-banner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 0 0 2px 2px;
+  background-color: var(--dm-pt-fin-accent, #59bf40);
+  color: var(--dm-pt-fin-fg, #0b160a);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.${playtimeReportsClass}__cover-fin-banner svg {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+}
+
+.${playtimeReportsClass}__cover-fin-sash {
+  position: absolute;
+  top: 9px;
+  width: 76px;
+  padding: 1.5px 0;
+  text-align: center;
+  background: linear-gradient(135deg, var(--dm-pt-fin-accent, #59bf40) 0%, rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.86) 100%);
+  color: var(--dm-pt-fin-fg, #0b160a);
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.${playtimeReportsClass}__cover-fin-sash--top-left {
+  left: -21px;
+  transform: rotate(-45deg);
+}
+
+.${playtimeReportsClass}__cover-fin-sash--top-right {
+  right: -21px;
+  transform: rotate(45deg);
+}
+
+.${playtimeReportsClass}__activity-fin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdedf;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.${playtimeReportsClass}__activity-fin-btn.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn:focus,
+.${playtimeReportsClass}__activity-fin-btn:hover {
+  background: #3d4450;
+  color: #ffffff;
+  outline: none;
+}
+
+.${playtimeReportsClass}__activity-fin-btn.is-finished {
+  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.22);
+  border-color: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.55);
+  color: var(--dm-pt-fin-accent, #59bf40);
+}
+
+.${playtimeReportsClass}__activity-fin-btn.is-finished.gpfocus,
+.${playtimeReportsClass}__activity-fin-btn.is-finished:focus,
+.${playtimeReportsClass}__activity-fin-btn.is-finished:hover {
+  background: rgba(var(--dm-pt-fin-rgb, 89, 191, 64), 0.34);
+  border-color: var(--dm-pt-fin-accent, #59bf40);
+}
+
+.${playtimeReportsClass}__activity-fin-btn svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
 `;
 
 const NavFocusable = DFL.Focusable;
@@ -75084,6 +75640,54 @@ const SHARE_LABEL_KEYS = {
     monthly: "playtimeScreens.monthlyShare",
     allTime: "playtimeScreens.allTimeShare",
 };
+const DEFAULT_REPORT_FINISHED_SETTINGS = {
+    enabled: true,
+    home: true,
+    library: true,
+    focusOnly: false,
+    style: "medallion",
+    coverPosition: "top-left",
+    accent: "green",
+    icon: "check",
+    opacity: 100,
+    customAccentColor: null,
+    playtimeCoverStyle: "banner",
+    playtimeRowTag: "when_no_badge",
+};
+function renderFinishedGlyph(icon) {
+    switch (icon) {
+        case "none":
+            return null;
+        case "trophy":
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M6 3h12v3h3v3c0 2.8-1.9 5-4.6 5.6A6 6 0 0 1 13 17v2h4v2H7v-2h4v-2a6 6 0 0 1-3.4-2.4C4.9 14 3 11.8 3 9V6h3V3Zm-1 5v1c0 1.6 1 2.9 2.4 3.4A6 6 0 0 1 6 9V8H5Zm14 0h-1v1a6 6 0 0 1-1.4 3.4C18 11.9 19 10.6 19 9V8Z" }) }));
+        case "star":
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z" }) }));
+        case "crown":
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M3 18h18v2H3v-2Zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3Z" }) }));
+        case "flag":
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M5 3h2v18H5V3Zm3 1h11l-2.5 5L19 14H8V4Z" }) }));
+        case "medal":
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M7 2h4l1 4 1-4h4l-2.5 7.2a6 6 0 1 1-5 0L7 2Zm5 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" }) }));
+        case "check":
+        default:
+            return (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M4.5 12.5 9.5 17.5 19.5 6.5" }) }));
+    }
+}
+function PlayTimeCoverFinishedBadge({ finished, settings, }) {
+    const t = useT();
+    if (!shouldShowPlayTimeCoverBadge(settings, finished))
+        return null;
+    const palette = resolveAccentPalette(settings.accent, settings.customAccentColor);
+    const clampedOpacity = Math.max(20, Math.min(100, Number.isFinite(settings.opacity) ? settings.opacity : 100)) / 100;
+    const styleVars = {
+        "--dm-pt-fin-accent": palette.hex,
+        "--dm-pt-fin-rgb": palette.rgb,
+        "--dm-pt-fin-fg": palette.fg,
+        "--dm-pt-fin-opacity": String(clampedOpacity),
+    };
+    const label = t("finished.coverLabel");
+    return (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-fin${settings.focusOnly ? ` ${playtimeReportsClass}__cover-fin--focus` : ""}`, style: styleVars, "data-playtime-finished-style": settings.playtimeCoverStyle, "aria-hidden": "true", children: settings.playtimeCoverStyle === "sash" ? (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-fin-sash ${playtimeReportsClass}__cover-fin-sash--${settings.coverPosition}`, children: label })) : (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-fin-banner`, children: [renderFinishedGlyph(settings.icon), SP_JSX.jsx("span", { children: label })] })) }));
+}
 const steamBadgeIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M12 2a10 10 0 0 0-9.9 8.6l5.3 2.2a2.9 2.9 0 0 1 1.6-.5h.2l2.4-3.4v-.1a3.8 3.8 0 1 1 3.8 3.8h-.1l-3.3 2.4v.2a2.9 2.9 0 0 1-5.7.6l-3.8-1.6A10 10 0 1 0 12 2Zm-3.1 14.3-1.2-.5a2.1 2.1 0 0 0 4-.7 2.1 2.1 0 0 0-1.2-2.7l1.2.5a1.5 1.5 0 0 1-1.1 2.8 1.5 1.5 0 0 1-.8-.8l-.9-.4a2.1 2.1 0 0 0 0 1.8Zm6.5-5.6a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" }) }));
 const nonSteamBadgeIcon = (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", "aria-hidden": "true", children: [SP_JSX.jsx("rect", { x: "3", y: "6", width: "18", height: "12", rx: "3" }), SP_JSX.jsx("path", { d: "M8 10v4M6 12h4" }), SP_JSX.jsx("circle", { cx: "15.5", cy: "11", r: "1", fill: "currentColor" }), SP_JSX.jsx("circle", { cx: "18", cy: "13", r: "1", fill: "currentColor" })] }));
 const sessionsIcon = (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", "aria-hidden": "true", children: SP_JSX.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }));
@@ -75108,7 +75712,7 @@ function PlayTimeCover({ gameId, title, coverUrls, onCoverMissing, lazy = false 
     const { coverUrl, urlIndex, handleCoverError } = useCoverFallback(gameId, title, coverUrls, onCoverMissing);
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-placeholder`, style: { background: fallbackTileGradient(`${gameId}:${title}`) }, "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-badge`, children: classifyGameSource(gameId) === "steam" ? steamBadgeIcon : nonSteamBadgeIcon }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__cover-placeholder-title`, children: title.trim() || gameId })] }), coverUrl ? (SP_JSX.jsx("img", { className: `${playtimeReportsClass}__cover-img`, src: coverUrl, alt: "", loading: lazy ? "lazy" : undefined, decoding: "async", onError: handleCoverError }, `${gameId}-${urlIndex}`)) : null] }));
 }
-function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sharePeriod, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, actionDescription, onFocus, onActivate, }) {
+function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSeconds, sharePeriod, sessions, lastPlayedLabel, displayTime, coverScale = 1, recent = false, barColor = colors.accent, resolvedCoverUrl, onCoverMissing, focusKey, initialFocus = false, actionDescription, onFocus, onActivate, onMenuAction, menuActionDescription, finished: finishedProp, finishedBadgeSettings, }) {
     const t = useT();
     const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 1;
     const coverWidth = Math.round(BASE_WIDE_WIDTH * safeScale);
@@ -75122,9 +75726,13 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
         ? Math.max(1, Math.round((seconds / (totalPeriodSeconds ?? 1)) * 100))
         : 0;
     const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-    const numericGameId = /^\d+$/.test(gameId) ? Number(gameId) : NaN;
-    const finished = Number.isSafeInteger(numericGameId) && isGameFinished(numericGameId);
-    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onFocus: onFocus, onActivate: (event) => onActivate(event?.currentTarget ?? null), onClick: (event) => onActivate(event?.currentTarget ?? null), onOKActionDescription: actionDescription ?? t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: title, coverUrls: coverUrls, onCoverMissing: onCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), finished ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, style: { background: `${colors.success}29`, color: colors.success }, children: t("finished.coverLabel") })) : null, recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t(SHARE_LABEL_KEYS[sharePeriod ?? "allTime"], { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
+    const finished = finishedProp ?? isGameFinished(gameId);
+    const badgeSettings = finishedBadgeSettings ?? DEFAULT_REPORT_FINISHED_SETTINGS;
+    const showRowTag = shouldShowPlayTimeRowTag(badgeSettings, finished);
+    const palette = showRowTag
+        ? resolveAccentPalette(badgeSettings.accent, badgeSettings.customAccentColor)
+        : null;
+    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onFocus: onFocus, onActivate: (event) => onActivate(event?.currentTarget ?? null), onClick: (event) => onActivate(event?.currentTarget ?? null), onOKActionDescription: actionDescription ?? t("playtimeScreens.gameActivityActionHint"), onMenuButton: onMenuAction ? (event) => onMenuAction(event?.currentTarget ?? null) : undefined, onMenuActionDescription: onMenuAction ? menuActionDescription : undefined, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: [SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: title, coverUrls: coverUrls, onCoverMissing: onCoverMissing, lazy: true }), SP_JSX.jsx(PlayTimeCoverFinishedBadge, { finished: finished, settings: badgeSettings })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), showRowTag && palette ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, "data-playtime-finished-tag": "1", style: { background: `rgba(${palette.rgb}, 0.2)`, color: palette.hex }, children: t("finished.coverLabel") })) : null, recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t(SHARE_LABEL_KEYS[sharePeriod ?? "allTime"], { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
 const ShellFocusable = DFL.Focusable;
@@ -76448,6 +77056,8 @@ function formatClockWindow(session) {
 function DailyReportPage({ date }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
+    SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
     const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
     const routeDate = ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date());
@@ -76468,6 +77078,11 @@ function DailyReportPage({ date }) {
     const pendingReturnRef = SP_REACT.useRef(initialReturn);
     const didMountDateSyncRef = SP_REACT.useRef(false);
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    SP_REACT.useEffect(() => {
+        if (!available)
+            return;
+        void finishedBadgeController.refreshFromBackend();
+    }, [available, snapshot.currentUser]);
     const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
     const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
     SP_REACT.useEffect(() => {
@@ -76851,9 +77466,24 @@ function DailyReportPage({ date }) {
                                             const sharePct = dayTotal > 0 ? Math.max(1, Math.round((group.totalTime / dayTotal) * 100)) : 0;
                                             const coverUrls = resolveLandscapeCoverUrls(group.game.id, resolvedCovers[group.game.id] ? [resolvedCovers[group.game.id]] : undefined);
                                             const windowsSummary = group.sessions.map((item) => item.windowLabel).join(", ");
-                                            return (SP_JSX.jsxs("div", { "data-daily-game-group": group.game.id, className: `${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-game-toggle": group.game.id, className: `${playtimeReportsClass}__game-row`, noFocusRing: true, onGamepadFocus: () => selectGame(group), onActivate: () => toggleGameExpanded(group.game.id), onClick: () => toggleGameExpanded(group.game.id), onOKActionDescription: isOpen
+                                            const groupFinished = finishedBadgeController.isGameFinished(group.game.id);
+                                            const showGroupTag = shouldShowPlayTimeRowTag(finishedSnapshot.settings, groupFinished);
+                                            const groupPalette = showGroupTag
+                                                ? resolveAccentPalette(finishedSnapshot.settings.accent, finishedSnapshot.settings.customAccentColor)
+                                                : null;
+                                            const openDailyGameMenu = (opener) => {
+                                                const currentlyFinished = finishedBadgeController.isGameFinished(group.game.id);
+                                                DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: group.game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => {
+                                                                void finishedBadgeController.toggleGameFinished(group.game.id, group.game.name);
+                                                            }, children: currentlyFinished
+                                                                ? t("contextMenu.unmarkFinished")
+                                                                : t("contextMenu.markFinished") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openGameActivity(group.game.id), children: t("playtimeScreens.gameActivityActionHint") })] }), opener ?? undefined);
+                                            };
+                                            return (SP_JSX.jsxs("div", { "data-daily-game-group": group.game.id, className: `${playtimeReportsClass}__game-group${isHighlighted ? " is-highlighted" : ""}`, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-game-toggle": group.game.id, className: `${playtimeReportsClass}__game-row`, noFocusRing: true, onGamepadFocus: () => selectGame(group), onActivate: () => toggleGameExpanded(group.game.id), onClick: () => toggleGameExpanded(group.game.id), onMenuButton: (event) => openDailyGameMenu(event?.currentTarget ?? null), onMenuActionDescription: groupFinished
+                                                            ? t("contextMenu.unmarkFinished")
+                                                            : t("contextMenu.markFinished"), onOKActionDescription: isOpen
                                                             ? t("playtimeScreens.hideSessionsAction")
-                                                            : t("playtimeScreens.showSessionsAction"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: 96, height: 45 }, "aria-hidden": "true", children: SP_JSX.jsx(PlayTimeCover, { gameId: group.game.id, title: group.game.name, coverUrls: coverUrls, onCoverMissing: handleCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-title-line`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: group.game.name }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: t("playtimeSetup.sessionCount", {
+                                                            : t("playtimeScreens.showSessionsAction"), children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: 96, height: 45 }, "aria-hidden": "true", children: [SP_JSX.jsx(PlayTimeCover, { gameId: group.game.id, title: group.game.name, coverUrls: coverUrls, onCoverMissing: handleCoverMissing, lazy: true }), SP_JSX.jsx(PlayTimeCoverFinishedBadge, { finished: groupFinished, settings: finishedSnapshot.settings })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: group.game.name }), showGroupTag && groupPalette ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, "data-playtime-finished-tag": "1", style: { background: `rgba(${groupPalette.rgb}, 0.2)`, color: groupPalette.hex }, children: t("finished.coverLabel") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: t("playtimeSetup.sessionCount", {
                                                                                             count: group.sessions.length,
                                                                                             value: formatNumber(group.sessions.length),
                                                                                         }) }), windowsSummary ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__meta-item`, children: windowsSummary })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: {
@@ -76944,6 +77574,7 @@ const DEFAULT_REPORTS_FILTER = {
     search: "",
     source: "all",
     activity: "any",
+    finished: "all",
     minSeconds: 0,
 };
 function countActiveReportFilters(filter) {
@@ -76954,12 +77585,15 @@ function countActiveReportFilters(filter) {
         count += 1;
     if (filter.activity !== "any")
         count += 1;
+    if ((filter.finished ?? "all") !== "all")
+        count += 1;
     if (filter.minSeconds > 0)
         count += 1;
     return count;
 }
-function applyReportFilters(games, filter, recentIds) {
+function applyReportFilters(games, filter, recentIds, checkFinished = isGameFinished) {
     const query = filter.search.trim().toLowerCase();
+    const finishedFilter = filter.finished ?? "all";
     return games.filter((item) => {
         if (query && !item.game.name.toLowerCase().includes(query))
             return false;
@@ -76968,6 +77602,10 @@ function applyReportFilters(games, filter, recentIds) {
         if (filter.activity === "recent" && !recentIds.has(item.game.id))
             return false;
         if (filter.activity === "multi" && item.sessions < 2)
+            return false;
+        if (finishedFilter === "finished" && !checkFinished(item.game.id))
+            return false;
+        if (finishedFilter === "unfinished" && checkFinished(item.game.id))
             return false;
         if (filter.minSeconds > 0 && item.totalTime < filter.minSeconds)
             return false;
@@ -77010,6 +77648,11 @@ function ReportsFilterModal({ initialFilter, initialScope, showScope = true, onA
         { data: "recent", label: t("playtimeScreens.filterActivityRecent") },
         { data: "multi", label: t("playtimeScreens.filterActivityMulti") },
     ];
+    const finishedOptions = [
+        { data: "all", label: t("playtimeScreens.filterFinishedAll") },
+        { data: "finished", label: t("playtimeScreens.filterFinishedOnly") },
+        { data: "unfinished", label: t("playtimeScreens.filterUnfinishedOnly") },
+    ];
     const minTimeOptions = [
         { data: 0, label: t("playtimeScreens.filterMinTimeAny") },
         { data: 1800, label: t("playtimeScreens.filterMinTime30m") },
@@ -77029,7 +77672,7 @@ function ReportsFilterModal({ initialFilter, initialScope, showScope = true, onA
                         }, children: SP_JSX.jsx(DFL.TextField, { label: t("playtimeScreens.filterSearchLabel"), description: t("playtimeScreens.filterSearchPlaceholder"), bShowClearAction: true, value: draft.search, onChange: (event) => {
                                 const value = event.currentTarget?.value ?? event.target?.value ?? "";
                                 setDraft((previous) => ({ ...previous, search: value }));
-                            } }) }), showScope ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: draftScope, rgOptions: scopeOptions, onChange: (option) => setDraftScope(option.data) })) : null, SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterSourceHeading"), selectedOption: draft.source, rgOptions: sourceOptions, onChange: (option) => setDraft((prev) => ({ ...prev, source: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterActivityHeading"), selectedOption: draft.activity, rgOptions: activityOptions, onChange: (option) => setDraft((prev) => ({ ...prev, activity: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterMinTimeHeading"), selectedOption: draft.minSeconds, rgOptions: minTimeOptions, onChange: (option) => setDraft((prev) => ({ ...prev, minSeconds: option.data })) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", disabled: !canReset, onClick: reset, children: t("editor.artwork.resetFilters") })] }) }) }));
+                            } }) }), showScope ? (SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.scope"), selectedOption: draftScope, rgOptions: scopeOptions, onChange: (option) => setDraftScope(option.data) })) : null, SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterSourceHeading"), selectedOption: draft.source, rgOptions: sourceOptions, onChange: (option) => setDraft((prev) => ({ ...prev, source: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterActivityHeading"), selectedOption: draft.activity, rgOptions: activityOptions, onChange: (option) => setDraft((prev) => ({ ...prev, activity: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterFinishedHeading"), selectedOption: draft.finished ?? "all", rgOptions: finishedOptions, onChange: (option) => setDraft((prev) => ({ ...prev, finished: option.data })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeScreens.filterMinTimeHeading"), selectedOption: draft.minSeconds, rgOptions: minTimeOptions, onChange: (option) => setDraft((prev) => ({ ...prev, minSeconds: option.data })) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", disabled: !canReset, onClick: reset, children: t("editor.artwork.resetFilters") })] }) }) }));
 }
 
 const REPORT_TABS = ["weekly", "monthly", "allTime"];
@@ -77150,6 +77793,8 @@ const sortLinesIcon$2 = (SP_JSX.jsxs("svg", { width: "16", height: "14", viewBox
 function ReportsPage() {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
+    const finishedRevision = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
     const [initialReturn] = SP_REACT.useState(() => reportsReturnStore.consume(PLAYTIME_ROUTES.reports));
     const [tab, setTab] = SP_REACT.useState(() => initialReturn?.tab ?? "weekly");
@@ -77485,7 +78130,12 @@ function ReportsPage() {
             : aggregatedGames;
         return sortPeriodGames(raw, snapshot.settings.selectedSortByOption);
     }, [tab, overall, allTimeSummaryData, aggregatedGames, snapshot.settings.selectedSortByOption]);
-    const filteredGames = SP_REACT.useMemo(() => applyReportFilters(allPeriodGames, filters, recentIds), [allPeriodGames, filters, recentIds]);
+    SP_REACT.useEffect(() => {
+        if (!available)
+            return;
+        void finishedBadgeController.refreshFromBackend();
+    }, [available, snapshot.currentUser]);
+    const filteredGames = SP_REACT.useMemo(() => applyReportFilters(allPeriodGames, filters, recentIds, (gameId) => finishedBadgeController.isGameFinished(gameId)), [allPeriodGames, filters, recentIds, finishedRevision]);
     const totalTime = tab === "allTime"
         ? overall.reduce((total, item) => total + item.totalTime, 0)
         : daily?.data.reduce((total, day) => total + day.total, 0) ?? 0;
@@ -77683,7 +78333,22 @@ function ReportsPage() {
                                                     ? t("playtimeScreens.filterSourceSteam")
                                                     : t("playtimeScreens.filterSourceNonSteam") })) : null, filters.activity !== "any" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.activity === "recent"
                                                     ? t("playtimeScreens.filterActivityRecent")
-                                                    : t("playtimeScreens.filterActivityMulti") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: tab, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, onActivate: () => openGame(item.game.id) }, item.game.id))) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noGameActivity") })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
+                                                    : t("playtimeScreens.filterActivityMulti") })) : null, (filters.finished ?? "all") !== "all" ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: filters.finished === "finished"
+                                                    ? t("playtimeScreens.filterFinishedOnly")
+                                                    : t("playtimeScreens.filterUnfinishedOnly") })) : null, filters.minSeconds > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent`, children: t(minSecondsLabelKey(filters.minSeconds)) })) : null, SP_JSX.jsx(FocusableButton, { "data-reports-action": "clear-filters", className: `${playtimeReportsClass}__pill ${playtimeReportsClass}__pill--accent ${playtimeReportsClass}__pill--clear`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), onOKActionDescription: t("playtimeScreens.clearFilters"), children: t("playtimeScreens.clearFilters") })] })) : null, SP_JSX.jsx(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__game-list`, children: shownGames.length > 0 ? shownGames.map((item, index) => {
+                                            const rowFinished = finishedBadgeController.isGameFinished(item.game.id);
+                                            const openRowMenu = (opener) => {
+                                                const currentlyFinished = finishedBadgeController.isGameFinished(item.game.id);
+                                                DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: item.game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => {
+                                                                void finishedBadgeController.toggleGameFinished(item.game.id, item.game.name);
+                                                            }, children: currentlyFinished
+                                                                ? t("contextMenu.unmarkFinished")
+                                                                : t("contextMenu.markFinished") }), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openGame(item.game.id), children: t("playtimeScreens.gameActivityActionHint") })] }), opener ?? undefined);
+                                            };
+                                            return (SP_JSX.jsx(PlayTimeGameRow, { gameId: item.game.id, title: item.game.name, seconds: item.totalTime, maxSeconds: maxGameTime, totalPeriodSeconds: totalTime, sharePeriod: tab, sessions: item.sessions, lastPlayedLabel: item.lastSession ? formatPlaytimeDate(item.lastSession) : undefined, displayTime: displayTime, coverScale: snapshot.settings.coverScale, recent: tab === "allTime" && recentIds.has(item.game.id), barColor: barColorByGameId.get(item.game.id), resolvedCoverUrl: resolvedCovers[item.game.id], onCoverMissing: handleCoverMissing, focusKey: gameFocusKey(item.game.id), initialFocus: index === 0, finished: rowFinished, finishedBadgeSettings: finishedSnapshot.settings, onActivate: () => openGame(item.game.id), onMenuAction: openRowMenu, menuActionDescription: rowFinished
+                                                    ? t("contextMenu.unmarkFinished")
+                                                    : t("contextMenu.markFinished") }, item.game.id));
+                                        }) : activeFilterCount > 0 && allPeriodGames.length > 0 ? (SP_JSX.jsxs(PlayTimeMessage, { children: [SP_JSX.jsx("div", { children: t("playtimeScreens.noMatchingGames") }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => applyReportFiltersState({ ...DEFAULT_REPORTS_FILTER }), children: t("playtimeScreens.clearFilters") })] })) : (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noGameActivity") })) }), filteredGames.length > GAME_PAGE_SIZE ? (SP_JSX.jsx("div", { style: { marginTop: 12 }, children: SP_JSX.jsx(PeriodPager, { label: `${formatNumber(gameStart + 1)}–${formatNumber(gameStart + shownGames.length)} / ${formatNumber(filteredGames.length)}`, hasPrevious: safeGamePage > 0, hasNext: gameStart + GAME_PAGE_SIZE < filteredGames.length, onPrevious: () => {
                                                 returnFocusKeyRef.current = null;
                                                 pendingPageScrollResetRef.current = true;
                                                 setGamePage(safeGamePage - 1);
@@ -77735,6 +78400,8 @@ const sessionSortLabelKey = (sort) => {
 function GameActivityPage({ gameId }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+    const finishedSnapshot = SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribe(listener), () => finishedBadgeController.getSnapshot());
+    SP_REACT.useSyncExternalStore((listener) => finishedBadgeController.subscribeFinishedState(listener), () => finishedBadgeController.getFinishedRevision());
     const showOwned = useOwnedModals();
     const setupSnapshot = SP_REACT.useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
     const [localDeviceId, setLocalDeviceId] = SP_REACT.useState(setupSnapshot.syncStatus?.device_id ?? "");
@@ -77755,6 +78422,7 @@ function GameActivityPage({ gameId }) {
     const [overall, setOverall] = SP_REACT.useState([]);
     const [firstSessionDate, setFirstSessionDate] = SP_REACT.useState(null);
     const [resolvedCoverUrl, setResolvedCoverUrl] = SP_REACT.useState(undefined);
+    const [togglingFinished, setTogglingFinished] = SP_REACT.useState(false);
     const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
     const [loading, setLoading] = SP_REACT.useState(true);
     const [dailyLoading, setDailyLoading] = SP_REACT.useState(true);
@@ -77771,6 +78439,17 @@ function GameActivityPage({ gameId }) {
     const activeViewRef = SP_REACT.useRef(view);
     activeViewRef.current = view;
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    SP_REACT.useEffect(() => {
+        if (!available)
+            return;
+        void finishedBadgeController.refreshFromBackend();
+    }, [available, snapshot.currentUser]);
+    const gameFinished = Boolean(gameId) && finishedBadgeController.isGameFinished(gameId);
+    const finishedPalette = resolveAccentPalette(finishedSnapshot.settings.accent, finishedSnapshot.settings.customAccentColor);
+    const finishedBtnStyle = {
+        "--dm-pt-fin-accent": finishedPalette.hex,
+        "--dm-pt-fin-rgb": finishedPalette.rgb,
+    };
     const year = new Date().getFullYear() + periodOffset;
     const weekStartsOn = snapshot.settings.weekStartsOn;
     const range = SP_REACT.useMemo(() => (view === "yearly"
@@ -78275,7 +78954,16 @@ function GameActivityPage({ gameId }) {
         content = (SP_JSX.jsx(PlayTimeEmptyFocus, { children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: t("playtimeScreens.missingGameId") }) }));
     }
     else {
-        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__header-inner`, children: [SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-identity`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-mini-cover`, "aria-hidden": "true", children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: gameName, coverUrls: miniCoverUrls, onCoverMissing: requestMissingCover }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${source === "steam" ? `${playtimeReportsClass}__activity-badge--accent` : ""}`, children: source === "steam" ? t("playtimeScreens.filterSourceSteam") : t("playtimeScreens.filterSourceNonSteam") }), showDeviceShare ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${playtimeReportsClass}__activity-badge--merged`, children: t("playtimeScreens.multiDeviceBadge", { value: formatNumber(deviceSegments.length) }) })) : null] }), subtitleParts.length > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: subtitleParts.join(" · ") })) : null] })] }) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tabs-bar ${playtimeReportsClass}__activity-tabs-bar`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tabs-cluster`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleView(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: ACTIVITY_VIEWS.map((item) => (SP_JSX.jsx(DFL.Focusable, { "data-activity-view": item, className: `${playtimeReportsClass}__tab${item === view ? " is-active" : ""}`, preferredFocus: item === view, noFocusRing: true, onGamepadFocus: () => changeView(item), onActivate: () => changeView(item), onClick: () => changeView(item), children: t(item === "yearly"
+        topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__header-inner`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-identity`, children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__activity-mini-cover`, "aria-hidden": "true", children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: gameName, coverUrls: miniCoverUrls, onCoverMissing: requestMissingCover }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-row`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: gameName }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${source === "steam" ? `${playtimeReportsClass}__activity-badge--accent` : ""}`, children: source === "steam" ? t("playtimeScreens.filterSourceSteam") : t("playtimeScreens.filterSourceNonSteam") }), showDeviceShare ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-badge ${playtimeReportsClass}__activity-badge--merged`, children: t("playtimeScreens.multiDeviceBadge", { value: formatNumber(deviceSegments.length) }) })) : null] }), subtitleParts.length > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: subtitleParts.join(" · ") })) : null] })] }), SP_JSX.jsxs(FocusableButton, { "data-activity-action": "toggle-finished", className: `${playtimeReportsClass}__activity-fin-btn${gameFinished ? " is-finished" : ""}`, style: finishedBtnStyle, disabled: togglingFinished, onClick: () => {
+                                            if (togglingFinished)
+                                                return;
+                                            setTogglingFinished(true);
+                                            void finishedBadgeController
+                                                .toggleGameFinished(gameId, gameName)
+                                                .finally(() => setTogglingFinished(false));
+                                        }, onOKActionDescription: gameFinished
+                                            ? t("contextMenu.unmarkFinished")
+                                            : t("contextMenu.markFinished"), children: [gameFinished ? (renderFinishedGlyph(finishedSnapshot.settings.icon === "none" ? "check" : finishedSnapshot.settings.icon)) : (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.6", strokeLinecap: "round", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M12 5v14M5 12h14" }) })), SP_JSX.jsx("span", { children: gameFinished ? t("finished.coverLabel") : t("contextMenu.markFinished") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tabs-bar ${playtimeReportsClass}__activity-tabs-bar`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__tabs-cluster`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperLeft"), onClick: () => cycleView(-1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.LeftBumper }) }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__tab-list`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: ACTIVITY_VIEWS.map((item) => (SP_JSX.jsx(DFL.Focusable, { "data-activity-view": item, className: `${playtimeReportsClass}__tab${item === view ? " is-active" : ""}`, preferredFocus: item === view, noFocusRing: true, onGamepadFocus: () => changeView(item), onActivate: () => changeView(item), onClick: () => changeView(item), children: t(item === "yearly"
                                                         ? "playtimeScreens.yearly"
                                                         : item === "monthly"
                                                             ? "playtimeScreens.monthly"
