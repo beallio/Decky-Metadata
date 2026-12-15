@@ -281,6 +281,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     Ok(normalized.clone().unwrap_or(Value::Null))
                 })
                 .await?;
+            let finished_flag = normalized
+                .as_ref()
+                .and_then(|entry| entry.get("finished"))
+                .and_then(Value::as_bool)
+                == Some(true);
+            metadata::sync_finished_to_playtime(&state, &app_id.to_string(), finished_flag).await;
             crate::hltb::forget(&state, &json!(app_id)).await;
             Ok(saved)
         }
@@ -1346,7 +1352,9 @@ mod tests {
             "style": "banner",
             "coverPosition": "top-right",
             "accent": "gold",
-            "icon": "trophy",
+            "icon": "none",
+            "opacity": 75,
+            "customAccentColor": "#e06c75",
         });
         assert_eq!(call("set_finished_badge_settings", vec![updated.clone()]).await.unwrap(), updated);
         assert_eq!(call("get_finished_badge_settings", Vec::new()).await.unwrap(), updated);
@@ -1382,6 +1390,104 @@ mod tests {
 
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn finished_flags_sync_through_playtime_snapshots_across_devices() {
+        let (root_a, state_a) = test_state(None).await;
+        let (root_b, state_b) = test_state(None).await;
+        let sync_dir = root_a.join("shared-sync");
+        std::fs::create_dir_all(&sync_dir).unwrap();
+
+        let dev_a = "11111111111111111111111111111111";
+        let dev_b = "22222222222222222222222222222222";
+        state_a.playtime.db.set_device_id(dev_a);
+        state_b.playtime.db.set_device_id(dev_b);
+
+        state_a
+            .playtime
+            .db
+            .set_current_user(&state_a.playtime.runtime_root, "76561198000000001")
+            .await
+            .unwrap();
+        state_b
+            .playtime
+            .db
+            .set_current_user(&state_b.playtime.runtime_root, "76561198000000001")
+            .await
+            .unwrap();
+
+        // Device A marks Steam game 65540 and shortcut 0x8000_0042 as finished.
+        dispatch(Arc::clone(&state_a), "set_game_finished", vec![json!(65540), json!(true)])
+            .await
+            .unwrap();
+        dispatch(
+            Arc::clone(&state_a),
+            "set_game_finished",
+            vec![json!(0x8000_0042u32), json!(true), json!("Chrono Trigger")],
+        )
+        .await
+        .unwrap();
+
+        // Publish snapshot from A and import into B.
+        let db_a = crate::playtime::db::db_path(&state_a.playtime.runtime_root, "76561198000000001");
+        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a).unwrap();
+        let sync_dir_b = sync_dir.clone();
+        state_b
+            .playtime
+            .db
+            .with_conn(move |conn| {
+                crate::playtime::sync::snapshot::import_peers(conn, &sync_dir_b, dev_b).map(|_| ())
+            })
+            .await
+            .unwrap();
+        crate::metadata::reconcile_finished_with_playtime(&state_b)
+            .await
+            .unwrap();
+
+        // Device B now sees both games as finished in decky_metadata.json.
+        let b_steam = dispatch(Arc::clone(&state_b), "get_steam_override", vec![json!(65540)])
+            .await
+            .unwrap();
+        assert_eq!(b_steam["finished"], true);
+        let b_shortcut = serde_json::from_str::<Value>(
+            dispatch_raw(&state_b, "get_metadata", &[json!(0x8000_0042u32)])
+                .await
+                .unwrap()
+                .get(),
+        )
+        .unwrap();
+        assert_eq!(b_shortcut["finished"], true);
+
+        // Device B unmarks Steam game 65540 (newer timestamp), publishes, and A imports.
+        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        dispatch(Arc::clone(&state_b), "set_game_finished", vec![json!(65540), json!(false)])
+            .await
+            .unwrap();
+        let db_b = crate::playtime::db::db_path(&state_b.playtime.runtime_root, "76561198000000001");
+        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b).unwrap();
+        let sync_dir_a = sync_dir.clone();
+        state_a
+            .playtime
+            .db
+            .with_conn(move |conn| {
+                crate::playtime::sync::snapshot::import_peers(conn, &sync_dir_a, dev_a).map(|_| ())
+            })
+            .await
+            .unwrap();
+        crate::metadata::reconcile_finished_with_playtime(&state_a)
+            .await
+            .unwrap();
+
+        let a_steam_after = dispatch(Arc::clone(&state_a), "get_steam_override", vec![json!(65540)])
+            .await
+            .unwrap();
+        assert_eq!(a_steam_after, Value::Null);
+
+        state_a.shutdown().await.unwrap();
+        state_b.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root_a);
+        let _ = std::fs::remove_dir_all(root_b);
     }
 
     #[tokio::test]

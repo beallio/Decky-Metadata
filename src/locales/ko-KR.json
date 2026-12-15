@@ -529,7 +529,23 @@
       "iconLabel": "Indicator icon",
       "iconDescription": "Choose the icon shown inside the indicator.",
       "iconCheck": "Checkmark",
-      "iconTrophy": "Trophy"
+      "iconTrophy": "Trophy",
+      "iconStar": "Star",
+      "iconCrown": "Crown",
+      "iconFlag": "Flag",
+      "iconMedal": "Medal",
+      "iconNone": "None",
+      "opacityLabel": "Badge opacity",
+      "opacityDescription": "Adjust how translucent finished cover indicators appear.",
+      "advancedHeading": "Advanced",
+      "customColorEnableLabel": "Use custom accent color",
+      "customColorEnableDescription": "Override the preset accent color with a custom color.",
+      "customColorPreviewLabel": "Color preview",
+      "customHueLabel": "Hue",
+      "customSaturationLabel": "Saturation",
+      "customLightnessLabel": "Lightness",
+      "customColorResetLabel": "Reset custom accent color",
+      "customColorResetAction": "Reset"
     }
   },
   "playtimeScreens": {

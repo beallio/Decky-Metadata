@@ -5,6 +5,7 @@ vi.mock("@decky/ui", () => ({
   findInReactTree: vi.fn(),
 }));
 vi.mock("../backend", () => ({
+  getAllMetadata: vi.fn(async () => ({})),
   getAllSteamOverrides: vi.fn(async () => ({})),
   getFinishedBadgeSettings: vi.fn(),
   setFinishedBadgeSettings: vi.fn(),

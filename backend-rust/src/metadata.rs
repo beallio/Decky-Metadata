@@ -620,8 +620,149 @@ pub async fn save_guarded(
                 )
             })
             .await;
+        if expected.is_none() {
+            sync_finished_to_playtime(
+                state,
+                &key,
+                cleaned.get("finished").and_then(Value::as_bool) == Some(true),
+            )
+            .await;
+        }
     }
     Ok(saved)
+}
+
+pub async fn sync_finished_to_playtime(
+    state: &crate::state::AppState,
+    game_id: &str,
+    finished: bool,
+) {
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64;
+    let _ = state
+        .playtime
+        .db
+        .set_game_finished(game_id.to_owned(), finished, now_ms)
+        .await;
+}
+
+/// Reconciles `finished` flags between local `decky_metadata.json` (`metadata` and
+/// `steam_overrides`) and the active PlayTime SQLite `game_finished` table so
+/// PlayTime sync (Syncthing & Cloudflare R2) replicates finished games across devices.
+pub async fn reconcile_finished_with_playtime(
+    state: &crate::state::AppState,
+) -> Result<usize, String> {
+    if state.playtime.db.current_user().is_none() {
+        return Ok(0);
+    }
+    let local_finished = {
+        let store = state.store().await?;
+        let data = store.data();
+        let mut entries: Vec<(String, i64)> = Vec::new();
+        if let Some(metadata) = data["metadata"].as_object() {
+            for (key, record) in metadata {
+                if record.get("finished").and_then(Value::as_bool) == Some(true) {
+                    let ts = safe_int(&record["updated_at"]).unwrap_or(1).max(1) * 1000;
+                    entries.push((key.clone(), ts));
+                }
+            }
+        }
+        if let Some(overrides) = data["steam_overrides"].as_object() {
+            for (key, record) in overrides {
+                if record.get("finished").and_then(Value::as_bool) == Some(true) {
+                    entries.push((key.clone(), 1));
+                }
+            }
+        }
+        entries
+    };
+    let Some(synced_rows) = state
+        .playtime
+        .db
+        .seed_and_read_finished(local_finished)
+        .await?
+    else {
+        return Ok(0);
+    };
+    let index = state.delisted.lock().await.clone();
+    let updated_count = state
+        .change(move |transaction| {
+            let mut changed = 0usize;
+            for (game_id, finished, _updated_at) in synced_rows {
+                let Some(parsed_id) =
+                    crate::storage::positive_shortcut_app_id(&Value::String(game_id.clone()))
+                else {
+                    continue;
+                };
+                let key = parsed_id.to_string();
+                if parsed_id < 0x8000_0000 {
+                    let current = transaction
+                        .get(&["steam_overrides", &key])
+                        .and_then(Value::as_object)
+                        .cloned()
+                        .unwrap_or_default();
+                    let was_finished =
+                        current.get("finished").and_then(Value::as_bool) == Some(true);
+                    if was_finished == finished {
+                        continue;
+                    }
+                    let mut next = current;
+                    if finished {
+                        next.insert("finished".to_owned(), Value::Bool(true));
+                    } else {
+                        next.remove("finished");
+                    }
+                    let normalized =
+                        crate::storage::validate_steam_override(&Value::Object(next))?;
+                    match normalized {
+                        Some(entry) => {
+                            transaction.set(&["steam_overrides", &key], entry)?;
+                        }
+                        None => {
+                            transaction.remove(&["steam_overrides", &key])?;
+                        }
+                    }
+                    changed += 1;
+                } else {
+                    let existing = transaction
+                        .get(&["metadata", &key])
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    let was_finished =
+                        existing.get("finished").and_then(Value::as_bool) == Some(true);
+                    if was_finished == finished {
+                        continue;
+                    }
+                    let mut updated = match existing.as_object() {
+                        Some(object) => object.clone(),
+                        None => {
+                            if !finished {
+                                continue;
+                            }
+                            let mut created = Map::new();
+                            created.insert("title".to_owned(), Value::String(key.clone()));
+                            created.insert("source".to_owned(), Value::String("manual".to_owned()));
+                            created
+                        }
+                    };
+                    updated.insert("finished".to_owned(), Value::Bool(finished));
+                    let cleaned = prepare_save(
+                        &existing,
+                        Value::Object(updated),
+                        true,
+                        None,
+                        index.as_deref().unwrap_or(&Value::Null),
+                    )?;
+                    transaction.set(&["metadata", &key], cleaned)?;
+                    changed += 1;
+                }
+            }
+            Ok(changed)
+        })
+        .await?;
+    Ok(updated_count)
 }
 
 pub async fn set_finished(
@@ -634,6 +775,7 @@ pub async fn set_finished(
         .ok_or_else(|| "invalid_app_id".to_owned())?;
     let key = parsed_id.to_string();
     if parsed_id < 0x8000_0000 {
+        let key_for_sync = key.clone();
         let saved = state
             .change(move |transaction| {
                 let mut next = transaction
@@ -658,6 +800,7 @@ pub async fn set_finished(
                 Ok(normalized.unwrap_or(Value::Null))
             })
             .await?;
+        sync_finished_to_playtime(state, &key_for_sync, finished).await;
         return Ok(json!({
             "kind": "steam_override",
             "finished": finished,
@@ -666,6 +809,7 @@ pub async fn set_finished(
     }
 
     let index = state.delisted.lock().await.clone();
+    let key_for_sync = key.clone();
     let fallback_title = title_hint
         .map(str::trim)
         .filter(|value| !value.is_empty())
@@ -701,6 +845,7 @@ pub async fn set_finished(
             Ok(cleaned)
         })
         .await?;
+    sync_finished_to_playtime(state, &key_for_sync, finished).await;
     Ok(json!({
         "kind": "metadata",
         "finished": finished,

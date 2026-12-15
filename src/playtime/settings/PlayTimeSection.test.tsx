@@ -105,6 +105,9 @@ vi.mock("react", async (importOriginal) => {
   };
 });
 vi.mock("@decky/api", () => ({ openFilePicker: harness.openFilePicker }));
+vi.mock("../../finished/controller", () => ({
+  finishedBadgeController: { refreshFromBackend: vi.fn(async () => undefined) },
+}));
 vi.mock("@decky/ui", () => ({
   ButtonItem: "ButtonItem",
   ConfirmModal: "ConfirmModal",

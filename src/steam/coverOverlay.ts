@@ -16,7 +16,7 @@ export const CLASSIC_COVER_CLASS = "_1pwP4eeP1zQD7PEgmsep0W";
 export const CLASSIC_FOOTER_CLASS = "_3BPFqWN5T-x8njyrRYM1CX";
 export const CLASSIC_OVERLAY_CLASS = "_2GRcKrPZsMSF6glMPRMZei";
 
-const APP_ID_FROM_SRC = /\/(?:assets|customimages)\/(\d+)/;
+const APP_ID_FROM_SRC = /\/(?:assets|customimages|librarycache)\/(\d+)/;
 
 type CoverClassModule = {
   LibraryItemBox?: string;
@@ -97,18 +97,72 @@ export const buildCoverFocusSelector = (
     ]),
   ].join(",\n");
 
-export const currentCoverSurface = (): CoverSurface | null => {
+export const currentCoverPathname = (): string | undefined => {
   const mainWindow = Router.WindowStore?.GamepadUIMainWindowInstance as unknown as {
     m_history?: { location?: { pathname?: string } };
   } | undefined;
-  return coverSurfaceForPath(mainWindow?.m_history?.location?.pathname);
+  return mainWindow?.m_history?.location?.pathname;
+};
+
+export const currentCoverSurface = (): CoverSurface | null =>
+  coverSurfaceForPath(currentCoverPathname());
+
+export const subscribeCoverRouteChanges = (listener: () => void): (() => void) => {
+  try {
+    const mainWindow = Router.WindowStore?.GamepadUIMainWindowInstance as unknown as {
+      m_history?: { listen?: (cb: () => void) => (() => void) | void };
+    } | undefined;
+    const unlisten = mainWindow?.m_history?.listen?.(listener);
+    if (typeof unlisten === "function") return unlisten;
+  } catch {
+    // History listener is optional; mutation observer & periodic sync still cover changes.
+  }
+  return () => undefined;
+};
+
+const validAppId = (raw: unknown): number | null => {
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+};
+
+/**
+ * Fallback for covers whose artwork is missing/default and that carry no `data-id`.
+ * Reads only scalar `appid` / `navKey` props off the cover element's own fiber chain
+ * (bounded to 4 ancestors, never touching MobX store collections).
+ */
+const appIdFromOwnFiber = (cover: Element): number | null => {
+  try {
+    const fiberKey = Object.keys(cover).find(
+      (key) => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$"),
+    );
+    let fiber: any = fiberKey ? (cover as unknown as Record<string, unknown>)[fiberKey] : undefined;
+    for (let depth = 0; fiber && depth < 5; depth += 1) {
+      const props = fiber.memoizedProps;
+      if (props && typeof props === "object") {
+        const direct = validAppId(props.appid ?? props.app?.appid ?? props.overview?.appid);
+        if (direct !== null) return direct;
+        if (typeof props.navKey === "string" && props.navKey.startsWith("appportrait_")) {
+          const fromNav = validAppId(props.navKey.slice("appportrait_".length));
+          if (fromNav !== null) return fromNav;
+        }
+      }
+      fiber = fiber.return;
+    }
+  } catch {
+    // Fiber inspection is optional.
+  }
+  return null;
 };
 
 export const appIdFromCover = (cover: Element): number | null => {
   const tileId = cover.closest("[data-id]")?.getAttribute("data-id");
-  const imageId = cover.querySelector("img")?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
-  const id = Number(tileId || imageId);
-  return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+  const fromTile = validAppId(tileId);
+  if (fromTile !== null) return fromTile;
+  const img = cover.querySelector("img");
+  const imageId = img?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
+  const fromImg = validAppId(imageId);
+  if (fromImg !== null) return fromImg;
+  return appIdFromOwnFiber(cover);
 };
 
 export const resolveNativeCreateRoot = (): NativeRootCreator => {
@@ -129,6 +183,152 @@ export const findBigPictureCoverDocument = (coverSelector: string): Document | n
       ? (candidate as Document)
       : undefined,
   ) ?? null;
+
+/** Coalesce DOM/portal work to at most once per animation frame in the popup window. */
+export const scheduleCoverFrame = (doc: Document | null, callback: () => void): (() => void) => {
+  const raf = doc?.defaultView?.requestAnimationFrame;
+  const cancelRaf = doc?.defaultView?.cancelAnimationFrame;
+  if (typeof raf === "function") {
+    const id = raf.call(doc!.defaultView, callback);
+    return () => {
+      if (typeof cancelRaf === "function") cancelRaf.call(doc!.defaultView, id);
+    };
+  }
+  let cancelled = false;
+  queueMicrotask(() => {
+    if (!cancelled) callback();
+  });
+  return () => {
+    cancelled = true;
+  };
+};
+
+type SharedDocumentObserver = {
+  observer: MutationObserver;
+  listeners: Set<(covers: Element[]) => void>;
+  coverSelector: string;
+  ignoredHostSelectors: Set<string>;
+  affected: Set<Element>;
+  cancelFrame: (() => void) | null;
+};
+
+const sharedObservers = new WeakMap<Document, SharedDocumentObserver>();
+
+const isIgnoredHostNode = (node: Element, ignoredSelectors: Set<string>): boolean => {
+  for (const selector of ignoredSelectors) {
+    const host = node.closest(selector);
+    if (host && host !== node) return true;
+    if (host === node) return true;
+  }
+  return false;
+};
+
+/**
+ * Share ONE `document.body` MutationObserver across all cover-badge overlays
+ * (ProtonDB + Finished) and coalesce affected covers into a single animation frame
+ * so rapid Library/Home scrolling triggers at most one batch per frame.
+ */
+export const subscribeCoverMutations = (
+  doc: Document,
+  coverSelector: string,
+  ignoredHostClass: string,
+  listener: (covers: Element[]) => void,
+): (() => void) => {
+  const ignoredSelector = `.${ignoredHostClass}`;
+  let entry = sharedObservers.get(doc);
+  if (!entry) {
+    const popup = doc.defaultView;
+    if (!popup || !doc.body) return () => undefined;
+    const Observer = Reflect.get(popup, "MutationObserver") as typeof MutationObserver;
+    const affected = new Set<Element>();
+    const listeners = new Set<(covers: Element[]) => void>();
+    const ignoredHostSelectors = new Set<string>([ignoredSelector]);
+
+    const state: SharedDocumentObserver = {
+      observer: null as unknown as MutationObserver,
+      listeners,
+      coverSelector,
+      ignoredHostSelectors,
+      affected,
+      cancelFrame: null,
+    };
+
+    const collect = (node: Node): void => {
+      if (node.nodeType !== 1) return;
+      const el = node as Element;
+      if (isIgnoredHostNode(el, state.ignoredHostSelectors)) return;
+      const cover = el.closest(state.coverSelector);
+      if (cover) {
+        state.affected.add(cover);
+        return;
+      }
+      if (el.childElementCount > 0) {
+        const descendants = el.querySelectorAll(state.coverSelector);
+        for (let i = 0; i < descendants.length; i += 1) {
+          state.affected.add(descendants[i]);
+        }
+      }
+    };
+
+    const observer = new Observer((records) => {
+      for (let i = 0; i < records.length; i += 1) {
+        const record = records[i];
+        const target = record.target;
+        if (target.nodeType === 1 && isIgnoredHostNode(target as Element, state.ignoredHostSelectors)) {
+          continue;
+        }
+        if (record.type === "attributes") {
+          collect(target);
+          continue;
+        }
+        collect(target);
+        for (let j = 0; j < record.addedNodes.length; j += 1) collect(record.addedNodes[j]);
+        for (let j = 0; j < record.removedNodes.length; j += 1) collect(record.removedNodes[j]);
+      }
+      if (state.affected.size === 0 || state.cancelFrame !== null) return;
+      state.cancelFrame = scheduleCoverFrame(doc, () => {
+        state.cancelFrame = null;
+        const batch = Array.from(state.affected);
+        state.affected.clear();
+        if (batch.length === 0) return;
+        for (const cb of Array.from(state.listeners)) {
+          try {
+            cb(batch);
+          } catch {
+            // One cover overlay error must not disrupt sibling overlays.
+          }
+        }
+      });
+    });
+
+    observer.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["src", "data-id"],
+    });
+    state.observer = observer;
+    sharedObservers.set(doc, state);
+    entry = state;
+  } else {
+    entry.coverSelector = coverSelector;
+    entry.ignoredHostSelectors.add(ignoredSelector);
+  }
+
+  entry.listeners.add(listener);
+  return () => {
+    const current = sharedObservers.get(doc);
+    if (!current) return;
+    current.listeners.delete(listener);
+    if (current.listeners.size === 0) {
+      current.cancelFrame?.();
+      current.cancelFrame = null;
+      current.observer.disconnect();
+      current.affected.clear();
+      sharedObservers.delete(doc);
+    }
+  };
+};
 
 /** Test-only reset for the cached Steam CSS class module. */
 export const resetCoverClassModuleCacheForTests = (): void => {

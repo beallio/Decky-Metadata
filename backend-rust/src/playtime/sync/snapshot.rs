@@ -190,6 +190,24 @@ fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(
             )
             .map_err(database_error)?;
     }
+    let has_finished: bool = transaction
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM source.sqlite_master WHERE type='table' AND name='game_finished')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap_or(false);
+    if has_finished {
+        transaction
+            .execute(
+                "CREATE TABLE game_finished AS
+                 SELECT game_id,finished,updated_at,device_id
+                 FROM source.game_finished
+                 WHERE game_id IS NOT NULL AND game_id != '' AND finished IN (0, 1)",
+                [],
+            )
+            .map_err(database_error)?;
+    }
     transaction.commit().map_err(database_error)?;
     Ok(())
 }
@@ -522,6 +540,35 @@ pub(crate) fn import_validated_peer_files(
                      WHERE game_cover_cache.cover_url IS NULL
                         OR excluded.checked_at > game_cover_cache.checked_at",
                     [&file.device_id],
+                )?;
+            }
+            let peer_has_finished: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM peer.sqlite_master WHERE type='table' AND name='game_finished')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            let local_has_finished: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_finished')",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            if peer_has_finished && local_has_finished {
+                conn.execute(
+                    "INSERT INTO game_finished(game_id,finished,updated_at,device_id)
+                     SELECT game_id,finished,updated_at,device_id FROM peer.game_finished
+                     WHERE game_id IS NOT NULL AND game_id != '' AND finished IN (0, 1)
+                     ON CONFLICT(game_id) DO UPDATE SET
+                        finished=excluded.finished,
+                        updated_at=excluded.updated_at,
+                        device_id=excluded.device_id
+                     WHERE excluded.updated_at > game_finished.updated_at
+                        OR (excluded.updated_at = game_finished.updated_at
+                            AND excluded.device_id > game_finished.device_id)",
+                    [],
                 )?;
             }
             conn.execute(

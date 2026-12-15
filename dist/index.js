@@ -3326,7 +3326,23 @@ var qam$o = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$o = {
@@ -4828,7 +4844,23 @@ var qam$n = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$n = {
@@ -6312,7 +6344,23 @@ var qam$m = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$m = {
@@ -7804,7 +7852,23 @@ var qam$l = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$l = {
@@ -9286,7 +9350,23 @@ var qam$k = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$k = {
@@ -10768,7 +10848,23 @@ var qam$j = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$j = {
@@ -12251,7 +12347,23 @@ var qam$i = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$i = {
@@ -13738,7 +13850,23 @@ var qam$h = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$h = {
@@ -15221,7 +15349,23 @@ var qam$g = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$g = {
@@ -16709,7 +16853,23 @@ var qam$f = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$f = {
@@ -18195,7 +18355,23 @@ var qam$e = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$e = {
@@ -19672,7 +19848,23 @@ var qam$d = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$d = {
@@ -21153,7 +21345,23 @@ var qam$c = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$c = {
@@ -22630,7 +22838,23 @@ var qam$b = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$b = {
@@ -24114,7 +24338,23 @@ var qam$a = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$a = {
@@ -25607,7 +25847,23 @@ var qam$9 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$9 = {
@@ -27095,7 +27351,23 @@ var qam$8 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$8 = {
@@ -28583,7 +28855,23 @@ var qam$7 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$7 = {
@@ -30072,7 +30360,23 @@ var qam$6 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$6 = {
@@ -31564,7 +31868,23 @@ var qam$5 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$5 = {
@@ -33046,7 +33366,23 @@ var qam$4 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$4 = {
@@ -34528,7 +34864,23 @@ var qam$3 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$3 = {
@@ -36012,7 +36364,23 @@ var qam$2 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$2 = {
@@ -37503,7 +37871,23 @@ var qam$1 = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens$1 = {
@@ -38979,7 +39363,23 @@ var qam = {
 		iconLabel: "Indicator icon",
 		iconDescription: "Choose the icon shown inside the indicator.",
 		iconCheck: "Checkmark",
-		iconTrophy: "Trophy"
+		iconTrophy: "Trophy",
+		iconStar: "Star",
+		iconCrown: "Crown",
+		iconFlag: "Flag",
+		iconMedal: "Medal",
+		iconNone: "None",
+		opacityLabel: "Badge opacity",
+		opacityDescription: "Adjust how translucent finished cover indicators appear.",
+		advancedHeading: "Advanced",
+		customColorEnableLabel: "Use custom accent color",
+		customColorEnableDescription: "Override the preset accent color with a custom color.",
+		customColorPreviewLabel: "Color preview",
+		customHueLabel: "Hue",
+		customSaturationLabel: "Saturation",
+		customLightnessLabel: "Lightness",
+		customColorResetLabel: "Reset custom accent color",
+		customColorResetAction: "Reset"
 	}
 };
 var playtimeScreens = {
@@ -40456,6 +40856,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M552 64H448V24c0-13.3-10.7-24-24-24H152c-13.3 0-24 10.7-24 24v40H24C10.7 64 0 74.7 0 88v56c0 35.7 22.5 72.4 61.9 100.7 31.5 22.7 69.8 37.1 110 41.7C203.3 338.5 240 360 240 360v72h-48c-35.3 0-64 20.7-64 56v12c0 6.6 5.4 12 12 12h296c6.6 0 12-5.4 12-12v-12c0-35.3-28.7-56-64-56h-48v-72s36.7-21.5 68.1-73.6c40.3-4.6 78.6-19 110-41.7 39.3-28.3 61.9-65 61.9-100.7V88c0-13.3-10.7-24-24-24zM99.3 192.8C74.9 175.2 64 155.6 64 144v-16h64.2c1 32.6 5.8 61.2 12.8 86.2-15.1-5.2-29.2-12.4-41.7-21.4zM512 144c0 16.1-17.7 36.1-35.3 48.8-12.5 9-26.7 16.2-41.8 21.4 7-25 11.8-53.6 12.8-86.2H512v16z"},"child":[]}]})(props);
 }function FaSyncAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M370.72 133.28C339.458 104.008 298.888 87.962 255.848 88c-77.458.068-144.328 53.178-162.791 126.85-1.344 5.363-6.122 9.15-11.651 9.15H24.103c-7.498 0-13.194-6.807-11.807-14.176C33.933 94.924 134.813 8 256 8c66.448 0 126.791 26.136 171.315 68.685L463.03 40.97C478.149 25.851 504 36.559 504 57.941V192c0 13.255-10.745 24-24 24H345.941c-21.382 0-32.09-25.851-16.971-40.971l41.75-41.749zM32 296h134.059c21.382 0 32.09 25.851 16.971 40.971l-41.75 41.75c31.262 29.273 71.835 45.319 114.876 45.28 77.418-.07 144.315-53.144 162.787-126.849 1.344-5.363 6.122-9.15 11.651-9.15h57.304c7.498 0 13.194 6.807 11.807 14.176C478.067 417.076 377.187 504 256 504c-66.448 0-126.791-26.136-171.315-68.685L48.97 471.03C33.851 486.149 8 475.441 8 454.059V320c0-13.255 10.745-24 24-24z"},"child":[]}]})(props);
+}function FaStar (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"},"child":[]}]})(props);
 }function FaSortAmountUpAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M240 96h64a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16h-64a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm0 128h128a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zm256 192H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16h256a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16zm-256-64h192a16 16 0 0 0 16-16v-32a16 16 0 0 0-16-16H240a16 16 0 0 0-16 16v32a16 16 0 0 0 16 16zM16 160h48v304a16 16 0 0 0 16 16h32a16 16 0 0 0 16-16V160h48c14.21 0 21.39-17.24 11.31-27.31l-80-96a16 16 0 0 0-22.62 0l-80 96C-5.35 142.74 1.78 160 16 160z"},"child":[]}]})(props);
 }function FaSortAmountDownAlt (props) {
@@ -40464,6 +40866,8 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm115.7 272l-176 101c-15.8 8.8-35.7-2.5-35.7-21V152c0-18.4 19.8-29.8 35.7-21l176 107c16.4 9.2 16.4 32.9 0 42z"},"child":[]}]})(props);
 }function FaPencilAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M497.9 142.1l-46.1 46.1c-4.7 4.7-12.3 4.7-17 0l-111-111c-4.7-4.7-4.7-12.3 0-17l46.1-46.1c18.7-18.7 49.1-18.7 67.9 0l60.1 60.1c18.8 18.7 18.8 49.1 0 67.9zM284.2 99.8L21.6 362.4.4 483.9c-2.9 16.4 11.4 30.6 27.8 27.8l121.5-21.3 262.6-262.6c4.7-4.7 4.7-12.3 0-17l-111-111c-4.8-4.7-12.4-4.7-17.1 0zM124.1 339.9c-5.5-5.5-5.5-14.3 0-19.8l154-154c5.5-5.5 14.3-5.5 19.8 0s5.5 14.3 0 19.8l-154 154c-5.5 5.5-14.3 5.5-19.8 0zM88 424h48v36.3l-64.5 11.3-31.1-31.1L51.7 376H88v48z"},"child":[]}]})(props);
+}function FaMedal (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M223.75 130.75L154.62 15.54A31.997 31.997 0 0 0 127.18 0H16.03C3.08 0-4.5 14.57 2.92 25.18l111.27 158.96c29.72-27.77 67.52-46.83 109.56-53.39zM495.97 0H384.82c-11.24 0-21.66 5.9-27.44 15.54l-69.13 115.21c42.04 6.56 79.84 25.62 109.56 53.38L509.08 25.18C516.5 14.57 508.92 0 495.97 0zM256 160c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm92.52 157.26l-37.93 36.96 8.97 52.22c1.6 9.36-8.26 16.51-16.65 12.09L256 393.88l-46.9 24.65c-8.4 4.45-18.25-2.74-16.65-12.09l8.97-52.22-37.93-36.96c-6.82-6.64-3.05-18.23 6.35-19.59l52.43-7.64 23.43-47.52c2.11-4.28 6.19-6.39 10.28-6.39 4.11 0 8.22 2.14 10.33 6.39l23.43 47.52 52.43 7.64c9.4 1.36 13.17 12.95 6.35 19.59z"},"child":[]}]})(props);
 }function FaInfo (props) {
   return GenIcon({"attr":{"viewBox":"0 0 192 512"},"child":[{"tag":"path","attr":{"d":"M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"},"child":[]}]})(props);
 }function FaInfoCircle (props) {
@@ -40474,12 +40878,16 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z"},"child":[]}]})(props);
 }function FaFlask (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
+}function FaFlag (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M349.565 98.783C295.978 98.783 251.721 64 184.348 64c-24.955 0-47.309 4.384-68.045 12.013a55.947 55.947 0 0 0 3.586-23.562C118.117 24.015 94.806 1.206 66.338.048 34.345-1.254 8 24.296 8 56c0 19.026 9.497 35.825 24 45.945V488c0 13.255 10.745 24 24 24h16c13.255 0 24-10.745 24-24v-94.4c28.311-12.064 63.582-22.122 114.435-22.122 53.588 0 97.844 34.783 165.217 34.783 48.169 0 86.667-16.294 122.505-40.858C506.84 359.452 512 349.571 512 339.045v-243.1c0-23.393-24.269-38.87-45.485-29.016-34.338 15.948-76.454 31.854-116.95 31.854z"},"child":[]}]})(props);
 }function FaFileAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 384 512"},"child":[{"tag":"path","attr":{"d":"M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z"},"child":[]}]})(props);
 }function FaExclamationTriangle (props) {
   return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.951 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z"},"child":[]}]})(props);
 }function FaDownload (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M216 0h80c13.3 0 24 10.7 24 24v168h87.7c17.8 0 26.7 21.5 14.1 34.1L269.7 378.3c-7.5 7.5-19.8 7.5-27.3 0L90.1 226.1c-12.6-12.6-3.7-34.1 14.1-34.1H192V24c0-13.3 10.7-24 24-24zm296 376v112c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V376c0-13.3 10.7-24 24-24h146.7l49 49c20.1 20.1 52.5 20.1 72.6 0l49-49H488c13.3 0 24 10.7 24 24zm-124 88c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20zm64 0c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20z"},"child":[]}]})(props);
+}function FaCrown (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 640 512"},"child":[{"tag":"path","attr":{"d":"M528 448H112c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h416c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zm64-320c-26.5 0-48 21.5-48 48 0 7.1 1.6 13.7 4.4 19.8L476 239.2c-15.4 9.2-35.3 4-44.2-11.6L350.3 85C361 76.2 368 63 368 48c0-26.5-21.5-48-48-48s-48 21.5-48 48c0 15 7 28.2 17.7 37l-81.5 142.6c-8.9 15.6-28.9 20.8-44.2 11.6l-72.3-43.4c2.7-6 4.4-12.7 4.4-19.8 0-26.5-21.5-48-48-48S0 149.5 0 176s21.5 48 48 48c2.6 0 5.2-.4 7.7-.8L128 416h384l72.3-192.8c2.5.4 5.1.8 7.7.8 26.5 0 48-21.5 48-48s-21.5-48-48-48z"},"child":[]}]})(props);
 }function FaCog (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"},"child":[]}]})(props);
 }function FaClock (props) {
@@ -41188,26 +41596,47 @@ const isNonSteamAppWithoutPatchedMethod = (overview) => {
     const appId = Number(overview?.appid);
     return Number.isFinite(appId) && !!metadataCache[String(appId)];
 };
+let cachedRouteParts = null;
+let cachedRouteString = "";
 const currentRoutePath = () => {
     const steamRouter = steamInternals$1().Router;
     const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
     const windowLocation = steamInternals$1().window;
     const browserLocation = windowLocation?.location;
-    return [
-        location?.pathname,
-        location?.search,
-        location?.hash,
-        windowLocation?.pathname,
-        windowLocation?.search,
-        windowLocation?.hash,
-        windowLocation?.href,
-        browserLocation?.pathname,
-        browserLocation?.search,
-        browserLocation?.hash,
-        browserLocation?.href,
-    ]
-        .filter(Boolean)
-        .join(" ");
+    const p0 = location?.pathname;
+    const p1 = location?.search;
+    const p2 = location?.hash;
+    const p3 = windowLocation?.pathname;
+    const p4 = windowLocation?.search;
+    const p5 = windowLocation?.hash;
+    const p6 = windowLocation?.href;
+    const p7 = browserLocation?.pathname;
+    const p8 = browserLocation?.search;
+    const p9 = browserLocation?.hash;
+    const p10 = browserLocation?.href;
+    if (cachedRouteParts &&
+        cachedRouteParts[0] === p0 &&
+        cachedRouteParts[1] === p1 &&
+        cachedRouteParts[2] === p2 &&
+        cachedRouteParts[3] === p3 &&
+        cachedRouteParts[4] === p4 &&
+        cachedRouteParts[5] === p5 &&
+        cachedRouteParts[6] === p6 &&
+        cachedRouteParts[7] === p7 &&
+        cachedRouteParts[8] === p8 &&
+        cachedRouteParts[9] === p9 &&
+        cachedRouteParts[10] === p10) {
+        return cachedRouteString;
+    }
+    cachedRouteParts = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10];
+    let joined = "";
+    for (let i = 0; i < 11; i += 1) {
+        const part = cachedRouteParts[i];
+        if (part)
+            joined = joined ? `${joined} ${part}` : part;
+    }
+    cachedRouteString = joined;
+    return joined;
 };
 const isNonSteamApp = (overview) => {
     if (isNonSteamAppWithoutPatchedMethod(overview))
@@ -42821,13 +43250,13 @@ const ARTWORK_SLOT_ORDER = [
     "logo",
     "icon",
 ];
-const validAppId = (value) => {
+const validAppId$1 = (value) => {
     const id = Number(value);
     return Number.isInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
 };
 /** Apply one downloaded Steam asset live via SteamClient.Apps. */
 async function applySteamArtworkSlot(appId, slot, asset) {
-    const normalizedId = validAppId(appId);
+    const normalizedId = validAppId$1(appId);
     if (!normalizedId)
         throw new Error("invalid_shortcut_app_id");
     const apps = steamInternals().SteamClient?.Apps;
@@ -42871,7 +43300,7 @@ async function applySteamArtworkSlot(appId, slot, asset) {
 }
 /** Clear one artwork slot live via SteamClient.Apps. */
 async function clearSteamArtworkSlot(appId, slot) {
-    const normalizedId = validAppId(appId);
+    const normalizedId = validAppId$1(appId);
     if (!normalizedId)
         throw new Error("invalid_shortcut_app_id");
     const apps = steamInternals().SteamClient?.Apps;
@@ -42926,7 +43355,7 @@ const DEFAULT_LOGO_POSITION = {
 const hasLogoPositionApi = () => typeof steamInternals().appDetailsStore?.SaveCustomLogoPosition === "function" &&
     typeof steamInternals().appStore?.GetAppOverviewByAppID === "function";
 function getCustomLogoPosition(appId) {
-    const normalizedId = validAppId(appId);
+    const normalizedId = validAppId$1(appId);
     if (!normalizedId)
         return { ...DEFAULT_LOGO_POSITION };
     try {
@@ -42953,7 +43382,7 @@ function getCustomLogoPosition(appId) {
     }
 }
 async function saveCustomLogoPosition(appId, position) {
-    const normalizedId = validAppId(appId);
+    const normalizedId = validAppId$1(appId);
     if (!normalizedId)
         throw new Error("invalid_shortcut_app_id");
     const overview = steamInternals().appStore?.GetAppOverviewByAppID?.(normalizedId);
@@ -42968,7 +43397,7 @@ async function saveCustomLogoPosition(appId, position) {
     });
 }
 async function clearCustomLogoPosition(appId) {
-    const normalizedId = validAppId(appId);
+    const normalizedId = validAppId$1(appId);
     if (!normalizedId)
         throw new Error("invalid_shortcut_app_id");
     const overview = steamInternals().appStore?.GetAppOverviewByAppID?.(normalizedId);
@@ -56146,7 +56575,114 @@ const installHistoryInstanceTrace = (unpatchers) => {
     });
 };
 
+const PRESET_ACCENT_HEX = {
+    green: colors.success,
+    gold: colors.warning,
+    blue: colors.accent,
+    platinum: "#d8e7ff",
+};
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const normalizeHexColor = (value) => {
+    if (typeof value !== "string")
+        return null;
+    const trimmed = value.trim();
+    return HEX_RE.test(trimmed) ? trimmed.toLowerCase() : null;
+};
+const hexToRgb = (hex) => {
+    const clean = normalizeHexColor(hex) ?? PRESET_ACCENT_HEX.green;
+    return [
+        parseInt(clean.slice(1, 3), 16),
+        parseInt(clean.slice(3, 5), 16),
+        parseInt(clean.slice(5, 7), 16),
+    ];
+};
+const rgbToHex = (r, g, b) => {
+    const clamp = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+    return `#${clamp(r)}${clamp(g)}${clamp(b)}`;
+};
+const hexToHsl = (hex) => {
+    const [r255, g255, b255] = hexToRgb(hex);
+    const r = r255 / 255;
+    const g = g255 / 255;
+    const b = b255 / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r)
+            h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g)
+            h = ((b - r) / d + 2) / 6;
+        else
+            h = ((r - g) / d + 4) / 6;
+    }
+    return {
+        h: Math.round(h * 360) % 360,
+        s: Math.round(s * 100),
+        l: Math.round(l * 100),
+    };
+};
+const hslToHex = (h, s, l) => {
+    const hue = (((h % 360) + 360) % 360) / 360;
+    const sat = Math.max(0, Math.min(100, s)) / 100;
+    const lig = Math.max(0, Math.min(100, l)) / 100;
+    if (sat === 0) {
+        const v = Math.round(lig * 255);
+        return rgbToHex(v, v, v);
+    }
+    const q = lig < 0.5 ? lig * (1 + sat) : lig + sat - lig * sat;
+    const p = 2 * lig - q;
+    const hue2rgb = (t) => {
+        let tt = t;
+        if (tt < 0)
+            tt += 1;
+        if (tt > 1)
+            tt -= 1;
+        if (tt < 1 / 6)
+            return p + (q - p) * 6 * tt;
+        if (tt < 1 / 2)
+            return q;
+        if (tt < 2 / 3)
+            return p + (q - p) * (2 / 3 - tt) * 6;
+        return p;
+    };
+    return rgbToHex(hue2rgb(hue + 1 / 3) * 255, hue2rgb(hue) * 255, hue2rgb(hue - 1 / 3) * 255);
+};
+/** Computes WCAG-legible foreground color (#ffffff or dark knockout) for any accent hex. */
+const contrastingForeground = (hex) => {
+    const [r, g, b] = hexToRgb(hex).map((channel) => {
+        const c = channel / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luminance > 0.42 ? colors.surfaceKnockout : "#ffffff";
+};
+const resolveAccentPalette = (accent, customAccentColor) => {
+    const hex = normalizeHexColor(customAccentColor) ?? PRESET_ACCENT_HEX[accent] ?? PRESET_ACCENT_HEX.green;
+    const [r, g, b] = hexToRgb(hex);
+    const rgb = `${r},${g},${b}`;
+    return {
+        hex,
+        rgb,
+        fg: contrastingForeground(hex),
+        glow: `rgba(${rgb},.42)`,
+    };
+};
+
 const SHORTCUT_APP_ID_BOUNDARY$1 = 0x80000000;
+const isGameFinished = (appId) => {
+    if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 0xffffffff)
+        return false;
+    if (appId >= SHORTCUT_APP_ID_BOUNDARY$1) {
+        return metadataCache[String(appId)]?.finished === true;
+    }
+    return getSteamFinishedOverride(appId);
+};
+
 const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
     enabled: true,
     home: true,
@@ -56156,12 +56692,21 @@ const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
     coverPosition: "top-left",
     accent: "green",
     icon: "check",
+    opacity: 100,
+    customAccentColor: null,
 });
 const backendStore = {
     get: getFinishedBadgeSettings,
     set: setFinishedBadgeSettings,
     getAllSteamOverrides,
+    getAllMetadata,
     setGameFinished,
+};
+const clampOpacity = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n))
+        return 100;
+    return Math.max(20, Math.min(100, Math.round(n)));
 };
 const copySettings$1 = (settings) => Object.freeze({
     enabled: settings.enabled,
@@ -56172,6 +56717,8 @@ const copySettings$1 = (settings) => Object.freeze({
     coverPosition: settings.coverPosition,
     accent: settings.accent,
     icon: settings.icon,
+    opacity: clampOpacity(settings.opacity),
+    customAccentColor: normalizeHexColor(settings.customAccentColor),
 });
 const errorText$1 = (error, fallback) => error instanceof Error && error.message ? translateBackendError(error) : fallback;
 class FinishedBadgeController {
@@ -56261,12 +56808,7 @@ class FinishedBadgeController {
         return () => this.finishedListeners.delete(listener);
     }
     isGameFinished(appId) {
-        if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 0xffffffff)
-            return false;
-        if (appId >= SHORTCUT_APP_ID_BOUNDARY$1) {
-            return metadataCache[String(appId)]?.finished === true;
-        }
-        return getSteamFinishedOverride(appId);
+        return isGameFinished(appId);
     }
     mount() {
         if (this.mounted)
@@ -56344,6 +56886,26 @@ class FinishedBadgeController {
     }
     async toggleGameFinished(appId, titleHint) {
         return this.setGameFinished(appId, !this.isGameFinished(appId), titleHint);
+    }
+    /** Reloads Steam overrides and shortcut metadata after PlayTime sync or account switch. */
+    async refreshFromBackend() {
+        const lifecycle = this.lifecycle;
+        const tasks = [];
+        if (typeof this.store.getAllSteamOverrides === "function") {
+            tasks.push(this.store.getAllSteamOverrides().then((entries) => {
+                if (this.isCurrent(lifecycle))
+                    replaceSteamOverrides(entries);
+            }, () => undefined));
+        }
+        if (typeof this.store.getAllMetadata === "function") {
+            tasks.push(this.store.getAllMetadata().then((records) => {
+                if (this.isCurrent(lifecycle))
+                    replaceMetadataCacheEntries(records || {});
+            }, () => undefined));
+        }
+        await Promise.all(tasks);
+        if (this.isCurrent(lifecycle))
+            this.notifyFinished();
     }
     async flushSaves() {
         const lifecycle = this.lifecycle;
@@ -62276,6 +62838,11 @@ function ProtonDbBadgesBody({ snapshot, onSettingsChange, onCoverPositionChange,
 }
 
 const dropdownValueStyle = { whiteSpace: "normal" };
+const swatchRowStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+};
 function FinishedBadgesBody({ snapshot, onSettingsChange }) {
     const t = useT();
     const { settings } = snapshot;
@@ -62284,6 +62851,10 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
     const coverOptionsDisabled = dependentControlsDisabled || (!settings.home && !settings.library);
     const positionDisabled = coverOptionsDisabled || settings.style === "banner";
     const iconDisabled = coverOptionsDisabled || settings.style === "sash";
+    const customEnabled = normalizeHexColor(settings.customAccentColor) !== null;
+    const customHex = normalizeHexColor(settings.customAccentColor) ?? PRESET_ACCENT_HEX[settings.accent];
+    const customHsl = hexToHsl(customHex);
+    const customPalette = resolveAccentPalette(settings.accent, customHex);
     const styleOptions = [
         { data: "medallion", label: t("qam.finished.styleMedallion") },
         { data: "banner", label: t("qam.finished.styleBanner") },
@@ -62301,14 +62872,55 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
         { data: "blue", label: t("qam.finished.accentBlue") },
         { data: "platinum", label: t("qam.finished.accentPlatinum") },
     ];
-    const iconOptions = [
+    const allIconOptions = [
         { data: "check", label: t("qam.finished.iconCheck") },
         { data: "trophy", label: t("qam.finished.iconTrophy") },
+        { data: "star", label: t("qam.finished.iconStar") },
+        { data: "crown", label: t("qam.finished.iconCrown") },
+        { data: "flag", label: t("qam.finished.iconFlag") },
+        { data: "medal", label: t("qam.finished.iconMedal") },
+        { data: "none", label: t("qam.finished.iconNone") },
     ];
+    const iconOptions = settings.style === "medallion"
+        ? allIconOptions.filter((option) => option.data !== "none")
+        : allIconOptions;
+    const selectedIcon = settings.style === "medallion" && settings.icon === "none" ? "check" : settings.icon;
     const updateSetting = (key, value) => {
         void onSettingsChange((current) => ({ ...current, [key]: value }));
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => updateSetting("style", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: coverOptionsDisabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: settings.icon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === settings.icon)?.label })) })] })] }));
+    const handleStyleChange = (style) => {
+        void onSettingsChange((current) => ({
+            ...current,
+            style,
+            icon: style === "medallion" && current.icon === "none" ? "check" : current.icon,
+        }));
+    };
+    const updateCustomHsl = (partial) => {
+        void onSettingsChange((current) => {
+            const currentHex = normalizeHexColor(current.customAccentColor) ?? PRESET_ACCENT_HEX[current.accent];
+            const base = hexToHsl(currentHex);
+            const nextHex = hslToHex(partial.h ?? base.h, partial.s ?? base.s, partial.l ?? base.l);
+            return { ...current, customAccentColor: nextHex };
+        });
+    };
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: coverOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => handleStyleChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: coverOptionsDisabled || customEnabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: selectedIcon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === selectedIcon)?.label })) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.opacityLabel"), description: t("qam.finished.opacityDescription"), value: settings.opacity, min: 20, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: coverOptionsDisabled, onChange: (opacity) => updateSetting("opacity", opacity) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.advancedHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.customColorEnableLabel"), description: t("qam.finished.customColorEnableDescription"), checked: customEnabled, disabled: coverOptionsDisabled, onChange: (enabled) => void onSettingsChange((current) => ({
+                            ...current,
+                            customAccentColor: enabled ? PRESET_ACCENT_HEX[current.accent] : null,
+                        })) }), customEnabled ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, label: t("qam.finished.customColorPreviewLabel"), description: customHex.toUpperCase(), children: SP_JSX.jsx("div", { style: swatchRowStyle, children: SP_JSX.jsx("span", { style: {
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            padding: "2px 12px",
+                                            borderRadius: "2px",
+                                            background: customPalette.hex,
+                                            color: customPalette.fg,
+                                            fontSize: "10px",
+                                            fontWeight: 700,
+                                            letterSpacing: "0.5px",
+                                            textTransform: "uppercase",
+                                            opacity: settings.opacity / 100,
+                                            border: `1px solid ${colors.textSecondary}33`,
+                                        }, children: t("finished.coverLabel") }) }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customHueLabel"), value: customHsl.h, min: 0, max: 355, step: 5, showValue: true, valueSuffix: "\u00B0", disabled: coverOptionsDisabled, onChange: (h) => updateCustomHsl({ h }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customSaturationLabel"), value: customHsl.s, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", disabled: coverOptionsDisabled, onChange: (s) => updateCustomHsl({ s }) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.customLightnessLabel"), value: customHsl.l, min: 20, max: 85, step: 5, showValue: true, valueSuffix: "%", disabled: coverOptionsDisabled, onChange: (l) => updateCustomHsl({ l }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.finished.customColorResetLabel"), disabled: coverOptionsDisabled, onClick: () => updateSetting("customAccentColor", null), children: t("qam.finished.customColorResetAction") })] })) : null] })] }));
 }
 
 const iconButtonStyle = {
@@ -63130,6 +63742,7 @@ function PlayTimeSection() {
             const result = await syncNow();
             if (activeUser.current !== user)
                 return;
+            void finishedBadgeController.refreshFromBackend();
             playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
             const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));
@@ -69495,8 +70108,9 @@ function SettingsPage() {
 const coverSurfaceForPath = (path) => {
     if (/^\/(?:routes\/)?library\/home(?:\/|$)/.test(path ?? ""))
         return "home";
-    if (/^\/(?:routes\/)?library(?:\/(?:collections|tab)(?:\/|$)|\/?$)/.test(path ?? ""))
+    if (/^\/(?:routes\/)?library(?:\/(?:collections|tab)(?:\/|$)|\/collection\/[^/]+\/?$|\/?$)/.test(path ?? "")) {
         return "library";
+    }
     return null;
 };
 
@@ -69506,7 +70120,7 @@ const CLASSIC_BOX_CLASS = "WYgDg9NyCcMIVuMyZ_NBC";
 const CLASSIC_COVER_CLASS = "_1pwP4eeP1zQD7PEgmsep0W";
 const CLASSIC_FOOTER_CLASS = "_3BPFqWN5T-x8njyrRYM1CX";
 const CLASSIC_OVERLAY_CLASS = "_2GRcKrPZsMSF6glMPRMZei";
-const APP_ID_FROM_SRC = /\/(?:assets|customimages)\/(\d+)/;
+const APP_ID_FROM_SRC = /\/(?:assets|customimages|librarycache)\/(\d+)/;
 let libraryClassModule;
 const getLibraryClassModule = () => {
     if (!libraryClassModule) {
@@ -69561,15 +70175,67 @@ const buildCoverFocusSelector = (resolved, targetClass) => [
         `.${cover}:hover .${targetClass}`,
     ]),
 ].join(",\n");
-const currentCoverSurface = () => {
+const currentCoverPathname = () => {
     const mainWindow = DFL.Router.WindowStore?.GamepadUIMainWindowInstance;
-    return coverSurfaceForPath(mainWindow?.m_history?.location?.pathname);
+    return mainWindow?.m_history?.location?.pathname;
+};
+const currentCoverSurface = () => coverSurfaceForPath(currentCoverPathname());
+const subscribeCoverRouteChanges = (listener) => {
+    try {
+        const mainWindow = DFL.Router.WindowStore?.GamepadUIMainWindowInstance;
+        const unlisten = mainWindow?.m_history?.listen?.(listener);
+        if (typeof unlisten === "function")
+            return unlisten;
+    }
+    catch {
+        // History listener is optional; mutation observer & periodic sync still cover changes.
+    }
+    return () => undefined;
+};
+const validAppId = (raw) => {
+    const id = Number(raw);
+    return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+};
+/**
+ * Fallback for covers whose artwork is missing/default and that carry no `data-id`.
+ * Reads only scalar `appid` / `navKey` props off the cover element's own fiber chain
+ * (bounded to 4 ancestors, never touching MobX store collections).
+ */
+const appIdFromOwnFiber = (cover) => {
+    try {
+        const fiberKey = Object.keys(cover).find((key) => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$"));
+        let fiber = fiberKey ? cover[fiberKey] : undefined;
+        for (let depth = 0; fiber && depth < 5; depth += 1) {
+            const props = fiber.memoizedProps;
+            if (props && typeof props === "object") {
+                const direct = validAppId(props.appid ?? props.app?.appid ?? props.overview?.appid);
+                if (direct !== null)
+                    return direct;
+                if (typeof props.navKey === "string" && props.navKey.startsWith("appportrait_")) {
+                    const fromNav = validAppId(props.navKey.slice("appportrait_".length));
+                    if (fromNav !== null)
+                        return fromNav;
+                }
+            }
+            fiber = fiber.return;
+        }
+    }
+    catch {
+        // Fiber inspection is optional.
+    }
+    return null;
 };
 const appIdFromCover = (cover) => {
     const tileId = cover.closest("[data-id]")?.getAttribute("data-id");
-    const imageId = cover.querySelector("img")?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
-    const id = Number(tileId || imageId);
-    return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
+    const fromTile = validAppId(tileId);
+    if (fromTile !== null)
+        return fromTile;
+    const img = cover.querySelector("img");
+    const imageId = img?.getAttribute("src")?.match(APP_ID_FROM_SRC)?.[1];
+    const fromImg = validAppId(imageId);
+    if (fromImg !== null)
+        return fromImg;
+    return appIdFromOwnFiber(cover);
 };
 const resolveNativeCreateRoot = () => {
     const creators = new Set();
@@ -69585,42 +70251,183 @@ const findBigPictureCoverDocument = (coverSelector) => findSteamUiDocumentMatch(
     candidate.querySelector(coverSelector)
     ? candidate
     : undefined) ?? null;
+/** Coalesce DOM/portal work to at most once per animation frame in the popup window. */
+const scheduleCoverFrame = (doc, callback) => {
+    const raf = doc?.defaultView?.requestAnimationFrame;
+    const cancelRaf = doc?.defaultView?.cancelAnimationFrame;
+    if (typeof raf === "function") {
+        const id = raf.call(doc.defaultView, callback);
+        return () => {
+            if (typeof cancelRaf === "function")
+                cancelRaf.call(doc.defaultView, id);
+        };
+    }
+    let cancelled = false;
+    queueMicrotask(() => {
+        if (!cancelled)
+            callback();
+    });
+    return () => {
+        cancelled = true;
+    };
+};
+const sharedObservers = new WeakMap();
+const isIgnoredHostNode = (node, ignoredSelectors) => {
+    for (const selector of ignoredSelectors) {
+        const host = node.closest(selector);
+        if (host && host !== node)
+            return true;
+        if (host === node)
+            return true;
+    }
+    return false;
+};
+/**
+ * Share ONE `document.body` MutationObserver across all cover-badge overlays
+ * (ProtonDB + Finished) and coalesce affected covers into a single animation frame
+ * so rapid Library/Home scrolling triggers at most one batch per frame.
+ */
+const subscribeCoverMutations = (doc, coverSelector, ignoredHostClass, listener) => {
+    const ignoredSelector = `.${ignoredHostClass}`;
+    let entry = sharedObservers.get(doc);
+    if (!entry) {
+        const popup = doc.defaultView;
+        if (!popup || !doc.body)
+            return () => undefined;
+        const Observer = Reflect.get(popup, "MutationObserver");
+        const affected = new Set();
+        const listeners = new Set();
+        const ignoredHostSelectors = new Set([ignoredSelector]);
+        const state = {
+            observer: null,
+            listeners,
+            coverSelector,
+            ignoredHostSelectors,
+            affected,
+            cancelFrame: null,
+        };
+        const collect = (node) => {
+            if (node.nodeType !== 1)
+                return;
+            const el = node;
+            if (isIgnoredHostNode(el, state.ignoredHostSelectors))
+                return;
+            const cover = el.closest(state.coverSelector);
+            if (cover) {
+                state.affected.add(cover);
+                return;
+            }
+            if (el.childElementCount > 0) {
+                const descendants = el.querySelectorAll(state.coverSelector);
+                for (let i = 0; i < descendants.length; i += 1) {
+                    state.affected.add(descendants[i]);
+                }
+            }
+        };
+        const observer = new Observer((records) => {
+            for (let i = 0; i < records.length; i += 1) {
+                const record = records[i];
+                const target = record.target;
+                if (target.nodeType === 1 && isIgnoredHostNode(target, state.ignoredHostSelectors)) {
+                    continue;
+                }
+                if (record.type === "attributes") {
+                    collect(target);
+                    continue;
+                }
+                collect(target);
+                for (let j = 0; j < record.addedNodes.length; j += 1)
+                    collect(record.addedNodes[j]);
+                for (let j = 0; j < record.removedNodes.length; j += 1)
+                    collect(record.removedNodes[j]);
+            }
+            if (state.affected.size === 0 || state.cancelFrame !== null)
+                return;
+            state.cancelFrame = scheduleCoverFrame(doc, () => {
+                state.cancelFrame = null;
+                const batch = Array.from(state.affected);
+                state.affected.clear();
+                if (batch.length === 0)
+                    return;
+                for (const cb of Array.from(state.listeners)) {
+                    try {
+                        cb(batch);
+                    }
+                    catch {
+                        // One cover overlay error must not disrupt sibling overlays.
+                    }
+                }
+            });
+        });
+        observer.observe(doc.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["src", "data-id"],
+        });
+        state.observer = observer;
+        sharedObservers.set(doc, state);
+        entry = state;
+    }
+    else {
+        entry.coverSelector = coverSelector;
+        entry.ignoredHostSelectors.add(ignoredSelector);
+    }
+    entry.listeners.add(listener);
+    return () => {
+        const current = sharedObservers.get(doc);
+        if (!current)
+            return;
+        current.listeners.delete(listener);
+        if (current.listeners.size === 0) {
+            current.cancelFrame?.();
+            current.cancelFrame = null;
+            current.observer.disconnect();
+            current.affected.clear();
+            sharedObservers.delete(doc);
+        }
+    };
+};
 
 const HOST_CLASS$1 = "decky-metadata-finished-cover-host";
+const BANNER_HOST_CLASS = "decky-metadata-finished-banner-host";
 const STYLE_ID$1 = "decky-metadata-finished-covers-style";
-const ACCENT_TOKENS = {
-    green: { bg: colors.success, rgb: "91,163,43", fg: "#ffffff", glow: "rgba(91,163,43,.42)" },
-    gold: { bg: colors.warning, rgb: "255,197,61", fg: colors.surfaceKnockout, glow: "rgba(255,197,61,.42)" },
-    blue: { bg: colors.accent, rgb: "26,159,255", fg: "#ffffff", glow: "rgba(26,159,255,.45)" },
-    platinum: { bg: "#d8e7ff", rgb: "216,231,255", fg: colors.surfaceKnockout, glow: "rgba(216,231,255,.4)" },
-};
 const buildFinishedCoverSelectors = () => {
     const resolved = resolveCoverClasses();
     const focusRules = buildCoverFocusSelector(resolved, "decky-metadata-finished-cover--focus");
-    const accentCss = Object.entries(ACCENT_TOKENS)
-        .map(([key, token]) => `.decky-metadata-finished-cover--${key}{--dm-fin-accent:${token.bg};--dm-fin-rgb:${token.rgb};--dm-fin-fg:${token.fg};--dm-fin-glow:${token.glow}}`)
-        .join("\n");
+    // Float the Top banner proud above Steam's 3D focus lift, matching native AppPortraitBannerContainer.
+    const bannerFocusTransform = [
+        ...resolved.boxClasses.map((box) => `.${box}:focus ~ .${BANNER_HOST_CLASS}`),
+        ...resolved.boxClasses.map((box) => `.${box}.gpfocus ~ .${BANNER_HOST_CLASS}`),
+        ...resolved.coverClasses.map((cover) => `.${cover}.gpfocuswithin > .${BANNER_HOST_CLASS}`),
+    ].join(",\n");
+    const bannerHoverTransform = resolved.coverClasses
+        .map((cover) => `.${cover}:hover > .${BANNER_HOST_CLASS}`)
+        .join(",\n");
     return {
         cover: resolved.cover,
         overlay: resolved.overlay,
         css: `
 .${HOST_CLASS$1}{display:contents}
-.decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:1;font-family:${fontFamily}}
+.${BANNER_HOST_CLASS}{position:absolute;width:100%;top:-2px;left:0;display:flex;justify-content:center;pointer-events:none;z-index:20;transition:transform .32s cubic-bezier(0,.73,.48,1)}
+${bannerHoverTransform}{transform:translateZ(12px)}
+${bannerFocusTransform}{transform:translateZ(28px)}
+.decky-metadata-finished-cover{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--dm-fin-opacity,1);font-family:${fontFamily}}
+.decky-metadata-finished-cover--banner{position:static;inset:auto;width:100%;display:flex;justify-content:center;z-index:20}
 .decky-metadata-finished-cover--focus{opacity:0}
-${focusRules}{opacity:1;transition:opacity .6s cubic-bezier(0,.73,.48,1)}
-${accentCss}
-.decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(0,0,0,.72);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
+${focusRules}{opacity:var(--dm-fin-opacity,1);transition:opacity .6s cubic-bezier(0,.73,.48,1)}
+.decky-metadata-finished-medallion{position:absolute;top:4px;width:24px;height:24px;padding:2px;box-sizing:border-box;border-radius:20px;background:rgba(14,20,27,.56);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid var(--dm-fin-accent);box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 8px var(--dm-fin-glow);display:flex;align-items:center;justify-content:center;color:var(--dm-fin-accent)}
 .decky-metadata-finished-medallion--top-left{left:4px}
 .decky-metadata-finished-medallion--top-right{right:4px}
 .decky-metadata-finished-medallion--top-left.decky-metadata-finished-offset{left:28px}
 .decky-metadata-finished-medallion--top-right.decky-metadata-finished-offset{right:28px}
-.decky-metadata-finished-banner-wrap{position:absolute;top:-2px;left:0;width:100%;display:flex;justify-content:center}
-.decky-metadata-finished-banner{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;background:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decky-metadata-finished-banner{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background-color:var(--dm-fin-accent);color:var(--dm-fin-fg);box-shadow:0 1px 8px 0 rgba(0,0,0,.55);max-width:90%;margin:auto;padding:2px 12px;font-weight:700;font-size:10px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .decky-metadata-finished-clip{position:absolute;inset:0;overflow:hidden;border-radius:2px}
-.decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.82) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.decky-metadata-finished-sash{position:absolute;top:13px;width:104px;padding:2px 0;text-align:center;background:linear-gradient(135deg,var(--dm-fin-accent) 0%,rgba(var(--dm-fin-rgb),.84) 100%);color:var(--dm-fin-fg);font-size:8.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.55)}
 .decky-metadata-finished-sash--top-left{left:-28px;transform:rotate(-45deg)}
 .decky-metadata-finished-sash--top-right{right:-28px;transform:rotate(45deg)}
-.decky-metadata-finished-pill{position:absolute;top:4px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:999px;background:rgba(0,0,0,.76);border:1px solid rgba(var(--dm-fin-rgb),.72);box-shadow:0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1}
+.decky-metadata-finished-pill{position:absolute;top:4px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 6px;border-radius:999px;background:rgba(20,26,36,.42);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(var(--dm-fin-rgb),.72);box-shadow:0 2px 8px rgba(0,0,0,.4);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1}
+.decky-metadata-finished-pill--no-icon{padding:4px 9px}
 .decky-metadata-finished-pill--top-left{left:4px}
 .decky-metadata-finished-pill--top-right{right:4px}
 .decky-metadata-finished-pill--top-left.decky-metadata-finished-offset{left:28px}
@@ -69652,44 +70459,79 @@ const resolveFinishedPlacement = (settings, surface) => {
     }
     return { position: settings.coverPosition, offset: true };
 };
-const renderIcon = (icon, size) => icon === "trophy" ? SP_JSX.jsx(FaTrophy, { size: size }) : SP_JSX.jsx(FaCheck, { size: size });
-const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, finished, style, position, offset, accent, icon, focusOnly, }) {
+const effectiveFinishedIcon = (style, icon) => {
+    if (style === "medallion" && icon === "none")
+        return "check";
+    return icon;
+};
+const renderIcon = (icon, size) => {
+    switch (icon) {
+        case "none":
+            return null;
+        case "trophy":
+            return SP_JSX.jsx(FaTrophy, { size: size });
+        case "star":
+            return SP_JSX.jsx(FaStar, { size: size });
+        case "crown":
+            return SP_JSX.jsx(FaCrown, { size: size });
+        case "flag":
+            return SP_JSX.jsx(FaFlag, { size: size });
+        case "medal":
+            return SP_JSX.jsx(FaMedal, { size: size });
+        case "check":
+        default:
+            return SP_JSX.jsx(FaCheck, { size: size });
+    }
+};
+const FinishedCoverBadge = SP_REACT.memo(function FinishedCoverBadge({ appId, finished, style, position, offset, accent, customAccentColor, icon, opacity = 100, focusOnly, }) {
     const t = useT();
     if (!finished)
         return null;
     const label = t("finished.coverLabel");
     const ariaLabel = t("finished.coverAriaLabel");
     const offsetClass = offset ? " decky-metadata-finished-offset" : "";
+    const resolvedIcon = effectiveFinishedIcon(style, icon);
+    const palette = resolveAccentPalette(accent, customAccentColor);
+    const clampedOpacity = Math.max(20, Math.min(100, Number.isFinite(opacity) ? opacity : 100)) / 100;
+    const cssVars = {
+        "--dm-fin-accent": palette.hex,
+        "--dm-fin-rgb": palette.rgb,
+        "--dm-fin-fg": palette.fg,
+        "--dm-fin-glow": palette.glow,
+        "--dm-fin-opacity": String(clampedOpacity),
+    };
     let content;
     if (style === "banner") {
-        content = (SP_JSX.jsx("div", { className: "decky-metadata-finished-banner-wrap", children: SP_JSX.jsxs("div", { className: "decky-metadata-finished-banner", children: [renderIcon(icon, 10), SP_JSX.jsx("span", { children: label })] }) }));
+        const iconNode = renderIcon(resolvedIcon, 10);
+        content = (SP_JSX.jsxs("div", { className: "decky-metadata-finished-banner", children: [iconNode, SP_JSX.jsx("span", { children: label })] }));
     }
     else if (style === "sash") {
         content = (SP_JSX.jsx("div", { className: "decky-metadata-finished-clip", children: SP_JSX.jsx("div", { className: `decky-metadata-finished-sash decky-metadata-finished-sash--${position}`, children: label }) }));
     }
     else if (style === "pill") {
-        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-pill decky-metadata-finished-pill--${position}${offsetClass}`, children: [SP_JSX.jsx("span", { className: "decky-metadata-finished-pill-dot", children: renderIcon(icon, 8) }), SP_JSX.jsx("span", { children: label })] }));
+        const iconNode = renderIcon(resolvedIcon, 8);
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-pill decky-metadata-finished-pill--${position}${offsetClass}${iconNode ? "" : " decky-metadata-finished-pill--no-icon"}`, children: [iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-pill-dot", children: iconNode }) : null, SP_JSX.jsx("span", { children: label })] }));
     }
     else if (style === "bookmark") {
-        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}${offsetClass}`, children: [SP_JSX.jsxs("svg", { className: "decky-metadata-finished-bookmark-bg", viewBox: "0 0 24 32", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M0 0 H24 V31 L12 24.5 L0 31 Z", fill: "var(--dm-fin-accent)" }), SP_JSX.jsx("path", { d: "M1 1 H23 V29.2 L12 23.2 L1 29.2 Z", fill: "none", stroke: "rgba(255,255,255,0.28)", strokeWidth: "1" })] }), SP_JSX.jsx("span", { className: "decky-metadata-finished-bookmark-ico", children: renderIcon(icon, 12) })] }));
+        const iconNode = renderIcon(resolvedIcon, 12);
+        content = (SP_JSX.jsxs("div", { className: `decky-metadata-finished-bookmark decky-metadata-finished-bookmark--${position}${offsetClass}`, children: [SP_JSX.jsxs("svg", { className: "decky-metadata-finished-bookmark-bg", viewBox: "0 0 24 32", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M0 0 H24 V31 L12 24.5 L0 31 Z", fill: "var(--dm-fin-accent)" }), SP_JSX.jsx("path", { d: "M1 1 H23 V29.2 L12 23.2 L1 29.2 Z", fill: "none", stroke: "rgba(255,255,255,0.28)", strokeWidth: "1" })] }), iconNode ? SP_JSX.jsx("span", { className: "decky-metadata-finished-bookmark-ico", children: iconNode }) : null] }));
     }
     else {
-        content = (SP_JSX.jsx("div", { className: `decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}${offsetClass}`, children: renderIcon(icon, 12) }));
+        content = (SP_JSX.jsx("div", { className: `decky-metadata-finished-medallion decky-metadata-finished-medallion--${position}${offsetClass}`, children: renderIcon(resolvedIcon, 12) }));
     }
-    return (SP_JSX.jsx("div", { className: `decky-metadata-finished-cover decky-metadata-finished-cover--${accent}${focusOnly ? " decky-metadata-finished-cover--focus" : ""}`, "data-appid": appId, "data-finished-style": style, "data-finished-position": style === "banner" ? "top-center" : position, role: "img", "aria-label": ariaLabel, children: content }));
+    return (SP_JSX.jsx("div", { className: `decky-metadata-finished-cover${style === "banner" ? " decky-metadata-finished-cover--banner" : ""}${focusOnly ? " decky-metadata-finished-cover--focus" : ""}`, style: cssVars, "data-appid": appId, "data-finished-style": style, "data-finished-position": style === "banner" ? "top-center" : position, "data-finished-accent": palette.hex, role: "img", "aria-label": ariaLabel, children: content }));
 });
 const installFinishedCoverBadges = () => {
     const createRoot = resolveNativeCreateRoot();
     const hosts = new Map();
     const surfaces = new WeakMap();
-    const affected = new Set();
     let disposed = false;
     let document = null;
     let root = null;
     let style = null;
-    let observer = null;
-    let renderQueued = false;
-    let observerQueued = false;
+    let stopMutations = null;
+    let cancelRender = null;
+    let lastPathname = currentCoverPathname();
     let nextKey = 0;
     let settings = finishedBadgeController.getSnapshot().settings;
     let selectors = buildFinishedCoverSelectors();
@@ -69705,27 +70547,27 @@ const installFinishedCoverBadges = () => {
     };
     const surfaceEnabled = (surface) => settings.enabled && surface !== null && settings[surface];
     const queueRender = () => {
-        if (disposed || !root || renderQueued)
+        if (disposed || !root || cancelRender !== null)
             return;
-        renderQueued = true;
-        queueMicrotask(() => {
-            renderQueued = false;
+        cancelRender = scheduleCoverFrame(document, () => {
+            cancelRender = null;
             if (disposed || !root)
                 return;
-            const renderRoot = root;
-            SP_REACTDOM.flushSync(() => renderRoot.render(Array.from(hosts.values(), (entry) => {
+            root.render(Array.from(hosts.values(), (entry) => {
                 const { position, offset } = resolveFinishedPlacement(settings, entry.surface);
                 return SP_REACTDOM.createPortal(SP_REACT.createElement(FinishedCoverBadge, {
                     appId: entry.appId,
-                    finished: entry.finished,
+                    finished: true,
                     style: settings.style,
                     position,
                     offset,
                     accent: settings.accent,
+                    customAccentColor: settings.customAccentColor,
                     icon: settings.icon,
+                    opacity: settings.opacity,
                     focusOnly: settings.focusOnly,
                 }), entry.host, String(entry.key));
-            })));
+            }));
         });
     };
     const releaseEntry = (cover, entry) => {
@@ -69736,52 +70578,48 @@ const installFinishedCoverBadges = () => {
     const reconcile = (cover) => {
         const existing = hosts.get(cover);
         const appId = appIdFromCover(cover);
-        const overlay = cover.querySelector(selectors.overlay);
         const surface = existing?.surface ?? surfaces.get(cover) ?? currentCoverSurface();
         if (surface !== null)
             surfaces.set(cover, surface);
-        const valid = cover.isConnected &&
+        const finished = appId !== null && finishedBadgeController.isGameFinished(appId);
+        const floating = settings.style === "banner";
+        const parent = floating ? cover : cover.querySelector(selectors.overlay);
+        const valid = finished &&
+            cover.isConnected &&
             cover.ownerDocument === document &&
             appId !== null &&
-            overlay !== null &&
-            cover.contains(overlay) &&
+            parent !== null &&
+            (parent === cover || cover.contains(parent)) &&
             surfaceEnabled(surface);
-        if (existing && (!valid || existing.overlay !== overlay || existing.host.parentElement !== overlay)) {
+        if (existing &&
+            (!valid || existing.parent !== parent || existing.floating !== floating || existing.host.parentElement !== parent)) {
             releaseEntry(cover, existing);
         }
-        if (!valid || !document || !overlay || appId === null || surface === null)
+        if (!valid || !document || !parent || appId === null || surface === null)
             return;
-        const finished = finishedBadgeController.isGameFinished(appId);
         const current = hosts.get(cover);
         if (!current) {
             const host = document.createElement("div");
-            host.className = HOST_CLASS$1;
-            overlay.prepend(host);
-            hosts.set(cover, { host, overlay, appId, key: nextKey++, surface, finished });
+            host.className = floating ? BANNER_HOST_CLASS : HOST_CLASS$1;
+            if (floating) {
+                parent.append(host);
+            }
+            else {
+                parent.prepend(host);
+            }
+            hosts.set(cover, { host, parent, floating, appId, key: nextKey++, surface });
             queueRender();
         }
-        else if (current.appId !== appId || current.finished !== finished) {
+        else if (current.appId !== appId) {
             current.appId = appId;
-            current.finished = finished;
             queueRender();
         }
-    };
-    const collect = (node) => {
-        if (node.nodeType !== 1)
-            return;
-        const element = node;
-        if (element.closest(`.${HOST_CLASS$1}`) && !element.classList.contains(HOST_CLASS$1))
-            return;
-        const cover = element.closest(selectors.cover);
-        if (cover)
-            affected.add(cover);
-        for (const child of element.querySelectorAll(selectors.cover))
-            affected.add(child);
     };
     const detachDocument = () => {
-        observer?.disconnect();
-        observer = null;
-        affected.clear();
+        stopMutations?.();
+        stopMutations = null;
+        cancelRender?.();
+        cancelRender = null;
         root?.unmount();
         root = null;
         for (const entry of hosts.values())
@@ -69791,17 +70629,20 @@ const installFinishedCoverBadges = () => {
         style = null;
         document = null;
     };
-    const scan = () => {
-        if (!document)
-            return;
+    const pruneDisconnected = () => {
         for (const [cover, entry] of hosts) {
             if (!cover.isConnected ||
-                !entry.overlay.isConnected ||
-                entry.host.parentElement !== entry.overlay ||
-                !cover.contains(entry.overlay)) {
+                !entry.parent.isConnected ||
+                entry.host.parentElement !== entry.parent ||
+                (entry.parent !== cover && !cover.contains(entry.parent))) {
                 releaseEntry(cover, entry);
             }
         }
+    };
+    const scan = () => {
+        if (!document)
+            return;
+        pruneDisconnected();
         for (const cover of document.querySelectorAll(selectors.cover))
             reconcile(cover);
     };
@@ -69809,11 +70650,14 @@ const installFinishedCoverBadges = () => {
         if (disposed)
             return;
         const selectorsChanged = refreshSelectors();
+        const pathname = currentCoverPathname();
+        const routeChanged = pathname !== lastPathname;
+        lastPathname = pathname;
         const nextDocument = settings.enabled && (settings.home || settings.library)
             ? findBigPictureCoverDocument(selectors.cover)
             : null;
         if (nextDocument === document) {
-            if (selectorsChanged)
+            if (selectorsChanged || routeChanged)
                 scan();
             return;
         }
@@ -69826,48 +70670,19 @@ const installFinishedCoverBadges = () => {
         style.id = STYLE_ID$1;
         style.textContent = selectors.css;
         document.head.appendChild(style);
-        const popup = document.defaultView;
-        if (!popup)
-            return;
-        const Observer = Reflect.get(popup, "MutationObserver");
-        observer = new Observer((records) => {
-            for (const record of records) {
-                const target = record.target;
-                if (target.closest?.(`.${HOST_CLASS$1}`))
-                    continue;
-                collect(target);
-                for (const node of record.addedNodes)
-                    collect(node);
-                for (const node of record.removedNodes)
-                    collect(node);
-            }
-            if (observerQueued || disposed)
+        // Register both host classes so neither embedded nor floating banner hosts re-trigger mutations.
+        const stop1 = subscribeCoverMutations(document, selectors.cover, HOST_CLASS$1, (covers) => {
+            if (disposed || !document)
                 return;
-            observerQueued = true;
-            queueMicrotask(() => {
-                observerQueued = false;
-                if (disposed || !document)
-                    return;
-                for (const [cover, entry] of hosts) {
-                    if (!cover.isConnected ||
-                        !entry.overlay.isConnected ||
-                        entry.host.parentElement !== entry.overlay ||
-                        !cover.contains(entry.overlay)) {
-                        affected.add(cover);
-                    }
-                }
-                const covers = Array.from(affected);
-                affected.clear();
-                for (const cover of covers)
-                    reconcile(cover);
-            });
+            pruneDisconnected();
+            for (const cover of covers)
+                reconcile(cover);
         });
-        observer.observe(document.body, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ["src", "data-id"],
-        });
+        const stop2 = subscribeCoverMutations(document, selectors.cover, BANNER_HOST_CLASS, () => undefined);
+        stopMutations = () => {
+            stop1();
+            stop2();
+        };
         scan();
     };
     const refreshSettings = () => {
@@ -69881,19 +70696,14 @@ const installFinishedCoverBadges = () => {
     const refreshFinishedStates = () => {
         if (disposed)
             return;
-        let changed = false;
-        for (const entry of hosts.values()) {
-            const nextFinished = finishedBadgeController.isGameFinished(entry.appId);
-            if (entry.finished !== nextFinished) {
-                entry.finished = nextFinished;
-                changed = true;
-            }
-        }
-        if (changed)
-            queueRender();
+        scan();
     };
     const unsubscribeSettings = finishedBadgeController.subscribe(refreshSettings);
     const unsubscribeFinished = finishedBadgeController.subscribeFinishedState(refreshFinishedStates);
+    const unsubscribeRoute = subscribeCoverRouteChanges(() => {
+        if (!disposed)
+            syncDocument();
+    });
     const unsubscribeProtonDb = protonDbBadgeController.subscribe(() => {
         if (!disposed)
             queueRender();
@@ -69902,7 +70712,7 @@ const installFinishedCoverBadges = () => {
         if (!disposed)
             syncDocument();
     });
-    const maintenance = setInterval(syncDocument, 1000);
+    const maintenance = setInterval(syncDocument, 2000);
     refreshSettings();
     return () => {
         if (disposed)
@@ -69910,6 +70720,7 @@ const installFinishedCoverBadges = () => {
         disposed = true;
         unsubscribeSettings();
         unsubscribeFinished();
+        unsubscribeRoute();
         unsubscribeProtonDb();
         unsubscribeClasses();
         clearInterval(maintenance);
@@ -69948,14 +70759,13 @@ const installProtonDbCoverBadges = () => {
     const createRoot = resolveNativeCreateRoot();
     const hosts = new Map();
     const surfaces = new WeakMap();
-    const affected = new Set();
     let disposed = false;
     let document = null;
     let root = null;
     let style = null;
-    let observer = null;
-    let renderQueued = false;
-    let observerQueued = false;
+    let stopMutations = null;
+    let cancelRender = null;
+    let lastPathname = currentCoverPathname();
     let nextKey = 0;
     let settings = protonDbBadgeController.getSnapshot().settings;
     let selectors = buildCoverSelectors();
@@ -69974,20 +70784,16 @@ const installProtonDbCoverBadges = () => {
         return snapshot.effectiveEnabled && surface !== null && snapshot.settings[surface];
     };
     const queueRender = () => {
-        if (disposed || !root || renderQueued)
+        if (disposed || !root || cancelRender !== null)
             return;
-        renderQueued = true;
-        queueMicrotask(() => {
-            renderQueued = false;
+        cancelRender = scheduleCoverFrame(document, () => {
+            cancelRender = null;
             if (disposed || !root)
                 return;
-            const renderRoot = root;
-            // Mutation-observer work runs after Steam's commit. Flush these portals
-            // before paint instead of leaving them behind React's concurrent queue.
-            SP_REACTDOM.flushSync(() => renderRoot.render(Array.from(hosts.values(), entry => SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
+            root.render(Array.from(hosts.values(), entry => SP_REACTDOM.createPortal(SP_REACT.createElement(CoverIcon, {
                 appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
                 position: settings.coverPosition, focusOnly: settings.focusOnly,
-            }), entry.host, String(entry.key)))));
+            }), entry.host, String(entry.key))));
         });
     };
     const releaseEntry = (cover, entry) => {
@@ -70059,22 +70865,11 @@ const installProtonDbCoverBadges = () => {
             loadTier(cover, entry, overview);
         }
     };
-    const collect = (node) => {
-        if (node.nodeType !== 1)
-            return;
-        const element = node;
-        if (element.closest(`.${HOST_CLASS}`) && !element.classList.contains(HOST_CLASS))
-            return;
-        const cover = element.closest(selectors.cover);
-        if (cover)
-            affected.add(cover);
-        for (const child of element.querySelectorAll(selectors.cover))
-            affected.add(child);
-    };
     const detachDocument = () => {
-        observer?.disconnect();
-        observer = null;
-        affected.clear();
+        stopMutations?.();
+        stopMutations = null;
+        cancelRender?.();
+        cancelRender = null;
         root?.unmount();
         root = null;
         for (const entry of hosts.values()) {
@@ -70087,14 +70882,17 @@ const installProtonDbCoverBadges = () => {
         style = null;
         document = null;
     };
-    const scan = () => {
-        if (!document)
-            return;
+    const pruneDisconnected = () => {
         for (const [cover, entry] of hosts) {
             if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer)) {
                 releaseEntry(cover, entry);
             }
         }
+    };
+    const scan = () => {
+        if (!document)
+            return;
+        pruneDisconnected();
         for (const cover of document.querySelectorAll(selectors.cover))
             reconcile(cover);
     };
@@ -70102,14 +70900,15 @@ const installProtonDbCoverBadges = () => {
         if (disposed)
             return;
         const selectorsChanged = refreshSelectors();
+        const pathname = currentCoverPathname();
+        const routeChanged = pathname !== lastPathname;
+        lastPathname = pathname;
         const snapshot = protonDbBadgeController.getSnapshot();
-        // Observe Steam's main document even on Game Info so the next cover mount
-        // is handled in the same turn, not by the one-second discovery fallback.
         const nextDocument = snapshot.effectiveEnabled && (settings.home || settings.library)
             ? findBigPictureCoverDocument(selectors.cover)
             : null;
         if (nextDocument === document) {
-            if (selectorsChanged)
+            if (selectorsChanged || routeChanged)
                 scan();
             return;
         }
@@ -70122,39 +70921,13 @@ const installProtonDbCoverBadges = () => {
         style.id = STYLE_ID;
         style.textContent = selectors.css;
         document.head.appendChild(style);
-        const popup = document.defaultView;
-        if (!popup)
-            return;
-        const Observer = Reflect.get(popup, "MutationObserver");
-        observer = new Observer(records => {
-            for (const record of records) {
-                const target = record.target;
-                if (target.closest?.(`.${HOST_CLASS}`))
-                    continue;
-                collect(target);
-                for (const node of record.addedNodes)
-                    collect(node);
-                for (const node of record.removedNodes)
-                    collect(node);
-            }
-            if (observerQueued || disposed)
+        stopMutations = subscribeCoverMutations(document, selectors.cover, HOST_CLASS, (covers) => {
+            if (disposed || !document)
                 return;
-            observerQueued = true;
-            queueMicrotask(() => {
-                observerQueued = false;
-                if (disposed || !document)
-                    return;
-                for (const [cover, entry] of hosts) {
-                    if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer))
-                        affected.add(cover);
-                }
-                const covers = Array.from(affected);
-                affected.clear();
-                for (const cover of covers)
-                    reconcile(cover);
-            });
+            pruneDisconnected();
+            for (const cover of covers)
+                reconcile(cover);
         });
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "data-id"] });
         scan();
     };
     const refreshSettings = () => {
@@ -70166,6 +70939,11 @@ const installProtonDbCoverBadges = () => {
         queueRender();
     };
     const unsubscribe = protonDbBadgeController.subscribe(refreshSettings);
+    const unsubscribeRoute = subscribeCoverRouteChanges(() => {
+        if (disposed)
+            return;
+        syncDocument();
+    });
     const unsubscribeClasses = subscribeNativeCssClasses(() => {
         if (disposed)
             return;
@@ -70179,13 +70957,14 @@ const installProtonDbCoverBadges = () => {
                 loadTier(cover, entry, getNativeOverview(appId) ?? getOverview(appId));
         }
     });
-    const maintenance = setInterval(syncDocument, 1000);
+    const maintenance = setInterval(syncDocument, 2000);
     refreshSettings();
     return () => {
         if (disposed)
             return;
         disposed = true;
         unsubscribe();
+        unsubscribeRoute();
         unsubscribeClasses();
         unsubscribeMatch();
         clearInterval(maintenance);
@@ -74160,7 +74939,9 @@ function PlayTimeGameRow({ gameId, title, seconds, maxSeconds, totalPeriodSecond
         ? Math.max(1, Math.round((seconds / (totalPeriodSeconds ?? 1)) * 100))
         : 0;
     const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
-    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onFocus: onFocus, onActivate: (event) => onActivate(event?.currentTarget ?? null), onClick: (event) => onActivate(event?.currentTarget ?? null), onOKActionDescription: actionDescription ?? t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: title, coverUrls: coverUrls, onCoverMissing: onCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t(SHARE_LABEL_KEYS[sharePeriod ?? "allTime"], { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
+    const numericGameId = /^\d+$/.test(gameId) ? Number(gameId) : NaN;
+    const finished = Number.isSafeInteger(numericGameId) && isGameFinished(numericGameId);
+    return (SP_JSX.jsxs(NavFocusable, { className: `${playtimeReportsClass}__game-row`, noFocusRing: true, navKey: focusKey, "data-playtime-focus-key": focusKey, "data-reports-initial-focus": initialFocus ? "" : undefined, onFocus: onFocus, onActivate: (event) => onActivate(event?.currentTarget ?? null), onClick: (event) => onActivate(event?.currentTarget ?? null), onOKActionDescription: actionDescription ?? t("playtimeScreens.gameActivityActionHint"), children: [SP_JSX.jsx("div", { className: `${playtimeReportsClass}__cover-wrap`, style: { width: coverWidth, height: coverHeight }, children: SP_JSX.jsx(PlayTimeCover, { gameId: gameId, title: title, coverUrls: coverUrls, onCoverMissing: onCoverMissing, lazy: true }) }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-info`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-left`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-title-line`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-name`, children: title }), finished ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, style: { background: `${colors.success}29`, color: colors.success }, children: t("finished.coverLabel") })) : null, recent ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-tag`, children: t("playtimeScreens.recent") })) : null] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-meta`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [sessionsIcon, t("playtimeSetup.sessionCount", { count: sessions, value: formatNumber(sessions) })] }), lastPlayedLabel ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [clockIcon, lastPlayedLabel] })) : null, avgSeconds > 0 ? (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__meta-item`, children: [avgIcon, t("playtimeScreens.avgSession", { value: formatPlaytimeDuration(avgSeconds, displayTime) })] })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-track`, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__row-bar-fill`, style: { width: barWidth, background: barColor } }) })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-right`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__row-time-stack`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-duration`, children: formatPlaytimeDuration(positive ? seconds : 0, displayTime) }), periodSharePercent > 0 ? (SP_JSX.jsx("span", { className: `${playtimeReportsClass}__row-share`, children: t(SHARE_LABEL_KEYS[sharePeriod ?? "allTime"], { value: formatNumber(periodSharePercent) }) })) : null] }), chevronIcon] })] })] }));
 }
 
 const ShellFocusable = DFL.Focusable;

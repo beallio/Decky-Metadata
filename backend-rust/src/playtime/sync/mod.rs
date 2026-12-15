@@ -446,7 +446,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         "playtime_sync_r2_test" => Ok(state.playtime.sync.test_r2(&user).await),
         "playtime_sync_disconnect" => state.playtime.sync.disconnect(&user).await,
         "playtime_sync_now" => {
+            let _ = crate::metadata::reconcile_finished_with_playtime(&state).await;
             let result = state.playtime.sync.run_now(db, &user).await?;
+            let _ = crate::metadata::reconcile_finished_with_playtime(&state).await;
             Ok(json!({"published": result.published, "peers": report_json(result.peers)}))
         }
         _ => Err(format!("Plugin has no method {method}")),

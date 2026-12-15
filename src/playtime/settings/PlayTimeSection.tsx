@@ -9,6 +9,7 @@ import {
 } from "@decky/ui";
 import { useEffect, useRef, useState, type ComponentProps, type FC } from "react";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
+import { finishedBadgeController } from "../../finished/controller";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { openSettingsSubpage } from "../../settingsRoute";
@@ -208,6 +209,7 @@ export function PlayTimeSection() {
     try {
       const result = await syncNow();
       if (activeUser.current !== user) return;
+      void finishedBadgeController.refreshFromBackend();
       playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
       const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));

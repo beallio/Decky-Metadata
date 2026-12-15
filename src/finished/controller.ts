@@ -1,24 +1,24 @@
 import {
+  getAllMetadata,
   getAllSteamOverrides,
   getFinishedBadgeSettings,
   setFinishedBadgeSettings,
   setGameFinished,
 } from "../backend";
 import {
-  getSteamFinishedOverride,
   replaceSteamOverrides,
   setSteamOverrideCached,
   subscribeSteamOverrides,
 } from "../hltb/steamOverrides";
 import { t, translateBackendError } from "../i18n";
 import {
-  metadataCache,
+  replaceMetadataCacheEntries,
   setMetadataCacheEntry,
   subscribeMetadataFinishedChanges,
 } from "../steam/core";
-import type { FinishedBadgeSettings, SetGameFinishedResult } from "../types";
-
-const SHORTCUT_APP_ID_BOUNDARY = 0x80000000;
+import type { FinishedBadgeSettings, MetadataData, SetGameFinishedResult } from "../types";
+import { normalizeHexColor } from "./colors";
+import { isGameFinished as readGameFinished } from "./state";
 
 export type FinishedBadgeSnapshot = Readonly<{
   settings: FinishedBadgeSettings;
@@ -31,6 +31,7 @@ export type FinishedBadgeSettingsStore = {
   get: () => Promise<FinishedBadgeSettings>;
   set: (settings: FinishedBadgeSettings) => Promise<FinishedBadgeSettings>;
   getAllSteamOverrides: () => Promise<Record<string, { hltb_game_id?: number | null; finished?: boolean }>>;
+  getAllMetadata?: () => Promise<Record<string, MetadataData>>;
   setGameFinished: (appId: number, finished: boolean, titleHint?: string) => Promise<SetGameFinishedResult>;
 };
 
@@ -43,13 +44,22 @@ export const DEFAULT_FINISHED_BADGE_SETTINGS: FinishedBadgeSettings = Object.fre
   coverPosition: "top-left",
   accent: "green",
   icon: "check",
+  opacity: 100,
+  customAccentColor: null,
 });
 
 const backendStore: FinishedBadgeSettingsStore = {
   get: getFinishedBadgeSettings,
   set: setFinishedBadgeSettings,
   getAllSteamOverrides,
+  getAllMetadata,
   setGameFinished,
+};
+
+const clampOpacity = (value: unknown): number => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 100;
+  return Math.max(20, Math.min(100, Math.round(n)));
 };
 
 const copySettings = (settings: FinishedBadgeSettings): FinishedBadgeSettings =>
@@ -62,6 +72,8 @@ const copySettings = (settings: FinishedBadgeSettings): FinishedBadgeSettings =>
     coverPosition: settings.coverPosition,
     accent: settings.accent,
     icon: settings.icon,
+    opacity: clampOpacity(settings.opacity),
+    customAccentColor: normalizeHexColor(settings.customAccentColor),
   });
 
 const errorText = (error: unknown, fallback: string): string =>
@@ -103,11 +115,7 @@ export class FinishedBadgeController {
   }
 
   isGameFinished(appId: number): boolean {
-    if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 0xffffffff) return false;
-    if (appId >= SHORTCUT_APP_ID_BOUNDARY) {
-      return metadataCache[String(appId)]?.finished === true;
-    }
-    return getSteamFinishedOverride(appId);
+    return readGameFinished(appId);
   }
 
   mount(): void {
@@ -190,6 +198,34 @@ export class FinishedBadgeController {
 
   async toggleGameFinished(appId: number, titleHint?: string): Promise<boolean> {
     return this.setGameFinished(appId, !this.isGameFinished(appId), titleHint);
+  }
+
+  /** Reloads Steam overrides and shortcut metadata after PlayTime sync or account switch. */
+  async refreshFromBackend(): Promise<void> {
+    const lifecycle = this.lifecycle;
+    const tasks: Array<Promise<void>> = [];
+    if (typeof this.store.getAllSteamOverrides === "function") {
+      tasks.push(
+        this.store.getAllSteamOverrides().then(
+          (entries) => {
+            if (this.isCurrent(lifecycle)) replaceSteamOverrides(entries);
+          },
+          () => undefined,
+        ),
+      );
+    }
+    if (typeof this.store.getAllMetadata === "function") {
+      tasks.push(
+        this.store.getAllMetadata().then(
+          (records) => {
+            if (this.isCurrent(lifecycle)) replaceMetadataCacheEntries(records || {});
+          },
+          () => undefined,
+        ),
+      );
+    }
+    await Promise.all(tasks);
+    if (this.isCurrent(lifecycle)) this.notifyFinished();
   }
 
   private async flushSaves(): Promise<void> {

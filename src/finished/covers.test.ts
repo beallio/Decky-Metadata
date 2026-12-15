@@ -23,13 +23,21 @@ vi.mock("@decky/ui", () => ({
   Router: {},
 }));
 vi.mock("@decky/api", () => ({ fetchNoCors: vi.fn() }));
-vi.mock("react-dom", () => ({ flushSync: (render: () => void) => render() }));
-vi.mock("react-icons/fa", () => ({ FaCheck: "FaCheck", FaTrophy: "FaTrophy" }));
+vi.mock("react-dom", () => ({ createPortal: vi.fn(), flushSync: (render: () => void) => render() }));
+vi.mock("react-icons/fa", () => ({
+  FaCheck: "FaCheck",
+  FaCrown: "FaCrown",
+  FaFlag: "FaFlag",
+  FaMedal: "FaMedal",
+  FaStar: "FaStar",
+  FaTrophy: "FaTrophy",
+}));
 vi.mock("../i18n", async (importOriginal) => {
   const i18n = await importOriginal<Record<string, unknown> & { t: (key: string) => string }>();
   return { ...i18n, useT: () => i18n.t };
 });
 vi.mock("../backend", () => ({
+  getAllMetadata: vi.fn(async () => ({})),
   getAllSteamOverrides: vi.fn(async () => ({})),
   getFinishedBadgeSettings: vi.fn(),
   setFinishedBadgeSettings: vi.fn(),
@@ -52,7 +60,12 @@ vi.mock("../steam/nativeCssClasses", () => ({
 
 import { resetCoverClassModuleCacheForTests } from "../steam/coverOverlay";
 import type { FinishedBadgeStyle } from "../types";
-import { buildFinishedCoverSelectors, FinishedCoverBadge, resolveFinishedPlacement } from "./covers";
+import {
+  buildFinishedCoverSelectors,
+  effectiveFinishedIcon,
+  FinishedCoverBadge,
+  resolveFinishedPlacement,
+} from "./covers";
 
 function nodes(node: React.ReactNode): React.ReactElement<any>[] {
   if (Array.isArray(node)) return node.flatMap(nodes);
@@ -70,7 +83,7 @@ beforeEach(() => {
 });
 
 describe("Finished cover badges", () => {
-  it("resolves classic and dynamic Steam cover selectors and Valve palette tokens", () => {
+  it("resolves classic and dynamic Steam cover selectors including floating banner lift and translucent pill", () => {
     native.findClassModule.mockReturnValueOnce(undefined).mockReturnValue({
       LibraryItemBox: "_8yMpZzQWXLQ-",
       Draggable: "E6FHi-jyiIw-",
@@ -81,14 +94,14 @@ describe("Finished cover badges", () => {
     const classic = buildFinishedCoverSelectors();
     expect(classic.cover).toBe("._1pwP4eeP1zQD7PEgmsep0W");
     expect(classic.overlay).toBe("._2GRcKrPZsMSF6glMPRMZei");
-    expect(classic.css).toContain("#5ba32b");
-    expect(classic.css).toContain("#ffc53d");
-    expect(classic.css).toContain("#1a9fff");
+    expect(classic.css).toContain("backdrop-filter:blur(10px)");
+    expect(classic.css).toContain("translateZ(28px)");
 
     const resolved = buildFinishedCoverSelectors();
     expect(resolved.cover).toBe(".E6FHi-jyiIw-, ._1pwP4eeP1zQD7PEgmsep0W");
     expect(resolved.overlay).toBe("._2lU-ntI3l8M-, ._2GRcKrPZsMSF6glMPRMZei");
     expect(resolved.css).toContain("._8yMpZzQWXLQ-.gpfocus .decky-metadata-finished-cover--focus");
+    expect(resolved.css).toContain("._8yMpZzQWXLQ-.gpfocus ~ .decky-metadata-finished-banner-host");
   });
 
   it("auto-avoids ProtonDB when both badges target the same top corner", () => {
@@ -103,17 +116,20 @@ describe("Finished cover badges", () => {
       position: "top-right",
       offset: false,
     });
-    expect(resolveFinishedPlacement({ style: "medallion", coverPosition: "top-right" }, "home")).toEqual({
-      position: "top-right",
-      offset: false,
-    });
     expect(resolveFinishedPlacement({ style: "banner", coverPosition: "top-left" }, "home")).toEqual({
       position: "top-left",
       offset: false,
     });
   });
 
-  it("renders all 5 badge styles when finished and renders null when unfinished", () => {
+  it("prevents icon=none on medallion while allowing icon=none on banner, pill, and bookmark", () => {
+    expect(effectiveFinishedIcon("medallion", "none")).toBe("check");
+    expect(effectiveFinishedIcon("banner", "none")).toBe("none");
+    expect(effectiveFinishedIcon("pill", "none")).toBe("none");
+    expect(effectiveFinishedIcon("bookmark", "none")).toBe("none");
+  });
+
+  it("renders all 5 styles with custom accent color, opacity, and icon choices", () => {
     const Badge = (FinishedCoverBadge as unknown as { type: (props: any) => React.ReactElement | null }).type;
     expect(
       Badge({
@@ -137,17 +153,23 @@ describe("Finished cover badges", () => {
         position: "top-right",
         offset: style === "medallion",
         accent: "gold",
-        icon: "trophy",
+        customAccentColor: "#cc44ff",
+        icon: style === "pill" ? "none" : "crown",
+        opacity: 75,
         focusOnly: true,
       });
       expect(rendered).not.toBeNull();
       const tree = nodes(rendered);
       expect(tree[0].props["data-finished-style"]).toBe(style);
       expect(tree[0].props["data-finished-position"]).toBe(style === "banner" ? "top-center" : "top-right");
-      expect(tree[0].props.className).toContain("decky-metadata-finished-cover--gold");
+      expect(tree[0].props["data-finished-accent"]).toBe("#cc44ff");
+      expect(tree[0].props.style["--dm-fin-opacity"]).toBe("0.75");
       expect(tree[0].props.className).toContain("decky-metadata-finished-cover--focus");
+      if (style === "pill") {
+        expect(tree.some((n) => String(n.props.className).includes("decky-metadata-finished-pill--no-icon"))).toBe(true);
+      }
       if (style === "medallion") {
-        expect(tree.some((node) => String(node.props.className).includes("decky-metadata-finished-offset"))).toBe(true);
+        expect(tree.some((n) => n.type === "FaCrown")).toBe(true);
       }
     }
   });

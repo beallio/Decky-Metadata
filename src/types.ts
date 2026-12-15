@@ -157,7 +157,7 @@ export type ProtonDbBadgeSettings = {
 export type FinishedBadgeStyle = "medallion" | "banner" | "sash" | "pill" | "bookmark";
 export type FinishedBadgePosition = "top-left" | "top-right";
 export type FinishedBadgeAccent = "green" | "gold" | "blue" | "platinum";
-export type FinishedBadgeIcon = "check" | "trophy";
+export type FinishedBadgeIcon = "check" | "trophy" | "star" | "crown" | "flag" | "medal" | "none";
 
 export type FinishedBadgeSettings = {
   enabled: boolean;
@@ -168,6 +168,8 @@ export type FinishedBadgeSettings = {
   coverPosition: FinishedBadgePosition;
   accent: FinishedBadgeAccent;
   icon: FinishedBadgeIcon;
+  opacity: number;
+  customAccentColor: string | null;
 };
 
 export type SetGameFinishedResult =

@@ -20,7 +20,21 @@ const PROTONDB_COVER_POSITIONS: &[&str] = &["bottom-left", "top-left", "top-righ
 const FINISHED_BADGE_STYLES: &[&str] = &["medallion", "banner", "sash", "pill", "bookmark"];
 const FINISHED_BADGE_POSITIONS: &[&str] = &["top-left", "top-right"];
 const FINISHED_BADGE_ACCENTS: &[&str] = &["green", "gold", "blue", "platinum"];
-const FINISHED_BADGE_ICONS: &[&str] = &["check", "trophy"];
+const FINISHED_BADGE_ICONS: &[&str] = &["check", "trophy", "star", "crown", "flag", "medal", "none"];
+const FINISHED_BADGE_OPACITY_MIN: u64 = 20;
+const FINISHED_BADGE_OPACITY_MAX: u64 = 100;
+
+fn normalize_hex_color(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.len() == 7
+        && trimmed.starts_with('#')
+        && trimmed[1..].bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        Some(trimmed.to_ascii_lowercase())
+    } else {
+        None
+    }
+}
 
 /// Settings file and records directory modification times, used to detect external changes.
 type Stamp = (Option<i128>, Option<i128>);
@@ -469,6 +483,8 @@ pub fn default_finished_badge_settings() -> Value {
         "coverPosition": "top-left",
         "accent": "green",
         "icon": "check",
+        "opacity": 100,
+        "customAccentColor": Value::Null,
     })
 }
 
@@ -772,6 +788,20 @@ pub fn normalize_finished_badge_settings(value: &Value) -> Value {
             .filter(|choice| allowed.contains(choice))
         {
             normalized.insert(key.to_owned(), Value::String(choice.to_owned()));
+        }
+    }
+    if let Some(opacity) = source
+        .and_then(|source| source.get("opacity"))
+        .and_then(Value::as_u64)
+        .filter(|opacity| (FINISHED_BADGE_OPACITY_MIN..=FINISHED_BADGE_OPACITY_MAX).contains(opacity))
+    {
+        normalized.insert("opacity".to_owned(), json!(opacity));
+    }
+    if let Some(raw_color) = source.and_then(|source| source.get("customAccentColor")) {
+        if raw_color.is_null() {
+            normalized.insert("customAccentColor".to_owned(), Value::Null);
+        } else if let Some(hex) = raw_color.as_str().and_then(normalize_hex_color) {
+            normalized.insert("customAccentColor".to_owned(), Value::String(hex));
         }
     }
     Value::Object(normalized)
@@ -1276,6 +1306,15 @@ pub fn validate_finished_badge_settings(value: &Value) -> Result<Value, String> 
             .get("icon")
             .and_then(Value::as_str)
             .is_some_and(|choice| FINISHED_BADGE_ICONS.contains(&choice))
+        || !source
+            .get("opacity")
+            .and_then(Value::as_u64)
+            .is_some_and(|opacity| {
+                (FINISHED_BADGE_OPACITY_MIN..=FINISHED_BADGE_OPACITY_MAX).contains(&opacity)
+            })
+        || !source.get("customAccentColor").is_some_and(|raw| {
+            raw.is_null() || raw.as_str().and_then(normalize_hex_color).is_some()
+        })
     {
         return Err("invalid finished badge settings".to_owned());
     }
@@ -2686,7 +2725,9 @@ mod tests {
                 "style": "banner",
                 "coverPosition": "bottom-right",
                 "accent": "gold",
-                "icon": "trophy"
+                "icon": "none",
+                "opacity": 75,
+                "customAccentColor": "#FF8800"
             })),
             json!({
                 "enabled": true,
@@ -2696,9 +2737,35 @@ mod tests {
                 "style": "banner",
                 "coverPosition": "top-left",
                 "accent": "gold",
-                "icon": "trophy"
+                "icon": "none",
+                "opacity": 75,
+                "customAccentColor": "#ff8800"
             })
         );
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 10,
+            "customAccentColor": null
+        })).is_err());
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 100,
+            "customAccentColor": "not-a-hex"
+        })).is_err());
         assert_eq!(
             validate_steam_override(&json!({"hltb_game_id": 42, "finished": true})).unwrap(),
             Some(json!({"hltb_game_id": 42, "finished": true}))

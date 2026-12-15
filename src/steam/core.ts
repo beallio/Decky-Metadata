@@ -356,6 +356,9 @@ export const isNonSteamAppWithoutPatchedMethod = (overview: any): boolean => {
   return Number.isFinite(appId) && !!metadataCache[String(appId)];
 };
 
+let cachedRouteParts: Array<string | undefined> | null = null;
+let cachedRouteString = "";
+
 export const currentRoutePath = () => {
   const steamRouter = steamInternals().Router;
   const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
@@ -367,21 +370,41 @@ export const currentRoutePath = () => {
     location?: { pathname?: string; search?: string; hash?: string; href?: string };
   } | undefined;
   const browserLocation = windowLocation?.location;
-  return [
-    location?.pathname,
-    location?.search,
-    location?.hash,
-    windowLocation?.pathname,
-    windowLocation?.search,
-    windowLocation?.hash,
-    windowLocation?.href,
-    browserLocation?.pathname,
-    browserLocation?.search,
-    browserLocation?.hash,
-    browserLocation?.href,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const p0 = location?.pathname;
+  const p1 = location?.search;
+  const p2 = location?.hash;
+  const p3 = windowLocation?.pathname;
+  const p4 = windowLocation?.search;
+  const p5 = windowLocation?.hash;
+  const p6 = windowLocation?.href;
+  const p7 = browserLocation?.pathname;
+  const p8 = browserLocation?.search;
+  const p9 = browserLocation?.hash;
+  const p10 = browserLocation?.href;
+  if (
+    cachedRouteParts &&
+    cachedRouteParts[0] === p0 &&
+    cachedRouteParts[1] === p1 &&
+    cachedRouteParts[2] === p2 &&
+    cachedRouteParts[3] === p3 &&
+    cachedRouteParts[4] === p4 &&
+    cachedRouteParts[5] === p5 &&
+    cachedRouteParts[6] === p6 &&
+    cachedRouteParts[7] === p7 &&
+    cachedRouteParts[8] === p8 &&
+    cachedRouteParts[9] === p9 &&
+    cachedRouteParts[10] === p10
+  ) {
+    return cachedRouteString;
+  }
+  cachedRouteParts = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10];
+  let joined = "";
+  for (let i = 0; i < 11; i += 1) {
+    const part = cachedRouteParts[i];
+    if (part) joined = joined ? `${joined} ${part}` : part;
+  }
+  cachedRouteString = joined;
+  return joined;
 };
 
 export const isNonSteamApp = (overview: any): boolean => {

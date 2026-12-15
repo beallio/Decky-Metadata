@@ -1,8 +1,16 @@
-import { DialogControlsSection, DropdownItem, Field, ToggleField } from "@decky/ui";
+import { ButtonItem, DialogControlsSection, DropdownItem, Field, SliderField, ToggleField } from "@decky/ui";
 import { SettingsSectionHeader } from "../SettingsSectionHeader";
+import {
+  hexToHsl,
+  hslToHex,
+  normalizeHexColor,
+  PRESET_ACCENT_HEX,
+  resolveAccentPalette,
+} from "../../finished/colors";
 import type { FinishedBadgeSnapshot } from "../../finished/controller";
 import { useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
+import { colors } from "../../tokens";
 import type {
   FinishedBadgeAccent,
   FinishedBadgeIcon,
@@ -19,6 +27,12 @@ type FinishedBadgesBodyProps = {
 
 const dropdownValueStyle = { whiteSpace: "normal" } as const;
 
+const swatchRowStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+} as const;
+
 export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadgesBodyProps) {
   const t = useT();
   const { settings } = snapshot;
@@ -27,6 +41,10 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
   const coverOptionsDisabled = dependentControlsDisabled || (!settings.home && !settings.library);
   const positionDisabled = coverOptionsDisabled || settings.style === "banner";
   const iconDisabled = coverOptionsDisabled || settings.style === "sash";
+  const customEnabled = normalizeHexColor(settings.customAccentColor) !== null;
+  const customHex = normalizeHexColor(settings.customAccentColor) ?? PRESET_ACCENT_HEX[settings.accent];
+  const customHsl = hexToHsl(customHex);
+  const customPalette = resolveAccentPalette(settings.accent, customHex);
 
   const styleOptions: Array<{ data: FinishedBadgeStyle; label: string }> = [
     { data: "medallion", label: t("qam.finished.styleMedallion") },
@@ -45,13 +63,40 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
     { data: "blue", label: t("qam.finished.accentBlue") },
     { data: "platinum", label: t("qam.finished.accentPlatinum") },
   ];
-  const iconOptions: Array<{ data: FinishedBadgeIcon; label: string }> = [
+  const allIconOptions: Array<{ data: FinishedBadgeIcon; label: string }> = [
     { data: "check", label: t("qam.finished.iconCheck") },
     { data: "trophy", label: t("qam.finished.iconTrophy") },
+    { data: "star", label: t("qam.finished.iconStar") },
+    { data: "crown", label: t("qam.finished.iconCrown") },
+    { data: "flag", label: t("qam.finished.iconFlag") },
+    { data: "medal", label: t("qam.finished.iconMedal") },
+    { data: "none", label: t("qam.finished.iconNone") },
   ];
+  const iconOptions = settings.style === "medallion"
+    ? allIconOptions.filter((option) => option.data !== "none")
+    : allIconOptions;
+  const selectedIcon: FinishedBadgeIcon =
+    settings.style === "medallion" && settings.icon === "none" ? "check" : settings.icon;
 
   const updateSetting = <K extends keyof FinishedBadgeSettings>(key: K, value: FinishedBadgeSettings[K]) => {
     void onSettingsChange((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleStyleChange = (style: FinishedBadgeStyle) => {
+    void onSettingsChange((current) => ({
+      ...current,
+      style,
+      icon: style === "medallion" && current.icon === "none" ? "check" : current.icon,
+    }));
+  };
+
+  const updateCustomHsl = (partial: Partial<{ h: number; s: number; l: number }>) => {
+    void onSettingsChange((current) => {
+      const currentHex = normalizeHexColor(current.customAccentColor) ?? PRESET_ACCENT_HEX[current.accent];
+      const base = hexToHsl(currentHex);
+      const nextHex = hslToHex(partial.h ?? base.h, partial.s ?? base.s, partial.l ?? base.l);
+      return { ...current, customAccentColor: nextHex };
+    });
   };
 
   return (
@@ -104,7 +149,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           rgOptions={styleOptions}
           selectedOption={settings.style}
           disabled={coverOptionsDisabled}
-          onChange={(option) => updateSetting("style", option.data)}
+          onChange={(option) => handleStyleChange(option.data)}
           renderButtonValue={() => (
             <span style={dropdownValueStyle}>
               {styleOptions.find((option) => option.data === settings.style)?.label}
@@ -129,7 +174,7 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           description={t("qam.finished.accentDescription")}
           rgOptions={accentOptions}
           selectedOption={settings.accent}
-          disabled={coverOptionsDisabled}
+          disabled={coverOptionsDisabled || customEnabled}
           onChange={(option) => updateSetting("accent", option.data)}
           renderButtonValue={() => (
             <span style={dropdownValueStyle}>
@@ -141,15 +186,115 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           label={t("qam.finished.iconLabel")}
           description={t("qam.finished.iconDescription")}
           rgOptions={iconOptions}
-          selectedOption={settings.icon}
+          selectedOption={selectedIcon}
           disabled={iconDisabled}
           onChange={(option) => updateSetting("icon", option.data)}
           renderButtonValue={() => (
             <span style={dropdownValueStyle}>
-              {iconOptions.find((option) => option.data === settings.icon)?.label}
+              {iconOptions.find((option) => option.data === selectedIcon)?.label}
             </span>
           )}
         />
+        <SliderField
+          label={t("qam.finished.opacityLabel")}
+          description={t("qam.finished.opacityDescription")}
+          value={settings.opacity}
+          min={20}
+          max={100}
+          step={5}
+          showValue
+          valueSuffix="%"
+          resetValue={100}
+          disabled={coverOptionsDisabled}
+          onChange={(opacity) => updateSetting("opacity", opacity)}
+        />
+      </DialogControlsSection>
+      <DialogControlsSection>
+        <SettingsSectionHeader>{t("qam.finished.advancedHeading")}</SettingsSectionHeader>
+        <ToggleField
+          label={t("qam.finished.customColorEnableLabel")}
+          description={t("qam.finished.customColorEnableDescription")}
+          checked={customEnabled}
+          disabled={coverOptionsDisabled}
+          onChange={(enabled) =>
+            void onSettingsChange((current) => ({
+              ...current,
+              customAccentColor: enabled ? PRESET_ACCENT_HEX[current.accent] : null,
+            }))
+          }
+        />
+        {customEnabled ? (
+          <>
+            <Field
+              focusable={false}
+              label={t("qam.finished.customColorPreviewLabel")}
+              description={customHex.toUpperCase()}
+            >
+              <div style={swatchRowStyle}>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "2px 12px",
+                    borderRadius: "2px",
+                    background: customPalette.hex,
+                    color: customPalette.fg,
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    letterSpacing: "0.5px",
+                    textTransform: "uppercase",
+                    opacity: settings.opacity / 100,
+                    border: `1px solid ${colors.textSecondary}33`,
+                  }}
+                >
+                  {t("finished.coverLabel")}
+                </span>
+              </div>
+            </Field>
+            <SliderField
+              label={t("qam.finished.customHueLabel")}
+              value={customHsl.h}
+              min={0}
+              max={355}
+              step={5}
+              showValue
+              valueSuffix="°"
+              disabled={coverOptionsDisabled}
+              onChange={(h) => updateCustomHsl({ h })}
+            />
+            <SliderField
+              label={t("qam.finished.customSaturationLabel")}
+              value={customHsl.s}
+              min={0}
+              max={100}
+              step={5}
+              showValue
+              valueSuffix="%"
+              disabled={coverOptionsDisabled}
+              onChange={(s) => updateCustomHsl({ s })}
+            />
+            <SliderField
+              label={t("qam.finished.customLightnessLabel")}
+              value={customHsl.l}
+              min={20}
+              max={85}
+              step={5}
+              showValue
+              valueSuffix="%"
+              disabled={coverOptionsDisabled}
+              onChange={(l) => updateCustomHsl({ l })}
+            />
+            <ButtonItem
+              layout="inline"
+              label={t("qam.finished.customColorResetLabel")}
+              disabled={coverOptionsDisabled}
+              onClick={() => updateSetting("customAccentColor", null)}
+            >
+              {t("qam.finished.customColorResetAction")}
+            </ButtonItem>
+          </>
+        ) : null}
       </DialogControlsSection>
     </>
   );

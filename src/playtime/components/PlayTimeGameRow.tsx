@@ -1,5 +1,6 @@
 import { Focusable } from "@decky/ui";
 import { useState, type ComponentProps, type FC } from "react";
+import { isGameFinished } from "../../finished/state";
 import { formatNumber, useT } from "../../i18n";
 import { isNativeNonSteamShortcut, isNativeSteamGame } from "../../steam/core";
 import { colors } from "../../tokens";
@@ -318,6 +319,8 @@ export function PlayTimeGameRow({
     ? Math.max(1, Math.round((seconds / (totalPeriodSeconds ?? 1)) * 100))
     : 0;
   const avgSeconds = positive && sessions > 0 ? Math.round(seconds / sessions) : 0;
+  const numericGameId = /^\d+$/.test(gameId) ? Number(gameId) : NaN;
+  const finished = Number.isSafeInteger(numericGameId) && isGameFinished(numericGameId);
 
   return (
     <NavFocusable
@@ -348,6 +351,14 @@ export function PlayTimeGameRow({
         <div className={`${playtimeReportsClass}__row-left`}>
           <div className={`${playtimeReportsClass}__row-title-line`}>
             <span className={`${playtimeReportsClass}__row-name`}>{title}</span>
+            {finished ? (
+              <span
+                className={`${playtimeReportsClass}__row-tag`}
+                style={{ background: `${colors.success}29`, color: colors.success }}
+              >
+                {t("finished.coverLabel")}
+              </span>
+            ) : null}
             {recent ? (
               <span className={`${playtimeReportsClass}__row-tag`}>{t("playtimeScreens.recent")}</span>
             ) : null}

@@ -6,15 +6,19 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
-- **Finished game tracking and cover badges.** Players can mark any Steam or
-  non-Steam game as **Finished** from **Edit Metadata → Details** or directly
-  from the game's **Options (`☰`)** context menu. Finished games display an
-  optional visual indicator across the Home Recent Games carousel and Library
-  grid, configurable under **Settings → Finished badges** with Home/Library
-  toggles, focus-only mode, 5 indicator styles (Corner medallion, Steam-native
-  Top banner, Corner sash, Frosted pill, Award ribbon tab), Top-left /
-  Top-right corner placement, 4 accent colors, Checkmark or Trophy icons, and
-  automatic ProtonDB corner collision avoidance.
+- **Finished game tracking, cover badges, and PlayTime sync.** Players can mark
+  any Steam or non-Steam game as **Finished** from **Edit Metadata → Details**
+  or directly from the game's **Options (`☰`)** context menu. Finished flags
+  sync across devices through PlayTime's Syncthing and Cloudflare R2 snapshots
+  and appear inline on PlayTime rows. Cover indicators display across the Home
+  Recent Games carousel, Library tabs, and individual Library collections (also
+  fixing ProtonDB badges in individual collections), configurable under
+  **Settings → Finished badges** with Home/Library toggles, focus-only mode, 5
+  indicator styles (Corner medallion, floating Steam-native Top banner, Corner
+  sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
+  corner placement, 6 icons + None, an opacity slider, an Advanced custom
+  accent color picker, automatic ProtonDB corner collision avoidance, and a
+  shared frame-coalesced cover observer for smoother scrolling.
 
 - **Clean up short sessions.** Manage playtime can now remove the brief sessions
   accidental launches leave behind. A preview shows the session count and total

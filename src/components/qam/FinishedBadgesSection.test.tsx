@@ -2,9 +2,11 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", () => ({
+  ButtonItem: "ButtonItem",
   DialogControlsSection: "DialogControlsSection",
   DropdownItem: "DropdownItem",
   Field: "Field",
+  SliderField: "SliderField",
   ToggleField: "ToggleField",
 }));
 vi.mock("../SettingsSectionHeader", () => ({
@@ -24,18 +26,22 @@ function nodes(node: React.ReactNode): React.ReactElement<any>[] {
   return [node, ...nodes(node.props.children)];
 }
 
+const baseSettings = (overrides: Partial<FinishedBadgeSettings> = {}): FinishedBadgeSettings => ({
+  enabled: true,
+  home: true,
+  library: true,
+  focusOnly: false,
+  style: "medallion",
+  coverPosition: "top-left",
+  accent: "green",
+  icon: "check",
+  opacity: 100,
+  customAccentColor: null,
+  ...overrides,
+});
+
 const render = (overrides: Partial<FinishedBadgeSettings> = {}, settingsLoaded = true) => {
-  const settings: FinishedBadgeSettings = {
-    enabled: true,
-    home: true,
-    library: true,
-    focusOnly: false,
-    style: "medallion",
-    coverPosition: "top-left",
-    accent: "green",
-    icon: "check",
-    ...overrides,
-  };
+  const settings = baseSettings(overrides);
   const onSettingsChange = vi.fn();
   const tree = nodes(
     FinishedBadgesBody({
@@ -47,66 +53,74 @@ const render = (overrides: Partial<FinishedBadgeSettings> = {}, settingsLoaded =
 };
 
 describe("FinishedBadgesBody", () => {
-  it("groups cover controls under a Game covers subsection with top-left/top-right position options", () => {
+  it("groups cover controls under Game covers and custom color under Advanced", () => {
     const { tree } = render();
     const sections = tree.filter((node) => node.type === "DialogControlsSection");
-    expect(sections).toHaveLength(2);
+    expect(sections).toHaveLength(3);
 
-    const header = nodes(sections[1]).find((n) => n.type === "SettingsSectionHeader");
-    expect(header?.props.children).toBe("Game covers");
+    const headers = tree.filter((n) => n.type === "SettingsSectionHeader").map((n) => n.props.children);
+    expect(headers).toEqual(["Game covers", "Advanced"]);
 
     const posDropdown = tree.find((n) => n.props.label === "Cover badge position")!;
     expect(posDropdown.props.rgOptions.map((o: { data: string }) => o.data)).toEqual(["top-left", "top-right"]);
-    expect(posDropdown.props.disabled).toBe(false);
 
-    const styleDropdown = tree.find((n) => n.props.label === "Indicator style")!;
-    expect(styleDropdown.props.rgOptions.map((o: { data: string }) => o.data)).toEqual([
-      "medallion",
-      "banner",
-      "sash",
-      "pill",
-      "bookmark",
-    ]);
+    const opacitySlider = tree.find((n) => n.props.label === "Badge opacity")!;
+    expect(opacitySlider.props.min).toBe(20);
+    expect(opacitySlider.props.max).toBe(100);
+    expect(opacitySlider.props.value).toBe(100);
   });
 
-  it("disables cover position for centered Top banner and disables icon for Corner sash", () => {
-    const banner = render({ style: "banner" }).tree;
-    expect(banner.find((n) => n.props.label === "Cover badge position")!.props.disabled).toBe(true);
-    expect(banner.find((n) => n.props.label === "Indicator icon")!.props.disabled).toBe(false);
+  it("hides None icon for corner medallion, allows None for banner/pill/bookmark, and disables icon for sash", () => {
+    const medallionIcons = render({ style: "medallion" })
+      .tree.find((n) => n.props.label === "Indicator icon")!
+      .props.rgOptions.map((o: { data: string }) => o.data);
+    expect(medallionIcons).toEqual(["check", "trophy", "star", "crown", "flag", "medal"]);
+    expect(medallionIcons).not.toContain("none");
 
-    const sash = render({ style: "sash" }).tree;
-    expect(sash.find((n) => n.props.label === "Cover badge position")!.props.disabled).toBe(false);
-    expect(sash.find((n) => n.props.label === "Indicator icon")!.props.disabled).toBe(true);
+    const bannerIcons = render({ style: "banner" })
+      .tree.find((n) => n.props.label === "Indicator icon")!
+      .props.rgOptions.map((o: { data: string }) => o.data);
+    expect(bannerIcons).toContain("none");
+
+    const bannerPos = render({ style: "banner" }).tree.find((n) => n.props.label === "Cover badge position")!;
+    expect(bannerPos.props.disabled).toBe(true);
+
+    const sashIcon = render({ style: "sash" }).tree.find((n) => n.props.label === "Indicator icon")!;
+    expect(sashIcon.props.disabled).toBe(true);
   });
 
-  it("preserves rapid sequential updates including corner position changes", () => {
-    let latest: FinishedBadgeSettings = {
-      enabled: true,
-      home: true,
-      library: true,
-      focusOnly: false,
-      style: "medallion",
-      coverPosition: "top-left",
-      accent: "green",
-      icon: "check",
-    };
-    const tree = nodes(
-      FinishedBadgesBody({
-        snapshot: { settings: latest, settingsLoaded: true, busy: false, settingsError: "" },
-        onSettingsChange: (update) => {
-          latest = update(latest);
-        },
-      }),
-    );
+  it("reveals HSL sliders and disables preset Accent dropdown when custom accent color is enabled", () => {
+    let latest = baseSettings({ style: "banner", icon: "none" });
+    const renderLive = () =>
+      nodes(
+        FinishedBadgesBody({
+          snapshot: { settings: latest, settingsLoaded: true, busy: false, settingsError: "" },
+          onSettingsChange: (update) => {
+            latest = update(latest);
+          },
+        }),
+      );
 
-    tree.find((n) => n.props.label === "Cover badge position")!.props.onChange({ data: "top-right" });
-    tree.find((n) => n.props.label === "Indicator style")!.props.onChange({ data: "bookmark" });
-    tree.find((n) => n.props.label === "Accent color")!.props.onChange({ data: "gold" });
-    tree.find((n) => n.props.label === "Indicator icon")!.props.onChange({ data: "trophy" });
+    // Switching from banner+none to medallion resets icon to check.
+    renderLive().find((n) => n.props.label === "Indicator style")!.props.onChange({ data: "medallion" });
+    expect(latest.style).toBe("medallion");
+    expect(latest.icon).toBe("check");
 
-    expect(latest.coverPosition).toBe("top-right");
-    expect(latest.style).toBe("bookmark");
-    expect(latest.accent).toBe("gold");
-    expect(latest.icon).toBe("trophy");
+    // Enabling custom accent color populates hex and renders HSL sliders.
+    renderLive().find((n) => n.props.label === "Use custom accent color")!.props.onChange(true);
+    expect(latest.customAccentColor).toBe("#5ba32b");
+
+    const customTree = renderLive();
+    expect(customTree.find((n) => n.props.label === "Accent color")!.props.disabled).toBe(true);
+    expect(customTree.find((n) => n.props.label === "Hue")).toBeDefined();
+    expect(customTree.find((n) => n.props.label === "Saturation")).toBeDefined();
+    expect(customTree.find((n) => n.props.label === "Lightness")).toBeDefined();
+
+    // Updating opacity & hue updates state cleanly.
+    customTree.find((n) => n.props.label === "Badge opacity")!.props.onChange(65);
+    customTree.find((n) => n.props.label === "Hue")!.props.onChange(280);
+    expect(latest.opacity).toBe(65);
+    expect(latest.customAccentColor).toMatch(/^#[0-9a-f]{6}$/);
+    expect(latest.customAccentColor).not.toBe("#5ba32b");
   });
 });

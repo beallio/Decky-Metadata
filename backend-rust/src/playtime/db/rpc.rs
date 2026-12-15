@@ -19,6 +19,7 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     .with_conn(move |connection| identity::sync_all_metadata(connection, &metadata))
                     .await;
             }
+            let _ = crate::metadata::reconcile_finished_with_playtime(&state).await;
             Ok(Value::Null)
         }
         "playtime_clear_current_user" => {

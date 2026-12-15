@@ -1,15 +1,19 @@
 import { createElement, memo } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { createPortal } from "react-dom";
 import { useT } from "../i18n";
 import { getNativeOverview, getOverview, subscribeMetadataMatchChanges } from "../steam/core";
 import { subscribeNativeCssClasses } from "../steam/nativeCssClasses";
 import {
   appIdFromCover,
   buildCoverFocusSelector,
+  currentCoverPathname,
   currentCoverSurface,
   findBigPictureCoverDocument,
   resolveCoverClasses,
   resolveNativeCreateRoot,
+  scheduleCoverFrame,
+  subscribeCoverMutations,
+  subscribeCoverRouteChanges,
   type CoverSurface,
   type NativeRoot,
 } from "../steam/coverOverlay";
@@ -73,14 +77,13 @@ export const installProtonDbCoverBadges = (): (() => void) => {
   const createRoot = resolveNativeCreateRoot();
   const hosts = new Map<Element, HostEntry>();
   const surfaces = new WeakMap<Element, CoverSurface>();
-  const affected = new Set<Element>();
   let disposed = false;
   let document: Document | null = null;
   let root: NativeRoot | null = null;
   let style: HTMLStyleElement | null = null;
-  let observer: MutationObserver | null = null;
-  let renderQueued = false;
-  let observerQueued = false;
+  let stopMutations: (() => void) | null = null;
+  let cancelRender: (() => void) | null = null;
+  let lastPathname = currentCoverPathname();
   let nextKey = 0;
   let settings = protonDbBadgeController.getSnapshot().settings;
   let selectors = buildCoverSelectors();
@@ -100,20 +103,16 @@ export const installProtonDbCoverBadges = (): (() => void) => {
   };
 
   const queueRender = (): void => {
-    if (disposed || !root || renderQueued) return;
-    renderQueued = true;
-    queueMicrotask(() => {
-      renderQueued = false;
+    if (disposed || !root || cancelRender !== null) return;
+    cancelRender = scheduleCoverFrame(document, () => {
+      cancelRender = null;
       if (disposed || !root) return;
-      const renderRoot = root;
-      // Mutation-observer work runs after Steam's commit. Flush these portals
-      // before paint instead of leaving them behind React's concurrent queue.
-      flushSync(() => renderRoot.render(Array.from(hosts.values(), entry => createPortal(
+      root.render(Array.from(hosts.values(), entry => createPortal(
         createElement(CoverIcon, {
           appId: entry.appId, sourceId: entry.sourceId, tier: entry.tier,
           position: settings.coverPosition, focusOnly: settings.focusOnly,
         }), entry.host, String(entry.key),
-      ))));
+      )));
     });
   };
 
@@ -181,19 +180,11 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     }
   };
 
-  const collect = (node: Node): void => {
-    if (node.nodeType !== 1) return;
-    const element = node as Element;
-    if (element.closest(`.${HOST_CLASS}`) && !element.classList.contains(HOST_CLASS)) return;
-    const cover = element.closest(selectors.cover);
-    if (cover) affected.add(cover);
-    for (const child of element.querySelectorAll(selectors.cover)) affected.add(child);
-  };
-
   const detachDocument = (): void => {
-    observer?.disconnect();
-    observer = null;
-    affected.clear();
+    stopMutations?.();
+    stopMutations = null;
+    cancelRender?.();
+    cancelRender = null;
     root?.unmount();
     root = null;
     for (const entry of hosts.values()) {
@@ -207,27 +198,32 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     document = null;
   };
 
-  const scan = (): void => {
-    if (!document) return;
+  const pruneDisconnected = (): void => {
     for (const [cover, entry] of hosts) {
       if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer)) {
         releaseEntry(cover, entry);
       }
     }
+  };
+
+  const scan = (): void => {
+    if (!document) return;
+    pruneDisconnected();
     for (const cover of document.querySelectorAll(selectors.cover)) reconcile(cover);
   };
 
   const syncDocument = (): void => {
     if (disposed) return;
     const selectorsChanged = refreshSelectors();
+    const pathname = currentCoverPathname();
+    const routeChanged = pathname !== lastPathname;
+    lastPathname = pathname;
     const snapshot = protonDbBadgeController.getSnapshot();
-    // Observe Steam's main document even on Game Info so the next cover mount
-    // is handled in the same turn, not by the one-second discovery fallback.
     const nextDocument = snapshot.effectiveEnabled && (settings.home || settings.library)
       ? findBigPictureCoverDocument(selectors.cover)
       : null;
     if (nextDocument === document) {
-      if (selectorsChanged) scan();
+      if (selectorsChanged || routeChanged) scan();
       return;
     }
     detachDocument();
@@ -238,31 +234,11 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     style.id = STYLE_ID;
     style.textContent = selectors.css;
     document.head.appendChild(style);
-    const popup = document.defaultView;
-    if (!popup) return;
-    const Observer = Reflect.get(popup, "MutationObserver") as typeof MutationObserver;
-    observer = new Observer(records => {
-      for (const record of records) {
-        const target = record.target as Element;
-        if (target.closest?.(`.${HOST_CLASS}`)) continue;
-        collect(target);
-        for (const node of record.addedNodes) collect(node);
-        for (const node of record.removedNodes) collect(node);
-      }
-      if (observerQueued || disposed) return;
-      observerQueued = true;
-      queueMicrotask(() => {
-        observerQueued = false;
-        if (disposed || !document) return;
-        for (const [cover, entry] of hosts) {
-          if (!cover.isConnected || !entry.footer.isConnected || entry.host.parentElement !== entry.footer || !cover.contains(entry.footer)) affected.add(cover);
-        }
-        const covers = Array.from(affected);
-        affected.clear();
-        for (const cover of covers) reconcile(cover);
-      });
+    stopMutations = subscribeCoverMutations(document, selectors.cover, HOST_CLASS, (covers) => {
+      if (disposed || !document) return;
+      pruneDisconnected();
+      for (const cover of covers) reconcile(cover);
     });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "data-id"] });
     scan();
   };
 
@@ -274,6 +250,10 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     queueRender();
   };
   const unsubscribe = protonDbBadgeController.subscribe(refreshSettings);
+  const unsubscribeRoute = subscribeCoverRouteChanges(() => {
+    if (disposed) return;
+    syncDocument();
+  });
   const unsubscribeClasses = subscribeNativeCssClasses(() => {
     if (disposed) return;
     syncDocument();
@@ -284,12 +264,13 @@ export const installProtonDbCoverBadges = (): (() => void) => {
       if (entry.appId === appId) loadTier(cover, entry, getNativeOverview(appId) ?? getOverview(appId));
     }
   });
-  const maintenance = setInterval(syncDocument, 1_000);
+  const maintenance = setInterval(syncDocument, 2_000);
   refreshSettings();
   return () => {
     if (disposed) return;
     disposed = true;
     unsubscribe();
+    unsubscribeRoute();
     unsubscribeClasses();
     unsubscribeMatch();
     clearInterval(maintenance);

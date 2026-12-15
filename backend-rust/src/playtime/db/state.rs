@@ -70,6 +70,89 @@ impl DbState {
         Arc::clone(&self.write_notify)
     }
 
+    pub async fn set_game_finished(
+        &self,
+        game_id: String,
+        finished: bool,
+        updated_at: i64,
+    ) -> Result<bool, String> {
+        if self.current_user().is_none() || game_id.is_empty() {
+            return Ok(false);
+        }
+        let device_id = self.device_id();
+        let flag = if finished { 1i64 } else { 0i64 };
+        let written = self
+            .with_conn(move |connection| {
+                let changed = connection
+                    .execute(
+                        "INSERT INTO game_finished(game_id, finished, updated_at, device_id)
+                         VALUES (?1, ?2, ?3, ?4)
+                         ON CONFLICT(game_id) DO UPDATE SET
+                           finished = excluded.finished,
+                           updated_at = excluded.updated_at,
+                           device_id = excluded.device_id
+                         WHERE excluded.updated_at >= game_finished.updated_at",
+                        params![game_id, flag, updated_at, device_id],
+                    )
+                    .map_err(|error| error.to_string())?;
+                Ok(changed > 0)
+            })
+            .await?;
+        if written {
+            self.write_notify.notify_one();
+        }
+        Ok(written)
+    }
+
+    pub async fn seed_and_read_finished(
+        &self,
+        local_finished: Vec<(String, i64)>,
+    ) -> Result<Option<Vec<(String, bool, i64)>>, String> {
+        if self.current_user().is_none() {
+            return Ok(None);
+        }
+        let device_id = self.device_id();
+        let (rows, seeded_any) = self
+            .with_conn(move |connection| {
+                let mut seeded = false;
+                for (game_id, updated_at) in local_finished {
+                    if game_id.is_empty() {
+                        continue;
+                    }
+                    let inserted = connection
+                        .execute(
+                            "INSERT OR IGNORE INTO game_finished(game_id, finished, updated_at, device_id)
+                             VALUES (?1, 1, ?2, ?3)",
+                            params![game_id, updated_at.max(1), device_id],
+                        )
+                        .map_err(|error| error.to_string())?;
+                    if inserted > 0 {
+                        seeded = true;
+                    }
+                }
+                let mut stmt = connection
+                    .prepare("SELECT game_id, finished, updated_at FROM game_finished")
+                    .map_err(|error| error.to_string())?;
+                let entries = stmt
+                    .query_map([], |row| {
+                        Ok((
+                            row.get::<_, String>(0)?,
+                            row.get::<_, i64>(1)? == 1,
+                            row.get::<_, i64>(2)?,
+                        ))
+                    })
+                    .map_err(|error| error.to_string())?
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|error| error.to_string())?;
+                Ok((entries, seeded))
+            })
+            .await?;
+        if seeded_any {
+            self.write_notify.notify_one();
+        }
+        Ok(Some(rows))
+    }
+
     pub async fn with_conn<T: Send + 'static>(
         &self,
         f: impl FnOnce(&Connection) -> Result<T, String> + Send + 'static,
