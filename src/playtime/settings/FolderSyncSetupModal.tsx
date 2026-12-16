@@ -14,11 +14,13 @@ import type { PlaytimeSyncStatus } from "../api";
 type FolderSyncSetupModalProps = {
   status: PlaytimeSyncStatus | null;
   onSaved: () => void | Promise<void>;
+  onTurnOff?: () => void;
   closeModal?: () => void;
 };
 
-export function FolderSyncSetupModal({ status, onSaved, closeModal }: FolderSyncSetupModalProps) {
+export function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }: FolderSyncSetupModalProps) {
   const t = useT();
+  const isActive = status?.mode === "folder";
   const defaultPath = status?.folder.default_path || "";
   const initialPath = status?.folder.path || "";
   const [selectedPath, setSelectedPath] = useState<string>(initialPath);
@@ -75,7 +77,7 @@ export function FolderSyncSetupModal({ status, onSaved, closeModal }: FolderSync
 
   return <ConfirmModal
     strTitle={t("playtimeSetup.configureFolderSync")}
-    strOKButtonText={t("playtimeSetup.enableFolderSyncAction")}
+    strOKButtonText={t(isActive ? "editor.save" : "playtimeSetup.enableFolderSyncAction")}
     strCancelButtonText={t("editor.artwork.cancelAction")}
     bOKDisabled={busy || picking}
     bCancelDisabled={busy}
@@ -106,6 +108,14 @@ export function FolderSyncSetupModal({ status, onSaved, closeModal }: FolderSync
           onClick={() => setSelectedPath("")}
         >
           {t("playtimeSetup.useDefaultFolderAction")}
+        </ButtonItem> : null}
+        {isActive && onTurnOff ? <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.disconnectFolderLabel")}
+          disabled={busy || picking}
+          onClick={onTurnOff}
+        >
+          {t("playtimeSetup.disconnectFolderAction")}
         </ButtonItem> : null}
         <Field
           label={t("playtimeSetup.folderSyncHowItWorksTitle")}

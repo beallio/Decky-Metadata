@@ -64,7 +64,7 @@ describe("DeviceFreshnessList", () => {
       onScopeChange: vi.fn(),
     });
 
-    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.deviceHint")).toBe(true);
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.deviceHint")).toBe(false);
     expect(statusOf(tree, "playtimeSetup.thisDevice")).toMatchObject({
       status: "success",
       text: "playtimeSetup.freshnessSynced",

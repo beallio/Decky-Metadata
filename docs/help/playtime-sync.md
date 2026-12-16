@@ -32,8 +32,8 @@ another.
 5. Select **Sync now** once on each device to publish its initial snapshot and
    import peer snapshots that have arrived.
 
-To stop syncing to the folder, select **Turn off** under **Folder sync**. Your
-local history and any files already in the folder are kept.
+To stop syncing to the folder, open **Folder sync → Manage** and select
+**Turn off**. Your local history and any files already in the folder are kept.
 
 ## Option 2: Cloudflare R2
 

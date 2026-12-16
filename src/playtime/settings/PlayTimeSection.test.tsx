@@ -394,7 +394,7 @@ describe("PlayTime settings setup", () => {
     expect(harness.api.syncFolderSetup).toHaveBeenCalledWith({ path: "/home/deck/Syncthing/PlayTime" });
   });
 
-  it("displays folder sync path, peer file count, and lets the user turn off folder sync", async () => {
+  it("displays folder sync path, peer file count, and lets the user turn off folder sync from Manage", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
       mode: "folder",
@@ -405,13 +405,19 @@ describe("PlayTime settings setup", () => {
     expect(nodes(tree).some((node) => node.type === "Field"
       && node.props?.label === "playtimeSetup.folderSyncPath"
       && node.props?.description === "/home/deck/Syncthing/PlayTime")).toBe(true);
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.folderSyncExternalToolHint")).toBe(false);
+    expect(control(tree, "ButtonItem", "playtimeSetup.disconnectFolderLabel")).toBeUndefined();
 
-    const parentSlots = harness.slots;
-    const parentCursor = harness.cursor;
-    const turnOffBtn = control(tree, "ButtonItem", "playtimeSetup.disconnectFolderLabel")!;
+    const manageBtn = control(tree, "ButtonItem", "playtimeSetup.syncMode_folder")!;
+    expect(manageBtn.props?.children).toBe("playtimeScreens.manageAction");
+    expect(manageBtn.props?.description).toBeUndefined();
+    manageBtn.props?.onClick();
+
+    const manageModal = modalComponent();
+    expect(nodes(manageModal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("editor.save");
+    const turnOffBtn = nodes(manageModal).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.disconnectFolderLabel")!;
     turnOffBtn.props?.onClick();
-    harness.slots = parentSlots;
-    harness.cursor = parentCursor;
+
     const confirm = nodes(harness.modal).find((node) => node.type === "ConfirmModal")!;
     expect(confirm.props?.strTitle).toBe("playtimeSetup.disconnectFolderTitle");
     await confirm.props?.onOK();

@@ -50,7 +50,6 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
       onChange={(option) => onScopeChange(option.data)}
     />
     {!syncConfigured ? null : <>
-      <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.deviceHint")}</div></Field>
       {devices.length === 0 ? (
         <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.noDeviceData")}</div></Field>
       ) : devices.map((device) => {

@@ -140,7 +140,12 @@ export function PlayTimeSection() {
 
   const openFolderSyncSetup = () => {
     let modal: ModalHandle | undefined;
-    modal = showOwned(<FolderSyncSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
+    modal = showOwned(<FolderSyncSetupModal
+      status={syncStatus}
+      onSaved={refreshSyncStatus}
+      onTurnOff={syncStatus?.mode === "folder" ? () => { modal?.Close(); confirmDisconnect("folder"); } : undefined}
+      closeModal={() => modal?.Close()}
+    />);
   };
   const openImportWizard = () => {
     if (!scan || snapshot.conflict.pluginName) return;
@@ -499,9 +504,6 @@ export function PlayTimeSection() {
         >
           {t("playtimeSetup.folderPeerFiles", { count: peerFileCount, value: formatNumber(peerFileCount) })}
         </Field> : null}
-        {folderActive ? <Field focusable={false} childrenLayout="below">
-          <div>{t("playtimeSetup.folderSyncExternalToolHint")}</div>
-        </Field> : null}
         {syncStatus ? <DeviceFreshnessList
           status={syncStatus}
           peerStatuses={setup.peerStatuses}
@@ -513,16 +515,10 @@ export function PlayTimeSection() {
         <ButtonItem
           layout="inline"
           label={t("playtimeSetup.syncMode_folder")}
-          description={t("playtimeSetup.folderSyncButtonDescription")}
+          description={folderActive ? undefined : t("playtimeSetup.folderSyncButtonDescription")}
           disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading}
           onClick={openFolderSyncSetup}
-        >{t(folderActive ? "playtimeSetup.changeFolderAction" : "playtimeSetup.configureAction")}</ButtonItem>
-        {folderActive ? <ButtonItem
-          layout="inline"
-          label={t("playtimeSetup.disconnectFolderLabel")}
-          disabled={toolsDisabled || !snapshot.currentUser}
-          onClick={() => confirmDisconnect("folder")}
-        >{t("playtimeSetup.disconnectFolderAction")}</ButtonItem> : null}
+        >{t(folderActive ? "playtimeScreens.manageAction" : "playtimeSetup.configureAction")}</ButtonItem>
         <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
         {syncStatus?.r2.configured ? <>
           <ButtonItem layout="inline" label={t("playtimeSetup.r2Connection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
