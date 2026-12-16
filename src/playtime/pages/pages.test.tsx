@@ -861,6 +861,19 @@ describe("PlayTime screens", () => {
     resolvePage({ sessions: [], offset: 50, limit: 50, hasPrev: true, hasNext: false });
   });
 
+  it("falls back to Steam's native overview title when opening an unplayed game directly", async () => {
+    const previousAppStore = (globalThis as { appStore?: unknown }).appStore;
+    (globalThis as { appStore?: unknown }).appStore = {
+      GetAppOverviewByAppID: (appId: number) => (appId === 99999 ? { display_name: "Chrono Trigger" } : undefined),
+    };
+    try {
+      const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: "99999" })));
+      expect(tree.some((node) => node.props?.children === "Chrono Trigger")).toBe(true);
+    } finally {
+      (globalThis as { appStore?: unknown }).appStore = previousAppStore;
+    }
+  });
+
   it("auto-opens ManageGamePlaytimeModal for initialGameId on ManualAdjustPage when opened from Edit Metadata", async () => {
     await renderWithEffects(() => ManualAdjustPage({ initialGameId: game.id }));
     expect(state.ui.showModal).toHaveBeenCalledOnce();

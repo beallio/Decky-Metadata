@@ -51,7 +51,8 @@ All notable changes to this project are documented here in Keep a Changelog form
   Hidden and ignored games no longer appear as games with no recorded time.
 
 - **Play-time tracking.** Added optional, per-Steam-account play-time tracking
-  for Steam and non-Steam games, with reports, per-game controls, import from
+  for Steam and non-Steam games, with reports, per-game controls, a **PlayTime
+  Activity...** shortcut in each game's context menu, import from
   the separate PlayTime plugin, shared cover artwork caching for removed
   non-Steam games across Reports and Game Activity, and device sync with
   Syncthing or Cloudflare R2.
@@ -74,6 +75,17 @@ All notable changes to this project are documented here in Keep a Changelog form
 - **Manage playtime.** The new screen lists tracked games with search and the
   Sort shortcut. Open a game to correct its total, edit recorded sessions, or
   remove corrections and history; deletions confirm first and sync to devices.
+
+### Fixed
+
+- **HowLongToBeat lookups for standalone episodes and mods.** Automatic HLTB
+  lookups now retry once without the `hide_dlc` search filter when the initial
+  base-game search finds no verified match (fixing standalone episodes and
+  updates/mods such as *Back to the Future* episodes and *Half-Life 2: Update*).
+  Manual HLTB search in **Edit Metadata → HowLongToBeat** still defaults to
+  base games (`hide_dlc`) and adds a **Search filter** selector for all HLTB
+  modifiers (**Base games**, **All**, **Only DLC**, **Only mods**, **Only
+  hacks**).
 
 ## [0.8.0] - 2026-12-11
 

@@ -396,4 +396,35 @@ describe("PlaytimeController", () => {
     harness.controller.stop();
     expect(getPlaytimeOverviewProvider()).toBeNull();
   });
+
+  it("reports whether an appId or linked alias has recorded playtime", async () => {
+    const harness = setup({ enabled: true, import_settings_done: true });
+    harness.api.fetchPlaytimeInformation.mockResolvedValue([
+      {
+        game: { id: "440", name: "Team Fortress 2" },
+        totalTime: 120,
+        lastPlayedDate: "2026-12-01T12:00:00",
+        aliasesId: "2494384512, 999999",
+      },
+      {
+        game: { id: "500", name: "Unplayed Entry" },
+        totalTime: 0,
+        lastPlayedDate: null,
+        aliasesId: null,
+      },
+    ]);
+
+    expect(harness.controller.hasRecordedPlaytime(440)).toBe(false);
+    harness.controller.start();
+    await flush();
+
+    expect(harness.controller.hasRecordedPlaytime(440)).toBe(true);
+    expect(harness.controller.hasRecordedPlaytime(2494384512)).toBe(true);
+    expect(harness.controller.hasRecordedPlaytime(999999)).toBe(true);
+    expect(harness.controller.hasRecordedPlaytime(500)).toBe(false);
+    expect(harness.controller.hasRecordedPlaytime(12345)).toBe(false);
+
+    harness.controller.stop();
+    expect(harness.controller.hasRecordedPlaytime(440)).toBe(false);
+  });
 });

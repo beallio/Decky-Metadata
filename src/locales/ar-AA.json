@@ -133,7 +133,13 @@
       "action": "البحث في HLTB",
       "noGames": "لم يعثر HowLongToBeat على ألعاب.",
       "mainStory": "القصة الرئيسية {{hours}}",
-      "noMainStory": "لا يوجد وقت للقصة الرئيسية بعد"
+      "noMainStory": "لا يوجد وقت للقصة الرئيسية بعد",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "تعذّر تحميل إعدادات HLTB. أعد تحميل الإضافة للمحاولة مجددًا.",
@@ -1003,7 +1009,8 @@
   "contextMenu": {
     "editMetadata": "تحرير البيانات الوصفية...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "title": "PlayTime",
@@ -1142,7 +1149,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1222,6 +1229,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "المطابقة الحالية",
+    "completionHeading": "Completion",
     "loadFromSteam": "تحميل من Steam",
     "loadFromSteamSteamGame": "غير متاح لألعاب Steam",
     "loadFromSteamNoMatch": "لا توجد مطابقة في Steam",

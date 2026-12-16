@@ -415,6 +415,13 @@ describe("PlayTime settings setup", () => {
 
     const manageModal = modalComponent();
     expect(nodes(manageModal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("editor.save");
+    const manageLabels = nodes(manageModal)
+      .filter((node) => (node.type === "Field" || node.type === "ButtonItem") && typeof node.props?.label === "string")
+      .map((node) => node.props?.label);
+    expect(manageLabels[0]).toBe("playtimeSetup.folderSyncHowItWorksTitle");
+    expect(manageLabels.indexOf("playtimeSetup.folderSyncHowItWorksTitle")).toBeLessThan(
+      manageLabels.indexOf("playtimeSetup.folderSyncPath"),
+    );
     const turnOffBtn = nodes(manageModal).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.disconnectFolderLabel")!;
     turnOffBtn.props?.onClick();
 

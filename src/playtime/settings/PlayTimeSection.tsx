@@ -223,6 +223,7 @@ export function PlayTimeSection() {
       const result = await syncNow();
       if (activeUser.current !== user) return;
       void finishedBadgeController.refreshFromBackend();
+      void playtimeController.refreshOverview?.();
       playtimeSetupStore.setPeerStatuses(result.peers.peers);
       const peers = result.peers.peers.length;
       const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));
@@ -354,6 +355,7 @@ export function PlayTimeSection() {
         onRestored={async (result: PlaytimeBackupRestoreResult) => {
           if (activeUser.current !== user) return;
           void finishedBadgeController.refreshFromBackend();
+      void playtimeController.refreshOverview?.();
           await refreshSyncStatus();
           if (activeUser.current !== user) return;
           setBackupResult({

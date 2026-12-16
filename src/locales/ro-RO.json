@@ -130,7 +130,13 @@
       "action": "Caută pe HLTB",
       "noGames": "HowLongToBeat nu a găsit niciun joc.",
       "mainStory": "Povestea principală {{hours}}",
-      "noMainStory": "Încă nu există un timp pentru povestea principală"
+      "noMainStory": "Încă nu există un timp pentru povestea principală",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "Setările HLTB nu au putut fi încărcate. Reîncarcă pluginul pentru a reîncerca.",
@@ -1000,7 +1006,8 @@
   "contextMenu": {
     "editMetadata": "Editează metadatele...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "title": "PlayTime",
@@ -1124,7 +1131,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1195,6 +1202,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "Potrivirea curentă",
+    "completionHeading": "Completion",
     "loadFromSteam": "Încarcă din Steam",
     "loadFromSteamSteamGame": "Indisponibil pentru jocurile Steam",
     "loadFromSteamNoMatch": "Nicio potrivire Steam",

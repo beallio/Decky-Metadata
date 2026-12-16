@@ -131,7 +131,13 @@
       "action": "Szukaj w HLTB",
       "noGames": "HowLongToBeat nie znalazł żadnych gier.",
       "mainStory": "Główny wątek {{hours}}",
-      "noMainStory": "Brak danych o głównym wątku"
+      "noMainStory": "Brak danych o głównym wątku",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "Nie udało się wczytać ustawień HLTB. Przeładuj wtyczkę, aby spróbować ponownie.",
@@ -1001,7 +1007,8 @@
   "contextMenu": {
     "editMetadata": "Edytuj metadane...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "displayHeading": "Wyświetlanie",
@@ -1130,7 +1137,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1204,6 +1211,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "Bieżące dopasowanie",
+    "completionHeading": "Completion",
     "loadFromSteam": "Wczytaj ze Steam",
     "loadFromSteamSteamGame": "Niedostępne dla gier ze Steam",
     "loadFromSteamNoMatch": "Brak dopasowania na Steam",

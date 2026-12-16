@@ -131,6 +131,28 @@ const sessionSortLabelKey = (sort: GameSessionSort): string => {
   return "playtimeScreens.sessionSortNewest";
 };
 
+const resolveNativeGameName = (gameId: string): string | null => {
+  if (!/^\d+$/.test(gameId)) return null;
+  const numericId = Number(gameId);
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) return null;
+  try {
+    const appStore = (globalThis as {
+      appStore?: {
+        GetAppOverviewByAppID?: (appId: number) => {
+          display_name?: string;
+          localized_name?: string;
+          name?: string;
+        } | null | undefined;
+      };
+    }).appStore;
+    const overview = appStore?.GetAppOverviewByAppID?.(numericId);
+    const title = overview?.display_name || overview?.localized_name || overview?.name;
+    return typeof title === "string" && title.trim() ? title.trim() : null;
+  } catch {
+    return null;
+  }
+};
+
 export type GameActivityPageProps = { gameId: string };
 
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
@@ -351,7 +373,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   }, [loading, offset]);
 
   const game = overall.find((item) => item.game.id === gameId);
-  const gameName = game?.game.name ?? gameId;
+  const gameName = game?.game.name ?? resolveNativeGameName(gameId) ?? gameId;
   const source = classifyGameSource(gameId);
   const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
   const resolvedCoverUrl = resolvedCovers[gameId];

@@ -128,7 +128,13 @@
       "action": "搜尋 HLTB",
       "noGames": "HowLongToBeat 找不到遊戲。",
       "mainStory": "主線故事 {{hours}}",
-      "noMainStory": "尚無主線故事時數"
+      "noMainStory": "尚無主線故事時數",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "無法載入 HLTB 設定。請重新載入外掛後再試。",
@@ -998,7 +1004,8 @@
   "contextMenu": {
     "editMetadata": "編輯中繼資料...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "title": "PlayTime",
@@ -1112,7 +1119,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1177,6 +1184,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "目前比對",
+    "completionHeading": "Completion",
     "loadFromSteam": "從 Steam 載入",
     "loadFromSteamSteamGame": "不適用於 Steam 遊戲",
     "loadFromSteamNoMatch": "無 Steam 比對結果",

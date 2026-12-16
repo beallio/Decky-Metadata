@@ -2925,7 +2925,13 @@ var hltb$o = {
 		action: "البحث في HLTB",
 		noGames: "لم يعثر HowLongToBeat على ألعاب.",
 		mainStory: "القصة الرئيسية {{hours}}",
-		noMainStory: "لا يوجد وقت للقصة الرئيسية بعد"
+		noMainStory: "لا يوجد وقت للقصة الرئيسية بعد",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "تعذّر تحميل إعدادات HLTB. أعد تحميل الإضافة للمحاولة مجددًا.",
@@ -3795,7 +3801,8 @@ var panel$o = {
 var contextMenu$o = {
 	editMetadata: "تحرير البيانات الوصفية...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$o = {
 	title: "PlayTime",
@@ -3934,7 +3941,7 @@ var playtimeSetup$o = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -4014,6 +4021,7 @@ var editor$o = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "المطابقة الحالية",
+	completionHeading: "Completion",
 	loadFromSteam: "تحميل من Steam",
 	loadFromSteamSteamGame: "غير متاح لألعاب Steam",
 	loadFromSteamNoMatch: "لا توجد مطابقة في Steam",
@@ -4529,7 +4537,13 @@ var hltb$n = {
 		action: "Търсене в HLTB",
 		noGames: "HowLongToBeat не намери игри.",
 		mainStory: "Основна история {{hours}}",
-		noMainStory: "Все още няма време за основна история"
+		noMainStory: "Все още няма време за основна история",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Настройките на HLTB не можаха да бъдат заредени. Презаредете приставката, за да опитате отново.",
@@ -5399,7 +5413,8 @@ var panel$n = {
 var contextMenu$n = {
 	editMetadata: "Редактиране на метаданните...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$n = {
 	title: "PlayTime",
@@ -5518,7 +5533,7 @@ var playtimeSetup$n = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -5586,6 +5601,7 @@ var editor$n = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Текущо съвпадение",
+	completionHeading: "Completion",
 	loadFromSteam: "Зареждане от Steam",
 	loadFromSteamSteamGame: "Недостъпно за игри от Steam",
 	loadFromSteamNoMatch: "Няма съвпадение в Steam",
@@ -6103,7 +6119,13 @@ var hltb$m = {
 		action: "Hledat v HLTB",
 		noGames: "HowLongToBeat nenašel žádné hry.",
 		mainStory: "Hlavní příběh {{hours}}",
-		noMainStory: "Zatím žádný čas hlavního příběhu"
+		noMainStory: "Zatím žádný čas hlavního příběhu",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Nastavení HLTB se nepodařilo načíst. Znovu načtěte plugin a zkuste to znovu.",
@@ -6973,7 +6995,8 @@ var panel$m = {
 var contextMenu$m = {
 	editMetadata: "Upravit metadata...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$m = {
 	title: "PlayTime",
@@ -7102,7 +7125,7 @@ var playtimeSetup$m = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -7176,6 +7199,7 @@ var editor$m = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuální shoda",
+	completionHeading: "Completion",
 	loadFromSteam: "Načíst ze Steamu",
 	loadFromSteamSteamGame: "Není dostupné pro hry ze Steamu",
 	loadFromSteamNoMatch: "Bez shody ve Steamu",
@@ -7691,7 +7715,13 @@ var hltb$l = {
 		action: "HLTB durchsuchen",
 		noGames: "HowLongToBeat hat keine Spiele gefunden.",
 		mainStory: "Hauptstory {{hours}}",
-		noMainStory: "Noch keine Hauptstory-Zeit"
+		noMainStory: "Noch keine Hauptstory-Zeit",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB-Einstellungen konnten nicht geladen werden. Lade das Plugin neu, um es erneut zu versuchen.",
@@ -8561,7 +8591,8 @@ var panel$l = {
 var contextMenu$l = {
 	editMetadata: "Metadaten bearbeiten...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$l = {
 	title: "PlayTime",
@@ -8680,7 +8711,7 @@ var playtimeSetup$l = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -8748,6 +8779,7 @@ var editor$l = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuelle Zuordnung",
+	completionHeading: "Completion",
 	loadFromSteam: "Von Steam laden",
 	loadFromSteamSteamGame: "Für Steam-Spiele nicht verfügbar",
 	loadFromSteamNoMatch: "Keine Steam-Zuordnung",
@@ -9263,7 +9295,13 @@ var hltb$k = {
 		action: "Αναζήτηση στο HLTB",
 		noGames: "Το HowLongToBeat δεν βρήκε παιχνίδια.",
 		mainStory: "Κύρια ιστορία {{hours}}",
-		noMainStory: "Δεν υπάρχει ακόμη χρόνος κύριας ιστορίας"
+		noMainStory: "Δεν υπάρχει ακόμη χρόνος κύριας ιστορίας",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων HLTB. Επαναφορτώστε το πρόσθετο για να δοκιμάσετε ξανά.",
@@ -10133,7 +10171,8 @@ var panel$k = {
 var contextMenu$k = {
 	editMetadata: "Επεξεργασία μεταδεδομένων...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$k = {
 	title: "PlayTime",
@@ -10252,7 +10291,7 @@ var playtimeSetup$k = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -10320,6 +10359,7 @@ var editor$k = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Τρέχουσα αντιστοίχιση",
+	completionHeading: "Completion",
 	loadFromSteam: "Φόρτωση από το Steam",
 	loadFromSteamSteamGame: "Μη διαθέσιμη για παιχνίδια Steam",
 	loadFromSteamNoMatch: "Δεν υπάρχει αντιστοίχιση στο Steam",
@@ -10835,7 +10875,13 @@ var hltb$j = {
 		action: "Search HLTB",
 		noGames: "HowLongToBeat found no games.",
 		mainStory: "Main Story {{hours}}",
-		noMainStory: "No Main Story time yet"
+		noMainStory: "No Main Story time yet",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB settings could not be loaded. Reload the plugin to retry.",
@@ -11705,7 +11751,8 @@ var panel$j = {
 var contextMenu$j = {
 	editMetadata: "Edit Metadata...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$j = {
 	title: "PlayTime",
@@ -11824,7 +11871,7 @@ var playtimeSetup$j = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -11892,6 +11939,7 @@ var editor$j = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Current match",
+	completionHeading: "Completion",
 	loadFromSteam: "Load from Steam",
 	loadFromSteamSteamGame: "Not available for Steam games",
 	loadFromSteamNoMatch: "No Steam match",
@@ -12408,7 +12456,13 @@ var hltb$i = {
 		action: "Buscar en HLTB",
 		noGames: "HowLongToBeat no ha encontrado ningún juego.",
 		mainStory: "Historia principal {{hours}}",
-		noMainStory: "Todavía no hay tiempo de la historia principal"
+		noMainStory: "Todavía no hay tiempo de la historia principal",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "No se pudieron cargar los ajustes de HLTB. Recarga el plugin para volver a intentarlo.",
@@ -13278,7 +13332,8 @@ var panel$i = {
 var contextMenu$i = {
 	editMetadata: "Editar metadatos...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$i = {
 	title: "PlayTime",
@@ -13402,7 +13457,7 @@ var playtimeSetup$i = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -13473,6 +13528,7 @@ var editor$i = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Coincidencia actual",
+	completionHeading: "Completion",
 	loadFromSteam: "Cargar desde Steam",
 	loadFromSteamSteamGame: "No disponible para juegos de Steam",
 	loadFromSteamNoMatch: "Sin coincidencia en Steam",
@@ -13988,7 +14044,13 @@ var hltb$h = {
 		action: "Hae HLTB:stä",
 		noGames: "HowLongToBeat ei löytänyt pelejä.",
 		mainStory: "Pääjuoni {{hours}}",
-		noMainStory: "Ei vielä pääjuonen aikaa"
+		noMainStory: "Ei vielä pääjuonen aikaa",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB-asetuksia ei voitu ladata. Yritä uudelleen lataamalla liitännäinen uudelleen.",
@@ -14858,7 +14920,8 @@ var panel$h = {
 var contextMenu$h = {
 	editMetadata: "Muokkaa metatietoja...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$h = {
 	title: "PlayTime",
@@ -14977,7 +15040,7 @@ var playtimeSetup$h = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -15045,6 +15108,7 @@ var editor$h = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Nykyinen vastaavuus",
+	completionHeading: "Completion",
 	loadFromSteam: "Lataa Steamistä",
 	loadFromSteamSteamGame: "Ei käytettävissä Steam-peleille",
 	loadFromSteamNoMatch: "Ei Steam-vastaavuutta",
@@ -15561,7 +15625,13 @@ var hltb$g = {
 		action: "Rechercher sur HLTB",
 		noGames: "HowLongToBeat n'a trouvé aucun jeu.",
 		mainStory: "Histoire principale {{hours}}",
-		noMainStory: "Pas encore de temps pour l'histoire principale"
+		noMainStory: "Pas encore de temps pour l'histoire principale",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Les paramètres HLTB n'ont pas pu être chargés. Rechargez le plugin pour réessayer.",
@@ -16431,7 +16501,8 @@ var panel$g = {
 var contextMenu$g = {
 	editMetadata: "Modifier les métadonnées...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$g = {
 	title: "PlayTime",
@@ -16555,7 +16626,7 @@ var playtimeSetup$g = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -16626,6 +16697,7 @@ var editor$g = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondance actuelle",
+	completionHeading: "Completion",
 	loadFromSteam: "Charger depuis Steam",
 	loadFromSteamSteamGame: "Indisponible pour les jeux Steam",
 	loadFromSteamNoMatch: "Aucune correspondance sur Steam",
@@ -17142,7 +17214,13 @@ var hltb$f = {
 		action: "Cerca su HLTB",
 		noGames: "HowLongToBeat non ha trovato giochi.",
 		mainStory: "Storia principale {{hours}}",
-		noMainStory: "Nessun tempo per la storia principale"
+		noMainStory: "Nessun tempo per la storia principale",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Impossibile caricare le impostazioni HLTB. Ricarica il plugin per riprovare.",
@@ -18012,7 +18090,8 @@ var panel$f = {
 var contextMenu$f = {
 	editMetadata: "Modifica metadati...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$f = {
 	title: "PlayTime",
@@ -18136,7 +18215,7 @@ var playtimeSetup$f = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -18207,6 +18286,7 @@ var editor$f = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Corrispondenza attuale",
+	completionHeading: "Completion",
 	loadFromSteam: "Carica da Steam",
 	loadFromSteamSteamGame: "Non disponibile per i giochi di Steam",
 	loadFromSteamNoMatch: "Nessuna corrispondenza su Steam",
@@ -18721,7 +18801,13 @@ var hltb$e = {
 		action: "HLTB を検索",
 		noGames: "HowLongToBeat にゲームが見つかりませんでした。",
 		mainStory: "メインストーリー {{hours}}",
-		noMainStory: "メインストーリーの時間はまだありません"
+		noMainStory: "メインストーリーの時間はまだありません",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB 設定を読み込めませんでした。プラグインを再読み込みして再試行してください。",
@@ -19591,7 +19677,8 @@ var panel$e = {
 var contextMenu$e = {
 	editMetadata: "メタデータを編集...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$e = {
 	displayHeading: "表示",
@@ -19705,7 +19792,7 @@ var playtimeSetup$e = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -19770,6 +19857,7 @@ var editor$e = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "現在の一致",
+	completionHeading: "Completion",
 	loadFromSteam: "Steam から読み込む",
 	loadFromSteamSteamGame: "Steam ゲームでは利用不可",
 	loadFromSteamNoMatch: "Steam で一致するゲームなし",
@@ -20285,7 +20373,13 @@ var hltb$d = {
 		action: "HLTB-ში ძებნა",
 		noGames: "HowLongToBeat-მა თამაშები ვერ იპოვა.",
 		mainStory: "მთავარი სიუჟეტი {{hours}}",
-		noMainStory: "მთავარი სიუჟეტის დრო ჯერ არ არის"
+		noMainStory: "მთავარი სიუჟეტის დრო ჯერ არ არის",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB-ის პარამეტრები ვერ ჩაიტვირთა. ხელახლა სცადეთ პლაგინის გადატვირთვით.",
@@ -21155,7 +21249,8 @@ var panel$d = {
 var contextMenu$d = {
 	editMetadata: "მეტამონაცემების რედაქტირება...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$d = {
 	displayHeading: "ჩვენება",
@@ -21274,7 +21369,7 @@ var playtimeSetup$d = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -21342,6 +21437,7 @@ var editor$d = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "მიმდინარე შესატყვისი",
+	completionHeading: "Completion",
 	loadFromSteam: "Steam-იდან ჩატვირთვა",
 	loadFromSteamSteamGame: "Steam-ის თამაშებისთვის მიუწვდომელია",
 	loadFromSteamNoMatch: "Steam-ის შესატყვისი არ არის",
@@ -21856,7 +21952,13 @@ var hltb$c = {
 		action: "HLTB 검색",
 		noGames: "HowLongToBeat에서 게임을 찾지 못했습니다.",
 		mainStory: "메인 스토리 {{hours}}",
-		noMainStory: "아직 메인 스토리 시간이 없습니다"
+		noMainStory: "아직 메인 스토리 시간이 없습니다",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB 설정을 불러올 수 없습니다. 플러그인을 다시 로드하여 재시도하세요.",
@@ -22726,7 +22828,8 @@ var panel$c = {
 var contextMenu$c = {
 	editMetadata: "메타데이터 편집...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$c = {
 	displayHeading: "표시",
@@ -22840,7 +22943,7 @@ var playtimeSetup$c = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -22905,6 +23008,7 @@ var editor$c = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "현재 일치 항목",
+	completionHeading: "Completion",
 	loadFromSteam: "Steam에서 불러오기",
 	loadFromSteamSteamGame: "Steam 게임에서는 사용할 수 없음",
 	loadFromSteamNoMatch: "Steam 일치 항목 없음",
@@ -23420,7 +23524,13 @@ var hltb$b = {
 		action: "HLTB doorzoeken",
 		noGames: "HowLongToBeat heeft geen games gevonden.",
 		mainStory: "Hoofdverhaal {{hours}}",
-		noMainStory: "Nog geen hoofdverhaaltijd"
+		noMainStory: "Nog geen hoofdverhaaltijd",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB-instellingen konden niet worden geladen. Herlaad de plug-in om het opnieuw te proberen.",
@@ -24290,7 +24400,8 @@ var panel$b = {
 var contextMenu$b = {
 	editMetadata: "Metadata bewerken...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$b = {
 	displayHeading: "Weergave",
@@ -24409,7 +24520,7 @@ var playtimeSetup$b = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -24477,6 +24588,7 @@ var editor$b = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Huidige match",
+	completionHeading: "Completion",
 	loadFromSteam: "Laden vanuit Steam",
 	loadFromSteamSteamGame: "Niet beschikbaar voor Steam-games",
 	loadFromSteamNoMatch: "Geen Steam-match",
@@ -24994,7 +25106,13 @@ var hltb$a = {
 		action: "Szukaj w HLTB",
 		noGames: "HowLongToBeat nie znalazł żadnych gier.",
 		mainStory: "Główny wątek {{hours}}",
-		noMainStory: "Brak danych o głównym wątku"
+		noMainStory: "Brak danych o głównym wątku",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Nie udało się wczytać ustawień HLTB. Przeładuj wtyczkę, aby spróbować ponownie.",
@@ -25864,7 +25982,8 @@ var panel$a = {
 var contextMenu$a = {
 	editMetadata: "Edytuj metadane...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$a = {
 	displayHeading: "Wyświetlanie",
@@ -25993,7 +26112,7 @@ var playtimeSetup$a = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -26067,6 +26186,7 @@ var editor$a = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Bieżące dopasowanie",
+	completionHeading: "Completion",
 	loadFromSteam: "Wczytaj ze Steam",
 	loadFromSteamSteamGame: "Niedostępne dla gier ze Steam",
 	loadFromSteamNoMatch: "Brak dopasowania na Steam",
@@ -26583,7 +26703,13 @@ var hltb$9 = {
 		action: "Pesquisar no HLTB",
 		noGames: "O HowLongToBeat não encontrou jogos.",
 		mainStory: "História principal {{hours}}",
-		noMainStory: "Ainda sem tempo de história principal"
+		noMainStory: "Ainda sem tempo de história principal",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Não foi possível carregar as configurações do HLTB. Recarregue o plugin para tentar novamente.",
@@ -27453,7 +27579,8 @@ var panel$9 = {
 var contextMenu$9 = {
 	editMetadata: "Editar metadados...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$9 = {
 	title: "PlayTime",
@@ -27577,7 +27704,7 @@ var playtimeSetup$9 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -27648,6 +27775,7 @@ var editor$9 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
+	completionHeading: "Completion",
 	loadFromSteam: "Carregar da Steam",
 	loadFromSteamSteamGame: "Indisponível para jogos da Steam",
 	loadFromSteamNoMatch: "Sem correspondência na Steam",
@@ -28164,7 +28292,13 @@ var hltb$8 = {
 		action: "Pesquisar no HLTB",
 		noGames: "O HowLongToBeat não encontrou jogos.",
 		mainStory: "História principal {{hours}}",
-		noMainStory: "Ainda sem tempo de história principal"
+		noMainStory: "Ainda sem tempo de história principal",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Não foi possível carregar as definições do HLTB. Recarregue o plugin para tentar novamente.",
@@ -29034,7 +29168,8 @@ var panel$8 = {
 var contextMenu$8 = {
 	editMetadata: "Editar metadados...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$8 = {
 	title: "PlayTime",
@@ -29158,7 +29293,7 @@ var playtimeSetup$8 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -29229,6 +29364,7 @@ var editor$8 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Correspondência atual",
+	completionHeading: "Completion",
 	loadFromSteam: "Carregar a partir da Steam",
 	loadFromSteamSteamGame: "Indisponível para jogos da Steam",
 	loadFromSteamNoMatch: "Sem correspondência na Steam",
@@ -29745,7 +29881,13 @@ var hltb$7 = {
 		action: "Caută pe HLTB",
 		noGames: "HowLongToBeat nu a găsit niciun joc.",
 		mainStory: "Povestea principală {{hours}}",
-		noMainStory: "Încă nu există un timp pentru povestea principală"
+		noMainStory: "Încă nu există un timp pentru povestea principală",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Setările HLTB nu au putut fi încărcate. Reîncarcă pluginul pentru a reîncerca.",
@@ -30615,7 +30757,8 @@ var panel$7 = {
 var contextMenu$7 = {
 	editMetadata: "Editează metadatele...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$7 = {
 	title: "PlayTime",
@@ -30739,7 +30882,7 @@ var playtimeSetup$7 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -30810,6 +30953,7 @@ var editor$7 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Potrivirea curentă",
+	completionHeading: "Completion",
 	loadFromSteam: "Încarcă din Steam",
 	loadFromSteamSteamGame: "Indisponibil pentru jocurile Steam",
 	loadFromSteamNoMatch: "Nicio potrivire Steam",
@@ -31327,7 +31471,13 @@ var hltb$6 = {
 		action: "Искать в HLTB",
 		noGames: "HowLongToBeat не нашёл игр.",
 		mainStory: "Основной сюжет {{hours}}",
-		noMainStory: "Данных по основному сюжету пока нет"
+		noMainStory: "Данных по основному сюжету пока нет",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Не удалось загрузить настройки HLTB. Перезагрузите плагин, чтобы повторить.",
@@ -32197,7 +32347,8 @@ var panel$6 = {
 var contextMenu$6 = {
 	editMetadata: "Редактировать метаданные...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$6 = {
 	title: "PlayTime",
@@ -32326,7 +32477,7 @@ var playtimeSetup$6 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -32400,6 +32551,7 @@ var editor$6 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Текущее совпадение",
+	completionHeading: "Completion",
 	loadFromSteam: "Загрузить из Steam",
 	loadFromSteamSteamGame: "Недоступно для игр Steam",
 	loadFromSteamNoMatch: "Нет совпадения в Steam",
@@ -32915,7 +33067,13 @@ var hltb$5 = {
 		action: "Kërko në HLTB",
 		noGames: "HowLongToBeat nuk gjeti lojëra.",
 		mainStory: "Historia kryesore {{hours}}",
-		noMainStory: "Nuk ka ende kohë për historinë kryesore"
+		noMainStory: "Nuk ka ende kohë për historinë kryesore",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Cilësimet e HLTB nuk mund të ngarkoheshin. Ringarko shtojcën për të provuar përsëri.",
@@ -33785,7 +33943,8 @@ var panel$5 = {
 var contextMenu$5 = {
 	editMetadata: "Redakto metadatat...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$5 = {
 	title: "PlayTime",
@@ -33904,7 +34063,7 @@ var playtimeSetup$5 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -33972,6 +34131,7 @@ var editor$5 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Përputhja aktuale",
+	completionHeading: "Completion",
 	loadFromSteam: "Ngarko nga Steam",
 	loadFromSteamSteamGame: "Nuk ofrohet për lojërat e Steam",
 	loadFromSteamNoMatch: "Pa përputhje në Steam",
@@ -34487,7 +34647,13 @@ var hltb$4 = {
 		action: "Sök på HLTB",
 		noGames: "HowLongToBeat hittade inga spel.",
 		mainStory: "Huvudhistoria {{hours}}",
-		noMainStory: "Ingen tid för huvudhistoria än"
+		noMainStory: "Ingen tid för huvudhistoria än",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB-inställningarna kunde inte läsas in. Läs in plugin-programmet igen för att försöka på nytt.",
@@ -35357,7 +35523,8 @@ var panel$4 = {
 var contextMenu$4 = {
 	editMetadata: "Redigera metadata...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$4 = {
 	title: "PlayTime",
@@ -35476,7 +35643,7 @@ var playtimeSetup$4 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -35544,6 +35711,7 @@ var editor$4 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Aktuell matchning",
+	completionHeading: "Completion",
 	loadFromSteam: "Läs in från Steam",
 	loadFromSteamSteamGame: "Inte tillgängligt för Steam-spel",
 	loadFromSteamNoMatch: "Ingen Steam-matchning",
@@ -36059,7 +36227,13 @@ var hltb$3 = {
 		action: "HLTB'de Ara",
 		noGames: "HowLongToBeat hiç oyun bulamadı.",
 		mainStory: "Ana Hikâye {{hours}}",
-		noMainStory: "Henüz Ana Hikâye süresi yok"
+		noMainStory: "Henüz Ana Hikâye süresi yok",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "HLTB ayarları yüklenemedi. Tekrar denemek için eklentiyi yeniden yükleyin.",
@@ -36929,7 +37103,8 @@ var panel$3 = {
 var contextMenu$3 = {
 	editMetadata: "Meta Verileri Düzenle...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$3 = {
 	title: "PlayTime",
@@ -37048,7 +37223,7 @@ var playtimeSetup$3 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -37116,6 +37291,7 @@ var editor$3 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Geçerli eşleşme",
+	completionHeading: "Completion",
 	loadFromSteam: "Steam'den yükle",
 	loadFromSteamSteamGame: "Steam oyunları için kullanılamaz",
 	loadFromSteamNoMatch: "Steam eşleşmesi yok",
@@ -37633,7 +37809,13 @@ var hltb$2 = {
 		action: "Шукати в HLTB",
 		noGames: "HowLongToBeat не знайшов ігор.",
 		mainStory: "Основний сюжет {{hours}}",
-		noMainStory: "Даних про основний сюжет ще немає"
+		noMainStory: "Даних про основний сюжет ще немає",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "Не вдалося завантажити налаштування HLTB. Перезавантажте плагін, щоб повторити.",
@@ -38503,7 +38685,8 @@ var panel$2 = {
 var contextMenu$2 = {
 	editMetadata: "Редагувати метадані...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$2 = {
 	title: "PlayTime",
@@ -38632,7 +38815,7 @@ var playtimeSetup$2 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -38706,6 +38889,7 @@ var editor$2 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "Поточний збіг",
+	completionHeading: "Completion",
 	loadFromSteam: "Завантажити зі Steam",
 	loadFromSteamSteamGame: "Недоступно для ігор Steam",
 	loadFromSteamNoMatch: "Немає збігу у Steam",
@@ -39220,7 +39404,13 @@ var hltb$1 = {
 		action: "搜索 HLTB",
 		noGames: "HowLongToBeat 未找到游戏。",
 		mainStory: "主线故事 {{hours}}",
-		noMainStory: "暂无主线故事时长"
+		noMainStory: "暂无主线故事时长",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "无法加载 HLTB 设置。请重新加载插件后重试。",
@@ -40090,7 +40280,8 @@ var panel$1 = {
 var contextMenu$1 = {
 	editMetadata: "编辑元数据...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup$1 = {
 	title: "PlayTime",
@@ -40204,7 +40395,7 @@ var playtimeSetup$1 = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -40269,6 +40460,7 @@ var editor$1 = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "当前匹配",
+	completionHeading: "Completion",
 	loadFromSteam: "从 Steam 加载",
 	loadFromSteamSteamGame: "不适用于 Steam 游戏",
 	loadFromSteamNoMatch: "无 Steam 匹配",
@@ -40783,7 +40975,13 @@ var hltb = {
 		action: "搜尋 HLTB",
 		noGames: "HowLongToBeat 找不到遊戲。",
 		mainStory: "主線故事 {{hours}}",
-		noMainStory: "尚無主線故事時數"
+		noMainStory: "尚無主線故事時數",
+		filterLabel: "Search filter",
+		modifierHideDlc: "Base games (hide DLC)",
+		modifierAll: "All (include DLC & mods)",
+		modifierOnlyDlc: "Only DLC",
+		modifierOnlyMods: "Only mods",
+		modifierOnlyHacks: "Only hacks"
 	},
 	settingsError: {
 		loadFailed: "無法載入 HLTB 設定。請重新載入外掛後再試。",
@@ -41653,7 +41851,8 @@ var panel = {
 var contextMenu = {
 	editMetadata: "編輯中繼資料...",
 	markFinished: "Mark as Finished",
-	unmarkFinished: "Unmark Finished"
+	unmarkFinished: "Unmark Finished",
+	playtimeActivity: "PlayTime Activity..."
 };
 var playtimeSetup = {
 	title: "PlayTime",
@@ -41767,7 +41966,7 @@ var playtimeSetup = {
 	chooseFolderAction: "Choose folder",
 	useDefaultFolderAction: "Use default",
 	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncHowItWorksBody: "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
 	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
 	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
 	disconnectFolderLabel: "Folder sync",
@@ -41832,6 +42031,7 @@ var editor = {
 		playtime: "PlayTime"
 	},
 	currentMatch: "目前比對",
+	completionHeading: "Completion",
 	loadFromSteam: "從 Steam 載入",
 	loadFromSteamSteamGame: "不適用於 Steam 遊戲",
 	loadFromSteamNoMatch: "無 Steam 比對結果",
@@ -51410,6 +51610,18 @@ class PlaytimeController {
             writable: true,
             value: new Map()
         });
+        Object.defineProperty(this, "playedAppIds", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: new Set()
+        });
+        Object.defineProperty(this, "overviewLoaded", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: false
+        });
         Object.defineProperty(this, "provider", {
             enumerable: true,
             configurable: true,
@@ -51425,6 +51637,16 @@ class PlaytimeController {
             configurable: true,
             writable: true,
             value: () => this.snapshot
+        });
+        Object.defineProperty(this, "hasRecordedPlaytime", {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value: (appId) => {
+                if (!this.overviewLoaded)
+                    return false;
+                return this.playedAppIds.has(appId);
+            }
         });
         Object.defineProperty(this, "subscribe", {
             enumerable: true,
@@ -51547,18 +51769,31 @@ class PlaytimeController {
                     recent.set(appId, game.totalTime);
             }
             const entries = new Map();
+            const played = new Set();
             for (const game of allTime) {
                 const appId = nativeAppId(game.game.id);
-                if (appId === null)
-                    continue;
-                entries.set(appId, {
-                    secondsForever: game.totalTime,
-                    secondsLastTwoWeeks: recent.get(appId) ?? 0,
-                    lastPlayedUnix: unixSeconds(game.lastPlayedDate),
-                    isMerged: Boolean(game.aliasesId),
-                });
+                const hasPlaytime = game.totalTime > 0 || Boolean(game.lastPlayedDate);
+                if (appId !== null) {
+                    entries.set(appId, {
+                        secondsForever: game.totalTime,
+                        secondsLastTwoWeeks: recent.get(appId) ?? 0,
+                        lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+                        isMerged: Boolean(game.aliasesId),
+                    });
+                    if (hasPlaytime)
+                        played.add(appId);
+                }
+                if (hasPlaytime && game.aliasesId) {
+                    for (const rawAlias of game.aliasesId.split(",")) {
+                        const aliasId = nativeAppId(rawAlias.trim());
+                        if (aliasId !== null)
+                            played.add(aliasId);
+                    }
+                }
             }
             this.overview = entries;
+            this.playedAppIds = played;
+            this.overviewLoaded = true;
             if (this.providerRegistered)
                 notifyPlaytimeOverviewChanged();
             else {
@@ -51702,6 +51937,8 @@ class PlaytimeController {
     clearProvider() {
         this.overviewGeneration += 1;
         this.overview.clear();
+        this.playedAppIds.clear();
+        this.overviewLoaded = false;
         if (this.providerRegistered) {
             setPlaytimeOverviewProvider(null);
             this.providerRegistered = false;
@@ -59039,7 +59276,14 @@ const finishedBadgeController = new FinishedBadgeController();
 // set because Steam can reuse menu arrays created by older builds.
 const ENTRY_KEY = "decky-metadata-edit";
 const FINISHED_KEY = "decky-metadata-finished";
-const REMOVAL_KEYS = new Set([ENTRY_KEY, FINISHED_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
+const PLAYTIME_ACTIVITY_KEY = "decky-metadata-playtime-activity";
+const REMOVAL_KEYS = new Set([
+    ENTRY_KEY,
+    FINISHED_KEY,
+    PLAYTIME_ACTIVITY_KEY,
+    "decky-metadata-hltb",
+    "decky-metadata-compatibility",
+]);
 let contextMenuTraceEnabled = false;
 const setContextMenuTraceEnabled = (enabled) => {
     contextMenuTraceEnabled = enabled;
@@ -59177,6 +59421,15 @@ const insertOurEntry = (items, appId) => {
             }, children: finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished") }, FINISHED_KEY));
     }
     entries.push(SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY));
+    const playtimeSnapshot = playtimeController.getSnapshot?.();
+    const showPlaytimeActivityEntry = Boolean(playtimeSnapshot?.settingsLoaded
+        && playtimeSnapshot.settings?.enabled
+        && !playtimeSnapshot.conflict?.pluginName
+        && playtimeSnapshot.currentUser);
+    if (showPlaytimeActivityEntry) {
+        const hasPlaytime = playtimeController.hasRecordedPlaytime?.(appId) ?? false;
+        entries.push(SP_JSX.jsx(DFL.MenuItem, { disabled: !hasPlaytime, onSelected: hasPlaytime ? () => DFL.Navigation.Navigate(playtimeGameRoute(String(appId))) : undefined, children: t("contextMenu.playtimeActivity") }, PLAYTIME_ACTIVITY_KEY));
+    }
     const propertiesIndex = items.findIndex((node) => DFL.findInReactTree(node, hasAppPropertiesHandler));
     const artworkIndex = items.findIndex((node, index) => {
         if (propertiesIndex >= 0 && index >= propertiesIndex)
@@ -61192,21 +61445,29 @@ function parseHltbGameId(input) {
     return Number.isSafeInteger(id) && id > 0 ? id : 0;
 }
 
+const HLTB_MODIFIER_OPTIONS = [
+    { data: "hide_dlc", labelKey: "hltb.search.modifierHideDlc" },
+    { data: "", labelKey: "hltb.search.modifierAll" },
+    { data: "only_dlc", labelKey: "hltb.search.modifierOnlyDlc" },
+    { data: "only_mods", labelKey: "hltb.search.modifierOnlyMods" },
+    { data: "only_hacks", labelKey: "hltb.search.modifierOnlyHacks" },
+];
 /** Search HowLongToBeat by name and pick the game whose times this game shows. */
 function HltbGameSearch({ initialQuery, disabled, onApply }) {
     const t = useT();
     const [query, setQuery] = SP_REACT.useState(initialQuery);
+    const [modifier, setModifier] = SP_REACT.useState("hide_dlc");
     const [results, setResults] = SP_REACT.useState(null);
     const [searching, setSearching] = SP_REACT.useState(false);
     const [error, setError] = SP_REACT.useState("");
     // Only the latest search may show its results.
     const requestRef = SP_REACT.useRef(0);
-    const search = async () => {
+    const runSearch = async (searchQuery, searchModifier) => {
         const request = ++requestRef.current;
         setSearching(true);
         setError("");
         try {
-            const found = await searchHltbGames(query);
+            const found = await searchHltbGames(searchQuery, searchModifier);
             if (request === requestRef.current)
                 setResults(found);
         }
@@ -61221,13 +61482,31 @@ function HltbGameSearch({ initialQuery, disabled, onApply }) {
                 setSearching(false);
         }
     };
+    const hasTrailingRows = Boolean(error) || (!searching && results?.length === 0) || Boolean(results?.length);
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("editor.ign.gameName"), childrenLayout: "below", childrenContainerWidth: "max", bottomSeparator: "standard", children: SP_JSX.jsxs("div", { style: editorSearchRowStyle, children: [SP_JSX.jsx("div", { style: editorSearchInputStyle, children: SP_JSX.jsx(DFL.TextField, { className: editorFocusTargetClassName, "aria-label": t("editor.hltbSearchTitle"), value: query, disabled: disabled, onChange: (e) => {
                                     requestRef.current += 1;
                                     setQuery(e.target.value);
                                     setResults(null);
                                     setError("");
                                     setSearching(false);
-                                }, style: { ...fieldStyle, width: "100%" } }) }), SP_JSX.jsx(FocusableButton, { className: `DialogButton ${editorFocusTargetClassName}`, disabled: disabled || searching || !query.trim(), onClick: () => void search(), style: editorSearchButtonStyle, children: searching ? t("hltb.search.searching") : t("hltb.search.action") })] }) }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { "aria-live": "polite", children: error }), bottomSeparator: "none" })) : null, !searching && results?.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("hltb.search.noGames"), bottomSeparator: "none" })) : null, results?.map((result) => (SP_JSX.jsx(DFL.Field, { className: `decky-metadata-editor__result ${editorFocusTargetClassName}`, label: result.game_name, description: result.main_seconds > 0
+                                }, style: { ...fieldStyle, width: "100%" } }) }), SP_JSX.jsx(FocusableButton, { className: `DialogButton ${editorFocusTargetClassName}`, disabled: disabled || searching || !query.trim(), onClick: () => void runSearch(query, modifier), style: editorSearchButtonStyle, children: searching ? t("hltb.search.searching") : t("hltb.search.action") })] }) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("hltb.search.filterLabel"), rgOptions: HLTB_MODIFIER_OPTIONS.map((option) => ({
+                    data: option.data,
+                    label: t(option.labelKey),
+                })), selectedOption: modifier, disabled: disabled, bottomSeparator: hasTrailingRows ? "standard" : "none", onChange: (option) => {
+                    const next = option.data;
+                    if (next === modifier)
+                        return;
+                    setModifier(next);
+                    if ((results !== null || error !== "" || searching) && query.trim()) {
+                        void runSearch(query, next);
+                    }
+                    else {
+                        requestRef.current += 1;
+                        setResults(null);
+                        setError("");
+                        setSearching(false);
+                    }
+                } }), error ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: SP_JSX.jsx("span", { "aria-live": "polite", children: error }), bottomSeparator: "none" })) : null, !searching && results?.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("hltb.search.noGames"), bottomSeparator: "none" })) : null, results?.map((result) => (SP_JSX.jsx(DFL.Field, { className: `decky-metadata-editor__result ${editorFocusTargetClassName}`, label: result.game_name, description: result.main_seconds > 0
                     ? t("hltb.search.mainStory", { hours: formatHours(result.main_seconds / 3600) })
                     : t("hltb.search.noMainStory"), focusable: true, highlightOnFocus: true, bottomSeparator: "standard", disabled: disabled, onActivate: () => void onApply({ id: result.game_id, name: result.game_name }), onClick: () => void onApply({ id: result.game_id, name: result.game_name }) }, result.game_id)))] }));
 }
@@ -63401,14 +63680,14 @@ const MetadataPage = () => {
         });
     };
     function renderDetailsPage() {
-        const finishedToggle = (SP_JSX.jsx(DFL.ToggleField, { label: markedLabel("finished", "editor.field.finished"), description: t("editor.field.finishedDescription"), checked: Boolean(metadata.finished), disabled: entryBusy, onChange: (finished) => {
+        const finishedToggle = (SP_JSX.jsx(DFL.ToggleField, { label: markedLabel("finished", "editor.field.finished"), description: t("editor.field.finishedDescription"), checked: Boolean(metadata.finished), disabled: entryBusy, bottomSeparator: "none", onChange: (finished) => {
                 clearPreviewMarker("finished");
                 updateMetadata((prev) => ({ ...prev, finished }));
             } }));
         if (!nonSteam) {
             return (SP_JSX.jsx(DFL.DialogControlsSection, { children: finishedToggle }));
         }
-        return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [finishedToggle, stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
+        return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
                             clearPreviewMarker("title");
                             updateMetadata((prev) => ({ ...prev, title: value }));
                         }), SP_JSX.jsx(DFL.Field, { label: markedLabel("description", "editor.field.description"), childrenLayout: "below", bottomSeparator: "standard", children: GamepadTextArea ? (SP_JSX.jsx(GamepadTextArea, { className: editorFocusTargetClassName, value: metadata.short_description?.trim() ? metadata.short_description : metadata.description || "", onChange: (e) => {
@@ -63445,7 +63724,7 @@ const MetadataPage = () => {
                                     clearPreviewMarker("rating");
                                     ratingTextRef.current = e.target.value;
                                     setRatingText(e.target.value);
-                                }, style: editorInlineInputStyle }) })] }), renderCategoriesSection()] }));
+                                }, style: editorInlineInputStyle }) })] }), renderCategoriesSection(), SP_JSX.jsxs("div", { className: "DialogControlsSection DialogLabelledControlsSection DialogSettingsSection", children: [SP_JSX.jsx("div", { className: "SettingsDialogSubHeader", children: t("editor.completionHeading") }), finishedToggle] })] }));
     }
     function renderSteamMatchPage() {
         const loadDisabled = !nonSteam || !hasSteamMatch;
@@ -63512,11 +63791,12 @@ const MetadataPage = () => {
         const formCategories = new Set(metadata.store_categories ?? []);
         const changedMarker = fieldMarker("categories");
         const unchangedMarker = { label: undefined, tag: null };
-        return (SP_JSX.jsxs("div", { className: "DialogControlsSection DialogLabelledControlsSection DialogSettingsSection", children: [SP_JSX.jsx("div", { className: "SettingsDialogSubHeader", children: t("editor.page.storeCategories") }), Object.keys(CATEGORY_LABELS).map((key) => {
+        const categoryKeys = Object.keys(CATEGORY_LABELS);
+        return (SP_JSX.jsxs("div", { className: "DialogControlsSection DialogLabelledControlsSection DialogSettingsSection", children: [SP_JSX.jsx("div", { className: "SettingsDialogSubHeader", children: t("editor.page.storeCategories") }), categoryKeys.map((key, index) => {
                     const category = Number(key);
                     // Mark each toggle whose state differs from the stored record.
                     const categoryChanged = saved !== null && savedCategories.has(category) !== formCategories.has(category);
-                    return (SP_JSX.jsx(DFL.ToggleField, { bottomSeparator: "standard", label: renderMarkedLabel(categoryChanged ? changedMarker : unchangedMarker, categoryLabel(category, t)), checked: formCategories.has(category), onChange: (checked) => toggleCategory(category, checked), disabled: !nonSteam }, key));
+                    return (SP_JSX.jsx(DFL.ToggleField, { bottomSeparator: index === categoryKeys.length - 1 ? "none" : "standard", label: renderMarkedLabel(categoryChanged ? changedMarker : unchangedMarker, categoryLabel(category, t)), checked: formCategories.has(category), onChange: (checked) => toggleCategory(category, checked), disabled: !nonSteam }, key));
                 })] }));
     }
     function renderShortcutNamePage() {
@@ -65506,7 +65786,7 @@ function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }) {
     };
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureFolderSync"), strOKButtonText: t(isActive ? "editor.save" : "playtimeSetup.enableFolderSyncAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy || picking, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: effectivePath || t("playtimeSetup.folderSyncDefaultPath"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncLocation"), disabled: busy || picking, onClick: () => void chooseFolder(), children: t("playtimeSetup.chooseFolderAction") }), isCustomPath ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncResetLabel"), disabled: busy || picking, onClick: () => setSelectedPath(""), children: t("playtimeSetup.useDefaultFolderAction") }) : null, isActive && onTurnOff ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.disconnectFolderLabel"), disabled: busy || picking, onClick: onTurnOff, children: t("playtimeSetup.disconnectFolderAction") }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncHowItWorksTitle"), description: t("playtimeSetup.folderSyncHowItWorksBody"), focusable: false }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncHowItWorksTitle"), description: t("playtimeSetup.folderSyncHowItWorksBody"), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: effectivePath || t("playtimeSetup.folderSyncDefaultPath"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncLocation"), disabled: busy || picking, onClick: () => void chooseFolder(), children: t("playtimeSetup.chooseFolderAction") }), isCustomPath ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncResetLabel"), disabled: busy || picking, onClick: () => setSelectedPath(""), children: t("playtimeSetup.useDefaultFolderAction") }) : null, isActive && onTurnOff ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.disconnectFolderLabel"), disabled: busy || picking, onClick: onTurnOff, children: t("playtimeSetup.disconnectFolderAction") }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
@@ -65875,6 +66155,7 @@ function PlayTimeSection() {
             if (activeUser.current !== user)
                 return;
             void finishedBadgeController.refreshFromBackend();
+            void playtimeController.refreshOverview?.();
             playtimeSetupStore.setPeerStatuses(result.peers.peers);
             const peers = result.peers.peers.length;
             const failed = result.peers.peers.some((peer) => peer.status === "invalid" || Boolean(peer.error));
@@ -66015,6 +66296,7 @@ function PlayTimeSection() {
                     if (activeUser.current !== user)
                         return;
                     void finishedBadgeController.refreshFromBackend();
+                    void playtimeController.refreshOverview?.();
                     await refreshSyncStatus();
                     if (activeUser.current !== user)
                         return;
@@ -80274,6 +80556,22 @@ const sessionSortLabelKey = (sort) => {
         return "playtimeScreens.sessionSortLongest";
     return "playtimeScreens.sessionSortNewest";
 };
+const resolveNativeGameName = (gameId) => {
+    if (!/^\d+$/.test(gameId))
+        return null;
+    const numericId = Number(gameId);
+    if (!Number.isSafeInteger(numericId) || numericId <= 0)
+        return null;
+    try {
+        const appStore = globalThis.appStore;
+        const overview = appStore?.GetAppOverviewByAppID?.(numericId);
+        const title = overview?.display_name || overview?.localized_name || overview?.name;
+        return typeof title === "string" && title.trim() ? title.trim() : null;
+    }
+    catch {
+        return null;
+    }
+};
 function GameActivityPage({ gameId }) {
     const t = useT();
     const snapshot = SP_REACT.useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
@@ -80482,7 +80780,7 @@ function GameActivityPage({ gameId }) {
         return () => clearTimeout(timer);
     }, [loading, offset]);
     const game = overall.find((item) => item.game.id === gameId);
-    const gameName = game?.game.name ?? gameId;
+    const gameName = game?.game.name ?? resolveNativeGameName(gameId) ?? gameId;
     const source = classifyGameSource(gameId);
     const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
     const resolvedCoverUrl = resolvedCovers[gameId];

@@ -89,6 +89,11 @@ export function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }:
     <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
       <DialogControlsSection style={{ marginTop: 0 }}>
         <Field
+          label={t("playtimeSetup.folderSyncHowItWorksTitle")}
+          description={t("playtimeSetup.folderSyncHowItWorksBody")}
+          focusable={false}
+        />
+        <Field
           label={t("playtimeSetup.folderSyncPath")}
           description={effectivePath || t("playtimeSetup.folderSyncDefaultPath")}
           focusable={false}
@@ -117,11 +122,6 @@ export function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }:
         >
           {t("playtimeSetup.disconnectFolderAction")}
         </ButtonItem> : null}
-        <Field
-          label={t("playtimeSetup.folderSyncHowItWorksTitle")}
-          description={t("playtimeSetup.folderSyncHowItWorksBody")}
-          focusable={false}
-        />
         {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
       </DialogControlsSection>
     </PlayTimeScrollPanel>

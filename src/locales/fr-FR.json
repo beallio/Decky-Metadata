@@ -130,7 +130,13 @@
       "action": "Rechercher sur HLTB",
       "noGames": "HowLongToBeat n'a trouvé aucun jeu.",
       "mainStory": "Histoire principale {{hours}}",
-      "noMainStory": "Pas encore de temps pour l'histoire principale"
+      "noMainStory": "Pas encore de temps pour l'histoire principale",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "Les paramètres HLTB n'ont pas pu être chargés. Rechargez le plugin pour réessayer.",
@@ -1000,7 +1006,8 @@
   "contextMenu": {
     "editMetadata": "Modifier les métadonnées...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "title": "PlayTime",
@@ -1124,7 +1131,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1195,6 +1202,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "Correspondance actuelle",
+    "completionHeading": "Completion",
     "loadFromSteam": "Charger depuis Steam",
     "loadFromSteamSteamGame": "Indisponible pour les jeux Steam",
     "loadFromSteamNoMatch": "Aucune correspondance sur Steam",

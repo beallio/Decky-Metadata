@@ -2450,12 +2450,12 @@ describe("Steam information toggles", () => {
     steam.isNonSteamApp.mockReturnValue(true);
   });
 
-  it("labels each toggle, in StoreCategory order", () => {
+  it("labels each toggle, in StoreCategory order, with Finished game in its own subsection below Store Categories", () => {
+    const details = openPage("Details");
     // JS orders numeric keys ascending, so this is the display order too.
-    const labels = walk(openPage("Details"), (node) => node.type === "ToggleField")
+    const labels = walk(details, (node) => node.type === "ToggleField")
       .map((node) => text(node.props.label));
     expect(labels).toEqual([
-      "Finished game",
       "Multiplayer",
       "Single-player",
       "Co-op",
@@ -2467,7 +2467,19 @@ describe("Steam information toggles", () => {
       "Local multiplayer",
       "Online co-op",
       "Local co-op",
+      "Finished game",
     ]);
+
+    const subheaders = walk(
+      details,
+      (node) => node.type === "div" && node.props?.className === "SettingsDialogSubHeader",
+    ).map((node) => text(node.props.children));
+    expect(subheaders).toEqual(["Store Categories", "Completion"]);
+
+    const topSection = walk(details, (node) => node.type === "DialogControlsSection")[0];
+    expect(walk(topSection, (node) => node.type === "ToggleField")).toEqual([]);
+    const topChildren = Array.isArray(topSection.props.children) ? topSection.props.children : [topSection.props.children];
+    expect(text(topChildren[0])).toContain("Title");
   });
 
   it("marks only the category whose toggle differs from the saved record", () => {

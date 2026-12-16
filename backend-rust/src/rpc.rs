@@ -295,8 +295,8 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             crate::hltb::check_game_id(&state, &args[0]).await
         }
         "search_hltb_games" => {
-            arity(&args, 1, 1)?;
-            crate::hltb::search_games(&state, &args[0]).await
+            arity(&args, 1, 2)?;
+            crate::hltb::search_games(&state, &args[0], args.get(1)).await
         }
         "clear_hltb_cache" => {
             arity(&args, 0, 0)?;

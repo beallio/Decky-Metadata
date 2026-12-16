@@ -168,6 +168,8 @@ export class PlaytimeController {
   private settingsError = "";
   private providerRegistered = false;
   private overview = new Map<number, PlaytimeOverviewEntry>();
+  private playedAppIds = new Set<number>();
+  private overviewLoaded = false;
   private readonly provider = {
     get: (appId: number) => this.overview.get(appId),
     appIds: () => this.overview.keys(),
@@ -190,6 +192,11 @@ export class PlaytimeController {
   }
 
   getSnapshot = (): PlaytimeSnapshot => this.snapshot;
+
+  hasRecordedPlaytime = (appId: number): boolean => {
+    if (!this.overviewLoaded) return false;
+    return this.playedAppIds.has(appId);
+  };
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -290,17 +297,29 @@ export class PlaytimeController {
         if (appId !== null) recent.set(appId, game.totalTime);
       }
       const entries = new Map<number, PlaytimeOverviewEntry>();
+      const played = new Set<number>();
       for (const game of allTime) {
         const appId = nativeAppId(game.game.id);
-        if (appId === null) continue;
-        entries.set(appId, {
-          secondsForever: game.totalTime,
-          secondsLastTwoWeeks: recent.get(appId) ?? 0,
-          lastPlayedUnix: unixSeconds(game.lastPlayedDate),
-          isMerged: Boolean(game.aliasesId),
-        });
+        const hasPlaytime = game.totalTime > 0 || Boolean(game.lastPlayedDate);
+        if (appId !== null) {
+          entries.set(appId, {
+            secondsForever: game.totalTime,
+            secondsLastTwoWeeks: recent.get(appId) ?? 0,
+            lastPlayedUnix: unixSeconds(game.lastPlayedDate),
+            isMerged: Boolean(game.aliasesId),
+          });
+          if (hasPlaytime) played.add(appId);
+        }
+        if (hasPlaytime && game.aliasesId) {
+          for (const rawAlias of game.aliasesId.split(",")) {
+            const aliasId = nativeAppId(rawAlias.trim());
+            if (aliasId !== null) played.add(aliasId);
+          }
+        }
       }
       this.overview = entries;
+      this.playedAppIds = played;
+      this.overviewLoaded = true;
       if (this.providerRegistered) notifyPlaytimeOverviewChanged();
       else {
         setPlaytimeOverviewProvider(this.provider);
@@ -427,6 +446,8 @@ export class PlaytimeController {
   private clearProvider(): void {
     this.overviewGeneration += 1;
     this.overview.clear();
+    this.playedAppIds.clear();
+    this.overviewLoaded = false;
     if (this.providerRegistered) {
       setPlaytimeOverviewProvider(null);
       this.providerRegistered = false;

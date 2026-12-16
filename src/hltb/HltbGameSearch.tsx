@@ -1,6 +1,6 @@
-import { Field, TextField } from "@decky/ui";
+import { DropdownItem, Field, TextField } from "@decky/ui";
 import { useRef, useState } from "react";
-import { searchHltbGames, type HltbSearchResult } from "../backend";
+import { searchHltbGames, type HltbSearchModifier, type HltbSearchResult } from "../backend";
 import { formatHours, translateBackendError, useT } from "../i18n";
 import {
   editorFocusTargetClassName,
@@ -16,22 +16,31 @@ type Props = {
   onApply: (picked: { id: number; name: string }) => Promise<void>;
 };
 
+const HLTB_MODIFIER_OPTIONS: readonly { data: HltbSearchModifier; labelKey: string }[] = [
+  { data: "hide_dlc", labelKey: "hltb.search.modifierHideDlc" },
+  { data: "", labelKey: "hltb.search.modifierAll" },
+  { data: "only_dlc", labelKey: "hltb.search.modifierOnlyDlc" },
+  { data: "only_mods", labelKey: "hltb.search.modifierOnlyMods" },
+  { data: "only_hacks", labelKey: "hltb.search.modifierOnlyHacks" },
+];
+
 /** Search HowLongToBeat by name and pick the game whose times this game shows. */
 export function HltbGameSearch({ initialQuery, disabled, onApply }: Props) {
   const t = useT();
   const [query, setQuery] = useState(initialQuery);
+  const [modifier, setModifier] = useState<HltbSearchModifier>("hide_dlc");
   const [results, setResults] = useState<HltbSearchResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
   // Only the latest search may show its results.
   const requestRef = useRef(0);
 
-  const search = async () => {
+  const runSearch = async (searchQuery: string, searchModifier: HltbSearchModifier) => {
     const request = ++requestRef.current;
     setSearching(true);
     setError("");
     try {
-      const found = await searchHltbGames(query);
+      const found = await searchHltbGames(searchQuery, searchModifier);
       if (request === requestRef.current) setResults(found);
     } catch (searchError) {
       if (request === requestRef.current) {
@@ -42,6 +51,8 @@ export function HltbGameSearch({ initialQuery, disabled, onApply }: Props) {
       if (request === requestRef.current) setSearching(false);
     }
   };
+
+  const hasTrailingRows = Boolean(error) || (!searching && results?.length === 0) || Boolean(results?.length);
 
   return (
     <>
@@ -66,13 +77,36 @@ export function HltbGameSearch({ initialQuery, disabled, onApply }: Props) {
         <FocusableButton
           className={`DialogButton ${editorFocusTargetClassName}`}
           disabled={disabled || searching || !query.trim()}
-          onClick={() => void search()}
+          onClick={() => void runSearch(query, modifier)}
           style={editorSearchButtonStyle}
         >
           {searching ? t("hltb.search.searching") : t("hltb.search.action")}
         </FocusableButton>
       </div>
       </Field>
+      <DropdownItem
+        label={t("hltb.search.filterLabel")}
+        rgOptions={HLTB_MODIFIER_OPTIONS.map((option) => ({
+          data: option.data,
+          label: t(option.labelKey),
+        }))}
+        selectedOption={modifier}
+        disabled={disabled}
+        bottomSeparator={hasTrailingRows ? "standard" : "none"}
+        onChange={(option) => {
+          const next = option.data as HltbSearchModifier;
+          if (next === modifier) return;
+          setModifier(next);
+          if ((results !== null || error !== "" || searching) && query.trim()) {
+            void runSearch(query, next);
+          } else {
+            requestRef.current += 1;
+            setResults(null);
+            setError("");
+            setSearching(false);
+          }
+        }}
+      />
         {error ? (
           <Field focusable={false} description={<span aria-live="polite">{error}</span>} bottomSeparator="none" />
         ) : null}

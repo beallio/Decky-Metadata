@@ -1725,6 +1725,7 @@ export const MetadataPage = () => {
         description={t("editor.field.finishedDescription")}
         checked={Boolean(metadata.finished)}
         disabled={entryBusy}
+        bottomSeparator="none"
         onChange={(finished) => {
           clearPreviewMarker("finished");
           updateMetadata((prev) => ({ ...prev, finished }));
@@ -1741,7 +1742,6 @@ export const MetadataPage = () => {
     return (
       <>
         <DialogControlsSection>
-          {finishedToggle}
           {stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
             clearPreviewMarker("title");
             updateMetadata((prev) => ({ ...prev, title: value }));
@@ -1835,6 +1835,10 @@ export const MetadataPage = () => {
           </Field>
         </DialogControlsSection>
         {renderCategoriesSection()}
+        <div className="DialogControlsSection DialogLabelledControlsSection DialogSettingsSection">
+          <div className="SettingsDialogSubHeader">{t("editor.completionHeading")}</div>
+          {finishedToggle}
+        </div>
       </>
     );
   }
@@ -2124,17 +2128,18 @@ export const MetadataPage = () => {
     const formCategories = new Set(metadata.store_categories ?? []);
     const changedMarker = fieldMarker("categories");
     const unchangedMarker = { label: undefined, tag: null };
+    const categoryKeys = Object.keys(CATEGORY_LABELS);
     return (
       <div className="DialogControlsSection DialogLabelledControlsSection DialogSettingsSection">
         <div className="SettingsDialogSubHeader">{t("editor.page.storeCategories")}</div>
-        {Object.keys(CATEGORY_LABELS).map((key) => {
+        {categoryKeys.map((key, index) => {
           const category = Number(key);
           // Mark each toggle whose state differs from the stored record.
           const categoryChanged = saved !== null && savedCategories.has(category) !== formCategories.has(category);
           return (
             <ToggleField
               key={key}
-              bottomSeparator="standard"
+              bottomSeparator={index === categoryKeys.length - 1 ? "none" : "standard"}
               label={renderMarkedLabel(categoryChanged ? changedMarker : unchangedMarker, categoryLabel(category, t))}
               checked={formCategories.has(category)}
               onChange={(checked) => toggleCategory(category, checked)}

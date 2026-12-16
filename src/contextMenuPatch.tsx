@@ -46,13 +46,22 @@ import { findSteamVar } from "./steam/steamUiModules";
 import * as log from "./log";
 import { frontendLog } from "./backend";
 import { finishedBadgeController } from "./finished/controller";
+import { playtimeController } from "./playtime/controller";
+import { playtimeGameRoute } from "./playtime/routes";
 import { t } from "./i18n";
 
 // The edit key is inserted for shortcuts. Keep the legacy keys in the removal
 // set because Steam can reuse menu arrays created by older builds.
 const ENTRY_KEY = "decky-metadata-edit";
 const FINISHED_KEY = "decky-metadata-finished";
-const REMOVAL_KEYS = new Set([ENTRY_KEY, FINISHED_KEY, "decky-metadata-hltb", "decky-metadata-compatibility"]);
+const PLAYTIME_ACTIVITY_KEY = "decky-metadata-playtime-activity";
+const REMOVAL_KEYS = new Set([
+  ENTRY_KEY,
+  FINISHED_KEY,
+  PLAYTIME_ACTIVITY_KEY,
+  "decky-metadata-hltb",
+  "decky-metadata-compatibility",
+]);
 
 let contextMenuTraceEnabled = false;
 export const setContextMenuTraceEnabled = (enabled: boolean) => {
@@ -242,6 +251,25 @@ const insertOurEntry = (
       {t("contextMenu.editMetadata")}
     </MenuItem>
   );
+  const playtimeSnapshot = playtimeController.getSnapshot?.();
+  const showPlaytimeActivityEntry = Boolean(
+    playtimeSnapshot?.settingsLoaded
+    && playtimeSnapshot.settings?.enabled
+    && !playtimeSnapshot.conflict?.pluginName
+    && playtimeSnapshot.currentUser,
+  );
+  if (showPlaytimeActivityEntry) {
+    const hasPlaytime = playtimeController.hasRecordedPlaytime?.(appId) ?? false;
+    entries.push(
+      <MenuItem
+        key={PLAYTIME_ACTIVITY_KEY}
+        disabled={!hasPlaytime}
+        onSelected={hasPlaytime ? () => Navigation.Navigate(playtimeGameRoute(String(appId))) : undefined}
+      >
+        {t("contextMenu.playtimeActivity")}
+      </MenuItem>
+    );
+  }
 
   const propertiesIndex = items.findIndex((node) => findInReactTree(node, hasAppPropertiesHandler));
   const artworkIndex = items.findIndex((node, index) => {

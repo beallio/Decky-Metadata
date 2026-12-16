@@ -129,7 +129,13 @@
       "action": "Αναζήτηση στο HLTB",
       "noGames": "Το HowLongToBeat δεν βρήκε παιχνίδια.",
       "mainStory": "Κύρια ιστορία {{hours}}",
-      "noMainStory": "Δεν υπάρχει ακόμη χρόνος κύριας ιστορίας"
+      "noMainStory": "Δεν υπάρχει ακόμη χρόνος κύριας ιστορίας",
+      "filterLabel": "Search filter",
+      "modifierHideDlc": "Base games (hide DLC)",
+      "modifierAll": "All (include DLC & mods)",
+      "modifierOnlyDlc": "Only DLC",
+      "modifierOnlyMods": "Only mods",
+      "modifierOnlyHacks": "Only hacks"
     },
     "settingsError": {
       "loadFailed": "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων HLTB. Επαναφορτώστε το πρόσθετο για να δοκιμάσετε ξανά.",
@@ -999,7 +1005,8 @@
   "contextMenu": {
     "editMetadata": "Επεξεργασία μεταδεδομένων...",
     "markFinished": "Mark as Finished",
-    "unmarkFinished": "Unmark Finished"
+    "unmarkFinished": "Unmark Finished",
+    "playtimeActivity": "PlayTime Activity..."
   },
   "playtimeSetup": {
     "title": "PlayTime",
@@ -1118,7 +1125,7 @@
     "chooseFolderAction": "Choose folder",
     "useDefaultFolderAction": "Use default",
     "folderSyncHowItWorksTitle": "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
-    "folderSyncHowItWorksBody": "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+    "folderSyncHowItWorksBody": "PlayTime saves this device's snapshot here and imports others from the same Steam account. Sync this folder on each device.",
     "folderSyncExternalToolHint": "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
     "folderSyncButtonDescription": "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
     "disconnectFolderLabel": "Folder sync",
@@ -1186,6 +1193,7 @@
       "playtime": "PlayTime"
     },
     "currentMatch": "Τρέχουσα αντιστοίχιση",
+    "completionHeading": "Completion",
     "loadFromSteam": "Φόρτωση από το Steam",
     "loadFromSteamSteamGame": "Μη διαθέσιμη για παιχνίδια Steam",
     "loadFromSteamNoMatch": "Δεν υπάρχει αντιστοίχιση στο Steam",
