@@ -43,6 +43,7 @@ export type FinishedBadgeSettingsStore = {
 
 export const DEFAULT_FINISHED_BADGE_SETTINGS: FinishedBadgeSettings = Object.freeze({
   enabled: true,
+  contextMenu: true,
   home: true,
   library: true,
   focusOnly: false,
@@ -74,6 +75,7 @@ const clampOpacity = (value: unknown): number => {
 const copySettings = (settings: FinishedBadgeSettings): FinishedBadgeSettings =>
   Object.freeze({
     enabled: settings.enabled,
+    contextMenu: settings.contextMenu !== false,
     home: settings.home,
     library: settings.library,
     focusOnly: settings.focusOnly,

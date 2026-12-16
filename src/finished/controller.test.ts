@@ -66,6 +66,7 @@ describe("FinishedBadgeController", () => {
     await flush();
 
     expect(controller.getSnapshot().settingsLoaded).toBe(true);
+    expect(controller.getSnapshot().settings.contextMenu).toBe(true);
     expect(controller.getSnapshot().settings.style).toBe("banner");
     expect(controller.getSnapshot().settings.coverPosition).toBe("top-right");
     expect(controller.isGameFinished(65540)).toBe(true);

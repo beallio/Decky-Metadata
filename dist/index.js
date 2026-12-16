@@ -3299,6 +3299,8 @@ var qam$o = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -4901,6 +4903,8 @@ var qam$n = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -6473,6 +6477,8 @@ var qam$m = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -8059,6 +8065,8 @@ var qam$l = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -9629,6 +9637,8 @@ var qam$k = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -11199,6 +11209,8 @@ var qam$j = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -12770,6 +12782,8 @@ var qam$i = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -14348,6 +14362,8 @@ var qam$h = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -15919,6 +15935,8 @@ var qam$g = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -17498,6 +17516,8 @@ var qam$f = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -19075,6 +19095,8 @@ var qam$e = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -20637,6 +20659,8 @@ var qam$d = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -22206,6 +22230,8 @@ var qam$c = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -23768,6 +23794,8 @@ var qam$b = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -25340,6 +25368,8 @@ var qam$a = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -26927,6 +26957,8 @@ var qam$9 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -28506,6 +28538,8 @@ var qam$8 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -30085,6 +30119,8 @@ var qam$7 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -31665,6 +31701,8 @@ var qam$6 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -33251,6 +33289,8 @@ var qam$5 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -34821,6 +34861,8 @@ var qam$4 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -36391,6 +36433,8 @@ var qam$3 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -37963,6 +38007,8 @@ var qam$2 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -39548,6 +39594,8 @@ var qam$1 = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -41109,6 +41157,8 @@ var qam = {
 		title: "Finished badges",
 		enableLabel: "Enable finished badges",
 		enableDescription: "Show a visual indicator on covers for games you have marked as finished.",
+		contextMenuLabel: "Show in context menu",
+		contextMenuDescription: "Show Mark as Finished / Unmark Finished in each game’s context menu.",
 		loadingPreferences: "Loading finished badge preferences...",
 		gameCoversHeading: "Game covers",
 		homeLabel: "Home game covers",
@@ -42716,8 +42766,6 @@ function FaSteam (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"},"child":[]}]})(props);
 }function FaImage (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
-}function FaHistory (props) {
-  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M504 255.531c.253 136.64-111.18 248.372-247.82 248.468-59.015.042-113.223-20.53-155.822-54.911-11.077-8.94-11.905-25.541-1.839-35.607l11.267-11.267c8.609-8.609 22.353-9.551 31.891-1.984C173.062 425.135 212.781 440 256 440c101.705 0 184-82.311 184-184 0-101.705-82.311-184-184-184-48.814 0-93.149 18.969-126.068 49.932l50.754 50.754c10.08 10.08 2.941 27.314-11.313 27.314H24c-8.837 0-16-7.163-16-16V38.627c0-14.254 17.234-21.393 27.314-11.314l49.372 49.372C129.209 34.136 189.552 8 256 8c136.81 0 247.747 110.78 248 247.531zm-180.912 78.784l9.823-12.63c8.138-10.463 6.253-25.542-4.21-33.679L288 256.349V152c0-13.255-10.745-24-24-24h-16c-13.255 0-24 10.745-24 24v135.651l65.409 50.874c10.463 8.137 25.541 6.253 33.679-4.21z"},"child":[]}]})(props);
 }function FaFlask (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M437.2 403.5L320 215V64h8c13.3 0 24-10.7 24-24V24c0-13.3-10.7-24-24-24H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h8v151L10.8 403.5C-18.5 450.6 15.3 512 70.9 512h306.2c55.7 0 89.4-61.5 60.1-108.5zM137.9 320l48.2-77.6c3.7-5.2 5.8-11.6 5.8-18.4V64h64v160c0 6.9 2.2 13.2 5.8 18.4l48.2 77.6h-172z"},"child":[]}]})(props);
 }function FaFlag (props) {
@@ -58657,6 +58705,7 @@ const shouldShowPlayTimeRowTag = (settings, finished) => {
 
 const DEFAULT_FINISHED_BADGE_SETTINGS = Object.freeze({
     enabled: true,
+    contextMenu: true,
     home: true,
     library: true,
     focusOnly: false,
@@ -58685,6 +58734,7 @@ const clampOpacity = (value) => {
 };
 const copySettings$1 = (settings) => Object.freeze({
     enabled: settings.enabled,
+    contextMenu: settings.contextMenu !== false,
     home: settings.home,
     library: settings.library,
     focusOnly: settings.focusOnly,
@@ -59115,16 +59165,18 @@ const insertOurEntry = (items, appId) => {
     const eligible = isNativeNonSteamShortcut(nativeOverview) || isNativeSteamGame(nativeOverview);
     if (!eligible)
         return null;
-    const finished = finishedBadgeController.isGameFinished(appId);
-    const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
-    const entries = [
-        SP_JSX.jsx(DFL.MenuItem, { onSelected: () => {
+    const showFinishedEntry = finishedBadgeController.getSnapshot?.().settings.contextMenu !== false;
+    const entries = [];
+    if (showFinishedEntry) {
+        const finished = finishedBadgeController.isGameFinished(appId);
+        const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
+        entries.push(SP_JSX.jsx(DFL.MenuItem, { onSelected: () => {
                 void finishedBadgeController.toggleGameFinished(appId, displayName).catch((error) => {
                     warn("patch", "context menu finished toggle failed", error);
                 });
-            }, children: finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished") }, FINISHED_KEY),
-        SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY),
-    ];
+            }, children: finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished") }, FINISHED_KEY));
+    }
+    entries.push(SP_JSX.jsx(DFL.MenuItem, { onSelected: () => DFL.Navigation.Navigate(`/decky-metadata/${appId}`), children: t("contextMenu.editMetadata") }, ENTRY_KEY));
     const propertiesIndex = items.findIndex((node) => DFL.findInReactTree(node, hasAppPropertiesHandler));
     const artworkIndex = items.findIndex((node, index) => {
         if (propertiesIndex >= 0 && index >= propertiesIndex)
@@ -64926,7 +64978,7 @@ function FinishedBadgesBody({ snapshot, onSettingsChange }) {
             return { ...current, customAccentColor: nextHex };
         });
     };
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: visualOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => handleStyleChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: visualOptionsDisabled || customEnabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: selectedIcon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === selectedIcon)?.label })) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.opacityLabel"), description: t("qam.finished.opacityDescription"), value: settings.opacity, min: 20, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: visualOptionsDisabled, onChange: (opacity) => updateSetting("opacity", opacity) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.playtimeHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeCoverLabel"), description: t("qam.finished.playtimeCoverDescription"), rgOptions: playtimeCoverOptions, selectedOption: settings.playtimeCoverStyle, disabled: dependentControlsDisabled, onChange: (option) => updateSetting("playtimeCoverStyle", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeCoverOptions.find((option) => option.data === settings.playtimeCoverStyle)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeRowTagLabel"), description: t("qam.finished.playtimeRowTagDescription"), rgOptions: playtimeRowTagOptions, selectedOption: settings.playtimeRowTag, disabled: controlsDisabled, onChange: (option) => updateSetting("playtimeRowTag", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeRowTagOptions.find((option) => option.data === settings.playtimeRowTag)?.label })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.advancedHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.customColorEnableLabel"), description: t("qam.finished.customColorEnableDescription"), checked: customEnabled, disabled: visualOptionsDisabled, onChange: (enabled) => void onSettingsChange((current) => ({
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.enableLabel"), description: t("qam.finished.enableDescription"), checked: settings.enabled, disabled: controlsDisabled, onChange: (enabled) => updateSetting("enabled", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.contextMenuLabel"), description: t("qam.finished.contextMenuDescription"), checked: settings.contextMenu, disabled: controlsDisabled, onChange: (contextMenu) => updateSetting("contextMenu", contextMenu) }), (!snapshot.settingsLoaded || snapshot.settingsError) ? (SP_JSX.jsxs(DFL.Field, { focusable: false, childrenLayout: "below", padding: "none", children: [!snapshot.settingsLoaded ? (SP_JSX.jsx("div", { style: inlineStatusStyle("active"), children: t("qam.finished.loadingPreferences") })) : null, snapshot.settingsError ? (SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.settingsError })) : null] })) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.gameCoversHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.homeLabel"), description: t("qam.finished.homeDescription"), checked: settings.home, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("home", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.libraryLabel"), description: t("qam.finished.libraryDescription"), checked: settings.library, disabled: dependentControlsDisabled, onChange: (enabled) => updateSetting("library", enabled) }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.focusOnlyLabel"), description: t("qam.finished.focusOnlyDescription"), checked: settings.focusOnly, disabled: visualOptionsDisabled, onChange: (enabled) => updateSetting("focusOnly", enabled) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.styleLabel"), description: t("qam.finished.styleDescription"), rgOptions: styleOptions, selectedOption: settings.style, disabled: coverOptionsDisabled, onChange: (option) => handleStyleChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: styleOptions.find((option) => option.data === settings.style)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.positionLabel"), description: t("qam.finished.positionDescription"), rgOptions: positionOptions, selectedOption: settings.coverPosition, disabled: positionDisabled, onChange: (option) => updateSetting("coverPosition", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: positionOptions.find((option) => option.data === settings.coverPosition)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.accentLabel"), description: t("qam.finished.accentDescription"), rgOptions: accentOptions, selectedOption: settings.accent, disabled: visualOptionsDisabled || customEnabled, onChange: (option) => updateSetting("accent", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: accentOptions.find((option) => option.data === settings.accent)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.iconLabel"), description: t("qam.finished.iconDescription"), rgOptions: iconOptions, selectedOption: selectedIcon, disabled: iconDisabled, onChange: (option) => updateSetting("icon", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: iconOptions.find((option) => option.data === selectedIcon)?.label })) }), SP_JSX.jsx(DFL.SliderField, { label: t("qam.finished.opacityLabel"), description: t("qam.finished.opacityDescription"), value: settings.opacity, min: 20, max: 100, step: 5, showValue: true, valueSuffix: "%", resetValue: 100, disabled: visualOptionsDisabled, onChange: (opacity) => updateSetting("opacity", opacity) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.playtimeHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeCoverLabel"), description: t("qam.finished.playtimeCoverDescription"), rgOptions: playtimeCoverOptions, selectedOption: settings.playtimeCoverStyle, disabled: dependentControlsDisabled, onChange: (option) => updateSetting("playtimeCoverStyle", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeCoverOptions.find((option) => option.data === settings.playtimeCoverStyle)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.finished.playtimeRowTagLabel"), description: t("qam.finished.playtimeRowTagDescription"), rgOptions: playtimeRowTagOptions, selectedOption: settings.playtimeRowTag, disabled: controlsDisabled, onChange: (option) => updateSetting("playtimeRowTag", option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle, children: playtimeRowTagOptions.find((option) => option.data === settings.playtimeRowTag)?.label })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.finished.advancedHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("qam.finished.customColorEnableLabel"), description: t("qam.finished.customColorEnableDescription"), checked: customEnabled, disabled: visualOptionsDisabled, onChange: (enabled) => void onSettingsChange((current) => ({
                             ...current,
                             customAccentColor: enabled ? PRESET_ACCENT_HEX[current.accent] : null,
                         })) }), customEnabled ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, label: t("qam.finished.customColorPreviewLabel"), description: customHex.toUpperCase(), children: SP_JSX.jsx("div", { style: swatchRowStyle, children: SP_JSX.jsx("span", { style: {
@@ -72214,7 +72266,7 @@ const icons = {
     hltb: SP_JSX.jsx(FaClock, {}),
     trailers: SP_JSX.jsx(FaPlayCircle, {}),
     miniAchievements: SP_JSX.jsx(FaTrophy, {}),
-    playtime: SP_JSX.jsx(FaHistory, {}),
+    playtime: SP_JSX.jsx(FaChartBar, {}),
     logs: SP_JSX.jsx(FaFileAlt, {}),
     contextMenu: SP_JSX.jsx(FaBars, {}),
     updates: SP_JSX.jsx(FaSyncAlt, {}),
@@ -77429,6 +77481,7 @@ const SHARE_LABEL_KEYS = {
 };
 const DEFAULT_REPORT_FINISHED_SETTINGS = {
     enabled: true,
+    contextMenu: true,
     home: true,
     library: true,
     focusOnly: false,

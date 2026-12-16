@@ -1346,6 +1346,7 @@ mod tests {
 
         let updated = json!({
             "enabled": true,
+            "contextMenu": false,
             "home": true,
             "library": false,
             "focusOnly": true,

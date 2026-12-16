@@ -84,6 +84,8 @@ const hltb = vi.hoisted(() => ({
 }));
 
 const finishedCtrl = vi.hoisted(() => ({
+  contextMenu: true,
+  getSnapshot: vi.fn(() => ({ settings: { contextMenu: finishedCtrl.contextMenu } })),
   isGameFinished: vi.fn((_appId: number) => false),
   toggleGameFinished: vi.fn((_appId: number, _title?: string) => Promise.resolve(true)),
 }));
@@ -195,6 +197,7 @@ describe("contextMenuPatch", () => {
     decky.navigate.mockClear();
     vi.mocked(frontendLog).mockClear();
     hltb.effectiveEnabled = false;
+    finishedCtrl.contextMenu = true;
     steam.getOverview.mockImplementation((appId: number) => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }));
     steam.getNativeOverview.mockImplementation((appId: number) => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }));
     steam.isNonSteamApp.mockImplementation((overview: any) => Number(overview?.app_type) === 1073741824);
@@ -369,6 +372,21 @@ describe("contextMenuPatch", () => {
     const secondItems = new MenuBody().render().props.children[0];
     const unmarkEntry = secondItems.find((item: any) => item?.key === "decky-metadata-finished");
     expect(unmarkEntry.props.children).toBe("contextMenu.unmarkFinished");
+  });
+
+  it("omits Mark as Finished / Unmark Finished and strips stale entries when contextMenu setting is disabled", () => {
+    finishedCtrl.contextMenu = false;
+    const reusedItems = [
+      { key: "launch", props: { onSelected: () => "launchSource" } },
+      { key: FINISHED_KEY },
+      { key: "properties", onSelected: () => "AppProperties" },
+    ];
+    const { LibraryContextMenu, MenuBody } = makeMenuStack(reusedItems);
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(100).render().type();
+    const items = new MenuBody().render().props.children[0];
+    expect(items.map((item: any) => item.key)).toEqual(["launch", ENTRY_KEY, "properties"]);
   });
 
   it("removes the menu body patches on unpatch so a reload installs one fresh layer", () => {

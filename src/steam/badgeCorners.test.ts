@@ -19,6 +19,7 @@ const baseProton: ProtonDbBadgeSettings = {
 
 const baseFinished: FinishedBadgeSettings = {
   enabled: true,
+  contextMenu: true,
   home: true,
   library: true,
   focusOnly: false,

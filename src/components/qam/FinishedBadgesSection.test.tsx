@@ -28,6 +28,7 @@ function nodes(node: React.ReactNode): React.ReactElement<any>[] {
 
 const baseSettings = (overrides: Partial<FinishedBadgeSettings> = {}): FinishedBadgeSettings => ({
   enabled: true,
+  contextMenu: true,
   home: true,
   library: true,
   focusOnly: false,
@@ -80,6 +81,33 @@ describe("FinishedBadgesBody", () => {
     expect(opacitySlider.props.min).toBe(20);
     expect(opacitySlider.props.max).toBe(100);
     expect(opacitySlider.props.value).toBe(100);
+  });
+
+  it("places the context menu toggle directly under Enable finished badges, on by default and independently toggleable", () => {
+    const { tree } = render();
+    const firstSection = tree.filter((node) => node.type === "DialogControlsSection")[0]!;
+    const sectionToggles = nodes(firstSection).filter((node) => node.type === "ToggleField");
+    expect(sectionToggles.map((node) => node.props.label)).toEqual([
+      "Enable finished badges",
+      "Show in context menu",
+    ]);
+    expect(sectionToggles[1]!.props.checked).toBe(true);
+    expect(sectionToggles[1]!.props.disabled).toBe(false);
+
+    // Still toggleable when finished cover badges are disabled.
+    let latest = baseSettings({ enabled: false, contextMenu: true });
+    const disabledBadgesTree = nodes(
+      FinishedBadgesBody({
+        snapshot: { settings: latest, settingsLoaded: true, busy: false, settingsError: "" },
+        onSettingsChange: (update) => {
+          latest = update(latest);
+        },
+      }),
+    );
+    const contextMenuToggle = disabledBadgesTree.find((n) => n.props.label === "Show in context menu")!;
+    expect(contextMenuToggle.props.disabled).toBe(false);
+    contextMenuToggle.props.onChange(false);
+    expect(latest.contextMenu).toBe(false);
   });
 
   it("hides None icon for corner medallion, allows None for banner/pill/bookmark, and disables icon for sash", () => {

@@ -1,6 +1,6 @@
 import { Focusable } from "@decky/ui";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { FaBars, FaCheckCircle, FaClock, FaFileAlt, FaFlask, FaHistory, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import { FaBars, FaChartBar, FaCheckCircle, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
@@ -60,7 +60,7 @@ const icons = {
   hltb: <FaClock />,
   trailers: <FaPlayCircle />,
   miniAchievements: <FaTrophy />,
-  playtime: <FaHistory />,
+  playtime: <FaChartBar />,
   logs: <FaFileAlt />,
   contextMenu: <FaBars />,
   updates: <FaSyncAlt />,

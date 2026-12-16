@@ -269,6 +269,7 @@ describe("PlayTimeGameRow", () => {
   it("renders Steam pill-width Top banner or Angled sash inheriting Finished settings and respects the 3-way row tag setting", () => {
     const baseFinishedSettings = {
       enabled: true,
+      contextMenu: true,
       home: true,
       library: true,
       focusOnly: true,

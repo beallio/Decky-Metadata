@@ -79,6 +79,7 @@ const state = vi.hoisted(() => ({
   finishedRevision: 0,
   finishedSettings: {
     enabled: true,
+    contextMenu: true,
     home: true,
     library: true,
     focusOnly: false,

@@ -123,6 +123,13 @@ export function FinishedBadgesBody({ snapshot, onSettingsChange }: FinishedBadge
           disabled={controlsDisabled}
           onChange={(enabled) => updateSetting("enabled", enabled)}
         />
+        <ToggleField
+          label={t("qam.finished.contextMenuLabel")}
+          description={t("qam.finished.contextMenuDescription")}
+          checked={settings.contextMenu}
+          disabled={controlsDisabled}
+          onChange={(contextMenu) => updateSetting("contextMenu", contextMenu)}
+        />
         {(!snapshot.settingsLoaded || snapshot.settingsError) ? (
           <Field focusable={false} childrenLayout="below" padding="none">
             {!snapshot.settingsLoaded ? (

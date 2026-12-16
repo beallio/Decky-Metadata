@@ -71,7 +71,7 @@ vi.mock("@decky/ui", () => ({
   Focusable: "Focusable",
 }));
 vi.mock("react-icons/fa", () => ({
-  FaBars: "FaBars", FaCheckCircle: "FaCheckCircle", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaHistory: "FaHistory", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
+  FaBars: "FaBars", FaChartBar: "FaChartBar", FaCheckCircle: "FaCheckCircle", FaClock: "FaClock", FaFileAlt: "FaFileAlt", FaFlask: "FaFlask", FaImage: "FaImage", FaInfoCircle: "FaInfoCircle",
   FaPlayCircle: "FaPlayCircle", FaSyncAlt: "FaSyncAlt", FaTrophy: "FaTrophy",
 }));
 vi.mock("react-icons/fa6", () => ({ FaTags: "FaTags" }));
@@ -129,7 +129,7 @@ const nodes = (node: unknown): Node[] => {
   const element = node as Node;
   return [element, ...nodes(element.props?.children)];
 };
-type Page = { id: string; label: string; separatorBefore?: boolean; content: unknown };
+type Page = { id: string; label: string; icon?: unknown; separatorBefore?: boolean; content: unknown };
 
 // Re-run the component on the current state slots, as a React re-render would.
 const render = () => {
@@ -179,6 +179,7 @@ describe("SettingsPage", () => {
       "logs", "updates", "versions",
     ]);
     expect(pages.filter((page) => page.separatorBefore).map((page) => page.id)).toEqual(["logs"]);
+    expect((pages.find((page) => page.id === "playtime")?.icon as ReactElement | undefined)?.type).toBe("FaChartBar");
   });
 
   it("shows the Testing tab after Updates only when enabled", () => {

@@ -504,6 +504,8 @@
       "title": "Finished badges",
       "enableLabel": "Enable finished badges",
       "enableDescription": "Show a visual indicator on covers for games you have marked as finished.",
+      "contextMenuLabel": "Show in context menu",
+      "contextMenuDescription": "Show Mark as Finished / Unmark Finished in each game’s context menu.",
       "loadingPreferences": "Loading finished badge preferences...",
       "gameCoversHeading": "Game covers",
       "homeLabel": "Home game covers",

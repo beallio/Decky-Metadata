@@ -31,7 +31,8 @@ All notable changes to this project are documented here in Keep a Changelog form
   Library tabs, individual Library collections (also fixing ProtonDB badges in
   individual collections), and PlayTime report thumbnails (Steam pill-width Top
   banner or Corner sash, plus a 3-way inline row tag setting), configurable
-  under **Settings → Finished badges** with Home/Library toggles, focus-only
+  under **Settings → Finished badges** with a **Show in context menu** toggle
+  (on by default), Home/Library toggles, focus-only
   mode, 5 indicator styles (Corner medallion, floating Steam-native Top banner,
   Corner sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
   corner placement, 6 icons + None, an opacity slider, an Advanced custom

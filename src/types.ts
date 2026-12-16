@@ -163,6 +163,7 @@ export type PlayTimeFinishedRowTag = "when_no_badge" | "always" | "off";
 
 export type FinishedBadgeSettings = {
   enabled: boolean;
+  contextMenu: boolean;
   home: boolean;
   library: boolean;
   focusOnly: boolean;

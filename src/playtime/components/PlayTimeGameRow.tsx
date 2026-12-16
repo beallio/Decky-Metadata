@@ -203,6 +203,7 @@ export type PlayTimeGameRowProps = {
 
 const DEFAULT_REPORT_FINISHED_SETTINGS: FinishedBadgeSettings = {
   enabled: true,
+  contextMenu: true,
   home: true,
   library: true,
   focusOnly: false,

@@ -478,6 +478,7 @@ pub fn default_protondb_badge_settings() -> Value {
 pub fn default_finished_badge_settings() -> Value {
     json!({
         "enabled": true,
+        "contextMenu": true,
         "home": true,
         "library": true,
         "focusOnly": false,
@@ -772,7 +773,7 @@ pub fn normalize_finished_badge_settings(value: &Value) -> Value {
         .as_object()
         .cloned()
         .unwrap_or_default();
-    for key in ["enabled", "home", "library", "focusOnly"] {
+    for key in ["enabled", "contextMenu", "home", "library", "focusOnly"] {
         if let Some(value) = source
             .and_then(|source| source.get(key))
             .and_then(Value::as_bool)
@@ -1293,7 +1294,7 @@ pub fn validate_finished_badge_settings(value: &Value) -> Result<Value, String> 
         .unwrap_or_default();
     if source.len() != expected.len()
         || expected.keys().any(|key| !source.contains_key(key))
-        || ["enabled", "home", "library", "focusOnly"]
+        || ["enabled", "contextMenu", "home", "library", "focusOnly"]
             .iter()
             .any(|key| !source.get(*key).is_some_and(Value::is_boolean))
         || !source
@@ -2745,6 +2746,7 @@ mod tests {
             })),
             json!({
                 "enabled": true,
+                "contextMenu": true,
                 "home": true,
                 "library": true,
                 "focusOnly": false,
@@ -2758,6 +2760,25 @@ mod tests {
                 "playtimeRowTag": "when_no_badge"
             })
         );
+        assert_eq!(
+            normalize_finished_badge_settings(&json!({ "contextMenu": false }))["contextMenu"],
+            json!(false)
+        );
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "contextMenu": "no",
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 100,
+            "customAccentColor": null,
+            "playtimeCoverStyle": "banner",
+            "playtimeRowTag": "when_no_badge"
+        })).is_err());
         assert!(validate_finished_badge_settings(&json!({
             "enabled": true,
             "home": true,

@@ -216,26 +216,32 @@ const insertOurEntry = (
   const eligible =
     isNativeNonSteamShortcut(nativeOverview) || isNativeSteamGame(nativeOverview);
   if (!eligible) return null;
-  const finished = finishedBadgeController.isGameFinished(appId);
-  const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
-  const entries = [
-    <MenuItem
-      key={FINISHED_KEY}
-      onSelected={() => {
-        void finishedBadgeController.toggleGameFinished(appId, displayName).catch((error) => {
-          log.warn("patch", "context menu finished toggle failed", error);
-        });
-      }}
-    >
-      {finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished")}
-    </MenuItem>,
+  const showFinishedEntry = finishedBadgeController.getSnapshot?.().settings.contextMenu !== false;
+  const entries = [];
+  if (showFinishedEntry) {
+    const finished = finishedBadgeController.isGameFinished(appId);
+    const displayName = nativeOverview?.display_name ?? nativeOverview?.localized_name ?? nativeOverview?.name;
+    entries.push(
+      <MenuItem
+        key={FINISHED_KEY}
+        onSelected={() => {
+          void finishedBadgeController.toggleGameFinished(appId, displayName).catch((error) => {
+            log.warn("patch", "context menu finished toggle failed", error);
+          });
+        }}
+      >
+        {finished ? t("contextMenu.unmarkFinished") : t("contextMenu.markFinished")}
+      </MenuItem>
+    );
+  }
+  entries.push(
     <MenuItem
       key={ENTRY_KEY}
       onSelected={() => Navigation.Navigate(`/decky-metadata/${appId}`)}
     >
       {t("contextMenu.editMetadata")}
-    </MenuItem>,
-  ];
+    </MenuItem>
+  );
 
   const propertiesIndex = items.findIndex((node) => findInReactTree(node, hasAppPropertiesHandler));
   const artworkIndex = items.findIndex((node, index) => {
