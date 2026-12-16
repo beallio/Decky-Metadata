@@ -20,7 +20,7 @@ describe("PlayTime setup store", () => {
     const status = {
       device_id: "local",
       mode: "none" as const,
-      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+      folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
       peers: [],
       last_publish_at: null,
@@ -53,7 +53,7 @@ describe("PlayTime setup store", () => {
       syncStatus: vi.fn(async () => ({
         device_id: "local",
         mode: "none" as const,
-        syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+        folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
         peers: [],
         last_publish_at: null,
@@ -86,7 +86,7 @@ describe("PlayTime setup store", () => {
     resolveStatus({
       device_id: "old",
       mode: "none",
-      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+      folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
       peers: [],
       last_publish_at: null,
@@ -101,7 +101,7 @@ describe("PlayTime setup store", () => {
     const status = {
       device_id: "local",
       mode: "none" as const,
-      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+      folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
       peers: [],
       last_publish_at: null,

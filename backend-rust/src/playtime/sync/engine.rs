@@ -31,12 +31,12 @@ pub(crate) async fn run(
                 peers: snapshot::ImportReport { peers: Vec::new() },
             });
         }
-        "syncthing" => {
+        "folder" | "syncthing" => {
             let folder = config
-                .syncthing
+                .folder
                 .path
                 .as_deref()
-                .ok_or("Syncthing folder path is not configured")?
+                .ok_or("Sync folder path is not configured")?
                 .to_path_buf();
             let source = db_path(runtime_root, steam_id);
             let publish_folder = folder.clone();

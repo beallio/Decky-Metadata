@@ -1,10 +1,11 @@
-use super::{db, import, sync};
+use super::{backup, db, import, sync};
 use crate::state::AppState;
 use decky_plugin::MethodResult;
 use serde_json::Value;
 use std::sync::Arc;
 
 pub const METHOD_GROUPS: &[&[&str]] = &[
+    backup::METHODS,
     db::METHODS,
     import::METHODS,
     sync::METHODS,
@@ -18,6 +19,9 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         if !enabled {
             return Err("playtime_disabled".to_owned());
         }
+    }
+    if backup::METHODS.contains(&method) {
+        return backup::dispatch(state, method, args).await;
     }
     if db::METHODS.contains(&method) {
         return db::dispatch(state, method, args).await;

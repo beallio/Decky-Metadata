@@ -461,7 +461,7 @@ beforeEach(() => {
   state.api.syncStatus.mockResolvedValue({
     device_id: "local-device-id",
     mode: "none",
-    syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+    folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
     r2: { configured: false, bucket: null, endpoint_host: null },
     peers: [],
     last_publish_at: null,

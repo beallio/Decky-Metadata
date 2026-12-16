@@ -1,4 +1,3 @@
-import { openFilePicker, type FilePickerRes } from "@decky/api";
 import {
   ButtonItem,
   ConfirmModal,
@@ -9,6 +8,12 @@ import {
 } from "@decky/ui";
 import { useEffect, useRef, useState, type ComponentProps, type FC } from "react";
 import { SettingsSectionHeader } from "../../components/SettingsSectionHeader";
+import {
+  DEFAULT_DOWNLOADS_PATH,
+  FilePickerUnavailableError,
+  pickLocalFile,
+  pickLocalFolder,
+} from "../../deckyFilePicker";
 import { finishedBadgeController } from "../../finished/controller";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
 import { featureConflictNotice } from "../../pluginConflicts";
@@ -18,21 +23,23 @@ import { useOwnedModals, type ModalHandle } from "../components/ownedModals";
 import { playtimeController } from "../controller";
 import type { PlaytimeSettings } from "../controller";
 import { PLAYTIME_ROUTES } from "../routes";
-import { syncDisconnect, syncNow, syncR2ImportConfig } from "../api";
+import {
+  backupExport,
+  backupInspect,
+  syncDisconnect,
+  syncNow,
+  syncR2ImportConfig,
+  type PlaytimeBackupFormat,
+  type PlaytimeBackupRestoreResult,
+} from "../api";
 import { steamUserDisplayName } from "../steamUserDisplay";
+import { BackupRestoreModal } from "./BackupRestoreModal";
 import { DeviceFreshnessList } from "./DeviceFreshnessList";
+import { FolderSyncSetupModal } from "./FolderSyncSetupModal";
 import { ImportWizardModal } from "./ImportWizardModal";
 import { R2SetupModal } from "./R2SetupModal";
-import { SyncthingSetupModal } from "./SyncthingSetupModal";
 import { playtimeSetupStore } from "./store";
 
-// shortcut: older Loaders ignore cancellation; use the SDK type once it includes the trailing signal.
-type CancellableFilePicker = (
-  ...args: [...Parameters<typeof openFilePicker>, signal?: AbortSignal]
-) => Promise<FilePickerRes>;
-type DeckyLoaderWithPicker = typeof globalThis & {
-  DeckyPluginLoader?: { openFilePicker?: typeof openFilePicker };
-};
 // @decky/ui's ButtonItemProps omits Steam's NavNode navKey/data-* props forwarded to DialogButton.
 type NavButtonItemProps = ComponentProps<typeof ButtonItem> & {
   navKey?: string;
@@ -84,6 +91,9 @@ export function PlayTimeSection() {
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncResult, setSyncResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
   const [r2Busy, setR2Busy] = useState(false);
+  const [exportDir, setExportDir] = useState<string>("");
+  const [backupBusy, setBackupBusy] = useState<PlaytimeBackupFormat | "restore" | "folder" | null>(null);
+  const [backupResult, setBackupResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
   activeUser.current = snapshot.currentUser;
   if (snapshot.currentUser) accountUser.current = snapshot.currentUser;
   useEffect(() => () => pickerAbort.current?.abort(), []);
@@ -92,6 +102,7 @@ export function PlayTimeSection() {
       feedbackUser.current = snapshot.currentUser;
       pickerAbort.current?.abort();
       setSyncResult(null);
+      setBackupResult(null);
       playtimeSetupStore.setPeerStatuses([]);
     }
     if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
@@ -127,9 +138,9 @@ export function PlayTimeSection() {
   const updateDisplayTime = (key: keyof PlaytimeSettings["displayTime"], value: boolean) =>
     updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
 
-  const openSyncthingSetup = () => {
+  const openFolderSyncSetup = () => {
     let modal: ModalHandle | undefined;
-    modal = showOwned(<SyncthingSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
+    modal = showOwned(<FolderSyncSetupModal status={syncStatus} onSaved={refreshSyncStatus} closeModal={() => modal?.Close()} />);
   };
   const openImportWizard = () => {
     if (!scan || snapshot.conflict.pluginName) return;
@@ -157,19 +168,12 @@ export function PlayTimeSection() {
     const user = snapshot.currentUser;
     const stale = () => controller.signal.aborted || activeUser.current !== user;
     try {
-      const picker: CancellableFilePicker | undefined = typeof openFilePicker === "function"
-        ? openFilePicker
-        : (globalThis as DeckyLoaderWithPicker).DeckyPluginLoader?.openFilePicker;
-      if (!picker) {
-        if (!stale()) playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
-        return;
-      }
-      const selected = await picker(
-        0 as never, "/home/deck/Downloads", true, false, undefined, ["json"],
-        undefined, undefined, undefined, controller.signal,
-      );
+      const path = await pickLocalFile({
+        startPath: DEFAULT_DOWNLOADS_PATH,
+        extensions: ["json"],
+        signal: controller.signal,
+      });
       if (stale()) return;
-      const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
       // Canceling the picker keeps earlier feedback untouched.
       if (!path) return;
       playtimeSetupStore.setSyncError("");
@@ -188,8 +192,12 @@ export function PlayTimeSection() {
         { fnOnClose: () => { void refreshSyncStatus(); } },
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error ?? "");
-      if (!stale() && message && !/cancel/i.test(message)) playtimeSetupStore.setSyncError(translateBackendError(error));
+      if (stale()) return;
+      if (error instanceof FilePickerUnavailableError) {
+        playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+      } else {
+        playtimeSetupStore.setSyncError(translateBackendError(error));
+      }
     } finally {
       pickerAbort.current = null;
       setR2Busy(false);
@@ -234,16 +242,17 @@ export function PlayTimeSection() {
       setSyncBusy(false);
     }
   };
-  const disconnectR2 = () => {
+  const confirmDisconnect = (kind: "folder" | "r2") => {
     const user = snapshot.currentUser;
+    const isR2 = kind === "r2";
     let modal: ModalHandle | undefined;
     modal = showOwned(<ConfirmModal
-      strTitle={t("playtimeSetup.disconnectTitle")}
-      strDescription={t("playtimeSetup.disconnectBody")}
-      strOKButtonText={t("playtimeSetup.disconnectR2")}
+      strTitle={t(isR2 ? "playtimeSetup.disconnectTitle" : "playtimeSetup.disconnectFolderTitle")}
+      strDescription={t(isR2 ? "playtimeSetup.disconnectBody" : "playtimeSetup.disconnectFolderBody")}
+      strOKButtonText={t(isR2 ? "playtimeSetup.disconnectR2" : "playtimeSetup.disconnectFolderAction")}
       strCancelButtonText={t("editor.artwork.cancelAction")}
-      bDestructiveWarning
-      {...{ focusButton: "secondary" }}
+      bDestructiveWarning={isR2}
+      {...(isR2 ? { focusButton: "secondary" } : {})}
       onOK={async () => {
         if (activeUser.current !== user) { modal?.Close(); return; }
         try {
@@ -261,6 +270,109 @@ export function PlayTimeSection() {
       onCancel={() => modal?.Close()}
       onEscKeypress={() => modal?.Close()}
     />);
+  };
+
+  const chooseExportFolder = async () => {
+    if (backupBusy) return;
+    setBackupBusy("folder");
+    const controller = new AbortController();
+    pickerAbort.current = controller;
+    const user = snapshot.currentUser;
+    const stale = () => controller.signal.aborted || activeUser.current !== user;
+    try {
+      const picked = await pickLocalFolder({
+        startPath: exportDir || DEFAULT_DOWNLOADS_PATH,
+        signal: controller.signal,
+      });
+      if (stale() || !picked) return;
+      setExportDir(picked);
+      setBackupResult(null);
+    } catch (error) {
+      if (stale()) return;
+      setBackupResult({
+        text: error instanceof FilePickerUnavailableError
+          ? t("playtimeSetup.filePickerUnavailable")
+          : translateBackendError(error),
+        tone: "error",
+      });
+    } finally {
+      pickerAbort.current = null;
+      setBackupBusy(null);
+    }
+  };
+
+  const runExport = async (format: PlaytimeBackupFormat) => {
+    if (backupBusy) return;
+    const user = snapshot.currentUser;
+    setBackupBusy(format);
+    setBackupResult(null);
+    try {
+      const result = await backupExport(format, exportDir || null);
+      if (activeUser.current !== user) return;
+      setBackupResult({
+        text: t("playtimeSetup.backupSaved", {
+          file: result.filename,
+          games: formatNumber(result.games),
+          sessions: formatNumber(result.sessions),
+        }),
+        tone: "success",
+      });
+    } catch (error) {
+      if (activeUser.current !== user) return;
+      setBackupResult({ text: translateBackendError(error), tone: "error" });
+    } finally {
+      setBackupBusy(null);
+    }
+  };
+
+  const startRestore = async () => {
+    if (backupBusy) return;
+    setBackupBusy("restore");
+    const controller = new AbortController();
+    pickerAbort.current = controller;
+    const user = snapshot.currentUser;
+    const stale = () => controller.signal.aborted || activeUser.current !== user;
+    try {
+      const path = await pickLocalFile({
+        startPath: exportDir || DEFAULT_DOWNLOADS_PATH,
+        extensions: ["zip", "db"],
+        signal: controller.signal,
+      });
+      if (stale() || !path) return;
+      setBackupResult(null);
+      const preview = await backupInspect(path);
+      if (stale()) return;
+      let modal: ModalHandle | undefined;
+      modal = showOwned(<BackupRestoreModal
+        filePath={path}
+        preview={preview}
+        onRestored={async (result: PlaytimeBackupRestoreResult) => {
+          if (activeUser.current !== user) return;
+          void finishedBadgeController.refreshFromBackend();
+          await refreshSyncStatus();
+          if (activeUser.current !== user) return;
+          setBackupResult({
+            text: t("playtimeSetup.backupRestored", {
+              games: formatNumber(result.games),
+              sessions: formatNumber(result.sessions),
+            }),
+            tone: "success",
+          });
+        }}
+        closeModal={() => modal?.Close()}
+      />);
+    } catch (error) {
+      if (stale()) return;
+      setBackupResult({
+        text: error instanceof FilePickerUnavailableError
+          ? t("playtimeSetup.filePickerUnavailable")
+          : translateBackendError(error),
+        tone: "error",
+      });
+    } finally {
+      pickerAbort.current = null;
+      setBackupBusy(null);
+    }
   };
 
   useEffect(() => {
@@ -296,6 +408,9 @@ export function PlayTimeSection() {
     { data: 1 as const, label: t("playtimeSetup.monday") },
     { data: 0 as const, label: t("playtimeSetup.sunday") },
   ];
+  const folderActive = syncStatus?.mode === "folder";
+  const folderPathDisplay = syncStatus?.folder.path || syncStatus?.folder.default_path || "";
+  const peerFileCount = syncStatus?.folder.peer_file_count ?? 0;
 
   return <>
     <DialogControlsSection>
@@ -377,7 +492,16 @@ export function PlayTimeSection() {
         {syncLoading ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
           {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
         </Field> : <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("common.unknown")}</Field>}
-        {syncStatus && !syncStatus.syncthing.detected ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.syncthingNotDetected")}</div></Field> : null}
+        {folderActive && folderPathDisplay ? <Field
+          label={t("playtimeSetup.folderSyncPath")}
+          description={folderPathDisplay}
+          focusable={false}
+        >
+          {t("playtimeSetup.folderPeerFiles", { count: peerFileCount, value: formatNumber(peerFileCount) })}
+        </Field> : null}
+        {folderActive ? <Field focusable={false} childrenLayout="below">
+          <div>{t("playtimeSetup.folderSyncExternalToolHint")}</div>
+        </Field> : null}
         {syncStatus ? <DeviceFreshnessList
           status={syncStatus}
           peerStatuses={setup.peerStatuses}
@@ -386,11 +510,23 @@ export function PlayTimeSection() {
           onScopeChange={(scope) => updateSetting("scope", scope)}
         /> : null}
         {syncFailure ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{syncFailure}</div></Field> : null}
-        <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_syncthing")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading} onClick={openSyncthingSetup}>{t("playtimeSetup.configureAction")}</ButtonItem>
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.syncMode_folder")}
+          description={t("playtimeSetup.folderSyncButtonDescription")}
+          disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading}
+          onClick={openFolderSyncSetup}
+        >{t(folderActive ? "playtimeSetup.changeFolderAction" : "playtimeSetup.configureAction")}</ButtonItem>
+        {folderActive ? <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.disconnectFolderLabel")}
+          disabled={toolsDisabled || !snapshot.currentUser}
+          onClick={() => confirmDisconnect("folder")}
+        >{t("playtimeSetup.disconnectFolderAction")}</ButtonItem> : null}
         <ButtonItem layout="inline" label={t("playtimeSetup.syncMode_r2")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading} onClick={() => void importR2Credentials()}>{t("playtimeSetup.importR2Credentials")}</ButtonItem>
         {syncStatus?.r2.configured ? <>
           <ButtonItem layout="inline" label={t("playtimeSetup.r2Connection")} disabled={toolsDisabled || !snapshot.currentUser || syncLoading} onClick={openR2Test}>{t("playtimeSetup.testConnection")}</ButtonItem>
-          <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={disconnectR2}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
+          <ButtonItem layout="inline" label={`${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`} disabled={toolsDisabled || !snapshot.currentUser} onClick={() => confirmDisconnect("r2")}>{t("playtimeSetup.disconnectR2")}</ButtonItem>
         </> : null}
         <ButtonItem layout="inline" label={t("playtimeSetup.manualSync")} disabled={toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none"} onClick={() => void runSyncNow()}>
           <ButtonLabel busy={syncBusy}>
@@ -398,6 +534,74 @@ export function PlayTimeSection() {
           </ButtonLabel>
         </ButtonItem>
         {syncResult?.tone === "success" ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("success")}>{syncResult.text}</div></Field> : null}
+      </DialogControlsSection>
+
+      <DialogControlsSection>
+        <SettingsSectionHeader>{t("playtimeSetup.backupHeading")}</SettingsSectionHeader>
+        <Field
+          label={t("playtimeSetup.backupDestinationLabel")}
+          description={exportDir || DEFAULT_DOWNLOADS_PATH}
+          focusable={false}
+        />
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupChooseFolderLabel")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => void chooseExportFolder()}
+        >{t("playtimeSetup.chooseFolderAction")}</ButtonItem>
+        {exportDir ? <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupResetFolderLabel")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => setExportDir("")}
+        >{t("playtimeSetup.useDownloadsAction")}</ButtonItem> : null}
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupCreateLabel")}
+          description={t("playtimeSetup.backupCreateHint")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => void runExport("zip")}
+        >
+          <ButtonLabel busy={backupBusy === "zip"}>
+            {backupBusy === "zip" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupCreateAction")}
+          </ButtonLabel>
+        </ButtonItem>
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupExportJsonLabel")}
+          description={t("playtimeSetup.backupExportJsonHint")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => void runExport("json")}
+        >
+          <ButtonLabel busy={backupBusy === "json"}>
+            {backupBusy === "json" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportJsonAction")}
+          </ButtonLabel>
+        </ButtonItem>
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupExportCsvLabel")}
+          description={t("playtimeSetup.backupExportCsvHint")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => void runExport("csv")}
+        >
+          <ButtonLabel busy={backupBusy === "csv"}>
+            {backupBusy === "csv" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportCsvAction")}
+          </ButtonLabel>
+        </ButtonItem>
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.backupRestoreLabel")}
+          description={t("playtimeSetup.backupRestoreHint")}
+          disabled={toolsDisabled || !snapshot.currentUser || backupBusy !== null}
+          onClick={() => void startRestore()}
+        >
+          <ButtonLabel busy={backupBusy === "restore"}>
+            {t("playtimeSetup.backupRestoreAction")}
+          </ButtonLabel>
+        </ButtonItem>
+        {backupResult ? <Field focusable={false} childrenLayout="below">
+          <div style={inlineStatusStyle(backupResult.tone)}>{backupResult.text}</div>
+        </Field> : null}
       </DialogControlsSection>
 
       <DialogControlsSection>

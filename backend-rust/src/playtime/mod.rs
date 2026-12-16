@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod covers;
 pub mod db;
 pub mod import;

@@ -6,30 +6,34 @@ automatically about a minute after you finish playing or when you select
 **Sync now**. To view local or combined totals, use the **This device** /
 **All devices** switch in PlayTime.
 
-Each provider has its own action in **Settings → PlayTime → Sync**. Syncthing
-uses **Configure Syncthing**; Cloudflare R2 uses **Import R2 credentials**. Only
-one method syncs at a time; setting up a provider makes it the active method.
+Each provider has its own action in **Settings → PlayTime → Sync**. Folder sync
+uses **Folder sync → Configure**; Cloudflare R2 uses **Import R2 credentials**.
+Only one method syncs at a time; setting up a provider makes it the active
+method.
 
-## Option 1: Syncthing
+## Option 1: Folder sync (Syncthing, Dropbox, Nextcloud, rclone)
 
-Syncthing is free and does not need an account or access keys. Your devices
-need to be online at the same time to sync, unless you use an always-on
-computer as a relay.
+Folder sync is free and works with any file synchronization tool you already
+use. Decky Metadata writes this device's snapshot (`<device-id>.db`) to a local
+folder and imports snapshots placed in that folder by your other devices.
+Because each device writes only its own file, devices do not overwrite one
+another.
 
-1. Install Syncthing on each device. On a Steam Deck, you can use the
-   **Syncthing (Rust)** Decky plugin; on another device, install Syncthing there.
-2. In Syncthing, pair the devices with each other once.
-3. On each device, sign in to the same Steam account and open
-   **Settings → PlayTime → Sync**, then select **Syncthing → Configure**.
-4. Decky Metadata creates a folder for that Steam account in its data folder,
-   `~/homebrew/data/Decky-Metadata/playtime-sync/`.
-5. Select which paired devices can share that folder. Do this on each device.
+1. On each device, sign in to the same Steam account and open
+   **Settings → PlayTime → Sync**, then select **Folder sync → Configure**.
+2. Use the default folder (`~/homebrew/data/Decky-Metadata/playtime-sync/<account>/`)
+   or select **Choose folder** to pick a folder already managed by your sync tool.
+3. Select **Enable folder sync**. Decky Metadata creates the folder and adds a
+   `.stignore` file so Syncthing ignores temporary files while snapshots are
+   being written.
+4. In your sync tool (**Syncthing**, **Dropbox**, **Nextcloud**, **rclone**,
+   etc.), share that exact folder across the devices signed in to this Steam
+   account.
+5. Select **Sync now** once on each device to publish its initial snapshot and
+   import peer snapshots that have arrived.
 
-Configuring the folder only shares it through Syncthing; it does not open a
-live connection, and data still arrives when a sync runs and the daemon
-transfers the files. If the setup window says **Syncthing not detected**, start
-Syncthing and open **Configure** again. Each device writes only its own file,
-so devices do not overwrite one another.
+To stop syncing to the folder, select **Turn off** under **Folder sync**. Your
+local history and any files already in the folder are kept.
 
 ## Option 2: Cloudflare R2
 
@@ -83,9 +87,9 @@ Disconnecting removes the saved credentials; your recorded sessions are kept.
 
 ## Device activity
 
-Each device row shows when data last arrived from that device and whether it is
-current. That is the last known import, not whether the device is online.
-Select **Sync now** after fixing a problem to retry; imported history is kept.
+Each device row shows when data last arrived from that device. That is the last
+known import, not whether the device is online. Select **Sync now** after fixing
+a problem to retry; imported history is kept.
 
 ## Import existing data
 
@@ -104,8 +108,10 @@ If the import fails, select **Import** again after fixing the problem.
 
 ## Troubleshooting
 
-- **Syncthing says “Not detected”:** Make sure Syncthing is installed and
-  running on this device, then open **Configure** again.
+- **Folder sync shows 0 peer files:** Make sure your external sync tool
+  (Syncthing, Dropbox, Nextcloud, etc.) is running and sharing the exact folder
+  shown under **Sync folder**, and select **Sync now** on your other device to
+  publish its snapshot.
 - **File browser stays open after you leave settings:** Press **B** to close it.
   Automatic closing needs a Decky Loader version that supports cancelling file
   selection.

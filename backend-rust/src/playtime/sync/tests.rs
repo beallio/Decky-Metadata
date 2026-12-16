@@ -2,13 +2,11 @@ use super::config::SyncConfig;
 use super::*;
 use crate::playtime::db::{DbState, db_path};
 use ring::digest::{SHA256, digest};
-use serde_json::{Value, json};
+use serde_json::json;
 use std::{
     collections::{HashMap, HashSet},
     fs,
-    net::TcpListener as StdTcpListener,
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
     sync::{
         Arc, Mutex as StdMutex,
         atomic::{AtomicU64, Ordering},
@@ -28,15 +26,15 @@ const DEVICE_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const DEVICE_C: &str = "cccccccccccccccccccccccccccccccc";
 
 #[test]
-fn syncthing_default_folder_sits_in_the_plugin_data_folder() {
+fn sync_default_folder_sits_in_the_plugin_data_folder() {
     let folder_id = syncthing::folder_id_for_account("100");
     let root = Path::new("/home/deck/homebrew/data/Decky-Metadata/playtime");
     assert_eq!(
-        default_syncthing_path(root, &folder_id).unwrap(),
+        default_sync_folder_path(root, &folder_id).unwrap(),
         Path::new("/home/deck/homebrew/data/Decky-Metadata/playtime-sync").join(&folder_id),
     );
     // No runtime dir means no safe place to create the folder.
-    assert!(default_syncthing_path(Path::new(""), &folder_id).is_err());
+    assert!(default_sync_folder_path(Path::new(""), &folder_id).is_err());
 }
 
 #[test]
@@ -143,18 +141,18 @@ async fn sync_cycle_errors_are_saved_in_account_config() {
     let db = active_db(&runtime, "100", DEVICE_A, "0", 0.0).await;
     let sync = SyncState::new(runtime.clone());
     let mut config = SyncConfig::default();
-    config.mode = "syncthing".to_owned();
+    config.mode = "folder".to_owned();
     config::save(&config::config_path(&runtime, "100"), &config).unwrap();
     assert_eq!(
         sync.run_now(&db, "100").await.err().unwrap(),
-        "Syncthing folder path is not configured"
+        "Sync folder path is not configured"
     );
     assert_eq!(
         config::load(&config::config_path(&runtime, "100"))
             .unwrap()
             .last_error
             .as_deref(),
-        Some("Syncthing folder path is not configured")
+        Some("Sync folder path is not configured")
     );
     db.shutdown().await;
 }
@@ -241,15 +239,15 @@ async fn missing_r2_credentials_do_not_hide_status_or_disconnect() {
 }
 
 #[tokio::test]
-async fn syncthing_folder_cycle_publishes_and_imports_between_databases() {
+async fn folder_cycle_publishes_and_imports_between_databases() {
     let root_a = TestRoot::new();
     let root_b = TestRoot::new();
     let shared = TestRoot::new();
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 7200.0).await;
     let db_b = active_db(root_b.path(), "100", DEVICE_B, "2", 1800.0).await;
     let mut config_a = SyncConfig::default();
-    config_a.mode = "syncthing".to_owned();
-    config_a.syncthing.path = Some(shared.path().to_path_buf());
+    config_a.mode = "folder".to_owned();
+    config_a.folder.path = Some(shared.path().to_path_buf());
     let mut config_b = config_a.clone();
 
     let first = engine::run(&db_a, root_a.path(), "100", DEVICE_A, &mut config_a)
@@ -288,10 +286,10 @@ async fn three_device_sync_keeps_only_owner_rows_across_two_rounds() {
     let db_b = active_db(root_b.path(), "100", DEVICE_B, "2", 1800.0).await;
     let db_c = active_db(root_c.path(), "100", DEVICE_C, "3", 3600.0).await;
     let mut config_a = SyncConfig {
-        mode: "syncthing".to_owned(),
+        mode: "folder".to_owned(),
         ..SyncConfig::default()
     };
-    config_a.syncthing.path = Some(shared.path().to_path_buf());
+    config_a.folder.path = Some(shared.path().to_path_buf());
     let mut config_b = config_a.clone();
     let mut config_c = config_a.clone();
 
@@ -739,337 +737,98 @@ async fn debounce_waits_for_quiet_period_and_rate_limit() {
     );
 }
 
-#[cfg(unix)]
-fn temporary_ports(count: usize) -> Vec<u16> {
-    let listeners = (0..count)
-        .map(|_| StdTcpListener::bind("127.0.0.1:0").unwrap())
-        .collect::<Vec<_>>();
-    let ports = listeners
-        .iter()
-        .map(|listener| listener.local_addr().unwrap().port())
-        .collect();
-    drop(listeners);
-    ports
-}
+#[tokio::test]
+async fn folder_setup_creates_default_and_custom_dirs_with_stignore_and_disconnects_cleanly() {
+    let root = TestRoot::new();
+    let runtime = root.path().join("playtime");
+    let db = active_db(&runtime, "100", DEVICE_A, "1", 600.0).await;
+    let sync = SyncState::new(runtime.clone());
 
-#[cfg(unix)]
-fn set_xml_element(xml: &mut String, tag: &str, value: &str) {
-    let pattern = regex::Regex::new(&format!(r"(?s)<{tag}>.*?</{tag}>")).unwrap();
-    let replacement = format!("<{tag}>{value}</{tag}>");
-    if pattern.is_match(xml) {
-        *xml = pattern.replace(xml, replacement.as_str()).into_owned();
-    } else {
-        let options = regex::Regex::new(r"</options>").unwrap();
-        *xml = options
-            .replace(xml, format!("{replacement}</options>"))
-            .into_owned();
-    }
-}
+    let default_setup = sync.setup_folder("100", &[]).await.unwrap();
+    let default_dir = PathBuf::from(default_setup["path"].as_str().unwrap());
+    assert!(default_dir.is_dir());
+    assert!(default_dir.join(".stignore").is_file());
 
-#[cfg(unix)]
-struct SyncthingHarness {
-    root: TestRoot,
-    children: Vec<Child>,
-}
+    let custom_dir = root.path().join("custom-sync");
+    let custom_setup = sync
+        .setup_folder("100", &[json!({ "path": custom_dir.to_string_lossy() })])
+        .await
+        .unwrap();
+    assert_eq!(custom_setup["path"], custom_dir.to_string_lossy().as_ref());
+    assert!(custom_dir.join(".stignore").is_file());
 
-#[cfg(unix)]
-impl Drop for SyncthingHarness {
-    fn drop(&mut self) {
-        for child in &mut self.children {
-            let _ = child.kill();
-            let _ = child.wait();
-        }
-    }
-}
+    // Place a peer snapshot file and verify status detects it honestly from disk.
+    let peer_root = TestRoot::new();
+    let _peer_db = active_db(peer_root.path(), "100", DEVICE_B, "2", 900.0).await;
+    snapshot::publish(&db_path(peer_root.path(), "100"), &custom_dir, DEVICE_B).unwrap();
 
-#[cfg(unix)]
-async fn syncthing_api(
-    endpoint: &syncthing::SyncthingEndpoint,
-    method: reqwest::Method,
-    path: &str,
-    body: Option<Value>,
-) -> Result<Value, String> {
-    let client = reqwest::Client::new();
-    let mut request = client
-        .request(method, format!("{}{}", endpoint.base_url, path))
-        .header("X-API-Key", &endpoint.api_key);
-    if let Some(body) = body {
-        request = request.json(&body);
-    }
-    let response = request.send().await.map_err(|error| error.to_string())?;
-    let status = response.status();
-    let text = response.text().await.map_err(|error| error.to_string())?;
-    if !status.is_success() {
-        return Err(format!("Syncthing HTTP {status}: {text}"));
-    }
-    if text.is_empty() {
-        Ok(Value::Null)
-    } else {
-        serde_json::from_str(&text).map_err(|error| error.to_string())
-    }
+    let status = sync.status(&db, "100").await.unwrap();
+    assert_eq!(status["mode"], "folder");
+    assert_eq!(status["folder"]["path"], custom_dir.to_string_lossy().as_ref());
+    assert_eq!(status["folder"]["exists"], true);
+    assert_eq!(status["folder"]["peer_file_count"], 1);
+
+    // Disconnect turns off folder sync without deleting synced files or forgetting the folder path.
+    sync.disconnect("100").await.unwrap();
+    let disconnected = sync.status(&db, "100").await.unwrap();
+    assert_eq!(disconnected["mode"], "none");
+    assert_eq!(
+        disconnected["folder"]["path"],
+        custom_dir.to_string_lossy().as_ref()
+    );
+    assert!(custom_dir.join(format!("{DEVICE_B}.db")).is_file());
+
+    // Reject relative paths and file paths.
+    assert!(
+        sync.setup_folder("100", &[json!({ "path": "relative/path" })])
+            .await
+            .is_err()
+    );
+    let file_path = root.path().join("not-a-dir");
+    fs::write(&file_path, b"x").unwrap();
+    assert!(
+        sync.setup_folder("100", &[json!({ "path": file_path.to_string_lossy() })])
+            .await
+            .is_err()
+    );
+
+    db.shutdown().await;
 }
 
 #[tokio::test]
-#[ignore = "requires SYNCTHING_BIN pointing to a Syncthing v2 binary"]
-async fn two_node_syncthing() {
-    let binary =
-        std::env::var_os("SYNCTHING_BIN").expect("set SYNCTHING_BIN to a Syncthing v2 binary");
-    let mut harness = SyncthingHarness {
-        root: TestRoot::new(),
-        children: Vec::new(),
-    };
-    let root = &harness.root;
-    let mut endpoints = Vec::new();
-    let mut node_ids = Vec::new();
-    let ports = temporary_ports(4);
-    let mut listen_ports = Vec::new();
-    for node in 0..2 {
-        let home = root.path().join(format!("node{node}/home"));
-        fs::create_dir_all(&home).unwrap();
-        let generated = Command::new(&binary)
-            .args(["generate", "--home"])
-            .arg(&home)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .expect("run Syncthing generate");
-        assert!(generated.success());
-        let gui_port = ports[node * 2];
-        let listen_port = ports[node * 2 + 1];
-        listen_ports.push(listen_port);
-        let config_path = home.join("config.xml");
-        let mut xml = fs::read_to_string(&config_path).unwrap();
-        let gui =
-            regex::Regex::new(r"(?is)(<gui\b[^>]*>.*?<address>).*?(</address>.*?</gui>)").unwrap();
-        xml = gui
-            .replace(&xml, format!("${{1}}127.0.0.1:{gui_port}${{2}}"))
-            .into_owned();
-        for (tag, value) in [
-            ("listenAddress", format!("tcp://127.0.0.1:{listen_port}")),
-            ("globalAnnounceServer", String::new()),
-            ("globalAnnounceEnabled", "false".into()),
-            ("localAnnounceEnabled", "false".into()),
-            ("relaysEnabled", "false".into()),
-            ("natEnabled", "false".into()),
-            ("announceLANAddresses", "false".into()),
-            ("crashReportingEnabled", "false".into()),
-            ("startBrowser", "false".into()),
-            ("autoUpgradeIntervalH", "0".into()),
-            ("urAccepted", "0".into()),
-        ] {
-            set_xml_element(&mut xml, tag, &value);
-        }
-        fs::write(&config_path, &xml).unwrap();
-        let discovery_config = home.join(".config/syncthing/config.xml");
-        fs::create_dir_all(discovery_config.parent().unwrap()).unwrap();
-        fs::write(&discovery_config, &xml).unwrap();
-        let endpoint = syncthing::parse_config(&xml).unwrap();
-
-        let child = Command::new(&binary)
-            .args(["serve", "--home"])
-            .arg(&home)
-            .args([
-                "--no-port-probing",
-                "--no-browser",
-                "--no-upgrade",
-                "--no-restart",
-            ])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("start Syncthing");
-        harness.children.push(child);
-        timeout(Duration::from_secs(20), async {
-            loop {
-                if let Ok(status) =
-                    syncthing_api(&endpoint, reqwest::Method::GET, "/rest/system/status", None)
-                        .await
-                {
-                    if let Some(id) = status.get("myID").and_then(Value::as_str) {
-                        break id.to_owned();
-                    }
-                }
-                sleep(Duration::from_millis(200)).await;
+async fn legacy_syncthing_sync_json_deserializes_and_runs_as_folder_mode() {
+    let root = TestRoot::new();
+    let runtime = root.path().join("playtime");
+    let shared = root.path().join("legacy-shared");
+    fs::create_dir_all(&shared).unwrap();
+    let db = active_db(&runtime, "100", DEVICE_A, "1", 1200.0).await;
+    let sync = SyncState::new(runtime.clone());
+    let cfg_path = config::config_path(&runtime, "100");
+    fs::create_dir_all(cfg_path.parent().unwrap()).unwrap();
+    fs::write(
+        &cfg_path,
+        serde_json::to_vec(&json!({
+            "mode": "syncthing",
+            "syncthing": {
+                "folder_id": "playtime-legacy",
+                "path": shared.to_string_lossy(),
+                "device_ids": ["DEV-1"]
             }
-        })
-        .await
-        .expect("Syncthing API startup timed out");
-        let status = syncthing_api(&endpoint, reqwest::Method::GET, "/rest/system/status", None)
-            .await
-            .unwrap();
-        endpoints.push(endpoint);
-        node_ids.push(status["myID"].as_str().unwrap().to_owned());
-    }
-
-    for node in 0..2 {
-        let peer = 1 - node;
-        let mut device = syncthing_api(
-            &endpoints[node],
-            reqwest::Method::GET,
-            "/rest/config/defaults/device",
-            None,
-        )
-        .await
-        .unwrap();
-        device["deviceID"] = json!(node_ids[peer]);
-        device["name"] = json!(format!("node{peer}"));
-        device["addresses"] = json!([format!("tcp://127.0.0.1:{}", listen_ports[peer])]);
-        device["paused"] = json!(false);
-        syncthing_api(
-            &endpoints[node],
-            reqwest::Method::POST,
-            "/rest/config/devices",
-            Some(device),
-        )
-        .await
-        .unwrap();
-    }
-    timeout(Duration::from_secs(30), async {
-        loop {
-            let mut connected = true;
-            for node in 0..2 {
-                let connections = syncthing_api(
-                    &endpoints[node],
-                    reqwest::Method::GET,
-                    "/rest/system/connections",
-                    None,
-                )
-                .await
-                .unwrap();
-                connected &= connections["connections"][&node_ids[1 - node]]["connected"].as_bool()
-                    == Some(true);
-            }
-            if connected {
-                break;
-            }
-            sleep(Duration::from_millis(250)).await;
-        }
-    })
-    .await
-    .expect("Syncthing nodes did not connect");
-
-    let account_a = syncthing::folder_id_for_account("1001");
-    let account_b = syncthing::folder_id_for_account("1002");
-    let folder_a = [
-        root.path().join("node0/folders/acctA"),
-        root.path().join("node1/folders/acctA"),
-    ];
-    let folder_b = root.path().join("node0/folders/acctB");
-    let peer_folder_b = root.path().join("node1/folders/acctB");
-    for folder in folder_a.iter().chain(std::iter::once(&folder_b)) {
-        syncthing::ensure_stignore(folder).unwrap();
-    }
-    for node in 0..2 {
-        syncthing::SyncthingEndpoint::ensure_folder(
-            &endpoints[node],
-            &account_a,
-            "PlayTime",
-            &folder_a[node],
-            &[node_ids[node].clone(), node_ids[1 - node].clone()],
-        )
-        .await
-        .unwrap();
-    }
-    syncthing::SyncthingEndpoint::ensure_folder(
-        &endpoints[0],
-        &account_b,
-        "PlayTime",
-        &folder_b,
-        &[node_ids[0].clone()],
-    )
-    .await
-    .unwrap();
-
-    let db_a_root = root.path().join("db-a");
-    let db_b_root = root.path().join("db-b");
-    let db_a = active_db(&db_a_root, "1001", DEVICE_A, "11", 120.0).await;
-    let db_b = active_db(&db_b_root, "1001", DEVICE_B, "22", 240.0).await;
-    let published_a = snapshot::publish(
-        &db_path(&db_a_root, "1001"),
-        &folder_a[0],
-        DEVICE_A,
+        }))
+        .unwrap(),
     )
     .unwrap();
-    let published_b = snapshot::publish(
-        &db_path(&db_b_root, "1001"),
-        &folder_a[1],
-        DEVICE_B,
-    )
-    .unwrap();
-    let hash_a = digest(&SHA256, &fs::read(&published_a).unwrap());
-    let hash_b = digest(&SHA256, &fs::read(&published_b).unwrap());
-    timeout(Duration::from_secs(60), async {
-        loop {
-            if fs::read(folder_a[1].join(format!("{DEVICE_A}.db")))
-                .ok()
-                .as_deref()
-                .is_some_and(|bytes| digest(&SHA256, bytes).as_ref() == hash_a.as_ref())
-                && fs::read(folder_a[0].join(format!("{DEVICE_B}.db")))
-                    .ok()
-                    .as_deref()
-                    .is_some_and(|bytes| digest(&SHA256, bytes).as_ref() == hash_b.as_ref())
-            {
-                break;
-            }
-            sleep(Duration::from_millis(100)).await;
-        }
-    })
-    .await
-    .expect("snapshots did not synchronize with matching hashes");
 
-    for (db, user, folder, local_id, peer_id) in [
-        (&db_a, "1001", folder_a[0].clone(), DEVICE_A, DEVICE_B),
-        (&db_b, "1001", folder_a[1].clone(), DEVICE_B, DEVICE_A),
-    ] {
-        let peer_folder = folder.clone();
-        let local_id = local_id.to_owned();
-        let report = db
-            .with_conn_for_user(user.to_owned(), move |connection| {
-                snapshot::import_peers(connection, &peer_folder, &local_id)
-            })
-            .await
-            .unwrap();
-        assert_eq!(
-            report
-                .peers
-                .iter()
-                .find(|peer| peer.device_id == peer_id)
-                .unwrap()
-                .status,
-            "imported"
-        );
-    }
-    assert_eq!(total_for_device(&db_a, "1001", DEVICE_B).await, 240.0);
-    assert_eq!(total_for_device(&db_b, "1001", DEVICE_A).await, 120.0);
-    assert!(!peer_folder_b.exists());
-    let configured_b = syncthing_api(
-        &endpoints[1],
-        reqwest::Method::GET,
-        "/rest/config/folders",
-        None,
-    )
-    .await
-    .unwrap();
-    assert!(
-        !configured_b
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|folder| folder["id"] == account_b)
-    );
-    for folder in &folder_a {
-        let conflicts = fs::read_dir(folder)
-            .unwrap()
-            .filter_map(Result::ok)
-            .filter(|entry| {
-                entry
-                    .file_name()
-                    .to_string_lossy()
-                    .starts_with(".sync-conflict")
-            })
-            .count();
-        assert_eq!(conflicts, 0);
-    }
+    let status = sync.status(&db, "100").await.unwrap();
+    assert_eq!(status["mode"], "folder");
+    assert_eq!(status["folder"]["path"], shared.to_string_lossy().as_ref());
+    assert_eq!(status["folder"]["exists"], true);
+
+    let result = sync.run_now(&db, "100").await.unwrap();
+    assert!(result.published);
+    assert!(shared.join(format!("{DEVICE_A}.db")).is_file());
+
+    db.shutdown().await;
 }
 
 const EDITED_SESSION: &str = "0123456789abcdef0123456789abcdef";

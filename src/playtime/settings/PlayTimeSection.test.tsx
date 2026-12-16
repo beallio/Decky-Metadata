@@ -33,8 +33,8 @@ const harness = vi.hoisted(() => {
     snapshot: state,
     syncStatusValue: {
       device_id: "local-device-id",
-      mode: "none" as "none" | "syncthing" | "r2",
-      syncthing: { detected: false, folder_id: null, path: null, device_ids: [] as string[] },
+      mode: "none" as "none" | "folder" | "r2",
+      folder: { folder_id: "playtime-1234", path: null as string | null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
       peers: [] as Array<{ device_id: string; imported_at: number; mtime: number }>,
       last_publish_at: null as number | null,
@@ -68,16 +68,42 @@ const harness = vi.hoisted(() => {
     importScan: vi.fn(async () => mock.scanValue),
     importRun: vi.fn(async () => ({ sources: [{ source: "legacy", target: "account", rows: 16, status: "imported" }] })),
     syncStatus: vi.fn(async () => mock.syncStatusValue),
-    syncSyncthingDetect: vi.fn(async () => ({ detected: true, my_id: "local-id", devices: [
-      { device_id: "local-id", name: "This device" },
-      { device_id: "device-a", name: "Device A" },
-      { device_id: "device-b", name: "Device B" },
-    ] })),
-    syncSyncthingSetup: vi.fn(async () => ({ folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: [] })),
+    syncFolderSetup: vi.fn(async (req?: { path?: string | null }) => ({
+      folder_id: "playtime-1234",
+      path: req?.path || "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234",
+      default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234",
+    })),
     syncR2ImportConfig: vi.fn(async () => ({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" })),
     syncR2Test: vi.fn(async () => ({ ok: true as const })),
     syncDisconnect: vi.fn(async () => ({ mode: "none" as const })),
     syncNow: vi.fn(async () => ({ published: true, peers: { peers: [] } })),
+    backupExport: vi.fn(async (format: string, destDir?: string | null) => ({
+      path: `${destDir || "/home/deck/Downloads"}/Decky-Metadata-PlayTime-76561198000000001.${format}`,
+      filename: `Decky-Metadata-PlayTime-76561198000000001.${format}`,
+      format,
+      bytes: 4096,
+      games: 12,
+      sessions: 45,
+      finished_games: 3,
+      covers: format === "zip" ? 2 : 0,
+    })),
+    backupInspect: vi.fn(async () => ({
+      format: "zip" as const,
+      games: 12,
+      sessions: 45,
+      finished_games: 3,
+      covers: 2,
+      steam_id: "76561198000000001",
+      created_at: "2026-12-16T03:00:00Z",
+    })),
+    backupRestore: vi.fn(async (_path: string, mode: "merge" | "replace") => ({
+      mode,
+      safety_backup_path: "/home/deck/homebrew/data/Decky-Metadata/playtime/backups/pre-restore.zip",
+      games: 14,
+      sessions: 50,
+      finished_games: 4,
+      covers: 2,
+    })),
   };
   return mock;
 });
@@ -165,7 +191,12 @@ const renderSection = () => {
   harness.effects = [];
   return PlayTimeSection();
 };
-const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
+const settle = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+};
 const mountedSection = async () => {
   renderSection();
   const effects = [...harness.effects];
@@ -218,7 +249,7 @@ beforeEach(async () => {
   };
   harness.syncStatusValue = {
     device_id: "local-device-id", mode: "none",
-    syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+    folder: { folder_id: "playtime-1234", path: null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
     r2: { configured: false, bucket: null, endpoint_host: null }, peers: [],
     last_publish_at: null, last_sync_at: null, last_error: null,
   };
@@ -320,57 +351,71 @@ describe("PlayTime settings setup", () => {
     expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ scope: "device" }));
   });
 
-  it("configures Syncthing with only the selected paired devices and disables Cancel while busy", async () => {
+  it("configures folder sync with default or custom folder and disables Cancel while busy", async () => {
     const tree = await mountedSection();
-    expect(nodes(tree).some((node) => node.type === "Field"
-      && node.props?.childrenLayout === "below"
-      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.syncthingNotDetected"))).toBe(true);
-    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
+    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_folder")!;
     expect(configureBtn.props?.children).toBe("playtimeSetup.configureAction");
     configureBtn.props?.onClick();
-    const modal = modalComponent();
-    expect(nodes(modal).some((node) => node.type === "ScrollPanel")).toBe(true);
-    expect(nodes(modal).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
-    expect(nodes(modal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("playtimeSetup.configureAction");
-    expect(nodes(modal).some((node) => node.type === "Field" && node.props?.description === "playtimeSetup.syncthingDefaultFolderPath")).toBe(true);
-    const effects = [...harness.effects];
-    effects.forEach((effect) => effect());
-    await settle();
     let modalTree = modalComponent();
-    const deviceB = nodes(modalTree).find((node) => node.type === "ToggleField" && node.props?.label === "Device B")!;
-    deviceB.props?.onChange(false);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
+    expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
+    expect(nodes(modalTree).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("playtimeSetup.enableFolderSyncAction");
+    expect(nodes(modalTree).some((node) => node.type === "Field" && node.props?.description === "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234")).toBe(true);
+
+    // Choose a custom folder via Decky folder picker (FileSelectionType.FOLDER = 1, includeFiles = false, includeFolders = true).
+    harness.openFilePicker.mockResolvedValueOnce({ realpath: "/home/deck/Syncthing/PlayTime" });
+    const chooseBtn = nodes(modalTree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.folderSyncLocation")!;
+    chooseBtn.props?.onClick();
+    await settle();
+    expect(harness.openFilePicker).toHaveBeenCalledWith(
+      1,
+      "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234",
+      false,
+      true,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      expect.any(AbortSignal),
+    );
     modalTree = modalComponent();
-    const pendingSetup = Promise.withResolvers<{ folder_id: string; path: string; device_ids: string[] }>();
-    harness.api.syncSyncthingSetup.mockImplementationOnce(() => pendingSetup.promise);
+    expect(nodes(modalTree).some((node) => node.type === "Field" && node.props?.description === "/home/deck/Syncthing/PlayTime")).toBe(true);
+
+    const pendingSetup = Promise.withResolvers<{ folder_id: string; path: string; default_path: string }>();
+    harness.api.syncFolderSetup.mockImplementationOnce(() => pendingSetup.promise);
     const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
     const savePromise = confirm.props?.onOK();
     modalTree = modalComponent();
     expect(nodes(modalTree).find((node) => node.type === "ConfirmModal")?.props?.bCancelDisabled).toBe(true);
-    pendingSetup.resolve({ folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] });
+    pendingSetup.resolve({ folder_id: "playtime-1234", path: "/home/deck/Syncthing/PlayTime", default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234" });
     await savePromise;
 
-    expect(harness.api.syncSyncthingSetup).toHaveBeenCalledWith({ device_ids: ["device-a"] });
+    expect(harness.api.syncFolderSetup).toHaveBeenCalledWith({ path: "/home/deck/Syncthing/PlayTime" });
   });
 
-  it("renders Syncthing not-detected warning in Field label/description hierarchy", async () => {
-    harness.api.syncSyncthingDetect.mockResolvedValueOnce({ detected: false, my_id: null, devices: [] });
+  it("displays folder sync path, peer file count, and lets the user turn off folder sync", async () => {
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "folder",
+      folder: { folder_id: "playtime-1234", path: "/home/deck/Syncthing/PlayTime", default_path: "/default", exists: true, peer_file_count: 2 },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
     const tree = await mountedSection();
-    const configureBtn = nodes(tree).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.syncMode_syncthing")!;
-    configureBtn.props?.onClick();
-    modalComponent();
-    const effects = [...harness.effects];
-    effects.forEach((effect) => effect());
-    await settle();
-    const modalTree = modalComponent();
-    const warningField = nodes(modalTree).find((node) =>
-      node.type === "Field" && node.props?.description === "playtimeSetup.syncthingNotDetectedHint",
-    );
-    expect(warningField).toBeDefined();
-    expect(warningField?.props?.focusable).toBe(false);
-    expect(warningField?.props?.childrenLayout).toBeUndefined();
-    expect(nodes(warningField?.props?.label).some((child) =>
-      child.type === "span" && child.props?.children === "playtimeSetup.syncthingNotDetected",
-    )).toBe(true);
+    expect(nodes(tree).some((node) => node.type === "Field"
+      && node.props?.label === "playtimeSetup.folderSyncPath"
+      && node.props?.description === "/home/deck/Syncthing/PlayTime")).toBe(true);
+
+    const parentSlots = harness.slots;
+    const parentCursor = harness.cursor;
+    const turnOffBtn = control(tree, "ButtonItem", "playtimeSetup.disconnectFolderLabel")!;
+    turnOffBtn.props?.onClick();
+    harness.slots = parentSlots;
+    harness.cursor = parentCursor;
+    const confirm = nodes(harness.modal).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.strTitle).toBe("playtimeSetup.disconnectFolderTitle");
+    await confirm.props?.onOK();
+    expect(harness.api.syncDisconnect).toHaveBeenCalledOnce();
   });
 
   it("imports R2 JSON from Downloads and does not expose credentials", async () => {
@@ -384,7 +429,7 @@ describe("PlayTime settings setup", () => {
     const modal = harness.modal as { props: Record<string, any> };
 
     expect(harness.openFilePicker).toHaveBeenCalledWith(
-      0, "/home/deck/Downloads", true, false, undefined, ["json"],
+      0, "/home/deck/Downloads", true, true, undefined, ["json"],
       undefined, undefined, undefined, expect.any(AbortSignal),
     );
     expect(harness.api.syncR2ImportConfig).toHaveBeenCalledWith("/home/deck/Downloads/r2.json");
@@ -398,7 +443,7 @@ describe("PlayTime settings setup", () => {
 
   it("closes a setup dialog when the settings section unmounts", async () => {
     const tree = await mountedSection();
-    control(tree, "ButtonItem", "playtimeSetup.syncMode_syncthing")!.props?.onClick();
+    control(tree, "ButtonItem", "playtimeSetup.syncMode_folder")!.props?.onClick();
     expect(harness.modal).not.toBeNull();
     harness.cleanups.splice(0).forEach((cleanup) => cleanup());
     expect(harness.closeModal).toHaveBeenCalledOnce();
@@ -482,8 +527,8 @@ describe("PlayTime settings setup", () => {
   it("keeps the active provider until an R2 import commits and never tests R2 implicitly", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: [] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 0 },
     };
     await playtimeSetupStore.refreshSyncStatus();
     harness.openFilePicker.mockResolvedValueOnce(undefined as never);
@@ -492,7 +537,7 @@ describe("PlayTime settings setup", () => {
     await settle();
 
     expect(harness.api.syncR2ImportConfig).not.toHaveBeenCalled();
-    expect(playtimeSetupStore.getSnapshot().syncStatus?.mode).toBe("syncthing");
+    expect(playtimeSetupStore.getSnapshot().syncStatus?.mode).toBe("folder");
     expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")).toBeUndefined();
 
     harness.api.syncR2ImportConfig.mockImplementationOnce(async () => {
@@ -522,8 +567,8 @@ describe("PlayTime settings setup", () => {
 
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 1 },
     };
     await playtimeSetupStore.refreshSyncStatus();
     let tree = await mountedSection();
@@ -547,8 +592,8 @@ describe("PlayTime settings setup", () => {
   it("clears sync feedback and ignores a late sync result when the account changes", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 1 },
     };
     await playtimeSetupStore.refreshSyncStatus();
     const tree = await mountedSection();
@@ -834,7 +879,7 @@ describe("PlayTime settings setup", () => {
       status: {
         device_id: "local-device-12345678",
         mode: "none",
-        syncthing: { detected: false, folder_id: null, path: null, device_ids: [] },
+        folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
         peers: [],
         last_publish_at: null,
@@ -854,8 +899,8 @@ describe("PlayTime settings setup", () => {
     const tree = DeviceFreshnessList({
       status: {
         device_id: "local",
-        mode: "syncthing",
-        syncthing: { detected: true, folder_id: "f", path: "/p", device_ids: ["device-b"] },
+        mode: "folder",
+        folder: { folder_id: "f", path: "/p", default_path: "/p", exists: true, peer_file_count: 1 },
         r2: { configured: false, bucket: null, endpoint_host: null },
         peers: [
           { device_id: "device-b", imported_at: 1_700_000_000, mtime: 1_700_000_000_000_000_000 },
@@ -917,8 +962,8 @@ describe("PlayTime settings setup", () => {
   it("keeps a rejected manual sync visible after refreshing status without duplicating it", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 1 },
     };
     await playtimeSetupStore.refreshSyncStatus();
     const tree = await mountedSection();
@@ -943,8 +988,8 @@ describe("PlayTime settings setup", () => {
   it("does not show a green result when a peer failed during manual sync", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 1 },
     };
     await playtimeSetupStore.refreshSyncStatus();
     harness.api.syncNow.mockResolvedValueOnce({
@@ -1012,8 +1057,8 @@ describe("PlayTime settings setup", () => {
   it("keeps a persisted sync failure visible alongside a successful sync result", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
-      mode: "syncthing",
-      syncthing: { detected: true, folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", device_ids: ["device-a"] },
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/home/deck/PlayTime Sync/folder", default_path: "/default", exists: true, peer_file_count: 1 },
       last_error: "disk full",
     };
     await playtimeSetupStore.refreshSyncStatus();
@@ -1047,5 +1092,59 @@ describe("PlayTime settings setup", () => {
     const restored = await mountedSection();
     expect(nodes(restored).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.activeAccount")?.props?.children)
       .toBe("76561198000000001");
+  });
+
+  it("exports backups to Downloads by default or to a chosen custom folder", async () => {
+    let tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.backupCreateLabel")!.props?.onClick();
+    expect(harness.api.backupExport).toHaveBeenCalledWith("zip", null);
+
+    await control(tree, "ButtonItem", "playtimeSetup.backupExportJsonLabel")!.props?.onClick();
+    expect(harness.api.backupExport).toHaveBeenCalledWith("json", null);
+
+    await control(tree, "ButtonItem", "playtimeSetup.backupExportCsvLabel")!.props?.onClick();
+    expect(harness.api.backupExport).toHaveBeenCalledWith("csv", null);
+
+    harness.openFilePicker.mockResolvedValueOnce({ realpath: "/run/media/mmcblk0p1/Backups" });
+    await control(tree, "ButtonItem", "playtimeSetup.backupChooseFolderLabel")!.props?.onClick();
+    tree = await mountedSection();
+    expect(nodes(tree).some((node) => node.type === "Field"
+      && node.props?.label === "playtimeSetup.backupDestinationLabel"
+      && node.props?.description === "/run/media/mmcblk0p1/Backups")).toBe(true);
+
+    await control(tree, "ButtonItem", "playtimeSetup.backupCreateLabel")!.props?.onClick();
+    expect(harness.api.backupExport).toHaveBeenCalledWith("zip", "/run/media/mmcblk0p1/Backups");
+  });
+
+  it("inspects a selected backup file with folders visible and restores via Merge or Replace", async () => {
+    harness.openFilePicker.mockResolvedValueOnce({ realpath: "/home/deck/Downloads/backup.zip" });
+    const tree = await mountedSection();
+    await control(tree, "ButtonItem", "playtimeSetup.backupRestoreLabel")!.props?.onClick();
+    await settle();
+
+    expect(harness.openFilePicker).toHaveBeenCalledWith(
+      0,
+      "/home/deck/Downloads",
+      true,
+      true,
+      undefined,
+      ["zip", "db"],
+      undefined,
+      undefined,
+      undefined,
+      expect.any(AbortSignal),
+    );
+    expect(harness.api.backupInspect).toHaveBeenCalledWith("/home/deck/Downloads/backup.zip");
+    let modalTree = modalComponent();
+    expect(nodes(modalTree).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText)
+      .toBe("playtimeSetup.backupRestoreMergeAction");
+
+    const modeDropdown = nodes(modalTree).find((node) => node.type === "DropdownItem" && node.props?.label === "playtimeSetup.backupRestoreModeLabel")!;
+    modeDropdown.props?.onChange({ data: "replace" });
+    modalTree = modalComponent();
+    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.bDestructiveWarning).toBe(true);
+    await confirm.props?.onOK();
+    expect(harness.api.backupRestore).toHaveBeenCalledWith("/home/deck/Downloads/backup.zip", "replace");
   });
 });

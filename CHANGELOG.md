@@ -6,6 +6,21 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Added
 
+- **PlayTime backup, export, restore, and Folder sync.** Added **Settings →
+  PlayTime → Backup & export** with lossless `.zip` backup/restore (bundling a
+  `VACUUM INTO` `playtime.db` snapshot, finished flags, and preserved covers),
+  plain `.db` restore support with **Merge** (default) or **Replace** modes and
+  automatic pre-restore safety backups, and portable `.json` and `.csv` exports
+  saving to **Downloads** by default with an optional folder picker. Replaced
+  fragile Syncthing `config.xml`/REST auto-configuration with straightforward
+  **Folder sync** (default or custom folder, `.stignore` maintenance, honest
+  peer snapshot counts, **Turn off** action, and backwards compatibility with
+  existing Syncthing configs; works with Syncthing, Dropbox, Nextcloud, or
+  rclone) and removed false 24-hour "Out of date" warnings on idle synced
+  devices. Fixed Decky's native SteamOS file picker calls across PlayTime and
+  Artwork (`includeFolders = true`) so subdirectories are always visible and
+  navigable.
+
 - **Finished game tracking, cover badges, and PlayTime sync.** Players can mark
   any Steam, non-Steam, or removed PlayTime game as **Finished** from **Edit
   Metadata → Details**, the game's **Options (`☰`)** context menu, PlayTime

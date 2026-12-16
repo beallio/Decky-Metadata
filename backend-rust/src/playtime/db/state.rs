@@ -70,6 +70,10 @@ impl DbState {
         Arc::clone(&self.write_notify)
     }
 
+    pub fn notify_write(&self) {
+        self.write_notify.notify_one();
+    }
+
     pub async fn set_game_finished(
         &self,
         game_id: String,
@@ -304,6 +308,87 @@ impl DbState {
         .map_err(|error| error.to_string())?;
         self.write_notify.notify_one();
         result
+    }
+
+    pub async fn replace_user_database(
+        &self,
+        runtime_root: &Path,
+        steam_id: &str,
+        replacement_db: &Path,
+    ) -> Result<(), String> {
+        let _switch = self.switch.lock().await;
+        if self.current_user().as_deref() != Some(steam_id) {
+            return Err("playtime_user_mismatch".to_owned());
+        }
+        let target = db_path(runtime_root, steam_id);
+        let replacement = replacement_db.to_path_buf();
+        let device_id = self.device_id();
+        let active = Arc::clone(&self.active);
+        tokio::task::spawn_blocking(move || -> Result<(), String> {
+            let mut active = active
+                .lock()
+                .map_err(|_| "playtime_db_lock_poisoned".to_owned())?;
+            if let Some(previous) = active.connection.as_ref() {
+                let _ = checkpoint(previous);
+            }
+            active.connection.take();
+
+            let open_configured = |path: &Path| -> Result<Connection, String> {
+                let connection = Connection::open(path).map_err(|error| error.to_string())?;
+                connection
+                    .busy_timeout(Duration::from_secs(5))
+                    .map_err(|error| error.to_string())?;
+                connection
+                    .execute_batch(
+                        "PRAGMA journal_mode = WAL;
+                         PRAGMA synchronous = NORMAL;
+                         PRAGMA foreign_keys = ON;
+                         PRAGMA cache_size = -20000;",
+                    )
+                    .map_err(|error| error.to_string())?;
+                super::migrate(&connection, &device_id)?;
+                Ok(connection)
+            };
+
+            let swap_result = (|| -> Result<Connection, String> {
+                let parent = target
+                    .parent()
+                    .ok_or_else(|| "Invalid PlayTime database path".to_owned())?;
+                fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+                let temp = parent.join(format!(".playtime-restore-{}.db.tmp", std::process::id()));
+                fs::copy(&replacement, &temp).map_err(|error| error.to_string())?;
+                if let Ok(file) = fs::File::open(&temp) {
+                    let _ = file.sync_all();
+                }
+                for suffix in ["-wal", "-shm", "-journal"] {
+                    let mut sidecar = target.as_os_str().to_os_string();
+                    sidecar.push(suffix);
+                    let _ = fs::remove_file(PathBuf::from(sidecar));
+                }
+                if let Err(error) = fs::rename(&temp, &target) {
+                    let _ = fs::remove_file(&temp);
+                    return Err(error.to_string());
+                }
+                open_configured(&target)
+            })();
+
+            match swap_result {
+                Ok(connection) => {
+                    active.connection = Some(connection);
+                    Ok(())
+                }
+                Err(error) => {
+                    if let Ok(reopened) = open_configured(&target) {
+                        active.connection = Some(reopened);
+                    }
+                    Err(error)
+                }
+            }
+        })
+        .await
+        .map_err(|error| error.to_string())??;
+        self.write_notify.notify_one();
+        Ok(())
     }
 
     pub async fn shutdown(&self) {

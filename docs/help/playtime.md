@@ -136,6 +136,27 @@ Under **Tracking**, set **Break reminder interval** to **Off** or a number of
 minutes. While you play, Decky Metadata shows **Time for a break** when the
 interval passes.
 
+## Backup & export
+
+Open **Settings → PlayTime → Backup & export** to back up or export the active
+Steam account's play-time history. Exports save to **Downloads**
+(`/home/deck/Downloads`) by default, or you can select **Choose folder** to
+pick another location.
+
+- **Full backup (.zip):** Creates a lossless `.zip` archive containing a clean
+  `playtime.db` snapshot (sessions, game dictionary, associations, tracking
+  rules, and finished flags), preserved covers for removed non-Steam games, and
+  `manifest.json`.
+- **Export JSON:** Writes a structured `.json` file with per-game summaries,
+  finished flags, individual sessions, associations, and tracking rules.
+- **Export CSV:** Writes a spreadsheet-friendly `.csv` summary of playtime
+  totals, session counts, first/last played dates, and finished status per game.
+- **Restore backup:** Select a Decky Metadata `.zip` backup or a SQLite `.db`
+  file, review its contents, and choose **Merge with current data** (recommended
+  — keeps newer local sessions while adding missing history) or **Replace
+  current data**. Decky Metadata automatically saves a pre-restore safety backup
+  before changing your database.
+
 ## Import existing data
 
 If you used the separate PlayTime plugin before, open **Settings → PlayTime →

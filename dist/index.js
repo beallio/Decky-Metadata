@@ -3918,7 +3918,76 @@ var playtimeSetup$o = {
 	retry: "إعادة المحاولة",
 	combinedTime: "الوقت المجمّع",
 	trackNormally: "التتبع كالمعتاد",
-	otherActions: "مزيد من الإجراءات"
+	otherActions: "مزيد من الإجراءات",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	folderPeerFiles_two: "{{value}} peer files",
+	folderPeerFiles_zero: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupFinishedCount_two: "{{value}} finished",
+	backupFinishedCount_zero: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers",
+	backupCoverCount_two: "{{value}} covers",
+	backupCoverCount_zero: "{{value}} covers"
 };
 var conflicts$o = {
 	pluginConflict: "{{pluginName}} مفعّلة في Decky Loader. عطّل تلك الإضافة لاستخدام {{feature}} هنا.",
@@ -5430,7 +5499,64 @@ var playtimeSetup$n = {
 	retry: "Опитай отново",
 	combinedTime: "Общо време",
 	trackNormally: "Проследявай нормално",
-	otherActions: "Още действия"
+	otherActions: "Още действия",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$n = {
 	pluginConflict: "{{pluginName}} е активирана в Decky Loader. Изключете тази приставка, за да използвате {{feature}} тук.",
@@ -6954,7 +7080,70 @@ var playtimeSetup$m = {
 	retry: "Zkusit znovu",
 	combinedTime: "Celkový čas",
 	trackNormally: "Sledovat normálně",
-	otherActions: "Další akce"
+	otherActions: "Další akce",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$m = {
 	pluginConflict: "{{pluginName}} je v Decky Loaderu povolen. Vypněte tento plugin, abyste zde mohli používat {{feature}}.",
@@ -8466,7 +8655,64 @@ var playtimeSetup$l = {
 	retry: "Erneut versuchen",
 	combinedTime: "Kombinierte Zeit",
 	trackNormally: "Normal erfassen",
-	otherActions: "Weitere Aktionen"
+	otherActions: "Weitere Aktionen",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$l = {
 	pluginConflict: "{{pluginName}} ist in Decky Loader aktiviert. Deaktiviere dieses Plugin, um {{feature}} hier zu verwenden.",
@@ -9978,7 +10224,64 @@ var playtimeSetup$k = {
 	retry: "Δοκιμή ξανά",
 	combinedTime: "Συνδυασμένος χρόνος",
 	trackNormally: "Κανονική παρακολούθηση",
-	otherActions: "Περισσότερες ενέργειες"
+	otherActions: "Περισσότερες ενέργειες",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$k = {
 	pluginConflict: "Το {{pluginName}} είναι ενεργό στο Decky Loader. Απενεργοποιήστε αυτό το πρόσθετο για να χρησιμοποιήσετε {{feature}} εδώ.",
@@ -11490,7 +11793,64 @@ var playtimeSetup$j = {
 	retry: "Retry",
 	combinedTime: "Combined time",
 	trackNormally: "Track normally",
-	otherActions: "More actions"
+	otherActions: "More actions",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$j = {
 	pluginConflict: "{{pluginName}} is enabled in Decky Loader. Disable that plugin to use {{feature}} here.",
@@ -13008,7 +13368,67 @@ var playtimeSetup$i = {
 	retry: "Reintentar",
 	combinedTime: "Tiempo combinado",
 	trackNormally: "Registrar con normalidad",
-	otherActions: "Más acciones"
+	otherActions: "Más acciones",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$i = {
 	pluginConflict: "{{pluginName}} está activado en Decky Loader. Desactiva ese plugin para usar {{feature}} aquí.",
@@ -14520,7 +14940,64 @@ var playtimeSetup$h = {
 	retry: "Yritä uudelleen",
 	combinedTime: "Yhdistetty aika",
 	trackNormally: "Seuraa normaalisti",
-	otherActions: "Lisää toimintoja"
+	otherActions: "Lisää toimintoja",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$h = {
 	pluginConflict: "{{pluginName}} on käytössä Decky Loaderissa. Poista kyseinen liitännäinen käytöstä, jotta voit käyttää ominaisuutta {{feature}} täällä.",
@@ -16038,7 +16515,67 @@ var playtimeSetup$g = {
 	retry: "Réessayer",
 	combinedTime: "Temps combiné",
 	trackNormally: "Suivre normalement",
-	otherActions: "Plus d'actions"
+	otherActions: "Plus d'actions",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$g = {
 	pluginConflict: "{{pluginName}} est activé dans Decky Loader. Désactivez ce plugin pour utiliser {{feature}} ici.",
@@ -17556,7 +18093,67 @@ var playtimeSetup$f = {
 	retry: "Riprova",
 	combinedTime: "Tempo combinato",
 	trackNormally: "Monitora normalmente",
-	otherActions: "Altre azioni"
+	otherActions: "Altre azioni",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$f = {
 	pluginConflict: "{{pluginName}} è abilitato in Decky Loader. Disattiva quel plugin per usare {{feature}} qui.",
@@ -19062,7 +19659,61 @@ var playtimeSetup$e = {
 	gameCount_other: "{{value}}本のゲーム",
 	syncPublished_other: "同期が完了しました。{{value}}台のデバイスを更新しました。",
 	syncNoChange_other: "同期が完了しました。{{value}}台のデバイスは既に最新です。",
-	importResultSummary_other: "{{value}}行をインポートしました。"
+	importResultSummary_other: "{{value}}行をインポートしました。",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$e = {
 	pluginConflict: "{{pluginName}} が Decky Loader で有効です。ここで {{feature}} を使用するには、そのプラグインを無効にしてください。",
@@ -20574,7 +21225,64 @@ var playtimeSetup$d = {
 	syncNoChange_one: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
 	syncNoChange_other: "სინქრონიზაცია დასრულდა. {{value}} მოწყობილობა უკვე განახლებულია.",
 	importResultSummary_one: "იმპორტირებულია {{value}} ჩანაწერი.",
-	importResultSummary_other: "იმპორტირებულია {{value}} ჩანაწერი."
+	importResultSummary_other: "იმპორტირებულია {{value}} ჩანაწერი.",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$d = {
 	pluginConflict: "{{pluginName}} ჩართულია Decky Loader-ში. გამორთეთ ეს პლაგინი, რომ აქ {{feature}} გამოიყენოთ.",
@@ -22080,7 +22788,61 @@ var playtimeSetup$c = {
 	gameCount_other: "게임 {{value}}개",
 	syncPublished_other: "동기화가 완료되었습니다. {{value}}개 기기가 업데이트되었습니다.",
 	syncNoChange_other: "동기화가 완료되었습니다. {{value}}개 기기가 이미 최신 상태입니다.",
-	importResultSummary_other: "{{value}}개 항목을 가져왔습니다."
+	importResultSummary_other: "{{value}}개 항목을 가져왔습니다.",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$c = {
 	pluginConflict: "{{pluginName}}이(가) Decky Loader에서 활성 상태입니다. 여기서 {{feature}}을(를) 사용하려면 해당 플러그인을 끄세요.",
@@ -23592,7 +24354,64 @@ var playtimeSetup$b = {
 	syncNoChange_one: "Synchronisatie voltooid. {{value}} apparaat is al up-to-date.",
 	syncNoChange_other: "Synchronisatie voltooid. {{value}} apparaten zijn al up-to-date.",
 	importResultSummary_one: "{{value}} rij geïmporteerd.",
-	importResultSummary_other: "{{value}} rijen geïmporteerd."
+	importResultSummary_other: "{{value}} rijen geïmporteerd.",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$b = {
 	pluginConflict: "{{pluginName}} is ingeschakeld in Decky Loader. Schakel die plug-in uit om {{feature}} hier te gebruiken.",
@@ -25116,7 +25935,70 @@ var playtimeSetup$a = {
 	importResultSummary_one: "Zaimportowano {{value}} wiersz.",
 	importResultSummary_few: "Zaimportowano {{value}} wiersze.",
 	importResultSummary_many: "Zaimportowano {{value}} wierszy.",
-	importResultSummary_other: "Zaimportowano {{value}} wiersza."
+	importResultSummary_other: "Zaimportowano {{value}} wiersza.",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$a = {
 	pluginConflict: "Wtyczka {{pluginName}} jest włączona w Decky Loader. Wyłącz ją, aby używać tutaj {{feature}}.",
@@ -26634,7 +27516,67 @@ var playtimeSetup$9 = {
 	retry: "Tentar novamente",
 	combinedTime: "Tempo combinado",
 	trackNormally: "Rastrear normalmente",
-	otherActions: "Mais ações"
+	otherActions: "Mais ações",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$9 = {
 	pluginConflict: "{{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -28152,7 +29094,67 @@ var playtimeSetup$8 = {
 	retry: "Tentar novamente",
 	combinedTime: "Tempo combinado",
 	trackNormally: "Acompanhar normalmente",
-	otherActions: "Mais ações"
+	otherActions: "Mais ações",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$8 = {
 	pluginConflict: "O {{pluginName}} está ativado no Decky Loader. Desative esse plugin para usar {{feature}} aqui.",
@@ -29670,7 +30672,67 @@ var playtimeSetup$7 = {
 	retry: "Încearcă din nou",
 	combinedTime: "Timp combinat",
 	trackNormally: "Urmărește normal",
-	otherActions: "Mai multe acțiuni"
+	otherActions: "Mai multe acțiuni",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$7 = {
 	pluginConflict: "{{pluginName}} este activat în Decky Loader. Dezactivează acel plugin pentru a folosi {{feature}} aici.",
@@ -31194,7 +32256,70 @@ var playtimeSetup$6 = {
 	retry: "Повторить",
 	combinedTime: "Общее время",
 	trackNormally: "Отслеживать как обычно",
-	otherActions: "Другие действия"
+	otherActions: "Другие действия",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$6 = {
 	pluginConflict: "{{pluginName}} включён в Decky Loader. Отключите этот плагин, чтобы использовать {{feature}} здесь.",
@@ -32706,7 +33831,64 @@ var playtimeSetup$5 = {
 	retry: "Provo përsëri",
 	combinedTime: "Koha e bashkuar",
 	trackNormally: "Gjurmo normalisht",
-	otherActions: "Më shumë veprime"
+	otherActions: "Më shumë veprime",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$5 = {
 	pluginConflict: "{{pluginName}} është aktiv në Decky Loader. Çaktivizo atë shtojcë për të përdorur {{feature}} këtu.",
@@ -34218,7 +35400,64 @@ var playtimeSetup$4 = {
 	retry: "Försök igen",
 	combinedTime: "Sammanlagd tid",
 	trackNormally: "Spåra normalt",
-	otherActions: "Fler åtgärder"
+	otherActions: "Fler åtgärder",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$4 = {
 	pluginConflict: "{{pluginName}} är aktiverat i Decky Loader. Inaktivera det plugin-programmet för att använda {{feature}} här.",
@@ -35730,7 +36969,64 @@ var playtimeSetup$3 = {
 	retry: "Yeniden dene",
 	combinedTime: "Birleşik süre",
 	trackNormally: "Normal şekilde takip et",
-	otherActions: "Diğer işlemler"
+	otherActions: "Diğer işlemler",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$3 = {
 	pluginConflict: "{{pluginName}} Decky Loader'da etkin. Burada {{feature}} özelliğini kullanmak için o eklentiyi devre dışı bırakın.",
@@ -37254,7 +38550,70 @@ var playtimeSetup$2 = {
 	retry: "Повторити",
 	combinedTime: "Об’єднаний час",
 	trackNormally: "Відстежувати як звичайно",
-	otherActions: "Більше дій"
+	otherActions: "Більше дій",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_few: "{{value}} peer files",
+	folderPeerFiles_many: "{{value}} peer files",
+	folderPeerFiles_one: "{{value}} peer file",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_few: "{{value}} finished",
+	backupFinishedCount_many: "{{value}} finished",
+	backupFinishedCount_one: "{{value}} finished",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_few: "{{value}} covers",
+	backupCoverCount_many: "{{value}} covers",
+	backupCoverCount_one: "{{value}} cover",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$2 = {
 	pluginConflict: "{{pluginName}} увімкнено в Decky Loader. Вимкніть цей плагін, щоб використовувати {{feature}} тут.",
@@ -38760,7 +40119,61 @@ var playtimeSetup$1 = {
 	retry: "重试",
 	combinedTime: "合并时间",
 	trackNormally: "正常追踪",
-	otherActions: "更多操作"
+	otherActions: "更多操作",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts$1 = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中启用。请禁用该插件以在此处使用{{feature}}。",
@@ -40266,7 +41679,61 @@ var playtimeSetup = {
 	retry: "重試",
 	combinedTime: "合併時間",
 	trackNormally: "正常追蹤",
-	otherActions: "更多操作"
+	otherActions: "更多操作",
+	syncMode_folder: "Folder sync",
+	freshnessSynced: "Synced",
+	configureFolderSync: "Configure folder sync",
+	enableFolderSyncAction: "Enable folder sync",
+	changeFolderAction: "Change folder",
+	folderSyncPath: "Sync folder",
+	folderSyncDefaultPath: "Created automatically in ~/homebrew/data/Decky-Metadata/playtime-sync",
+	folderSyncLocation: "Folder location",
+	folderSyncResetLabel: "Default location",
+	chooseFolderAction: "Choose folder",
+	useDefaultFolderAction: "Use default",
+	folderSyncHowItWorksTitle: "Sync with Syncthing, Dropbox, Nextcloud, or rclone",
+	folderSyncHowItWorksBody: "Decky Metadata saves this device's PlayTime snapshot in the folder above and imports snapshots from other devices signed in to the same Steam account. Point Syncthing, Dropbox, Nextcloud, or any folder sync tool at this folder on each device.",
+	folderSyncExternalToolHint: "Sync this folder between devices with Syncthing, Dropbox, Nextcloud, or rclone.",
+	folderSyncButtonDescription: "Sync via a local folder shared with Syncthing, Dropbox, Nextcloud, or rclone.",
+	disconnectFolderLabel: "Folder sync",
+	disconnectFolderAction: "Turn off",
+	disconnectFolderTitle: "Turn off folder sync?",
+	disconnectFolderBody: "PlayTime will stop writing snapshots to the sync folder. Your local playtime history and any files already in the folder are kept.",
+	backupHeading: "Backup & export",
+	backupDestinationLabel: "Export folder",
+	backupChooseFolderLabel: "Destination folder",
+	backupResetFolderLabel: "Default folder",
+	useDownloadsAction: "Use Downloads",
+	backupCreateLabel: "Full backup (.zip)",
+	backupCreateHint: "Saves your PlayTime database, finished flags, and preserved covers so you can restore later.",
+	backupCreateAction: "Create backup",
+	backupExportJsonLabel: "Export JSON",
+	backupExportJsonHint: "Human-readable archive with games, sessions, associations, and finished flags.",
+	backupExportJsonAction: "Export JSON",
+	backupExportCsvLabel: "Export CSV",
+	backupExportCsvHint: "Spreadsheet summary of playtime totals, sessions, and finished status per game.",
+	backupExportCsvAction: "Export CSV",
+	backupExporting: "Exporting...",
+	backupSaved: "Saved {{file}} ({{games}} games, {{sessions}} sessions).",
+	backupRestoreLabel: "Restore backup",
+	backupRestoreHint: "Import or restore from a Decky Metadata .zip backup or SQLite .db file.",
+	backupRestoreAction: "Choose backup",
+	backupRestoreTitle: "Restore PlayTime backup",
+	backupFileLabel: "Backup file",
+	backupContentsLabel: "Contents",
+	backupCreatedLabel: "Created",
+	backupRestoreModeLabel: "Restore mode",
+	backupRestoreMerge: "Merge with current data (Recommended)",
+	backupRestoreMergeHint: "Adds missing sessions, games, finished flags, and covers while keeping your newer local history.",
+	backupRestoreReplace: "Replace current data",
+	backupRestoreReplaceHint: "Replaces this account's PlayTime database with the backup.",
+	backupRestoreMergeAction: "Merge backup",
+	backupRestoreReplaceAction: "Replace data",
+	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
+	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
+	folderPeerFiles_other: "{{value}} peer files",
+	backupFinishedCount_other: "{{value}} finished",
+	backupCoverCount_other: "{{value}} covers"
 };
 var conflicts = {
 	pluginConflict: "{{pluginName}} 已在 Decky Loader 中啟用。請停用該外掛，才能在此使用{{feature}}。",
@@ -47937,6 +49404,84 @@ function ArtworkGameModal({ appId, gameName, currentGame, isOverride, onGameChan
                                 : t("editor.artwork.noGameMatched"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "horizontal", style: { display: "flex", gap: 8, alignItems: "center", width: "100%" }, children: [SP_JSX.jsx("div", { style: { flex: "1 1 auto" }, children: SP_JSX.jsx(DFL.TextField, { value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }) }), SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: searching || saving || !searchQuery.trim(), onClick: () => void runSearch(), children: searching ? t("editor.searching") : t("editor.search") }), isOverride ? (SP_JSX.jsx(DFL.DialogButton, { className: `${artworkBrowserClass}__action-btn`, disabled: saving, onClick: () => void resetGameOverride(), children: t("editor.artwork.resetGameButton") })) : null] }) }), searchError ? SP_JSX.jsx(DFL.Field, { focusable: false, description: searchError, bottomSeparator: "none" }) : null, searchResults !== null ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("editor.artwork.resultsHeading") }), searchResults.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, description: t("editor.artwork.noSearchResults"), bottomSeparator: "none" })) : searchResults.slice(0, 8).map((game) => (SP_JSX.jsx(DFL.Field, { label: game.name, description: t("editor.artwork.sgdbIdLabel", { id: game.id }), focusable: true, highlightOnFocus: true, disabled: saving, onActivate: () => void selectGame(game), onClick: () => void selectGame(game) }, game.id)))] })) : null] })] }) }));
 }
 
+// FileSelectionType is a const enum in @decky/api (0 = FILE, 1 = FOLDER).
+// Numeric literals avoid isolatedModules/rollup const-enum issues while staying typed.
+const FILE_SELECTION_FILE = 0;
+const FILE_SELECTION_FOLDER = 1;
+const DEFAULT_DOWNLOADS_PATH = "/home/deck/Downloads";
+const DEFAULT_HOME_PATH = "/home/deck";
+class FilePickerUnavailableError extends Error {
+    constructor() {
+        super("Decky file picker is unavailable");
+        this.name = "FilePickerUnavailableError";
+    }
+}
+function resolveFilePicker() {
+    if (typeof openFilePicker === "function") {
+        return openFilePicker;
+    }
+    const fallback = globalThis.DeckyPluginLoader?.openFilePicker;
+    return typeof fallback === "function" ? fallback : undefined;
+}
+function extractSelectedPath(selected) {
+    if (!selected)
+        return null;
+    const path = typeof selected === "string" ? selected : selected.realpath || selected.path;
+    return typeof path === "string" && path.length > 0 ? path : null;
+}
+function isFilePickerCancelError(error) {
+    if (!error)
+        return true;
+    if (typeof error === "object" && "name" in error && error.name === "AbortError") {
+        return true;
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    return !message || /cancel|abort/i.test(message);
+}
+/**
+ * Opens Decky Loader's native SteamOS file picker modal for selecting a file.
+ * Always passes `includeFolders = true` so subdirectories remain visible and navigable.
+ * Returns `null` when the user cancels or the abort signal fires.
+ */
+async function pickLocalFile(options = {}) {
+    const picker = resolveFilePicker();
+    if (!picker)
+        throw new FilePickerUnavailableError();
+    const { startPath = DEFAULT_DOWNLOADS_PATH, extensions, showHiddenFiles, allowAllFiles, signal, } = options;
+    try {
+        const selected = await picker(FILE_SELECTION_FILE, startPath, true, true, undefined, extensions, showHiddenFiles, allowAllFiles, undefined, signal);
+        if (signal?.aborted)
+            return null;
+        return extractSelectedPath(selected);
+    }
+    catch (error) {
+        if (signal?.aborted || isFilePickerCancelError(error))
+            return null;
+        throw error;
+    }
+}
+/**
+ * Opens Decky Loader's native SteamOS file picker modal for selecting a directory.
+ * Returns `null` when the user cancels or the abort signal fires.
+ */
+async function pickLocalFolder(options = {}) {
+    const picker = resolveFilePicker();
+    if (!picker)
+        throw new FilePickerUnavailableError();
+    const { startPath = DEFAULT_HOME_PATH, showHiddenFiles, signal, } = options;
+    try {
+        const selected = await picker(FILE_SELECTION_FOLDER, startPath, false, true, undefined, undefined, showHiddenFiles, undefined, undefined, signal);
+        if (signal?.aborted)
+            return null;
+        return extractSelectedPath(selected);
+    }
+    catch (error) {
+        if (signal?.aborted || isFilePickerCancelError(error))
+            return null;
+        throw error;
+    }
+}
+
 const slotLabelKey$2 = (slot) => `qam.artwork.slot.${slot}.label`;
 function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsavedSteamAppId, state, busy, onBusyChange, onRefreshState, onSelectSlotTab, onGoToSteamMatch, onSaveMatch, }) {
     const t = useT();
@@ -47968,27 +49513,20 @@ function ArtworkManageTab({ appId, gameName, isSteamGame, savedSteamAppId, unsav
     const handleTransparentSlot = (slot) => void runAction(() => artworkController.applyTransparentSlot(appId, slot), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
     const handleLocalFile = async (slot) => {
         try {
-            const picker = typeof openFilePicker === "function"
-                ? openFilePicker
-                : globalThis
-                    .DeckyPluginLoader?.openFilePicker;
-            if (typeof picker !== "function") {
-                toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
-                return;
-            }
-            // FileSelectionType.FILE = 0
-            const selected = await picker(0, "/home/deck", true, false, undefined, ["png", "jpg", "jpeg", "webp", "ico"]);
-            const chosenPath = selected?.realpath || selected?.path;
+            const chosenPath = await pickLocalFile({
+                startPath: DEFAULT_HOME_PATH,
+                extensions: ["png", "jpg", "jpeg", "webp", "ico"],
+            });
             if (!chosenPath)
                 return;
             await runAction(() => artworkController.applyLocalFile(appId, slot, chosenPath), t("artwork.toast.appliedTitle"), t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey$2(slot)), game: gameName }));
         }
         catch (error) {
-            // User cancelling the file picker may reject without a backend error code.
-            const msg = error instanceof Error ? error.message : String(error ?? "");
-            if (msg && !/cancel/i.test(msg)) {
-                toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+            if (error instanceof FilePickerUnavailableError) {
+                toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
+                return;
             }
+            toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
         }
     };
     const handleOfficialBulk = (mode) => {
@@ -48767,12 +50305,14 @@ const resolveCovers = callable("playtime_resolve_covers");
 const importScan = callable("playtime_import_scan");
 const importRun = callable("playtime_import_run");
 const syncStatus = callable("playtime_sync_status");
-const syncSyncthingDetect = callable("playtime_sync_syncthing_detect");
-const syncSyncthingSetup = callable("playtime_sync_syncthing_setup");
+const syncFolderSetup = callable("playtime_sync_folder_setup");
 const syncR2ImportConfig = callable("playtime_sync_r2_import_config");
 const syncR2Test = callable("playtime_sync_r2_test");
 const syncDisconnect = callable("playtime_sync_disconnect");
 const syncNow = callable("playtime_sync_now");
+const backupExport = callable("playtime_backup_export");
+const backupInspect = callable("playtime_backup_inspect");
+const backupRestore = callable("playtime_backup_restore");
 
 let provider = null;
 const listeners$1 = new Set();
@@ -63669,47 +65209,6 @@ function steamUserDisplayName(steamId) {
     return steamId;
 }
 
-const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
-function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }) {
-    const t = useT();
-    const options = [
-        { data: "device", label: t("playtimeSetup.thisDevice") },
-        { data: "all", label: t("playtimeSetup.allDevices") },
-    ];
-    const failedPeers = new Set(peerStatuses
-        .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
-        .map((peer) => peer.device_id));
-    const syncConfigured = Boolean(status && status.mode !== "none");
-    const devices = syncConfigured && status
-        ? [
-            { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error), isLocal: true },
-            ...status.peers.map((peer) => ({
-                device_id: peer.device_id,
-                last_seen: peer.imported_at,
-                failed: failedPeers.has(peer.device_id),
-                isLocal: peer.device_id === status.device_id,
-            })),
-            ...[...failedPeers].map((device_id) => ({
-                device_id,
-                last_seen: null,
-                failed: true,
-                isLocal: device_id === status.device_id,
-            })),
-        ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
-        : [];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.deviceHint") }) }), devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
-                        const timestamp = Number(device.last_seen);
-                        const synced = Number.isFinite(timestamp) && timestamp > 0;
-                        const fresh = synced && Date.now() / 1000 - timestamp < 86400;
-                        const freshness = device.failed ? "error" : !synced ? "idle" : fresh ? "success" : "warning";
-                        const freshnessText = device.failed
-                            ? t("playtimeSetup.freshnessFailed")
-                            : !synced ? t("playtimeSetup.neverSynced")
-                                : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
-                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: synced ? t("playtimeSetup.lastSynced", { value: formatDateTime(new Date(timestamp * 1000)) }) : undefined, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
-                    })] })] });
-}
-
 const PLAYTIME_MODAL_SCROLL_STYLE = {
     maxHeight: "60vh",
     overflowY: "auto",
@@ -63769,6 +65268,167 @@ function resolvePlayTimeScrollPanel() {
 function PlayTimeScrollPanel(props) {
     const Panel = resolvePlayTimeScrollPanel();
     return SP_JSX.jsx(Panel, { ...props });
+}
+
+function basename(path) {
+    const parts = path.split("/");
+    return parts[parts.length - 1] || path;
+}
+function BackupRestoreModal({ filePath, preview, onRestored, closeModal }) {
+    const t = useT();
+    const [mode, setMode] = SP_REACT.useState("merge");
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    const modeOptions = [
+        { data: "merge", label: t("playtimeSetup.backupRestoreMerge") },
+        { data: "replace", label: t("playtimeSetup.backupRestoreReplace") },
+    ];
+    const createdDate = preview.created_at ? new Date(preview.created_at) : null;
+    const createdDisplay = createdDate && !Number.isNaN(createdDate.getTime())
+        ? formatDateTime(createdDate)
+        : null;
+    const summaryParts = [
+        t("playtimeSetup.gameCount", { count: preview.games, value: formatNumber(preview.games) }),
+        t("playtimeSetup.sessionCount", { count: preview.sessions, value: formatNumber(preview.sessions) }),
+    ];
+    if (preview.finished_games > 0) {
+        summaryParts.push(t("playtimeSetup.backupFinishedCount", {
+            count: preview.finished_games,
+            value: formatNumber(preview.finished_games),
+        }));
+    }
+    if (preview.covers > 0) {
+        summaryParts.push(t("playtimeSetup.backupCoverCount", {
+            count: preview.covers,
+            value: formatNumber(preview.covers),
+        }));
+    }
+    const runRestore = async () => {
+        if (busy)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            const result = await backupRestore(filePath, mode);
+            await onRestored(result);
+            closeModal?.();
+        }
+        catch (reason) {
+            setError(translateBackendError(reason));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.backupRestoreTitle"), strOKButtonText: mode === "replace" ? t("playtimeSetup.backupRestoreReplaceAction") : t("playtimeSetup.backupRestoreMergeAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: mode === "replace", bOKDisabled: busy, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, ...(mode === "replace" ? { focusButton: "secondary" } : {}), onOK: runRestore, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupFileLabel"), description: basename(filePath), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupContentsLabel"), description: summaryParts.join(" · "), focusable: false }), createdDisplay ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupCreatedLabel"), description: createdDisplay, focusable: false }) : null, SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.backupRestoreModeLabel"), description: mode === "merge"
+                            ? t("playtimeSetup.backupRestoreMergeHint")
+                            : t("playtimeSetup.backupRestoreReplaceHint"), rgOptions: modeOptions, selectedOption: mode, disabled: busy, onChange: (option) => setMode(option.data) }), SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(mode === "replace" ? "warning" : "idle"), children: t("playtimeSetup.backupSafetyNotice") }) }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
+}
+
+const shortDeviceId = (id) => id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = false, onScopeChange }) {
+    const t = useT();
+    const options = [
+        { data: "device", label: t("playtimeSetup.thisDevice") },
+        { data: "all", label: t("playtimeSetup.allDevices") },
+    ];
+    const failedPeers = new Set(peerStatuses
+        .filter((peer) => peer.status === "invalid" || Boolean(peer.error))
+        .map((peer) => peer.device_id));
+    const syncConfigured = Boolean(status && status.mode !== "none");
+    const devices = syncConfigured && status
+        ? [
+            { device_id: status.device_id, last_seen: status.last_sync_at, failed: Boolean(status.last_error), isLocal: true },
+            ...status.peers.map((peer) => ({
+                device_id: peer.device_id,
+                last_seen: peer.imported_at,
+                failed: failedPeers.has(peer.device_id),
+                isLocal: peer.device_id === status.device_id,
+            })),
+            ...[...failedPeers].map((device_id) => ({
+                device_id,
+                last_seen: null,
+                failed: true,
+                isLocal: device_id === status.device_id,
+            })),
+        ].filter((device, index, all) => all.findIndex((entry) => entry.device_id === device.device_id) === index)
+        : [];
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.scopeLabel"), rgOptions: options, selectedOption: scope, disabled: disabled, onChange: (option) => onScopeChange(option.data) }), !syncConfigured ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.deviceHint") }) }), devices.length === 0 ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.noDeviceData") }) })) : devices.map((device) => {
+                        const timestamp = Number(device.last_seen);
+                        const synced = Number.isFinite(timestamp) && timestamp > 0;
+                        const freshness = device.failed ? "error" : synced ? "success" : "idle";
+                        const freshnessText = device.failed
+                            ? t("playtimeSetup.freshnessFailed")
+                            : synced ? t("playtimeSetup.freshnessSynced") : t("playtimeSetup.neverSynced");
+                        return SP_JSX.jsx(DFL.Field, { label: device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id), description: synced ? t("playtimeSetup.lastSynced", { value: formatDateTime(new Date(timestamp * 1000)) }) : undefined, focusable: false, children: SP_JSX.jsx("div", { style: inlineStatusStyle(freshness), children: freshnessText }) }, device.device_id);
+                    })] })] });
+}
+
+function FolderSyncSetupModal({ status, onSaved, closeModal }) {
+    const t = useT();
+    const defaultPath = status?.folder.default_path || "";
+    const initialPath = status?.folder.path || "";
+    const [selectedPath, setSelectedPath] = SP_REACT.useState(initialPath);
+    const [picking, setPicking] = SP_REACT.useState(false);
+    const [busy, setBusy] = SP_REACT.useState(false);
+    const [error, setError] = SP_REACT.useState("");
+    const pickerAbort = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => () => pickerAbort.current?.abort(), []);
+    const effectivePath = selectedPath || defaultPath;
+    const isCustomPath = Boolean(selectedPath && (!defaultPath || selectedPath !== defaultPath));
+    const chooseFolder = async () => {
+        if (busy || picking)
+            return;
+        setPicking(true);
+        setError("");
+        const controller = new AbortController();
+        pickerAbort.current = controller;
+        try {
+            const picked = await pickLocalFolder({
+                startPath: effectivePath || DEFAULT_HOME_PATH,
+                signal: controller.signal,
+            });
+            if (controller.signal.aborted || !picked)
+                return;
+            setSelectedPath(picked);
+        }
+        catch (reason) {
+            if (controller.signal.aborted)
+                return;
+            if (reason instanceof FilePickerUnavailableError) {
+                setError(t("playtimeSetup.filePickerUnavailable"));
+            }
+            else {
+                setError(translateBackendError(reason));
+            }
+        }
+        finally {
+            pickerAbort.current = null;
+            setPicking(false);
+        }
+    };
+    const save = async () => {
+        if (busy || picking)
+            return;
+        setBusy(true);
+        setError("");
+        try {
+            await syncFolderSetup(isCustomPath ? { path: selectedPath } : {});
+            await onSaved();
+            closeModal?.();
+        }
+        catch (reason) {
+            setError(translateBackendError(reason));
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureFolderSync"), strOKButtonText: t("playtimeSetup.enableFolderSyncAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy || picking, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
+            closeModal?.(); }, onEscKeypress: () => { if (!busy)
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: effectivePath || t("playtimeSetup.folderSyncDefaultPath"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncLocation"), disabled: busy || picking, onClick: () => void chooseFolder(), children: t("playtimeSetup.chooseFolderAction") }), isCustomPath ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncResetLabel"), disabled: busy || picking, onClick: () => setSelectedPath(""), children: t("playtimeSetup.useDefaultFolderAction") }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncHowItWorksTitle"), description: t("playtimeSetup.folderSyncHowItWorksBody"), focusable: false }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
@@ -63864,78 +65524,6 @@ function R2SetupModal({ summary, closeModal }) {
             closeModal?.(); }, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
             closeModal?.(); }, bDisableBackgroundDismiss: busy, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Bucket"), focusable: false, children: summary.bucket }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.r2Endpoint"), focusable: false, children: summary.endpoint_host || t("common.unknown") }), summary.access_key_prefix ? SP_JSX.jsxs(DFL.Field, { label: t("playtimeSetup.r2AccessKey"), focusable: false, children: [summary.access_key_prefix.slice(0, 4), "\u2022\u2022\u2022\u2022"] }) : null, SP_JSX.jsx(DFL.DialogButton, { disabled: busy, onClick: () => void testConnection(), children: SP_JSX.jsx(ButtonLabel, { busy: busy, children: busy ? t("playtimeSetup.testingConnection") : failed ? t("playtimeSetup.retry") : t("playtimeSetup.testConnection") }) }), result ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(failed ? "error" : "success"), children: result }) }) : null] }) }) });
-}
-
-function SyncthingSetupModal({ status, onSaved, closeModal }) {
-    const t = useT();
-    const [detection, setDetection] = SP_REACT.useState(null);
-    const [selected, setSelected] = SP_REACT.useState([]);
-    const [busy, setBusy] = SP_REACT.useState(false);
-    const [detecting, setDetecting] = SP_REACT.useState(false);
-    const [error, setError] = SP_REACT.useState("");
-    const applyDetection = (result) => {
-        setDetection(result);
-        if (!result.detected)
-            return;
-        const devices = result.devices.filter((device) => device.device_id !== result.my_id);
-        const configured = new Set(status?.syncthing.device_ids ?? []);
-        setSelected(devices.filter((device) => configured.size ? configured.has(device.device_id) : true).map((device) => device.device_id));
-    };
-    SP_REACT.useEffect(() => {
-        let active = true;
-        void syncSyncthingDetect().then((result) => {
-            if (active)
-                applyDetection(result);
-        }).catch((reason) => {
-            if (active)
-                setError(translateBackendError(reason));
-        });
-        return () => { active = false; };
-    }, [status]);
-    const retryDetection = async () => {
-        if (detecting)
-            return;
-        setDetecting(true);
-        setError("");
-        try {
-            applyDetection(await syncSyncthingDetect());
-        }
-        catch (reason) {
-            setError(translateBackendError(reason));
-        }
-        finally {
-            setDetecting(false);
-        }
-    };
-    const save = async () => {
-        if (!detection?.detected || busy)
-            return;
-        setBusy(true);
-        setError("");
-        try {
-            await syncSyncthingSetup({
-                device_ids: selected,
-                ...(status?.syncthing.path ? { path: status.syncthing.path } : {}),
-            });
-            await onSaved();
-            closeModal?.();
-        }
-        catch (reason) {
-            setError(translateBackendError(reason));
-        }
-        finally {
-            setBusy(false);
-        }
-    };
-    const devices = detection?.detected
-        ? detection.devices.filter((device) => device.device_id !== detection.my_id)
-        : [];
-    const retryable = detection === null ? Boolean(error) : !detection.detected || devices.length === 0;
-    return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureSyncthing"), strOKButtonText: t("playtimeSetup.configureAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: !detection?.detected || busy || detecting, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
-            closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [detection === null && !error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, detection && !detection.detected ? SP_JSX.jsx(DFL.Field, { label: SP_JSX.jsx("span", { style: { color: statusColor("warning") }, children: t("playtimeSetup.syncthingNotDetected") }), description: t("playtimeSetup.syncthingNotDetectedHint"), focusable: false }) : null, SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncthingFolderPath"), description: status?.syncthing.path || t("playtimeSetup.syncthingDefaultFolderPath"), focusable: false }), detection?.detected && devices.length === 0 ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNoDevices") }) }) : null, devices.map((device) => SP_JSX.jsx(DFL.ToggleField, { label: device.name || device.device_id, description: device.device_id, checked: selected.includes(device.device_id), disabled: busy, onChange: (checked) => setSelected((current) => checked
-                            ? [...new Set([...current, device.device_id])]
-                            : current.filter((id) => id !== device.device_id)) }, device.device_id)), retryable ? SP_JSX.jsx(DFL.DialogButton, { disabled: busy || detecting, onClick: () => void retryDetection(), children: SP_JSX.jsx(ButtonLabel, { busy: detecting, children: t("playtimeSetup.retry") }) }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
 function createPlaytimeSetupStore(api = { importScan, syncStatus }) {
@@ -64076,6 +65664,9 @@ function PlayTimeSection() {
     const [syncBusy, setSyncBusy] = SP_REACT.useState(false);
     const [syncResult, setSyncResult] = SP_REACT.useState(null);
     const [r2Busy, setR2Busy] = SP_REACT.useState(false);
+    const [exportDir, setExportDir] = SP_REACT.useState("");
+    const [backupBusy, setBackupBusy] = SP_REACT.useState(null);
+    const [backupResult, setBackupResult] = SP_REACT.useState(null);
     activeUser.current = snapshot.currentUser;
     if (snapshot.currentUser)
         accountUser.current = snapshot.currentUser;
@@ -64085,6 +65676,7 @@ function PlayTimeSection() {
             feedbackUser.current = snapshot.currentUser;
             pickerAbort.current?.abort();
             setSyncResult(null);
+            setBackupResult(null);
             playtimeSetupStore.setPeerStatuses([]);
         }
         if (snapshot.settings.enabled && !snapshot.conflict.pluginName && snapshot.currentUser) {
@@ -64119,9 +65711,9 @@ function PlayTimeSection() {
     };
     const updateSetting = (key, value) => updateSettings((current) => ({ ...current, [key]: value }));
     const updateDisplayTime = (key, value) => updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
-    const openSyncthingSetup = () => {
+    const openFolderSyncSetup = () => {
         let modal;
-        modal = showOwned(SP_JSX.jsx(SyncthingSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
+        modal = showOwned(SP_JSX.jsx(FolderSyncSetupModal, { status: syncStatus, onSaved: refreshSyncStatus, closeModal: () => modal?.Close() }));
     };
     const openImportWizard = () => {
         if (!scan || snapshot.conflict.pluginName)
@@ -64144,18 +65736,13 @@ function PlayTimeSection() {
         const user = snapshot.currentUser;
         const stale = () => controller.signal.aborted || activeUser.current !== user;
         try {
-            const picker = typeof openFilePicker === "function"
-                ? openFilePicker
-                : globalThis.DeckyPluginLoader?.openFilePicker;
-            if (!picker) {
-                if (!stale())
-                    playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
-                return;
-            }
-            const selected = await picker(0, "/home/deck/Downloads", true, false, undefined, ["json"], undefined, undefined, undefined, controller.signal);
+            const path = await pickLocalFile({
+                startPath: DEFAULT_DOWNLOADS_PATH,
+                extensions: ["json"],
+                signal: controller.signal,
+            });
             if (stale())
                 return;
-            const path = typeof selected === "string" ? selected : selected?.realpath || selected?.path;
             // Canceling the picker keeps earlier feedback untouched.
             if (!path)
                 return;
@@ -64175,9 +65762,14 @@ function PlayTimeSection() {
             modal = showOwned(SP_JSX.jsx(R2SetupModal, { summary: summary, closeModal: () => modal?.Close() }), { fnOnClose: () => { void refreshSyncStatus(); } });
         }
         catch (error) {
-            const message = error instanceof Error ? error.message : String(error ?? "");
-            if (!stale() && message && !/cancel/i.test(message))
+            if (stale())
+                return;
+            if (error instanceof FilePickerUnavailableError) {
+                playtimeSetupStore.setSyncError(t("playtimeSetup.filePickerUnavailable"));
+            }
+            else {
                 playtimeSetupStore.setSyncError(translateBackendError(error));
+            }
         }
         finally {
             pickerAbort.current = null;
@@ -64228,10 +65820,11 @@ function PlayTimeSection() {
             setSyncBusy(false);
         }
     };
-    const disconnectR2 = () => {
+    const confirmDisconnect = (kind) => {
         const user = snapshot.currentUser;
+        const isR2 = kind === "r2";
         let modal;
-        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.disconnectTitle"), strDescription: t("playtimeSetup.disconnectBody"), strOKButtonText: t("playtimeSetup.disconnectR2"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: true, focusButton: "secondary", onOK: async () => {
+        modal = showOwned(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t(isR2 ? "playtimeSetup.disconnectTitle" : "playtimeSetup.disconnectFolderTitle"), strDescription: t(isR2 ? "playtimeSetup.disconnectBody" : "playtimeSetup.disconnectFolderBody"), strOKButtonText: t(isR2 ? "playtimeSetup.disconnectR2" : "playtimeSetup.disconnectFolderAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bDestructiveWarning: isR2, ...(isR2 ? { focusButton: "secondary" } : {}), onOK: async () => {
                 if (activeUser.current !== user) {
                     modal?.Close();
                     return;
@@ -64253,6 +65846,119 @@ function PlayTimeSection() {
                     modal?.Close();
                 }
             }, onCancel: () => modal?.Close(), onEscKeypress: () => modal?.Close() }));
+    };
+    const chooseExportFolder = async () => {
+        if (backupBusy)
+            return;
+        setBackupBusy("folder");
+        const controller = new AbortController();
+        pickerAbort.current = controller;
+        const user = snapshot.currentUser;
+        const stale = () => controller.signal.aborted || activeUser.current !== user;
+        try {
+            const picked = await pickLocalFolder({
+                startPath: exportDir || DEFAULT_DOWNLOADS_PATH,
+                signal: controller.signal,
+            });
+            if (stale() || !picked)
+                return;
+            setExportDir(picked);
+            setBackupResult(null);
+        }
+        catch (error) {
+            if (stale())
+                return;
+            setBackupResult({
+                text: error instanceof FilePickerUnavailableError
+                    ? t("playtimeSetup.filePickerUnavailable")
+                    : translateBackendError(error),
+                tone: "error",
+            });
+        }
+        finally {
+            pickerAbort.current = null;
+            setBackupBusy(null);
+        }
+    };
+    const runExport = async (format) => {
+        if (backupBusy)
+            return;
+        const user = snapshot.currentUser;
+        setBackupBusy(format);
+        setBackupResult(null);
+        try {
+            const result = await backupExport(format, exportDir || null);
+            if (activeUser.current !== user)
+                return;
+            setBackupResult({
+                text: t("playtimeSetup.backupSaved", {
+                    file: result.filename,
+                    games: formatNumber(result.games),
+                    sessions: formatNumber(result.sessions),
+                }),
+                tone: "success",
+            });
+        }
+        catch (error) {
+            if (activeUser.current !== user)
+                return;
+            setBackupResult({ text: translateBackendError(error), tone: "error" });
+        }
+        finally {
+            setBackupBusy(null);
+        }
+    };
+    const startRestore = async () => {
+        if (backupBusy)
+            return;
+        setBackupBusy("restore");
+        const controller = new AbortController();
+        pickerAbort.current = controller;
+        const user = snapshot.currentUser;
+        const stale = () => controller.signal.aborted || activeUser.current !== user;
+        try {
+            const path = await pickLocalFile({
+                startPath: exportDir || DEFAULT_DOWNLOADS_PATH,
+                extensions: ["zip", "db"],
+                signal: controller.signal,
+            });
+            if (stale() || !path)
+                return;
+            setBackupResult(null);
+            const preview = await backupInspect(path);
+            if (stale())
+                return;
+            let modal;
+            modal = showOwned(SP_JSX.jsx(BackupRestoreModal, { filePath: path, preview: preview, onRestored: async (result) => {
+                    if (activeUser.current !== user)
+                        return;
+                    void finishedBadgeController.refreshFromBackend();
+                    await refreshSyncStatus();
+                    if (activeUser.current !== user)
+                        return;
+                    setBackupResult({
+                        text: t("playtimeSetup.backupRestored", {
+                            games: formatNumber(result.games),
+                            sessions: formatNumber(result.sessions),
+                        }),
+                        tone: "success",
+                    });
+                }, closeModal: () => modal?.Close() }));
+        }
+        catch (error) {
+            if (stale())
+                return;
+            setBackupResult({
+                text: error instanceof FilePickerUnavailableError
+                    ? t("playtimeSetup.filePickerUnavailable")
+                    : translateBackendError(error),
+                tone: "error",
+            });
+        }
+        finally {
+            pickerAbort.current = null;
+            setBackupBusy(null);
+        }
     };
     SP_REACT.useEffect(() => {
         const mode = syncStatus?.mode ?? null;
@@ -64285,7 +65991,10 @@ function PlayTimeSection() {
         { data: 1, label: t("playtimeSetup.monday") },
         { data: 0, label: t("playtimeSetup.sunday") },
     ];
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && !syncStatus.syncthing.detected ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.syncthingNotDetected") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_syncthing"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openSyncthingSetup, children: t("playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: disconnectR2, children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
+    const folderActive = syncStatus?.mode === "folder";
+    const folderPathDisplay = syncStatus?.folder.path || syncStatus?.folder.default_path || "";
+    const peerFileCount = syncStatus?.folder.peer_file_count ?? 0;
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), folderActive && folderPathDisplay ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: folderPathDisplay, focusable: false, children: t("playtimeSetup.folderPeerFiles", { count: peerFileCount, value: formatNumber(peerFileCount) }) }) : null, folderActive ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.folderSyncExternalToolHint") }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_folder"), description: t("playtimeSetup.folderSyncButtonDescription"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openFolderSyncSetup, children: t(folderActive ? "playtimeSetup.changeFolderAction" : "playtimeSetup.configureAction") }), folderActive ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.disconnectFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser, onClick: () => confirmDisconnect("folder"), children: t("playtimeSetup.disconnectFolderAction") }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: () => confirmDisconnect("r2"), children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.backupHeading") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupDestinationLabel"), description: exportDir || DEFAULT_DOWNLOADS_PATH, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupChooseFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void chooseExportFolder(), children: t("playtimeSetup.chooseFolderAction") }), exportDir ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupResetFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => setExportDir(""), children: t("playtimeSetup.useDownloadsAction") }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupCreateLabel"), description: t("playtimeSetup.backupCreateHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("zip"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "zip", children: backupBusy === "zip" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupCreateAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportJsonLabel"), description: t("playtimeSetup.backupExportJsonHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("json"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "json", children: backupBusy === "json" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportJsonAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportCsvLabel"), description: t("playtimeSetup.backupExportCsvHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("csv"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "csv", children: backupBusy === "csv" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportCsvAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupRestoreLabel"), description: t("playtimeSetup.backupRestoreHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void startRestore(), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "restore", children: t("playtimeSetup.backupRestoreAction") }) }), backupResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(backupResult.tone), children: backupResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanLoading ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanLoading") }) }) : null, scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, scan !== null && !scanLoading && !scanError && !canImport ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.importScanEmpty") }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] })] }) : null] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {

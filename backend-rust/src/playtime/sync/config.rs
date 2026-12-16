@@ -14,18 +14,33 @@ static TEMP_ID: AtomicU64 = AtomicU64::new(0);
 #[serde(default)]
 pub(crate) struct SyncConfig {
     pub mode: String,
-    pub syncthing: SyncthingConfig,
+    #[serde(alias = "syncthing")]
+    pub folder: FolderSyncConfig,
     pub r2: R2State,
     pub last_publish_at: Option<i64>,
     pub last_sync_at: Option<i64>,
     pub last_error: Option<String>,
 }
 
+impl SyncConfig {
+    pub(crate) fn normalized_mode(&self) -> &str {
+        match self.mode.as_str() {
+            "syncthing" | "folder" => "folder",
+            "r2" => "r2",
+            _ => "none",
+        }
+    }
+
+    pub(crate) fn is_folder_mode(&self) -> bool {
+        self.normalized_mode() == "folder"
+    }
+}
+
 impl Default for SyncConfig {
     fn default() -> Self {
         Self {
             mode: "none".to_owned(),
-            syncthing: SyncthingConfig::default(),
+            folder: FolderSyncConfig::default(),
             r2: R2State::default(),
             last_publish_at: None,
             last_sync_at: None,
@@ -36,10 +51,9 @@ impl Default for SyncConfig {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
-pub(crate) struct SyncthingConfig {
+pub(crate) struct FolderSyncConfig {
     pub folder_id: Option<String>,
     pub path: Option<PathBuf>,
-    pub device_ids: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

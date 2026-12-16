@@ -25,8 +25,8 @@ const nodes = (value: unknown): Node[] => {
 };
 const syncStatus = (overrides: Partial<PlaytimeSyncStatus> = {}): PlaytimeSyncStatus => ({
   device_id: "local",
-  mode: "syncthing",
-  syncthing: { detected: true, folder_id: "folder", path: "/sync", device_ids: [] },
+  mode: "folder",
+  folder: { folder_id: "folder", path: "/sync", default_path: "/sync", exists: true, peer_file_count: 0 },
   r2: { configured: false, bucket: null, endpoint_host: null },
   peers: [],
   last_publish_at: null,
@@ -46,7 +46,7 @@ const statusOf = (tree: unknown, label: string) => {
 };
 
 describe("DeviceFreshnessList", () => {
-  it("reports a recently synced failed peer as failed while an old successful peer is stale", () => {
+  it("reports failed peers as failed and keeps idle previously-synced peers healthy instead of stale", () => {
     const now = Date.now() / 1000;
     const peerStatuses: PlaytimeSyncPeer[] = [
       { device_id: "device-failed", rows: 0, status: "invalid", error: "bad snapshot" },
@@ -55,7 +55,7 @@ describe("DeviceFreshnessList", () => {
       status: syncStatus({
         peers: [
           peer("device-failed", now - 60),
-          peer("device-stale", now - 2 * 86_400),
+          peer("device-idle", now - 5 * 86_400),
         ],
         last_sync_at: now - 30,
       }),
@@ -67,7 +67,7 @@ describe("DeviceFreshnessList", () => {
     expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.deviceHint")).toBe(true);
     expect(statusOf(tree, "playtimeSetup.thisDevice")).toMatchObject({
       status: "success",
-      text: "playtimeSetup.freshnessCurrent",
+      text: "playtimeSetup.freshnessSynced",
     });
     expect(statusOf(tree, "playtimeSetup.thisDevice").field?.props?.description)
       .toMatch(/^playtimeSetup\.lastSynced:/);
@@ -75,9 +75,9 @@ describe("DeviceFreshnessList", () => {
       status: "error",
       text: "playtimeSetup.freshnessFailed",
     });
-    expect(statusOf(tree, "device-stale")).toMatchObject({
-      status: "warning",
-      text: "playtimeSetup.freshnessStale",
+    expect(statusOf(tree, "device-idle")).toMatchObject({
+      status: "success",
+      text: "playtimeSetup.freshnessSynced",
     });
   });
 
@@ -94,7 +94,7 @@ describe("DeviceFreshnessList", () => {
     expect(remote).toMatchObject({ status: "error", text: "playtimeSetup.freshnessFailed" });
   });
 
-  it("marks a local device with a sync error as failed and a never synced device as never, not out of date", () => {
+  it("marks a local device with a sync error as failed and a never synced device as never", () => {
     const failed = DeviceFreshnessList({
       status: syncStatus({ last_sync_at: null, last_error: "publish failed" }),
       scope: "all",
@@ -114,6 +114,5 @@ describe("DeviceFreshnessList", () => {
 
     expect(neverLocal).toMatchObject({ status: "idle", text: "playtimeSetup.neverSynced" });
     expect(neverLocal.field?.props?.description).toBeUndefined();
-    expect(nodes(never).some((node) => node.props?.children === "playtimeSetup.freshnessStale")).toBe(false);
   });
 });

@@ -56,12 +56,10 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
       ) : devices.map((device) => {
         const timestamp = Number(device.last_seen);
         const synced = Number.isFinite(timestamp) && timestamp > 0;
-        const fresh = synced && Date.now() / 1000 - timestamp < 86_400;
-        const freshness = device.failed ? "error" : !synced ? "idle" : fresh ? "success" : "warning";
+        const freshness = device.failed ? "error" : synced ? "success" : "idle";
         const freshnessText = device.failed
           ? t("playtimeSetup.freshnessFailed")
-          : !synced ? t("playtimeSetup.neverSynced")
-          : fresh ? t("playtimeSetup.freshnessCurrent") : t("playtimeSetup.freshnessStale");
+          : synced ? t("playtimeSetup.freshnessSynced") : t("playtimeSetup.neverSynced");
         return <Field
           key={device.device_id}
           label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
@@ -74,4 +72,3 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
     </>}
   </>;
 }
-

@@ -204,6 +204,6 @@ describe("formatting", () => {
     expect(t("playtimeSetup.importResultSummary", { count: 1, value: "1" })).toBe("Imported 1 row.");
     expect(t("playtimeSetup.importResultSummary", { count: 4, value: "4" })).toBe("Imported 4 rows.");
     expect(t("playtimeScreens.reviewApply")).toBe("Review & apply");
-    expect(t("playtimeSetup.syncthingDefaultFolderPath")).not.toContain("<id>");
+    expect(t("playtimeSetup.folderSyncDefaultPath")).not.toContain("<id>");
   });
 });

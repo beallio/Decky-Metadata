@@ -211,26 +211,61 @@ export const importRun = callable<[
 export type PlaytimeSyncPeer = { device_id: string; rows: number; status: string; error: string | null };
 export type PlaytimeSyncStatus = {
   device_id: string;
-  mode: "none" | "syncthing" | "r2";
-  syncthing: { detected: boolean; folder_id: string | null; path: string | null; device_ids: string[] };
+  mode: "none" | "folder" | "r2";
+  folder: {
+    folder_id: string | null;
+    path: string | null;
+    default_path: string | null;
+    exists: boolean;
+    peer_file_count: number;
+  };
   r2: { configured: boolean; bucket: string | null; endpoint_host: string | null };
   peers: Array<{ device_id: string; imported_at: number; mtime: number }>;
   last_publish_at: number | null;
   last_sync_at: number | null;
   last_error: string | null;
 };
-export type SyncthingDetection =
-  | { detected: false; devices: [] }
-  | { detected: true; my_id: string; devices: Array<{ device_id: string; name: string }> };
-export type SyncthingSetupRequest = { device_ids: string[]; path?: string | null };
-export type SyncthingSetupResult = { folder_id: string; path: string; device_ids: string[] };
+export type FolderSyncSetupRequest = { path?: string | null };
+export type FolderSyncSetupResult = { folder_id: string; path: string; default_path: string };
 export type R2ConfigSummary = { bucket: string; endpoint_host: string | null; access_key_prefix: string };
 export type R2TestResult = { ok: true } | { ok: false; error: string };
 export type SyncRunResult = { published: boolean; peers: { peers: PlaytimeSyncPeer[] } };
 export const syncStatus = callable<[], PlaytimeSyncStatus>("playtime_sync_status");
-export const syncSyncthingDetect = callable<[], SyncthingDetection>("playtime_sync_syncthing_detect");
-export const syncSyncthingSetup = callable<[request: SyncthingSetupRequest], SyncthingSetupResult>("playtime_sync_syncthing_setup");
+export const syncFolderSetup = callable<[request?: FolderSyncSetupRequest], FolderSyncSetupResult>("playtime_sync_folder_setup");
 export const syncR2ImportConfig = callable<[filePath: string], R2ConfigSummary>("playtime_sync_r2_import_config");
 export const syncR2Test = callable<[], R2TestResult>("playtime_sync_r2_test");
 export const syncDisconnect = callable<[], { mode: "none" }>("playtime_sync_disconnect");
 export const syncNow = callable<[], SyncRunResult>("playtime_sync_now");
+
+export type PlaytimeBackupFormat = "zip" | "json" | "csv";
+export type PlaytimeBackupExportResult = {
+  path: string;
+  filename: string;
+  format: PlaytimeBackupFormat;
+  bytes: number;
+  games: number;
+  sessions: number;
+  finished_games: number;
+  covers: number;
+};
+export type PlaytimeBackupInspectResult = {
+  format: "zip" | "db";
+  games: number;
+  sessions: number;
+  finished_games: number;
+  covers: number;
+  steam_id: string | null;
+  created_at: string | null;
+};
+export type PlaytimeBackupRestoreMode = "merge" | "replace";
+export type PlaytimeBackupRestoreResult = {
+  mode: PlaytimeBackupRestoreMode;
+  safety_backup_path: string;
+  games: number;
+  sessions: number;
+  finished_games: number;
+  covers: number;
+};
+export const backupExport = callable<[format: PlaytimeBackupFormat, destDir?: string | null], PlaytimeBackupExportResult>("playtime_backup_export");
+export const backupInspect = callable<[filePath: string], PlaytimeBackupInspectResult>("playtime_backup_inspect");
+export const backupRestore = callable<[filePath: string, mode: PlaytimeBackupRestoreMode], PlaytimeBackupRestoreResult>("playtime_backup_restore");

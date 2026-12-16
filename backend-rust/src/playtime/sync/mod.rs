@@ -29,8 +29,7 @@ use tokio_util::sync::CancellationToken;
 
 pub const METHODS: &[&str] = &[
     "playtime_sync_status",
-    "playtime_sync_syncthing_detect",
-    "playtime_sync_syncthing_setup",
+    "playtime_sync_folder_setup",
     "playtime_sync_r2_import_config",
     "playtime_sync_r2_test",
     "playtime_sync_disconnect",
@@ -104,10 +103,10 @@ impl SyncState {
         let Ok(config) = config::load(&config_path(&self.runtime_root, &user)) else {
             return;
         };
-        if config.mode != "syncthing" {
+        if !config.is_folder_mode() {
             return;
         }
-        let Some(folder) = config.syncthing.path else {
+        let Some(folder) = config.folder.path else {
             return;
         };
         let device_id = db.device_id();
@@ -116,7 +115,7 @@ impl SyncState {
         }
         if let Err(error) = timeout(
             Duration::from_secs(1),
-            publish_syncthing(
+            publish_folder(
                 db_path(&self.runtime_root, &user),
                 &device_id,
                 &folder,
@@ -137,6 +136,7 @@ impl SyncState {
     async fn status(&self, db: &DbState, user: &str) -> Result<Value, String> {
         let path = config_path(&self.runtime_root, user);
         let config = config::load(&path)?;
+        let device_id = db.device_id();
         let peers = db
             .with_conn_for_user(user.to_owned(), |connection| {
                 Ok(snapshot::peer_freshness(connection)
@@ -151,7 +151,26 @@ impl SyncState {
                     .collect::<Vec<_>>())
             })
             .await?;
-        let detected = syncthing_endpoint().is_ok();
+        let default_folder_id = syncthing::folder_id_for_account(user);
+        let default_path = default_sync_folder_path(&self.runtime_root, &default_folder_id).ok();
+        let folder_path = config.folder.path.clone();
+        let (folder_exists, peer_file_count) = match folder_path.clone() {
+            Some(dir) => {
+                let local_id = device_id.clone();
+                tokio::task::spawn_blocking(move || {
+                    if !dir.is_dir() {
+                        return (false, 0usize);
+                    }
+                    let count = snapshot::peer_files(&dir, &local_id)
+                        .map(|files| files.len())
+                        .unwrap_or(0);
+                    (true, count)
+                })
+                .await
+                .unwrap_or((false, 0))
+            }
+            None => (false, 0),
+        };
         let credentials = if config.r2.configured {
             r2::R2Config::load(account_dir(&self.runtime_root, user).join("r2.json")).ok()
         } else {
@@ -161,13 +180,14 @@ impl SyncState {
             .as_ref()
             .map(|credentials| r2_summary(credentials));
         Ok(json!({
-            "device_id": db.device_id(),
-            "mode": config.mode,
-            "syncthing": {
-                "detected": detected,
-                "folder_id": config.syncthing.folder_id,
-                "path": config.syncthing.path.map(|path| path.to_string_lossy().into_owned()),
-                "device_ids": config.syncthing.device_ids,
+            "device_id": device_id,
+            "mode": config.normalized_mode(),
+            "folder": {
+                "folder_id": config.folder.folder_id.unwrap_or(default_folder_id),
+                "path": folder_path.map(|path| path.to_string_lossy().into_owned()),
+                "default_path": default_path.map(|path| path.to_string_lossy().into_owned()),
+                "exists": folder_exists,
+                "peer_file_count": peer_file_count,
             },
             "r2": {
                 "configured": credentials.is_some(),
@@ -181,72 +201,53 @@ impl SyncState {
         }))
     }
 
-    async fn detect_syncthing(&self) -> Result<Value, String> {
-        let Ok(endpoint) = syncthing_endpoint() else {
-            return Ok(json!({"detected": false, "devices": []}));
+    async fn setup_folder(&self, user: &str, args: &[Value]) -> Result<Value, String> {
+        let input = match args.first() {
+            None | Some(Value::Null) => None,
+            Some(Value::Object(map)) => Some(map),
+            Some(_) => return Err("setup argument must be an object".to_owned()),
         };
-        let my_id = endpoint.status().await?;
-        let devices = endpoint
-            .list_devices()
-            .await?
-            .into_iter()
-            .map(|device| {
-                json!({
-                    "device_id": device.device_id,
-                    "name": device.name,
-                })
-            })
-            .collect::<Vec<_>>();
-        Ok(json!({"detected": true, "my_id": my_id, "devices": devices}))
-    }
-
-    async fn setup_syncthing(&self, user: &str, args: &[Value]) -> Result<Value, String> {
-        let payload = arg(args, 0)?;
-        let input = payload
-            .as_object()
-            .ok_or("setup argument must be an object")?;
-        let ids = input
-            .get("device_ids")
-            .and_then(Value::as_array)
-            .ok_or("device_ids must be an array")?
-            .iter()
-            .map(|value| {
-                value
-                    .as_str()
-                    .map(str::to_owned)
-                    .ok_or("device_ids must contain strings")
-            })
-            .collect::<Result<Vec<_>, _>>()?;
         let folder_id = syncthing::folder_id_for_account(user);
-        let path = match input.get("path") {
-            None | Some(Value::Null) => default_syncthing_path(&self.runtime_root, &folder_id)?,
-            Some(Value::String(path)) if !path.is_empty() => PathBuf::from(path),
-            _ => return Err("path must be a non-empty string".to_owned()),
+        let default_path = default_sync_folder_path(&self.runtime_root, &folder_id)?;
+        let path = match input.and_then(|map| map.get("path")) {
+            None | Some(Value::Null) => default_path.clone(),
+            Some(Value::String(raw)) => {
+                let trimmed = raw.trim();
+                if trimmed.is_empty() {
+                    default_path.clone()
+                } else {
+                    let candidate = PathBuf::from(trimmed);
+                    if !candidate.is_absolute() {
+                        return Err("Sync folder path must be an absolute path".to_owned());
+                    }
+                    candidate
+                }
+            }
+            _ => return Err("path must be a string".to_owned()),
         };
-        fs::create_dir_all(&path).map_err(|error| error.to_string())?;
-        syncthing::ensure_stignore(&path).map_err(|error| error.to_string())?;
-        let endpoint = syncthing_endpoint().map_err(|error| error.to_string())?;
-        let my_id = endpoint.status().await?;
-        let mut device_ids = ids;
-        if !device_ids.contains(&my_id) {
-            device_ids.push(my_id);
+        if path.exists() && !path.is_dir() {
+            return Err("Sync folder path must be a directory".to_owned());
         }
-        endpoint
-            .ensure_folder(&folder_id, "PlayTime", &path, &device_ids)
-            .await?;
+        let prep_path = path.clone();
+        tokio::task::spawn_blocking(move || -> Result<(), String> {
+            fs::create_dir_all(&prep_path).map_err(|error| error.to_string())?;
+            syncthing::ensure_stignore(&prep_path).map_err(|error| error.to_string())?;
+            Ok(())
+        })
+        .await
+        .map_err(|error| error.to_string())??;
 
         let _guard = self.cycle_lock.lock().await;
         let mut config = config::load(&config_path(&self.runtime_root, user))?;
-        config.mode = "syncthing".to_owned();
-        config.syncthing.folder_id = Some(folder_id.clone());
-        config.syncthing.path = Some(path.clone());
-        config.syncthing.device_ids = device_ids.clone();
+        config.mode = "folder".to_owned();
+        config.folder.folder_id = Some(folder_id.clone());
+        config.folder.path = Some(path.clone());
         config.last_error = None;
         config::save(&config_path(&self.runtime_root, user), &config)?;
         Ok(json!({
             "folder_id": folder_id,
             "path": path.to_string_lossy(),
-            "device_ids": device_ids,
+            "default_path": default_path.to_string_lossy(),
         }))
     }
 
@@ -411,7 +412,7 @@ async fn debounce_window(
     }
 }
 
-async fn publish_syncthing(
+async fn publish_folder(
     source: PathBuf,
     device_id: &str,
     folder: &Path,
@@ -431,8 +432,7 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
     let user = db.current_user().ok_or("playtime_no_user")?;
     match method {
         "playtime_sync_status" => state.playtime.sync.status(db, &user).await,
-        "playtime_sync_syncthing_detect" => state.playtime.sync.detect_syncthing().await,
-        "playtime_sync_syncthing_setup" => state.playtime.sync.setup_syncthing(&user, &args).await,
+        "playtime_sync_folder_setup" => state.playtime.sync.setup_folder(&user, &args).await,
         "playtime_sync_r2_import_config" => {
             let path = arg(&args, 0)?
                 .as_str()
@@ -470,23 +470,12 @@ fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
 }
 
 // runtime_root is <plugin data dir>/playtime; the shared folder sits beside it.
-fn default_syncthing_path(runtime_root: &Path, folder_id: &str) -> Result<PathBuf, String> {
+fn default_sync_folder_path(runtime_root: &Path, folder_id: &str) -> Result<PathBuf, String> {
     let data_dir = runtime_root
         .parent()
         .filter(|root| !root.as_os_str().is_empty())
         .ok_or("DECKY_PLUGIN_RUNTIME_DIR is not set")?;
     Ok(data_dir.join("playtime-sync").join(folder_id))
-}
-
-fn user_home() -> Option<PathBuf> {
-    std::env::var_os("DECKY_USER_HOME").map(PathBuf::from)
-}
-
-fn syncthing_endpoint() -> Result<syncthing::SyncthingEndpoint, String> {
-    let home = user_home().ok_or("DECKY_USER_HOME is not set")?;
-    let state = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from);
-    syncthing::SyncthingEndpoint::discover(&home, state.as_deref())
-        .map_err(|error| error.to_string())
 }
 
 fn r2_summary(credentials: &r2::R2Config) -> Value {

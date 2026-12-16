@@ -1,0 +1,119 @@
+import { ButtonItem, ConfirmModal, DialogControlsSection, Field } from "@decky/ui";
+import { useEffect, useRef, useState } from "react";
+import {
+  DEFAULT_HOME_PATH,
+  FilePickerUnavailableError,
+  pickLocalFolder,
+} from "../../deckyFilePicker";
+import { translateBackendError, useT } from "../../i18n";
+import { inlineStatusStyle } from "../../styles";
+import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
+import { syncFolderSetup } from "../api";
+import type { PlaytimeSyncStatus } from "../api";
+
+type FolderSyncSetupModalProps = {
+  status: PlaytimeSyncStatus | null;
+  onSaved: () => void | Promise<void>;
+  closeModal?: () => void;
+};
+
+export function FolderSyncSetupModal({ status, onSaved, closeModal }: FolderSyncSetupModalProps) {
+  const t = useT();
+  const defaultPath = status?.folder.default_path || "";
+  const initialPath = status?.folder.path || "";
+  const [selectedPath, setSelectedPath] = useState<string>(initialPath);
+  const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const pickerAbort = useRef<AbortController | null>(null);
+
+  useEffect(() => () => pickerAbort.current?.abort(), []);
+
+  const effectivePath = selectedPath || defaultPath;
+  const isCustomPath = Boolean(selectedPath && (!defaultPath || selectedPath !== defaultPath));
+
+  const chooseFolder = async () => {
+    if (busy || picking) return;
+    setPicking(true);
+    setError("");
+    const controller = new AbortController();
+    pickerAbort.current = controller;
+    try {
+      const picked = await pickLocalFolder({
+        startPath: effectivePath || DEFAULT_HOME_PATH,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted || !picked) return;
+      setSelectedPath(picked);
+    } catch (reason) {
+      if (controller.signal.aborted) return;
+      if (reason instanceof FilePickerUnavailableError) {
+        setError(t("playtimeSetup.filePickerUnavailable"));
+      } else {
+        setError(translateBackendError(reason));
+      }
+    } finally {
+      pickerAbort.current = null;
+      setPicking(false);
+    }
+  };
+
+  const save = async () => {
+    if (busy || picking) return;
+    setBusy(true);
+    setError("");
+    try {
+      await syncFolderSetup(isCustomPath ? { path: selectedPath } : {});
+      await onSaved();
+      closeModal?.();
+    } catch (reason) {
+      setError(translateBackendError(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return <ConfirmModal
+    strTitle={t("playtimeSetup.configureFolderSync")}
+    strOKButtonText={t("playtimeSetup.enableFolderSyncAction")}
+    strCancelButtonText={t("editor.artwork.cancelAction")}
+    bOKDisabled={busy || picking}
+    bCancelDisabled={busy}
+    bDisableBackgroundDismiss={busy}
+    onOK={save}
+    onCancel={() => { if (!busy) closeModal?.(); }}
+    onEscKeypress={() => { if (!busy) closeModal?.(); }}
+  >
+    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
+      <DialogControlsSection style={{ marginTop: 0 }}>
+        <Field
+          label={t("playtimeSetup.folderSyncPath")}
+          description={effectivePath || t("playtimeSetup.folderSyncDefaultPath")}
+          focusable={false}
+        />
+        <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.folderSyncLocation")}
+          disabled={busy || picking}
+          onClick={() => void chooseFolder()}
+        >
+          {t("playtimeSetup.chooseFolderAction")}
+        </ButtonItem>
+        {isCustomPath ? <ButtonItem
+          layout="inline"
+          label={t("playtimeSetup.folderSyncResetLabel")}
+          disabled={busy || picking}
+          onClick={() => setSelectedPath("")}
+        >
+          {t("playtimeSetup.useDefaultFolderAction")}
+        </ButtonItem> : null}
+        <Field
+          label={t("playtimeSetup.folderSyncHowItWorksTitle")}
+          description={t("playtimeSetup.folderSyncHowItWorksBody")}
+          focusable={false}
+        />
+        {error ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{error}</div></Field> : null}
+      </DialogControlsSection>
+    </PlayTimeScrollPanel>
+  </ConfirmModal>;
+}
