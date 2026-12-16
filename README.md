@@ -3,9 +3,9 @@
 [![Latest release](https://img.shields.io/github/v/release/beallio/Decky-Metadata)](https://github.com/beallio/Decky-Metadata/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-Decky Metadata brings Steam game details, artwork tools, and play-time tracking to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), ProtonDB ratings, HowLongToBeat times, game trailers, and Steam's mini achievement progress bar.
+Decky Metadata brings Steam game details, artwork tools, finished game badges, and play-time tracking to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), finished game indicators, ProtonDB ratings, HowLongToBeat times, play-time tracking, game trailers, and Steam's mini achievement progress bar.
 
-![Decky Metadata Settings page on the Metadata tab](assets/decky-metadata-settings.png?cacheBuster=20261203)
+![Decky Metadata Settings page on the Metadata tab](assets/decky-metadata-settings.png?cacheBuster=20261216)
 
 ## Install
 
@@ -24,7 +24,7 @@ Open the Quick Access Menu, select **Decky**, and choose **Decky Metadata** to o
 
 To match or customize any game, open **Edit Metadata...** from the Library card's **Options** menu or the gear icon on the game page. On **Game Match**, search Steam (or enter a Steam App ID / store link), review the match, and select **Save** (or press **X**). You can also rename shortcuts safely under **Shortcut Name** and revert anytime. See [matching and editing games](docs/help/editing-games.md) for full details.
 
-![Decky Metadata editor for Wobbly Life, a non-Steam game, showing Game Match](assets/decky-metadata-editor.png?cacheBuster=20261203)
+![Decky Metadata editor for Wobbly Life, a non-Steam game, showing Game Match](assets/decky-metadata-editor.png?cacheBuster=20261216)
 
 ## Features
 
@@ -61,23 +61,27 @@ Turn on **Enable ProtonDB badges** under **Settings → ProtonDB badges** (off b
 
 ![Store info row with How Long To Beat times and the ProtonDB rating for Brotato](assets/decky-metadata-store-row.png?cacheBuster=20261115)
 
+### Finished game badges
+
+Mark any Steam or non-Steam game as **Finished** from the game's **Options** context menu, **Edit Metadata... → Details → Completion**, PlayTime reports, or the Game Activity header. Finished badges appear on Home covers, Library covers (including collections), and PlayTime report thumbnails, and sync across devices with PlayTime. Choose from 5 indicator styles (Corner medallion, Top banner, Corner sash, Frosted pill, Award ribbon tab), top corner placement (auto-swapping with ProtonDB badges), 6 icons, opacity, focus-only mode, custom accent colors, and an optional context menu toggle under **Settings → Finished badges**. See [mark games as finished](docs/help/finished-badges.md).
+
+![Finished game badges on Steam Library covers](assets/decky-metadata-finished-badges.png?cacheBuster=20261216)
+
 ### HowLongToBeat times
 
-Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by default) to see Main Story, Main + Extras, Completionist, and All Styles completion times on Library game pages and Steam Store pages. Includes Clean Gameview-matched styles, appearance options, and per-game HLTB overrides in **Edit Metadata...**. When enabled, only game titles and HowLongToBeat IDs are sent to howlongtobeat.com (never your Steam account or library). See the [HLTB guide](docs/help/hltb.md).
+Turn on **Show HowLongToBeat times** under **Settings → HLTB times** (off by default) to see Main Story, Main + Extras, Completionist, and All Styles completion times on Library game pages and Steam Store pages. Includes Clean Gameview-matched styles, appearance options, automatic fallback matching for standalone episodes and mods, and per-game HLTB search with a modifier filter (**Base games**, **All**, **Only DLC**, **Only mods**, **Only hacks**) in **Edit Metadata... → HowLongToBeat**. When enabled, only game titles and HowLongToBeat IDs are sent to howlongtobeat.com (never your Steam account or library). See the [HLTB guide](docs/help/hltb.md).
 
 ![HowLongToBeat completion times on the Hades game page](assets/decky-metadata-hltb.png?cacheBuster=20261203)
 
 ### Play-time tracking
 
-Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non-Steam games, view reports, and manage individual games. PlayTime is off by default. See the [PlayTime guide](docs/help/playtime.md) and [sync guide](docs/help/playtime-sync.md) to sync across devices with Syncthing or Cloudflare R2.
+Turn on PlayTime under **Settings → PlayTime** to track time for Steam and non-Steam games, view reports, back up or export your history, and manage individual games. PlayTime is off by default. When enabled, you can also jump straight to a played game's Activity screen via **PlayTime Activity...** in its **Options** menu (toggleable under **Settings → PlayTime**). See the [PlayTime guide](docs/help/playtime.md) and [sync guide](docs/help/playtime-sync.md) to sync across devices with **Folder sync** (Syncthing, Dropbox, Nextcloud, rclone, etc.) or **Cloudflare R2**.
 
-In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report. Press **X** to filter the game list, **Y** to sort, and **Menu** for **More actions** such as **Refresh**. Correct totals under **Manage playtime**, and combine versions under **Linked games**.
+![PlayTime Monthly report showing playtime share, daily bars, and games list](assets/decky-metadata-playtime-reports.png?cacheBuster=20261216)
 
-**Manage playtime** lists each tracked game with its artwork, last played date, session count, and total time. Search the list, or use the Sort shortcut shown at the bottom of the screen to sort by **Most played**, **Recently launched**, or **Name**. Select **+ Add library game** to search for a Steam game or non-Steam shortcut with no recorded time. Hidden and ignored games are excluded.
+![PlayTime Game Activity showing yearly breakdown, sessions, and Finished toggle](assets/decky-metadata-playtime-activity.png?cacheBuster=20261216)
 
-Open a game to switch between **Adjust total** and **Sessions** with **L1**/**R1**. Corrections use hour, minute, and second steppers, with 5, 15, and 60-minute shortcuts, optional exact typing, and the difference shown before you save; recorded sessions stay intact. A correction appears in **Sessions** marked **Manual**. It can be removed, but not edited. Select a recorded session to fix its date, start time, or duration. Deleting a session or all game history asks for confirmation first, starts on **Cancel**, and applies to your synced devices — deletions cannot be undone.
-
-Select **Clean up short sessions** in **Manage playtime**, or **Remove short sessions** in a game, to preview and remove recorded sessions under 60 seconds from this account on all devices. Cleanup includes linked, imported, and synced sessions and keeps manual corrections; cleaning all games also covers hidden and ignored games. Totals decrease, and synced deletions cannot be undone.
+In a report, use the D-pad to select a day or game. Press **A** to open it and **B** to return to your place in the report. Press **X** to filter the game list (including by **Finished** status), **Y** to sort, and **Menu** for **More actions** such as **Refresh**. Correct totals under **Manage playtime**, clean up accidental short sessions under 60 seconds, combine versions under **Linked games**, and create full `.zip` backups or `.json`/`.csv` exports under **Backup & export**.
 
 ### Game trailers
 

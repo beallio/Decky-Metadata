@@ -13,46 +13,41 @@ method.
 
 ## Option 1: Folder sync (Syncthing, Dropbox, Nextcloud, rclone)
 
-Folder sync is free and works with any file synchronization tool you already
-use. Decky Metadata writes this device's snapshot (`<device-id>.db`) to a local
-folder and imports snapshots placed in that folder by your other devices.
-Because each device writes only its own file, devices do not overwrite one
-another.
+Folder sync is free and works with any file-syncing tool you already use. Each
+device saves its own small playtime snapshot file into a local folder and reads
+snapshots placed there by your other devices, so devices never overwrite each
+other.
+
+![Configure folder sync modal](../../assets/decky-metadata-playtime-folder-sync.png?cacheBuster=20261216)
 
 1. On each device, sign in to the same Steam account and open
    **Settings → PlayTime → Sync**, then select **Folder sync → Configure**.
-2. Use the default folder (`~/homebrew/data/Decky-Metadata/playtime-sync/<account>/`)
-   or select **Choose folder** to pick a folder already managed by your sync tool.
-3. Select **Enable folder sync**. Decky Metadata creates the folder and adds a
-   `.stignore` file so Syncthing ignores temporary files while snapshots are
-   being written.
+2. Use the default folder or select **Choose folder** to pick a folder already
+   managed by your sync tool.
+3. Select **Enable folder sync**. Decky Metadata creates the folder and keeps
+   temporary files out of Syncthing's way automatically.
 4. In your sync tool (**Syncthing**, **Dropbox**, **Nextcloud**, **rclone**,
    etc.), share that exact folder across the devices signed in to this Steam
    account.
 5. Select **Sync now** once on each device to publish its initial snapshot and
-   import peer snapshots that have arrived.
+   pull in snapshots from your other devices.
 
-To stop syncing to the folder, open **Folder sync → Manage** and select
-**Turn off**. Your local history and any files already in the folder are kept.
+To change the folder or stop syncing later, open **Folder sync → Manage** and
+select **Choose folder** or **Turn off**. Your local history and any files
+already in the folder are kept.
 
 ## Option 2: Cloudflare R2
 
-R2 is for people comfortable managing cloud storage credentials. You need your
-own Cloudflare account and payment method. Cloudflare's free tier includes
-10 GB of storage, 1 million write operations, and 10 million read operations
-per month, with no download fees. PlayTime normally uses a few MB and about a
-thousand operations per month. **R2 has no hard spending limit**; Cloudflare
-only sends email alerts. Limit the access token to one bucket and keep the
-credentials private.
+R2 is a cloud storage option if you would rather not run a folder-sync tool on
+every device. You need your own Cloudflare account and payment method, though
+Cloudflare's free tier is far larger than what PlayTime uses (10 GB of storage
+and millions of requests per month, with no download fees — PlayTime typically
+uses only a few megabytes). **R2 has no hard spending limit** (Cloudflare only
+sends email alerts), so limit your access token to a single bucket and keep your
+credentials file private.
 
-**Why R2 instead of Cloudflare D1?** PlayTime is local-first and syncs by
-uploading one small SQLite snapshot file (`<device-id>.db`) per device—the same
-snapshot format used by Folder sync. R2 object storage lets your devices talk
-directly to your own bucket using standard S3 credentials with **no Cloudflare
-Worker or server to deploy**, conflict-free per-device writes, ETag caching to
-skip unchanged files, and tokens scoped to a single bucket. Cloudflare D1 is a
-hosted SQL database designed to be fronted by a Worker and would require a
-separate row-level sync API and remote schema migrations.
+PlayTime uploads one small snapshot file per device directly to your own R2
+bucket — no server or extra Cloudflare setup required.
 
 ### Create a bucket and token
 

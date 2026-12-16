@@ -13,6 +13,8 @@ non-Steam games: **Main Story**, **Main + Extras**, **Completionist**, and
 
 When it is off, Decky Metadata sends nothing to HowLongToBeat and shows no times.
 
+![HowLongToBeat completion times on the Hades game page](../../assets/decky-metadata-hltb.png?cacheBuster=20261203)
+
 ## Show times on Store pages
 
 On a Steam Store game page, Decky Metadata shows an info row directly below the
@@ -32,6 +34,8 @@ fills the row. If both switches are off, no row appears.
 
 The row needs Steam's remote browser debugging. See [Enable the Store
 row](protondb-badges.md#enable-the-store-row).
+
+![Store info row showing How Long To Beat times and ProtonDB rating](../../assets/decky-metadata-store-row.png?cacheBuster=20261115)
 
 ## Choose how the times look
 
@@ -53,9 +57,12 @@ Below **Show HowLongToBeat times** and **Store**, the remaining settings are gro
 
 - **Steam games** are matched by their Steam App ID by default. HowLongToBeat
   lists the Steam game on its own page, so a different edition is not used by
-  mistake. If HowLongToBeat does not list the Steam App ID or matches the wrong
-  entry, you can choose the game manually from **Edit Metadata...** while
-  **Show HowLongToBeat times** is enabled.
+  mistake. If a standalone episode, expansion, or mod (such as *Half-Life 2:
+  Update* or episodic adventures) is filed as DLC on HowLongToBeat, Decky
+  Metadata automatically retries once with DLC included while still checking the
+  Steam App ID. If HowLongToBeat does not list the Steam App ID or matches the
+  wrong entry, you can choose the game manually from **Edit Metadata... →
+  HowLongToBeat** while **Show HowLongToBeat times** is enabled.
 - **Non-Steam games** use the Steam match saved on **Game Match**. If there
   is no Steam match, HowLongToBeat searches for the game's name. If it finds
   only one game, Decky Metadata uses that game. HowLongToBeat also searches
@@ -67,14 +74,17 @@ Below **Show HowLongToBeat times** and **Store**, the remaining settings are gro
 
 ### Choose the HLTB game for a game
 
-1. Open the game's menu and select **Edit Metadata...**. For Steam games, this
-   menu entry appears when **Show HowLongToBeat times** is on and opens directly
-   to **HowLongToBeat**.
+1. Open the game's menu and select **Edit Metadata...**, then choose
+   **HowLongToBeat** in the sidebar. (For Steam games, **HowLongToBeat** appears
+   whenever **Show HowLongToBeat times** is on.)
 2. On **HowLongToBeat**, the number field and **Current game** show the
    game whose times the game page shows, and whether you chose it or it was
    found automatically. To choose another game, either:
-   - Select **Search HLTB**, change the name if necessary, and select a game
-     from the results. This loads the game into the form; or
+   - Enter or edit the name and select **Search HLTB**, then pick a game from
+     the results. By default, **Search filter** is set to **Base games (hide
+     DLC)** — switch it to **All (include DLC & mods)**, **Only DLC**, **Only
+     mods**, or **Only hacks** if you are looking for an episode, expansion,
+     mod, or ROM hack; or
    - Paste the game's number or its page link, for example
      `https://howlongtobeat.com/game/7231`, then select **Apply HLTB game**.
      Decky Metadata checks the number or link and shows the game it found. If
@@ -82,6 +92,8 @@ Below **Show HowLongToBeat times** and **Store**, the remaining settings are gro
 3. Select **Save** to store the chosen game. Nothing is saved until then.
 4. To go back to automatic matching, empty the number field, select
    **Apply HLTB game**, then select **Save**.
+
+![HowLongToBeat tab in Edit Metadata showing manual search and Search filter](../../assets/decky-metadata-hltb-search.png?cacheBuster=20261216)
 
 Per-game HLTB choices apply on Library game pages. Steam Store pages always use
 automatic matching.

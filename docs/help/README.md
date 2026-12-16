@@ -13,6 +13,7 @@ setup steps.
 
 - [Choose a compatibility status](compatibility-status.md) — set a default for your library or a label for one game.
 - [Show ProtonDB ratings](protondb-badges.md) — choose badges for covers, game pages, and the Steam Store.
+- [Mark games as finished](finished-badges.md) — track finished games and customize cover badges and PlayTime tags.
 - [Show HowLongToBeat times](hltb.md) — show how long games take to finish, on game pages and on Steam Store pages.
 - [Watch game trailers](game-trailers.md) — turn trailers on and set sound, video quality, and controls.
 - [Mini achievements](updates-and-troubleshooting.md#mini-achievements) — show an achievement progress row and avoid conflicts with Decky UI Restored.
@@ -21,8 +22,8 @@ setup steps.
 
 ## Track play time
 
-- [Track your play time](playtime.md) — record time for Steam and non-Steam games, view reports, and manage tracking.
-- [Sync play time between devices](playtime-sync.md) — set up Syncthing or Cloudflare R2 and troubleshoot syncing.
+- [Track your play time](playtime.md) — record time for Steam and non-Steam games, view reports, back up your history, and manage tracking.
+- [Sync play time between devices](playtime-sync.md) — set up Folder sync (Syncthing, Dropbox, Nextcloud, rclone) or Cloudflare R2 and troubleshoot syncing.
 
 
 ## Keep it working
@@ -30,4 +31,4 @@ setup steps.
 - [Library scrolling performance on SteamOS](scroll-performance.md) — understand what drives Library scrolling hitches and review SteamOS, CSS Loader, artwork, and badge options.
 - [Updates and troubleshooting](updates-and-troubleshooting.md) — check for updates, find versions and logs, and get help with common problems.
 
-Select **Decky Metadata** in the Decky Quick Access Menu to open **Settings** directly. Settings has tabs for Metadata, Artwork, Compatibility status, ProtonDB badges, HLTB times, Game trailers, Mini achievements, PlayTime, and Context menu. Logs, Updates, and Versions are after a separator. Press **B** to return from a settings page to the tab list; press **B** again to close Settings and return to the Decky Quick Access Menu. Changes apply at once.
+Select **Decky Metadata** in the Decky Quick Access Menu to open **Settings** directly. Settings has tabs for Metadata, Artwork, Compatibility status, ProtonDB badges, Finished badges, HLTB times, Game trailers, Mini achievements, PlayTime, and Context menu. Logs, Updates, and Versions are after a separator. Press **B** to return from a settings page to the tab list; press **B** again to close Settings and return to the Decky Quick Access Menu. Changes apply at once.

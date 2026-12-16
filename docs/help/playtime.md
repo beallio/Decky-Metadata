@@ -20,6 +20,11 @@ every account's PlayTime data and sync settings.
    PlayTime is a tab there.
 2. Open **PlayTime** and check the **Active Steam account**.
 3. Turn on **Enable PlayTime**.
+4. Leave **Show in context menu** on if you want a **PlayTime Activity...**
+   shortcut right in each game's **Options** menu (it stays greyed out until
+   that game has recorded playtime).
+
+![PlayTime settings tab showing Enable PlayTime, Show in context menu, and Reports & tools](../../assets/decky-metadata-playtime-settings.png?cacheBuster=20261216)
 
 If the separate **PlayTime** Decky plugin is installed and enabled, Decky
 Metadata shows a notice and does not record time. Disable or uninstall that
@@ -44,16 +49,26 @@ report changes as soon as you move to one; you do not need to press **A**. The
 summary shows **Total**, **Daily average**, **Active days**, and **Sessions**.
 
 Select a game to open its **Game activity**. Select a day in the **By day** bars
-to open that day's **Daily report**.
+to open that day's **Daily report**. You can also open any game's activity
+screen directly from its **Options** menu (**PlayTime Activity...**) or from
+**Edit Metadata... → PlayTime**.
+
+![PlayTime Monthly report with playtime share bar, daily chart, and games list](../../assets/decky-metadata-playtime-reports.png?cacheBuster=20261216)
+
+![PlayTime Game Activity showing yearly breakdown, sessions, and Finished toggle](../../assets/decky-metadata-playtime-activity.png?cacheBuster=20261216)
 
 ### Filters and totals
 
 **Filter** narrows the **Games** list only. You can search by game, then limit by
-**Library source**, **Activity**, or **Minimum playtime**. The summary totals,
+**Library source**, **Activity**, **Finished status** (**All games**,
+**Finished**, or **Unfinished**), or **Minimum playtime**. The summary totals,
 share bar, and percentages still cover the full period. Remove a filter from
 its chip, or select **Clear filters**.
 
-Sorting changes the order of the game list only.
+Sorting changes the order of the game list only. You can also mark or unmark any
+game as **Finished** directly from a report row's **Options** menu or from the
+**Mark as Finished** / **Finished** button at the top of its **Game activity**
+screen. See [Mark games as finished](finished-badges.md).
 
 ### Daily report
 
@@ -72,6 +87,8 @@ Open **Settings → PlayTime → Manage playtime** and select **Manage**. Search
 a tracked game, or select **+ Add library game** and type part of a title to
 find a game with no recorded time. Select the game, set its total and choose
 **Apply**. Games marked **Hidden** or **Ignore** do not appear.
+
+![Manage playtime screen showing tracked games, Add library game, and Clean up short sessions](../../assets/decky-metadata-playtime-manage.png?cacheBuster=20261216)
 
 **Adjust total** shows the current total and the new total. Use the quick
 buttons, the steppers, or **Use steppers** / **Type exact time** to set a
@@ -139,23 +156,21 @@ interval passes.
 ## Backup & export
 
 Open **Settings → PlayTime → Backup & export** to back up or export the active
-Steam account's play-time history. Exports save to **Downloads**
-(`/home/deck/Downloads`) by default, or you can select **Choose folder** to
-pick another location.
+Steam account's play-time history. Exports save to your **Downloads** folder by
+default, or you can select **Choose folder** to pick another location.
 
-- **Full backup (.zip):** Creates a lossless `.zip` archive containing a clean
-  `playtime.db` snapshot (sessions, game dictionary, associations, tracking
-  rules, and finished flags), preserved covers for removed non-Steam games, and
-  `manifest.json`.
-- **Export JSON:** Writes a structured `.json` file with per-game summaries,
-  finished flags, individual sessions, associations, and tracking rules.
-- **Export CSV:** Writes a spreadsheet-friendly `.csv` summary of playtime
-  totals, session counts, first/last played dates, and finished status per game.
-- **Restore backup:** Select a Decky Metadata `.zip` backup or a SQLite `.db`
-  file, review its contents, and choose **Merge with current data** (recommended
-  — keeps newer local sessions while adding missing history) or **Replace
-  current data**. Decky Metadata automatically saves a pre-restore safety backup
-  before changing your database.
+- **Full backup (.zip):** Saves everything in one restorable archive — your
+  sessions, game list, linked games, tracking rules, finished flags, and
+  preserved covers for removed non-Steam games.
+- **Export JSON:** Saves a readable JSON file with your games, sessions,
+  linked groups, tracking rules, and finished flags.
+- **Export CSV:** Saves a spreadsheet-friendly CSV summary of playtime totals,
+  session counts, first/last played dates, and finished status for each game.
+- **Restore backup:** Pick a Decky Metadata `.zip` backup (or a `.db` database
+  file), review how many games and sessions it contains, and choose **Merge with
+  current data** (recommended — keeps newer local sessions while filling in
+  missing history) or **Replace current data**. Decky Metadata automatically
+  saves a safety backup first before making any changes.
 
 ## Import old PlayTime plugin data
 
