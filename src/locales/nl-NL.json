@@ -1023,6 +1023,8 @@
     "title": "PlayTime",
     "enableLabel": "PlayTime inschakelen",
     "enableDescription": "Registreer speeltijd voor het actieve Steam-account.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Actief Steam-account",
     "loading": "Laden...",
     "toolsHeading": "Rapporten en hulpmiddelen",

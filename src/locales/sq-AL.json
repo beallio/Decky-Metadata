@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "Aktivizo PlayTime",
     "enableDescription": "Regjistro kohën e lojës për llogarinë aktive Steam.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Llogaria aktive Steam",
     "loading": "Po ngarkohet...",
     "toolsHeading": "Raporte dhe mjete",

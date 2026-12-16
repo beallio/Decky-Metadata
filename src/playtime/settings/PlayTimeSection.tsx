@@ -435,6 +435,15 @@ export function PlayTimeSection() {
         disabled={controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled)}
         onChange={(enabled) => updateSetting("enabled", enabled)}
       />
+      {settings.enabled ? (
+        <ToggleField
+          label={t("playtimeSetup.contextMenuLabel")}
+          description={t("playtimeSetup.contextMenuDescription")}
+          checked={settings.contextMenu}
+          disabled={controlsDisabled}
+          onChange={(contextMenu) => updateSetting("contextMenu", contextMenu)}
+        />
+      ) : null}
       {!snapshot.settingsLoaded ? <Field focusable={false} childrenLayout="below"><div>{t("playtimeSetup.loading")}</div></Field> : null}
       {notice ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("warning")}>{notice}</div></Field> : null}
       {snapshot.lastError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{snapshot.lastError}</div></Field> : null}

@@ -93,12 +93,13 @@ const finishedCtrl = vi.hoisted(() => ({
 const playtimeCtrl = vi.hoisted(() => ({
   settingsLoaded: false,
   enabled: false,
+  contextMenu: true,
   conflictPluginName: null as string | null,
   currentUser: "76561198000000001" as string | null,
   playedAppIds: new Set<number>([100, 200]),
   getSnapshot: vi.fn(() => ({
     settingsLoaded: playtimeCtrl.settingsLoaded,
-    settings: { enabled: playtimeCtrl.enabled },
+    settings: { enabled: playtimeCtrl.enabled, contextMenu: playtimeCtrl.contextMenu },
     conflict: { pluginName: playtimeCtrl.conflictPluginName, detectionAvailable: true },
     currentUser: playtimeCtrl.currentUser,
   })),
@@ -220,6 +221,7 @@ describe("contextMenuPatch", () => {
     finishedCtrl.contextMenu = true;
     playtimeCtrl.settingsLoaded = false;
     playtimeCtrl.enabled = false;
+    playtimeCtrl.contextMenu = true;
     playtimeCtrl.conflictPluginName = null;
     playtimeCtrl.currentUser = "76561198000000001";
     playtimeCtrl.playedAppIds = new Set([100, 200]);
@@ -502,6 +504,17 @@ describe("contextMenuPatch", () => {
     // No signed-in user
     playtimeCtrl.conflictPluginName = null;
     playtimeCtrl.currentUser = null;
+    new LibraryContextMenu(100).render();
+    expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      "properties",
+    ]);
+
+    // Context menu setting disabled
+    playtimeCtrl.currentUser = "76561198000000001";
+    playtimeCtrl.contextMenu = false;
     new LibraryContextMenu(100).render();
     expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
       "launch",

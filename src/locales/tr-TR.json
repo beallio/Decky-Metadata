@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "PlayTime'ı etkinleştir",
     "enableDescription": "Etkin Steam hesabının oyun süresini kaydet.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Etkin Steam hesabı",
     "loading": "Yükleniyor...",
     "toolsHeading": "Raporlar ve araçlar",

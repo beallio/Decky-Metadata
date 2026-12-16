@@ -7,9 +7,16 @@ import {
 } from "../../deckyFilePicker";
 import { translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
+import type { CSSProperties } from "react";
 import { PLAYTIME_MODAL_SCROLL_STYLE, PlayTimeScrollPanel } from "../components/PlayTimeScrollPanel";
 import { syncFolderSetup } from "../api";
 import type { PlaytimeSyncStatus } from "../api";
+
+const FOLDER_SYNC_MODAL_SCROLL_CLASS = "decky-metadata-folder-sync-modal-scroll";
+const FOLDER_SYNC_MODAL_SCROLL_STYLE: CSSProperties = {
+  ...PLAYTIME_MODAL_SCROLL_STYLE,
+  scrollPaddingTop: "56px",
+};
 
 type FolderSyncSetupModalProps = {
   status: PlaytimeSyncStatus | null;
@@ -86,17 +93,36 @@ export function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }:
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
   >
-    <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
+    <PlayTimeScrollPanel
+      className={FOLDER_SYNC_MODAL_SCROLL_CLASS}
+      flow-children="column"
+      style={FOLDER_SYNC_MODAL_SCROLL_STYLE}
+    >
       <DialogControlsSection style={{ marginTop: 0 }}>
-        <Field
-          label={t("playtimeSetup.folderSyncHowItWorksTitle")}
-          description={t("playtimeSetup.folderSyncHowItWorksBody")}
-          focusable={false}
-        />
+        <div
+          onFocusCapture={(event) => {
+            let node: HTMLElement | null = event.currentTarget.parentElement;
+            while (node) {
+              if (node.classList?.contains(FOLDER_SYNC_MODAL_SCROLL_CLASS) || node.scrollTop > 0) {
+                node.scrollTop = 0;
+                if (node.classList?.contains(FOLDER_SYNC_MODAL_SCROLL_CLASS)) break;
+              }
+              node = node.parentElement;
+            }
+          }}
+        >
+          <Field
+            label={t("playtimeSetup.folderSyncHowItWorksTitle")}
+            description={t("playtimeSetup.folderSyncHowItWorksBody")}
+            focusable
+            highlightOnFocus
+          />
+        </div>
         <Field
           label={t("playtimeSetup.folderSyncPath")}
           description={effectivePath || t("playtimeSetup.folderSyncDefaultPath")}
-          focusable={false}
+          focusable
+          highlightOnFocus
         />
         <ButtonItem
           layout="inline"

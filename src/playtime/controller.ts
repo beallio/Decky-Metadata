@@ -18,6 +18,7 @@ import { PlaytimeSessionTracker, type TrackerPort } from "./sessionTracker";
 
 export const DEFAULT_PLAYTIME_SETTINGS: PlaytimeSettings = {
   enabled: false,
+  contextMenu: true,
   reminderToTakeBreaksInterval: -1,
   displayTime: { showTimeInHours: true, showSeconds: false },
   coverScale: 1,

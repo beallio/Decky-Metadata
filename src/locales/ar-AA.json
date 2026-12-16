@@ -1016,6 +1016,8 @@
     "title": "PlayTime",
     "enableLabel": "تفعيل PlayTime",
     "enableDescription": "سجّل وقت اللعب لحساب Steam النشط.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "حساب Steam النشط",
     "loading": "جارٍ التحميل...",
     "toolsHeading": "التقارير والأدوات",

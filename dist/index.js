@@ -3808,6 +3808,8 @@ var playtimeSetup$o = {
 	title: "PlayTime",
 	enableLabel: "تفعيل PlayTime",
 	enableDescription: "سجّل وقت اللعب لحساب Steam النشط.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "حساب Steam النشط",
 	loading: "جارٍ التحميل...",
 	toolsHeading: "التقارير والأدوات",
@@ -5420,6 +5422,8 @@ var playtimeSetup$n = {
 	title: "PlayTime",
 	enableLabel: "Включване на PlayTime",
 	enableDescription: "Записване на времето за игра за активния Steam акаунт.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Активен Steam акаунт",
 	loading: "Зареждане...",
 	toolsHeading: "Отчети и инструменти",
@@ -7002,6 +7006,8 @@ var playtimeSetup$m = {
 	title: "PlayTime",
 	enableLabel: "Povolit PlayTime",
 	enableDescription: "Zaznamenávejte herní čas pro aktivní účet Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Aktivní účet Steam",
 	loading: "Načítání...",
 	toolsHeading: "Přehledy a nástroje",
@@ -8598,6 +8604,8 @@ var playtimeSetup$l = {
 	title: "PlayTime",
 	enableLabel: "PlayTime aktivieren",
 	enableDescription: "Spielzeit für das aktive Steam-Konto aufzeichnen.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Aktives Steam-Konto",
 	loading: "Wird geladen...",
 	toolsHeading: "Berichte und Werkzeuge",
@@ -10178,6 +10186,8 @@ var playtimeSetup$k = {
 	title: "PlayTime",
 	enableLabel: "Ενεργοποίηση PlayTime",
 	enableDescription: "Καταγραφή χρόνου παιχνιδιού για τον ενεργό λογαριασμό Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Ενεργός λογαριασμός Steam",
 	loading: "Φόρτωση...",
 	toolsHeading: "Αναφορές και εργαλεία",
@@ -11758,6 +11768,8 @@ var playtimeSetup$j = {
 	title: "PlayTime",
 	enableLabel: "Enable PlayTime",
 	enableDescription: "Record playtime for the active Steam account.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Active Steam account",
 	loading: "Loading...",
 	toolsHeading: "Reports & tools",
@@ -13339,6 +13351,8 @@ var playtimeSetup$i = {
 	title: "PlayTime",
 	enableLabel: "Activar PlayTime",
 	enableDescription: "Registrar el tiempo de juego de la cuenta de Steam activa.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Cuenta de Steam activa",
 	loading: "Cargando...",
 	toolsHeading: "Informes y herramientas",
@@ -14927,6 +14941,8 @@ var playtimeSetup$h = {
 	title: "PlayTime",
 	enableLabel: "Ota PlayTime käyttöön",
 	enableDescription: "Tallenna aktiivisen Steam-tilin peliaika.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Aktiivinen Steam-tili",
 	loading: "Ladataan...",
 	toolsHeading: "Raportit ja työkalut",
@@ -16508,6 +16524,8 @@ var playtimeSetup$g = {
 	title: "PlayTime",
 	enableLabel: "Activer PlayTime",
 	enableDescription: "Enregistrer le temps de jeu du compte Steam actif.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Compte Steam actif",
 	loading: "Chargement...",
 	toolsHeading: "Rapports et outils",
@@ -18097,6 +18115,8 @@ var playtimeSetup$f = {
 	title: "PlayTime",
 	enableLabel: "Attiva PlayTime",
 	enableDescription: "Registra il tempo di gioco per l'account Steam attivo.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Account Steam attivo",
 	loading: "Caricamento...",
 	toolsHeading: "Resoconti e strumenti",
@@ -19695,6 +19715,8 @@ var playtimeSetup$e = {
 	title: "PlayTime",
 	enableLabel: "PlayTimeを有効にする",
 	enableDescription: "アクティブなSteamアカウントのプレイ時間を記録します。",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "アクティブなSteamアカウント",
 	loading: "読み込み中...",
 	toolsHeading: "レポートとツール",
@@ -21267,6 +21289,8 @@ var playtimeSetup$d = {
 	title: "PlayTime",
 	enableLabel: "PlayTime-ის ჩართვა",
 	enableDescription: "აქტიური Steam ანგარიშის თამაშის დროის ჩაწერა.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "აქტიური Steam ანგარიში",
 	loading: "იტვირთება...",
 	toolsHeading: "ანგარიშები და ხელსაწყოები",
@@ -22846,6 +22870,8 @@ var playtimeSetup$c = {
 	title: "PlayTime",
 	enableLabel: "PlayTime 사용",
 	enableDescription: "현재 Steam 계정의 플레이 시간을 기록합니다.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "현재 Steam 계정",
 	loading: "불러오는 중...",
 	toolsHeading: "보고서 및 도구",
@@ -24418,6 +24444,8 @@ var playtimeSetup$b = {
 	title: "PlayTime",
 	enableLabel: "PlayTime inschakelen",
 	enableDescription: "Registreer speeltijd voor het actieve Steam-account.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Actief Steam-account",
 	loading: "Laden...",
 	toolsHeading: "Rapporten en hulpmiddelen",
@@ -26000,6 +26028,8 @@ var playtimeSetup$a = {
 	title: "PlayTime",
 	enableLabel: "Włącz PlayTime",
 	enableDescription: "Zapisuj czas gry dla aktywnego konta Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Aktywne konto Steam",
 	loading: "Wczytywanie...",
 	toolsHeading: "Raporty i narzędzia",
@@ -27586,6 +27616,8 @@ var playtimeSetup$9 = {
 	title: "PlayTime",
 	enableLabel: "Ativar PlayTime",
 	enableDescription: "Registrar o tempo de jogo da conta Steam ativa.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Conta Steam ativa",
 	loading: "Carregando...",
 	toolsHeading: "Relatórios e ferramentas",
@@ -29175,6 +29207,8 @@ var playtimeSetup$8 = {
 	title: "PlayTime",
 	enableLabel: "Ativar PlayTime",
 	enableDescription: "Registar o tempo de jogo da conta Steam ativa.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Conta Steam ativa",
 	loading: "A carregar...",
 	toolsHeading: "Relatórios e ferramentas",
@@ -30764,6 +30798,8 @@ var playtimeSetup$7 = {
 	title: "PlayTime",
 	enableLabel: "Activează PlayTime",
 	enableDescription: "Înregistrează timpul de joc pentru contul Steam activ.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Cont Steam activ",
 	loading: "Se încarcă...",
 	toolsHeading: "Rapoarte și instrumente",
@@ -32354,6 +32390,8 @@ var playtimeSetup$6 = {
 	title: "PlayTime",
 	enableLabel: "Включить PlayTime",
 	enableDescription: "Записывать время игры для активного аккаунта Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Активный аккаунт Steam",
 	loading: "Загрузка...",
 	toolsHeading: "Отчёты и инструменты",
@@ -33950,6 +33988,8 @@ var playtimeSetup$5 = {
 	title: "PlayTime",
 	enableLabel: "Aktivizo PlayTime",
 	enableDescription: "Regjistro kohën e lojës për llogarinë aktive Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Llogaria aktive Steam",
 	loading: "Po ngarkohet...",
 	toolsHeading: "Raporte dhe mjete",
@@ -35530,6 +35570,8 @@ var playtimeSetup$4 = {
 	title: "PlayTime",
 	enableLabel: "Aktivera PlayTime",
 	enableDescription: "Spela in speltid för det aktiva Steam-kontot.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Aktivt Steam-konto",
 	loading: "Läser in...",
 	toolsHeading: "Rapporter och verktyg",
@@ -37110,6 +37152,8 @@ var playtimeSetup$3 = {
 	title: "PlayTime",
 	enableLabel: "PlayTime'ı etkinleştir",
 	enableDescription: "Etkin Steam hesabının oyun süresini kaydet.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Etkin Steam hesabı",
 	loading: "Yükleniyor...",
 	toolsHeading: "Raporlar ve araçlar",
@@ -38692,6 +38736,8 @@ var playtimeSetup$2 = {
 	title: "PlayTime",
 	enableLabel: "Увімкнути PlayTime",
 	enableDescription: "Записувати час гри для активного облікового запису Steam.",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "Активний обліковий запис Steam",
 	loading: "Завантаження...",
 	toolsHeading: "Звіти й інструменти",
@@ -40287,6 +40333,8 @@ var playtimeSetup$1 = {
 	title: "PlayTime",
 	enableLabel: "启用 PlayTime",
 	enableDescription: "记录当前 Steam 账户的游戏时间。",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "当前 Steam 账户",
 	loading: "正在加载...",
 	toolsHeading: "报告和工具",
@@ -41858,6 +41906,8 @@ var playtimeSetup = {
 	title: "PlayTime",
 	enableLabel: "啟用 PlayTime",
 	enableDescription: "記錄目前 Steam 帳戶的遊戲時間。",
+	contextMenuLabel: "Show in context menu",
+	contextMenuDescription: "Show PlayTime Activity... in each game’s context menu.",
 	activeAccount: "目前 Steam 帳戶",
 	loading: "正在載入...",
 	toolsHeading: "報告與工具",
@@ -51381,6 +51431,7 @@ class PlaytimeSessionTracker {
 
 const DEFAULT_PLAYTIME_SETTINGS = {
     enabled: false,
+    contextMenu: true,
     reminderToTakeBreaksInterval: -1,
     displayTime: { showTimeInHours: true, showSeconds: false },
     coverScale: 1,
@@ -59424,6 +59475,7 @@ const insertOurEntry = (items, appId) => {
     const playtimeSnapshot = playtimeController.getSnapshot?.();
     const showPlaytimeActivityEntry = Boolean(playtimeSnapshot?.settingsLoaded
         && playtimeSnapshot.settings?.enabled
+        && playtimeSnapshot.settings.contextMenu !== false
         && !playtimeSnapshot.conflict?.pluginName
         && playtimeSnapshot.currentUser);
     if (showPlaytimeActivityEntry) {
@@ -65723,6 +65775,11 @@ function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled = fals
                 }) })] });
 }
 
+const FOLDER_SYNC_MODAL_SCROLL_CLASS = "decky-metadata-folder-sync-modal-scroll";
+const FOLDER_SYNC_MODAL_SCROLL_STYLE = {
+    ...PLAYTIME_MODAL_SCROLL_STYLE,
+    scrollPaddingTop: "56px",
+};
 function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }) {
     const t = useT();
     const isActive = status?.mode === "folder";
@@ -65786,7 +65843,17 @@ function FolderSyncSetupModal({ status, onSaved, onTurnOff, closeModal }) {
     };
     return SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t("playtimeSetup.configureFolderSync"), strOKButtonText: t(isActive ? "editor.save" : "playtimeSetup.enableFolderSyncAction"), strCancelButtonText: t("editor.artwork.cancelAction"), bOKDisabled: busy || picking, bCancelDisabled: busy, bDisableBackgroundDismiss: busy, onOK: save, onCancel: () => { if (!busy)
             closeModal?.(); }, onEscKeypress: () => { if (!busy)
-            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { style: PLAYTIME_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncHowItWorksTitle"), description: t("playtimeSetup.folderSyncHowItWorksBody"), focusable: false }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: effectivePath || t("playtimeSetup.folderSyncDefaultPath"), focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncLocation"), disabled: busy || picking, onClick: () => void chooseFolder(), children: t("playtimeSetup.chooseFolderAction") }), isCustomPath ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncResetLabel"), disabled: busy || picking, onClick: () => setSelectedPath(""), children: t("playtimeSetup.useDefaultFolderAction") }) : null, isActive && onTurnOff ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.disconnectFolderLabel"), disabled: busy || picking, onClick: onTurnOff, children: t("playtimeSetup.disconnectFolderAction") }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
+            closeModal?.(); }, children: SP_JSX.jsx(PlayTimeScrollPanel, { className: FOLDER_SYNC_MODAL_SCROLL_CLASS, "flow-children": "column", style: FOLDER_SYNC_MODAL_SCROLL_STYLE, children: SP_JSX.jsxs(DFL.DialogControlsSection, { style: { marginTop: 0 }, children: [SP_JSX.jsx("div", { onFocusCapture: (event) => {
+                            let node = event.currentTarget.parentElement;
+                            while (node) {
+                                if (node.classList?.contains(FOLDER_SYNC_MODAL_SCROLL_CLASS) || node.scrollTop > 0) {
+                                    node.scrollTop = 0;
+                                    if (node.classList?.contains(FOLDER_SYNC_MODAL_SCROLL_CLASS))
+                                        break;
+                                }
+                                node = node.parentElement;
+                            }
+                        }, children: SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncHowItWorksTitle"), description: t("playtimeSetup.folderSyncHowItWorksBody"), focusable: true, highlightOnFocus: true }) }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: effectivePath || t("playtimeSetup.folderSyncDefaultPath"), focusable: true, highlightOnFocus: true }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncLocation"), disabled: busy || picking, onClick: () => void chooseFolder(), children: t("playtimeSetup.chooseFolderAction") }), isCustomPath ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.folderSyncResetLabel"), disabled: busy || picking, onClick: () => setSelectedPath(""), children: t("playtimeSetup.useDefaultFolderAction") }) : null, isActive && onTurnOff ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.disconnectFolderLabel"), disabled: busy || picking, onClick: onTurnOff, children: t("playtimeSetup.disconnectFolderAction") }) : null, error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
 const ProgressField = DFL.ProgressBarWithInfo;
@@ -66358,7 +66425,7 @@ function PlayTimeSection() {
     const folderActive = syncStatus?.mode === "folder";
     const folderPathDisplay = syncStatus?.folder.path || syncStatus?.folder.default_path || "";
     const peerFileCount = syncStatus?.folder.peer_file_count ?? 0;
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), folderActive && folderPathDisplay ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: folderPathDisplay, focusable: false, children: t("playtimeSetup.folderPeerFiles", { count: peerFileCount, value: formatNumber(peerFileCount) }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_folder"), description: folderActive ? undefined : t("playtimeSetup.folderSyncButtonDescription"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openFolderSyncSetup, children: t(folderActive ? "playtimeScreens.manageAction" : "playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: () => confirmDisconnect("r2"), children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.backupHeading") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupDestinationLabel"), description: exportDir || DEFAULT_DOWNLOADS_PATH, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupChooseFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void chooseExportFolder(), children: t("playtimeSetup.chooseFolderAction") }), exportDir ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupResetFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => setExportDir(""), children: t("playtimeSetup.useDownloadsAction") }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupCreateLabel"), description: t("playtimeSetup.backupCreateHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("zip"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "zip", children: backupBusy === "zip" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupCreateAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportJsonLabel"), description: t("playtimeSetup.backupExportJsonHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("json"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "json", children: backupBusy === "json" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportJsonAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportCsvLabel"), description: t("playtimeSetup.backupExportCsvHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("csv"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "csv", children: backupBusy === "csv" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportCsvAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupRestoreLabel"), description: t("playtimeSetup.backupRestoreHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void startRestore(), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "restore", children: t("playtimeSetup.backupRestoreAction") }) }), backupResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(backupResult.tone), children: backupResult.text }) }) : null] }), canImport || scanError ? SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), description: t("playtimeSetup.importFromPlayTimeHint"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] }) : null] }) : null] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), settings.enabled ? (SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.contextMenuLabel"), description: t("playtimeSetup.contextMenuDescription"), checked: settings.contextMenu, disabled: controlsDisabled, onChange: (contextMenu) => updateSetting("contextMenu", contextMenu) })) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), folderActive && folderPathDisplay ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.folderSyncPath"), description: folderPathDisplay, focusable: false, children: t("playtimeSetup.folderPeerFiles", { count: peerFileCount, value: formatNumber(peerFileCount) }) }) : null, syncStatus ? SP_JSX.jsx(DeviceFreshnessList, { status: syncStatus, peerStatuses: setup.peerStatuses, scope: settings.scope, disabled: toolsDisabled || !snapshot.currentUser, onScopeChange: (scope) => updateSetting("scope", scope) }) : null, syncFailure ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: syncFailure }) }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_folder"), description: folderActive ? undefined : t("playtimeSetup.folderSyncButtonDescription"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncLoading, onClick: openFolderSyncSetup, children: t(folderActive ? "playtimeScreens.manageAction" : "playtimeSetup.configureAction") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.syncMode_r2"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || r2Busy || syncLoading, onClick: () => void importR2Credentials(), children: t("playtimeSetup.importR2Credentials") }), syncStatus?.r2.configured ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.r2Connection"), disabled: toolsDisabled || !snapshot.currentUser || syncLoading, onClick: openR2Test, children: t("playtimeSetup.testConnection") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: `${t("playtimeSetup.r2Bucket")}: ${syncStatus.r2.bucket || t("common.unknown")}`, disabled: toolsDisabled || !snapshot.currentUser, onClick: () => confirmDisconnect("r2"), children: t("playtimeSetup.disconnectR2") })] }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.manualSync"), disabled: toolsDisabled || !snapshot.currentUser || !syncStatus || syncBusy || syncLoading || syncStatus.mode === "none", onClick: () => void runSyncNow(), children: SP_JSX.jsx(ButtonLabel, { busy: syncBusy, children: syncBusy ? t("playtimeSetup.syncing") : syncResult?.tone === "error" ? t("playtimeSetup.retry") : t("playtimeSetup.syncNow") }) }), syncResult?.tone === "success" ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("success"), children: syncResult.text }) }) : null] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.backupHeading") }), SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.backupDestinationLabel"), description: exportDir || DEFAULT_DOWNLOADS_PATH, focusable: false }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupChooseFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void chooseExportFolder(), children: t("playtimeSetup.chooseFolderAction") }), exportDir ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupResetFolderLabel"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => setExportDir(""), children: t("playtimeSetup.useDownloadsAction") }) : null, SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupCreateLabel"), description: t("playtimeSetup.backupCreateHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("zip"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "zip", children: backupBusy === "zip" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupCreateAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportJsonLabel"), description: t("playtimeSetup.backupExportJsonHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("json"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "json", children: backupBusy === "json" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportJsonAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupExportCsvLabel"), description: t("playtimeSetup.backupExportCsvHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void runExport("csv"), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "csv", children: backupBusy === "csv" ? t("playtimeSetup.backupExporting") : t("playtimeSetup.backupExportCsvAction") }) }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.backupRestoreLabel"), description: t("playtimeSetup.backupRestoreHint"), disabled: toolsDisabled || !snapshot.currentUser || backupBusy !== null, onClick: () => void startRestore(), children: SP_JSX.jsx(ButtonLabel, { busy: backupBusy === "restore", children: t("playtimeSetup.backupRestoreAction") }) }), backupResult ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(backupResult.tone), children: backupResult.text }) }) : null] }), canImport || scanError ? SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.importExisting") }), scanError ? SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: scanError }) }) : null, canImport ? SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("playtimeSetup.importFromPlayTime"), description: t("playtimeSetup.importFromPlayTimeHint"), disabled: toolsDisabled || !snapshot.currentUser, onClick: openImportWizard, children: t("playtimeSetup.importAction") }) : null] }) : null] }) : null] });
 }
 
 function VersionsBody({ pluginVersion, deckyVersion, steamosVersion, controllerTypes, }) {

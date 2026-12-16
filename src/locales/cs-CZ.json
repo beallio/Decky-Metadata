@@ -1014,6 +1014,8 @@
     "title": "PlayTime",
     "enableLabel": "Povolit PlayTime",
     "enableDescription": "Zaznamenávejte herní čas pro aktivní účet Steam.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Aktivní účet Steam",
     "loading": "Načítání...",
     "toolsHeading": "Přehledy a nástroje",

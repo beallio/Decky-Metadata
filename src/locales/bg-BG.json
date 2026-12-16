@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "Включване на PlayTime",
     "enableDescription": "Записване на времето за игра за активния Steam акаунт.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Активен Steam акаунт",
     "loading": "Зареждане...",
     "toolsHeading": "Отчети и инструменти",

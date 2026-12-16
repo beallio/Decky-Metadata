@@ -51,8 +51,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   Hidden and ignored games no longer appear as games with no recorded time.
 
 - **Play-time tracking.** Added optional, per-Steam-account play-time tracking
-  for Steam and non-Steam games, with reports, per-game controls, a **PlayTime
-  Activity...** shortcut in each game's context menu, import from
+  for Steam and non-Steam games, with reports, per-game controls, an optional
+  **PlayTime Activity...** shortcut in each game's context menu (enabled by
+  default under **Settings → PlayTime**), import from
   the separate PlayTime plugin, shared cover artwork caching for removed
   non-Steam games across Reports and Game Activity, and device sync with
   Syncthing or Cloudflare R2.

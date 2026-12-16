@@ -1022,6 +1022,8 @@
     "title": "PlayTime",
     "enableLabel": "PlayTime 사용",
     "enableDescription": "현재 Steam 계정의 플레이 시간을 기록합니다.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "현재 Steam 계정",
     "loading": "불러오는 중...",
     "toolsHeading": "보고서 및 도구",

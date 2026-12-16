@@ -5,6 +5,7 @@ const harness = vi.hoisted(() => {
   const state = {
     settings: {
       enabled: false,
+      contextMenu: true,
       reminderToTakeBreaksInterval: -1,
       displayTime: { showTimeInHours: true, showSeconds: false },
       coverScale: 1,
@@ -231,6 +232,7 @@ beforeEach(async () => {
   harness.snapshot = {
     settings: {
       enabled: true,
+      contextMenu: true,
       reminderToTakeBreaksInterval: -1,
       displayTime: { showTimeInHours: true, showSeconds: false },
       coverScale: 1,
@@ -291,6 +293,7 @@ describe("PlayTime settings setup", () => {
 
     expect(toggle.props?.checked).toBe(false);
     expect(toggle.props?.disabled).toBe(false);
+    expect(control(tree, "ToggleField", "playtimeSetup.contextMenuLabel")).toBeUndefined();
     expect(toolButtons(tree)).toHaveLength(0);
     expect(nodes(tree).some((node) => node.type === "DropdownItem")).toBe(false);
     expect(control(tree, "ButtonItem", "playtimeSetup.testConnection")).toBeUndefined();
@@ -305,6 +308,7 @@ describe("PlayTime settings setup", () => {
     toggle.props?.onChange(true);
     expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({
       enabled: true,
+      contextMenu: true,
       reminderToTakeBreaksInterval: -1,
       displayTime: { showTimeInHours: true, showSeconds: false },
       coverScale: 1,
@@ -349,6 +353,17 @@ describe("PlayTime settings setup", () => {
 
     scope.props?.onChange({ data: "device" });
     expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ scope: "device" }));
+  });
+
+  it("shows the PlayTime context menu toggle when enabled and saves changes", async () => {
+    const tree = await mountedSection();
+    const toggle = control(tree, "ToggleField", "playtimeSetup.contextMenuLabel")!;
+    expect(toggle).toBeDefined();
+    expect(toggle.props?.checked).toBe(true);
+    expect(toggle.props?.disabled).toBe(false);
+
+    toggle.props?.onChange(false);
+    expect(harness.controller.setSettings).toHaveBeenCalledWith(expect.objectContaining({ contextMenu: false }));
   });
 
   it("configures folder sync with default or custom folder and disables Cancel while busy", async () => {
@@ -415,6 +430,8 @@ describe("PlayTime settings setup", () => {
 
     const manageModal = modalComponent();
     expect(nodes(manageModal).find((node) => node.type === "ConfirmModal")?.props?.strOKButtonText).toBe("editor.save");
+    const manageScroll = nodes(manageModal).find((node) => node.type === "ScrollPanel")!;
+    expect(manageScroll.props?.["flow-children"]).toBe("column");
     const manageLabels = nodes(manageModal)
       .filter((node) => (node.type === "Field" || node.type === "ButtonItem") && typeof node.props?.label === "string")
       .map((node) => node.props?.label);
@@ -422,6 +439,23 @@ describe("PlayTime settings setup", () => {
     expect(manageLabels.indexOf("playtimeSetup.folderSyncHowItWorksTitle")).toBeLessThan(
       manageLabels.indexOf("playtimeSetup.folderSyncPath"),
     );
+    const topInfoField = nodes(manageModal).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.folderSyncHowItWorksTitle")!;
+    const pathField = nodes(manageModal).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.folderSyncPath")!;
+    expect(topInfoField.props?.focusable).toBe(true);
+    expect(topInfoField.props?.highlightOnFocus).toBe(true);
+    expect(pathField.props?.focusable).toBe(true);
+    expect(pathField.props?.highlightOnFocus).toBe(true);
+    // Focusing the top field snaps the modal scroll container back to the top.
+    const topWrapper = nodes(manageModal).find((node) => node.type === "div" && typeof node.props?.onFocusCapture === "function")!;
+    const mockScrollEl = {
+      scrollTop: 220,
+      classList: { contains: (cls: string) => cls === "decky-metadata-folder-sync-modal-scroll" },
+      parentElement: null,
+    };
+    (topWrapper.props?.onFocusCapture as (event: unknown) => void)({
+      currentTarget: { parentElement: mockScrollEl },
+    });
+    expect(mockScrollEl.scrollTop).toBe(0);
     const turnOffBtn = nodes(manageModal).find((node) => node.type === "ButtonItem" && node.props?.label === "playtimeSetup.disconnectFolderLabel")!;
     turnOffBtn.props?.onClick();
 

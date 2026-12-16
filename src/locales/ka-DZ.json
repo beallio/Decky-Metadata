@@ -1023,6 +1023,8 @@
     "title": "PlayTime",
     "enableLabel": "PlayTime-ის ჩართვა",
     "enableDescription": "აქტიური Steam ანგარიშის თამაშის დროის ჩაწერა.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "აქტიური Steam ანგარიში",
     "loading": "იტვირთება...",
     "toolsHeading": "ანგარიშები და ხელსაწყოები",

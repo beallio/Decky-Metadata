@@ -1063,6 +1063,7 @@ const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
 pub fn default_playtime_settings() -> Value {
     json!({
         "enabled": false,
+        "contextMenu": true,
         "reminderToTakeBreaksInterval": -1,
         "displayTime": {"showTimeInHours": true, "showSeconds": false},
         "coverScale": 1,
@@ -1091,6 +1092,7 @@ pub fn normalize_playtime_settings(value: &Value) -> Value {
     };
     for key in [
         "enabled",
+        "contextMenu",
         "isMergedPlaytimeEnabled",
         "libraryBackground",
         "skipEmptyDays",
@@ -1155,6 +1157,7 @@ pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
         || !same_keys(display_time, &defaults["displayTime"])
         || ![
             "enabled",
+            "contextMenu",
             "isMergedPlaytimeEnabled",
             "libraryBackground",
             "skipEmptyDays",
@@ -2405,6 +2408,7 @@ mod tests {
             defaults,
             json!({
                 "enabled": false,
+                "contextMenu": true,
                 "reminderToTakeBreaksInterval": -1,
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
@@ -2427,6 +2431,7 @@ mod tests {
         );
         let mut changed = defaults.clone();
         changed["enabled"] = json!(true);
+        changed["contextMenu"] = json!(false);
         changed["displayTime"]["showSeconds"] = json!(true);
         changed["scope"] = json!("device");
         changed["import_settings_done"] = json!(true);
@@ -2438,6 +2443,7 @@ mod tests {
             normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
             json!({
                 "enabled": true,
+                "contextMenu": true,
                 "reminderToTakeBreaksInterval": -1,
                 "displayTime": {"showTimeInHours": true, "showSeconds": false},
                 "coverScale": 1,
@@ -2456,6 +2462,11 @@ mod tests {
             json!({"enabled": "false"}),
             json!({"enabled": false, "extra": true}),
             json!({"enabled": false, "scope": "unknown"}),
+            {
+                let mut value = defaults.clone();
+                value["contextMenu"] = json!("no");
+                value
+            },
             {
                 let mut value = defaults.clone();
                 value["coverScale"] = json!(2.01);

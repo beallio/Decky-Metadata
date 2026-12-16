@@ -1011,6 +1011,8 @@
     "title": "PlayTime",
     "enableLabel": "啟用 PlayTime",
     "enableDescription": "記錄目前 Steam 帳戶的遊戲時間。",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "目前 Steam 帳戶",
     "loading": "正在載入...",
     "toolsHeading": "報告與工具",

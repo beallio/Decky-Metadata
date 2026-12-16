@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "Ενεργοποίηση PlayTime",
     "enableDescription": "Καταγραφή χρόνου παιχνιδιού για τον ενεργό λογαριασμό Steam.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Ενεργός λογαριασμός Steam",
     "loading": "Φόρτωση...",
     "toolsHeading": "Αναφορές και εργαλεία",

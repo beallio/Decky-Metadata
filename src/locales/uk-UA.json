@@ -1014,6 +1014,8 @@
     "title": "PlayTime",
     "enableLabel": "Увімкнути PlayTime",
     "enableDescription": "Записувати час гри для активного облікового запису Steam.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Активний обліковий запис Steam",
     "loading": "Завантаження...",
     "toolsHeading": "Звіти й інструменти",

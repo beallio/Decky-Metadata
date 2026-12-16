@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "Enable PlayTime",
     "enableDescription": "Record playtime for the active Steam account.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Active Steam account",
     "loading": "Loading...",
     "toolsHeading": "Reports & tools",

@@ -1012,6 +1012,8 @@
     "title": "PlayTime",
     "enableLabel": "Aktivera PlayTime",
     "enableDescription": "Spela in speltid för det aktiva Steam-kontot.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Aktivt Steam-konto",
     "loading": "Läser in...",
     "toolsHeading": "Rapporter och verktyg",

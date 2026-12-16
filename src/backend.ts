@@ -381,6 +381,7 @@ export const saveSteamOverride = callable<
 export const getHltbSettings = callable<[], HltbSettings>("get_hltb_settings");
 export type PlaytimeSettings = {
   enabled: boolean;
+  contextMenu: boolean;
   reminderToTakeBreaksInterval: -1 | 15 | 30 | 60 | 120;
   displayTime: { showTimeInHours: boolean; showSeconds: boolean };
   coverScale: number;

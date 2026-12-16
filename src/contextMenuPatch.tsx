@@ -255,6 +255,7 @@ const insertOurEntry = (
   const showPlaytimeActivityEntry = Boolean(
     playtimeSnapshot?.settingsLoaded
     && playtimeSnapshot.settings?.enabled
+    && playtimeSnapshot.settings.contextMenu !== false
     && !playtimeSnapshot.conflict?.pluginName
     && playtimeSnapshot.currentUser,
   );

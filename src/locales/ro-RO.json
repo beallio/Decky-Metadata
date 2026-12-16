@@ -1013,6 +1013,8 @@
     "title": "PlayTime",
     "enableLabel": "Activează PlayTime",
     "enableDescription": "Înregistrează timpul de joc pentru contul Steam activ.",
+    "contextMenuLabel": "Show in context menu",
+    "contextMenuDescription": "Show PlayTime Activity... in each game’s context menu.",
     "activeAccount": "Cont Steam activ",
     "loading": "Se încarcă...",
     "toolsHeading": "Rapoarte și instrumente",
