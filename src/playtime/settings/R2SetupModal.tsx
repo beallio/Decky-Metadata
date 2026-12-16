@@ -1,4 +1,4 @@
-import { ConfirmModal, DialogButton, DialogControlsSection, Field } from "@decky/ui";
+import { ConfirmModal, DialogControlsSection, Field } from "@decky/ui";
 import { useState } from "react";
 import { translateBackendError, useT } from "../../i18n";
 import { ButtonLabel, inlineStatusStyle } from "../../styles";
@@ -11,6 +11,11 @@ type R2SetupModalProps = {
   closeModal?: () => void;
 };
 
+const VALUE_WRAP_STYLE = {
+  overflowWrap: "anywhere",
+  wordBreak: "break-word",
+} as const;
+
 export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
   const t = useT();
   const [busy, setBusy] = useState(false);
@@ -20,6 +25,7 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
   const testConnection = async () => {
     if (busy) return;
     setBusy(true);
+    setResult("");
     try {
       const tested = await syncR2Test();
       if ("error" in tested) {
@@ -39,27 +45,40 @@ export function R2SetupModal({ summary, closeModal }: R2SetupModalProps) {
 
   return <ConfirmModal
     strTitle={t("playtimeSetup.r2ReviewTitle")}
-    strOKButtonText={t("playtimeSetup.done")}
-    strCancelButtonText={t("editor.artwork.cancelAction")}
+    strOKButtonText={
+      <ButtonLabel busy={busy}>
+        {busy ? t("playtimeSetup.testingConnection") : failed ? t("playtimeSetup.retry") : t("playtimeSetup.testConnection")}
+      </ButtonLabel>
+    }
+    strCancelButtonText={t("playtimeSetup.done")}
     bOKDisabled={busy}
     bCancelDisabled={busy}
-    onOK={() => { if (!busy) closeModal?.(); }}
+    onOK={() => { void testConnection(); }}
     onCancel={() => { if (!busy) closeModal?.(); }}
     onEscKeypress={() => { if (!busy) closeModal?.(); }}
     bDisableBackgroundDismiss={busy}
   >
     <PlayTimeScrollPanel style={PLAYTIME_MODAL_SCROLL_STYLE}>
-    <DialogControlsSection>
-      <Field label={t("playtimeSetup.r2Bucket")} focusable={false}>{summary.bucket}</Field>
-      <Field label={t("playtimeSetup.r2Endpoint")} focusable={false}>{summary.endpoint_host || t("common.unknown")}</Field>
-      {summary.access_key_prefix ? <Field label={t("playtimeSetup.r2AccessKey")} focusable={false}>{summary.access_key_prefix.slice(0, 4)}••••</Field> : null}
-      <DialogButton disabled={busy} onClick={() => void testConnection()}>
-        <ButtonLabel busy={busy}>{busy ? t("playtimeSetup.testingConnection") : failed ? t("playtimeSetup.retry") : t("playtimeSetup.testConnection")}</ButtonLabel>
-      </DialogButton>
-      {result ? <Field focusable={false} childrenLayout="below">
-        <div style={inlineStatusStyle(failed ? "error" : "success")}>{result}</div>
-      </Field> : null}
-    </DialogControlsSection>
+      <DialogControlsSection style={{ marginTop: 0 }}>
+        <Field
+          label={t("playtimeSetup.r2Bucket")}
+          description={<span style={VALUE_WRAP_STYLE}>{summary.bucket}</span>}
+          focusable={false}
+        />
+        <Field
+          label={t("playtimeSetup.r2Endpoint")}
+          description={<span style={VALUE_WRAP_STYLE}>{summary.endpoint_host || t("common.unknown")}</span>}
+          focusable={false}
+        />
+        {summary.access_key_prefix ? <Field
+          label={t("playtimeSetup.r2AccessKey")}
+          description={`${summary.access_key_prefix.slice(0, 4)}••••`}
+          focusable={false}
+        /> : null}
+        {result ? <Field focusable={false} childrenLayout="below">
+          <div style={{ ...inlineStatusStyle(failed ? "error" : "success"), ...VALUE_WRAP_STYLE }}>{result}</div>
+        </Field> : null}
+      </DialogControlsSection>
     </PlayTimeScrollPanel>
   </ConfirmModal>;
 }

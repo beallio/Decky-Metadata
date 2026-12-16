@@ -676,7 +676,18 @@ describe("PlayTime settings setup", () => {
     });
   });
 
-  it("hides the Import button once all accounts and legacy data are already imported and keeps the Import status focusable for controller scrolling", async () => {
+  it("hides the entire old PlayTime import section when no unimported data is available", async () => {
+    harness.scanValue = {
+      available: false,
+      accounts: [],
+      legacy: null,
+    };
+    await playtimeSetupStore.refreshImportScan();
+    let tree = await mountedSection();
+    expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.importExisting")).toBe(false);
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.importScanEmpty")).toBe(false);
+
     harness.scanValue = {
       available: true,
       accounts: [
@@ -685,14 +696,17 @@ describe("PlayTime settings setup", () => {
       legacy: { present: true, sessions: 2, games: 1, claimed_by: "76561198000000001", already_imported: true },
     };
     await playtimeSetupStore.refreshImportScan();
-    const tree = await mountedSection();
+    tree = await mountedSection();
     expect(control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")).toBeUndefined();
-    const emptyField = nodes(tree).find((node) =>
-      node.type === "Field"
-      && nodes(node.props?.children).some((child) => child.props?.children === "playtimeSetup.importScanEmpty"),
-    );
-    expect(emptyField?.props?.focusable).toBe(true);
-    expect(emptyField?.props?.highlightOnFocus).toBe(true);
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.importExisting")).toBe(false);
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.importScanEmpty")).toBe(false);
+  });
+
+  it("explains that the import button migrates old standalone PlayTime plugin data when available", async () => {
+    const tree = await mountedSection();
+    expect(nodes(tree).some((node) => node.props?.children === "playtimeSetup.importExisting")).toBe(true);
+    const importButton = control(tree, "ButtonItem", "playtimeSetup.importFromPlayTime")!;
+    expect(importButton.props?.description).toBe("playtimeSetup.importFromPlayTimeHint");
   });
 
   it("displays the active Steam persona name instead of raw SteamID64 when available", async () => {
@@ -839,11 +853,11 @@ describe("PlayTime settings setup", () => {
     expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.children === "import failed")).toBe(true);
   });
 
-  it("clears an R2 test error after a successful retry and blocks closing while busy", async () => {
+  it("uses SteamOS field descriptions and primary-action Test connection in the R2 modal", async () => {
     harness.syncStatusValue = {
       ...harness.syncStatusValue,
       mode: "r2",
-      r2: { configured: true, bucket: "playtime", endpoint_host: "r2.example.test" },
+      r2: { configured: true, bucket: "playtime", endpoint_host: "25efbe28f53bb267061239e5e1ef907d.r2.cloudflarestorage.com" },
     };
     await playtimeSetupStore.refreshSyncStatus();
     harness.api.syncR2Test.mockRejectedValueOnce(new Error("offline"));
@@ -851,18 +865,38 @@ describe("PlayTime settings setup", () => {
     harness.api.syncR2Test.mockImplementationOnce(() => pendingTest.promise);
     const tree = await mountedSection();
     control(tree, "ButtonItem", "playtimeSetup.testConnection")!.props?.onClick();
+
     let modalTree = modalComponent();
-    let testButton = nodes(modalTree).find((node) => node.type === "DialogButton")!;
-    await testButton.props?.onClick();
+    const section = nodes(modalTree).find((node) => node.type === "DialogControlsSection")!;
+    expect(section.props?.style).toEqual({ marginTop: 0 });
+    expect(nodes(modalTree).some((node) => node.type === "DialogButton")).toBe(false);
+
+    const bucketField = nodes(modalTree).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.r2Bucket")!;
+    const endpointField = nodes(modalTree).find((node) => node.type === "Field" && node.props?.label === "playtimeSetup.r2Endpoint")!;
+    expect(bucketField.props?.children).toBeUndefined();
+    expect(endpointField.props?.children).toBeUndefined();
+    expect(nodes(bucketField.props?.description).some((node) => node.props?.children === "playtime")).toBe(true);
+    const endpointWrap = nodes(endpointField.props?.description).find((node) => node.props?.children === "25efbe28f53bb267061239e5e1ef907d.r2.cloudflarestorage.com")!;
+    expect(endpointWrap.props?.style?.overflowWrap).toBe("anywhere");
+
+    let confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(confirm.props?.strCancelButtonText).toBe("playtimeSetup.done");
+    expect(nodes(confirm.props?.strOKButtonText).some((node) => node.type === "ButtonLabel" && node.props?.children === "playtimeSetup.testConnection")).toBe(true);
+
+    // Primary OK button triggers Test connection without closing the modal.
+    await confirm.props?.onOK();
     await settle();
     modalTree = modalComponent();
+    expect(harness.closeModal).not.toHaveBeenCalled();
     expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "error")).toBe(true);
+    confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    expect(nodes(confirm.props?.strOKButtonText).some((node) => node.type === "ButtonLabel" && node.props?.children === "playtimeSetup.retry")).toBe(true);
 
-    testButton = nodes(modalTree).find((node) => node.type === "DialogButton")!;
-    testButton.props?.onClick();
+    // Retry while pending disables both footer buttons and blocks closing.
+    confirm.props?.onOK();
     modalTree = modalComponent();
-    const confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
-    const label = nodes(modalTree).find((node) => node.type === "ButtonLabel")!;
+    confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    const label = nodes(confirm.props?.strOKButtonText).find((node) => node.type === "ButtonLabel")!;
     expect(confirm.props?.bOKDisabled).toBe(true);
     expect(confirm.props?.bCancelDisabled).toBe(true);
     expect(label.props?.busy).toBe(true);
@@ -872,12 +906,16 @@ describe("PlayTime settings setup", () => {
     expect(nodes(modalTree).some((node) => node.type === "ScrollPanel")).toBe(true);
     expect(nodes(modalTree).some((node) => node.type === "ScrollPanelGroup")).toBe(false);
     expect(harness.closeModal).not.toHaveBeenCalled();
+
     pendingTest.resolve({ ok: true });
     await settle();
     modalTree = modalComponent();
 
     expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "error")).toBe(false);
     expect(nodes(modalTree).some((node) => node.type === "div" && node.props?.style?.status === "success")).toBe(true);
+    confirm = nodes(modalTree).find((node) => node.type === "ConfirmModal")!;
+    confirm.props?.onCancel();
+    expect(harness.closeModal).toHaveBeenCalledOnce();
   });
 
   it("hides freshness warning rows when Sync is not configured", () => {

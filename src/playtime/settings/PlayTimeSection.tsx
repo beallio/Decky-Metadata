@@ -112,7 +112,7 @@ export function PlayTimeSection() {
       playtimeSetupStore.reset();
     }
   }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
-  const { syncStatus, syncLoading, syncError, scan, scanLoading, scanError } = setup;
+  const { syncStatus, syncLoading, syncError, scan, scanError } = setup;
   // Saves queue and coalesce in the controller; disabling during a save made every other control flicker.
   const controlsDisabled = !snapshot.settingsLoaded;
   const settings = snapshot.settings;
@@ -600,18 +600,17 @@ export function PlayTimeSection() {
         </Field> : null}
       </DialogControlsSection>
 
-      <DialogControlsSection>
+      {canImport || scanError ? <DialogControlsSection>
         <SettingsSectionHeader>{t("playtimeSetup.importExisting")}</SettingsSectionHeader>
-        {scanLoading ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanLoading")}</div></Field> : null}
         {scanError ? <Field focusable highlightOnFocus childrenLayout="below"><div style={inlineStatusStyle("error")}>{scanError}</div></Field> : null}
-        {scan !== null && !scanLoading && !scanError && !canImport ? <Field focusable highlightOnFocus childrenLayout="below"><div>{t("playtimeSetup.importScanEmpty")}</div></Field> : null}
         {canImport ? <ButtonItem
           layout="inline"
           label={t("playtimeSetup.importFromPlayTime")}
+          description={t("playtimeSetup.importFromPlayTimeHint")}
           disabled={toolsDisabled || !snapshot.currentUser}
           onClick={openImportWizard}
         >{t("playtimeSetup.importAction")}</ButtonItem> : null}
-      </DialogControlsSection>
+      </DialogControlsSection> : null}
     </> : null}
   </>;
 }

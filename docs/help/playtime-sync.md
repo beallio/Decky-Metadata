@@ -45,17 +45,40 @@ thousand operations per month. **R2 has no hard spending limit**; Cloudflare
 only sends email alerts. Limit the access token to one bucket and keep the
 credentials private.
 
+**Why R2 instead of Cloudflare D1?** PlayTime is local-first and syncs by
+uploading one small SQLite snapshot file (`<device-id>.db`) per device—the same
+snapshot format used by Folder sync. R2 object storage lets your devices talk
+directly to your own bucket using standard S3 credentials with **no Cloudflare
+Worker or server to deploy**, conflict-free per-device writes, ETag caching to
+skip unchanged files, and tokens scoped to a single bucket. Cloudflare D1 is a
+hosted SQL database designed to be fronted by a Worker and would require a
+separate row-level sync API and remote schema migrations.
+
 ### Create a bucket and token
 
 1. Create or sign in to a Cloudflare account and open **R2**. Add a payment
    method; Cloudflare requires one even for the free tier.
-2. Create one bucket for this Steam account. Bucket names can contain only
-   lowercase letters, numbers, and hyphens; for example,
-   `playtime-mydeck-steamname`.
-3. Create an R2 API token with **Object Read & Write** permission. Choose
-   **Apply to specific buckets only** and select this bucket.
-4. Copy the **Account ID**, **Access Key ID**, and **Secret Access Key**. The
-   secret is shown only once.
+2. Create one bucket for this Steam account. Bucket names must be 3–63
+   characters and contain only lowercase letters, numbers, and hyphens; for
+   example, `playtime-mydeck-steamname`.
+3. Open **R2 → Manage R2 API Tokens** and create an **Account API Token**
+   (recommended over a User API Token because it belongs to the account rather
+   than a single user profile and stays easy to find and revoke from the R2
+   dashboard; on a personal Cloudflare account either works):
+   - **Permissions:** **Object Read & Write**
+   - **Specify bucket(s):** **Apply to specific buckets only** → select only
+     the bucket you just created.
+4. Copy the **Access Key ID** and **Secret Access Key** before leaving the
+   confirmation page—the secret is shown only once.
+5. Copy your **Account ID** (the 32-character alphanumeric ID only—do **not**
+   include `https://` or `.r2.cloudflarestorage.com`). You can grab it from any
+   of these places:
+   - **Browser URL** in the Cloudflare dashboard:
+     `https://dash.cloudflare.com/<ACCOUNT_ID>/r2/...`
+   - **Token confirmation page:** copy the `<ACCOUNT_ID>` portion before
+     `.r2.cloudflarestorage.com` in the S3 endpoint URL shown at the bottom.
+   - **R2 Overview page:** open the **`{}` API** menu (or **Account details**
+     in the sidebar) and copy **Account ID**.
 
 ### Import credentials on your Deck
 
@@ -72,10 +95,11 @@ credentials private.
 3. In Gaming Mode, open **Settings → PlayTime → Sync** and select
    **Cloudflare R2 → Import R2 credentials**, then choose the file.
 4. Importing applies the credentials at once and switches sync to R2. A review
-   window then shows the bucket and endpoint; select **Done** to close it.
-5. Select **Test connection** if you want to check the setup. The test only
-   reports whether the saved credentials work; it does not save, change or undo
-   anything. If it fails, you can test again after fixing the bucket or token.
+   window then shows the bucket, endpoint, and access key prefix.
+5. Select **Test connection** to check the setup, or **Done** to close the
+   window. The test only reports whether the saved credentials work; it does
+   not save, change, or undo anything. If it fails, you can select **Retry**
+   after fixing the bucket or token.
 6. Repeat these steps on each device signed in to this same Steam account, using
    the same credential file.
 7. After importing, delete the JSON file from Downloads. Keep it private; it
@@ -91,20 +115,23 @@ Each device row shows when data last arrived from that device. That is the last
 known import, not whether the device is online. Select **Sync now** after fixing
 a problem to retry; imported history is kept.
 
-## Import existing data
+## Import old PlayTime plugin data
 
-If PlayTime has data from before this plugin, **Import from PlayTime** appears
-in the same section.
+If unimported data from the older standalone **PlayTime** Decky plugin is
+detected on this device, an **Import old PlayTime plugin data** section appears
+at the bottom of PlayTime settings (it stays hidden when no unimported data is
+found).
 
-1. Select the Steam accounts to import. All available accounts are selected at
+1. Select **Import from PlayTime plugin → Import**.
+2. Select the Steam accounts to import. All available accounts are selected at
    first.
-2. If old data is not linked to a Steam account, choose which account it
+3. If old data is not linked to a Steam account, choose which account it
    belongs to under **Assign legacy root data to Steam account**, or choose
    **Do not import**. If that data was already assigned, the account is shown
    instead.
-3. Select **Import**. When it finishes, select **Done**.
+4. Select **Import**. When it finishes, select **Done**.
 
-If the import fails, select **Import** again after fixing the problem.
+If the import fails, select **Retry** after fixing the problem.
 
 ## Troubleshooting
 

@@ -157,11 +157,13 @@ pick another location.
   current data**. Decky Metadata automatically saves a pre-restore safety backup
   before changing your database.
 
-## Import existing data
+## Import old PlayTime plugin data
 
-If you used the separate PlayTime plugin before, open **Settings → PlayTime →
-Import existing data** and select **Import from PlayTime**. Import copies the
-data and does not change the old plugin's files. If its shared data was saved
+If unimported data from the older standalone **PlayTime** Decky plugin is found
+on this device, an **Import old PlayTime plugin data** section appears at the
+bottom of **Settings → PlayTime** (this section is hidden when no unimported
+data is available). Select **Import from PlayTime plugin → Import** to copy the
+history without changing the old plugin's files. If its shared data was saved
 before it supported multiple Steam accounts, choose the one account that should
 receive it.
 
