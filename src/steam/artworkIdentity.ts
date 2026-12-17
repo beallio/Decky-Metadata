@@ -1,7 +1,7 @@
 import { metadataState, type Unpatch } from "./core";
 import { withInCallTruth } from "./inCallTruth";
 import { steamUiDocuments, type SteamUiDocument } from "./steamUiHost";
-import { findSteamModulesBySource } from "./steamUiModules";
+import { findSteamModulesBySource, findSteamVar } from "./steamUiModules";
 
 type TruthState = { bypassCounter: number };
 type ArtworkInstance = {
@@ -195,13 +195,24 @@ const isArtworkClass = (candidate: unknown): candidate is ArtworkClass => {
   return descriptor?.configurable === true && typeof descriptor.get === "function";
 };
 
-const resolveArtworkClass = (): ArtworkClass | undefined => {
+export const resolveArtworkClass = (
+  findBySource: (fragments: string[]) => unknown[] = findSteamModulesBySource,
+  locateVar: (predicate: (candidate: unknown) => boolean) => unknown = findSteamVar,
+): ArtworkClass | undefined => {
   const classes = new Set<ArtworkClass>();
-  for (const module of findSteamModulesBySource(["LibraryAssetImage_UnknownName", METHOD])) {
+  for (const module of findBySource(["LibraryAssetImage_UnknownName", METHOD])) {
     if (!module || typeof module !== "object") continue;
     for (const candidate of Object.values(module)) {
       if (isArtworkClass(candidate)) classes.add(candidate);
     }
+  }
+  if (classes.size === 0) {
+    // On Rolldown/Vite SteamUI builds, webpackChunksteamui is absent; scan module scope vars
+    // while keeping strict uniqueness (return false so every distinct class is collected).
+    locateVar((candidate) => {
+      if (isArtworkClass(candidate)) classes.add(candidate);
+      return false;
+    });
   }
   return classes.size === 1 ? classes.values().next().value : undefined;
 };
