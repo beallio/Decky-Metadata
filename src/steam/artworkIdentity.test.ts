@@ -10,7 +10,7 @@ vi.mock("@decky/ui", () => ({
   findInReactTree: vi.fn(),
 }));
 
-import { guardNativeArtworkIdentity } from "./artworkIdentity";
+import { guardNativeArtworkIdentity, resolveArtworkClass } from "./artworkIdentity";
 import { decideBIsModOrShortcut } from "./spoofDecision";
 
 const missingJpg = "/customimages/2312439508p.jpg";
@@ -208,5 +208,34 @@ describe("native artwork identity", () => {
     expect(owner.render()).toEqual([...nativeSources, "/peer/fallback.png"]);
     cleanup();
     expect(owner.render()).toEqual([...steamSources, "/peer/fallback.png"]);
+  });
+
+  it("discovers the unique native artwork class via findSteamVar on Rolldown builds", () => {
+    const { NativeArtwork } = fixture();
+    const { NativeArtwork: SecondArtwork } = fixture();
+    Object.assign(NativeArtwork.prototype, { isReactComponent: {} });
+    Object.assign(SecondArtwork.prototype, { isReactComponent: {} });
+
+    const unique = resolveArtworkClass(
+      () => [],
+      (predicate) => {
+        for (const candidate of [{ notAClass: true }, NativeArtwork, NativeArtwork]) {
+          if (predicate(candidate)) return candidate;
+        }
+        return undefined;
+      },
+    );
+    expect(unique).toBe(NativeArtwork);
+
+    const ambiguous = resolveArtworkClass(
+      () => [],
+      (predicate) => {
+        for (const candidate of [NativeArtwork, SecondArtwork]) {
+          if (predicate(candidate)) return candidate;
+        }
+        return undefined;
+      },
+    );
+    expect(ambiguous).toBeUndefined();
   });
 });

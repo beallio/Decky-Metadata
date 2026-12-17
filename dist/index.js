@@ -54431,11 +54431,48 @@ const installCommunityFeedPatch = (unpatchers) => {
                 return original(...args);
             }));
         }
+        else {
+            // On Rolldown/Vite SteamUI builds, the vote helper is a module-local function that calls
+            // PublishedFile.GetUserVoteSummary(transport, msg). Intercept synthetic community IDs there.
+            const publishedFileService = findSteamVar(isPublishedFileVoteService);
+            if (publishedFileService && typeof publishedFileService.GetUserVoteSummary === "function") {
+                unpatchers.push(patchMethod(publishedFileService, "GetUserVoteSummary", (_thisValue, original, args) => {
+                    const msg = args[1];
+                    let ids;
+                    try {
+                        ids = msg?.Body?.()?.publishedfileids?.();
+                    }
+                    catch {
+                        ids = undefined;
+                    }
+                    if (Array.isArray(ids) && ids.length > 0 && ids.every(isDeckyCommunityId)) {
+                        return Promise.resolve({
+                            BSuccess: () => true,
+                            Body: () => ({
+                                summaries: () => ids.map((id) => ({
+                                    toObject: () => ({
+                                        publishedfileid: id,
+                                        vote_for: false,
+                                        vote_against: false,
+                                        reported: false,
+                                    }),
+                                })),
+                            }),
+                        });
+                    }
+                    return original(...args);
+                }));
+            }
+        }
     }
     catch (error) {
         warn("patch", "community vote patch skipped", error);
     }
 };
+const isPublishedFileVoteService = (candidate) => Boolean(candidate &&
+    typeof candidate === "object" &&
+    typeof candidate.GetUserVoteSummary === "function" &&
+    typeof candidate.Vote === "function");
 
 // Pure decision logic for the BIsModOrShortcut afterPatch. Extracted so the
 // precedence rules are unit-testable: the 2026-07-11 launch regression was an
@@ -56148,12 +56185,14 @@ const installMetadataPatches = (unpatchers) => {
         }).unpatch);
     }
     try {
+        const isAppDetailsSectionsClass = (candidate) => typeof candidate === "function" &&
+            typeof candidate.prototype?.GetSections === "function";
         const appDetailsSections = DFL.findModuleChild((module) => {
             if (typeof module !== "object")
                 return undefined;
             for (const prop in module) {
                 try {
-                    if (typeof module[prop]?.prototype?.GetSections === "function") {
+                    if (isAppDetailsSectionsClass(module[prop])) {
                         return module[prop];
                     }
                 }
@@ -56162,7 +56201,7 @@ const installMetadataPatches = (unpatchers) => {
                 }
             }
             return undefined;
-        });
+        }) ?? findSteamVar(isAppDetailsSectionsClass);
         if (appDetailsSections?.prototype?.GetSections) {
             unpatchers.push(safeAfterPatch(appDetailsSections.prototype, "GetSections", function (_args, ret) {
                 const overview = this?.props?.overview;
@@ -56746,15 +56785,24 @@ const isArtworkClass = (candidate) => {
     const descriptor = Object.getOwnPropertyDescriptor(prototype, METHOD);
     return descriptor?.configurable === true && typeof descriptor.get === "function";
 };
-const resolveArtworkClass = () => {
+const resolveArtworkClass = (findBySource = findSteamModulesBySource, locateVar = findSteamVar) => {
     const classes = new Set();
-    for (const module of findSteamModulesBySource(["LibraryAssetImage_UnknownName", METHOD])) {
+    for (const module of findBySource(["LibraryAssetImage_UnknownName", METHOD])) {
         if (!module || typeof module !== "object")
             continue;
         for (const candidate of Object.values(module)) {
             if (isArtworkClass(candidate))
                 classes.add(candidate);
         }
+    }
+    if (classes.size === 0) {
+        // On Rolldown/Vite SteamUI builds, webpackChunksteamui is absent; scan module scope vars
+        // while keeping strict uniqueness (return false so every distinct class is collected).
+        locateVar((candidate) => {
+            if (isArtworkClass(candidate))
+                classes.add(candidate);
+            return false;
+        });
     }
     return classes.size === 1 ? classes.values().next().value : undefined;
 };

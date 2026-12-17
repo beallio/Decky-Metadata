@@ -1672,8 +1672,56 @@ export const installCommunityFeedPatch = (unpatchers: Unpatch[]) => {
           }
         )
       );
+    } else {
+      // On Rolldown/Vite SteamUI builds, the vote helper is a module-local function that calls
+      // PublishedFile.GetUserVoteSummary(transport, msg). Intercept synthetic community IDs there.
+      const publishedFileService = findSteamVar(isPublishedFileVoteService) as
+        | { GetUserVoteSummary: (...args: any[]) => any }
+        | undefined;
+      if (publishedFileService && typeof publishedFileService.GetUserVoteSummary === "function") {
+        unpatchers.push(
+          patchMethod(
+            publishedFileService,
+            "GetUserVoteSummary",
+            (_thisValue, original, args) => {
+              const msg = args[1];
+              let ids: unknown;
+              try {
+                ids = msg?.Body?.()?.publishedfileids?.();
+              } catch {
+                ids = undefined;
+              }
+              if (Array.isArray(ids) && ids.length > 0 && ids.every(isDeckyCommunityId)) {
+                return Promise.resolve({
+                  BSuccess: () => true,
+                  Body: () => ({
+                    summaries: () =>
+                      ids.map((id: string) => ({
+                        toObject: () => ({
+                          publishedfileid: id,
+                          vote_for: false,
+                          vote_against: false,
+                          reported: false,
+                        }),
+                      })),
+                  }),
+                });
+              }
+              return original(...args);
+            }
+          )
+        );
+      }
     }
   } catch (error) {
     log.warn("patch", "community vote patch skipped", error);
   }
 };
+
+export const isPublishedFileVoteService = (candidate: unknown): boolean =>
+  Boolean(
+    candidate &&
+    typeof candidate === "object" &&
+    typeof (candidate as { GetUserVoteSummary?: unknown }).GetUserVoteSummary === "function" &&
+    typeof (candidate as { Vote?: unknown }).Vote === "function"
+  );

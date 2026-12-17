@@ -19,7 +19,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   tooltip lookup; restored the metadata editor's Steam OSK `<textarea>` via
   Steam's prebuilt `forwardRef` export; added `findSteamVar` fallbacks for
   Legion Go S controller chooser tab persistence and Steam's quick-link URL
-  builder; and added `DFL.Router` fallback in `currentRoutePath()`.
+  builder; added `DFL.Router` fallback in `currentRoutePath()`; added
+  `findSteamVar` fallbacks for native artwork identity (`GetSourcesForAsset`),
+  `AppDetailsSections.GetSections`, and `PublishedFile.GetUserVoteSummary`; and
+  refreshed the bundled CSS classes snapshot (`revision 1797481972`, 50/50 keys).
 
 ### Added
 

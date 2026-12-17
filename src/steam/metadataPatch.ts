@@ -1,4 +1,5 @@
 import { findModuleChild } from "@decky/ui";
+import { findSteamVar } from "./steamUiModules";
 import {
   autoFetchMetadata,
   fetchMetadata,
@@ -1589,11 +1590,14 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   }
 
   try {
+    const isAppDetailsSectionsClass = (candidate: unknown): candidate is { prototype: { GetSections: Function } } =>
+      typeof candidate === "function" &&
+      typeof (candidate as { prototype?: { GetSections?: unknown } }).prototype?.GetSections === "function";
     const appDetailsSections = findModuleChild((module: any) => {
       if (typeof module !== "object") return undefined;
       for (const prop in module) {
         try {
-          if (typeof module[prop]?.prototype?.GetSections === "function") {
+          if (isAppDetailsSectionsClass(module[prop])) {
             return module[prop];
           }
         } catch (_error) {
@@ -1601,7 +1605,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
         }
       }
       return undefined;
-    });
+    }) ?? findSteamVar(isAppDetailsSectionsClass);
     if (appDetailsSections?.prototype?.GetSections) {
       unpatchers.push(
         safeAfterPatch(

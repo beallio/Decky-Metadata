@@ -23,8 +23,10 @@ import {
   configureActivityMetadataLoader,
   deckyNativePartnerEventDiscussionUrl,
   installNativeActivityStorePatch,
+  installCommunityFeedPatch,
   installNativeNewsHistoryRedirects,
   installNativePartnerEventStorePatch,
+  isPublishedFileVoteService,
   refreshDeckyNativeActivityForApp,
   steamHttpHelperFromModule,
   steamActivityPayloadForApp,
@@ -722,5 +724,43 @@ describe("steamHttpHelperFromModule", () => {
     const axiosLike = { get: () => undefined, post: () => undefined, request: () => undefined };
     expect(steamHttpHelperFromModule({ g: plain, v: axiosLike })).toBeUndefined();
     expect(steamHttpHelperFromModule(null)).toBeUndefined();
+  });
+});
+
+describe("PublishedFile.GetUserVoteSummary Rolldown fallback", () => {
+  it("short-circuits synthetic Decky community vote lookups and forwards real IDs", async () => {
+    const realCall = vi.fn(async (_transport: unknown, _msg: unknown) => ({
+      BSuccess: () => true,
+      Body: () => ({ summaries: () => [] as Array<{ toObject: () => Record<string, unknown> }> }),
+    }));
+    const publishedFileService = {
+      Vote: vi.fn(),
+      GetUserVoteSummary: realCall,
+    };
+    expect(isPublishedFileVoteService(publishedFileService)).toBe(true);
+    expect(isPublishedFileVoteService({ GetUserVoteSummary: realCall })).toBe(false);
+
+    vi.stubGlobal("DFL", {
+      findVar: (predicate: (candidate: unknown) => boolean) =>
+        predicate(publishedFileService) ? publishedFileService : undefined,
+    });
+    const unpatchers: Array<() => void> = [];
+    try {
+      installCommunityFeedPatch(unpatchers);
+      const syntheticId = "90909000123456789";
+      const syntheticMsg = { Body: () => ({ publishedfileids: () => [syntheticId] }) };
+      const syntheticRes = await publishedFileService.GetUserVoteSummary({}, syntheticMsg);
+      expect(realCall).not.toHaveBeenCalled();
+      expect(syntheticRes.Body().summaries().map((s: any) => s.toObject())).toEqual([
+        { publishedfileid: syntheticId, vote_for: false, vote_against: false, reported: false },
+      ]);
+
+      const realMsg = { Body: () => ({ publishedfileids: () => ["12345678"] }) };
+      await publishedFileService.GetUserVoteSummary({}, realMsg);
+      expect(realCall).toHaveBeenCalledTimes(1);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+      vi.unstubAllGlobals();
+    }
   });
 });

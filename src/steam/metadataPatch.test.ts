@@ -3033,4 +3033,46 @@ describe("native release date clearing", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("discovers and patches AppDetailsSections.GetSections via DFL.findVar on Rolldown builds", () => {
+    class RolldownAppDetailsSections {
+      props: { overview: { appid: number; app_type: number; BIsShortcut: () => boolean; BIsModOrShortcut: () => boolean } };
+      constructor(overview: { appid: number; app_type: number; BIsShortcut: () => boolean; BIsModOrShortcut: () => boolean }) {
+        this.props = { overview };
+      }
+      GetSections() {
+        return new Set<string>(["info", "activity"]);
+      }
+    }
+    const overview = {
+      appid: matchedShortcutAppId,
+      app_type: 1073741824,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+    };
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [overview], GetAppOverviewByAppID: () => overview };
+    host.appDetailsStore = { GetAppData: () => ({ details: {} }) };
+    vi.stubGlobal("DFL", {
+      findVar: (predicate: (candidate: unknown) => boolean) =>
+        predicate(RolldownAppDetailsSections) ? RolldownAppDetailsSections : undefined,
+    });
+    metadataCache[String(matchedShortcutAppId)] = {
+      title: "Saved",
+      id: "shots",
+      source: "Manual",
+      description: "",
+      store_categories: [],
+      steam_dlc_appids: [],
+      has_points_shop: false,
+      screenshots: [{ url: "https://example.invalid/shot1.jpg" }],
+    };
+    try {
+      installMetadataPatches(unpatchers);
+      const instance = new RolldownAppDetailsSections(overview);
+      expect(instance.GetSections().has("screenshots")).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
