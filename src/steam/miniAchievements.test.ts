@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({
   addPatch: vi.fn(),
   removePatch: vi.fn(),
   documents: [] as unknown[],
+  classModule: undefined as Record<string, string> | undefined,
+  debug: vi.fn(),
   afterPatch: vi.fn((target: object, method: string,
     handler: (args: unknown[], rendered: unknown) => unknown) => {
     const original: unknown = Reflect.get(target, method);
@@ -47,7 +49,7 @@ vi.mock("@decky/ui", async () => {
   return {
     afterPatch: mocks.afterPatch,
     findInReactTree: findNode,
-    findClassModule: () => classes,
+    findClassModule: () => mocks.classModule,
   };
 });
 
@@ -55,11 +57,12 @@ vi.mock("@decky/api", () => ({
   routerHook: { addPatch: mocks.addPatch, removePatch: mocks.removePatch },
 }));
 
-vi.mock("../log", () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn() }));
+vi.mock("../log", () => ({ debug: mocks.debug, info: vi.fn(), warn: vi.fn() }));
 
-vi.mock("./steamUiHost", () => ({ steamUiDocuments: () => mocks.documents }));
+vi.mock("./steamUiHost", () => ({ steamUiDocuments: () => mocks.documents, steamUiWindow: () => globalThis }));
 
 import { installMiniAchievementsPatch } from "./miniAchievements";
+import { setNativeCssClasses } from "./nativeCssClasses";
 
 const APP_ID = 1942280;
 const SHORTCUT_APP_ID = 228980;
@@ -72,6 +75,8 @@ type StatsInstance = {
 };
 type FakeDocument = {
   sections: unknown[];
+  body?: { children: unknown[] };
+  getElementById?: (id: string) => { children?: unknown[] } | null;
   querySelectorAll(selector: string): unknown[];
   defaultView: { MutationObserver: unknown };
 };
@@ -88,7 +93,9 @@ const makeInstance = (props: unknown): StatsInstance => ({
   },
 });
 
-const makeSection = (instance: StatsInstance, ownerDocument: FakeDocument) => ({
+const makeSection = (instance: StatsInstance, ownerDocument: FakeDocument, connected = false) => ({
+  nodeType: 1,
+  isConnected: connected,
   __reactFiber$test: {
     stateNode: { render: () => null },
     return: { stateNode: instance, return: null },
@@ -135,9 +142,12 @@ const applyDetailPatch = (routeProps: { renderFunc: () => unknown }) => {
 beforeEach(() => {
   detailPatches = [];
   mocks.documents.length = 0;
+  mocks.classModule = classes;
+  mocks.debug.mockReset();
   mocks.addPatch.mockReset();
   mocks.afterPatch.mockClear();
   mocks.removePatch.mockReset();
+  setNativeCssClasses(null);
   mocks.addPatch.mockImplementation((route: string, callback: DetailPatch["callback"]) => {
     const record = { route, callback };
     detailPatches.push(record);
@@ -154,6 +164,7 @@ beforeEach(() => {
 afterEach(() => {
   dispose?.();
   dispose = undefined;
+  setNativeCssClasses(null);
   vi.useRealTimers();
 });
 
@@ -168,6 +179,7 @@ describe("mini achievements onSeek supply", () => {
     expect(patched.details).toBe(props.details);
     expect(patched.overview).toBe(props.overview);
     expect(instance.forceUpdate).toHaveBeenCalledTimes(1);
+    expect(mocks.debug).toHaveBeenCalledWith("miniAchievements", "found via class");
   });
 
   it("keeps supplying one onSeek after React assigns new props", () => {
@@ -308,4 +320,60 @@ describe("mini achievements onSeek supply", () => {
     expect(() => disposePatch()).not.toThrow();
     expect(instance.forceUpdate).toHaveBeenCalledTimes(2);
   });
+
+  for (const scenario of [
+    { name: "empty native classes (no CSS Loader)", nativeClasses: {} as Record<string, string> },
+    { name: "stale/wrong native class", nativeClasses: { gameStatsSection: "wrong-class" } },
+  ]) {
+    it(`falls back to live FiberRoot.current traversal with ${scenario.name}`, () => {
+      mocks.classModule = undefined;
+      setNativeCssClasses(scenario.nativeClasses);
+
+      const StatsCtor = function StatsComponent() {};
+      const liveProps = steamProps();
+      const liveInstance = makeInstance(liveProps);
+      const staleInstance = makeInstance(steamProps());
+      const liveDom = { nodeType: 1, isConnected: true, ownerDocument: document, closest: () => null };
+      const liveStatsFiber = {
+        tag: 1,
+        type: StatsCtor,
+        stateNode: liveInstance,
+        child: { tag: 5, stateNode: liveDom, child: null, sibling: null },
+        sibling: null,
+      };
+      const staleStatsFiber = {
+        tag: 1,
+        type: StatsCtor,
+        stateNode: staleInstance,
+        child: null,
+        sibling: null,
+      };
+      const liveRootFiber = { tag: 3, stateNode: null as unknown, child: liveStatsFiber, sibling: null, return: null };
+      const fiberRoot = { current: liveRootFiber };
+      liveRootFiber.stateNode = fiberRoot;
+
+      // Container still references the OLD alternate HostRoot whose child is staleInstance.
+      const oldAlternateRoot = { tag: 3, stateNode: fiberRoot, child: staleStatsFiber, sibling: null, return: null };
+      const portalChild = { __reactContainer$test: oldAlternateRoot };
+      document.getElementById = (id: string) => (id === "popup_target" ? { children: [portalChild] } : null);
+      document.querySelectorAll = () => [];
+
+      install();
+
+      // Must walk live FiberRoot.current, NOT the stale alternate.
+      expect(typeof (liveInstance.props as Record<string, unknown>).onSeek).toBe("function");
+      expect(liveInstance.forceUpdate).toHaveBeenCalledTimes(1);
+      expect((staleInstance.props as Record<string, unknown>).onSeek).toBeUndefined();
+      expect(staleInstance.forceUpdate).not.toHaveBeenCalled();
+      expect(mocks.debug).toHaveBeenCalledWith("miniAchievements", "found via fiber");
+
+      // Dispose restores raw props on the fiber-discovered instance.
+      const disposePatch = dispose as () => void;
+      dispose = undefined;
+      disposePatch();
+      expect(liveInstance.props).toBe(liveProps);
+      expect((liveInstance.props as Record<string, unknown>).onSeek).toBeUndefined();
+      expect(liveInstance.forceUpdate).toHaveBeenCalledTimes(2);
+    });
+  }
 });

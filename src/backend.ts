@@ -48,9 +48,10 @@ import type { PlaytimeScope } from "./playtime/api";
 export const getAllMetadata = callable<[], Record<string, MetadataData>>(
   "get_all_metadata"
 );
-export const getNativeCssClasses = callable<[], Record<string, string>>(
-  "get_native_css_classes"
-);
+export const getNativeCssClassCandidates = callable<
+  [refresh?: boolean],
+  Record<string, string[]>
+>("get_native_css_class_candidates");
 export const getMetadata = callable<[appId: number], MetadataData | null>(
   "get_metadata"
 );

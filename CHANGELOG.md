@@ -4,6 +4,16 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- **Mini achievements and Steam CSS class discovery on Steam Stable (Rolldown/Vite).**
+  Added a bounded React fiber fallback in `miniAchievements` so the mini
+  achievements row still renders even when CSS class lookups are unavailable or
+  stale, and replaced the CSS Loader–only class translation lookup with a
+  self-sufficient candidate resolver backed by a bundled snapshot, background
+  `steamui-watch` feed updates (`decky-css-classes.json`), optional CSS Loader
+  merging, and active `/css/` stylesheet matching.
+
 ### Added
 
 - **PlayTime backup, export, restore, and Folder sync.** Added **Settings →
