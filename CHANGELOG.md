@@ -4,6 +4,23 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- **Steam Stable (Rolldown/Vite) recovery across mini achievements, trailers,
+  ProtonDB, editor OSK, controller tabs, and CSS class discovery.**
+  Added a bounded React fiber fallback in `miniAchievements` so the mini
+  achievements row still renders even when CSS class lookups are unavailable or
+  stale; replaced the CSS Loader–only class translation lookup with a
+  self-sufficient candidate resolver backed by a bundled snapshot, background
+  `steamui-watch` feed updates (`decky-css-classes.json`), optional CSS Loader
+  merging, and active `/css/` stylesheet matching; restored game detail trailer
+  discovery for Steam's `/clientassets/libraryhero/<appid>/<hash>` URLs;
+  restored the ProtonDB game-page button via `findModuleExport`/`findSteamVar`
+  tooltip lookup; restored the metadata editor's Steam OSK `<textarea>` via
+  Steam's prebuilt `forwardRef` export; added `findSteamVar` fallbacks for
+  Legion Go S controller chooser tab persistence and Steam's quick-link URL
+  builder; and added `DFL.Router` fallback in `currentRoutePath()`.
+
 ### Added
 
 - **PlayTime backup, export, restore, and Folder sync.** Added **Settings →

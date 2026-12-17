@@ -43051,7 +43051,7 @@ function SiSteamdeck (props) {
 
 /** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
 const getAllMetadata = callable("get_all_metadata");
-const getNativeCssClasses = callable("get_native_css_classes");
+const getNativeCssClassCandidates = callable("get_native_css_class_candidates");
 const getMetadata = callable("get_metadata");
 const saveMetadata = callable("save_metadata");
 const savePreviewedMetadata = callable("save_previewed_metadata");
@@ -43189,7 +43189,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getMetadata: getMetadata,
     getMiniAchievementsEnabled: getMiniAchievementsEnabled,
     getMissingMetadataCount: getMissingMetadataCount,
-    getNativeCssClasses: getNativeCssClasses,
+    getNativeCssClassCandidates: getNativeCssClassCandidates,
     getPlayTimeFinishedGames: getPlayTimeFinishedGames,
     getPlaytimeSettings: getPlaytimeSettings,
     getPluginLogs: getPluginLogs,
@@ -43741,7 +43741,8 @@ const isNonSteamAppWithoutPatchedMethod = (overview) => {
 let cachedRouteParts = null;
 let cachedRouteString = "";
 const currentRoutePath = () => {
-    const steamRouter = steamInternals$1().Router;
+    const internals = steamInternals$1();
+    const steamRouter = internals.Router ?? internals.DFL?.Router;
     const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
     const windowLocation = steamInternals$1().window;
     const browserLocation = windowLocation?.location;
@@ -46818,12 +46819,24 @@ const nativeFocusedElement = () => {
     }
 };
 
-const CSS_IDENTIFIER_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
+// Rejects leading hyphen + digit (e.g. "-1abc"), which causes querySelector to throw.
+const CSS_IDENTIFIER_RE = /^-?[A-Za-z_][A-Za-z0-9_-]*$/;
+const CSS_CLASS_SELECTOR_RE = /\.(-?[A-Za-z_][A-Za-z0-9_-]*)/g;
 const GLOBAL_MIRROR_KEY = "__DECKY_METADATA_NATIVE_CLASSES__";
+const MAX_RULE_NODES = 100000;
 let translatedClasses = {};
 const listeners$3 = new Set();
 function isValidCssIdentifier(value) {
     return typeof value === "string" && CSS_IDENTIFIER_RE.test(value);
+}
+function isSteamCssHref(href) {
+    if (typeof href !== "string" || !href.includes("/css/"))
+        return false;
+    return (href.startsWith("/") ||
+        href.startsWith("https://steamloopback.host/") ||
+        href.startsWith("http://steamloopback.host/") ||
+        href.startsWith("https://127.0.0.1") ||
+        href.startsWith("http://127.0.0.1"));
 }
 function mirrorToSteamWindow(next) {
     try {
@@ -46842,6 +46855,17 @@ function mirrorToSteamWindow(next) {
         // Ignore read-only globals.
     }
 }
+function mapsEqual(a, b) {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length)
+        return false;
+    for (const key of keysA) {
+        if (a[key] !== b[key])
+            return false;
+    }
+    return true;
+}
 function setNativeCssClasses(raw) {
     const next = {};
     if (raw && typeof raw === "object") {
@@ -46851,8 +46875,11 @@ function setNativeCssClasses(raw) {
             }
         }
     }
+    const changed = !mapsEqual(translatedClasses, next);
     translatedClasses = next;
     mirrorToSteamWindow(next);
+    if (!changed)
+        return;
     for (const listener of Array.from(listeners$3)) {
         try {
             listener();
@@ -46876,6 +46903,109 @@ function subscribeNativeCssClasses(listener) {
     return () => {
         listeners$3.delete(listener);
     };
+}
+function createSheetScanState() {
+    return { scannedHrefs: new Set(), seenClasses: new Set() };
+}
+function collectClassesFromRules(rules, target, remaining) {
+    const stack = [rules];
+    while (stack.length > 0 && remaining.count > 0) {
+        const list = stack.pop();
+        const len = list.length;
+        for (let i = 0; i < len && remaining.count > 0; i += 1) {
+            remaining.count -= 1;
+            const rule = list[i];
+            if (!rule || typeof rule !== "object")
+                continue;
+            // Shape check instead of `instanceof CSSStyleRule`: rules come from other Steam windows.
+            if (typeof rule.selectorText === "string" && rule.selectorText.includes(".")) {
+                CSS_CLASS_SELECTOR_RE.lastIndex = 0;
+                let match;
+                while ((match = CSS_CLASS_SELECTOR_RE.exec(rule.selectorText)) !== null) {
+                    target.add(match[1]);
+                }
+            }
+            // Recurse into grouping/nested rules (@media, @supports, @layer, @container, nested rules).
+            let nested;
+            try {
+                nested = rule.cssRules;
+            }
+            catch {
+                nested = undefined;
+            }
+            if (nested && nested.length > 0) {
+                stack.push(nested);
+            }
+        }
+    }
+}
+/**
+ * Pure active-class selector.
+ * Scans Steam's loaded `/css/` stylesheets (deduplicated by `href`, marking a sheet
+ * scanned only after its `cssRules` read succeeds) and picks the highest-priority
+ * candidate present in the active stylesheets.
+ *
+ * When at least one Steam stylesheet was readable, keys with no active match are
+ * omitted (`undefined`) so stale classes never leak. When zero Steam stylesheets
+ * could be read, falls back to the first valid candidate per key.
+ */
+function selectActiveCssClasses(candidates, sheets, state = createSheetScanState()) {
+    const cleanCandidates = new Map();
+    const firstChoices = [];
+    for (const [key, rawList] of Object.entries(candidates)) {
+        if (!Array.isArray(rawList))
+            continue;
+        const valid = [];
+        for (const item of rawList) {
+            if (isValidCssIdentifier(item) && !valid.includes(item)) {
+                valid.push(item);
+            }
+        }
+        if (valid.length > 0) {
+            cleanCandidates.set(key, valid);
+            firstChoices.push(valid[0]);
+        }
+    }
+    let readableSheets = state.scannedHrefs.size;
+    const allFirstMatched = () => firstChoices.length > 0 && firstChoices.every((cls) => state.seenClasses.has(cls));
+    const remaining = { count: MAX_RULE_NODES };
+    for (const sheet of sheets) {
+        if (!sheet || !isSteamCssHref(sheet.href))
+            continue;
+        if (state.scannedHrefs.has(sheet.href))
+            continue;
+        if (allFirstMatched())
+            break;
+        let rules;
+        try {
+            rules = sheet.cssRules;
+        }
+        catch {
+            // Sheet may still be loading or cross-origin; do NOT mark as scanned so it retries later.
+            continue;
+        }
+        if (!rules)
+            continue;
+        collectClassesFromRules(rules, state.seenClasses, remaining);
+        // Mark scanned only if we finished reading this sheet cleanly without hitting the node cap.
+        if (remaining.count > 0) {
+            state.scannedHrefs.add(sheet.href);
+            readableSheets += 1;
+        }
+    }
+    const classes = {};
+    const usedFallback = readableSheets === 0;
+    for (const [key, list] of cleanCandidates.entries()) {
+        if (usedFallback) {
+            classes[key] = list[0];
+            continue;
+        }
+        const matched = list.find((candidate) => state.seenClasses.has(candidate));
+        if (matched) {
+            classes[key] = matched;
+        }
+    }
+    return { classes, readableSheets, usedFallback };
 }
 
 let pending;
@@ -59764,7 +59894,9 @@ const steamUrlBuilder = () => {
     if (cachedSteamUrlBuilder !== undefined)
         return cachedSteamUrlBuilder;
     try {
-        cachedSteamUrlBuilder = DFL.findModuleChild(asSteamUrlBuilder) || null;
+        const viaModule = DFL.findModuleChild(asSteamUrlBuilder);
+        const viaVar = viaModule ? undefined : asSteamUrlBuilder(findSteamVar((candidate) => Boolean(asSteamUrlBuilder(candidate))));
+        cachedSteamUrlBuilder = viaModule || viaVar || null;
     }
     catch (_error) {
         cachedSteamUrlBuilder = null;
@@ -60371,7 +60503,7 @@ const validTabsTarget = (value) => {
         target.memo !== null && typeof target.memo === "object" &&
         callableWritableDescriptor(target.descriptor);
 };
-const discoverControllerTabsTarget = (locateModule, onError) => {
+const discoverControllerTabsTarget = (locateModule, onError, locateVar) => {
     try {
         const target = locateModule((module) => {
             const exports = asRecord(module);
@@ -60390,7 +60522,24 @@ const discoverControllerTabsTarget = (locateModule, onError) => {
             });
             return targets.length === 1 ? targets[0] : undefined;
         });
-        return validTabsTarget(target) ? target : null;
+        if (validTabsTarget(target))
+            return target;
+        // On Rolldown/Vite SteamUI builds, the chooser memo is held as an unexported module variable.
+        if (typeof locateVar === "function") {
+            const memo = locateVar((candidate) => {
+                if (candidate === null || typeof candidate !== "object")
+                    return false;
+                const descriptor = Object.getOwnPropertyDescriptor(candidate, "type");
+                return callableWritableDescriptor(descriptor) && sourceHasChooserMarkers(descriptor.value);
+            });
+            if (memo !== null && typeof memo === "object") {
+                const descriptor = Object.getOwnPropertyDescriptor(memo, "type");
+                if (callableWritableDescriptor(descriptor)) {
+                    return { memo, descriptor };
+                }
+            }
+        }
+        return null;
     }
     catch (error) {
         try {
@@ -60464,7 +60613,7 @@ const installControllerTabPersistence = (provided) => {
             return false;
         if (installed)
             return true;
-        const target = discoverControllerTabsTarget(dependencies.findModuleChild, reportOnce);
+        const target = discoverControllerTabsTarget(dependencies.findModuleChild, reportOnce, provided.findModuleChild ? undefined : findSteamVar);
         if (!target)
             return false;
         const originalRender = target.descriptor.value;
@@ -61274,6 +61423,75 @@ const installSteamPatches = () => {
  * textarea (degraded, but never a crash).
  */
 
+const isRenderableReactComponent = (candidate) => typeof candidate === "function" ||
+    Boolean(candidate && typeof candidate === "object" && "$$typeof" in candidate);
+const getActiveReactDispatcherHolder = () => {
+    const react = globalThis.SP_REACT;
+    if (!react || typeof react !== "object")
+        return null;
+    const modern = react.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    if (modern && typeof modern === "object" && "H" in modern) {
+        return {
+            get: () => modern.H,
+            set: (value) => { modern.H = value; },
+        };
+    }
+    const legacy = react.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+    const currentDispatcher = legacy?.ReactCurrentDispatcher;
+    if (currentDispatcher && typeof currentDispatcher === "object" && "current" in currentDispatcher) {
+        return {
+            get: () => currentDispatcher.current,
+            set: (value) => { currentDispatcher.current = value; },
+        };
+    }
+    return null;
+};
+const isPrebuiltVirtualKeyboardTextarea = (candidate) => {
+    if (!candidate || typeof candidate !== "object")
+        return false;
+    const render = Reflect.get(candidate, "render");
+    if (typeof render !== "function")
+        return false;
+    let source = "";
+    try {
+        source = Function.prototype.toString.call(render);
+    }
+    catch {
+        return false;
+    }
+    if (!source.includes("virtualKeyboardProps") || !source.includes("refKeyboardHandle"))
+        return false;
+    if (typeof DFL.fakeRenderComponent !== "function")
+        return false;
+    try {
+        // Distinguish Steam's prebuilt En("textarea") export from sibling En("input").
+        // @decky/ui's fakeRenderComponent stubs React's idle dispatcher only, and has no
+        // try/finally around its callback. Isolate the active dispatcher (React 19 H or
+        // React 18 ReactCurrentDispatcher.current) and catch errors inside the callback so
+        // removeHookStubs() always runs and an in-flight render's hook list is never touched.
+        const rendered = DFL.fakeRenderComponent((stubHooks) => {
+            const dispatcher = getActiveReactDispatcherHolder();
+            const previous = dispatcher ? dispatcher.get() : undefined;
+            const shouldSwap = Boolean(dispatcher && stubHooks && typeof stubHooks === "object" && previous !== stubHooks);
+            if (shouldSwap)
+                dispatcher.set(stubHooks);
+            try {
+                return render({}, null);
+            }
+            catch {
+                return null;
+            }
+            finally {
+                if (shouldSwap)
+                    dispatcher.set(previous);
+            }
+        });
+        return rendered?.type === "textarea";
+    }
+    catch {
+        return false;
+    }
+};
 const resolveGamepadTextArea = () => {
     try {
         const factory = DFL.findModuleExport((moduleExport) => {
@@ -61286,13 +61504,20 @@ const resolveGamepadTextArea = () => {
                 (source.includes("BIsElementValidForInput") || source.includes("forwardRef")) &&
                 !/return\s*\{\s*virtualKeyboardProps\s*:/.test(source);
         });
-        if (typeof factory !== "function")
-            return null;
-        const component = factory("textarea");
-        // React renders only functions and exotic objects (forwardRef/memo); anything else crashes the page.
-        return typeof component === "function" ||
-            (component && typeof component === "object" && "$$typeof" in component)
-            ? component
+        if (typeof factory === "function") {
+            const component = factory("textarea");
+            // React renders only functions and exotic objects (forwardRef/memo); anything else crashes the page.
+            return isRenderableReactComponent(component) ? component : null;
+        }
+        // On Rolldown/Vite SteamUI builds, the factory En(tag) is module-local, while its
+        // prebuilt En("textarea") forwardRef component is exported directly.
+        const prebuiltExport = DFL.findModuleExport(isPrebuiltVirtualKeyboardTextarea);
+        if (isPrebuiltVirtualKeyboardTextarea(prebuiltExport) && isRenderableReactComponent(prebuiltExport)) {
+            return prebuiltExport;
+        }
+        const prebuiltVar = findSteamVar(isPrebuiltVirtualKeyboardTextarea);
+        return isPrebuiltVirtualKeyboardTextarea(prebuiltVar) && isRenderableReactComponent(prebuiltVar)
+            ? prebuiltVar
             : null;
     }
     catch (_error) {
@@ -68224,32 +68449,37 @@ function SettingsLayout({ pages, page, onPageRequested }) {
 // it (ValveSoftware/steam-for-linux#13540), so one is supplied here. See NOTICE.
 const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 1000];
 const MAX_FIBER_DEPTH = 12;
+const MAX_ROOT_ASCENT = 64;
+const MAX_CHILD_DOM_DEPTH = 8;
+const MAX_FIBER_NODES = 25000;
+const CLASS_COMPONENT_TAG = 1;
+const HOST_ROOT_TAG = 3;
 // Valve's row only checks this for truthiness and opens My Achievements itself.
 const NOOP_SEEK = () => { };
-// The play bar's CSS module. It is looked up on use: the module may not be
-// registered when the plugin loads.
-let statsClassesCache;
-const statsClasses = () => {
-    if (!statsClassesCache?.GameStatsSection) {
-        try {
-            const found = DFL.findClassModule((module) => module.GameStat && module.Playtime);
-            if (found && typeof found === "object")
-                statsClassesCache = found;
+const createStatsClassesLookup = () => {
+    let cache;
+    return () => {
+        if (!cache?.GameStatsSection) {
+            try {
+                const found = DFL.findClassModule((module) => module.GameStat && module.Playtime);
+                if (found && typeof found === "object")
+                    cache = found;
+            }
+            catch {
+                // A failed lookup keeps the previous classes and retries on the next use.
+            }
         }
-        catch {
-            // A failed lookup keeps the previous classes and retries on the next use.
+        const translatedSection = getNativeCssClass("gameStatsSection");
+        const translatedPlayBar = getNativeCssClass("playBar");
+        if (!cache?.GameStatsSection && translatedSection) {
+            return {
+                ...cache,
+                GameStatsSection: translatedSection,
+                ...(translatedPlayBar ? { PlayBar: translatedPlayBar } : {}),
+            };
         }
-    }
-    const translatedSection = getNativeCssClass("gameStatsSection");
-    const translatedPlayBar = getNativeCssClass("playBar");
-    if (!statsClassesCache?.GameStatsSection && translatedSection) {
-        return {
-            ...statsClassesCache,
-            GameStatsSection: translatedSection,
-            ...(translatedPlayBar ? { PlayBar: translatedPlayBar } : {}),
-        };
-    }
-    return statsClassesCache ?? {};
+        return cache ?? {};
+    };
 };
 // Repeated reads must return the same object so prop comparisons stay stable.
 const seekProps = new WeakMap();
@@ -68267,23 +68497,173 @@ const withSeek = (raw) => {
     seekProps.set(raw, injected);
     return injected;
 };
+const isStatsInstance = (candidate) => Boolean(candidate &&
+    typeof candidate === "object" &&
+    typeof Reflect.get(candidate, "BUserHasContentToClaim") === "function" &&
+    typeof Reflect.get(candidate, "forceUpdate") === "function");
 /** The mounted stats component that owns a rendered section, from its fiber. */
-const ownerInstance = (section) => {
+const ownerFromSection = (section) => {
     if (!section || typeof section !== "object")
         return undefined;
     const key = Object.keys(section).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
     let fiber = key ? Reflect.get(section, key) : undefined;
     for (let depth = 0; fiber && typeof fiber === "object" && depth < MAX_FIBER_DEPTH; depth += 1) {
         const stateNode = Reflect.get(fiber, "stateNode");
-        if (stateNode &&
-            typeof stateNode === "object" &&
-            typeof Reflect.get(stateNode, "BUserHasContentToClaim") === "function" &&
-            typeof Reflect.get(stateNode, "forceUpdate") === "function") {
-            return stateNode;
+        if (isStatsInstance(stateNode)) {
+            return { instance: stateNode, type: Reflect.get(fiber, "type") };
         }
         fiber = Reflect.get(fiber, "return");
     }
     return undefined;
+};
+/** First rendered DOM host element below a component fiber. */
+const domChildOfFiber = (fiber) => {
+    let cursor = Reflect.get(fiber, "child");
+    for (let depth = 0; cursor && typeof cursor === "object" && depth < MAX_CHILD_DOM_DEPTH; depth += 1) {
+        const stateNode = Reflect.get(cursor, "stateNode");
+        if (stateNode && typeof stateNode === "object" && Reflect.get(stateNode, "nodeType") === 1) {
+            return stateNode;
+        }
+        cursor = Reflect.get(cursor, "child");
+    }
+    return undefined;
+};
+const readReactRootFromElement = (element) => {
+    if (!element || typeof element !== "object")
+        return undefined;
+    const keys = Object.keys(element);
+    const containerKey = keys.find((name) => name.startsWith("__reactContainer$"));
+    const fiberKey = containerKey ??
+        keys.find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+    if (!fiberKey)
+        return undefined;
+    let fiber = Reflect.get(element, fiberKey);
+    if (!fiber || typeof fiber !== "object")
+        return undefined;
+    // Walk up to HostRoot (tag === 3) so we read FiberRoot.current (live committed tree,
+    // never a stale alternate held by __reactContainer$ after React swaps trees).
+    let hostRoot;
+    let cursor = fiber;
+    for (let steps = 0; cursor && typeof cursor === "object" && steps < MAX_ROOT_ASCENT; steps += 1) {
+        if (Reflect.get(cursor, "tag") === HOST_ROOT_TAG) {
+            hostRoot = cursor;
+            break;
+        }
+        cursor = Reflect.get(cursor, "return");
+    }
+    if (hostRoot) {
+        const rootState = Reflect.get(hostRoot, "stateNode");
+        if (rootState && typeof rootState === "object") {
+            const current = Reflect.get(rootState, "current");
+            if (current && typeof current === "object") {
+                return { start: current, dedupeKey: rootState };
+            }
+        }
+        return { start: hostRoot, dedupeKey: hostRoot };
+    }
+    return { start: fiber, dedupeKey: fiber };
+};
+const collectDocumentRoots = (uiDocument) => {
+    const elements = [];
+    try {
+        const popupTarget = uiDocument.getElementById?.("popup_target");
+        if (popupTarget?.children) {
+            elements.push(...Array.from(popupTarget.children));
+        }
+    }
+    catch {
+        // Optional lookup.
+    }
+    try {
+        const root = uiDocument.getElementById?.("root");
+        if (root)
+            elements.push(root);
+    }
+    catch {
+        // Optional lookup.
+    }
+    try {
+        const body = uiDocument.body;
+        if (body) {
+            elements.push(body);
+            if (body.children)
+                elements.push(...Array.from(body.children));
+        }
+    }
+    catch {
+        // Optional lookup.
+    }
+    const roots = [];
+    for (const element of elements) {
+        const found = readReactRootFromElement(element);
+        if (found)
+            roots.push(found);
+    }
+    return roots;
+};
+/**
+ * Bounded iterative React fiber walk fallback for builds where CSS class names
+ * are unavailable or stale (e.g. Steam Rolldown without CSS Loader).
+ * Reads only child/sibling/tag/type on fibers and inspects stateNode strictly on
+ * class component fibers (tag === 1) so MobX stores are never touched.
+ */
+const findStatsByFiber = (documents, knownStatsType) => {
+    const matches = [];
+    const seenRoots = new Set();
+    const seenInstances = new Set();
+    let statsType = knownStatsType;
+    let visited = 0;
+    let hitLimit = false;
+    for (const uiDocument of documents) {
+        for (const root of collectDocumentRoots(uiDocument)) {
+            if (seenRoots.has(root.dedupeKey))
+                continue;
+            seenRoots.add(root.dedupeKey);
+            const stack = [root.start];
+            while (stack.length > 0) {
+                if (visited >= MAX_FIBER_NODES) {
+                    hitLimit = true;
+                    break;
+                }
+                const fiber = stack.pop();
+                visited += 1;
+                if (Reflect.get(fiber, "tag") === CLASS_COMPONENT_TAG) {
+                    const fiberType = Reflect.get(fiber, "type");
+                    if (statsType !== undefined) {
+                        if (fiberType === statsType) {
+                            const stateNode = Reflect.get(fiber, "stateNode");
+                            if (isStatsInstance(stateNode) && !seenInstances.has(stateNode)) {
+                                seenInstances.add(stateNode);
+                                matches.push({ instance: stateNode, section: domChildOfFiber(fiber), type: fiberType });
+                            }
+                        }
+                    }
+                    else {
+                        const stateNode = Reflect.get(fiber, "stateNode");
+                        if (isStatsInstance(stateNode) && !seenInstances.has(stateNode)) {
+                            seenInstances.add(stateNode);
+                            statsType = fiberType;
+                            matches.push({ instance: stateNode, section: domChildOfFiber(fiber), type: fiberType });
+                        }
+                    }
+                }
+                const sibling = Reflect.get(fiber, "sibling");
+                if (sibling && typeof sibling === "object")
+                    stack.push(sibling);
+                const child = Reflect.get(fiber, "child");
+                if (child && typeof child === "object")
+                    stack.push(child);
+            }
+            if (hitLimit)
+                break;
+        }
+        if (hitLimit)
+            break;
+    }
+    if (hitLimit) {
+        debug("miniAchievements", "achievement stat fiber walk hit node limit", { limit: MAX_FIBER_NODES });
+    }
+    return { matches, discoveredType: statsType };
 };
 const rerender = (instance) => {
     try {
@@ -68295,14 +68675,23 @@ const rerender = (instance) => {
 };
 /** Install the onSeek supply and return its disposer. */
 function installMiniAchievementsPatch() {
+    const statsClasses = createStatsClassesLookup();
     const unpatchers = [];
     const patched = new WeakSet();
     const patchedStats = new Set();
     let observer;
     let observedSection;
+    let statsType;
+    let lastDiscoveryPath;
     let captureTimer;
     let captureAttempt = 0;
     let disposed = false;
+    const recordDiscoveryPath = (path) => {
+        if (lastDiscoveryPath === path)
+            return;
+        lastDiscoveryPath = path;
+        debug("miniAchievements", path === "class" ? "found via class" : "found via fiber");
+    };
     const patchInstance = (instance) => {
         if (patched.has(instance))
             return;
@@ -68360,29 +68749,54 @@ function installMiniAchievementsPatch() {
         if (disposed)
             return true;
         try {
+            // Fast path: avoid re-scanning DOM/fibers on unrelated play-bar mutations
+            // while the currently observed stats section stays connected and patched.
+            if (observedSection && typeof observedSection === "object" && Reflect.get(observedSection, "isConnected") === true) {
+                const current = ownerFromSection(observedSection);
+                if (current && patched.has(current.instance))
+                    return true;
+            }
+            const documents = steamUiDocuments();
             const sectionClass = statsClasses().GameStatsSection;
-            if (!sectionClass)
-                return false;
             let found = false;
             let firstSection = undefined;
-            for (const uiDocument of steamUiDocuments()) {
-                let sections;
-                try {
-                    sections = uiDocument.querySelectorAll(`.${sectionClass}`);
-                }
-                catch {
-                    continue;
-                }
-                const list = Array.from(sections);
-                if (firstSection === undefined)
-                    firstSection = list[0];
-                for (const section of list) {
-                    const instance = ownerInstance(section);
-                    if (!instance)
+            if (sectionClass) {
+                for (const uiDocument of documents) {
+                    let sections;
+                    try {
+                        sections = uiDocument.querySelectorAll(`.${sectionClass}`);
+                    }
+                    catch {
                         continue;
-                    found = true;
-                    patchInstance(instance);
+                    }
+                    const list = Array.from(sections);
+                    if (firstSection === undefined)
+                        firstSection = list[0];
+                    for (const section of list) {
+                        const owner = ownerFromSection(section);
+                        if (!owner)
+                            continue;
+                        found = true;
+                        if (owner.type !== undefined)
+                            statsType = owner.type;
+                        patchInstance(owner.instance);
+                    }
                 }
+                if (found)
+                    recordDiscoveryPath("class");
+            }
+            if (!found) {
+                const fallback = findStatsByFiber(documents, statsType);
+                if (fallback.discoveredType !== undefined)
+                    statsType = fallback.discoveredType;
+                for (const match of fallback.matches) {
+                    found = true;
+                    if (firstSection === undefined && match.section !== undefined)
+                        firstSection = match.section;
+                    patchInstance(match.instance);
+                }
+                if (found)
+                    recordDiscoveryPath("fiber");
             }
             observeSection(firstSection);
             for (const entry of patchedStats)
@@ -68454,6 +68868,8 @@ function installMiniAchievementsPatch() {
         if (disposed)
             return;
         disposed = true;
+        statsType = undefined;
+        lastDiscoveryPath = undefined;
         observer?.disconnect();
         observer = undefined;
         observedSection = undefined;
@@ -69118,6 +69534,7 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
         const text = String(value || "");
         const patterns = [
             /(?:steam\/apps|store_item_assets\/steam\/apps|steamcommunity\/public\/images\/apps|assets)\/(\d{1,10})(?:[\/_?.&#-]|$)/i,
+            /\/clientassets\/(?:libraryhero|libraryheroblur|librarylogo|hero|logo)\/(\d{1,10})(?:[\/_?.&#-]|$)/i,
             /(?:config\/grid|\/grid\/)(\d{1,10})(?:[._a-z-]|$)/i,
             /\/customimages\/(\d{1,10})(?:[a-z_]*)(?:[._/?#-]|$)/i,
             /store\.steampowered\.com\/app\/(\d{1,10})(?:[/?#-]|$)/i
@@ -69141,7 +69558,11 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             return 0;
         const areaScore = Math.min(900, rect.width * rect.height / 900);
         const topBias = Math.max(0, 260 - Math.abs(rect.top)) / 2;
-        const heroBias = assetLower.includes("library_hero") || classText.includes("hero") ? 500 : 0;
+        const heroBias = assetLower.includes("library_hero") || assetLower.includes("/clientassets/libraryhero/") || classText.includes("hero")
+            ? 500
+            : assetLower.includes("/clientassets/libraryheroblur/")
+                ? 120
+                : 0;
         const customHeroBias = assetLower.includes("/customimages/") && assetLower.includes("_hero") ? 700 : 0;
         const backgroundBias = classText.includes("background") || assetLower.includes("page_bg") ? 180 : 0;
         const smallMediaPenalty = element.tagName === "IMG" && rect.height < window.innerHeight * 0.32 ? 350 : 0;
@@ -69150,8 +69571,8 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
     };
     function findHeroCandidate(preferredAppId = detectLocationAppId(), within) {
         const selector = [
-            "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/customimages/']", "[style*='library_hero']",
-            "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
+            "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/clientassets/']", "[style*='/customimages/']", "[style*='library_hero']",
+            "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/clientassets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
         ].join(",");
         const nodes = Array.from(document.querySelectorAll(selector)).slice(0, 900);
         let best;
@@ -69172,8 +69593,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
     function findGameLogo(appId, hero) {
         const heroRect = hero.getBoundingClientRect();
         const nativePrefix = `/assets/${appId}/`;
+        const clientLogoPrefix = `/clientassets/librarylogo/${appId}/`;
         const customPrefix = `/customimages/${appId}_logo.`;
-        const logos = document.querySelectorAll(`img[src*="${nativePrefix}"],img[src*="${customPrefix}"]`);
+        const logos = document.querySelectorAll(`img[src*="${nativePrefix}"],img[src*="${clientLogoPrefix}"],img[src*="${customPrefix}"]`);
         for (const logo of logos) {
             const source = logo.getAttribute("src");
             if (!source)
@@ -69188,8 +69610,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             if (asset.origin !== window.location.origin)
                 continue;
             const path = asset.pathname.toLowerCase();
-            const nativeLogo = path.startsWith(nativePrefix) &&
-                /\/(?:library_)?logo\.(?:png|jpe?g|webp)$/.test(path);
+            const nativeLogo = (path.startsWith(nativePrefix) &&
+                /\/(?:library_)?logo\.(?:png|jpe?g|webp)$/.test(path)) ||
+                path.startsWith(clientLogoPrefix);
             const customLogo = path.startsWith(customPrefix) &&
                 /^(?:png|jpe?g|webp)$/.test(path.slice(customPrefix.length));
             if (!nativeLogo && !customLogo)
@@ -70319,7 +70742,7 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 return false;
             if (mutation.type === "attributes" && target) {
                 const assetText = getElementAssetText(target).toLowerCase();
-                return assetText.includes("library_hero") || assetText.includes("_hero") || assetText.includes("customimages");
+                return assetText.includes("library_hero") || assetText.includes("libraryhero") || assetText.includes("/clientassets/") || assetText.includes("_hero") || assetText.includes("customimages");
             }
             return true;
         }
@@ -72785,6 +73208,161 @@ function SettingsPage() {
     return (SP_JSX.jsxs(DFL.Focusable, { ref: rootRef, className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
 }
 
+const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
+function collectSteamStyleSheets() {
+    const sheets = [];
+    for (const doc of steamUiDocuments()) {
+        let list;
+        try {
+            list = doc.styleSheets;
+        }
+        catch {
+            continue;
+        }
+        if (!list)
+            continue;
+        for (let i = 0; i < list.length; i += 1) {
+            const sheet = list[i];
+            if (sheet)
+                sheets.push(sheet);
+        }
+    }
+    return sheets;
+}
+/**
+ * Start background hydration, stylesheet observation, and periodic 6-hour feed
+ * refresh for native Steam CSS classes. Returns a disposer for `onDismount`.
+ */
+function startNativeCssClasses() {
+    let disposed = false;
+    let candidates = {};
+    const scanState = createSheetScanState();
+    let loggedFallback = false;
+    const observers = [];
+    const loadCleanups = [];
+    const observedHeads = new WeakSet();
+    let refreshTimer;
+    const reconcile = () => {
+        if (disposed || Object.keys(candidates).length === 0)
+            return;
+        attachHeadObservers();
+        const result = selectActiveCssClasses(candidates, collectSteamStyleSheets(), scanState);
+        if (result.usedFallback && !loggedFallback) {
+            loggedFallback = true;
+            debug("patch", "native CSS classes fell back to first candidates (no readable Steam sheets yet)");
+        }
+        setNativeCssClasses(result.classes);
+    };
+    const watchAddedLink = (node) => {
+        if (!node || typeof node !== "object")
+            return;
+        const tag = Reflect.get(node, "tagName");
+        if (typeof tag !== "string" || tag.toUpperCase() !== "LINK")
+            return;
+        const add = Reflect.get(node, "addEventListener");
+        const remove = Reflect.get(node, "removeEventListener");
+        if (typeof add !== "function" || typeof remove !== "function")
+            return;
+        const onLoad = () => {
+            try {
+                remove.call(node, "load", onLoad);
+            }
+            catch {
+                // Ignore detached elements.
+            }
+            reconcile();
+        };
+        try {
+            add.call(node, "load", onLoad, { once: true });
+            loadCleanups.push(() => {
+                try {
+                    remove.call(node, "load", onLoad);
+                }
+                catch {
+                    // Ignore detached elements.
+                }
+            });
+        }
+        catch {
+            // Ignore non-standard elements.
+        }
+    };
+    const attachHeadObservers = () => {
+        for (const doc of steamUiDocuments()) {
+            const head = doc.head;
+            if (!head || typeof head !== "object" || observedHeads.has(head))
+                continue;
+            const view = doc.defaultView;
+            const ObserverCtor = view ? Reflect.get(view, "MutationObserver") : undefined;
+            if (typeof ObserverCtor !== "function")
+                continue;
+            try {
+                const observer = new ObserverCtor((mutations) => {
+                    let sawStyleChange = false;
+                    for (const mutation of mutations) {
+                        for (const added of Array.from(mutation.addedNodes)) {
+                            const tag = added && typeof added === "object" ? Reflect.get(added, "tagName") : undefined;
+                            if (typeof tag === "string" && (tag.toUpperCase() === "LINK" || tag.toUpperCase() === "STYLE")) {
+                                sawStyleChange = true;
+                                watchAddedLink(added);
+                            }
+                        }
+                    }
+                    if (sawStyleChange)
+                        reconcile();
+                });
+                observer.observe(head, { childList: true });
+                observedHeads.add(head);
+                observers.push(observer);
+            }
+            catch {
+                // Ignore documents whose head cannot be observed.
+            }
+        }
+    };
+    const loadCandidates = async (refresh) => {
+        try {
+            const next = await getNativeCssClassCandidates(refresh);
+            if (disposed || !next || typeof next !== "object")
+                return;
+            candidates = next;
+            reconcile();
+        }
+        catch (error) {
+            debug("patch", "native CSS class candidates load failed", { refresh, error });
+        }
+    };
+    attachHeadObservers();
+    // Fast local load (bundled + disk cache + CSS Loader), then non-blocking TTL-gated feed refresh.
+    void loadCandidates(false).then(() => {
+        if (!disposed)
+            void loadCandidates(true);
+    });
+    refreshTimer = setInterval(() => {
+        if (!disposed)
+            void loadCandidates(true);
+    }, REFRESH_INTERVAL_MS);
+    return () => {
+        if (disposed)
+            return;
+        disposed = true;
+        if (refreshTimer !== undefined) {
+            clearInterval(refreshTimer);
+            refreshTimer = undefined;
+        }
+        for (const observer of observers.splice(0)) {
+            try {
+                observer.disconnect();
+            }
+            catch {
+                // Ignore closed windows.
+            }
+        }
+        for (const cleanup of loadCleanups.splice(0))
+            cleanup();
+    };
+}
+
 const coverSurfaceForPath = (path) => {
     if (/^\/(?:routes\/)?library\/home(?:\/|$)/.test(path ?? ""))
         return "home";
@@ -73836,14 +74414,47 @@ function moduleValues(fragments) {
     }
     return values;
 }
+const isNativeTooltipButton = (value) => {
+    if (typeof value !== "function")
+        return false;
+    try {
+        const source = Function.prototype.toString.call(value);
+        return ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => source.includes(fragment));
+    }
+    catch {
+        return false;
+    }
+};
+function resolveTooltipButton() {
+    const fromSource = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"]).find(isNativeTooltipButton);
+    if (fromSource)
+        return fromSource;
+    try {
+        if (typeof DFL.findModuleExport === "function") {
+            const fromExport = DFL.findModuleExport(isNativeTooltipButton);
+            if (isNativeTooltipButton(fromExport))
+                return fromExport;
+        }
+    }
+    catch {
+        // Fall through to ESM scope lookup.
+    }
+    try {
+        const fromVar = findSteamVar(isNativeTooltipButton);
+        if (isNativeTooltipButton(fromVar))
+            return fromVar;
+    }
+    catch {
+        // Module may not be loaded yet.
+    }
+    return undefined;
+}
 function resolveNativeTargets() {
     const actionStyles = moduleValues(["AppButtons", "ActionButtonAndStatusPanel", "PlaySection"])
         .find(value => recordValue(value) && typeof value.AppButtons === "string");
     const controllerStyles = moduleValues(["MenuButton", "ControllerConfigButton"])
         .find(value => recordValue(value) && typeof value.MenuButton === "string" && typeof value.ControllerConfigButton === "string");
-    const tooltip = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"])
-        .find(value => typeof value === "function" &&
-        ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => value.toString().includes(fragment)));
+    const tooltip = resolveTooltipButton();
     const appButtons = resolveSteamCssClass(recordValue(actionStyles) ? actionStyles.AppButtons : undefined, "appButtons");
     const menuButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.MenuButton : undefined, "menuButton");
     const controllerConfigButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.ControllerConfigButton : undefined, "controllerConfigButton");
@@ -82731,9 +83342,9 @@ var index = DFL.definePlugin(() => {
     void getDebugLogging()
         .then((enabled) => setVerboseLogging(enabled))
         .catch((error) => warn("bridge", "debug logging setting load failed", error));
-    void getNativeCssClasses()
-        .then((classes) => setNativeCssClasses(classes))
-        .catch(() => undefined);
+    const stopNativeCssClasses = setupOptional("startNativeCssClasses", startNativeCssClasses, noCleanup);
+    // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
+    setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
     void refreshMetadataCache();
     // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
     void loadNonSteamGames()
@@ -82782,6 +83393,7 @@ var index = DFL.definePlugin(() => {
             rememberSettingsTabForReload();
             stopTrailerController();
             stopMiniAchievementsController();
+            stopNativeCssClasses();
             stopProtonDbCovers();
             stopFinishedCovers();
             stopStoreInfoRow();

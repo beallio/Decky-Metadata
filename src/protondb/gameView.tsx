@@ -1,12 +1,12 @@
 import { routerHook } from "@decky/api";
-import { afterPatch } from "@decky/ui";
+import { afterPatch, findModuleExport } from "@decky/ui";
 import { cloneElement, createElement, isValidElement } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import * as log from "../log";
 import { GAME_DETAIL_ROUTES } from "../steam/core";
 import { resolveSteamCssClass, subscribeNativeCssClasses } from "../steam/nativeCssClasses";
-import { findSteamModulesBySource } from "../steam/steamUiModules";
+import { findSteamModulesBySource, findSteamVar } from "../steam/steamUiModules";
 import { protonDbBadgeController } from "./controller";
 import { ProtonDbGameButton } from "./Badges";
 import type { NativeProtonDbButtonProps } from "./Badges";
@@ -38,14 +38,42 @@ function moduleValues(fragments: string[]): unknown[] {
   return values;
 }
 
+const isNativeTooltipButton = (value: unknown): value is ComponentType<NativeProtonDbButtonProps> => {
+  if (typeof value !== "function") return false;
+  try {
+    const source = Function.prototype.toString.call(value);
+    return ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => source.includes(fragment));
+  } catch {
+    return false;
+  }
+};
+
+function resolveTooltipButton(): ComponentType<NativeProtonDbButtonProps> | undefined {
+  const fromSource = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"]).find(isNativeTooltipButton);
+  if (fromSource) return fromSource;
+  try {
+    if (typeof findModuleExport === "function") {
+      const fromExport = findModuleExport(isNativeTooltipButton);
+      if (isNativeTooltipButton(fromExport)) return fromExport;
+    }
+  } catch {
+    // Fall through to ESM scope lookup.
+  }
+  try {
+    const fromVar = findSteamVar(isNativeTooltipButton);
+    if (isNativeTooltipButton(fromVar)) return fromVar;
+  } catch {
+    // Module may not be loaded yet.
+  }
+  return undefined;
+}
+
 function resolveNativeTargets(): NativeTargets | undefined {
   const actionStyles = moduleValues(["AppButtons", "ActionButtonAndStatusPanel", "PlaySection"])
     .find(value => recordValue(value) && typeof value.AppButtons === "string");
   const controllerStyles = moduleValues(["MenuButton", "ControllerConfigButton"])
     .find(value => recordValue(value) && typeof value.MenuButton === "string" && typeof value.ControllerConfigButton === "string");
-  const tooltip = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"])
-    .find(value => typeof value === "function" &&
-      ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => value.toString().includes(fragment)));
+  const tooltip = resolveTooltipButton();
   const appButtons = resolveSteamCssClass(recordValue(actionStyles) ? actionStyles.AppButtons : undefined, "appButtons");
   const menuButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.MenuButton : undefined, "menuButton");
   const controllerConfigButton = resolveSteamCssClass(
@@ -54,7 +82,7 @@ function resolveNativeTargets(): NativeTargets | undefined {
   );
   if (!appButtons || !menuButton || !controllerConfigButton || typeof tooltip !== "function") return;
   // The fingerprinted native tooltip export supplies Steam's focusable button shell.
-  const Button = tooltip as unknown as ComponentType<NativeProtonDbButtonProps>;
+  const Button = tooltip;
   return { appButtons, buttonClass: `${menuButton} ${controllerConfigButton}`, Button };
 }
 

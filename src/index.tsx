@@ -10,9 +10,10 @@ import {
   SETTINGS_ROUTE,
 } from "./settingsRoute";
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
-import { frontendLog, getDebugLogging, getNativeCssClasses } from "./backend";
+import { frontendLog, getDebugLogging } from "./backend";
 import * as log from "./log";
-import { setNativeCssClasses } from "./steam/nativeCssClasses";
+import { startNativeCssClasses } from "./steam/nativeCssClassesController";
+import { getGamepadTextArea } from "./steam/gamepadTextArea";
 import { metadataScanStore } from "./metadataScan";
 import { loadNonSteamGames } from "./useNonSteamGames";
 import { pluginUpdateController } from "./updater/pluginUpdateController";
@@ -104,9 +105,13 @@ export default definePlugin(() => {
   void getDebugLogging()
     .then((enabled) => log.setVerboseLogging(enabled))
     .catch((error) => log.warn("bridge", "debug logging setting load failed", error));
-  void getNativeCssClasses()
-    .then((classes) => setNativeCssClasses(classes))
-    .catch(() => undefined);
+  const stopNativeCssClasses = setupOptional(
+    "startNativeCssClasses",
+    startNativeCssClasses,
+    noCleanup,
+  );
+  // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
+  setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
   void refreshMetadataCache();
   // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
   void loadNonSteamGames()
@@ -169,6 +174,7 @@ export default definePlugin(() => {
       rememberSettingsTabForReload();
       stopTrailerController();
       stopMiniAchievementsController();
+      stopNativeCssClasses();
       stopProtonDbCovers();
       stopFinishedCovers();
       stopStoreInfoRow();

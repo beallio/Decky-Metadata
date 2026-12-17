@@ -1,5 +1,6 @@
 import { findModuleChild } from "@decky/ui";
 import { t } from "../i18n";
+import { findSteamVar } from "./steamUiModules";
 import type { QuickLinkResources } from "./quickLinkPolicy";
 
 type SteamUrlBuilder = {
@@ -38,7 +39,9 @@ const asSteamUrlBuilder = (candidate: any): SteamUrlBuilder | undefined => {
 const steamUrlBuilder = (): SteamUrlBuilder | null => {
   if (cachedSteamUrlBuilder !== undefined) return cachedSteamUrlBuilder;
   try {
-    cachedSteamUrlBuilder = findModuleChild(asSteamUrlBuilder) || null;
+    const viaModule = findModuleChild(asSteamUrlBuilder);
+    const viaVar = viaModule ? undefined : asSteamUrlBuilder(findSteamVar((candidate) => Boolean(asSteamUrlBuilder(candidate))));
+    cachedSteamUrlBuilder = viaModule || viaVar || null;
   } catch (_error) {
     cachedSteamUrlBuilder = null;
   }

@@ -2611,3 +2611,22 @@ test('snapshot pending is false while waiting for a game page', async () => {
   assert.equal(h.runtime.snapshot().status, 'waitingGamePage');
   assert.equal(h.runtime.snapshot().pending, false);
 });
+
+test('recognizes Steam Stable /clientassets/libraryhero/<appid>/<hash> hero images and prefers sharp hero over blur', async () => {
+  const h = pendingHeroHarness(async () => responseBody(JSON.stringify({ 570: { data: { movies: [movie] } } })));
+  let attached: { target: unknown; appId: number } | undefined;
+  h.runtime.attachVideo = (target: unknown, appId: number) => {
+    attached = { target, appId };
+  };
+  const HeroClass = h.hero.constructor;
+  const blurHero = new HeroClass();
+  blurHero.className = 'rzNYjeGJ-u8-';
+  blurHero.asset = 'url(https://steamloopback.host/clientassets/libraryheroblur/570/blur1234567890)';
+  h.hero.className = '_1SO3fzpXZMg-';
+  h.hero.asset = 'url(https://steamloopback.host/clientassets/libraryhero/570/b71bcf668c1411086681df7ad5f239)';
+  h.document.querySelectorAll = (selector) =>
+    selector.includes('/clientassets/') ? [blurHero, h.hero] : [];
+  await h.runtime.scan();
+  assert.equal(attached?.appId, 570);
+  assert.equal(attached?.target, h.hero);
+});
