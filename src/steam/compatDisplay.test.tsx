@@ -93,4 +93,9 @@ describe("findSteamCompatDisplayHook", () => {
     Object.defineProperty(module, "broken", { enumerable: true, get: () => { throw new Error("broken export"); } });
     expect(findSteamCompatDisplayHook(() => [module])).toBe(matchingHook);
   });
+
+  it("falls back to findVar when Rolldown tree-shakes module exports", () => {
+    expect(findSteamCompatDisplayHook(() => [], (predicate) => [betaHook].find(predicate))).toBe(betaHook);
+    expect(findSteamCompatDisplayHook(() => [], () => undefined)).toBeNull();
+  });
 });

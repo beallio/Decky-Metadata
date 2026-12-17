@@ -86,6 +86,8 @@ pub const TRANSLATION_KEYS: &[(&str, &str)] = &[
         "tjjBDocm_RecentGamesBackgroundContainer",
     ),
     ("playButton", "wGpIi7EP_PlayButton"),
+    ("deckCompat", "LLGUZIsx_DeckCompat"),
+    ("gameCapsule", "LLGUZIsx_GameCapsule"),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

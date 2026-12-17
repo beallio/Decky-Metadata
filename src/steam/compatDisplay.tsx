@@ -15,14 +15,27 @@ export const compatFieldForDisplay = (display: number) => {
 };
 
 /** Find Steam's style hook by source fingerprints; null when absent. */
+const isCompatDisplayHook = (value: unknown): value is CompatDisplayHook => {
+  if (typeof value !== "function") return false;
+  try {
+    const source = value.toString();
+    return source.includes("bForceShowCompatInfo") &&
+      source.includes("FORCED_DISPLAY_MODE") &&
+      source.includes("steammachine");
+  } catch {
+    return false;
+  }
+};
+
 export const findSteamCompatDisplayHook = (
   findModulesBySource: (fragments: string[]) => unknown[] | unknown,
+  findSteamVar?: (filter: (value: unknown) => boolean) => unknown,
 ): CompatDisplayHook | null => {
   let candidates: unknown;
   try {
     candidates = findModulesBySource(["bForceShowCompatInfo", "FORCED_DISPLAY_MODE"]);
   } catch {
-    return null;
+    candidates = [];
   }
   const modules = Array.isArray(candidates) ? candidates : [candidates];
   const matches = new Set<CompatDisplayHook>();
@@ -41,19 +54,17 @@ export const findSteamCompatDisplayHook = (
       } catch {
         continue;
       }
-      if (typeof exported !== "function") continue;
-      let source: string;
-      try {
-        source = exported.toString();
-      } catch {
-        continue;
-      }
-      if (source.includes("bForceShowCompatInfo") && source.includes("FORCED_DISPLAY_MODE") && source.includes("steammachine")) {
-        matches.add(exported as CompatDisplayHook);
-      }
+      if (isCompatDisplayHook(exported)) matches.add(exported);
     }
   }
-  return matches.size === 1 ? matches.values().next().value ?? null : null;
+  if (matches.size === 1) return matches.values().next().value ?? null;
+  if (matches.size > 1 || !findSteamVar) return null;
+  try {
+    const standalone = findSteamVar(isCompatDisplayHook);
+    return isCompatDisplayHook(standalone) ? standalone : null;
+  } catch {
+    return null;
+  }
 };
 
 export const makeOwnedCompatIndicator = (

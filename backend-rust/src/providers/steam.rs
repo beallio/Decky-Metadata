@@ -602,24 +602,11 @@ pub async fn steam_announcement_page_image(http: &Http, url: &str) -> String {
     String::new()
 }
 
-fn python_int(value: &Value) -> Option<i64> {
+/// Compatibility categories arrive as integer JSON numbers; Python-style integer
+/// strings remain accepted for the legacy Steam payloads covered by fixtures.
+fn compatibility_int(value: &Value) -> Option<i64> {
     match value {
-        Value::Bool(value) => Some(i64::from(*value)),
-        Value::Number(value) => {
-            if let Some(integer) = value.as_i64() {
-                return Some(integer);
-            }
-            let number = value.as_f64()?;
-            let truncated = number.trunc();
-            if number.is_finite()
-                && truncated >= i64::MIN as f64
-                && truncated < 9_223_372_036_854_775_808.0
-            {
-                Some(truncated as i64)
-            } else {
-                None
-            }
-        }
+        Value::Number(value) => value.as_i64(),
         Value::String(value) => {
             let value = matching::integer_string(value)?;
             Some(value.parse::<i64>().unwrap_or_else(|_| {
@@ -648,7 +635,7 @@ fn log_provider_error(message: &str, appid: Option<i64>, error: Option<&str>, le
 /// Reads one optional category: Steam omits or nulls it for unreviewed platforms, and an
 /// out-of-range value is dropped rather than guessed.
 fn lookup_category(results: &Map<String, Value>, key: &str, max: i64) -> Option<i64> {
-    python_int(results.get(key)?).filter(|category| (0..=max).contains(category))
+    compatibility_int(results.get(key)?).filter(|category| (0..=max).contains(category))
 }
 
 pub async fn steam_deck_compat_lookup_for_appid(
@@ -695,7 +682,35 @@ pub async fn steam_deck_compat_lookup_for_appid(
             return DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Failed);
         }
     };
-    let Some(raw_category) = results.get("resolved_category") else {
+    let raw_category = results.get("resolved_category");
+    let category = raw_category
+        .and_then(compatibility_int)
+        .filter(|category| (0..=3).contains(category));
+    // SteamOS has no Verified level: its highest value is 2, so 3 is not valid there.
+    let steamos_category = lookup_category(results, "steamos_resolved_category", 2);
+    let machine_category = lookup_category(results, "machine_resolved_category", 3);
+    let frame_category = lookup_category(results, "frame_resolved_category", 3);
+    if category.is_some()
+        || steamos_category.is_some()
+        || machine_category.is_some()
+        || frame_category.is_some()
+    {
+        logging::event(
+            "steam",
+            "deck compat resolved",
+            json!({"steam_appid":appid,"category":category,"steamos_category":steamos_category,
+                "machine_category":machine_category,"frame_category":frame_category}),
+            Level::Debug,
+        );
+        return DeckCompatibilityLookup {
+            status: DeckCompatibilityStatus::Available,
+            category,
+            steamos_category,
+            machine_category,
+            frame_category,
+        };
+    }
+    let Some(raw_category) = raw_category else {
         log_provider_error(
             "deck compat fetch failed",
             Some(appid),
@@ -707,7 +722,7 @@ pub async fn steam_deck_compat_lookup_for_appid(
     if raw_category.is_null() {
         return DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Unavailable);
     }
-    let Some(category) = python_int(raw_category) else {
+    if compatibility_int(raw_category).is_none() {
         log_provider_error(
             "deck compat fetch failed",
             Some(appid),
@@ -715,28 +730,8 @@ pub async fn steam_deck_compat_lookup_for_appid(
             Level::Warn,
         );
         return DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Failed);
-    };
-    if !(0..=3).contains(&category) {
-        return DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Unavailable);
     }
-    // SteamOS has no Verified level: its highest value is 2, so 3 is not valid there.
-    let steamos_category = lookup_category(results, "steamos_resolved_category", 2);
-    let machine_category = lookup_category(results, "machine_resolved_category", 3);
-    let frame_category = lookup_category(results, "frame_resolved_category", 3);
-    logging::event(
-        "steam",
-        "deck compat resolved",
-        json!({"steam_appid":appid,"category":category,"steamos_category":steamos_category,
-            "machine_category":machine_category,"frame_category":frame_category}),
-        Level::Debug,
-    );
-    DeckCompatibilityLookup {
-        status: DeckCompatibilityStatus::Available,
-        category: Some(category),
-        steamos_category,
-        machine_category,
-        frame_category,
-    }
+    DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Unavailable)
 }
 
 fn steam_match_appid(value: &Value) -> Option<i64> {
@@ -1859,6 +1854,90 @@ mod tests {
                 steamos_category: None,
                 machine_category: None,
                 frame_category: Some(2),
+            }
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_compatibility_keeps_device_categories_without_a_valid_deck_category() {
+        let url = "https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport?nAppID=123&l=english";
+        let http = Http::fixtures(vec![
+            json_fixture(url, json!({"success":1,"results":{
+                "steamos_resolved_category":2,"machine_resolved_category":3,"frame_resolved_category":3}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "resolved_category":null,"machine_resolved_category":2,"frame_resolved_category":1}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "resolved_category":"bad","steamos_resolved_category":1,
+                "machine_resolved_category":null,"frame_resolved_category":7}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "resolved_category":4,"steamos_resolved_category":3,
+                "machine_resolved_category":null,"frame_resolved_category":"bad"}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "steamos_resolved_category":3,"machine_resolved_category":null,"frame_resolved_category":"bad"}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "resolved_category":null,"steamos_resolved_category":3}})),
+            json_fixture(url, json!({"success":1,"results":{
+                "resolved_category":"bad","machine_resolved_category":4}})),
+        ]);
+        let available = |category: Option<i64>,
+                         steamos_category: Option<i64>,
+                         machine_category: Option<i64>,
+                         frame_category: Option<i64>| DeckCompatibilityLookup {
+            status: DeckCompatibilityStatus::Available,
+            category,
+            steamos_category,
+            machine_category,
+            frame_category,
+        };
+        assert_eq!(
+            steam_deck_compat_lookup_for_appid(&http, 123).await,
+            available(None, Some(2), Some(3), Some(3))
+        );
+        assert_eq!(
+            steam_deck_compat_lookup_for_appid(&http, 123).await,
+            available(None, None, Some(2), Some(1))
+        );
+        // Malformed deck and invalid/null device values never fabricate categories.
+        assert_eq!(
+            steam_deck_compat_lookup_for_appid(&http, 123).await,
+            available(None, Some(1), None, None)
+        );
+        for status in [
+            DeckCompatibilityStatus::Unavailable,
+            DeckCompatibilityStatus::Failed,
+            DeckCompatibilityStatus::Unavailable,
+            DeckCompatibilityStatus::Failed,
+        ] {
+            assert_eq!(
+                steam_deck_compat_lookup_for_appid(&http, 123).await,
+                DeckCompatibilityLookup::without_categories(status)
+            );
+        }
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_compatibility_rejects_non_integral_device_categories() {
+        let url = "https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport?nAppID=123&l=english";
+        let http = Http::fixtures(vec![
+            json_fixture(url, json!({"success":1,"results":{"frame_resolved_category":3.9}})),
+            json_fixture(url, json!({"success":1,"results":{"machine_resolved_category":true}})),
+            json_fixture(url, json!({"success":1,"results":{"resolved_category":3.9}})),
+            json_fixture(url, json!({"success":1,"results":{"resolved_category":3.9,"steamos_resolved_category":2}})),
+        ]);
+        let failed = DeckCompatibilityLookup::without_categories(DeckCompatibilityStatus::Failed);
+        for _ in 0..3 {
+            assert_eq!(steam_deck_compat_lookup_for_appid(&http, 123).await, failed);
+        }
+        assert_eq!(
+            steam_deck_compat_lookup_for_appid(&http, 123).await,
+            DeckCompatibilityLookup {
+                status: DeckCompatibilityStatus::Available,
+                category: None,
+                steamos_category: Some(2),
+                machine_category: None,
+                frame_category: None,
             }
         );
         http.assert_drained();

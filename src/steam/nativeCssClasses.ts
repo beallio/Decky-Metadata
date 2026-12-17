@@ -50,7 +50,9 @@ export type NativeCssClassKey =
   | "recentGamesBackgroundImages"
   | "recentGamesBackgroundImage"
   | "recentGamesBackgroundContainer"
-  | "playButton";
+  | "playButton"
+  | "deckCompat"
+  | "gameCapsule";
 
 // Rejects leading hyphen + digit (e.g. "-1abc"), which causes querySelector to throw.
 const CSS_IDENTIFIER_RE = /^-?[A-Za-z_][A-Za-z0-9_-]*$/;
