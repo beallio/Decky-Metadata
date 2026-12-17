@@ -13,6 +13,7 @@ import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
 import { frontendLog, getDebugLogging } from "./backend";
 import * as log from "./log";
 import { startNativeCssClasses } from "./steam/nativeCssClassesController";
+import { getGamepadTextArea } from "./steam/gamepadTextArea";
 import { metadataScanStore } from "./metadataScan";
 import { loadNonSteamGames } from "./useNonSteamGames";
 import { pluginUpdateController } from "./updater/pluginUpdateController";
@@ -109,6 +110,8 @@ export default definePlugin(() => {
     startNativeCssClasses,
     noCleanup,
   );
+  // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
+  setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
   void refreshMetadataCache();
   // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
   void loadNonSteamGames()

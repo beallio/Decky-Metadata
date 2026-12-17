@@ -1,4 +1,5 @@
 import { findModuleChild } from "@decky/ui";
+import { findSteamVar } from "./steamUiModules";
 import type { ControllerLayoutContext } from "./controllerLayoutPolicy";
 
 type RequiredChooserTab = "templates" | "community" | "search";
@@ -198,6 +199,7 @@ const validTabsTarget = (value: unknown): value is ControllerTabsTarget => {
 export const discoverControllerTabsTarget = (
   locateModule: (predicate: (module: unknown) => unknown) => unknown,
   onError?: (error: unknown) => void,
+  locateVar?: (predicate: (candidate: unknown) => boolean) => unknown,
 ): ControllerTabsTarget | null => {
   try {
     const target = locateModule((module) => {
@@ -214,7 +216,22 @@ export const discoverControllerTabsTarget = (
       });
       return targets.length === 1 ? targets[0] : undefined;
     });
-    return validTabsTarget(target) ? target : null;
+    if (validTabsTarget(target)) return target;
+    // On Rolldown/Vite SteamUI builds, the chooser memo is held as an unexported module variable.
+    if (typeof locateVar === "function") {
+      const memo = locateVar((candidate) => {
+        if (candidate === null || typeof candidate !== "object") return false;
+        const descriptor = Object.getOwnPropertyDescriptor(candidate, "type");
+        return callableWritableDescriptor(descriptor) && sourceHasChooserMarkers(descriptor.value);
+      });
+      if (memo !== null && typeof memo === "object") {
+        const descriptor = Object.getOwnPropertyDescriptor(memo, "type");
+        if (callableWritableDescriptor(descriptor)) {
+          return { memo, descriptor };
+        }
+      }
+    }
+    return null;
   } catch (error) {
     try {
       onError?.(error);
@@ -300,7 +317,11 @@ export const installControllerTabPersistence = (
   const ensureInstalled = (): boolean => {
     if (cleanedUp) return false;
     if (installed) return true;
-    const target = discoverControllerTabsTarget(dependencies.findModuleChild!, reportOnce);
+    const target = discoverControllerTabsTarget(
+      dependencies.findModuleChild!,
+      reportOnce,
+      provided.findModuleChild ? undefined : findSteamVar,
+    );
     if (!target) return false;
     const originalRender = target.descriptor.value;
     const wrappedRender = function (this: unknown, ...args: unknown[]) {

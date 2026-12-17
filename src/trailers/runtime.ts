@@ -262,6 +262,7 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
         const text = String(value || "");
         const patterns = [
             /(?:steam\/apps|store_item_assets\/steam\/apps|steamcommunity\/public\/images\/apps|assets)\/(\d{1,10})(?:[\/_?.&#-]|$)/i,
+            /\/clientassets\/(?:libraryhero|libraryheroblur|librarylogo|hero|logo)\/(\d{1,10})(?:[\/_?.&#-]|$)/i,
             /(?:config\/grid|\/grid\/)(\d{1,10})(?:[._a-z-]|$)/i,
             /\/customimages\/(\d{1,10})(?:[a-z_]*)(?:[._/?#-]|$)/i,
             /store\.steampowered\.com\/app\/(\d{1,10})(?:[/?#-]|$)/i
@@ -283,7 +284,11 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
         if (assetLower.includes("movie") || assetLower.includes("trailer")) return 0;
         const areaScore = Math.min(900, rect.width * rect.height / 900);
         const topBias = Math.max(0, 260 - Math.abs(rect.top)) / 2;
-        const heroBias = assetLower.includes("library_hero") || classText.includes("hero") ? 500 : 0;
+        const heroBias = assetLower.includes("library_hero") || assetLower.includes("/clientassets/libraryhero/") || classText.includes("hero")
+            ? 500
+            : assetLower.includes("/clientassets/libraryheroblur/")
+                ? 120
+                : 0;
         const customHeroBias = assetLower.includes("/customimages/") && assetLower.includes("_hero") ? 700 : 0;
         const backgroundBias = classText.includes("background") || assetLower.includes("page_bg") ? 180 : 0;
         const smallMediaPenalty = element.tagName === "IMG" && rect.height < window.innerHeight * 0.32 ? 350 : 0;
@@ -292,8 +297,8 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
     };
     function findHeroCandidate(preferredAppId = detectLocationAppId(), within) {
         const selector = [
-            "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/customimages/']", "[style*='library_hero']",
-            "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
+            "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/clientassets/']", "[style*='/customimages/']", "[style*='library_hero']",
+            "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/clientassets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
         ].join(",");
         const nodes = Array.from(document.querySelectorAll(selector)).slice(0, 900);
         let best;
@@ -311,8 +316,9 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
     function findGameLogo(appId, hero) {
         const heroRect = hero.getBoundingClientRect();
         const nativePrefix = `/assets/${appId}/`;
+        const clientLogoPrefix = `/clientassets/librarylogo/${appId}/`;
         const customPrefix = `/customimages/${appId}_logo.`;
-        const logos = document.querySelectorAll(`img[src*="${nativePrefix}"],img[src*="${customPrefix}"]`);
+        const logos = document.querySelectorAll(`img[src*="${nativePrefix}"],img[src*="${clientLogoPrefix}"],img[src*="${customPrefix}"]`);
         for (const logo of logos) {
             const source = logo.getAttribute("src");
             if (!source) continue;
@@ -320,8 +326,9 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
             try { asset = new URL(source, window.location.href); } catch { continue; }
             if (asset.origin !== window.location.origin) continue;
             const path = asset.pathname.toLowerCase();
-            const nativeLogo = path.startsWith(nativePrefix) &&
-                /\/(?:library_)?logo\.(?:png|jpe?g|webp)$/.test(path);
+            const nativeLogo = (path.startsWith(nativePrefix) &&
+                /\/(?:library_)?logo\.(?:png|jpe?g|webp)$/.test(path)) ||
+                path.startsWith(clientLogoPrefix);
             const customLogo = path.startsWith(customPrefix) &&
                 /^(?:png|jpe?g|webp)$/.test(path.slice(customPrefix.length));
             if (!nativeLogo && !customLogo) continue;
@@ -1303,7 +1310,7 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
             if (target?.closest(`.${videoClass}`)) return false;
             if (mutation.type === "attributes" && target) {
                 const assetText = getElementAssetText(target).toLowerCase();
-                return assetText.includes("library_hero") || assetText.includes("_hero") || assetText.includes("customimages");
+                return assetText.includes("library_hero") || assetText.includes("libraryhero") || assetText.includes("/clientassets/") || assetText.includes("_hero") || assetText.includes("customimages");
             }
             return true;
         }

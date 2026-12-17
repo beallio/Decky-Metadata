@@ -360,7 +360,8 @@ let cachedRouteParts: Array<string | undefined> | null = null;
 let cachedRouteString = "";
 
 export const currentRoutePath = () => {
-  const steamRouter = steamInternals().Router;
+  const internals = steamInternals() as SteamInternals & { DFL?: { Router?: SteamInternals["Router"] } };
+  const steamRouter = internals.Router ?? internals.DFL?.Router;
   const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
   const windowLocation = steamInternals().window as {
     pathname?: string;
