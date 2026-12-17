@@ -1,4 +1,4 @@
-import { Fragment, cloneElement, createElement, isValidElement, useEffect, useState } from "react";
+import { Fragment, cloneElement, createElement, isValidElement, memo, useEffect, useState } from "react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import type { CompatDisplayHook } from "./compatDisplay";
 import { findSteamCompatDisplayHook, makeOwnedCompatIndicator } from "./compatDisplay";
@@ -119,6 +119,8 @@ type HomeCompatibilityTargets = {
   carousel: any;
   indicator: ElementType;
   homeClassName: string;
+  gridIconsClassName?: string;
+  gridIndicatorClassName?: string;
   stable: boolean;
 };
 
@@ -310,6 +312,13 @@ const decorateGridIconRow = (
   return cloneElement(node, {
     children: Array.isArray(originalChildren) ? decoratedChildren : decoratedChildren[0],
   });
+};
+
+const hasGridIconRow = (node: ReactNode, iconRowClassName: string, depth = 0): boolean => {
+  if (depth > 32 || !isValidElement<CompatibilityCardProps>(node)) return false;
+  if (node.props.className === iconRowClassName) return true;
+  if (node.props.children === undefined) return false;
+  return childrenOf(node).some((child) => hasGridIconRow(child, iconRowClassName, depth + 1));
 };
 
 export function decorateGridCompatibility(
@@ -623,7 +632,8 @@ const resolveTargets = (
           homeMemo &&
           typeof homeMemo === "object" &&
           hasWritableCallableMethod(homeMemo, "type") &&
-          exported(carouselModule, homeMemo)
+          (exported(carouselModule, homeMemo) ||
+            (carouselModule === undefined && carouselEntry !== undefined))
         ) {
           return homeMemo;
         }
@@ -751,6 +761,8 @@ const resolveTargets = (
       carousel: carouselEntry![1],
       indicator: nativeIndicator!,
       homeClassName: deckCompat,
+      gridIconsClassName: gridStyles?.LibraryItemIcons,
+      gridIndicatorClassName: gridStyles?.SteamDeckCompatIcon,
       stable: homeStable,
     } : undefined,
     grid: gridResolved ? {
@@ -1018,19 +1030,30 @@ export const installLibraryCompatibilityIndicators = (
     }
     const homeTargets = targets.home;
     const gridTargets = targets.grid;
-    resolveCompatDisplayHook();
+    const displayHookAvailable = resolveCompatDisplayHook();
     const sharedOwned = homeTargets && gridTargets && homeTargets.stable === gridTargets.stable
       ? makeOwnedCompatIndicator(
         homeTargets.indicator,
         compatHook,
         homeTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
       )
       : undefined;
     const homeOwned = homeTargets
-      ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+      ? sharedOwned ?? makeOwnedCompatIndicator(
+        homeTargets.indicator,
+        compatHook,
+        homeTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
+      )
       : undefined;
     const gridOwned = gridTargets
-      ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null)
+      ? sharedOwned ?? makeOwnedCompatIndicator(
+        gridTargets.indicator,
+        compatHook,
+        gridTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
+      )
       : undefined;
     type IndicatorProps = {
       overview?: { appid?: unknown };
@@ -1078,6 +1101,84 @@ export const installLibraryCompatibilityIndicators = (
         : output;
     };
 
+    const homeCardWrappers = new WeakMap<object, any>();
+    let nestedHomeCardDecorated = false;
+    const getWrappedHomeCardComponent = (component: any) => {
+      if (component?.$$typeof !== Symbol.for("react.memo")) return undefined;
+      const inner = component.type;
+      if (typeof inner !== "function" || inner.prototype?.isReactComponent) return undefined;
+      const cached = homeCardWrappers.get(component);
+      if (cached) return cached;
+      const Decorated = function DeckyMetadataHomeCardContent(props: any) {
+        const rendered = inner(props);
+        if (!active) return rendered;
+        const appId = Number(props?.app?.appid ?? props?.appid);
+        const overview = dependencies.getOverview(appId);
+        const gridDecorated = decorateForApp(
+          appId,
+          rendered,
+          (card, resolvedOverview) => decorateGridCompatibility(
+            card,
+            homeTargets!.indicator,
+            HomeCompatibilityIndicator!,
+            homeTargets!.gridIconsClassName!,
+            homeTargets!.gridIndicatorClassName!,
+            resolvedOverview,
+          ),
+          overview,
+        );
+        if (gridDecorated !== rendered || hasGridIconRow(rendered, homeTargets!.gridIconsClassName!)) {
+          return gridDecorated;
+        }
+        return decorateForApp(
+          appId,
+          rendered,
+          (card, resolvedOverview) => decorateCarouselCompatibility(
+            card,
+            homeTargets!.indicator,
+            HomeCompatibilityIndicator!,
+            homeTargets!.homeClassName,
+            resolvedOverview,
+          ),
+          overview,
+        );
+      };
+      const wrapped = memo(Decorated, typeof component.compare === "function" ? component.compare : undefined);
+      homeCardWrappers.set(component, wrapped);
+      return wrapped;
+    };
+    const wrapNestedHomeCard = (node: ReactNode, depth = 0): ReactNode => {
+      if (
+        depth > 12 ||
+        !isValidElement<CompatibilityCardProps & { app?: { appid?: unknown }; bShortLayout?: unknown }>(node)
+      ) {
+        return node;
+      }
+      const props = node.props;
+      if (
+        typeof node.type !== "string" &&
+        props.app &&
+        typeof props.app === "object" &&
+        Number.isFinite(Number(props.app.appid)) &&
+        Number(props.app.appid) > 0 &&
+        hasOwn(props, "bShortLayout")
+      ) {
+        const wrapped = getWrappedHomeCardComponent(node.type);
+        if (wrapped) {
+          nestedHomeCardDecorated = true;
+          return createElement(wrapped as any, { ...props, key: node.key });
+        }
+      }
+      const originalChildren = props.children;
+      if (originalChildren === undefined) return node;
+      const children = childrenOf(node as ReactElement<CompatibilityCardProps>);
+      const next = children.map((child) => wrapNestedHomeCard(child, depth + 1));
+      if (next.every((child, index) => child === children[index])) return node;
+      return cloneElement(node as ReactElement<CompatibilityCardProps>, {
+        children: Array.isArray(originalChildren) ? next : next[0],
+      });
+    };
+
     const homeCarouselRendererFor = (component: any): ((props: any) => any) | undefined => {
       let current = component;
       for (let depth = 0; current && depth < 8; depth += 1) {
@@ -1118,20 +1219,37 @@ export const installLibraryCompatibilityIndicators = (
         return decorateForApp(
           appId,
           output,
-          (card, overview) => decorateCarouselCompatibility(
-            card,
-            homeTargets!.indicator,
-            HomeCompatibilityIndicator!,
-            homeTargets!.homeClassName,
-            overview,
-          ),
+          (card, overview) => {
+            if (homeTargets?.gridIconsClassName && homeTargets.gridIndicatorClassName) {
+              nestedHomeCardDecorated = false;
+              const nested = wrapNestedHomeCard(card as ReactNode);
+              if (nestedHomeCardDecorated) return nested;
+            }
+            return decorateCarouselCompatibility(
+              card,
+              homeTargets!.indicator,
+              HomeCompatibilityIndicator!,
+              homeTargets!.homeClassName,
+              overview,
+            );
+          },
         );
       };
       mountedHomeCarouselWrappers.set(carousel, wrapper);
       return wrapper;
     };
+    const hasHomeCarouselRenderer = (component: any): boolean => {
+      let current = component;
+      for (let depth = 0; current && depth < 8; depth += 1) {
+        if (typeof current === "function") return !current.prototype?.isReactComponent;
+        if (typeof current !== "object") return false;
+        if (typeof current.render === "function") return true;
+        current = current.type;
+      }
+      return false;
+    };
     const isMountedHomeCarousel = (carousel: any) =>
-      Boolean(homeCarouselRendererFor(carousel) && isTrackedMountedCarousel(carousel));
+      isTrackedMountedCarousel(carousel) && hasHomeCarouselRenderer(carousel);
 
     const homeFiberFor = (element: any) => {
       try {
@@ -1307,21 +1425,30 @@ export const installLibraryCompatibilityIndicators = (
       }
       return false;
     };
+    const homeCardComponentCache = new WeakMap<object, boolean>();
     const isHomeCardComponent = (component: any): boolean => {
       if (typeof component === "function") {
+        const cached = homeCardComponentCache.get(component);
+        if (cached !== undefined) return cached;
+        let found = false;
         try {
           const source = component.toString();
-          return source.includes("bShortLayout") ||
+          found = source.includes("bShortLayout") ||
             source.includes("gamepadgamecapsule") ||
             source.includes("GameCapsule unable to render");
         } catch {
-          return false;
+          found = false;
         }
+        homeCardComponentCache.set(component, found);
+        return found;
       }
-      return Boolean(
-        component && typeof component === "object" &&
-        (isHomeCardComponent(component.type) || isHomeCardComponent(component.render))
-      );
+      if (!component || typeof component !== "object") return false;
+      const cached = homeCardComponentCache.get(component);
+      if (cached !== undefined) return cached;
+      homeCardComponentCache.set(component, false);
+      const found = isHomeCardComponent(component.type) || isHomeCardComponent(component.render);
+      homeCardComponentCache.set(component, found);
+      return found;
     };
     const retainMountedHomeCarouselTypes = (root: any, cardAppId: number) => {
       const pending = [root];
@@ -1461,7 +1588,7 @@ export const installLibraryCompatibilityIndicators = (
     };
 
     let didInstallTarget = false;
-    if (homeTargets && !homeUnpatch && (homeTargets.stable || resolveCompatDisplayHook())) {
+    if (homeTargets && !homeUnpatch && (homeTargets.stable || displayHookAvailable)) {
       try {
         const patch = dependencies.patchHomeRenderer(
           homeTargets.home,
@@ -1529,9 +1656,9 @@ export const installLibraryCompatibilityIndicators = (
       }
       return undefined;
     };
-    const installGridRenderer = (component: any, requireHook = false) => {
+    const installGridRenderer = (component: any, requireHook = false, hookAvailable?: boolean) => {
       if (!active || gridUnpatch || !gridTargets) return;
-      if (requireHook && !resolveCompatDisplayHook()) return;
+      if (requireHook && !(hookAvailable ?? resolveCompatDisplayHook())) return;
       try {
         const patch = provided.patchGridRenderer
           ? dependencies.patchGridRenderer(
@@ -1571,10 +1698,12 @@ export const installLibraryCompatibilityIndicators = (
       );
     };
     if (gridTargets) {
-      if (gridTargets.grid && !gridUnpatch) installGridRenderer(gridTargets.grid, !gridTargets.stable);
+      if (gridTargets.grid && !gridUnpatch) {
+        installGridRenderer(gridTargets.grid, !gridTargets.stable, displayHookAvailable);
+      }
       // Before the grid mounts, prepare its card component from the container's
       // returned elements so React never caches an unpatched memo renderer.
-      if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && resolveCompatDisplayHook()) {
+      if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && displayHookAvailable) {
         try {
           const patch = dependencies.patchGridContainer(
             gridTargets.container,

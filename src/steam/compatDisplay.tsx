@@ -67,10 +67,31 @@ export const findSteamCompatDisplayHook = (
   }
 };
 
+const compatCategoryFor = (overview: any, display: number): number => {
+  const field = compatFieldForDisplay(display);
+  if (!field) return 0;
+  try {
+    const category = Number(overview?.[field]);
+    return Number.isFinite(category) ? category : 0;
+  } catch {
+    return 0;
+  }
+};
+
+export type OwnedCompatIndicatorOptions = {
+  /**
+   * Non-Steam shortcuts can have a Deck-only user override while SteamOS asks
+   * for another device row. Fall back to the Deck row only when that requested
+   * row has no category, keeping native per-device rows authoritative.
+   */
+  fallbackToDeck?: boolean;
+};
+
 export const makeOwnedCompatIndicator = (
   native: ElementType,
   hook: CompatDisplayHook | null,
   fallbackDisplay: number | null,
+  options: OwnedCompatIndicatorOptions = {},
 ): ComponentType<{ overview: any; forcedDisplay?: number; className?: string }> => {
   return function OwnedCompatIndicator({ overview, forcedDisplay, className }) {
     const hookResult: unknown = hook ? hook() : null;
@@ -88,15 +109,16 @@ export const makeOwnedCompatIndicator = (
     if (!show) return null;
 
     const override = typeof forcedDisplay === "number" && Number.isFinite(forcedDisplay) ? forcedDisplay : undefined;
-    const display = override ?? hookDisplay;
-    const field = compatFieldForDisplay(display);
-    if (!field) return null;
-    try {
-      const category = Number(overview?.[field]);
-      if (!Number.isFinite(category) || category <= 0) return null;
-    } catch {
-      return null;
+    let display = override ?? hookDisplay;
+    let category = compatCategoryFor(overview, display);
+    if (options.fallbackToDeck && override === undefined && category <= 0 && display !== 1) {
+      const deckCategory = compatCategoryFor(overview, 1);
+      if (deckCategory > 0) {
+        display = 1;
+        category = deckCategory;
+      }
     }
+    if (!compatFieldForDisplay(display) || category <= 0) return null;
     return createElement(native, { display, overview, className });
   };
 };

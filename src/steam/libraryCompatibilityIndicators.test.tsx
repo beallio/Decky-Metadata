@@ -47,12 +47,31 @@ vi.mock("./compatDisplay", () => {
   }[display] ?? null);
   return {
     findSteamCompatDisplayHook: vi.fn(() => null),
-    makeOwnedCompatIndicator: (native: any, hook: (() => [boolean, number]) | null, fallback: number | null) =>
+    makeOwnedCompatIndicator: (
+      native: any,
+      hook: (() => [boolean, number]) | null,
+      fallback: number | null,
+      options?: { fallbackToDeck?: boolean },
+    ) =>
       function OwnedCompatibilityIndicator(props: any) {
         const [show, hookDisplay] = hook ? hook() : [fallback !== null, fallback ?? 0];
-        const display = props.forcedDisplay ?? hookDisplay;
-        const field = fieldForDisplay(display);
-        if (!show || !field || !Number.isFinite(Number(props.overview?.[field])) || Number(props.overview[field]) <= 0) {
+        let display = props.forcedDisplay ?? hookDisplay;
+        let field = fieldForDisplay(display);
+        let category = Number(props.overview?.[field] ?? Number.NaN);
+        if (
+          options?.fallbackToDeck &&
+          props.forcedDisplay === undefined &&
+          (!field || !Number.isFinite(category) || category <= 0) &&
+          display !== 1
+        ) {
+          const deck = Number(props.overview?.steam_deck_compat_category);
+          if (Number.isFinite(deck) && deck > 0) {
+            display = 1;
+            field = "steam_deck_compat_category";
+            category = deck;
+          }
+        }
+        if (!show || !field || !Number.isFinite(category) || category <= 0) {
           return null;
         }
         return {
@@ -2637,6 +2656,128 @@ describe("installLibraryCompatibilityIndicators", () => {
     expect(harness.unpatchHomeRenderer).toHaveBeenCalledOnce();
 
   });
+  it("discovers a standalone Rolldown Home Recent grid cell renderer", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    const homeRecentMemo = { type: function sharedTile() { return null; } };
+    const fiber = {
+      type: homeRecentMemo,
+      elementType: homeRecentMemo,
+      memoizedProps: { app: nativeShortcut, bShortLayout: false },
+      return: null,
+    };
+    const document = browserDocument(() => [{ "__reactFiber$test": fiber }]);
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    const harness = makeHarness({
+      candidates: [],
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+      getCardDocument: () => document,
+      getCurrentRoute: () => "/routes/library/home",
+      getOverview: () => nativeShortcut,
+      isNativeNonSteamShortcut: () => true,
+      findCompatDisplayHook: () => () => [true, 2],
+      maxResolutionAttempts: 2,
+      maxHomeDiscoveryAttempts: 0,
+      maxGridDiscoveryAttempts: 2,
+    });
+    try {
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(homeRecentMemo, expect.any(Function));
+    } finally {
+      harness.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
+  it.each([
+    { name: "selected icon row", featured: true, hasIconRow: true, key: "decky-metadata-compatibility-grid", className: "grid-compat" },
+    { name: "unselected icon row", featured: false, hasIconRow: true, key: "decky-metadata-compatibility-grid", className: "grid-compat" },
+    { name: "missing icon row fallback", featured: true, hasIconRow: false, key: "decky-metadata-compatibility-home", className: "home-compat" },
+    { name: "existing native badge", featured: true, hasIconRow: true, nativeBadge: true, key: undefined, className: undefined },
+  ])("places a Home Recent shortcut badge: $name", ({ featured, hasIconRow, nativeBadge, key, className }) => {
+    const shortcut = {
+      ...nativeShortcut,
+      appid: 2155012499,
+      steam_deck_compat_category: 2,
+      steam_os_compat_category: 0,
+      steam_machine_compat_category: 0,
+      steam_frame_compat_category: 0,
+    };
+    const indicator = () => null;
+    const cardMemo = ReactModule.memo(function FixtureHomeCardContent() {
+      return createElement(
+        "div",
+        { className: "card-cover" },
+        hasIconRow
+          ? createElement(
+            "div",
+            { className: "grid-icons" },
+            ...(nativeBadge
+              ? [createElement("span", {}, "controller"), createElement(indicator, { overview: shortcut })]
+              : [createElement("span", {}, "controller")]),
+          )
+          : createElement("span", {}, "fallback content"),
+      );
+    });
+    const carousel = function fixtureHomeCarousel(props: { app: typeof shortcut }) {
+      /* GameCapsule unable to render #LibraryHome_GameCarousel_ContextMenu gamepadgamecapsule */
+      return createElement(
+        "div",
+        { className: "home-card-root" },
+        createElement(cardMemo as any, { app: props.app, bFeatured: featured, bShortLayout: false }),
+      );
+    };
+    setNativeCssClasses({ deckCompat: "home-compat", gameCapsule: "capsule" });
+    let harness: ReturnType<typeof makeHarness> | undefined;
+    try {
+      harness = makeHarness({
+        candidates: [
+          { _: carousel, g: indicator },
+          { DeckCompat: "home-compat", GameCapsule: "capsule" },
+          { LibraryItemIcons: "grid-icons", SteamDeckCompatIcon: "grid-compat" },
+        ],
+        getOverview: (appId) => appId === shortcut.appid ? shortcut : nativeShortcut,
+        isNativeNonSteamShortcut: (overview) => overview === shortcut,
+        metadataForApp: () => ({ deck_compat_override: 2 } as any),
+        findCompatDisplayHook: () => () => [true, 2],
+      });
+      const homeOutput = createElement("div", {
+        fnItemRenderer: (item: { app: typeof shortcut }) =>
+          createElement(carousel as any, { app: item.app, bFeatured: featured, bShortLayout: false }),
+      });
+      const patchedHome = harness.homeHandler!([], homeOutput);
+      const wrappedCarousel = patchedHome.props.fnItemRenderer({ app: shortcut });
+      const cardRoot = wrappedCarousel.type(wrappedCarousel.props);
+      expect(cardRoot.props.children.type.$$typeof).toBe(Symbol.for("react.memo"));
+      const renderedCard = cardRoot.props.children.type.type(cardRoot.props.children.props);
+      const slot = hasIconRow ? renderedCard.props.children : renderedCard;
+      if (hasIconRow) {
+        expect(slot.props.className).toBe("grid-icons");
+        expect(slot.props.children[0]).toMatchObject({ type: "span", props: { children: "controller" } });
+      } else {
+        expect(renderedCard.props.className).toBe("card-cover");
+      }
+      if (nativeBadge) {
+        expect(slot.props.children).toHaveLength(2);
+        expect(slot.props.children[1]).toMatchObject({ type: indicator });
+        expect(renderedCard.props.children).toBe(slot);
+        return;
+      }
+      const indicatorIndex = hasIconRow ? 1 : slot.props.children.length - 1;
+      expect(slot.props.children[indicatorIndex]).toMatchObject({
+        key,
+        props: {
+          overview: shortcut,
+          className,
+        },
+      });
+    } finally {
+      harness?.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
   it("requires writable renderer descriptors before patching", () => {
     const home = {
       render: function homeRenderer() {

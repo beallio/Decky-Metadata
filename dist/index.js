@@ -57631,7 +57631,19 @@ const findSteamCompatDisplayHook = (findModulesBySource, findSteamVar) => {
         return null;
     }
 };
-const makeOwnedCompatIndicator = (native, hook, fallbackDisplay) => {
+const compatCategoryFor = (overview, display) => {
+    const field = compatFieldForDisplay(display);
+    if (!field)
+        return 0;
+    try {
+        const category = Number(overview?.[field]);
+        return Number.isFinite(category) ? category : 0;
+    }
+    catch {
+        return 0;
+    }
+};
+const makeOwnedCompatIndicator = (native, hook, fallbackDisplay, options = {}) => {
     return function OwnedCompatIndicator({ overview, forcedDisplay, className }) {
         const hookResult = hook ? hook() : null;
         let show;
@@ -57649,18 +57661,17 @@ const makeOwnedCompatIndicator = (native, hook, fallbackDisplay) => {
         if (!show)
             return null;
         const override = typeof forcedDisplay === "number" && Number.isFinite(forcedDisplay) ? forcedDisplay : undefined;
-        const display = override ?? hookDisplay;
-        const field = compatFieldForDisplay(display);
-        if (!field)
-            return null;
-        try {
-            const category = Number(overview?.[field]);
-            if (!Number.isFinite(category) || category <= 0)
-                return null;
+        let display = override ?? hookDisplay;
+        let category = compatCategoryFor(overview, display);
+        if (options.fallbackToDeck && override === undefined && category <= 0 && display !== 1) {
+            const deckCategory = compatCategoryFor(overview, 1);
+            if (deckCategory > 0) {
+                display = 1;
+                category = deckCategory;
+            }
         }
-        catch {
+        if (!compatFieldForDisplay(display) || category <= 0)
             return null;
-        }
         return SP_REACT.createElement(native, { display, overview, className });
     };
 };
@@ -57802,6 +57813,15 @@ const decorateGridIconRow = (node, nativeIndicator, indicator, iconRowClassName,
     return SP_REACT.cloneElement(node, {
         children: Array.isArray(originalChildren) ? decoratedChildren : decoratedChildren[0],
     });
+};
+const hasGridIconRow = (node, iconRowClassName, depth = 0) => {
+    if (depth > 32 || !SP_REACT.isValidElement(node))
+        return false;
+    if (node.props.className === iconRowClassName)
+        return true;
+    if (node.props.children === undefined)
+        return false;
+    return childrenOf(node).some((child) => hasGridIconRow(child, iconRowClassName, depth + 1));
 };
 function decorateGridCompatibility(output, nativeIndicator, indicator, iconRowClassName, indicatorClassName, overview, forcedDisplay) {
     const decorated = decorateGridIconRow(output, nativeIndicator, indicator, iconRowClassName, indicatorClassName, overview, forcedDisplay);
@@ -58068,7 +58088,8 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
                     homeMemo &&
                     typeof homeMemo === "object" &&
                     hasWritableCallableMethod(homeMemo, "type") &&
-                    exported(carouselModule, homeMemo)) {
+                    (exported(carouselModule, homeMemo) ||
+                        (carouselModule === undefined && carouselEntry !== undefined))) {
                     return homeMemo;
                 }
                 if (!discoverGrid || !hasOwn(props, "eForceHWCompatDisplay"))
@@ -58194,6 +58215,8 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
             carousel: carouselEntry[1],
             indicator: nativeIndicator,
             homeClassName: deckCompat,
+            gridIconsClassName: gridStyles?.LibraryItemIcons,
+            gridIndicatorClassName: gridStyles?.SteamDeckCompatIcon,
             stable: homeStable,
         } : undefined,
         grid: gridResolved ? {
@@ -58481,15 +58504,15 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         }
         const homeTargets = targets.home;
         const gridTargets = targets.grid;
-        resolveCompatDisplayHook();
+        const displayHookAvailable = resolveCompatDisplayHook();
         const sharedOwned = homeTargets && gridTargets && homeTargets.stable === gridTargets.stable
-            ? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+            ? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const homeOwned = homeTargets
-            ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+            ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const gridOwned = gridTargets
-            ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null)
+            ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const renderIndicator = (owned, props) => {
             if (!active)
@@ -58527,6 +58550,62 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             return dependencies.isNativeNonSteamShortcut(overview)
                 ? decorate(output, overview)
                 : output;
+        };
+        const homeCardWrappers = new WeakMap();
+        let nestedHomeCardDecorated = false;
+        const getWrappedHomeCardComponent = (component) => {
+            if (component?.$$typeof !== Symbol.for("react.memo"))
+                return undefined;
+            const inner = component.type;
+            if (typeof inner !== "function" || inner.prototype?.isReactComponent)
+                return undefined;
+            const cached = homeCardWrappers.get(component);
+            if (cached)
+                return cached;
+            const Decorated = function DeckyMetadataHomeCardContent(props) {
+                const rendered = inner(props);
+                if (!active)
+                    return rendered;
+                const appId = Number(props?.app?.appid ?? props?.appid);
+                const overview = dependencies.getOverview(appId);
+                const gridDecorated = decorateForApp(appId, rendered, (card, resolvedOverview) => decorateGridCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.gridIconsClassName, homeTargets.gridIndicatorClassName, resolvedOverview), overview);
+                if (gridDecorated !== rendered || hasGridIconRow(rendered, homeTargets.gridIconsClassName)) {
+                    return gridDecorated;
+                }
+                return decorateForApp(appId, rendered, (card, resolvedOverview) => decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, resolvedOverview), overview);
+            };
+            const wrapped = SP_REACT.memo(Decorated, typeof component.compare === "function" ? component.compare : undefined);
+            homeCardWrappers.set(component, wrapped);
+            return wrapped;
+        };
+        const wrapNestedHomeCard = (node, depth = 0) => {
+            if (depth > 12 ||
+                !SP_REACT.isValidElement(node)) {
+                return node;
+            }
+            const props = node.props;
+            if (typeof node.type !== "string" &&
+                props.app &&
+                typeof props.app === "object" &&
+                Number.isFinite(Number(props.app.appid)) &&
+                Number(props.app.appid) > 0 &&
+                hasOwn(props, "bShortLayout")) {
+                const wrapped = getWrappedHomeCardComponent(node.type);
+                if (wrapped) {
+                    nestedHomeCardDecorated = true;
+                    return SP_REACT.createElement(wrapped, { ...props, key: node.key });
+                }
+            }
+            const originalChildren = props.children;
+            if (originalChildren === undefined)
+                return node;
+            const children = childrenOf(node);
+            const next = children.map((child) => wrapNestedHomeCard(child, depth + 1));
+            if (next.every((child, index) => child === children[index]))
+                return node;
+            return SP_REACT.cloneElement(node, {
+                children: Array.isArray(originalChildren) ? next : next[0],
+            });
         };
         const homeCarouselRendererFor = (component) => {
             let current = component;
@@ -58572,12 +58651,33 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 // The top-level `appid` remains a supported fallback for the alternate
                 // renderer shape used by older clients.
                 const appId = Number(props?.appid ?? props?.app?.appid);
-                return decorateForApp(appId, output, (card, overview) => decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview));
+                return decorateForApp(appId, output, (card, overview) => {
+                    if (homeTargets?.gridIconsClassName && homeTargets.gridIndicatorClassName) {
+                        nestedHomeCardDecorated = false;
+                        const nested = wrapNestedHomeCard(card);
+                        if (nestedHomeCardDecorated)
+                            return nested;
+                    }
+                    return decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview);
+                });
             };
             mountedHomeCarouselWrappers.set(carousel, wrapper);
             return wrapper;
         };
-        const isMountedHomeCarousel = (carousel) => Boolean(homeCarouselRendererFor(carousel) && isTrackedMountedCarousel(carousel));
+        const hasHomeCarouselRenderer = (component) => {
+            let current = component;
+            for (let depth = 0; current && depth < 8; depth += 1) {
+                if (typeof current === "function")
+                    return !current.prototype?.isReactComponent;
+                if (typeof current !== "object")
+                    return false;
+                if (typeof current.render === "function")
+                    return true;
+                current = current.type;
+            }
+            return false;
+        };
+        const isMountedHomeCarousel = (carousel) => isTrackedMountedCarousel(carousel) && hasHomeCarouselRenderer(carousel);
         const homeFiberFor = (element) => {
             try {
                 const key = Object.keys(element).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
@@ -58754,20 +58854,34 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }
             return false;
         };
+        const homeCardComponentCache = new WeakMap();
         const isHomeCardComponent = (component) => {
             if (typeof component === "function") {
+                const cached = homeCardComponentCache.get(component);
+                if (cached !== undefined)
+                    return cached;
+                let found = false;
                 try {
                     const source = component.toString();
-                    return source.includes("bShortLayout") ||
+                    found = source.includes("bShortLayout") ||
                         source.includes("gamepadgamecapsule") ||
                         source.includes("GameCapsule unable to render");
                 }
                 catch {
-                    return false;
+                    found = false;
                 }
+                homeCardComponentCache.set(component, found);
+                return found;
             }
-            return Boolean(component && typeof component === "object" &&
-                (isHomeCardComponent(component.type) || isHomeCardComponent(component.render)));
+            if (!component || typeof component !== "object")
+                return false;
+            const cached = homeCardComponentCache.get(component);
+            if (cached !== undefined)
+                return cached;
+            homeCardComponentCache.set(component, false);
+            const found = isHomeCardComponent(component.type) || isHomeCardComponent(component.render);
+            homeCardComponentCache.set(component, found);
+            return found;
         };
         const retainMountedHomeCarouselTypes = (root, cardAppId) => {
             const pending = [root];
@@ -58910,7 +59024,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }, dependencies.homeDiscoveryIntervalMs);
         };
         let didInstallTarget = false;
-        if (homeTargets && !homeUnpatch && (homeTargets.stable || resolveCompatDisplayHook())) {
+        if (homeTargets && !homeUnpatch && (homeTargets.stable || displayHookAvailable)) {
             try {
                 const patch = dependencies.patchHomeRenderer(homeTargets.home, (_args, output) => {
                     const homeOutput = output;
@@ -58981,10 +59095,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }
             return undefined;
         };
-        const installGridRenderer = (component, requireHook = false) => {
+        const installGridRenderer = (component, requireHook = false, hookAvailable) => {
             if (!active || gridUnpatch || !gridTargets)
                 return;
-            if (requireHook && !resolveCompatDisplayHook())
+            if (requireHook && !(hookAvailable ?? resolveCompatDisplayHook()))
                 return;
             try {
                 const patch = provided.patchGridRenderer
@@ -59010,11 +59124,12 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             return decorateForApp(Number(props?.app?.appid), output, (card, overview) => decorateGridCompatibility(card, gridTargets.indicator, owned, gridTargets.gridIconsClassName, gridTargets.gridIndicatorClassName, overview, props?.eForceHWCompatDisplay), props?.app);
         };
         if (gridTargets) {
-            if (gridTargets.grid && !gridUnpatch)
-                installGridRenderer(gridTargets.grid, !gridTargets.stable);
+            if (gridTargets.grid && !gridUnpatch) {
+                installGridRenderer(gridTargets.grid, !gridTargets.stable, displayHookAvailable);
+            }
             // Before the grid mounts, prepare its card component from the container's
             // returned elements so React never caches an unpatched memo renderer.
-            if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && resolveCompatDisplayHook()) {
+            if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && displayHookAvailable) {
                 try {
                     const patch = dependencies.patchGridContainer(gridTargets.container, (_args, output) => {
                         if (active && !gridUnpatch) {
